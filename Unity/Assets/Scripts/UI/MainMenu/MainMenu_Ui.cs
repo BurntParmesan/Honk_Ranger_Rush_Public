@@ -21,16 +21,24 @@ public class MainMenu_Ui : MonoBehaviour
     private UIDocument mainMenuDoc;
 
     //VisualElements
-    private VisualElement ClassSelectMenu;
+    private VisualElement classSelectMenu;
+    private VisualElement backgroundDim;
 
     //Buttons
     private Button playButton;
     private Button backButton;
     private Button testButton;
 
+    //Test
+    public GameManager manager;
+
     void Start()
     {
+        //Register Doc
+
         mainMenuDoc = GetComponent<UIDocument>();
+
+        //Registering Buttons
 
         playButton = mainMenuDoc.rootVisualElement.Q("Play__button") as Button;
         playButton.RegisterCallback<ClickEvent>(OpenClassSelector);
@@ -41,23 +49,49 @@ public class MainMenu_Ui : MonoBehaviour
         testButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
         testButton.RegisterCallback<ClickEvent>(ClassSelect);
 
-        ClassSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
+        //Registering VisualElements
+
+        classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
+        backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
     }
     private void OpenClassSelector(ClickEvent evt) //play button
     {
-        if (ClassSelectMenu.ClassListContains("ClassSelectOffScreen"))
+        AnimateBackgroundDim();
+        AnimateClassSelector();
+    }
+    private void CloseClassSelector(ClickEvent evt)
+    {
+        AnimateBackgroundDim();
+        AnimateClassSelector();
+    }
+
+    private void AnimateBackgroundDim()
+    {
+        //Check if its on screen or off screen before animating it
+        if (backgroundDim.ClassListContains("backGroundDimOff"))
         {
-            ClassSelectMenu.RemoveFromClassList("ClassSelectOffScreen");
-            ClassSelectMenu.AddToClassList("ClassSelectOnScreen");
+            backgroundDim.RemoveFromClassList("backGroundDimOff");
+            backgroundDim.AddToClassList("backGroundDimOn");
+        }
+        else if (backgroundDim.ClassListContains("backGroundDimOn"))
+        {
+            backgroundDim.RemoveFromClassList("backGroundDimOn");
+            backgroundDim.AddToClassList("backGroundDimOff");
         }
     }
 
-    private void CloseClassSelector(ClickEvent evt)
+    private void AnimateClassSelector()
     {
-        if (ClassSelectMenu.ClassListContains("ClassSelectOnScreen"))
+        //Check if its on screen or off screen before animating it
+        if (classSelectMenu.ClassListContains("ClassSelectOnScreen"))
         {
-            ClassSelectMenu.RemoveFromClassList("ClassSelectOnScreen");
-            ClassSelectMenu.AddToClassList("ClassSelectOffScreen");
+            classSelectMenu.RemoveFromClassList("ClassSelectOnScreen");
+            classSelectMenu.AddToClassList("ClassSelectOffScreen");
+        }
+        else if (classSelectMenu.ClassListContains("ClassSelectOffScreen"))
+        {
+            classSelectMenu.RemoveFromClassList("ClassSelectOffScreen");
+            classSelectMenu.AddToClassList("ClassSelectOnScreen");
         }
     }
 
@@ -68,19 +102,13 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void SceneTransition()
     {
-        Debug.Log("ChangeScene");
-        SceneManager.LoadScene("Game", LoadSceneMode.Single);
+        SceneManager.LoadScene("OutdoorsScene", LoadSceneMode.Single);
     }
 
     private void QuitButton(ClickEvent evt) //quit button
     {
         Application.Quit();
     }
-    void Update()
-    {
-
-    }
-
 }
 
 
