@@ -1,0 +1,31 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
+    <ui:VisualElement name="UpperHalfContainer" style="flex-grow: 1;" />
+    <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1;">
+        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 1; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: stretch;">
+            <ui:VisualElement name="PlayerStatusBackground" style="flex-grow: 1; bottom: 0; position: absolute; right: 278px; left: 0; top: auto; background-image: none; -unity-background-scale-mode: stretch-to-fill; align-items: stretch; justify-content: center; align-self: auto; align-content: auto; height: 30%; flex-direction: row;">
+                <ui:VisualElement name="Icons" class="PlayerStatusColumn" style="flex-grow: 0; align-content: auto; justify-content: center; align-items: flex-start; align-self: stretch;">
+                    <ui:VisualElement name="HealthBarIconSpaceFiller" class="HealthBarIcon" style="position: relative; min-width: 25px; background-image: none;" />
+                    <ui:VisualElement name="StaminaBarIcon" class="HealthBarIcon" style="bottom: 0; right: 0; background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=8228938214290033325&amp;guid=94261d617036d214bac19e9276136f7d&amp;type=3#console.warnicon&quot;); -unity-background-scale-mode: scale-to-fit;" />
+                    <ui:VisualElement name="HealthBarIcon" class="HealthBarIcon" style="position: relative; min-width: 25px;" />
+                    <ui:VisualElement name="HealthBarIconSpaceFiller" class="HealthBarIcon" style="position: relative; min-width: 25px; background-image: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="Bars" class="PlayerStatusColumn">
+                    <ui:VisualElement name="HealthBarVaueTextContainer" class="HealthBarText" style="flex-grow: 0; flex-direction: row; align-self: flex-start; align-items: flex-start; justify-content: flex-start; align-content: auto; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;">
+                        <ui:Label text="X" name="HealthBarValueText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        <ui:Label text="/" name="HealthBarDividerText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        <ui:Label text="Y" name="HealthBarMaxValueText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                    </ui:VisualElement>
+                    <ui:ProgressBar value="22" name="HealthBar" style="bottom: 0; right: 0; left: 0; position: relative; margin-bottom: 0; margin-top: 0;" />
+                    <ui:ProgressBar value="22" name="StaminaBar" style="bottom: 0; right: 0; left: 0; position: relative; margin-bottom: 0; margin-top: 0;" />
+                    <ui:VisualElement name="StaminaBarValueTextContainer" class="HealthBarText" style="flex-grow: 0; flex-direction: row; align-self: flex-start; align-items: auto; align-content: auto; justify-content: flex-start; top: auto; left: auto; right: auto;">
+                        <ui:Label text="X" name="StaminaBarValueText" class="HealthBarText" style="padding-top: 0; margin-top: 0; padding-bottom: 0; margin-bottom: 0; margin-right: 0; margin-left: 0;" />
+                        <ui:Label text="/" name="StaminaBarDividerText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        <ui:Label text="Y" name="StaminaBarMaxValueText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="AbilitiesStatusContainer" style="flex-grow: 1;" />
+    </ui:VisualElement>
+</ui:UXML>
