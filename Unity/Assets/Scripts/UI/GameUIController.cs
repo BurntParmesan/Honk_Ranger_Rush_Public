@@ -2,9 +2,16 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using Mono.Cecil;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.Search;
+using UnityEditor.UIElements;
 // File Created: 12/09/2025
 // Author: Félix Turgeon
 // Handles events to and from the GameUI UI Document.
+
+// Ver. 0.01: 13/09/2025: AuthorName
+// +Added support for abilities, using a temporary DummyAbility class
 
 public class GameUIController : MonoBehaviour
 {
@@ -43,6 +50,19 @@ public class GameUIController : MonoBehaviour
             StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
             OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
             OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
+
+            //Abilities
+
+            var AbilitiesContainer = GameUI.rootVisualElement.Q("AbilitiesStatusContainer");
+
+            ////this is temporary, will be replaced when I know more about how the player's abilities are detailed - FT
+            ////currently only a binding for the keybind is set
+            AbilitiesContainer.Q("SpecialAbility").dataSource = Abilities[0];
+            AbilitiesContainer.Q("PhysicalAbility").dataSource = Abilities[1];
+            AbilitiesContainer.Q("RangedAbility").dataSource = Abilities[2];
+            AbilitiesContainer.Q("OtherAbility").dataSource = Abilities[3];
+
+
         }
         else
         {
@@ -117,7 +137,10 @@ public class GameUIController : MonoBehaviour
     /// </summary>
     public UnityEvent<float> OnMaxStaminaChanged;
 
-    //temporary event initialization, remove once events are moved
+    //temporary event initialization and data for binding, remove once other systems are configured
+
+    public List<DummyAbility> Abilities;
+
     public bool Sent = false;
     void Awake()
     {
@@ -125,6 +148,12 @@ public class GameUIController : MonoBehaviour
         OnStaminaChanged = new UnityEvent<float, float>();
         OnMaxHealthChanged = new UnityEvent<float>();
         OnMaxStaminaChanged = new UnityEvent<float>();
+
+        Abilities = new List<DummyAbility>();
+        Abilities.Add(new DummyAbility() { keybind = "1"});
+        Abilities.Add(new DummyAbility() { keybind = "2"});
+        Abilities.Add(new DummyAbility() { keybind = "3"});
+        Abilities.Add(new DummyAbility() { keybind = "4"});
     }
 
 }

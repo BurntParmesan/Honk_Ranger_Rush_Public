@@ -1,8 +1,9 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="Abillity" src="project://database/Assets/UI%20Toolkit/GameUI/Abillity.uxml?fileID=9197481963319205126&amp;guid=afcb17f25a25bb046ad5b890db62a4ac&amp;type=3#Abillity" />
     <Style src="project://database/Assets/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
     <ui:VisualElement name="UpperHalfContainer" style="flex-grow: 1;" />
-    <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1;">
-        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 1; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: stretch;">
+    <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1; align-items: auto; align-content: center; align-self: stretch; justify-content: space-between;">
+        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 0.5; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: stretch; flex-shrink: 0;">
             <ui:VisualElement name="PlayerStatusBackground" style="flex-grow: 1; bottom: 0; position: absolute; right: 278px; left: 0; top: auto; background-image: none; -unity-background-scale-mode: stretch-to-fill; align-items: stretch; justify-content: center; align-self: auto; align-content: auto; height: 30%; flex-direction: row;">
                 <ui:VisualElement name="Icons" class="PlayerStatusColumn" style="flex-grow: 0; align-content: auto; justify-content: center; align-items: flex-start; align-self: stretch;">
                     <ui:VisualElement name="HealthBarIconSpaceFiller" class="HealthBarIcon" style="position: relative; min-width: 25px; background-image: none;" />
@@ -10,7 +11,7 @@
                     <ui:VisualElement name="HealthBarIcon" class="HealthBarIcon" style="position: relative; min-width: 25px;" />
                     <ui:VisualElement name="HealthBarIconSpaceFiller" class="HealthBarIcon" style="position: relative; min-width: 25px; background-image: none;" />
                 </ui:VisualElement>
-                <ui:VisualElement name="Bars" class="PlayerStatusColumn">
+                <ui:VisualElement name="Bars" enabled="true" class="PlayerStatusColumn">
                     <ui:VisualElement name="HealthBarVaueTextContainer" class="HealthBarText" style="flex-grow: 0; flex-direction: row; align-self: flex-start; align-items: flex-start; justify-content: flex-start; align-content: auto; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;">
                         <ui:Label text="X" name="HealthBarValueText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
                         <ui:Label text="/" name="HealthBarDividerText" class="HealthBarText" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
@@ -26,6 +27,11 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="AbilitiesStatusContainer" style="flex-grow: 1;" />
+        <ui:VisualElement name="AbilitiesStatusContainer" style="flex-grow: 0.5; align-content: flex-start; align-items: flex-end; justify-content: space-between; align-self: flex-end; flex-direction: row; flex-shrink: 1; flex-wrap: nowrap; max-width: 25%; max-height: 25%;">
+            <ui:Instance template="Abillity" name="OtherAbility" style="flex-grow: 0; align-items: auto; justify-content: space-evenly; align-self: auto; align-content: auto;" />
+            <ui:Instance template="Abillity" name="RangedAbility" />
+            <ui:Instance template="Abillity" name="PhysicalAbility" />
+            <ui:Instance template="Abillity" name="SpecialAbility" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
