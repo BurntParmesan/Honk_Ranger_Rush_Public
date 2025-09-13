@@ -13,6 +13,9 @@ using UnityEditor.UIElements;
 // Ver. 0.01: 13/09/2025: AuthorName
 // +Added support for abilities, using a temporary DummyAbility class
 
+// Ver. 0.02: 13/09/2025: AuthorName
+// +Added support for Area info, using a temporary DummyArea class
+// +Slightly reworked abilities to support more bindings
 public class GameUIController : MonoBehaviour
 {
     private UIDocument GameUI;
@@ -57,11 +60,18 @@ public class GameUIController : MonoBehaviour
 
             ////this is temporary, will be replaced when I know more about how the player's abilities are detailed - FT
             ////currently only a binding for the keybind is set
-            AbilitiesContainer.Q("SpecialAbility").dataSource = Abilities[0];
-            AbilitiesContainer.Q("PhysicalAbility").dataSource = Abilities[1];
-            AbilitiesContainer.Q("RangedAbility").dataSource = Abilities[2];
-            AbilitiesContainer.Q("OtherAbility").dataSource = Abilities[3];
+            AbilitiesContainer.Q("SpecialAbility").dataSource = PlayerData.Abilities[0];
+            AbilitiesContainer.Q("PhysicalAbility").dataSource = PlayerData.Abilities[1];
+            AbilitiesContainer.Q("RangedAbility").dataSource = PlayerData.Abilities[2];
+            AbilitiesContainer.Q("OtherAbility").dataSource = PlayerData.Abilities[3];
 
+
+            //Top info bar
+            var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
+            var LevelLabel = GameUI.rootVisualElement.Q("LevelLabel");
+
+            LevelLabel.dataSource = AreaInfo;
+            AreaLabel.dataSource = AreaInfo;
 
         }
         else
@@ -74,8 +84,10 @@ public class GameUIController : MonoBehaviour
     void Update()
     {
         //Temporary, just here so events can be fired for testing
-        if (Time.fixedTime > 5 && !Sent)
+        if (Time.fixedTime > 1 && !Sent)
         {
+            OnMaxHealthChanged.Invoke(HealthBar.highValue);
+            OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
             OnHealthChanged.Invoke(HealthBar.value, HealthBar.value - 5);
             OnStaminaChanged.Invoke(StaminaBar.value, StaminaBar.value - 10);
             Sent = true;
@@ -138,8 +150,8 @@ public class GameUIController : MonoBehaviour
     public UnityEvent<float> OnMaxStaminaChanged;
 
     //temporary event initialization and data for binding, remove once other systems are configured
-
-    public List<DummyAbility> Abilities;
+    public DummyPlayerData PlayerData;
+    public DummyAreaInfo AreaInfo;
 
     public bool Sent = false;
     void Awake()
@@ -149,11 +161,8 @@ public class GameUIController : MonoBehaviour
         OnMaxHealthChanged = new UnityEvent<float>();
         OnMaxStaminaChanged = new UnityEvent<float>();
 
-        Abilities = new List<DummyAbility>();
-        Abilities.Add(new DummyAbility() { keybind = "1"});
-        Abilities.Add(new DummyAbility() { keybind = "2"});
-        Abilities.Add(new DummyAbility() { keybind = "3"});
-        Abilities.Add(new DummyAbility() { keybind = "4"});
+        AreaInfo = GetComponent<DummyAreaInfo>();
+        PlayerData = GetComponent<DummyPlayerData>();
     }
 
 }
