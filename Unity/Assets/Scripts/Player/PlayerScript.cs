@@ -42,7 +42,7 @@ public class PlayerScript : MonoBehaviour
         Vector3 tempMoveValue = moveAction.ReadValue<Vector2>();
         tempMoveValue.z = tempMoveValue.y;
         tempMoveValue.y = 0;
-        float currentAngle = Mathf.Atan2(tempMoveValue.z, tempMoveValue.y) * Mathf.Rad2Deg;
+        float currentAngle = Mathf.Atan2(tempMoveValue.z, tempMoveValue.x) * Mathf.Rad2Deg;
         if (tempMoveValue != Vector3.zero)
         {
             Move(tempMoveValue);
