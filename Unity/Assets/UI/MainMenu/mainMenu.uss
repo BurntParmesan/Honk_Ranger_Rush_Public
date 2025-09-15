@@ -35,3 +35,61 @@
     background-color: rgba(47, 45, 53, 0.67);
     transition-duration: 0.5s;
 }
+
+.playButtonOnScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 50%;
+    transition-duration: 0.5s, 0.5s;
+    transition-property: all, position;
+}
+
+.playButtonOffScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 50%;
+    left: -20%;
+    transition-duration: 0.5s, 0.5s;
+    transition-property: all, position;
+}
+
+.optionsButtonOnScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 57%;
+}
+
+.quitButtonOnScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 64%;
+}
+
+.gameNameOnScreen {
+    flex-grow: 1;
+    position: absolute;
+    width: 75%;
+    height: 25%;
+    top: 15%;
+    right: auto;
+    align-self: center;
+    background-color: rgba(67, 67, 67, 0.71);
+    transition-duration: 0.5s;
+}
+
+.gameNameOffScreen {
+    flex-grow: 1;
+    position: absolute;
+    width: 75%;
+    height: 25%;
+    top: 15%;
+    right: auto;
+    align-self: center;
+    background-color: rgba(67, 67, 67, 0.71);
+    translate: 0 -200%;
+    transition-duration: 0.5s;
+}

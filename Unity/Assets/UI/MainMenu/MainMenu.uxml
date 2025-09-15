@@ -1,10 +1,12 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/MainMenu/mainMenu.uss?fileID=7433441132597879392&amp;guid=f556cc59aca2cbe4bb12ee1cd451435d&amp;type=3#mainMenu" />
     <ui:VisualElement name="MainMenu" style="flex-grow: 1;">
-        <ui:Button text="Play" name="Play__button" style="width: 15%; position: absolute; font-size: 36px; top: 50%;" />
-        <ui:Button text="Options" name="Options__button" style="width: 15%; position: absolute; font-size: 36px; top: 57%;" />
-        <ui:Button text="Quit" name="Quit__button" style="width: 15%; position: absolute; font-size: 36px; top: 64%;" />
-        <ui:VisualElement name="GameTitle" style="flex-grow: 1; position: absolute; width: 75%; height: 25%; top: 15%; right: auto; align-self: center; background-color: rgba(67, 67, 67, 0.71);">
+        <ui:VisualElement name="PlayButton" style="flex-grow: 1; position: absolute; width: 100%; height: auto; top: 50%;">
+            <ui:Button text="Play" name="Play__button" class="playButtonOnScreen" style="top: 50%; width: 15%; transition-property: all; transition-duration: 0.5s; font-size: 36px;" />
+        </ui:VisualElement>
+        <ui:Button text="Options" name="Options__button" class="optionsButtonOnScreen" />
+        <ui:Button text="Quit" name="Quit__button" class="quitButtonOnScreen" />
+        <ui:VisualElement name="GameTitle" class="gameNameOnScreen" style="transition-timing-function: ease-in-sine;">
             <ui:Label text="Game Name" style="align-self: center; background-color: rgba(0, 0, 0, 0); color: rgb(255, 255, 255); -unity-font-definition: url(&quot;project://database/Library/unity%20default%20resources?fileID=10102&amp;guid=0000000000000000e000000000000000&amp;type=0#LegacyRuntime&quot;); font-size: 216px;" />
         </ui:VisualElement>
         <ui:VisualElement name="BackgroundDim" picking-mode="Ignore" class="backGroundDimOff" style="flex-grow: 1; position: absolute; width: 100%; height: 100%;" />

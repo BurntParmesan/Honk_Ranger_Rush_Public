@@ -21,23 +21,32 @@ public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
     private UIDocument mainMenuDoc;
+    //private StyleSheet styleSheet;
 
     //VisualElements
     private VisualElement classSelectMenu;
     private VisualElement backgroundDim;
+    private VisualElement gameTitle;
 
     //Buttons
     private Button playButton;
     private Button backButton;
     private Button testButton;
 
-    //Test
+    //
+    private List<VisualElement> visualElements = new List<VisualElement>();
+    private Dictionary<VisualElement, string> initialState = new Dictionary<VisualElement, string>();
+    private Dictionary<VisualElement, string> animatedState = new Dictionary<VisualElement, string>();
+
+    //
+    private bool onScreen = true;
+
+    //GameManager
     public GameManager manager;
 
     void Start()
     {
         //Register Doc
-
         mainMenuDoc = GetComponent<UIDocument>();
 
         //Registering Buttons
@@ -55,17 +64,78 @@ public class MainMenu_Ui : MonoBehaviour
 
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
+        gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
+
+        AddAnimations();
     }
+
+    private void AddAnimations()
+    {
+        //Play button animations
+        initialState.Add(playButton, "playButtonOnScreen");
+        animatedState.Add(playButton, "playButtonOffScreen");
+        visualElements.Add(playButton);
+
+        //Background dim animations
+        initialState.Add(backgroundDim, "backGroundDimOff");
+        animatedState.Add(backgroundDim, "backGroundDimOn");
+        visualElements.Add(backgroundDim);
+
+        //Class select animations
+        initialState.Add(classSelectMenu, "ClassSelectOffScreen");
+        animatedState.Add(classSelectMenu, "ClassSelectOnScreen");
+        visualElements.Add(classSelectMenu);
+
+        //Game name animations
+        initialState.Add(gameTitle, "gameNameOnScreen");
+        animatedState.Add(gameTitle, "gameNameOffScreen");
+        visualElements.Add(gameTitle);
+    }
+
     private void OpenClassSelector(ClickEvent evt) //play button
     {
-        AnimateBackgroundDim();
-        AnimateClassSelector();
+        ToggleOnScreenAnimation();
+        //AnimateBackgroundDim();
+        //AnimateClassSelector();
+        //AnimateGameName();
     }
     private void CloseClassSelector(ClickEvent evt)
     {
-        AnimateBackgroundDim();
-        AnimateClassSelector();
+        ToggleOnScreenAnimation();
+        //AnimateBackgroundDim();
+        //AnimateClassSelector();
+        //AnimateGameName();
     }
+
+    private void ToggleOnScreenAnimation()
+    {
+        string addAnimName;
+        string removeAnimName;
+
+        foreach (VisualElement visualElement in visualElements)
+        {
+            if (onScreen)
+            {
+                addAnimName = animatedState[visualElement];
+                removeAnimName = initialState[visualElement];
+                visualElement.AddToClassList(addAnimName);
+                visualElement.RemoveFromClassList(removeAnimName);
+                backgroundDim.pickingMode = PickingMode.Position;
+            }
+            else
+            {
+                addAnimName = initialState[visualElement];
+                removeAnimName = animatedState[visualElement];
+                visualElement.AddToClassList(addAnimName);
+                visualElement.RemoveFromClassList(removeAnimName);
+                backgroundDim.pickingMode = PickingMode.Ignore;
+            }
+
+        }
+
+        onScreen = !onScreen;
+    }
+
 
     private void AnimateBackgroundDim()
     {
@@ -98,6 +168,22 @@ public class MainMenu_Ui : MonoBehaviour
         {
             classSelectMenu.RemoveFromClassList("ClassSelectOffScreen");
             classSelectMenu.AddToClassList("ClassSelectOnScreen");
+
+        }
+    }
+
+    private void AnimateGameName()
+    {
+        if (gameTitle.ClassListContains("gameNameOnScreen"))
+        {
+            gameTitle.RemoveFromClassList("gameNameOnScreen");
+            gameTitle.AddToClassList("gameNameOffScreen");
+
+        }
+        else if (gameTitle.ClassListContains("gameNameOffScreen"))
+        {
+            gameTitle.RemoveFromClassList("gameNameOffScreen");
+            gameTitle.AddToClassList("gameNameOnScreen");
         }
     }
 
