@@ -22,7 +22,8 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject shopButtonPrefab;
     public GameObject bossButtonPrefab;
     public GameObject generateMapButtonPrefab;
-    public List<int> numbOfNodes;
+    //TODO public range of how many nodes there should be on each floor
+
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
     List<GameObject> lineConnections = new List<GameObject>();
@@ -96,72 +97,42 @@ public class OverworldMapHandler : MonoBehaviour
     {
         
         RectTransform rectTransform;
+        System.Random rand = new System.Random();
+        GameObject button;
         //TODO make a function for all this logic
 
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)//TODO find better solution in the future instead of hardcoded numbers
         {
-            GameObject button = new GameObject();
-            button = (GameObject)Instantiate(combatButtonPrefab);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(-5.5f, (i * 4) - 4, 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
+            button=GenerateNodeButton(combatButtonPrefab, new Vector3(-5.5f, (i * 4) - 4, 0));//TODO find better solution in the future instead of hardcoded numbers
+            button.GetComponent<Button>().enabled = true;
             button.GetComponent<IPulse>()?.StartPulseEffect();
             AddOrUpdateFloorNode(floorNodes, 0, button);
         }
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
         {
-            GameObject button = new GameObject();
-            System.Random rnd = new System.Random();
-            button = (GameObject)Instantiate(randomButtonPrefabs[rnd.Next(randomButtonPrefabs.Count)]);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(-2.5f, (i * 2) - rnd.Next(2, 4), 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
-            button.GetComponent<Button>().enabled = false;
+            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(-2.5f, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
             AddOrUpdateFloorNode(floorNodes, 1, button);
         }
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
         {
-            GameObject button = new GameObject();
-            System.Random rnd = new System.Random();
-            button = (GameObject)Instantiate(randomButtonPrefabs[rnd.Next(randomButtonPrefabs.Count)]);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(0, (i * 2) - rnd.Next(2, 4), 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
-            button.GetComponent<Button>().enabled = false;
+            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(0, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
             AddOrUpdateFloorNode(floorNodes, 2, button);
         }
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
         {
-            GameObject button = new GameObject();
-            System.Random rnd = new System.Random();
-            button = (GameObject)Instantiate(randomButtonPrefabs[rnd.Next(randomButtonPrefabs.Count)]);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(2.5f, (i * 2) - rnd.Next(2,4), 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
-            button.GetComponent<Button>().enabled = false;
+            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(2.5f, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
             AddOrUpdateFloorNode(floorNodes, 3, button);
         }
         {
-            GameObject button = new GameObject();
-            button = (GameObject)Instantiate(bossButtonPrefab);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(5.5f, 0, 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
-            button.GetComponent<Button>().enabled = false;
+            button = GenerateNodeButton(bossButtonPrefab, new Vector3(5.5f, 0, 0));//TODO find better solution in the future instead of hardcoded numbers
             AddOrUpdateFloorNode(floorNodes, 4, button);
         }
         {
             //TODO for testing ***REMOVE***
-            GameObject button = new GameObject();
             button = (GameObject)Instantiate(generateMapButtonPrefab);
             rectTransform = button.gameObject.GetComponent<RectTransform>();
             rectTransform.SetParent(mapCanvas.transform);
@@ -174,7 +145,7 @@ public class OverworldMapHandler : MonoBehaviour
 
     GameObject GenerateNodeButton(GameObject nodeType, Vector3 pos)
     {
-        GameObject button = new GameObject();
+        GameObject button;
         RectTransform rectTransform;
 
         button = (GameObject)Instantiate(nodeType);
