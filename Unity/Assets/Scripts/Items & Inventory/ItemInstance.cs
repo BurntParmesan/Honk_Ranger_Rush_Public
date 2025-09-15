@@ -1,0 +1,34 @@
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+
+// File Created: 11/09/2025
+// Author: Michael Vogl
+// A script representing an item which exists in the world
+//
+// Ver. 0.01: 11/09/2025: Michael Vogl
+// +Added private variables and getters to access the item's quantity, durability and definition
+// +Added an Init and ItemInstance constructor to initialize the item
+
+public class ItemInstance : MonoBehaviour
+{
+    private ItemDefinition myDefinition;
+    private int itemQuantity;
+    private int itemDurability;
+    public ItemDefinition Definition { get { return myDefinition; } }
+    public int ItemQuantity { get { return itemQuantity; } }
+    public int ItemDurability { get { return itemDurability; } }
+
+    //Initializes the ItemInstance by giving it the attributes of its given definition
+    //-Separate from ItemInstance constructor so that it can be run whenever if needed
+    public void Init(ItemDefinition definition)
+    {
+        myDefinition = definition;
+    }
+
+    //Constructor for an ItemInstance
+    public ItemInstance(ItemDefinition definition)
+    {
+        Init(definition);
+    }
+}
