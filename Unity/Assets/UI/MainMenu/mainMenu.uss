@@ -41,6 +41,12 @@
     position: absolute;
     font-size: 36px;
     top: 57%;
+    transition-duration: 0.5s;
+}
+
+.optionsButtonOffScreen {
+    translate: -110% 0;
+    transition-duration: 0.5s;
 }
 
 .quitButtonOnScreen {

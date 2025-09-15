@@ -30,7 +30,8 @@ public class MainMenu_Ui : MonoBehaviour
     //Buttons
     private Button playButton;
     private Button backButton;
-    private Button testButton;
+    private Button optionsButton;
+    private Button testButton; //Class 1 selector
 
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
@@ -59,6 +60,9 @@ public class MainMenu_Ui : MonoBehaviour
         testButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
         testButton.RegisterCallback<ClickEvent>(ClassSelect);
 
+        optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
+        //TODO Implement options menu
+
         //Registering VisualElements
 
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
@@ -76,6 +80,11 @@ public class MainMenu_Ui : MonoBehaviour
         animatedState.Add(playButton, "playButtonOffScreen");
         visualElements.Add(playButton);
 
+        //Options button animations
+        initialState.Add(optionsButton, "optionsButtonOnScreen");
+        animatedState.Add(optionsButton, "optionsButtonOffScreen");
+        visualElements.Add(optionsButton);
+
         //Background dim animations
         initialState.Add(backgroundDim, "backGroundDimOff");
         animatedState.Add(backgroundDim, "backGroundDimOn");
@@ -90,6 +99,7 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(gameTitle, "gameNameOnScreen");
         animatedState.Add(gameTitle, "gameNameOffScreen");
         visualElements.Add(gameTitle);
+ 
     }
 
     private void OpenClassSelector(ClickEvent evt) //play button

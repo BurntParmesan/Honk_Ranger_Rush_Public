@@ -2,7 +2,7 @@
     <Style src="project://database/Assets/UI/MainMenu/mainMenu.uss?fileID=7433441132597879392&amp;guid=f556cc59aca2cbe4bb12ee1cd451435d&amp;type=3#mainMenu" />
     <ui:VisualElement name="MainMenu" style="flex-grow: 1;">
         <ui:Button text="Play" name="Play__button" class="playButtonOnScreen" />
-        <ui:Button text="Options" name="Options__button" class="optionsButtonOnScreen" />
+        <ui:Button text="Options" name="Options__button" class="optionsButtonOnScreen" style="transition-duration: 0.5s;" />
         <ui:Button text="Quit" name="Quit__button" class="quitButtonOnScreen" />
         <ui:VisualElement name="GameTitle" class="gameNameOnScreen" style="transition-timing-function: ease-in-sine;">
             <ui:Label text="Game Name" style="align-self: center; background-color: rgba(0, 0, 0, 0); color: rgb(255, 255, 255); -unity-font-definition: url(&quot;project://database/Library/unity%20default%20resources?fileID=10102&amp;guid=0000000000000000e000000000000000&amp;type=0#LegacyRuntime&quot;); font-size: 216px;" />
