@@ -8,7 +8,9 @@ using System.Collections.Generic;
 //
 // Ver. 0.01: 11/09/2025: Michael Vogl
 // +Added reference to the item instance
-// +
+//
+// Ver. 0.02: 15/09/2025: Michael Vogl
+// +MonoBehaviour now initializes itself if an object is being placed in the world rather than being spawned
 
 public class WorldItem : MonoBehaviour
 {
@@ -22,8 +24,18 @@ public class WorldItem : MonoBehaviour
         Instantiate(myInstance.Definition.itemPrefab, transform.position, Quaternion.identity);
     }
 
+    //Constructor for this thing. Calls Init when spawned in
     public WorldItem(ItemInstance newInstance)
     {
         Init(newInstance);
+    }
+
+    //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object
+    public void Start()
+    {
+        if (!myInstance)
+        {
+            myInstance = gameObject.GetComponent<ItemInstance>();
+        }
     }
 }
