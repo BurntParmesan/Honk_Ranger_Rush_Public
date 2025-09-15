@@ -13,6 +13,8 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.01: 12/09/2025: Daniel Azevedo
 // +Created file, addded transitions from example UI I created.
+// 15/09/2025: Daniel Azevedo
+// +Added safety features to prevent buttons from being clicked when dim is up
 //
 
 public class MainMenu_Ui : MonoBehaviour
@@ -72,11 +74,15 @@ public class MainMenu_Ui : MonoBehaviour
         {
             backgroundDim.RemoveFromClassList("backGroundDimOff");
             backgroundDim.AddToClassList("backGroundDimOn");
+            //Prevents buttons behind dim from being clicked
+            backgroundDim.pickingMode = PickingMode.Position;
         }
         else if (backgroundDim.ClassListContains("backGroundDimOn"))
         {
             backgroundDim.RemoveFromClassList("backGroundDimOn");
             backgroundDim.AddToClassList("backGroundDimOff");
+            //Allows buttons behind dim from being clicked
+            backgroundDim.pickingMode = PickingMode.Ignore;
         }
     }
 
