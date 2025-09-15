@@ -21,7 +21,6 @@ public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
     private UIDocument mainMenuDoc;
-    //private StyleSheet styleSheet;
 
     //VisualElements
     private VisualElement classSelectMenu;
@@ -33,12 +32,12 @@ public class MainMenu_Ui : MonoBehaviour
     private Button backButton;
     private Button testButton;
 
-    //
+    //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
     private Dictionary<VisualElement, string> initialState = new Dictionary<VisualElement, string>();
     private Dictionary<VisualElement, string> animatedState = new Dictionary<VisualElement, string>();
 
-    //
+    //Variables
     private bool onScreen = true;
 
     //GameManager
@@ -66,6 +65,7 @@ public class MainMenu_Ui : MonoBehaviour
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
         gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
 
+        //Initializing Animations
         AddAnimations();
     }
 
@@ -95,16 +95,10 @@ public class MainMenu_Ui : MonoBehaviour
     private void OpenClassSelector(ClickEvent evt) //play button
     {
         ToggleOnScreenAnimation();
-        //AnimateBackgroundDim();
-        //AnimateClassSelector();
-        //AnimateGameName();
     }
     private void CloseClassSelector(ClickEvent evt)
     {
         ToggleOnScreenAnimation();
-        //AnimateBackgroundDim();
-        //AnimateClassSelector();
-        //AnimateGameName();
     }
 
     private void ToggleOnScreenAnimation()
@@ -134,57 +128,6 @@ public class MainMenu_Ui : MonoBehaviour
         }
 
         onScreen = !onScreen;
-    }
-
-
-    private void AnimateBackgroundDim()
-    {
-        //Check if its on screen or off screen before animating it
-        if (backgroundDim.ClassListContains("backGroundDimOff"))
-        {
-            backgroundDim.RemoveFromClassList("backGroundDimOff");
-            backgroundDim.AddToClassList("backGroundDimOn");
-            //Prevents buttons behind dim from being clicked
-            backgroundDim.pickingMode = PickingMode.Position;
-        }
-        else if (backgroundDim.ClassListContains("backGroundDimOn"))
-        {
-            backgroundDim.RemoveFromClassList("backGroundDimOn");
-            backgroundDim.AddToClassList("backGroundDimOff");
-            //Allows buttons behind dim from being clicked
-            backgroundDim.pickingMode = PickingMode.Ignore;
-        }
-    }
-
-    private void AnimateClassSelector()
-    {
-        //Check if its on screen or off screen before animating it
-        if (classSelectMenu.ClassListContains("ClassSelectOnScreen"))
-        {
-            classSelectMenu.RemoveFromClassList("ClassSelectOnScreen");
-            classSelectMenu.AddToClassList("ClassSelectOffScreen");
-        }
-        else if (classSelectMenu.ClassListContains("ClassSelectOffScreen"))
-        {
-            classSelectMenu.RemoveFromClassList("ClassSelectOffScreen");
-            classSelectMenu.AddToClassList("ClassSelectOnScreen");
-
-        }
-    }
-
-    private void AnimateGameName()
-    {
-        if (gameTitle.ClassListContains("gameNameOnScreen"))
-        {
-            gameTitle.RemoveFromClassList("gameNameOnScreen");
-            gameTitle.AddToClassList("gameNameOffScreen");
-
-        }
-        else if (gameTitle.ClassListContains("gameNameOffScreen"))
-        {
-            gameTitle.RemoveFromClassList("gameNameOffScreen");
-            gameTitle.AddToClassList("gameNameOnScreen");
-        }
     }
 
     private void ClassSelect(ClickEvent evt) // Scene transition
