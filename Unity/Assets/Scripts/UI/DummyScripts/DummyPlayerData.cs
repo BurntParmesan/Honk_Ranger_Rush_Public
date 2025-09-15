@@ -3,22 +3,19 @@ using System.Collections.Generic;
 using UnityEngine;
 // File Created: 13/09/2025
 // Author: Félix Turgeon
-// A temporary class to create and test data binding to the ui for weapons and abilities. Serves no real function.
-
-
-
+// A few temporary classes to create and test data binding to the ui. Serves no real function and should be removed when possible.
+//
+// Ver. 0.01: 14/09/2025: Félix Turgeon
+// +Added DummyPlayerData, and DummyItem.
 
 
 public class DummyPlayerData : MonoBehaviour
 {
     public List<DummyAbility> Abilities;
+    public List<DummyItem> Items;
 
-    private void Start()
-    {
-        
-    }
 }
-[CreateAssetMenu(fileName = "DummyAbility", menuName = "ScriptableObjects/DummyAbilityObject", order = 2)]
+[CreateAssetMenu(fileName = "DummyAbility", menuName = "UIDummies/DummyAbility", order = 2)]
 public class DummyAbility : ScriptableObject
 {
 
@@ -28,17 +25,14 @@ public class DummyAbility : ScriptableObject
 
     public float cooldown;
 
-    public bool ready;
+    public bool ready;  
+    
+}
+[CreateAssetMenu(fileName = "DummyItem", menuName = "UIDummies/DummyItem", order = 2)]
+public class DummyItem : ScriptableObject
+{
+    public string ItemName;
+    public string ItemDescription;
+    public Texture2D UIIcon;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

@@ -277,6 +277,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  IsInventoryOpen: 0
+  SelectedItem: {fileID: 0}
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -323,6 +325,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8c8f6dc4ca4fd854dbbcd23b922a3d72, type: 2}
   - {fileID: 11400000, guid: cfb707c677d328148a09d4ab716ebec1, type: 2}
   - {fileID: 11400000, guid: 9db0060e648a2544a936c8869643b71a, type: 2}
+  Items:
+  - {fileID: 11400000, guid: c3be0177367f00a4faa3892ab8195ddf, type: 2}
+  - {fileID: 11400000, guid: 5f1000752aeb2b645a8932100db35bc2, type: 2}
 --- !u!1 &1838158608
 GameObject:
   m_ObjectHideFlags: 0

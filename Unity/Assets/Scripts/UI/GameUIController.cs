@@ -1,23 +1,27 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
-using Mono.Cecil;
-using System.Collections.Generic;
 using System.Linq;
-using UnityEditor.Search;
-using UnityEditor.UIElements;
+
 // File Created: 12/09/2025
 // Author: Félix Turgeon
 // Handles events to and from the GameUI UI Document.
-
-// Ver. 0.01: 13/09/2025: AuthorName
+//
+// Ver. 0.01: 13/09/2025: Félix Turgeon
 // +Added support for abilities, using a temporary DummyAbility class
-
-// Ver. 0.02: 13/09/2025: AuthorName
+//
+// Ver. 0.02: 13/09/2025: Félix Turgeon
 // +Added support for Area info, using a temporary DummyArea class
 // +Slightly reworked abilities to support more bindings
+//
+// Ver. 0.03: 14/09/2025: Félix Turgeon
+// +Added Inventory, Using a new DummyPlayer class
+// +Reworked abilities to use DummyPlayer
+// +Updated parts of code to better match provided template
+
 public class GameUIController : MonoBehaviour
 {
+    //UIDocument References
     private UIDocument GameUI;
 
     private ProgressBar HealthBar;
@@ -29,11 +33,19 @@ public class GameUIController : MonoBehaviour
     private Label HealthBarMaxValueText;
     private Label StaminaBarMaxValueText;
 
+    //UI states
+    public bool IsInventoryOpen;
+    public DummyItem SelectedItem;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        //Any UI related setup needs to be done within OnEnable, as the UIDocument isn't ready before then. 
     }
 
+
+    //Binds UI elements to game data and events
     void OnEnable()
     {
         if(TryGetComponent<UIDocument>(out GameUI))
@@ -54,25 +66,43 @@ public class GameUIController : MonoBehaviour
             OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
             OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
 
-            //Abilities
-
+            //Configuring Abilities
             var AbilitiesContainer = GameUI.rootVisualElement.Q("AbilitiesStatusContainer");
 
             ////this is temporary, will be replaced when I know more about how the player's abilities are detailed - FT
-            ////currently only a binding for the keybind is set
+            ////currently only a binding for the keybind, and if the ability can be used is set
             AbilitiesContainer.Q("SpecialAbility").dataSource = PlayerData.Abilities[0];
             AbilitiesContainer.Q("PhysicalAbility").dataSource = PlayerData.Abilities[1];
             AbilitiesContainer.Q("RangedAbility").dataSource = PlayerData.Abilities[2];
             AbilitiesContainer.Q("OtherAbility").dataSource = PlayerData.Abilities[3];
 
-
-            //Top info bar
+            //Configuring Top info bar
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
             var LevelLabel = GameUI.rootVisualElement.Q("LevelLabel");
 
             LevelLabel.dataSource = AreaInfo;
             AreaLabel.dataSource = AreaInfo;
 
+            var InventoryOpenButton = (Button)GameUI.rootVisualElement.Q("InventoryButton");
+            InventoryOpenButton.clicked += ToggleInventory;
+
+
+            //Configuring Inventory screen
+            var InventoryCloseButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("CloseButton");
+            InventoryCloseButton.clicked += ToggleInventory;
+
+            //inventory items
+            var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid").Children();
+
+            for (int i = 0; (i < InventoryGrid.Count() && i < PlayerData.Items.Count()); i++) {
+
+                var itemData = PlayerData.Items[i];
+                InventoryGrid.ElementAt(i).dataSource = itemData;
+
+                ((Button)InventoryGrid.ElementAt(i).Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(itemData);};
+            }
+            
+            GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel").dataSource = this;
         }
         else
         {
@@ -83,7 +113,7 @@ public class GameUIController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //Temporary, just here so events can be fired for testing
+        //The following is temporary, just here so events can be fired for testing
         if (Time.fixedTime > 1 && !Sent)
         {
             OnMaxHealthChanged.Invoke(HealthBar.highValue);
@@ -93,7 +123,7 @@ public class GameUIController : MonoBehaviour
             Sent = true;
         }
     }
-
+    
     void HandleHealthChangedEvent(float oldValue, float newValue)
     {
         HealthBar.value = newValue;
@@ -118,9 +148,22 @@ public class GameUIController : MonoBehaviour
 
     }
 
-    //TEMPORARY I PROMISE
-    //Below are events that are required for the user inteface to function
-    //Until we have a good spot for these events, I'm placing them at the end of this file.
+    //Opens the inventory if it's closed, and closes it if it's open
+    void ToggleInventory()
+    {
+        IsInventoryOpen = !IsInventoryOpen;
+        GameUI.rootVisualElement.Q("InventoryContainer").visible = IsInventoryOpen;
+    }
+
+    //Sets the selected item in the inventory
+    void SetSelectedItem(DummyItem item)
+    {
+        SelectedItem = item;
+    }
+
+    //THE FOLLOWING IS TEMPORARY I PROMISE
+    //Below are events and classes that are required for the user inteface to function.
+    //Until we have a good spot / replacements for these, I'm placing them at the end of this file.
     //-Félix Turgeon
 
     //Event declarations
@@ -149,7 +192,7 @@ public class GameUIController : MonoBehaviour
     /// </summary>
     public UnityEvent<float> OnMaxStaminaChanged;
 
-    //temporary event initialization and data for binding, remove once other systems are configured
+
     public DummyPlayerData PlayerData;
     public DummyAreaInfo AreaInfo;
 
