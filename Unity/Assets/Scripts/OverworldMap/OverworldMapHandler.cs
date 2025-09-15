@@ -8,6 +8,7 @@ using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.InputSystem.HID;
 using UnityEngine.UI;
+using UnityEngine.XR;
 using static UnityEditor.MaterialProperty;
 using static UnityEngine.Rendering.HighDefinition.CameraSettings;
 
@@ -22,13 +23,18 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject shopButtonPrefab;
     public GameObject bossButtonPrefab;
     public GameObject generateMapButtonPrefab;
-    //TODO public range of how many nodes there should be on each floor
+    public List<int> numbOfNodesPerFloor = new List<int>();
 
+    //force max number of nodes per floor
+    int maxNumbOfNodesOnFloor = 5;
+    List<Vector3> nodePosList = new List<Vector3>();
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
     List<GameObject> lineConnections = new List<GameObject>();
 
     List<GameObject> regenerateMap = new List<GameObject>();//TODO for testing ***REMOVE***
+
+    Vector2 resolution;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -39,12 +45,46 @@ public class OverworldMapHandler : MonoBehaviour
         randomButtonPrefabs.Add(eliteButtonPrefab);
         randomButtonPrefabs.Add(chestButtonPrefab);
         randomButtonPrefabs.Add(shopButtonPrefab);
+        //force max number of nodes per floor
+        for(int i=0;i< numbOfNodesPerFloor.Count; i++)
+        {
+            if (numbOfNodesPerFloor[i] > maxNumbOfNodesOnFloor)
+            {
+                numbOfNodesPerFloor[i] = maxNumbOfNodesOnFloor;
+            }
+        }
         ResetMap();
 
-        
-
+    }
+    private void Awake()
+    {
+        resolution = new Vector2(Screen.width, Screen.height);
     }
 
+    void GenerateNodePOS()
+    { 
+        Vector3 pos;
+        float distanceBetweenX = 2.5f;
+        float xVal = -5.5f;
+        System.Random rand = new System.Random();
+
+        foreach (int nmbOfNodes in numbOfNodesPerFloor)
+        {
+            if (nmbOfNodes==-1)
+            {
+                pos = new Vector3(xVal,0, 0);
+                nodePosList.Add(pos);
+            }
+            for (int i = 0; i < nmbOfNodes; i++)
+            {
+                pos = new Vector3(xVal, (i * 2) - rand.Next(2, 4), 0);
+                nodePosList.Add(pos);
+            }
+            xVal += distanceBetweenX;
+        }
+       
+        
+    }
     private void OnClickMapHandler(GameObject node)
     {
         //disable effect on all buttons
@@ -85,11 +125,17 @@ public class OverworldMapHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-       
+        if (resolution.x != Screen.width || resolution.y != Screen.height)
+        {
+            resolution.x = Screen.width;
+            resolution.y = Screen.height;
+            ResetMap();//TODO don't fully reset, need to check if node is complete
+        }
     }
     void ResetMap()
     {
         ClearMap();
+        GenerateNodePOS();
         GenerateMapNodes();
         GenerateLineConnecters();
     }
@@ -99,38 +145,42 @@ public class OverworldMapHandler : MonoBehaviour
         RectTransform rectTransform;
         System.Random rand = new System.Random();
         GameObject button;
-        //TODO make a function for all this logic
+        bool firstFloor = true;
+        int indexPOS = 0;
+        int indexFloor = 0;
 
-
-        for (int i = 0; i < 3; i++)//TODO find better solution in the future instead of hardcoded numbers
+        foreach (int numbOfNodes in numbOfNodesPerFloor)
         {
-            button=GenerateNodeButton(combatButtonPrefab, new Vector3(-5.5f, (i * 4) - 4, 0));//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().enabled = true;
-            button.GetComponent<IPulse>()?.StartPulseEffect();
-            AddOrUpdateFloorNode(floorNodes, 0, button);
+            //Boss Node
+            if (numbOfNodes == -1)
+            {
+                button = GenerateNodeButton(bossButtonPrefab, nodePosList[nodePosList.Count-1]);//this assumes that the last position is the boss node
+                AddOrUpdateFloorNode(floorNodes, indexFloor, button);
+                break;
+            }
+
+            for (int i=0; i<numbOfNodes ;i++)
+            { 
+                if (firstFloor)
+                {
+                    button = GenerateNodeButton(combatButtonPrefab, nodePosList[indexPOS]);
+                    button.GetComponent<Button>().enabled = true;
+                    button.GetComponent<IPulse>()?.StartPulseEffect();
+                }
+                else 
+                {
+                    button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], nodePosList[indexPOS]);
+                }
+
+                AddOrUpdateFloorNode(floorNodes, indexFloor, button);
+                indexPOS++;
+            }
+
+            firstFloor = false;
+            indexFloor++;
+
         }
 
-        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
-        {
-            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(-2.5f, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
-            AddOrUpdateFloorNode(floorNodes, 1, button);
-        }
-
-        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
-        {
-            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(0, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
-            AddOrUpdateFloorNode(floorNodes, 2, button);
-        }
-
-        for (int i = 0; i < 4; i++)//TODO find better solution in the future instead of hardcoded numbers
-        {
-            button = GenerateNodeButton(randomButtonPrefabs[rand.Next(randomButtonPrefabs.Count)], new Vector3(2.5f, (i * 2) - rand.Next(2, 4), 0));//TODO find better solution in the future instead of hardcoded numbers
-            AddOrUpdateFloorNode(floorNodes, 3, button);
-        }
-        {
-            button = GenerateNodeButton(bossButtonPrefab, new Vector3(5.5f, 0, 0));//TODO find better solution in the future instead of hardcoded numbers
-            AddOrUpdateFloorNode(floorNodes, 4, button);
-        }
         {
             //TODO for testing ***REMOVE***
             button = (GameObject)Instantiate(generateMapButtonPrefab);
@@ -149,6 +199,7 @@ public class OverworldMapHandler : MonoBehaviour
         RectTransform rectTransform;
 
         button = (GameObject)Instantiate(nodeType);
+        button.transform.parent = mapCanvas.transform;
         rectTransform = button.gameObject.GetComponent<RectTransform>();
         rectTransform.SetParent(mapCanvas.transform);
         rectTransform.transform.position = pos;
@@ -283,7 +334,7 @@ public class OverworldMapHandler : MonoBehaviour
             Destroy(line);
         }
         lineConnections.Clear();
-
+        nodePosList.Clear();
     }
 
 }
