@@ -3,6 +3,10 @@ using Unity.AppUI.Editor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEditor;
+using EditorStyles;
+using System.Reflection.Emit;
+using Unity.VisualScripting;
 
 // File Created: 08/09/2025
 // Author: Patrick McLaren
@@ -23,6 +27,9 @@ using UnityEngine.UI;
 // + Converted movementSpeed and RotationSpeed to Range inspector elements
 // + Serialized movementSpeed and rotationSpeed
 // + Implemented code for inventory 
+
+// Ver 0.0.4: 16/09/2025: Michael Vogl
+// + Wrote custom inspector script for debugging
 
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
@@ -51,9 +58,9 @@ public class PlayerScript : MonoBehaviour
     public Image uiItemIcon;
 
     //Inventory
-    [SerializeField] private List<InventorySlot> playerInventory;
-    [SerializeField] private InventorySlot inventorySlotA;
-    [SerializeField] private InventorySlot inventorySlotB;
+    [SerializeField][HideInInspector] private List<InventorySlot> playerInventory;
+    [SerializeField][HideInInspector] private InventorySlot inventorySlotA;
+    [SerializeField][HideInInspector] private InventorySlot inventorySlotB;
 
     void Start()
     {
@@ -137,6 +144,103 @@ public class PlayerScript : MonoBehaviour
         else
         {
             uiItemPickupCanvas.gameObject.SetActive(false);
+        }
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                    Custom Inspector                ///
+    //////////////////////////////////////////////////////////
+    [CustomEditor(typeof(PlayerScript))]
+    public class PlayerScriptInspector : Editor
+    {
+        private SerializedProperty serializedPlayerInventory;
+        private void OnEnable()
+        {
+            serializedPlayerInventory = serializedObject.FindProperty("playerInventory");
+        }
+
+        public override void OnInspectorGUI()
+        {
+            DrawDefaultInspector();
+            PlayerScript myPlayerScript = target as PlayerScript;
+
+            serializedObject.Update();
+
+            //Variable reused as the label for each GUI element
+            string label = "";
+
+            //Only bother drawing the debug stuff when the editor is running
+            if (EditorApplication.isPlaying || EditorApplication.isPaused)
+            {
+                EditorGUILayout.LabelField("The Debugginator", EditorStyles.editorStyles.headerOne);
+
+                //Show the active object in the Inspector at runtime
+                EditorGUILayout.LabelField("Item Interaction", EditorStyles.editorStyles.headerTwo);
+
+                if (myPlayerScript.PlayerInteractionTrigger.ItemPresent())
+                {
+                    label = "Active Object: " + myPlayerScript.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+                    EditorGUILayout.LabelField(label);
+
+                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    EditorGUILayout.LabelField("No active object", EditorStyles.editorStyles.italic);
+                }
+
+                //Show the inventory in the Inspector at runtime
+                EditorGUILayout.PropertyField(serializedPlayerInventory, true);
+
+                //Show item slots A and B
+                EditorGUILayout.BeginHorizontal();
+
+                //Item Slot A
+                EditorGUILayout.BeginVertical();
+                EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
+                if (myPlayerScript.inventorySlotA.isOccupied())
+                {
+                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotA.StoredItem.name, GUILayout.Width(200));
+                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
+                }
+                EditorGUILayout.EndVertical();
+
+                //Item Slot B
+                EditorGUILayout.BeginVertical();
+                EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
+                if (myPlayerScript.inventorySlotB.isOccupied())
+                {
+                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotB.StoredItem.name, GUILayout.Width(200));
+                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
+                }
+                EditorGUILayout.EndVertical();
+
+                EditorGUILayout.EndHorizontal();
+
+            }
+            else
+            {
+                EditorGUILayout.HelpBox("Debugging info will be displayed here at runtme", MessageType.Info);
+            }
+
+            //Redraw the inspector at runtime each frame
+            if (EditorApplication.isPlaying)
+            {
+                Repaint();
+            }
+
+            serializedObject.ApplyModifiedProperties();
         }
     }
 }
