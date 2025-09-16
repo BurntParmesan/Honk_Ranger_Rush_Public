@@ -22,12 +22,14 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject chestButtonPrefab;
     public GameObject shopButtonPrefab;
     public GameObject bossButtonPrefab;
+    public GameObject gooseButtonPrefab;
     public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
     public List<int> numbOfNodesPerFloor = new List<int>();
     public Image gooseArmyLine; 
 
     //force max number of nodes per floor
     int maxNumbOfNodesOnFloor = 5;
+    Vector3 gooseLineStartPOS = new Vector3(-1225, 0, 0);
     List<Vector3> nodePosList = new List<Vector3>();
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
@@ -58,9 +60,7 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
         ResetMap();
-        RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
-        //gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
-        gooseArmyLineRectTransform.transform.position = new Vector3(-10f, 0, 0);//new Vector3(-4444, -1, 0);
+        
     }
     private void Awake()
     {
@@ -70,26 +70,31 @@ public class OverworldMapHandler : MonoBehaviour
     void GenerateNodePOS()
     { 
         Vector3 pos;
-        float distanceBetweenX = 2.5f;
-        float xVal = -5.5f;
         System.Random rand = new System.Random();
 
+        int screenW = Screen.width;
+        int screenH = Screen.height;
+
+        float xVal = -0.4f*screenW;
+        float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count )*2f)* -1;
+       
         foreach (int nmbOfNodes in numbOfNodesPerFloor)
         {
-            if (nmbOfNodes==-1)
+            float yVal = -0.4f * screenH;
+            float distanceBetweenY = ((yVal / nmbOfNodes) * 2f) * -1;
+            if (nmbOfNodes == -1)
             {
-                pos = new Vector3(xVal,0, 0);
+                pos = new Vector3(xVal, 0, 0);
                 nodePosList.Add(pos);
             }
             for (int i = 0; i < nmbOfNodes; i++)
             {
-                pos = new Vector3(xVal, (i * 2) - rand.Next(2, 4), 0);
+                pos = new Vector3(rand.Next((int)xVal, (int)(xVal + (distanceBetweenX / 2))), rand.Next((int)yVal, (int)(yVal + (distanceBetweenY / 2))), 0);
                 nodePosList.Add(pos);
+                yVal += distanceBetweenY;
             }
             xVal += distanceBetweenX;
         }
-       
-        
     }
     private void OnClickMapHandler(GameObject node)
     {
@@ -124,8 +129,25 @@ public class OverworldMapHandler : MonoBehaviour
                 }
             }
         }
-        //TODO move goosearmy line
-        //TODO switch icons of buttons behind line to a goose icon
+        //move goosearmy line
+        {
+            RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
+            gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
+            Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
+            gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x+175, 0, 0);
+            //TODO switch icons of buttons behind line to a goose icon
+            foreach (var (floor, nodeList) in floorNodes)
+            {
+                for(int i=0;i< nodeList.Count; i++)
+                {
+                    if (nodeList[i].transform.position.x < gooseArmyLineRectTransform.transform.localPosition.x)
+                    {
+                        nodeList[i] = gooseButtonPrefab;
+                    }
+                }
+            }
+        }
+
     }
 
     // Update is called once per frame
@@ -205,10 +227,11 @@ public class OverworldMapHandler : MonoBehaviour
         RectTransform rectTransform;
 
         button = (GameObject)Instantiate(nodeType);
-        button.transform.parent = mapCanvas.transform;
+        button.transform.SetParent (mapCanvas.transform);
         rectTransform = button.gameObject.GetComponent<RectTransform>();
         rectTransform.SetParent(mapCanvas.transform);
-        rectTransform.transform.position = pos;
+        //rectTransform.transform.position = pos;
+        rectTransform.transform.localPosition = pos;
         button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
         button.GetComponent<Button>().enabled = false;
 
@@ -284,6 +307,11 @@ public class OverworldMapHandler : MonoBehaviour
         }
         lineConnections.Clear();
         nodePosList.Clear();
+
+        //reset goose line
+        RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
+        gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
+        gooseArmyLineRectTransform.transform.localPosition = gooseLineStartPOS;
     }
 
 }
