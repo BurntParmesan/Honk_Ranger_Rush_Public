@@ -37,6 +37,9 @@ public class GameUIController : MonoBehaviour
     public bool IsInventoryOpen;
     public DummyItem SelectedItem;
 
+    //Inventory Config
+    int NumInventoryRows;
+    int NumInventorySlotsPerRow;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -103,11 +106,31 @@ public class GameUIController : MonoBehaviour
             }
             
             GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel").dataSource = this;
+
+            BuildInventoryGrid();
+
         }
         else
         {
             Debug.LogError("UI Document component could not be found.");
         }
+    }
+
+
+    void BuildInventoryGrid()
+    {
+        //get container
+        var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid");
+
+        //loop to create row
+        for (int i = 0; i < NumInventoryRows; i++)
+        {
+            //loop inside to fill row
+            for (int j = 0; j < NumInventorySlotsPerRow; j++) {
+
+            }
+        }
+
     }
 
     // Update is called once per frame

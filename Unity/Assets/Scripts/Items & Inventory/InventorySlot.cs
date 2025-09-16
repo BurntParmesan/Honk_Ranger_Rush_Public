@@ -11,10 +11,15 @@ using Unity.VisualScripting;
 // +Added functions to store and remove items
 // +Added function and getters to return the stored item and check if the inventory is occupied
 // +Added reference to the itemInstance this slot stores
+//
+// Ver. 0.02: 16/09/2025: Félix Turgeon
+// +Added SerializeField attributes to itemInstance and Stored item for UI Binding
 
 public struct InventorySlot
 {
+    [SerializeField]
     private ItemInstance itemInstance;
+    [SerializeField]
     public ItemInstance StoredItem { get { return itemInstance; } }
     public int maxStack;
 

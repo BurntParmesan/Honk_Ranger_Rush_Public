@@ -9,9 +9,12 @@ using System.Collections.Generic;
 // Ver. 0.01: 11/09/2025: Michael Vogl
 // +Added private variables and getters to access the item's quantity, durability and definition
 // +Added an Init and ItemInstance constructor to initialize the item
-
+//
+// Ver. 0.02: 16/09/2025: Félix Turgeon
+// +Added SerializeField attributes to myDefinition for UI Binding
 public class ItemInstance : MonoBehaviour
 {
+    [SerializeField]
     private ItemDefinition myDefinition;
     private int itemQuantity;
     private int itemDurability;
