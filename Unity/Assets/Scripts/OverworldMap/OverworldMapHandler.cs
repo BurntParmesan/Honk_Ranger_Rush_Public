@@ -24,6 +24,7 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject bossButtonPrefab;
     public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
     public List<int> numbOfNodesPerFloor = new List<int>();
+    public Image gooseArmyLine; 
 
     //force max number of nodes per floor
     int maxNumbOfNodesOnFloor = 5;
@@ -45,8 +46,11 @@ public class OverworldMapHandler : MonoBehaviour
         randomButtonPrefabs.Add(eliteButtonPrefab);
         randomButtonPrefabs.Add(chestButtonPrefab);
         randomButtonPrefabs.Add(shopButtonPrefab);
+        
+        
+
         //force max number of nodes per floor
-        for(int i=0;i< numbOfNodesPerFloor.Count; i++)
+        for (int i=0;i< numbOfNodesPerFloor.Count; i++)
         {
             if (numbOfNodesPerFloor[i] > maxNumbOfNodesOnFloor)
             {
@@ -54,7 +58,9 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
         ResetMap();
-
+        RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
+        //gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
+        gooseArmyLineRectTransform.transform.position = new Vector3(-10f, 0, 0);//new Vector3(-4444, -1, 0);
     }
     private void Awake()
     {
@@ -220,101 +226,44 @@ public class OverworldMapHandler : MonoBehaviour
     {
         lineConnector.lineGO = linePrefab;
         INodeHandler nodeHandler;
-
-        //TODO improve logic, put in functions...
-        //floor0->1
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, floorNodes[1][0].transform));//always connected the buttom nodes
-        if (floorNodes[0][0].TryGetComponent<INodeHandler>(out nodeHandler))
+        System.Random rnd = new System.Random();
+        for (int i = 0; i < floorNodes.Count-1; i++)
         {
-            nodeHandler.ConnectedNode(floorNodes[1][0]);
-        }
 
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][floorNodes[0].Count - 1].transform, floorNodes[1][floorNodes[1].Count - 1].transform));//always connected the top nodes
-        if (floorNodes[0][floorNodes[0].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
-        {
-            nodeHandler.ConnectedNode(floorNodes[1][floorNodes[1].Count - 1]);
-        }
-
-        for (int i = 0; i < floorNodes[0].Count; i++)
-        {
-            System.Random rnd = new System.Random();
-            int numbOfConnectedNodes = rnd.Next(1, 3);
-            for (int j=0; j< numbOfConnectedNodes; j++)
+            //attach all top nodes
+            lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][0].transform, floorNodes[i + 1][0].transform));//always connected the buttom nodes
+            if (floorNodes[i][0].TryGetComponent<INodeHandler>(out nodeHandler))
             {
-                if (floorNodes[1].Count > (j + i))
-                {
-                    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][i].transform, floorNodes[1][i + j].transform));
-                    if (floorNodes[0][i].TryGetComponent<INodeHandler>(out nodeHandler))
-                    {
-                        nodeHandler.ConnectedNode(floorNodes[1][i + j]);
-                    }
-                } 
+                nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
             }
-               
-        }
-        //floor1->2
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[1][0].transform, floorNodes[2][0].transform));//always connected the buttom nodes
-        if (floorNodes[1][0].TryGetComponent<INodeHandler>(out nodeHandler))
-        {
-            nodeHandler.ConnectedNode(floorNodes[2][0]);
-        }
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[1][floorNodes[1].Count - 1].transform, floorNodes[2][floorNodes[2].Count - 1].transform));//always connected the top nodes
-        if (floorNodes[1][floorNodes[1].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
-        {
-            nodeHandler.ConnectedNode(floorNodes[2][floorNodes[2].Count - 1]);
-        }
-        for (int i = 0; i < floorNodes[1].Count; i++)
-        {
-            System.Random rnd = new System.Random();
-            int numbOfConnectedNodes = rnd.Next(1, 3);
-            for (int j = 0; j < numbOfConnectedNodes; j++)
+            //attach all buttom nodes
+            lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][floorNodes[i].Count - 1].transform, floorNodes[i + 1][floorNodes[i + 1].Count - 1].transform));//always connected the top nodes
+            if (floorNodes[i][floorNodes[i].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
             {
-                if (floorNodes[2].Count > (j + i))
+                nodeHandler.ConnectedNode(floorNodes[i + 1][floorNodes[i + 1].Count - 1]);
+            }
+
+            //attach all other nodes
+            for (int k = 0; k < floorNodes[i].Count; k++)
+            {
+                   
+                int numbOfConnectedNodes = rnd.Next(1, 3);
+                for (int j = 0; j < numbOfConnectedNodes; j++)
                 {
-                    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[1][i].transform, floorNodes[2][i + j].transform));
-                    if (floorNodes[1][i].TryGetComponent<INodeHandler>(out nodeHandler))
+                    if (floorNodes[i + 1].Count == 1)
                     {
-                        nodeHandler.ConnectedNode(floorNodes[2][i + j]);
+                        //BossFloor
+                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][0].transform));
+                    }
+                    else if (floorNodes[i+1].Count > (j + k))
+                    {
+                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i+1][k + j].transform));
+                        if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
+                        {
+                            nodeHandler.ConnectedNode(floorNodes[i+1][k + j]);
+                        }
                     }
                 }
-            }
-
-        }
-        //floor2->3
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[2][0].transform, floorNodes[3][0].transform));//always connected the buttom nodes
-        if (floorNodes[2][0].TryGetComponent<INodeHandler>(out nodeHandler))
-        {
-            nodeHandler.ConnectedNode(floorNodes[3][0]);
-        }
-        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[2][floorNodes[2].Count - 1].transform, floorNodes[3][floorNodes[3].Count - 1].transform));//always connected the top nodes
-        if (floorNodes[2][floorNodes[2].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
-        {
-            nodeHandler.ConnectedNode(floorNodes[3][floorNodes[3].Count - 1]);
-        }
-        for (int i = 0; i < floorNodes[2].Count; i++)
-        {
-            System.Random rnd = new System.Random();
-            int numbOfConnectedNodes = rnd.Next(1, 3);
-            for (int j = 0; j < numbOfConnectedNodes; j++)
-            {
-                if (floorNodes[3].Count > (j + i))
-                {
-                    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[2][i].transform, floorNodes[3][i + j].transform));
-                    if (floorNodes[2][i].TryGetComponent<INodeHandler>(out nodeHandler))
-                    {
-                        nodeHandler.ConnectedNode(floorNodes[3][i + j]);
-                    }
-                }
-            }
-
-        }
-        //floor3->4
-        for (int i = 0; i < floorNodes[3].Count; i++)
-        {
-            lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[3][i].transform, floorNodes[4][0].transform));
-            if (floorNodes[3][i].TryGetComponent<INodeHandler>(out nodeHandler))
-            {
-                nodeHandler.ConnectedNode(floorNodes[4][0]);
             }
         }
     }
