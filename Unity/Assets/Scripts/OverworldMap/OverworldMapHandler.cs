@@ -22,7 +22,7 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject chestButtonPrefab;
     public GameObject shopButtonPrefab;
     public GameObject bossButtonPrefab;
-    public GameObject generateMapButtonPrefab;
+    public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
     public List<int> numbOfNodesPerFloor = new List<int>();
 
     //force max number of nodes per floor

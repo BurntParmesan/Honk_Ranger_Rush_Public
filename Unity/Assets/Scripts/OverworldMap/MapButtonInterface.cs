@@ -15,5 +15,7 @@ namespace MapButtonInterface
     {
         void ConnectedNode(GameObject node);
         List<GameObject> GetConnectedNodes();
+        bool IsAccessible();
+        void SetAccessible(bool accessible);
     }
 }

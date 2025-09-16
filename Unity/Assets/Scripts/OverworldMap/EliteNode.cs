@@ -8,6 +8,7 @@ using System.Collections.Generic;
 public class EliteNode : MonoBehaviour, IPulse,INodeHandler
 {
     public Button button;
+    public Sprite eliteSprite;
     public Sprite disableSprite;
 
     //Animation Vars
@@ -19,11 +20,12 @@ public class EliteNode : MonoBehaviour, IPulse,INodeHandler
     bool coroutineRunning = false;
 
     List<GameObject> connectedNodes = new List<GameObject>();
-
+    bool isAccessible;
     void Start()
     {
         button.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
+        SetAccessible(true);
     }
 
     private void Update()
@@ -33,8 +35,8 @@ public class EliteNode : MonoBehaviour, IPulse,INodeHandler
 
     void OnClick()
     {
-        button.image.sprite = disableSprite;
         button.enabled = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
@@ -84,5 +86,23 @@ public class EliteNode : MonoBehaviour, IPulse,INodeHandler
     {
 
         return connectedNodes;
+    }
+
+    public bool IsAccessible()
+    {
+        return isAccessible;
+    }
+
+    public void SetAccessible(bool accessible)
+    {
+        isAccessible = accessible;
+        if (isAccessible)
+        {
+            button.image.sprite = eliteSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 }

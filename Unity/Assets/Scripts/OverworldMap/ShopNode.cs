@@ -8,6 +8,7 @@ using System.Collections.Generic;
 public class ShopNode : MonoBehaviour, IPulse,INodeHandler
 {
     public Button button;
+    public Sprite shopSprite;
     public Sprite disableSprite;
 
     //Animation Vars
@@ -17,24 +18,26 @@ public class ShopNode : MonoBehaviour, IPulse,INodeHandler
     public float maxSize = 1.3f;
     private Vector3 ogScale;
     bool coroutineRunning = false;
-
+    bool isAccessible;
     List<GameObject> connectedNodes = new List<GameObject>();
 
     void Start()
     {
         button.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
+        SetAccessible(true);
     }
 
     private void Update()
     {
-       
+        
+            
     }
 
     void OnClick()
     {
-        button.image.sprite = disableSprite;
         button.enabled = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
@@ -84,5 +87,23 @@ public class ShopNode : MonoBehaviour, IPulse,INodeHandler
     {
 
         return connectedNodes;
+    }
+
+    public bool IsAccessible()
+    {
+        return isAccessible;
+    }
+
+    public void SetAccessible(bool accessible)
+    {
+        isAccessible = accessible;
+        if (isAccessible)
+        {
+            button.image.sprite = shopSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 }

@@ -8,6 +8,7 @@ using System.Collections.Generic;
 public class CombatNode : MonoBehaviour, IPulse,INodeHandler
 {
     public Button combatButton;
+    public Sprite combatSprite;
     public Sprite disableSprite;
 
     //Animation Vars
@@ -15,26 +16,28 @@ public class CombatNode : MonoBehaviour, IPulse,INodeHandler
     public float animationSpeed = 30f;
     public float minSize = 0.8f;
     public float maxSize = 1.3f;
-    private Vector3 ogScale;
-    bool coroutineRunning = false;
 
+    Vector3 ogScale;
+    bool coroutineRunning = false;
     List<GameObject> connectedNodes = new List<GameObject>();
+    bool isAccessible = true;
 
     void Start()
     {
         combatButton.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
+        SetAccessible(true);
     }
 
-    private void Update()
+    void Update()
     {
        
     }
 
     void OnClick()
     {
-        combatButton.image.sprite = disableSprite;
         combatButton.enabled = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
@@ -84,5 +87,23 @@ public class CombatNode : MonoBehaviour, IPulse,INodeHandler
     {
 
         return connectedNodes;
+    }
+
+    public bool IsAccessible()
+    {
+        return isAccessible;
+    }
+
+    public void SetAccessible(bool accessible)
+    {
+        isAccessible = accessible;
+        if (isAccessible)
+        {
+            combatButton.image.sprite = combatSprite;
+        }
+        else
+        {
+            combatButton.image.sprite = disableSprite;
+        }
     }
 }

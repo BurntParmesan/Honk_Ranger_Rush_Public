@@ -8,6 +8,7 @@ using System.Collections.Generic;
 public class BossNode : MonoBehaviour, IPulse,INodeHandler
 {
     public Button button;
+    public Sprite bossSprite;
     public Sprite disableSprite;
 
     //Animation Vars
@@ -19,11 +20,13 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     bool coroutineRunning = false;
 
     List<GameObject> connectedNodes = new List<GameObject>();
+    private bool isAccessible;
 
     void Start()
     {
         button.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
+        SetAccessible(true);
     }
 
     private void Update()
@@ -33,8 +36,8 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
 
     void OnClick()
     {
-        button.image.sprite = disableSprite;
         button.enabled = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
@@ -84,5 +87,23 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     {
 
         return connectedNodes;
+    }
+
+    public bool IsAccessible()
+    {
+        return isAccessible;
+    }
+
+    public void SetAccessible(bool accessible)
+    {
+        isAccessible = accessible;
+        if (isAccessible)
+        {
+            button.image.sprite = bossSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 }
