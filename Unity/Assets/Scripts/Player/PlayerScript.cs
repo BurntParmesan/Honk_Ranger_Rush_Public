@@ -201,7 +201,7 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayerScript.inventorySlotA.isOccupied())
                 {
-                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotA.StoredItem.name, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotA.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
                     GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
@@ -216,7 +216,7 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayerScript.inventorySlotB.isOccupied())
                 {
-                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotB.StoredItem.name, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
                     GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }

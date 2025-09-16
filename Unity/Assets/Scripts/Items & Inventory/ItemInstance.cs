@@ -13,8 +13,13 @@ using Unity.VisualScripting;
 //
 // Ver. 0.02: 15/09/2025: Michael Vogl
 // +Made myDefinition serialized so that it can be set manually in the inspector for placed (rather than spawned) items
+//
+// Ver. 0.03: 16/09/2025: Michael Vogl
+// +This script is no longer a MonoBehaviour
+// +This script is now serializable
 
-public class ItemInstance : MonoBehaviour
+[System.Serializable]
+public class ItemInstance
 {
     [SerializeField]
     private ItemDefinition myDefinition;

@@ -28,7 +28,7 @@ namespace EditorStyles
             headerOne.fontStyle = FontStyle.Bold;
             headerOne.normal.textColor = Color.white;
             headerOne.alignment = TextAnchor.MiddleCenter;
-            headerOne.fontSize = 14;
+            headerOne.fontSize = 16;
 
             headerTwo = new GUIStyle();
             headerTwo.fontStyle = FontStyle.Bold;

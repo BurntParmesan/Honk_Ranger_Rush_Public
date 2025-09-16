@@ -33,7 +33,7 @@ public class WorldItem : MonoBehaviour
     //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object
     public void Start()
     {
-        if (!myInstance)
+        if (myInstance == null)
         {
             myInstance = gameObject.GetComponent<ItemInstance>();
         }
