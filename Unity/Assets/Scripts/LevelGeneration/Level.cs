@@ -12,7 +12,7 @@ public class Level : MonoBehaviour
         BlockSpaceCache = new bool[Blocks.Length * Blocks.Length];
     }
 
-    public bool AddBlock(int xPos, int zPos, int BlockIndex, LevelBlock Block)
+    public bool AddBlock(int mapXPos, int mapZPos, int BlockIndex, LevelBlock Block)
     {
 
         if(BlockIndex > Blocks.Length)
@@ -20,6 +20,9 @@ public class Level : MonoBehaviour
             // LEVEL IS FULL
             return false;
         }
+        Block.SetMapXPos(mapXPos);
+        Block.SetMapZPos(mapZPos);
+
 
         Blocks.SetValue(Block, BlockIndex);
 

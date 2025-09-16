@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class LevelGenerator : MonoBehaviour
 {
-
+    LevelBlockSelector levelBlockSelector;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -35,10 +35,11 @@ public class LevelGenerator : MonoBehaviour
 
         // generate entrance tile
 
-        LevelBlock startBlock = new LevelBlock();
-        startBlock.SetMapXPos((length + 1) / 2);
-        startBlock.SetMapZPos(0);
+        LevelBlock startBlock = levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+        startBlock.SetSouthSide(EBlockJointType.Entrance);
 
+
+        newLevel.AddBlock((length + 1) / 2, 0, 0, startBlock);
 
         //LevelBlock StartBlock = new LevelBlock();
         //StartBlock.SetBlockType(EBlockType.Straight);
@@ -48,10 +49,17 @@ public class LevelGenerator : MonoBehaviour
         // generate centre tiles
         for (int i = 1; i < length - 1; i++)
         {
-
-
+            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, levelBlockSelector.ChooseLevelBlock(EBlockType.Straight));
         }
+
+
         // generate exit tile
+
+        LevelBlock endBlock = levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+        endBlock.SetNorthSide(EBlockJointType.Exit);
+
+        newLevel.AddBlock((length + 1) / 2, length - 1, length - 1, endBlock);
+
     }
 
 }

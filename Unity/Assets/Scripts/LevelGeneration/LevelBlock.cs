@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public enum EBlockJointDirection : int
@@ -39,7 +40,22 @@ public class LevelBlock : MonoBehaviour
     BlockSide SouthSide = new BlockSide { Direction = EBlockJointDirection.South };
     BlockSide WestSide = new BlockSide { Direction = EBlockJointDirection.West };
 
-
+    public void SetNorthSide(EBlockJointType type)
+    {
+        NorthSide.JointType = type;
+    }
+    public void SetEastSide(EBlockJointType type)
+    {
+        EastSide.JointType = type;
+    }
+    public void SetSouthSide(EBlockJointType type)
+    {
+        SouthSide.JointType = type;
+    }
+    public void SetWestSide(EBlockJointType type)
+    {
+        WestSide.JointType = type;
+    }
 
 
     EBlockType BlockType;
@@ -47,9 +63,36 @@ public class LevelBlock : MonoBehaviour
     int MapXPos;
     int MapZPos;
 
-    public void SetBlockType(EBlockType type)
+    public void SetBlockType(EBlockType type, int orientation = 0)
     {
         this.BlockType = type;
+
+        switch (type)
+        {
+            case EBlockType.Straight:
+                {
+                    if (orientation % 2 == 0)
+                    {
+                        NorthSide.JointType = EBlockJointType.BlockToBlock;
+                        EastSide.JointType = EBlockJointType.None;
+                        SouthSide.JointType = EBlockJointType.BlockToBlock;
+                        WestSide.JointType = EBlockJointType.None;
+                    }
+                    else
+                    {
+                        NorthSide.JointType = EBlockJointType.None;
+                        EastSide.JointType = EBlockJointType.BlockToBlock;
+                        SouthSide.JointType = EBlockJointType.None;
+                        WestSide.JointType = EBlockJointType.BlockToBlock;
+                    }
+                        break;
+                }
+            default:
+                {
+                    break;
+                }
+        }
+
     }
     public EBlockType GetBlockType()
     {
