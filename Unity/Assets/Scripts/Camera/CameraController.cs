@@ -12,6 +12,8 @@ using UnityEngine.UI;
 // +Added input event functions to track camera movement to RClick-Drag.
 // +Added input event function to control zoom level with scroll wheel.
 //
+// Ver. 0.02: 17/09/2025: Aimee Shields
+// 
 
 public class CameraController : MonoBehaviour
 {
@@ -32,10 +34,14 @@ public class CameraController : MonoBehaviour
 
     // Input Actions
     private InputAction adjustZoom;
-    private InputAction rotateAroundTarget;
+    private InputAction rotateAroundTarget; // soon to be deprec.
+
+    private InputAction dragMouse;
+    private InputAction rightClick;
 
     // Composite action input identifiers
-
+    private bool isRClickDown = false;
+    private Vector2 mouseDelta;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -44,7 +50,12 @@ public class CameraController : MonoBehaviour
 
         // Establish references to the input system for specific actions
         PlayerInput input = GetComponent<PlayerInput>();
-        adjustZoom = input.actions["AdjustZoom"];
+
+        adjustZoom = input.actions["Zoom"];
+        rightClick = input.actions["RightClick"];
+        dragMouse = input.actions["DragMouse"];
+
+        // Deprecated soon!
         rotateAroundTarget = input.actions["RotateAroundTarget"];        
 
         // Establish starting position of Camera
