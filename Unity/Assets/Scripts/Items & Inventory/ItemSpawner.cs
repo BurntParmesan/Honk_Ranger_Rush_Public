@@ -8,6 +8,9 @@
 // Ver. 0.01: 16/09/2025: Michael Vogl
 // + Wrote outline for custom inspector
 // + Wrote interfaces for spawning items from various origins
+//
+// Ver. 0.03: 17/09/2025: Michael Vogl
+// + Created ItemInstanceManagement class and added CreateItemInstance function which can be called anywhere
 
 using EditorStyles;
 using System.Collections.Generic;
@@ -15,8 +18,21 @@ using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using ItemInstanceManagement;
 
-public class ItemSpawner : MonoBehaviour
+//A namespace of shared functions which can be called to create item instances
+namespace ItemInstanceManagement
+{
+    public static class ItemTools
+    {
+        public static ItemInstance CreateItemInstance(ItemDefinition itemDefinition)
+        {
+            return new ItemInstance(itemDefinition);
+        }
+    }
+}
+
+    public class ItemSpawner : MonoBehaviour
 {
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
 
@@ -66,7 +82,7 @@ public class ItemSpawner : MonoBehaviour
     //Internal function which creates the ItemInstance and spawns the item
     private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
     {
-        ItemInstance newItem = new ItemInstance(item);
+        ItemInstance newItem = ItemTools.CreateItemInstance(item);
 
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
@@ -132,10 +148,10 @@ public class ItemSpawnerInspector : Editor
                 if (GUILayout.Button("Spawn", GUILayout.Width(60)))
                 {
                     var spawner = (ItemSpawner)target;
-                    var def = element.objectReferenceValue as ItemDefinition;
-                    if (def != null)
+                    var definition = element.objectReferenceValue as ItemDefinition;
+                    if (definition != null)
                     {
-                        spawner.Spawn(def);
+                        spawner.Spawn(definition);
                     }
                 }
             }

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1148410393187610824}
   - component: {fileID: 1467016770595429596}
   - component: {fileID: 159601854574289844}
+  - component: {fileID: 4580371224839721816}
   m_Layer: 0
   m_Name: Test Item 2
   m_TagString: Untagged
@@ -47,6 +48,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0035a050b156c8c4998d2ad943abff3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultDefinition: {fileID: 0}
 --- !u!33 &1148410393187610824
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -121,3 +123,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!54 &4580371224839721816
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7239190841146126152}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0

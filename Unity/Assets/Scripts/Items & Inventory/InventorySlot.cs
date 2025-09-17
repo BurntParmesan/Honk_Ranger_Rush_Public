@@ -18,14 +18,21 @@ using Unity.VisualScripting;
 public struct InventorySlot
 {
     [SerializeField]
-    private ItemInstance itemInstance;
+    public ItemInstance? itemInstance;
     public ItemInstance StoredItem { get { return itemInstance; } }
     public int maxStack;
 
+    public void Awake()
+    {
+        itemInstance = null;
+    }
+
     public bool isOccupied()
     {
-        if (itemInstance == null) return false;
-        else return true;
+        if (itemInstance.Definition == null) 
+            return false;
+        else 
+            return true;
     }
 
     public void StoreItem(ItemInstance newItem)
