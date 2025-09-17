@@ -31,6 +31,7 @@ public class OverworldMapHandler : MonoBehaviour
     List<Vector3> nodePosList = new List<Vector3>();
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
+    Dictionary<int, Dictionary<GameObject,float>> oddsOfNodeSpawn = new Dictionary<int, Dictionary<GameObject, float>>();
     List<GameObject> lineConnections = new List<GameObject>();
 
     List<GameObject> regenerateMap = new List<GameObject>();//TODO for testing ***REMOVE***
@@ -47,6 +48,16 @@ public class OverworldMapHandler : MonoBehaviour
         randomButtonPrefabs.Add(chestButtonPrefab);
         randomButtonPrefabs.Add(shopButtonPrefab);
         
+        //initial setup of odds
+        for (int i = 0; i < floorNodes.Count; i++)
+        {
+            Dictionary<GameObject,float> tempDict = new Dictionary<GameObject,float>();
+            tempDict.Add(combatButtonPrefab, 25);
+            tempDict.Add(eliteButtonPrefab, 25);
+            tempDict.Add(chestButtonPrefab, 25);
+            tempDict.Add(shopButtonPrefab, 25);
+            oddsOfNodeSpawn.Add(i, tempDict);
+        }
         
 
         //force max number of nodes per floor
@@ -82,14 +93,24 @@ public class OverworldMapHandler : MonoBehaviour
             float distanceBetweenY = ((yVal / nmbOfNodes) * 2f) * -1;
             if (nmbOfNodes == -1)
             {
-                pos = new Vector3(xVal+ distanceBetweenX, 0, 0);
+                //Boss node
+                pos = new Vector3(xVal + distanceBetweenX, 0, 0);
                 nodePosList.Add(pos);
             }
-            for (int i = 0; i < nmbOfNodes; i++)
+            else if (nmbOfNodes==1)
             {
-                pos = new Vector3(rand.Next((int)xVal, (int)(xVal + (distanceBetweenX / 2))), rand.Next((int)yVal, (int)(yVal + (distanceBetweenY / 2))), 0);
+                //first node
+                pos = new Vector3(xVal, 0, 0);
                 nodePosList.Add(pos);
-                yVal += distanceBetweenY;
+            }
+            else
+            {
+                for (int i = 0; i < nmbOfNodes; i++)
+                {
+                    pos = new Vector3(rand.Next((int)xVal, (int)(xVal + (distanceBetweenX / 2))), rand.Next((int)yVal, (int)(yVal + (distanceBetweenY / 2))), 0);
+                    nodePosList.Add(pos);
+                    yVal += distanceBetweenY;
+                }
             }
             xVal += distanceBetweenX;
         }
@@ -229,6 +250,7 @@ public class OverworldMapHandler : MonoBehaviour
 
         floorDictionary[key].Add(value);
     }
+    
     void GenerateLineConnecters()
     {
         lineConnector.lineGO = linePrefab;
@@ -257,11 +279,14 @@ public class OverworldMapHandler : MonoBehaviour
                     nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
                 }
             }
-
+            //TODO foreach (int ifloorNodes[1])
+            { 
+            
+            }
             //attach all other nodes
-            for (int k = 0; k < floorNodes[i].Count; k++)
+            for (int k = 1; k < floorNodes[i].Count; k++)
             {
-                   
+                
                 int numbOfConnectedNodes = rnd.Next(1, 3);
                 for (int j = 0; j < numbOfConnectedNodes; j++)
                 {
@@ -275,12 +300,12 @@ public class OverworldMapHandler : MonoBehaviour
 
                         }
                     }
-                    else if (floorNodes[i+1].Count > (j + k))
+                    else if (floorNodes[i + 1].Count > (j + k))
                     {
-                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i+1][k + j].transform));
+                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][k + j].transform));
                         if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
                         {
-                            nodeHandler.ConnectedNode(floorNodes[i+1][k + j]);
+                            nodeHandler.ConnectedNode(floorNodes[i + 1][k + j]);
                             if (floorNodes[i + 1][k + j].TryGetComponent<INodeHandler>(out nodeHandler))
                             {
                                 nodeHandler.ConnectedNode(floorNodes[i][k]);
@@ -329,6 +354,11 @@ public class OverworldMapHandler : MonoBehaviour
 
     }
 
+    void GenerateOddsForNodes()
+    {
+        
+    }
+    
     void ClearMap()
     {
         foreach (var (floor,nodeList) in floorNodes)
