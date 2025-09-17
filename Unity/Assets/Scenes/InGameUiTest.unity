@@ -948,6 +948,7 @@ GameObject:
   - component: {fileID: 1158130155}
   - component: {fileID: 1158130154}
   - component: {fileID: 1158130153}
+  - component: {fileID: 1158130158}
   m_Layer: 5
   m_Name: GameUI
   m_TagString: Untagged
@@ -1002,7 +1003,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IsInventoryOpen: 0
-  SelectedItem: {fileID: 0}
+  InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
+  NumInventoryRows: 5
+  NumInventorySlotsPerRow: 5
+  inventorySlotSize: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -1017,6 +1021,7 @@ MonoBehaviour:
       m_Calls: []
   PlayerData: {fileID: 0}
   AreaInfo: {fileID: 0}
+  PlayerInstance: {fileID: 0}
   Sent: 0
 --- !u!114 &1158130156
 MonoBehaviour:
@@ -1052,6 +1057,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1158130158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1158130152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f873d68b62b09464db9a2c3242f8b3ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1248525598
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
+using System;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -35,12 +36,15 @@ public class GameUIController : MonoBehaviour
 
     //UI states
     public bool IsInventoryOpen;
-    public DummyItem SelectedItem;
+    public TemplateContainer SelectedItem;
 
-    //Inventory Config
-    int NumInventoryRows;
-    int NumInventorySlotsPerRow;
+    //Inventory slot Configuration
+    public VisualTreeAsset InventorySlotUXML;
 
+    public int NumInventoryRows;
+    public int NumInventorySlotsPerRow;
+    //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
+    public float inventorySlotSize;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -89,25 +93,11 @@ public class GameUIController : MonoBehaviour
             var InventoryOpenButton = (Button)GameUI.rootVisualElement.Q("InventoryButton");
             InventoryOpenButton.clicked += ToggleInventory;
 
-
             //Configuring Inventory screen
             var InventoryCloseButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("CloseButton");
             InventoryCloseButton.clicked += ToggleInventory;
 
-            //inventory items
-            var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid").Children();
-
-            for (int i = 0; (i < InventoryGrid.Count() && i < PlayerData.Items.Count()); i++) {
-
-                var itemData = PlayerData.Items[i];
-                InventoryGrid.ElementAt(i).dataSource = itemData;
-
-                ((Button)InventoryGrid.ElementAt(i).Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(itemData);};
-            }
-            
             GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel").dataSource = this;
-
-            BuildInventoryGrid();
 
         }
         else
@@ -116,21 +106,32 @@ public class GameUIController : MonoBehaviour
         }
     }
 
-
+    //creates the inventory ui grid, and assigns the players inventory to it.
     void BuildInventoryGrid()
     {
         //get container
         var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid");
-
+        InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)
         {
             //loop inside to fill row
             for (int j = 0; j < NumInventorySlotsPerRow; j++) {
+                var slot = InventorySlotUXML.Instantiate();
 
+                //the slot's data source is set to the controller, but the child of the slot is set to the item
+                //this is a small workaround to get the slots to scale properly based on how many you want per row
+                //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
+                //-Felix Turgeon
+                slot.dataSource = this;
+                //slot.Q("ItemIcon").dataSource = 
+                ((Button)slot.Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(slot);};
+
+                InventoryGrid.Add(slot);
+               
             }
         }
-
+        inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
     }
 
     // Update is called once per frame
@@ -145,6 +146,7 @@ public class GameUIController : MonoBehaviour
             OnStaminaChanged.Invoke(StaminaBar.value, StaminaBar.value - 10);
             Sent = true;
         }
+
     }
     
     void HandleHealthChangedEvent(float oldValue, float newValue)
@@ -176,12 +178,19 @@ public class GameUIController : MonoBehaviour
     {
         IsInventoryOpen = !IsInventoryOpen;
         GameUI.rootVisualElement.Q("InventoryContainer").visible = IsInventoryOpen;
+        //IsInventoryDirty = IsInventoryOpen;
+        if (IsInventoryOpen)
+        {
+            BuildInventoryGrid();
+        }
     }
 
+
     //Sets the selected item in the inventory
-    void SetSelectedItem(DummyItem item)
+    void SetSelectedItem(TemplateContainer slot)
     {
-        SelectedItem = item;
+        SelectedItem = slot;
+        //SelectedItem = item;
     }
 
     //THE FOLLOWING IS TEMPORARY I PROMISE
@@ -215,11 +224,14 @@ public class GameUIController : MonoBehaviour
     /// </summary>
     public UnityEvent<float> OnMaxStaminaChanged;
 
-
     public DummyPlayerData PlayerData;
     public DummyAreaInfo AreaInfo;
 
+    public PlayerInstance PlayerInstance;
     public bool Sent = false;
+    //public bool CreateDummyPlayerInstance = true;
+    //public bool IsInventoryDirty { get; private set; }
+    //public ItemDefinition testItemDefinition;
     void Awake()
     {
         OnHealthChanged = new UnityEvent<float, float>();
@@ -229,6 +241,15 @@ public class GameUIController : MonoBehaviour
 
         AreaInfo = GetComponent<DummyAreaInfo>();
         PlayerData = GetComponent<DummyPlayerData>();
+
+        //if (CreateDummyPlayerInstance)
+        //{
+        //    PlayerInstance = GetComponent<PlayerInstance>();
+        //    InventorySlot item = new InventorySlot();
+        //    item.StoreItem(new ItemInstance(testItemDefinition));
+        //    PlayerInstance.PlayerInventory.Add(item);
+
+        //}
     }
 
 }

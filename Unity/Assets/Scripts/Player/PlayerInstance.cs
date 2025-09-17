@@ -14,6 +14,8 @@ public class PlayerInstance : MonoBehaviour, IHealth
     private InventorySlot itemSlotB;
     private List<InventorySlot> playerInventory;
 
+    public List<InventorySlot> PlayerInventory { get { return playerInventory; } }
+
     //Player Health and Damage 
     private int playerMaxHealth = 100;
 
