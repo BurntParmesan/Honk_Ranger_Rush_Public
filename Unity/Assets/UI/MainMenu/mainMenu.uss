@@ -41,12 +41,10 @@
     position: absolute;
     font-size: 36px;
     top: 57%;
-    transition-duration: 0.5s;
 }
 
 .optionsButtonOffScreen {
     translate: -110% 0;
-    transition-duration: 0.5s;
 }
 
 .quitButtonOnScreen {
@@ -85,18 +83,17 @@
 .playButtonOffScreen {
     top: 50%;
     width: 15%;
-    transition-property: all;
-    transition-duration: 0.5s;
     font-size: 36px;
     translate: -110% 0;
-    transition-timing-function: ease-out-bounce;
 }
 
 .playButtonOnScreen {
     top: 50%;
     width: 15%;
-    transition-property: all;
-    transition-duration: 0.5s;
     font-size: 36px;
-    translate: 0% 0;
+}
+
+.mainMenuButtons {
+    transition-duration: 0.7s;
+    transition-timing-function: ease-in;
 }
