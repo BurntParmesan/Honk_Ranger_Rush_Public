@@ -242,12 +242,20 @@ public class OverworldMapHandler : MonoBehaviour
             if (floorNodes[i][0].TryGetComponent<INodeHandler>(out nodeHandler))
             {
                 nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
+                if (floorNodes[i + 1][0].TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    nodeHandler.ConnectedNode(floorNodes[i][0]);
+                }
             }
             //attach all buttom nodes
             lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][floorNodes[i].Count - 1].transform, floorNodes[i + 1][floorNodes[i + 1].Count - 1].transform));//always connected the top nodes
             if (floorNodes[i][floorNodes[i].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
             {
                 nodeHandler.ConnectedNode(floorNodes[i + 1][floorNodes[i + 1].Count - 1]);
+                if (floorNodes[i + 1][floorNodes[i + 1].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
+                }
             }
 
             //attach all other nodes
@@ -264,6 +272,7 @@ public class OverworldMapHandler : MonoBehaviour
                         if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
                         {
                             nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
+
                         }
                     }
                     else if (floorNodes[i+1].Count > (j + k))
@@ -272,6 +281,10 @@ public class OverworldMapHandler : MonoBehaviour
                         if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
                         {
                             nodeHandler.ConnectedNode(floorNodes[i+1][k + j]);
+                            if (floorNodes[i + 1][k + j].TryGetComponent<INodeHandler>(out nodeHandler))
+                            {
+                                nodeHandler.ConnectedNode(floorNodes[i][k]);
+                            }
                         }
                     }
                 }
@@ -301,7 +314,7 @@ public class OverworldMapHandler : MonoBehaviour
             Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
             gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
             xVal += distanceBetweenX;
-            //TODO switch icons of buttons behind line to a goose icon
+            //switch icons of buttons behind line to a goose icon
             foreach (var node in floorNodes[gooseArmyCurrentFloor])
             {
                 if (node.TryGetComponent<INodeHandler>(out nodeHandler))
