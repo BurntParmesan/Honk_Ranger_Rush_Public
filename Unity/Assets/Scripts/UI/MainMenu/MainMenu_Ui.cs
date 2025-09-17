@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 // +Created file, addded transitions from example UI I created.
 // 15/09/2025: Daniel Azevedo
 // +Added safety features to prevent buttons from being clicked when dim is up
-//
+// +Added Quit and Options Animations
 
 public class MainMenu_Ui : MonoBehaviour
 {
@@ -31,6 +31,7 @@ public class MainMenu_Ui : MonoBehaviour
     private Button playButton;
     private Button backButton;
     private Button optionsButton;
+    private Button quitButton;
     private Button testButton; //Class 1 selector
 
     //Lists and Dictionaries
@@ -61,6 +62,10 @@ public class MainMenu_Ui : MonoBehaviour
         testButton.RegisterCallback<ClickEvent>(ClassSelect);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
+
+        quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
+        quitButton.RegisterCallback<ClickEvent>(QuitGame);
+        
         //TODO Implement options menu
 
         //Registering VisualElements
@@ -84,6 +89,11 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(optionsButton, "optionsButtonOnScreen");
         animatedState.Add(optionsButton, "optionsButtonOffScreen");
         visualElements.Add(optionsButton);
+
+        //Quit button animations
+        initialState.Add(quitButton, "quitButtonOnScreen");
+        animatedState.Add(quitButton, "quitButtonOffScreen");
+        visualElements.Add(quitButton);
 
         //Background dim animations
         initialState.Add(backgroundDim, "backGroundDimOff");
@@ -150,7 +160,7 @@ public class MainMenu_Ui : MonoBehaviour
         SceneManager.LoadScene("OutdoorsScene", LoadSceneMode.Single);
     }
 
-    private void QuitButton(ClickEvent evt) //quit button
+    private void QuitGame(ClickEvent evt) //quit button
     {
         Application.Quit();
     }
