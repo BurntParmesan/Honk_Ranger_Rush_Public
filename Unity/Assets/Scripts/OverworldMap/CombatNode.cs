@@ -5,38 +5,49 @@ using MapButtonInterface;
 using NUnit.Framework;
 using System.Collections.Generic;
 
-public class CombatNode : MonoBehaviour, IPulse,INodeHandler
-{
-    public Button combatButton;
+public class CombatNode : MonoBehaviour, IPulse, INodeHandler
+{//TODO make parent node...
+    public Button button;
     public Sprite combatSprite;
     public Sprite disableSprite;
-
+    public Sprite gooseSprite;
     //Animation Vars
     public float sizeRate = 0.1f;
     public float animationSpeed = 30f;
     public float minSize = 0.8f;
     public float maxSize = 1.3f;
-
-    Vector3 ogScale;
+    private Vector3 ogScale;
     bool coroutineRunning = false;
-    List<GameObject> connectedNodes = new List<GameObject>();
     bool isAccessible = true;
+    bool isGoosed = false;
+    List<GameObject> connectedNodes = new List<GameObject>();
 
     void Start()
     {
-        combatButton.onClick.AddListener(OnClick);
+        button.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
         SetAccessible(true);
     }
 
     void Update()
     {
-       
+        if (isGoosed && isAccessible)
+        {
+            button.image.sprite = gooseSprite;
+        }
+        else if (isAccessible)
+        {
+            button.image.sprite = combatSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 
     void OnClick()
     {
-        combatButton.enabled = false;
+        button.enabled = false;
         SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
@@ -46,7 +57,7 @@ public class CombatNode : MonoBehaviour, IPulse,INodeHandler
     
     public void StartPulseEffect()
     {
-        if (combatButton.enabled && !coroutineRunning)
+        if (button.enabled && !coroutineRunning)
         {
             StartCoroutine(PulseEffect());
         }
@@ -61,7 +72,7 @@ public class CombatNode : MonoBehaviour, IPulse,INodeHandler
 
     public IEnumerator PulseEffect()
     {
-        while (combatButton.enabled)
+        while (button.enabled)
         {
             coroutineRunning = true;
             while (transform.localScale.x < ogScale.x * maxSize)
@@ -97,13 +108,14 @@ public class CombatNode : MonoBehaviour, IPulse,INodeHandler
     public void SetAccessible(bool accessible)
     {
         isAccessible = accessible;
-        if (isAccessible)
-        {
-            combatButton.image.sprite = combatSprite;
-        }
-        else
-        {
-            combatButton.image.sprite = disableSprite;
-        }
+    }
+    public bool IsGoosed()
+    {
+        return isGoosed;
+    }
+
+    public void SetGoosed(bool goosed)
+    {
+        isGoosed = goosed;
     }
 }

@@ -7,9 +7,11 @@ using System.Collections.Generic;
 
 public class BossNode : MonoBehaviour, IPulse,INodeHandler
 {
+    //TODO make parent node...
     public Button button;
     public Sprite bossSprite;
     public Sprite disableSprite;
+    public Sprite gooseSprite;
 
     //Animation Vars
     public float sizeRate = 0.1f;
@@ -20,7 +22,8 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     bool coroutineRunning = false;
 
     List<GameObject> connectedNodes = new List<GameObject>();
-    private bool isAccessible;
+    bool isAccessible = true;
+    bool isGoosed = false;
 
     void Start()
     {
@@ -31,7 +34,14 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
 
     private void Update()
     {
-       
+        if (isAccessible)
+        {
+            button.image.sprite = bossSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 
     void OnClick()
@@ -97,13 +107,16 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     public void SetAccessible(bool accessible)
     {
         isAccessible = accessible;
-        if (isAccessible)
-        {
-            button.image.sprite = bossSprite;
-        }
-        else
-        {
-            button.image.sprite = disableSprite;
-        }
+
+    }
+
+    public bool IsGoosed()
+    {
+        return isGoosed;
+    }
+
+    public void SetGoosed(bool goosed)
+    {
+        isGoosed = goosed;   
     }
 }

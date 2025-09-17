@@ -106,4 +106,14 @@ public class GooseNode : MonoBehaviour, IPulse,INodeHandler
             button.image.sprite = disableSprite;
         }
     }
+
+    public bool IsGoosed()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public void SetGoosed(bool goosed)
+    {
+        throw new System.NotImplementedException();
+    }
 }

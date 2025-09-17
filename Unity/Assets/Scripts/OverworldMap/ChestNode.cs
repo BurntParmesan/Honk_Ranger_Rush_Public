@@ -6,11 +6,11 @@ using NUnit.Framework;
 using System.Collections.Generic;
 
 public class ChestNode : MonoBehaviour, IPulse,INodeHandler
-{
+{//TODO make parent node...
     public Button button;
     public Sprite chestSprite;
     public Sprite disableSprite;
-
+    public Sprite gooseSprite;
     //Animation Vars
     public float sizeRate = 0.1f;
     public float animationSpeed = 30f;
@@ -18,9 +18,9 @@ public class ChestNode : MonoBehaviour, IPulse,INodeHandler
     public float maxSize = 1.3f;
     private Vector3 ogScale;
     bool coroutineRunning = false;
-
+    bool isAccessible = true;
+    bool isGoosed = false;
     List<GameObject> connectedNodes = new List<GameObject>();
-    bool isAccessible;
     void Start()
     {
         button.onClick.AddListener(OnClick);
@@ -30,7 +30,18 @@ public class ChestNode : MonoBehaviour, IPulse,INodeHandler
 
     private void Update()
     {
-       
+        if (isGoosed && isAccessible)
+        {
+            button.image.sprite = gooseSprite;
+        }
+        else if (isAccessible)
+        {
+            button.image.sprite = chestSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 
     void OnClick()
@@ -96,13 +107,17 @@ public class ChestNode : MonoBehaviour, IPulse,INodeHandler
     public void SetAccessible(bool accessible)
     {
         isAccessible = accessible;
-        if (isAccessible)
-        {
-            button.image.sprite = chestSprite;
-        }
-        else
-        {
-            button.image.sprite = disableSprite;
-        }
+
+    }
+
+    public bool IsGoosed()
+    {
+        return isGoosed;
+    }
+
+    public void SetGoosed(bool goosed)
+    {
+        isGoosed = goosed;
+
     }
 }
