@@ -6,7 +6,8 @@ using static UnityEngine.Rendering.DebugUI;
 using Action = Unity.Behavior.Action;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "Hop to target", story: "Hop to a selected target", category: "Action/Navigation", id: "2e4d789cf692155ffa58030302cc2091")]
+[NodeDescription(name: "Hop to target", story: "[Agent] hops toward a [Target]", category: "Action/Navigation", id: "2e4d789cf692155ffa58030302cc2091")]
+
 public partial class HopToTargetAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
@@ -33,7 +34,7 @@ public partial class HopToTargetAction : Action
 
             Rigidbody rb = Agent.Value.GetComponent<Rigidbody>();
 
-            rb.AddExplosionForce(10, AgentPos + (difference * distance), distance);
+            rb.AddExplosionForce(10, AgentPos + (difference * distance), distance, 20.0f);
         }
 
         else if (Vector3.Distance(AgentPos, TargetPos) < 5)

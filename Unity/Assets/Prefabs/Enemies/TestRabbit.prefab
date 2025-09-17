@@ -48,6 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 5060444177187149915, guid: a8c5d29fceac08647bfec958e38625ce, type: 3}
     - target: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
       propertyPath: m_Name
       value: TestRabbit
@@ -62,6 +66,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8573553994984918059}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5732032723118912962}
   m_SourcePrefab: {fileID: 100100000, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
 --- !u!1 &5034409048559282895 stripped
 GameObject:
@@ -132,3 +139,24 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!65 &5732032723118912962
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5034409048559282895}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.24223422, y: 0.42415714, z: 0.611396}
+  m_Center: {x: 0.0032832099, y: 0.01151945, z: 0.30129305}
