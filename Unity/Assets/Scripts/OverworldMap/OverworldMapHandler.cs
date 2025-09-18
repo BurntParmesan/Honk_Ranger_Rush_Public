@@ -48,16 +48,17 @@ public class OverworldMapHandler : MonoBehaviour
         randomButtonPrefabs.Add(chestButtonPrefab);
         randomButtonPrefabs.Add(shopButtonPrefab);
         
-        //initial setup of odds
-        for (int i = 0; i < floorNodes.Count; i++)
-        {
-            Dictionary<GameObject,float> tempDict = new Dictionary<GameObject,float>();
-            tempDict.Add(combatButtonPrefab, 25);
-            tempDict.Add(eliteButtonPrefab, 25);
-            tempDict.Add(chestButtonPrefab, 25);
-            tempDict.Add(shopButtonPrefab, 25);
-            oddsOfNodeSpawn.Add(i, tempDict);
-        }
+        //TODO make the nodes hold the min and max int for odds
+        ////initial setup of odds
+        //for (int i = 0; i < floorNodes.Count; i++)
+        //{
+        //    Dictionary<GameObject,float> tempDict = new Dictionary<GameObject,float>();
+        //    tempDict.Add(combatButtonPrefab, 25);
+        //    tempDict.Add(eliteButtonPrefab, 25);
+        //    tempDict.Add(chestButtonPrefab, 25);
+        //    tempDict.Add(shopButtonPrefab, 25);
+        //    oddsOfNodeSpawn.Add(i, tempDict);
+        //}
         
 
         //force max number of nodes per floor
@@ -253,6 +254,7 @@ public class OverworldMapHandler : MonoBehaviour
     
     void GenerateLineConnecters()
     {
+        //TODO check if line is already connected before creating a new one
         lineConnector.lineGO = linePrefab;
         INodeHandler nodeHandler;
         System.Random rnd = new System.Random();
@@ -279,9 +281,15 @@ public class OverworldMapHandler : MonoBehaviour
                     nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
                 }
             }
-            //TODO foreach (int ifloorNodes[1])
-            { 
-            
+            //attach all floor 1 nodes to start node
+            foreach (var node in floorNodes[1])
+            {
+                lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, node.transform));
+                nodeHandler.ConnectedNode(node);
+                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    nodeHandler.ConnectedNode(floorNodes[0][0]);
+                }
             }
             //attach all other nodes
             for (int k = 1; k < floorNodes[i].Count; k++)
