@@ -21,14 +21,6 @@ public partial class FaceTargetAction : Action
     protected override Status OnUpdate()
     {
         Vector3 targetPosition = Target.Value.position;
-        //Vector2 targetPos2D = new Vector2(targetPosition.x, targetPosition.z);
-        //Vector2 myPos2D = new Vector2(Transform.Value.position.x, Transform.Value.position.z);
-
-        //Vector2 difference = myPos2D - targetPos2D;
-
-        //float angle = Mathf.Tan(difference.y / difference.x);
-
-        //Transform.Value.eulerAngles = new Vector3(0, 0, angle);
 
         Transform.Value.LookAt(targetPosition);
 

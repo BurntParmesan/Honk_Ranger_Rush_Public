@@ -1,6 +1,7 @@
 using System;
 using Unity.Behavior;
 using Unity.Properties;
+using Unity.VisualScripting;
 using UnityEngine;
 using static UnityEngine.Rendering.DebugUI;
 using Action = Unity.Behavior.Action;
@@ -13,7 +14,7 @@ public partial class HopToTargetAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
 
-    float distance = 1.0f;
+    float distance = 0.5f;
 
     protected override Status OnStart()
     {
@@ -25,24 +26,30 @@ public partial class HopToTargetAction : Action
         Vector3 AgentPos = Agent.Value.transform.localPosition;
         Vector3 TargetPos = Target.Value.transform.localPosition;
 
-        if (Vector3.Distance(AgentPos, TargetPos) >= 5)
+        BoxCollider Collider = Agent.Value.GetComponent<BoxCollider>();
+
+        if (!Physics.Raycast(AgentPos, -Vector3.up, Collider.size.y / 2))
         {
-            Vector3 difference = AgentPos - TargetPos;
+            return Status.Running;
+        }
+
+        else if (Vector3.Distance(AgentPos, TargetPos) > 5)
+        {
+            Vector3 difference = AgentPos - TargetPos;            
 
             difference.Normalize();
-            difference.y = 0;
+            difference.y = AgentPos.y + Collider.size.y;
 
             Rigidbody rb = Agent.Value.GetComponent<Rigidbody>();
 
-            rb.AddExplosionForce(10, AgentPos + (difference * distance), distance, 20.0f);
+            rb.AddExplosionForce(350, AgentPos + (difference * distance), 3, 1);
+            rb.freezeRotation = true;
+
+            Debug.DrawLine(AgentPos, AgentPos + difference, Color.red, 15.0f);
+            Debug.Log("Normalized Difference: " + difference);
         }
 
-        else if (Vector3.Distance(AgentPos, TargetPos) < 5)
-        {
-            return Status.Success;
-        }
-
-        return Status.Running;
+        return Status.Success;
     }
 
     protected override void OnEnd()
