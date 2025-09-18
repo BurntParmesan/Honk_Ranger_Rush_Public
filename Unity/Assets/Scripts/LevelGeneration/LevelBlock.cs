@@ -1,6 +1,17 @@
 using System.Collections;
 using UnityEngine;
 
+// File created: 12/09/2025
+// Author: Samuel Hogan
+// This script is responsible for defining and storing the characteristics of a given block in
+// a level, it will assist  in level generation and seperate path making
+// 
+// Ver 0.01: 12/09/2025: Samuel Hogan
+// + added block joint direction, block joint type, and block type enums
+// + added block side struct
+// + some getters and setters in place
+
+
 public enum EBlockJointDirection : int
 {
     North = 0, // positive Z
@@ -109,8 +120,9 @@ public class LevelBlock : MonoBehaviour
 
 
 
-    public void CreateBlock(EBlockType type, EBlockJointType pathPosition, int orientation = 0)
+    public void CreateBlock(EBlockType type, EBlockJointType pathPosition, int orientation = 0) // If the block is the entrance block, pass in Enterance, same for exit, if it is in between, pass in BlockToBlock
     {
+        
         switch (pathPosition)
         {
             case EBlockJointType.Entrance: // block is the entrance block

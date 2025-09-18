@@ -1,5 +1,17 @@
 using UnityEngine;
 
+// File created: 12/09/2025
+// Author: Samuel Hogan
+// This script is responsible for storing the modular blocks in a single level
+// 
+// 
+// Ver 0.01: 12/09/2025: Samuel Hogan
+// + barebones level architecture
+//
+// Ver 0.02: 18/09/2025: Samuel Hogan
+// + added PositionBlocks method to move blocks into world space based on their map coordinates
+
+
 public class Level : MonoBehaviour
 {
     public LevelBlock[] Blocks;
