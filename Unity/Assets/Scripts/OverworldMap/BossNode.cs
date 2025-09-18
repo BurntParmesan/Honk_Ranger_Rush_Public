@@ -20,7 +20,7 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     public float maxSize = 1.3f;
     private Vector3 ogScale;
     bool coroutineRunning = false;
-
+    bool isPlayerHere = false;
     List<GameObject> connectedNodes = new List<GameObject>();
     bool isAccessible = true;
     bool isGoosed = false;
@@ -118,5 +118,15 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     public void SetGoosed(bool goosed)
     {
         isGoosed = goosed;   
+    }
+
+    public bool IsPlayerHere()
+    {
+        return isPlayerHere;
+    }
+
+    public void SetPlayerHere(bool playerIsHere)
+    {
+        isPlayerHere = playerIsHere;
     }
 }

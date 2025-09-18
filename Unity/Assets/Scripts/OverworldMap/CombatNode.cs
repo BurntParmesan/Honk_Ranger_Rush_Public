@@ -11,6 +11,7 @@ public class CombatNode : MonoBehaviour, IPulse, INodeHandler
     public Sprite combatSprite;
     public Sprite disableSprite;
     public Sprite gooseSprite;
+    public Sprite rangerSprite;
     //Animation Vars
     public float sizeRate = 0.1f;
     public float animationSpeed = 30f;
@@ -21,7 +22,7 @@ public class CombatNode : MonoBehaviour, IPulse, INodeHandler
     bool isAccessible = true;
     bool isGoosed = false;
     List<GameObject> connectedNodes = new List<GameObject>();
-
+    bool isPlayerHere =false;
     void Start()
     {
         button.onClick.AddListener(OnClick);
@@ -31,7 +32,11 @@ public class CombatNode : MonoBehaviour, IPulse, INodeHandler
 
     void Update()
     {
-        if (isGoosed && isAccessible)
+        if (isPlayerHere)
+        {
+            button.image.sprite = rangerSprite;
+        }
+        else if (isGoosed && isAccessible)
         {
             button.image.sprite = gooseSprite;
         }
@@ -117,5 +122,15 @@ public class CombatNode : MonoBehaviour, IPulse, INodeHandler
     public void SetGoosed(bool goosed)
     {
         isGoosed = goosed;
+    }
+
+    public bool IsPlayerHere()
+    {
+        return isPlayerHere;
+    }
+
+    public void SetPlayerHere(bool playerIsHere)
+    {
+        isPlayerHere = playerIsHere;
     }
 }

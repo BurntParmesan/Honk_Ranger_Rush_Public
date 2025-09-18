@@ -121,4 +121,14 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
     {
         isGoosed = goosed; 
     }
+
+    public bool IsPlayerHere()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public void SetPlayerHere(bool playerHere)
+    {
+        throw new System.NotImplementedException();
+    }
 }

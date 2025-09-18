@@ -1,12 +1,16 @@
 using MapButtonInterface;
 using NUnit.Framework;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.VisualScripting;
+using UnityEditor;
 using UnityEditor.Experimental.GraphView;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem.HID;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using static UnityEditor.MaterialProperty;
@@ -22,21 +26,22 @@ public class OverworldMapHandler : MonoBehaviour
     public GameObject chestButtonPrefab;
     public GameObject shopButtonPrefab;
     public GameObject bossButtonPrefab;
-    public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
+    //public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
     public List<int> numbOfNodesPerFloor = new List<int>();
     public Image gooseArmyLine;
+    Vector2 resolution;
+    GameObject playerLocationNode;
     int gooseArmyCurrentFloor = 0;
+    int loadLevelDelay = 1;
+    int gooseArmyMoveDelay = 1;
     //force max number of nodes per floor
-    int maxNumbOfNodesOnFloor = 5;
+    int maxNumbOfNodesOnFloor = 4;
     List<Vector3> nodePosList = new List<Vector3>();
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
-    Dictionary<int, Dictionary<GameObject,float>> oddsOfNodeSpawn = new Dictionary<int, Dictionary<GameObject, float>>();
     List<GameObject> lineConnections = new List<GameObject>();
 
-    List<GameObject> regenerateMap = new List<GameObject>();//TODO for testing ***REMOVE***
-
-    Vector2 resolution;
+    //List<GameObject> regenerateMap = new List<GameObject>();//TODO for testing ***REMOVE***
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -69,8 +74,9 @@ public class OverworldMapHandler : MonoBehaviour
                 numbOfNodesPerFloor[i] = maxNumbOfNodesOnFloor;
             }
         }
+
         ResetMap();
-        
+        HideMap();
     }
     private void Awake()
     {
@@ -98,12 +104,12 @@ public class OverworldMapHandler : MonoBehaviour
                 pos = new Vector3(xVal + distanceBetweenX, 0, 0);
                 nodePosList.Add(pos);
             }
-            else if (nmbOfNodes==1)
-            {
-                //first node
-                pos = new Vector3(xVal, 0, 0);
-                nodePosList.Add(pos);
-            }
+            //else if (nmbOfNodes==1)
+            //{
+            //    //first node
+            //    pos = new Vector3(xVal, 0, 0);
+            //    nodePosList.Add(pos);
+            //}
             else
             {
                 for (int i = 0; i < nmbOfNodes; i++)
@@ -116,8 +122,72 @@ public class OverworldMapHandler : MonoBehaviour
             xVal += distanceBetweenX;
         }
     }
+    public void ShowMap()
+    {
+        this.gameObject.SetActive(true);
+        //start effect on connected nods without disabled icon
+        {
+            INodeHandler nodeHandler;
+            if (playerLocationNode != null)
+            {
+                if (playerLocationNode.TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    foreach (GameObject connectedNode in nodeHandler.GetConnectedNodes())
+                    {
+                        IPulse pulse;
+                        if (connectedNode.TryGetComponent<IPulse>(out pulse))
+                        {
+                            connectedNode.GetComponent<Button>().enabled = true;
+                            pulse.StartPulseEffect();
+                        }
+                    }
+                }
+            }
+            else
+            {
+                List<GameObject> buttons;
+                floorNodes.TryGetValue(0, out buttons);
+
+                foreach (var node in buttons)
+                {
+                    node.GetComponent<Button>().enabled = true;
+                    node.GetComponent<IPulse>()?.StartPulseEffect();
+                }
+                
+
+
+            }
+        }
+
+    }
+    public void HideMap()
+    {
+        this.gameObject.SetActive(false);
+    }
     private void OnClickMapHandler(GameObject node)
     {
+        
+        
+        //Move Player Icon
+        {
+            INodeHandler nodeHandler;
+            if (playerLocationNode != null)
+            {
+                if (playerLocationNode.TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    nodeHandler.SetPlayerHere(false);
+                }
+            }
+
+            playerLocationNode = node;
+
+            if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+            {
+                nodeHandler.SetPlayerHere(true);
+            }
+
+        }
+
         //disable effect on all buttons
         foreach (var (floor, nodeList) in floorNodes)
         {
@@ -132,30 +202,44 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
 
-        //start effect on connected nods without disabled icon
-        //TODO check if disabled icon
+        //move goosearmy line
         {
+            //if the player clicked on a goosed node delay the army
             INodeHandler nodeHandler;
-            if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+            if (node != null)
             {
-                foreach (GameObject connectedNode in nodeHandler.GetConnectedNodes())
+                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
                 {
-                    IPulse pulse;
-                    if (connectedNode.TryGetComponent<IPulse>(out pulse))
+                    if (nodeHandler.IsGoosed())
                     {
-                        connectedNode.GetComponent<Button>().enabled = true;
-                        pulse.StartPulseEffect();
+                        gooseArmyMoveDelay = 1;
                     }
                 }
             }
-        }
-        //move goosearmy line
-        {
             MoveGooseLine(false);
         }
 
-    }
+        //TODO check node type, load level
+        {
+            //if (node.gameObject == combatButtonPrefab)
+            {
+                //TODO save map
+                Debug.Log("Saved Scene");
+                //TODO transition animation'
+                StartCoroutine(LoadLevel());
+            }
+        }
 
+    }
+    private IEnumerator LoadLevel()
+    {
+        yield return new WaitForSeconds(loadLevelDelay);
+        //TODO change to scene manager
+        //SceneManager.LoadScene("tempPlayerMapTrigger");
+        HideMap();
+        FindAnyObjectByType<OverworldMapContainer>().DisplayTestLevel(true);
+
+    }
     // Update is called once per frame
     void Update()
     {
@@ -165,6 +249,8 @@ public class OverworldMapHandler : MonoBehaviour
             resolution.y = Screen.height;
             ResetMap();//TODO don't fully reset, need to check if node is complete
         }
+
+        
     }
     void ResetMap()
     {
@@ -200,7 +286,7 @@ public class OverworldMapHandler : MonoBehaviour
                 {
                     button = GenerateNodeButton(combatButtonPrefab, nodePosList[indexPOS]);
                     button.GetComponent<Button>().enabled = true;
-                    button.GetComponent<IPulse>()?.StartPulseEffect();
+                    //button.GetComponent<IPulse>()?.StartPulseEffect();
                 }
                 else 
                 {
@@ -218,12 +304,12 @@ public class OverworldMapHandler : MonoBehaviour
 
         {
             //TODO for testing ***REMOVE***
-            button = (GameObject)Instantiate(generateMapButtonPrefab);
-            rectTransform = button.gameObject.GetComponent<RectTransform>();
-            rectTransform.SetParent(mapCanvas.transform);
-            rectTransform.transform.position = new Vector3(-5.5f, 6, 0);//TODO find better solution in the future instead of hardcoded numbers
-            button.GetComponent<Button>().onClick.AddListener(ResetMap);
-            regenerateMap.Add(button);
+            //button = (GameObject)Instantiate(generateMapButtonPrefab);
+            //rectTransform = button.gameObject.GetComponent<RectTransform>();
+            //rectTransform.SetParent(mapCanvas.transform);
+            //rectTransform.transform.position = new Vector3(-5.5f, 6, 0);//TODO find better solution in the future instead of hardcoded numbers
+            //button.GetComponent<Button>().onClick.AddListener(ResetMap);
+            //regenerateMap.Add(button);
             //***Remove***
         }
     }
@@ -281,16 +367,16 @@ public class OverworldMapHandler : MonoBehaviour
                     nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
                 }
             }
-            //attach all floor 1 nodes to start node
-            foreach (var node in floorNodes[1])
-            {
-                lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, node.transform));
-                nodeHandler.ConnectedNode(node);
-                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-                {
-                    nodeHandler.ConnectedNode(floorNodes[0][0]);
-                }
-            }
+            ////attach all floor 1 nodes to start node
+            //foreach (var node in floorNodes[1])
+            //{
+            //    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, node.transform));
+            //    nodeHandler.ConnectedNode(node);
+            //    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+            //    {
+            //        nodeHandler.ConnectedNode(floorNodes[0][0]);
+            //    }
+            //}
             //attach all other nodes
             for (int k = 1; k < floorNodes[i].Count; k++)
             {
@@ -322,11 +408,38 @@ public class OverworldMapHandler : MonoBehaviour
                     }
                 }
             }
+
+            //TODO check if a node is not connected
+        }
+    }
+
+    public void ReDrawLineConnections()
+    {
+        foreach (var line in lineConnections)
+        {
+            Destroy(line);
+        }
+        lineConnections.Clear();
+        lineConnector.lineGO = linePrefab;
+        INodeHandler nodeHandler;
+        foreach (var (floor, nodes) in floorNodes)
+        {
+            foreach (var node in nodes)
+            {
+                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+                {
+                    foreach (var connectedNode in nodeHandler.GetConnectedNodes())
+                    {
+                        lineConnections.Add(lineConnector.GenerateLineConnection(node.transform, connectedNode.transform));
+                    }
+                }
+            }
         }
     }
 
     void MoveGooseLine(bool reset)
     {
+       
         INodeHandler nodeHandler;
         int screenW = Screen.width;
         int screenH = Screen.height;
@@ -340,22 +453,31 @@ public class OverworldMapHandler : MonoBehaviour
         {
             gooseArmyLineRectTransform.transform.localPosition = new Vector3(xVal, 0, 0);
             gooseArmyCurrentFloor = 0;
+            gooseArmyMoveDelay = 1;//TODO don't hardcode here
         }
         else
         {
-            float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count)*0.88f) * -1; ;
-            Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
-            gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
-            xVal += distanceBetweenX;
-            //switch icons of buttons behind line to a goose icon
-            foreach (var node in floorNodes[gooseArmyCurrentFloor])
+            if (gooseArmyMoveDelay <= 0)
             {
-                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+                float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count) * 0.88f) * -1; ;
+                Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
+                gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
+                xVal += distanceBetweenX;
+                //switch icons of buttons behind line to a goose icon
+                foreach (var node in floorNodes[gooseArmyCurrentFloor])
                 {
-                    nodeHandler.SetGoosed(true);
+                    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+                    {
+                        nodeHandler.SetGoosed(true);
+                    }
                 }
+                gooseArmyCurrentFloor++;
             }
-            gooseArmyCurrentFloor++;
+            else
+            {
+                gooseArmyMoveDelay--;
+            }
+            
 
         }    
         

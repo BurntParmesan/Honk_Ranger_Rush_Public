@@ -16,7 +16,9 @@ namespace MapButtonInterface
         void ConnectedNode(GameObject node);
         List<GameObject> GetConnectedNodes();
         bool IsAccessible();
-   
+
+        bool IsPlayerHere();
+        void SetPlayerHere(bool playerHere);
         bool IsGoosed();
 
         void SetGoosed(bool goosed);
