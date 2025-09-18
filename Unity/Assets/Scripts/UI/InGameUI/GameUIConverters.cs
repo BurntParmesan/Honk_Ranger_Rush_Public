@@ -19,5 +19,17 @@ public class GameUIConverters
         } );
 
         ConverterGroups.RegisterConverterGroup(AbilityGroup);
+
+        //Inventory converters
+
+        var InventoryGroup = new ConverterGroup("InventoryConversions");
+
+        // Add converters to the converter group
+        InventoryGroup.AddConverter((ref InventorySlot input) =>
+        {
+            return (StyleColor)(input.isOccupied()? new StyleColor(Color.green) : new StyleColor(Color.red));
+        });
+
+        ConverterGroups.RegisterConverterGroup(InventoryGroup);
     }
 }

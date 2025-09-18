@@ -12,7 +12,7 @@ public class PlayerInstance : MonoBehaviour, IHealth
     //Item Storage
     private InventorySlot itemSlotA;
     private InventorySlot itemSlotB;
-    private List<InventorySlot> playerInventory;
+    private List<InventorySlot> playerInventory = new List<InventorySlot>();
 
     public List<InventorySlot> PlayerInventory { get { return playerInventory; } }
 

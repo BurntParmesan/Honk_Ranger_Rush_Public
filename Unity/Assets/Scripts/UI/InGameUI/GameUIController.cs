@@ -3,6 +3,7 @@ using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
 using System;
+using System.Collections.Generic;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -36,7 +37,7 @@ public class GameUIController : MonoBehaviour
 
     //UI states
     public bool IsInventoryOpen;
-    public TemplateContainer SelectedItem;
+    public InventorySlot SelectedItem;
 
     //Inventory slot Configuration
     public VisualTreeAsset InventorySlotUXML;
@@ -99,6 +100,11 @@ public class GameUIController : MonoBehaviour
 
             GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel").dataSource = this;
 
+            var UseItemButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("UseButton");
+            UseItemButton.clicked += UseSelectedItem;
+
+            var tossItemButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("TossButton");
+            tossItemButton.clicked += TossSelectedItem;
         }
         else
         {
@@ -124,8 +130,12 @@ public class GameUIController : MonoBehaviour
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                //slot.Q("ItemIcon").dataSource = 
-                ((Button)slot.Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(slot);};
+                if(PlayerInstance.PlayerInventory.Count() > i + j)
+                {
+                    var inventorySlot = PlayerInstance.PlayerInventory.ElementAt(i + j);
+                    slot.Q("Background").dataSource = inventorySlot;
+                    ((Button)slot.Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(inventorySlot); };
+                }
 
                 InventoryGrid.Add(slot);
                
@@ -187,10 +197,20 @@ public class GameUIController : MonoBehaviour
 
 
     //Sets the selected item in the inventory
-    void SetSelectedItem(TemplateContainer slot)
+    void SetSelectedItem(InventorySlot slot)
     {
         SelectedItem = slot;
         //SelectedItem = item;
+    }
+    
+    void UseSelectedItem()
+    {
+       //???
+    }
+
+    void TossSelectedItem()
+    {
+        SelectedItem.RemoveItem();
     }
 
     //THE FOLLOWING IS TEMPORARY I PROMISE
@@ -229,9 +249,9 @@ public class GameUIController : MonoBehaviour
 
     public PlayerInstance PlayerInstance;
     public bool Sent = false;
-    //public bool CreateDummyPlayerInstance = true;
-    //public bool IsInventoryDirty { get; private set; }
-    //public ItemDefinition testItemDefinition;
+    public bool CreateDummyPlayerInstance = true;
+    public bool IsInventoryDirty { get; private set; }
+    public ItemDefinition testItemDefinition;
     void Awake()
     {
         OnHealthChanged = new UnityEvent<float, float>();
@@ -242,14 +262,15 @@ public class GameUIController : MonoBehaviour
         AreaInfo = GetComponent<DummyAreaInfo>();
         PlayerData = GetComponent<DummyPlayerData>();
 
-        //if (CreateDummyPlayerInstance)
-        //{
-        //    PlayerInstance = GetComponent<PlayerInstance>();
-        //    InventorySlot item = new InventorySlot();
-        //    item.StoreItem(new ItemInstance(testItemDefinition));
-        //    PlayerInstance.PlayerInventory.Add(item);
+        if (CreateDummyPlayerInstance)
+        {
+            PlayerInstance = GetComponent<PlayerInstance>();
+            //PlayerInstance.PlayerInventory = new List<InventorySlot>();
+            InventorySlot item = new InventorySlot();
+            //item.StoreItem();
+            PlayerInstance.PlayerInventory.Add(item);
 
-        //}
+        }
     }
 
 }

@@ -631,7 +631,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &441384224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1023,6 +1023,8 @@ MonoBehaviour:
   AreaInfo: {fileID: 0}
   PlayerInstance: {fileID: 0}
   Sent: 0
+  CreateDummyPlayerInstance: 1
+  testItemDefinition: {fileID: 11400000, guid: 32f6bfb38ad7c424ca36bbc92893c58d, type: 2}
 --- !u!114 &1158130156
 MonoBehaviour:
   m_ObjectHideFlags: 0
