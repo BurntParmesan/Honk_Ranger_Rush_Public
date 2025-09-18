@@ -388,6 +388,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerPrefab: {fileID: 0}
+  playerRespawnLocation: {x: 0, y: 1, z: 0}
+  gameState: 0
+  DEBUG_START_ON_PLAY: 0
+  menuScene:
+    m_Handle: 0
+  gameScene:
+    m_Handle: 0
 --- !u!4 &568207401
 Transform:
   m_ObjectHideFlags: 0
