@@ -4,11 +4,16 @@ public class LevelGenerator : MonoBehaviour
 {
     LevelBlockSelector levelBlockSelector;
 
+    public GameObject StraightBlockPrefab;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         
+        // for now we will generate a level straight away
+        GenerateStraightLevel();
+
+
     }
 
     // Update is called once per frame
@@ -35,7 +40,14 @@ public class LevelGenerator : MonoBehaviour
 
         // generate entrance tile
 
-        LevelBlock startBlock = levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+
+
+
+        GameObject startBlockGO = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+            //levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+
+        LevelBlock startBlock = startBlockGO.GetComponent<LevelBlock>();
+
         startBlock.SetSouthSide(EBlockJointType.Entrance);
 
 
@@ -49,16 +61,28 @@ public class LevelGenerator : MonoBehaviour
         // generate centre tiles
         for (int i = 1; i < length - 1; i++)
         {
-            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, levelBlockSelector.ChooseLevelBlock(EBlockType.Straight));
+            GameObject levelBlock = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+
+            LevelBlock levelBlockMesh = levelBlock.GetComponent<LevelBlock>();
+
+            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, /*levelBlockSelector.ChooseLevelBlock(EBlockType.Straight)*/levelBlockMesh);
         }
 
 
         // generate exit tile
 
-        LevelBlock endBlock = levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+        GameObject endBlockGO = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+        //levelBlockSelector.ChooseLevelBlock(EBlockType.Straight);
+
+        LevelBlock endBlock = endBlockGO.GetComponent<LevelBlock>();
+
         endBlock.SetNorthSide(EBlockJointType.Exit);
 
         newLevel.AddBlock((length + 1) / 2, length - 1, length - 1, endBlock);
+
+
+        newLevel.PositionBlocks(this);
+
 
     }
 

@@ -35,6 +35,9 @@ public struct BlockSide
 
 public class LevelBlock : MonoBehaviour
 {
+
+    public float BlockSize = 6;
+
     BlockSide NorthSide = new BlockSide { Direction = EBlockJointDirection.North };
     BlockSide EastSide = new BlockSide { Direction = EBlockJointDirection.East };
     BlockSide SouthSide = new BlockSide { Direction = EBlockJointDirection.South };
