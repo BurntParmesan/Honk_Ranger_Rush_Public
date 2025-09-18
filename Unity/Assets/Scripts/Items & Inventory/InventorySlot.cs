@@ -11,8 +11,14 @@ using Unity.VisualScripting;
 // +Added functions to store and remove items
 // +Added function and getters to return the stored item and check if the inventory is occupied
 // +Added reference to the itemInstance this slot stores
+//
 // Ver. 0.02: 15/09/2025: Michael Vogl
 // +Struct is now serializable
+//
+// Ver. 0.03: 18/09/2025: Michael Vogl
+// +Wrote Inventory class
+// +Added two remove functions—one to remove by index and another to remove by reference
+// +Added an Add function to add an item to the first free slot
 
 [System.Serializable]
 public struct InventorySlot
@@ -37,14 +43,73 @@ public struct InventorySlot
 
     public void StoreItem(ItemInstance newItem)
     {
-        if (!isOccupied())
-        {
-            itemInstance = newItem;
-        }
+        itemInstance = newItem;
     }
 
     public void RemoveItem()
     {
         itemInstance = null;
+    }
+}
+
+//The class which contains and manages inventory slots
+[System.Serializable]
+public class Inventory
+{
+    private int inventorySize = 8;
+    public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
+
+    private List<InventorySlot> inventorySlots = new List<InventorySlot>();
+    [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
+
+    //Initializes the inventory slots
+    public void Init()
+    {
+        for (int x = 0; x < inventorySize; x++)
+        {
+            inventorySlots.Add(new InventorySlot());
+        }
+    }
+
+    //Looks for the first free slot and stores an item in it. If there's no space, returns false
+    public bool Add(ItemInstance item)
+    {
+        foreach (InventorySlot inventorySlot in inventorySlots)
+        {
+            if (!inventorySlot.isOccupied())
+            {
+                inventorySlot.StoreItem(item);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Remove an item from the inventory by reference. Returns true if success
+    public bool Remove(ItemInstance item)
+    {
+        foreach (InventorySlot inventorySlot in inventorySlots)
+        {
+            if (inventorySlot.StoredItem == item)
+            {
+                inventorySlot.RemoveItem();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Remove an item from the inventory by index. Returns true if success
+    public bool Remove(int itemIndex)
+    {
+        try
+        {
+            inventorySlots[0].RemoveItem();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
