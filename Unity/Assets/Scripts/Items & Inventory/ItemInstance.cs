@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
+using Unity.Android.Gradle.Manifest;
 
 // File Created: 11/09/2025
 // Author: Michael Vogl
@@ -17,6 +18,9 @@ using Unity.VisualScripting;
 // Ver. 0.03: 16/09/2025: Michael Vogl
 // +This script is no longer a MonoBehaviour
 // +This script is now serializable
+
+// Ver. 0.04: 18/09/2025: Michael Vogl
+// +Added Data() function to perform a deep copy of ItemInstance data
 
 [System.Serializable]
 public class ItemInstance
@@ -40,5 +44,15 @@ public class ItemInstance
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
+    }
+
+    public ItemInstance Data()
+    {
+        return new ItemInstance(this.myDefinition)
+        {
+            myDefinition = this.myDefinition,
+            itemQuantity = this.itemQuantity,
+            itemDurability = this.itemDurability
+        };
     }
 }

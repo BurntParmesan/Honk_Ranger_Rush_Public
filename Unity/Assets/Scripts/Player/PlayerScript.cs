@@ -42,7 +42,6 @@ using UnityEngine.UIElements;
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
 
-
 public class PlayerScript : MonoBehaviour
 {
     //For player movement
@@ -64,7 +63,7 @@ public class PlayerScript : MonoBehaviour
     public UnityEngine.UI.Image uiItemIcon;
 
     //Inventory
-    [SerializeField][HideInInspector] public Inventory playerInventory;
+    [SerializeField] public Inventory playerInventory;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
 
@@ -135,9 +134,8 @@ public class PlayerScript : MonoBehaviour
             //Add the item. If it returns true, it was a success. Otherwise, there was no space
             if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
             {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject); 
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                Debug.Log("Item \"" + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + "\" added to player's inventory");
+                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
             }
             else
             {
@@ -176,9 +174,11 @@ public class PlayerScript : MonoBehaviour
     public class PlayerScriptInspector : Editor
     {
         private SerializedProperty serializedPlayerInventory;
+        private SerializedProperty serializedInventoryContents;
         private void OnEnable()
         {
             serializedPlayerInventory = serializedObject.FindProperty("playerInventory");
+            serializedInventoryContents = serializedPlayerInventory.FindPropertyRelative("playerInventory");
         }
 
         public override void OnInspectorGUI()
@@ -231,9 +231,20 @@ public class PlayerScript : MonoBehaviour
                     EditorGUILayout.LabelField("No active object", EditorStyles.editorStyles.italic);
                 }
 
-                //Show the inventory in the Inspector at runtime
-                EditorGUILayout.PropertyField(serializedPlayerInventory, true);
+                EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
                 
+                for (int x = 0; x < myPlayerScript.playerInventory.Contents.Count; x++)
+                {
+                    if (myPlayerScript.playerInventory.Contents[x].StoredItem != null)
+                    {
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayerScript.playerInventory.Contents[x].StoredItem.Definition.itemName);
+                    }
+                    else
+                    {
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": Empty");
+                    }
+                }
+
                 //Show item slots A and B
                 EditorGUILayout.BeginHorizontal();
 

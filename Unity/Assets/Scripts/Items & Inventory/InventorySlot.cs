@@ -19,13 +19,13 @@ using Unity.VisualScripting;
 // +Wrote Inventory class
 // +Added two remove functions—one to remove by index and another to remove by reference
 // +Added an Add function to add an item to the first free slot
+// +Converted InventorySlot to a class
 
 [System.Serializable]
-public struct InventorySlot
+public class InventorySlot
 {
-    [SerializeField]
-    public ItemInstance? itemInstance;
-    public ItemInstance StoredItem { get { return itemInstance; } }
+    [SerializeField] public ItemInstance? itemInstance;
+    [SerializeField] public ItemInstance StoredItem { get { return itemInstance; } set { itemInstance = value; } } 
     public int maxStack;
 
     public void Awake()
@@ -35,7 +35,7 @@ public struct InventorySlot
 
     public bool isOccupied()
     {
-        if (itemInstance.Definition == null) 
+        if (itemInstance == null) 
             return false;
         else 
             return true;
@@ -43,7 +43,7 @@ public struct InventorySlot
 
     public void StoreItem(ItemInstance newItem)
     {
-        itemInstance = newItem;
+        itemInstance = newItem.Data();
     }
 
     public void RemoveItem()
@@ -74,11 +74,11 @@ public class Inventory
     //Looks for the first free slot and stores an item in it. If there's no space, returns false
     public bool Add(ItemInstance item)
     {
-        foreach (InventorySlot inventorySlot in inventorySlots)
+        for (int x = 0; x < inventorySlots.Count; x++)
         {
-            if (!inventorySlot.isOccupied())
+            if (!inventorySlots[x].isOccupied())
             {
-                inventorySlot.StoreItem(item);
+                inventorySlots[x].StoreItem(item);
                 return true;
             }
         }
