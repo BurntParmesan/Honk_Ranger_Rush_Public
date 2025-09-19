@@ -57,6 +57,7 @@ public class GameUIController : MonoBehaviour
     void Start()
     {
         //Any UI related setup needs to be done within OnEnable, as the UIDocument isn't ready before then. 
+        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
     }
 
 
@@ -138,9 +139,9 @@ public class GameUIController : MonoBehaviour
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if(Player.playerInventory.InventorySize > gridPos)
+                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos)
                 {
-                    var inventorySlot = Player.playerInventory.Contents.ElementAt(gridPos);
+                    var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
                     ((Button)slot.Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(inventorySlot); };
                 }
@@ -264,6 +265,7 @@ public class GameUIController : MonoBehaviour
 
     public DummyAreaInfo AreaInfo;
 
+    public GameManager gameManager;
     public PlayerScript Player;
     public bool Sent = false;
     void Awake()
@@ -275,5 +277,4 @@ public class GameUIController : MonoBehaviour
 
         AreaInfo = GetComponent<DummyAreaInfo>();
     }
-
 }

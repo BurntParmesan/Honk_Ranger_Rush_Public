@@ -475,7 +475,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IsInventoryOpen: 0
-  SelectedItem: {fileID: 0}
+  SelectedItem:
+    itemInstance:
+      myDefinition: {fileID: 0}
+    maxStack: 0
+  InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
+  NumInventoryRows: 4
+  NumInventorySlotsPerRow: 4
+  inventorySlotSize: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -488,8 +495,9 @@ MonoBehaviour:
   OnMaxStaminaChanged:
     m_PersistentCalls:
       m_Calls: []
-  PlayerData: {fileID: 0}
   AreaInfo: {fileID: 0}
+  gameManager: {fileID: 0}
+  Player: {fileID: 0}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -1421,7 +1429,7 @@ GameObject:
   - component: {fileID: 1922854567}
   m_Layer: 0
   m_Name: GameManager
-  m_TagString: Untagged
+  m_TagString: GameController
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
