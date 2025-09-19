@@ -1,4 +1,5 @@
 using MapButtonInterface;
+using Mono.Cecil.Cil;
 using NUnit.Framework;
 using System;
 using System.Collections;
@@ -16,6 +17,45 @@ using UnityEngine.XR;
 using static UnityEditor.MaterialProperty;
 using static UnityEngine.Rendering.HighDefinition.CameraSettings;
 
+// File Created: 25/09/13
+// Author: Filipe Botelho
+// This file will Handle the logic for the overworld map.
+// - New runs will generate a random map
+// - Random nodes bassed on odds will fill the map
+// - Lines will generate between nodes
+// - Clicking nodes will generate a map
+// - Player can only pick attached nodes
+//
+// Ver. 0.01
+// 25/09/13: Filipe B
+// + Overworld map handler
+// + line connecter handler
+// + Random Map generation
+// + Node prefabs for map
+// + temp sprites for nodes
+//
+// 25/09/14: Filipe B
+// + OverworldMapHandler Code Cleanup
+// + added all floors and nodes into a single Dictionary to make it more dynamic
+//
+// 25/09/15: Filipe B
+// ~ OverworldMapHandler clean up
+// + OverworldMapHandler more dynamic, can add and remove nodes and floors on the fly
+// + added Accessible bool to nodes
+//
+// 25/09/16: FB
+// + GooseLine start
+// + Improved Node positions, added more variety to node position to make it less grid like, also made it scale to the screen size
+// + Goose Army Line, Added a line that the goose army can overrun a node
+//
+// 25/09/17: FB
+// + Can Pick any attached nodes
+// 
+// 25/09/18: FB
+// + added a trigger to open the map
+
+
+
 public class OverworldMapHandler : MonoBehaviour
 {
     public Canvas mapCanvas;
@@ -29,13 +69,13 @@ public class OverworldMapHandler : MonoBehaviour
     //public GameObject generateMapButtonPrefab;//TODO for testing ***REMOVE***
     public List<int> numbOfNodesPerFloor = new List<int>();
     public Image gooseArmyLine;
-    Vector2 resolution;
-    GameObject playerLocationNode;
-    int gooseArmyCurrentFloor = 0;
-    int loadLevelDelay = 1;
-    int gooseArmyMoveDelay = 1;
-    //force max number of nodes per floor
-    int maxNumbOfNodesOnFloor = 4;
+
+    Vector2 resolution;//Track resolution of screen to check for changes to scale the map
+    GameObject playerLocationNode;//Track the players current node
+    int gooseArmyCurrentFloor = 0;//Track what floor the goose line is currently
+    int loadLevelDelay = 1;//Timed delay between map and level
+    int gooseArmyMoveDelay = 1;//Delay the goose line from moving after picking a node
+    int maxNumbOfNodesOnFloor = 4;//force max number of nodes per floor
     List<Vector3> nodePosList = new List<Vector3>();
     List<GameObject> randomButtonPrefabs = new List<GameObject>();
     Dictionary<int, List<GameObject>> floorNodes = new Dictionary<int, List<GameObject>>();
