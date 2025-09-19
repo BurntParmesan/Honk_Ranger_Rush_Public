@@ -1,0 +1,80 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="WIndowContainer" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row;">
+        <ui:VisualElement picking-mode="Ignore" style="flex-grow: 1; flex-direction: row; align-items: stretch; justify-content: center; align-content: stretch; align-self: flex-start; flex-shrink: 1; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; padding-left: 0%; top: 0; height: 782px;">
+            <ui:VisualElement name="VisualElement" style="flex-grow: 0; flex-direction: column; flex-shrink: 1; width: 434px; height: 671px; align-items: stretch; align-self: flex-start; justify-content: flex-start; align-content: auto;">
+                <ui:VisualElement name="InventoryPanel" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 0%; padding-right: 0%; padding-bottom: 0%; padding-left: 0%; flex-shrink: 1; align-items: flex-start;">
+                    <ui:Label text="INVENTORY" name="ItemName" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px;" />
+                    <ui:VisualElement name="InventoryGrid" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; height: 402px; width: 400px; justify-content: space-around; align-self: center;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="ItemDescriptionPanel" data-source-type="InventorySlot, Assembly-CSharp" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 2%; padding-right: 2%; padding-bottom: 2%; padding-left: 2%; align-items: flex-start; justify-content: flex-start; align-self: stretch; align-content: auto; flex-wrap: nowrap; flex-direction: column; flex-shrink: 1; height: 229px; width: 434px;">
+                    <ui:Label name="ItemName" enabled="true" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px; align-items: flex-start; display: flex;">
+                        <Bindings>
+                            <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" source-to-ui-converters="InventorySlotNameOrDefaultValue" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:VisualElement style="flex-grow: 0; flex-direction: row; align-self: stretch; align-content: flex-start; justify-content: flex-start; align-items: stretch;">
+                        <ui:ScrollView style="width: 595px; align-items: stretch; align-self: auto; justify-content: flex-start;">
+                            <ui:Label style="flex-wrap: nowrap; white-space: normal; flex-shrink: 0; color: rgb(255, 255, 255); align-items: stretch; align-self: auto; justify-content: flex-start; align-content: flex-start;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" source-to-ui-converters="InventorySlotDescOrDefaultValue" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:ScrollView>
+                        <ui:VisualElement name="ItemActions" style="flex-grow: 1; flex-shrink: 0; align-content: auto; align-self: stretch; align-items: auto; justify-content: flex-start;">
+                            <ui:Button text="Equip(?)" name="UseButton" style="align-self: stretch;" />
+                            <ui:Button text="Toss&#10;" name="TossButton" style="align-self: stretch;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="PlayerStatsPanel" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 0%; padding-right: 0%; padding-bottom: 0%; padding-left: 0%; width: 287px; align-items: flex-start; align-self: flex-start;">
+                <ui:Label text="STATS" name="PlayerStatsTitle" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px;" />
+                <ui:VisualElement name="StatsList" style="flex-grow: 1; justify-content: flex-start; align-items: stretch; align-self: stretch; align-content: flex-start;">
+                    <ui:VisualElement name="HealthStat" style="flex-grow: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; padding-bottom: 14px;">
+                        <ui:Label text="Health" name="StatName" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; color: rgb(255, 255, 255); -unity-font-style: bold;" />
+                        <ui:VisualElement style="flex-grow: 0; flex-direction: row; justify-content: flex-start; align-items: flex-start; align-self: stretch;">
+                            <ui:Label text="&#x9;" name="Spacer" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 25px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="50" name="StatValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 10px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="(" name="StatIncreaseOpenBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="+5" name="StatIncreaseValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text=")" name="StatIncreaseCloseBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="StaminaStat" style="flex-grow: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; padding-bottom: 14px;">
+                        <ui:Label text="Stamina" name="StatName" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; color: rgb(255, 255, 255); -unity-font-style: bold;" />
+                        <ui:VisualElement style="flex-grow: 0; flex-direction: row; justify-content: flex-start; align-items: flex-start; align-self: stretch;">
+                            <ui:Label text="&#x9;" name="Spacer" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 25px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="50" name="StatValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 10px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="(" name="StatIncreaseOpenBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="+5" name="StatIncreaseValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text=")" name="StatIncreaseCloseBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="StrengthStat" style="flex-grow: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; padding-bottom: 14px;">
+                        <ui:Label text="Strength" name="StatName" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; color: rgb(255, 255, 255); -unity-font-style: bold;" />
+                        <ui:VisualElement style="flex-grow: 0; flex-direction: row; justify-content: flex-start; align-items: flex-start; align-self: stretch;">
+                            <ui:Label text="&#x9;" name="Spacer" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 25px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="50" name="StatValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 10px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="(" name="StatIncreaseOpenBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="+5" name="StatIncreaseValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text=")" name="StatIncreaseCloseBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="CooldownStat" style="flex-grow: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; padding-bottom: 14px;">
+                        <ui:Label text="Cooldown Reduction" name="StatName" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; color: rgb(255, 255, 255); -unity-font-style: bold;" />
+                        <ui:VisualElement style="flex-grow: 0; flex-direction: row; justify-content: flex-start; align-items: flex-start; align-self: stretch;">
+                            <ui:Label text="&#x9;" name="Spacer" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 25px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="50" name="StatValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 10px; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="(" name="StatIncreaseOpenBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text="+5" name="StatIncreaseValue" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                            <ui:Label text=")" name="StatIncreaseCloseBracket" style="color: rgb(255, 255, 255); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement style="flex-grow: 1; position: absolute; right: 0; left: 0; top: 0;">
+        <ui:Button text="Close" name="CloseButton" style="top: auto; align-items: center; align-self: center;" />
+    </ui:VisualElement>
+</ui:UXML>
