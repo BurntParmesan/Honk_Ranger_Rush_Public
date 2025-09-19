@@ -14,7 +14,7 @@ public partial class HopToTargetAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
 
-    float distance = 0.5f;
+    float distance = 1;
 
     protected override Status OnStart()
     {

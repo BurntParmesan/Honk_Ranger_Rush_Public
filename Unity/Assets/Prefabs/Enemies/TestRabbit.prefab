@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TestRabbit
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -69,6 +73,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5732032723118912962}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -3220514290336333588}
   m_SourcePrefab: {fileID: 100100000, guid: c80899a7960d70c488283ce685dcd8e8, type: 3}
 --- !u!1 &5034409048559282895 stripped
 GameObject:
@@ -160,3 +167,15 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.24223422, y: 0.42415714, z: 0.611396}
   m_Center: {x: 0.0032832099, y: 0.01151945, z: 0.30129305}
+--- !u!114 &-3220514290336333588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5034409048559282895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8a4bb8d31ddfc4b9a4a15587e5aa95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
