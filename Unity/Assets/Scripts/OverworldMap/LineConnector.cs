@@ -30,8 +30,8 @@ public class LineConnector : MonoBehaviour
             lineRend.transform.parent = node1;
 
             lineRend.positionCount = 2;
-            lineRend.startWidth = 1f;
-            lineRend.endWidth = 1f;
+            lineRend.startWidth = 0.5f;
+            lineRend.endWidth = 0.5f;
             lineRend.startColor = Color.black;
             lineRend.endColor = Color.black;
             lineRend.sortingOrder = 1;
