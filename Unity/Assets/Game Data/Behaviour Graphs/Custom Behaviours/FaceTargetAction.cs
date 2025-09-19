@@ -12,6 +12,7 @@ public partial class FaceTargetAction : Action
 
     [SerializeReference] public BlackboardVariable<Transform> Transform;
     [SerializeReference] public BlackboardVariable<Transform> Target;
+    [SerializeReference] public BlackboardVariable<bool> faceTarget;
 
     protected override Status OnStart()
     {
@@ -24,7 +25,15 @@ public partial class FaceTargetAction : Action
 
         Transform.Value.LookAt(targetPosition);
 
-        Transform.Value.eulerAngles = new Vector3(-90, Transform.Value.eulerAngles.y, 0);
+        if (faceTarget)
+        {
+            Transform.Value.eulerAngles = new Vector3(-90, Transform.Value.eulerAngles.y, 0);
+        }
+
+        else
+        {
+            Transform.Value.eulerAngles = new Vector3(-90, -Transform.Value.eulerAngles.y, 0);
+        }
 
         return Status.Success;
     }

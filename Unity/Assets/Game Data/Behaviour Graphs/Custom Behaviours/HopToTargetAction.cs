@@ -23,17 +23,20 @@ public partial class HopToTargetAction : Action
 
     protected override Status OnUpdate()
     {
-        Vector3 AgentPos = Agent.Value.transform.localPosition;
-        Vector3 TargetPos = Target.Value.transform.localPosition;
+        Vector3 AgentPos = Agent.Value.transform.position;
+        Vector3 TargetPos = Target.Value.transform.position;
 
         BoxCollider Collider = Agent.Value.GetComponent<BoxCollider>();
 
-        if (!Physics.Raycast(AgentPos, -Vector3.up, Collider.size.y / 2))
+        int mask = ~LayerMask.GetMask("Enemy");
+
+        if (!Physics.Raycast(AgentPos, -Vector3.up, Collider.size.z / 2, mask))
         {
+            Debug.Log("Not on ground");
             return Status.Running;
         }
 
-        else if (Vector3.Distance(AgentPos, TargetPos) > 5)
+        else if (Vector3.Distance(AgentPos, TargetPos) > 2)
         {
             Vector3 difference = AgentPos - TargetPos;            
 
@@ -42,7 +45,7 @@ public partial class HopToTargetAction : Action
 
             Rigidbody rb = Agent.Value.GetComponent<Rigidbody>();
 
-            rb.AddExplosionForce(350, AgentPos + (difference * distance), 3, 1);
+            rb.AddExplosionForce(300, AgentPos + (difference * distance), 3, 1);
             rb.freezeRotation = true;
 
             Debug.DrawLine(AgentPos, AgentPos + difference, Color.red, 15.0f);
