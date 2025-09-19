@@ -1,0 +1,72 @@
+// File Created: 12/09/2025
+// Author: Michael Vogl
+// This script stores all information about the player which is persistent between scenes
+
+// Ver 0.0.1: 12/09/2025: Michael Vogl
+// +Added basic player data (health, lives, shouldRespawn)
+// +Implemented IHealth interface
+
+// Ver 0.0.2: 18/09/2025: Michael Vogl
+// +Wrote constructor for PlayerInstance
+// +Removed libraries that aren't in use
+
+using ItemInterfaces;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class PlayerInstance : IHealth
+{
+    //Item Storage
+    [SerializeField] public Inventory playerInventory;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
+
+    //Player Health and Damage 
+    private int playerMaxHealth = 100;
+
+    private int playerLives;
+    private int playerHealth;
+    
+    private bool shouldRespawn = true;
+    public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
+    public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
+
+    //Constructor for this PlayerInstance
+    public PlayerInstance()
+    {
+        this.playerInventory = new Inventory();
+        this.inventorySlotA = new InventorySlot();
+        this.inventorySlotB = new InventorySlot();
+
+        this.playerLives = 3;
+        this.playerHealth = playerMaxHealth;
+        this.shouldRespawn = true;
+    }
+
+    //IHEALTH Implementation
+
+    //Damage the player by the set amount, clamped between 0 and Max Health
+    public void Damage(int amount)
+    {
+        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+    }
+
+    //Heal the player by the set amount, clamped between 0 and Max Health
+    public void Heal(int amount)
+    {
+        playerHealth = Mathf.Clamp(playerHealth + amount, 0, playerMaxHealth);
+    }
+
+    //Directly set the player's health, clamped between 0 and 10Max Health
+    public void SetHealth(int amount)
+    {
+        playerHealth = Mathf.Clamp(amount, 0, playerMaxHealth);
+    }
+
+    //Get the player's health
+    public int GetHealth()
+    {
+        return playerHealth;
+    }
+}
