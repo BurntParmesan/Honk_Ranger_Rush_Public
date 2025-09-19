@@ -54,6 +54,7 @@ public class Level : MonoBehaviour
         {
             //block.transform.position = 
 
+
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
@@ -61,7 +62,6 @@ public class Level : MonoBehaviour
             worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize);
 
             block.transform.position = worldPos;
-
         }
     }
 
