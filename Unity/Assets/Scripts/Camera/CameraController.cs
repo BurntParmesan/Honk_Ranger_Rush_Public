@@ -30,11 +30,14 @@ public class CameraController : MonoBehaviour
     // Zoom variables
     private float zoomMinimum = 5.0f;
     private float zoomMaximum = 10.0f;
-    private float currentZoom;
+    public  float currentZoom;
+    private float targetZoom;
 
     // Input Actions
     private InputAction adjustZoom;
-    private InputAction rotateAroundTarget; 
+    private InputAction rotateAroundTarget;
+
+    private float scrollAmount;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -66,15 +69,26 @@ public class CameraController : MonoBehaviour
         Vector3 currentLocation = transform.position;
         targetPosition = target.transform.position;
         Vector3 directionToMove = targetPosition - targetPrevPosition;
-        currentLocation += directionToMove * speed * Time.deltaTime;
+        //currentLocation += directionToMove * speed * Time.deltaTime;
+        //currentLocation += directionToMove * currentZoom;
 
         // Use the current rotation input to rotate around the target
-        transform.RotateAround(targetPosition, Vector3.right, currentRotation.y * speed * Time.deltaTime);
-        transform.RotateAround(targetPosition, Vector3.up, currentRotation.x * speed * Time.deltaTime);
+        camera.transform.RotateAround(targetPosition, Vector3.right, currentRotation.y * speed * Time.deltaTime);
+        camera.transform.RotateAround(targetPosition, Vector3.up, currentRotation.x * speed * Time.deltaTime);
         camera.transform.rotation = Quaternion.LookRotation(targetPosition - transform.position);
+
         
         // Establish this tick's current location as next tick's previous location
         targetPrevPosition = targetPosition;
+        //camera.transform.position = currentLocation;
+
+        targetZoom += scrollAmount;
+        currentZoom = Mathf.Lerp(currentZoom, targetZoom, Time.deltaTime * speed);
+        //currentZoom = Mathf.Clamp(currentZoom, zoomMinimum, zoomMaximum);
+        targetZoom = Mathf.Lerp(targetZoom, 0, Time.deltaTime * speed);
+
+        Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
+        transform.localPosition = Vector3.Lerp(transform.localPosition, destination, Time.deltaTime);
     }
 
 
@@ -93,9 +107,21 @@ public class CameraController : MonoBehaviour
     {
         //Reads input to adjust zoom
         // Mouse/Keyboard: Scroll Wheel
+        Vector2 scrollDelta = context.ReadValue<Vector2>();
+        Debug.Log(scrollDelta.y);
 
-        
-        
+        scrollAmount = scrollDelta.y;
+
+        //float nextZoom = currentZoom;    
+        //nextZoom += scrollDelta.y;
+        //if (nextZoom > zoomMaximum || nextZoom < zoomMinimum)
+        //{
+        //    //current zoom doesnt change
+        //}
+        //else
+        //{
+        //    currentZoom = nextZoom;
+        //}
     }
 
 }
