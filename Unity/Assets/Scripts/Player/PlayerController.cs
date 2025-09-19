@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
 
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
+    public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
 
     //UI Stuff (Temporary)
     public Canvas uiItemPickupCanvas;
