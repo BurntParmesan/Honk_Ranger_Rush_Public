@@ -10,6 +10,9 @@ using UnityEngine;
 //
 // Ver 0.02: 18/09/2025: Samuel Hogan
 // + added PositionBlocks method to move blocks into world space based on their map coordinates
+//
+// Ver 0.03: 19/09/2025: Samuel Hogan
+// + Added XOffset formula to move blocks to 0 on X axis
 
 
 public class Level : MonoBehaviour
@@ -46,6 +49,7 @@ public class Level : MonoBehaviour
 
     public void PositionBlocks(LevelGenerator origin)
     {
+        float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2); // truncating is intentional
         foreach(var block in Blocks)
         {
             //block.transform.position = 
@@ -53,7 +57,7 @@ public class Level : MonoBehaviour
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize);
+            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize) - XOffset;
             worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize);
 
             block.transform.position = worldPos;

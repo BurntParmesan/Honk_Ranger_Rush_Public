@@ -10,6 +10,9 @@ using UnityEngine;
 //
 // Ver 0.02: 18/09/2025: Samuel Hogan
 // + Straight block prefab is in place and can now generate a straight line level of any length (within reason)
+//
+// Ver 0.03: 19/09/2025: Samuel Hogan
+// + added numberOfBlocks public int to test different level lengths more quickly
 
 
 public class LevelGenerator : MonoBehaviour
@@ -18,11 +21,13 @@ public class LevelGenerator : MonoBehaviour
 
     public GameObject StraightBlockPrefab;
 
+    public int numberOfBlocks = 5;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         // for now we will generate a level straight away
-        GenerateStraightLevel();
+        GenerateStraightLevel(numberOfBlocks);
     }
 
     // Update is called once per frame
