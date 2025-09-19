@@ -37,6 +37,12 @@ using UnityEngine.UIElements;
 // + Finished implementation of inventory
 // + Organized UI and moved rotation and movement sliders to custom inspector
 
+// Ver 0.0.6: 18/09/2025: Michael Vogl
+// + Implemented PlayerInstance
+// + Added Init() to initialize the PlayerScript with the PlayerInstance
+// + Moved the Inventory into the PlayerInstance
+// + Added initialization for PlayerInstances
+
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
@@ -44,6 +50,8 @@ using UnityEngine.UIElements;
 
 public class PlayerScript : MonoBehaviour
 {
+    public PlayerInstance myPlayerInstance;
+
     //For player movement
     private Rigidbody rigidbody;
     private InputAction moveAction;
@@ -54,7 +62,7 @@ public class PlayerScript : MonoBehaviour
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
-    public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public PlayerInteractionTrigger PlayerInteractionTrigger        { get { return playerInteractionTrigger; }  set { playerInteractionTrigger = value; } }
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -62,10 +70,9 @@ public class PlayerScript : MonoBehaviour
     public Text uiItemText;
     public UnityEngine.UI.Image uiItemIcon;
 
-    //Inventory
-    [SerializeField] public Inventory playerInventory;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
+    public Inventory playerInventory                                { get  { return myPlayerInstance.playerInventory; }          set { myPlayerInstance.playerInventory = value; } }
+    public InventorySlot inventorySlotA                             { get { return myPlayerInstance.inventorySlotA; }            set { myPlayerInstance.inventorySlotA = value; } }
+    public InventorySlot inventorySlotB                             { get { return myPlayerInstance.inventorySlotB; }            set { myPlayerInstance.inventorySlotB = value; } }
 
     void Start()
     {
@@ -77,6 +84,11 @@ public class PlayerScript : MonoBehaviour
 
         //Initialize the player's inventory
         playerInventory.Init();
+    }
+
+    public void Init(PlayerInstance instance)
+    {
+        myPlayerInstance = instance;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -174,17 +186,15 @@ public class PlayerScript : MonoBehaviour
     public class PlayerScriptInspector : Editor
     {
         private SerializedProperty serializedPlayerInventory;
-        private SerializedProperty serializedInventoryContents;
         private void OnEnable()
         {
             serializedPlayerInventory = serializedObject.FindProperty("playerInventory");
-            serializedInventoryContents = serializedPlayerInventory.FindPropertyRelative("playerInventory");
         }
 
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
-            PlayerScript myPlayerScript = target as PlayerScript;
+            PlayerScript myPlayerInstance = target as PlayerScript;
 
             serializedObject.Update();
 
@@ -197,13 +207,13 @@ public class PlayerScript : MonoBehaviour
             //Set the player's movement speed by inspector
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("Movement Speed: ");
-            myPlayerScript.movementSpeed = EditorGUILayout.Slider(myPlayerScript.movementSpeed, 0.0f, 25.0f);
+            myPlayerInstance.movementSpeed = EditorGUILayout.Slider(myPlayerInstance.movementSpeed, 0.0f, 25.0f);
             EditorGUILayout.EndHorizontal();
 
             //Set the player's rotation speed by inspector
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("Rotation Speed: ");
-            myPlayerScript.rotationSpeed = EditorGUILayout.Slider(myPlayerScript.rotationSpeed, 0.0f, 25.0f);
+            myPlayerInstance.rotationSpeed = EditorGUILayout.Slider(myPlayerInstance.rotationSpeed, 0.0f, 25.0f);
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.Space();
@@ -218,13 +228,13 @@ public class PlayerScript : MonoBehaviour
                 //Show the active object in the Inspector at runtime
                 EditorGUILayout.LabelField("Item Interaction", EditorStyles.editorStyles.headerTwo);
 
-                if (myPlayerScript.PlayerInteractionTrigger.ItemPresent())
+                if (myPlayerInstance.PlayerInteractionTrigger.ItemPresent())
                 {
-                    label = "Active Object: " + myPlayerScript.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+                    label = "Active Object: " + myPlayerInstance.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
                     EditorGUILayout.LabelField(label);
 
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -233,11 +243,11 @@ public class PlayerScript : MonoBehaviour
 
                 EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
                 
-                for (int x = 0; x < myPlayerScript.playerInventory.Contents.Count; x++)
+                for (int x = 0; x < myPlayerInstance.playerInventory.Contents.Count; x++)
                 {
-                    if (myPlayerScript.playerInventory.Contents[x].StoredItem != null)
+                    if (myPlayerInstance.playerInventory.Contents[x].StoredItem != null)
                     {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayerScript.playerInventory.Contents[x].StoredItem.Definition.itemName);
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayerInstance.playerInventory.Contents[x].StoredItem.Definition.itemName);
                     }
                     else
                     {
@@ -251,11 +261,11 @@ public class PlayerScript : MonoBehaviour
                 //Item Slot A
                 EditorGUILayout.BeginVertical();
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerScript.inventorySlotA.itemInstance.Definition != null)
+                if (myPlayerInstance.inventorySlotA.itemInstance != null)
                 {
-                    GUILayout.Label(myPlayerScript.inventorySlotA.StoredItem.Definition.itemName);
+                    GUILayout.Label(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemName);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -267,11 +277,11 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.BeginVertical();
 
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerScript.inventorySlotB.itemInstance.Definition != null)
+                if (myPlayerInstance.inventorySlotB.itemInstance != null)
                 {
-                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {

@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using ItemInstanceManagement;
+using InstanceTools;
 using UnityEditor;
 
 // File Created: 11/09/2025
@@ -41,7 +41,7 @@ public class WorldItem : MonoBehaviour
         {
             if (defaultDefinition != null)
             {
-                myInstance = ItemTools.CreateItemInstance(defaultDefinition);
+                myInstance = SharedTools.CreateItemInstance(defaultDefinition);
             }
             else
             {

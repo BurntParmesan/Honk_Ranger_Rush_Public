@@ -13,10 +13,13 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.01: 12/09/2025: Daniel Azevedo
 // +Created file, addded transitions from example UI I created.
+//
 // 15/09/2025: Daniel Azevedo
 // +Added safety features to prevent buttons from being clicked when dim is up
 // +Added Quit and Options Animations
-
+//
+// 18/09/2025: Michael Vogl
+// +Changed the loaded scene to PrototypeScene
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -157,7 +160,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void SceneTransition()
     {
-        SceneManager.LoadScene("OutdoorsScene", LoadSceneMode.Single);
+        SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
     }
 
     private void QuitGame(ClickEvent evt) //quit button

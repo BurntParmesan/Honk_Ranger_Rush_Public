@@ -1,9 +1,14 @@
+
 // File Created: 16/09/2025
 // Author: Michael Vogl
 // A script which stores default parameters and things to be reused in custom editor extensions
 
 // Ver 0.0.2: 16/09/2025: Michael
 // +Added EditorStyles namespace, Default class and basic styles
+
+// Ver 0.0.3: 18/09/2025: Michael
+// +Renamed this script to SharedMisc.cs
+// +Added InstanceTools namespace
 
 using UnityEngine;
 using UnityEditor;
@@ -57,6 +62,23 @@ namespace EditorStyles
             bold = new GUIStyle();
             bold.fontStyle = FontStyle.Bold;
             bold.normal.textColor = Color.gray8;
+        }
+    }
+}
+
+//A namespace of shared functions which can be called to create item instances
+namespace InstanceTools
+{
+    public static class SharedTools
+    {
+        public static ItemInstance CreateItemInstance(ItemDefinition itemDefinition)
+        {
+            return new ItemInstance(itemDefinition);
+        }
+
+        public static PlayerInstance CreatePlayerInstance()
+        {
+            return new PlayerInstance();
         }
     }
 }
