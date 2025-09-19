@@ -34,14 +34,7 @@ public class CameraController : MonoBehaviour
 
     // Input Actions
     private InputAction adjustZoom;
-    private InputAction rotateAroundTarget; // soon to be deprec.
-
-    private InputAction dragMouse;
-    private InputAction rightClick;
-
-    // Composite action input identifiers
-    private bool isRClickDown = false;
-    private Vector2 mouseDelta;
+    private InputAction rotateAroundTarget; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -52,11 +45,13 @@ public class CameraController : MonoBehaviour
         PlayerInput input = GetComponent<PlayerInput>();
 
         adjustZoom = input.actions["Zoom"];
-        rightClick = input.actions["RightClick"];
-        dragMouse = input.actions["DragMouse"];
+        //rightClick = input.actions["RightClick"];
+        //dragMouse = input.actions["DragMouse"];
 
-        // Deprecated soon!
-        rotateAroundTarget = input.actions["RotateAroundTarget"];        
+        rotateAroundTarget = input.actions["RotateAroundTarget"];
+        rotateAroundTarget.AddCompositeBinding("OneModifier")
+            .With("Binding", "<Mouse>/delta")
+            .With("Modifier", "<Mouse>/rightButton");
 
         // Establish starting position of Camera
         Vector3 startingPosition = targetPosition;
@@ -89,6 +84,7 @@ public class CameraController : MonoBehaviour
         // Reads in input values to adjust rotation
         // Mouse/Keyboard: RClick + mouse movement.
         Vector2 xyRotation = context.ReadValue<Vector2>();
+        Debug.Log(currentRotation.x);
         currentRotation.x = xyRotation.x;
         currentRotation.y = xyRotation.y;
     }
