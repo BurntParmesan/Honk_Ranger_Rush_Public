@@ -9,7 +9,7 @@ public class OverworldMapContainer : MonoBehaviour
     void Start()
     {
         
-        //DontDestroyOnLoad(this.gameObject);
+        DontDestroyOnLoad(this.gameObject);
     }
 
     // Update is called once per frame

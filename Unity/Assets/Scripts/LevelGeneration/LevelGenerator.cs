@@ -21,6 +21,8 @@ public class LevelGenerator : MonoBehaviour
 
     public GameObject StraightBlockPrefab;
 
+    public GameObject exitBlockPrefab;
+
     public int numberOfBlocks = 5;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -73,7 +75,7 @@ public class LevelGenerator : MonoBehaviour
 
 
         // generate exit tile
-        GameObject endBlockGO = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+        GameObject endBlockGO = Instantiate(exitBlockPrefab, Vector3.zero, Quaternion.identity);
         //levelBlockSelector.ChooseLevelBlock(EBlockType.Straight); // TODO: implement random block of type selector
 
         LevelBlock endBlock = endBlockGO.GetComponent<LevelBlock>();
