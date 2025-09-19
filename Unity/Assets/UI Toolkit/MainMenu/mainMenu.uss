@@ -36,25 +36,6 @@
     transition-duration: 0.5s;
 }
 
-.playButtonOnScreen {
-    width: 15%;
-    position: absolute;
-    font-size: 36px;
-    top: 50%;
-    transition-duration: 0.5s, 0.5s;
-    transition-property: all, position;
-}
-
-.playButtonOffScreen {
-    width: 15%;
-    position: absolute;
-    font-size: 36px;
-    top: 50%;
-    left: -20%;
-    transition-duration: 0.5s, 0.5s;
-    transition-property: all, position;
-}
-
 .optionsButtonOnScreen {
     width: 15%;
     position: absolute;
@@ -62,11 +43,23 @@
     top: 57%;
 }
 
+.optionsButtonOffScreen {
+    translate: -110% 0;
+}
+
 .quitButtonOnScreen {
     width: 15%;
     position: absolute;
     font-size: 36px;
     top: 64%;
+}
+
+.quitButtonOffScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 64%;
+    translate: -110% 0;
 }
 
 .gameNameOnScreen {
@@ -78,7 +71,8 @@
     right: auto;
     align-self: center;
     background-color: rgba(67, 67, 67, 0.71);
-    transition-duration: 0.5s;
+    transition-duration: 1s;
+    transition-timing-function: ease-out-bounce;
 }
 
 .gameNameOffScreen {
@@ -92,4 +86,22 @@
     background-color: rgba(67, 67, 67, 0.71);
     translate: 0 -200%;
     transition-duration: 0.5s;
+}
+
+.playButtonOffScreen {
+    top: 50%;
+    width: 15%;
+    font-size: 36px;
+    translate: -110% 0;
+}
+
+.playButtonOnScreen {
+    top: 50%;
+    width: 15%;
+    font-size: 36px;
+}
+
+.mainMenuButtons {
+    transition-duration: 0.7s;
+    transition-timing-function: ease-in;
 }

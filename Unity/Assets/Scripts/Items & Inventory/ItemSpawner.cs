@@ -1,0 +1,163 @@
+// File Created: 16/09/2025
+// Author: Michael Vogl
+// A MonoBehaviour which creates ItemInstances and spawns them into the world as a WorldObject.
+// It allows the user to spawn items using an externally supplied item definition, one from the list of definitions by index, 
+// one from the list of definitions by name or one from the list of definitions by random. The user can also set the quantity
+// of items spawned, and optionally set a transform position and rotation for the item, defaulting to the location of the spawner.
+//
+// Ver. 0.01: 16/09/2025: Michael Vogl
+// + Wrote outline for custom inspector
+// + Wrote interfaces for spawning items from various origins
+//
+// Ver. 0.03: 17/09/2025: Michael Vogl
+// + Created ItemInstanceManagement class and added CreateItemInstance function which can be called anywhere
+//
+// Ver. 0.04: 18/09/2025: Michael Vogl
+// + Renamed ItemInstanceManagement to InstanceTools
+// + Renamed ItemTools to SharedTools
+// + Renamed ItemTools to SharedTools
+// + Moved InstanceTools to its own script
+
+using EditorStyles;
+using System.Collections.Generic;
+using Unity.Mathematics;
+using Unity.VisualScripting;
+using UnityEditor;
+using UnityEngine;
+using InstanceTools;
+
+public class ItemSpawner : MonoBehaviour
+{
+    [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
+
+    //////////////////////////////////////////////////////////
+    ///                 Item Spawning Interfaces           ///
+    //////////////////////////////////////////////////////////
+
+    //Spawns an item using any external item
+    public void Spawn(ItemDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    {
+        for (int i = 0; i < quantity; i++)
+            SpawnItem(item, itemPosition, itemRotation);
+    }
+
+    //Spawns an item using the name of an item from this spawner's internal list
+    public void Spawn(string itemName, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    {
+        ItemDefinition item = GetItemByName(itemName);
+        if (item != null)
+        {
+            for (int i = 0; i < quantity; i++)
+                SpawnItem(item, itemPosition, itemRotation);
+        }
+    }
+
+    //Spawns an item using the index of an item in the item list
+    public void Spawn(int itemIndex, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    {
+        if (itemIndex >= 0 && itemIndex < items.Count)
+        {
+            for (int i = 0; i < quantity; i++)
+                SpawnItem(items[itemIndex], itemPosition, itemRotation);
+        }
+    }
+
+    //Spawns a random item from the list
+    public void SpawnAny(int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    {
+        for (int i = 0; i < quantity; i++)
+            SpawnItem(items[UnityEngine.Random.Range(0, items.Count)], itemPosition, itemRotation);
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                 Item Spawning                      ///
+    //////////////////////////////////////////////////////////
+
+    //Internal function which creates the ItemInstance and spawns the item
+    private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
+    {
+        ItemInstance newItem = SharedTools.CreateItemInstance(item);
+
+        //If the item position is using the default argument, set it to the spawner's transform 
+        if (itemPosition == default(Vector3))
+            itemPosition = transform.position;
+
+        if (itemRotation == default(Quaternion))
+            itemRotation = transform.rotation;
+
+        WorldItem spawnedItem = Instantiate(newItem.Definition.itemPrefab, itemPosition, itemRotation).GetComponent<WorldItem>();
+        spawnedItem.Init(newItem);
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                     Utilities                      ///
+    //////////////////////////////////////////////////////////
+
+    //Attempts to find and return an item from the list of items by name. Nullable
+    public ItemDefinition? GetItemByName(string name)
+    {
+        foreach (ItemDefinition item in items)
+        {
+            if (item.itemName == name) return item;
+        }
+        
+        return null;
+    }
+}
+
+//Custom editor tools
+[CustomEditor(typeof(ItemSpawner))]
+public class ItemSpawnerInspector : Editor
+{
+    SerializedProperty serializedItems;
+
+    //Populate the list of items using the list of spawnable definitions
+    void OnEnable()
+    {
+        serializedItems = serializedObject.FindProperty("items");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        //Draw the default GUI and update the list of items
+        DrawDefaultInspector();
+        serializedObject.Update();
+
+        ItemSpawner myItemSpawner = target as ItemSpawner;
+
+        GUILayout.Label("Item Spawner", editorStyles.headerOne);
+        GUILayout.Label("Spawnable Items", editorStyles.headerTwo);
+
+        //Creates a list of items that can be spawned in the UI
+        for (int i = 0; i < serializedItems.arraySize; i++)
+        {
+            SerializedProperty element = serializedItems.GetArrayElementAtIndex(i);
+
+            EditorGUILayout.BeginHorizontal();
+
+            EditorGUILayout.PropertyField(element, GUIContent.none);
+
+            if (EditorApplication.isPlaying)
+            {
+                if (GUILayout.Button("Spawn", GUILayout.Width(60)))
+                {
+                    var spawner = (ItemSpawner)target;
+                    var definition = element.objectReferenceValue as ItemDefinition;
+                    if (definition != null)
+                    {
+                        spawner.Spawn(definition);
+                    }
+                }
+            }
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        if (GUILayout.Button("Add Item"))
+        {
+            serializedItems.InsertArrayElementAtIndex(serializedItems.arraySize);
+        }
+
+        serializedObject.ApplyModifiedProperties();
+    }
+}

@@ -1,46 +1,28 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:Template name="InventorySlot" src="project://database/Assets/UI%20Toolkit/GameUI/InventorySlot.uxml?fileID=9197481963319205126&amp;guid=51b3c13b2cf69eb469d5d2f98399f773&amp;type=3#InventorySlot" />
     <ui:VisualElement name="WIndowContainer" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row;">
         <ui:VisualElement picking-mode="Ignore" style="flex-grow: 1; flex-direction: row; align-items: stretch; justify-content: center; align-content: stretch; align-self: flex-start; flex-shrink: 1; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; padding-left: 0%; top: 0; height: 782px;">
             <ui:VisualElement name="VisualElement" style="flex-grow: 0; flex-direction: column; flex-shrink: 1; width: 434px; height: 671px; align-items: stretch; align-self: flex-start; justify-content: flex-start; align-content: auto;">
                 <ui:VisualElement name="InventoryPanel" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 0%; padding-right: 0%; padding-bottom: 0%; padding-left: 0%; flex-shrink: 1; align-items: flex-start;">
                     <ui:Label text="INVENTORY" name="ItemName" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px;" />
-                    <ui:VisualElement name="InventoryGrid" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; height: 402px; width: 400px; justify-content: space-around; align-self: center;">
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                        <ui:Instance template="InventorySlot" />
-                    </ui:VisualElement>
+                    <ui:VisualElement name="InventoryGrid" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; height: 402px; width: 400px; justify-content: space-around; align-self: center;" />
                 </ui:VisualElement>
-                <ui:VisualElement name="ItemDescriptionPanel" data-source-type="GameUIController, Assembly-CSharp" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 2%; padding-right: 2%; padding-bottom: 2%; padding-left: 2%; align-items: flex-start; justify-content: flex-start; align-self: stretch; align-content: auto; flex-wrap: nowrap; flex-direction: column; flex-shrink: 1; height: 229px; width: 434px;">
-                    <ui:Label name="ItemName" text="Item Name" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px; align-items: flex-start;">
+                <ui:VisualElement name="ItemDescriptionPanel" data-source-type="InventorySlot, Assembly-CSharp" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.44); padding-top: 2%; padding-right: 2%; padding-bottom: 2%; padding-left: 2%; align-items: flex-start; justify-content: flex-start; align-self: stretch; align-content: auto; flex-wrap: nowrap; flex-direction: column; flex-shrink: 1; height: 229px; width: 434px;">
+                    <ui:Label name="ItemName" enabled="true" style="color: rgb(255, 249, 249); -unity-font-style: bold; font-size: 25px; align-items: flex-start; display: flex;">
                         <Bindings>
-                            <ui:DataBinding property="text" binding-mode="TwoWay" update-trigger="OnSourceChanged" data-source-path="SelectedItem.ItemName" />
+                            <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" source-to-ui-converters="InventorySlotNameOrDefaultValue" />
                         </Bindings>
                     </ui:Label>
                     <ui:VisualElement style="flex-grow: 0; flex-direction: row; align-self: stretch; align-content: flex-start; justify-content: flex-start; align-items: stretch;">
                         <ui:ScrollView style="width: 595px; align-items: stretch; align-self: auto; justify-content: flex-start;">
-                            <ui:Label text="This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!This is a spot for a lot of text, imaine all the things you could say here! like the same line over and over again!" style="flex-wrap: nowrap; white-space: normal; flex-shrink: 0; color: rgb(255, 255, 255); align-items: stretch; align-self: auto; justify-content: flex-start; align-content: flex-start;">
+                            <ui:Label style="flex-wrap: nowrap; white-space: normal; flex-shrink: 0; color: rgb(255, 255, 255); align-items: stretch; align-self: auto; justify-content: flex-start; align-content: flex-start;">
                                 <Bindings>
-                                    <ui:DataBinding property="text" data-source-path="SelectedItem.ItemDescription" binding-mode="ToTarget" />
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" source-to-ui-converters="InventorySlotDescOrDefaultValue" />
                                 </Bindings>
                             </ui:Label>
                         </ui:ScrollView>
                         <ui:VisualElement name="ItemActions" style="flex-grow: 1; flex-shrink: 0; align-content: auto; align-self: stretch; align-items: auto; justify-content: flex-start;">
-                            <ui:Button text="Equip(?)" style="align-self: stretch;" />
-                            <ui:Button text="Toss&#10;" style="align-self: stretch;" />
+                            <ui:Button text="Equip(?)" name="UseButton" style="align-self: stretch;" />
+                            <ui:Button text="Toss&#10;" name="TossButton" style="align-self: stretch;" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
