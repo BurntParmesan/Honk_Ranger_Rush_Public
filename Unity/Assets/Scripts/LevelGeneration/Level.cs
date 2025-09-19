@@ -21,6 +21,8 @@ public class Level : MonoBehaviour
 
     bool[] BlockSpaceCache;
 
+    //public float blockScale = 1.0f;
+
     //int blockSize = 6;
 
     public void InitializeLevel(int BlockCount)
@@ -47,21 +49,22 @@ public class Level : MonoBehaviour
         return true;
     }
 
-    public void PositionBlocks(LevelGenerator origin)
+    public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
     {
-        float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2); // truncating is intentional
+        float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2) * blockScale; // truncating is intentional
         foreach(var block in Blocks)
         {
             //block.transform.position = 
 
+
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize) - XOffset;
-            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize);
+            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize * blockScale) - XOffset;
+            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize * blockScale);
 
             block.transform.position = worldPos;
-
+            block.transform.localScale = new Vector3(blockScale, blockScale, blockScale);
         }
     }
 

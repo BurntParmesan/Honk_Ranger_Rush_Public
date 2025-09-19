@@ -13,6 +13,7 @@ using UnityEngine;
 //
 // Ver 0.03: 19/09/2025: Samuel Hogan
 // + added numberOfBlocks public int to test different level lengths more quickly
+// + added block scale options
 
 
 public class LevelGenerator : MonoBehaviour
@@ -24,6 +25,8 @@ public class LevelGenerator : MonoBehaviour
     public GameObject exitBlockPrefab;
 
     public int numberOfBlocks = 5;
+
+    public float blockScale = 1.0f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -85,7 +88,13 @@ public class LevelGenerator : MonoBehaviour
 
         newLevel.AddBlock((length + 1) / 2, length - 1, length - 1, endBlock);
 
+        // catches illegal scales
+        if(blockScale <= 0)
+        {
+            blockScale = 1.0f;
+        }
+
         // ensure blocks are in the correct world positions
-        newLevel.PositionBlocks(this);
+        newLevel.PositionBlocks(this, blockScale);
     }
 }
