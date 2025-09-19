@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
 
     //Temporary Stuff
     public Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
+    public bool temp_alwaysLoadPlayer = false;
 
     [SerializeField] private EGameState gameState;
     public EGameState GameState { get { return gameState; } set { gameState = value; } }
@@ -56,7 +57,7 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(this.gameObject);
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
-        if (DEBUG_START_ON_PLAY && SceneManager.GetActiveScene().buildIndex == 3)
+        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 3 || temp_alwaysLoadPlayer))
         {
             SetGameState(EGameState.GameActive);
         }
