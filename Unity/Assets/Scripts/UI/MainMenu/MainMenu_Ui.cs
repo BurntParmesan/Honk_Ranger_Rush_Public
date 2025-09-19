@@ -13,15 +13,17 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.01: 12/09/2025: Daniel Azevedo
 // +Created file, addded transitions from example UI I created.
+//
 // 15/09/2025: Daniel Azevedo
 // +Added safety features to prevent buttons from being clicked when dim is up
+// +Added Quit and Options Animations
 //
-
+// 18/09/2025: Michael Vogl
+// +Changed the loaded scene to PrototypeScene
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
     private UIDocument mainMenuDoc;
-    //private StyleSheet styleSheet;
 
     //VisualElements
     private VisualElement classSelectMenu;
@@ -31,14 +33,16 @@ public class MainMenu_Ui : MonoBehaviour
     //Buttons
     private Button playButton;
     private Button backButton;
-    private Button testButton;
+    private Button optionsButton;
+    private Button quitButton;
+    private Button testButton; //Class 1 selector
 
-    //
+    //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
     private Dictionary<VisualElement, string> initialState = new Dictionary<VisualElement, string>();
     private Dictionary<VisualElement, string> animatedState = new Dictionary<VisualElement, string>();
 
-    //
+    //Variables
     private bool onScreen = true;
 
     //GameManager
@@ -60,12 +64,20 @@ public class MainMenu_Ui : MonoBehaviour
         testButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
         testButton.RegisterCallback<ClickEvent>(ClassSelect);
 
+        optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
+
+        quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
+        quitButton.RegisterCallback<ClickEvent>(QuitGame);
+        
+        //TODO Implement options menu
+
         //Registering VisualElements
 
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
         gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
 
+        //Initializing Animations
         AddAnimations();
     }
 
@@ -75,6 +87,16 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(playButton, "playButtonOnScreen");
         animatedState.Add(playButton, "playButtonOffScreen");
         visualElements.Add(playButton);
+
+        //Options button animations
+        initialState.Add(optionsButton, "optionsButtonOnScreen");
+        animatedState.Add(optionsButton, "optionsButtonOffScreen");
+        visualElements.Add(optionsButton);
+
+        //Quit button animations
+        initialState.Add(quitButton, "quitButtonOnScreen");
+        animatedState.Add(quitButton, "quitButtonOffScreen");
+        visualElements.Add(quitButton);
 
         //Background dim animations
         initialState.Add(backgroundDim, "backGroundDimOff");
@@ -90,21 +112,16 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(gameTitle, "gameNameOnScreen");
         animatedState.Add(gameTitle, "gameNameOffScreen");
         visualElements.Add(gameTitle);
+ 
     }
 
     private void OpenClassSelector(ClickEvent evt) //play button
     {
         ToggleOnScreenAnimation();
-        //AnimateBackgroundDim();
-        //AnimateClassSelector();
-        //AnimateGameName();
     }
     private void CloseClassSelector(ClickEvent evt)
     {
         ToggleOnScreenAnimation();
-        //AnimateBackgroundDim();
-        //AnimateClassSelector();
-        //AnimateGameName();
     }
 
     private void ToggleOnScreenAnimation()
@@ -136,57 +153,6 @@ public class MainMenu_Ui : MonoBehaviour
         onScreen = !onScreen;
     }
 
-
-    private void AnimateBackgroundDim()
-    {
-        //Check if its on screen or off screen before animating it
-        if (backgroundDim.ClassListContains("backGroundDimOff"))
-        {
-            backgroundDim.RemoveFromClassList("backGroundDimOff");
-            backgroundDim.AddToClassList("backGroundDimOn");
-            //Prevents buttons behind dim from being clicked
-            backgroundDim.pickingMode = PickingMode.Position;
-        }
-        else if (backgroundDim.ClassListContains("backGroundDimOn"))
-        {
-            backgroundDim.RemoveFromClassList("backGroundDimOn");
-            backgroundDim.AddToClassList("backGroundDimOff");
-            //Allows buttons behind dim from being clicked
-            backgroundDim.pickingMode = PickingMode.Ignore;
-        }
-    }
-
-    private void AnimateClassSelector()
-    {
-        //Check if its on screen or off screen before animating it
-        if (classSelectMenu.ClassListContains("ClassSelectOnScreen"))
-        {
-            classSelectMenu.RemoveFromClassList("ClassSelectOnScreen");
-            classSelectMenu.AddToClassList("ClassSelectOffScreen");
-        }
-        else if (classSelectMenu.ClassListContains("ClassSelectOffScreen"))
-        {
-            classSelectMenu.RemoveFromClassList("ClassSelectOffScreen");
-            classSelectMenu.AddToClassList("ClassSelectOnScreen");
-
-        }
-    }
-
-    private void AnimateGameName()
-    {
-        if (gameTitle.ClassListContains("gameNameOnScreen"))
-        {
-            gameTitle.RemoveFromClassList("gameNameOnScreen");
-            gameTitle.AddToClassList("gameNameOffScreen");
-
-        }
-        else if (gameTitle.ClassListContains("gameNameOffScreen"))
-        {
-            gameTitle.RemoveFromClassList("gameNameOffScreen");
-            gameTitle.AddToClassList("gameNameOnScreen");
-        }
-    }
-
     private void ClassSelect(ClickEvent evt) // Scene transition
     {
         SceneTransition();
@@ -194,10 +160,10 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void SceneTransition()
     {
-        SceneManager.LoadScene("OutdoorsScene", LoadSceneMode.Single);
+        SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
     }
 
-    private void QuitButton(ClickEvent evt) //quit button
+    private void QuitGame(ClickEvent evt) //quit button
     {
         Application.Quit();
     }

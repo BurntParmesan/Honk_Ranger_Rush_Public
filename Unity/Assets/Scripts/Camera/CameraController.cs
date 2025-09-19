@@ -12,6 +12,8 @@ using UnityEngine.UI;
 // +Added input event functions to track camera movement to RClick-Drag.
 // +Added input event function to control zoom level with scroll wheel.
 //
+// Ver. 0.02: 17/09/2025: Aimee Shields
+// 
 
 public class CameraController : MonoBehaviour
 {
@@ -32,10 +34,7 @@ public class CameraController : MonoBehaviour
 
     // Input Actions
     private InputAction adjustZoom;
-    private InputAction rotateAroundTarget;
-
-    // Composite action input identifiers
-
+    private InputAction rotateAroundTarget; 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -44,8 +43,15 @@ public class CameraController : MonoBehaviour
 
         // Establish references to the input system for specific actions
         PlayerInput input = GetComponent<PlayerInput>();
-        adjustZoom = input.actions["AdjustZoom"];
-        rotateAroundTarget = input.actions["RotateAroundTarget"];        
+
+        adjustZoom = input.actions["Zoom"];
+        //rightClick = input.actions["RightClick"];
+        //dragMouse = input.actions["DragMouse"];
+
+        rotateAroundTarget = input.actions["RotateAroundTarget"];
+        rotateAroundTarget.AddCompositeBinding("OneModifier")
+            .With("Binding", "<Mouse>/delta")
+            .With("Modifier", "<Mouse>/rightButton");
 
         // Establish starting position of Camera
         Vector3 startingPosition = targetPosition;
@@ -78,6 +84,7 @@ public class CameraController : MonoBehaviour
         // Reads in input values to adjust rotation
         // Mouse/Keyboard: RClick + mouse movement.
         Vector2 xyRotation = context.ReadValue<Vector2>();
+        Debug.Log(currentRotation.x);
         currentRotation.x = xyRotation.x;
         currentRotation.y = xyRotation.y;
     }
