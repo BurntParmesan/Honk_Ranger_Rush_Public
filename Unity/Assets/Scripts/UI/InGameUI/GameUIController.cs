@@ -24,20 +24,28 @@ using UnityEditor.UIElements;
 //
 // Ver. 0.04: 18/09/2025: Félix Turgeon
 // +Reworked inventory to support actual data
+//
+// Ver. 0.05: 19/09/2025: Félix Turgeon
+// +Reworked player status to work with new design
+// +removed old logic for abilities as new design is in, just needs to he hooked up to weapon classes
+
 
 public class GameUIController : MonoBehaviour
 {
     //UIDocument References
     private UIDocument GameUI;
 
-    private ProgressBar HealthBar;
-    private ProgressBar StaminaBar;
+    //Health bar
+    private VisualElement HealthBar;
+    private VisualElement StaminaBar;
 
-    private Label HealthBarValueText;
-    private Label StaminaBarValueText;
+    //private Label HealthBarValueText;
+    //private Label StaminaBarValueText;
 
-    private Label HealthBarMaxValueText;
-    private Label StaminaBarMaxValueText;
+    //private Label HealthBarMaxValueText;
+    //private Label StaminaBarMaxValueText;
+
+    VisualElement StatusBar;
 
     //UI states
     public bool IsInventoryOpen;
@@ -67,20 +75,26 @@ public class GameUIController : MonoBehaviour
         if(TryGetComponent<UIDocument>(out GameUI))
         {
             //configuring health bar
-            HealthBar = (ProgressBar)GameUI.rootVisualElement.Q("HealthBar");
-            HealthBarValueText = (Label)GameUI.rootVisualElement.Q("HealthBarValueText");
-            HealthBarMaxValueText = (Label)GameUI.rootVisualElement.Q("HealthBarMaxValueText");
-            OnHealthChanged.AddListener(HandleHealthChangedEvent);
-            OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
-            OnHealthChanged.AddListener(HandleHealthChangedEvent);
-            OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
+            //HealthBar = (ProgressBar)GameUI.rootVisualElement.Q("HealthBar");
+            //HealthBarValueText = (Label)GameUI.rootVisualElement.Q("HealthBarValueText");
+            //HealthBarMaxValueText = (Label)GameUI.rootVisualElement.Q("HealthBarMaxValueText");
 
-            //configuring stamina bar
-            StaminaBar = (ProgressBar)GameUI.rootVisualElement.Q("StaminaBar");
-            StaminaBarValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarValueText");
-            StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
+            //configuring status bar
+            StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
+            HealthBar = StatusBar.Q("HealthBarContainer");
+            StaminaBar = StatusBar.Q("StaminaBarContainer");
+
+            OnHealthChanged.AddListener(HandleHealthChangedEvent);
+            //OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
             OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
-            OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
+            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
+
+            ////configuring stamina bar
+            //StaminaBar = (ProgressBar)GameUI.rootVisualElement.Q("StaminaBar");
+            //StaminaBarValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarValueText");
+            //StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
+            //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
+            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
 
             //Configuring Abilities
             var AbilitiesContainer = GameUI.rootVisualElement.Q("AbilitiesStatusContainer");
@@ -160,10 +174,10 @@ public class GameUIController : MonoBehaviour
         //The following is temporary, just here so events can be fired for testing
         if (Time.fixedTime > 1 && !Sent)
         {
-            OnMaxHealthChanged.Invoke(HealthBar.highValue);
-            OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
-            OnHealthChanged.Invoke(HealthBar.value, HealthBar.value - 5);
-            OnStaminaChanged.Invoke(StaminaBar.value, StaminaBar.value - 10);
+            //OnMaxHealthChanged.Invoke(HealthBar.highValue);
+            //OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
+            OnHealthChanged.Invoke(100,56);
+            OnStaminaChanged.Invoke(20,20);
             Sent = true;
         }
 
@@ -171,26 +185,31 @@ public class GameUIController : MonoBehaviour
     
     void HandleHealthChangedEvent(float oldValue, float newValue)
     {
-        HealthBar.value = newValue;
-        HealthBarValueText.text = newValue.ToString();
+        float healthRatio = newValue/ 100.0f; //100 is Temporary, as player has no max health at the moment
+        float healthPct = Mathf.Lerp(0,100, healthRatio);
+        HealthBar.Q("mask").style.width = Length.Percent(healthPct);
     }
     void HandleMaxHealthChangedEvent(float newValue)
     {
-        HealthBar.highValue = newValue;
-        HealthBarMaxValueText.text = newValue.ToString();
+        //HealthBar.highValue = newValue;
+        //HealthBarMaxValueText.text = newValue.ToString();
     }
 
     void HandleStaminaChangedEvent(float oldValue, float newValue)
     {
-        StaminaBar.value = newValue;
-        StaminaBarValueText.text = newValue.ToString();
+        float stamhRatio = newValue / 100.0f; //100 is Temporary, as player has no max health at the moment
+        float stamPct = Mathf.Lerp(0, 100, stamhRatio);
+        StaminaBar.Q("mask").style.width = Length.Percent(stamPct);
     }
 
     void HandleMaxStaminaChangedEvent(float newValue)
     {
-        StaminaBar.highValue = newValue;
-        StaminaBarMaxValueText.text = newValue.ToString();
+        //StaminaBar.highValue = newValue;
+        //StaminaBarMaxValueText.text = newValue.ToString();
+    }
 
+    void UpdateHealthValues()
+    {
     }
 
     //Opens the inventory if it's closed, and closes it if it's open
@@ -266,7 +285,6 @@ public class GameUIController : MonoBehaviour
     public DummyAreaInfo AreaInfo;
 
     public GameManager gameManager;
-    public PlayerScript Player;
     public bool Sent = false;
     void Awake()
     {
