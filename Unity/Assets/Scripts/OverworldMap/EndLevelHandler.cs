@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -5,12 +6,18 @@ using UnityEngine.SceneManagement;
 public class EndLevelHandler : MonoBehaviour
 {
     GameObject map;
-    GameObject playerContainer;
+    List<GameObject> objectsToHide = new List<GameObject>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //mapScene = SceneManager.GetSceneByName("OverworldMap");
         map = GameObject.FindWithTag("OverworldMap");
+        
+        //foreach (var block in GameObject.FindGameObjectsWithTag("LevelBlock"))
+        //{
+        //    objectsToHide.Add(block);
+        //}
+
     }
 
     // Update is called once per frame
@@ -39,6 +46,17 @@ public class EndLevelHandler : MonoBehaviour
             //other.transform.localPosition = new Vector3(17.8100395f, 0, -3.29893994f);
             GameObject manager = GameObject.FindWithTag("GameController");
             other.transform.localPosition = manager.GetComponent<GameManager>().playerRespawnLocation;
+            //foreach (var block in GameObject.FindGameObjectsWithTag("LevelBlock"))
+            //{
+            //    objectsToHide.Add(block);
+            //}
+            
+            objectsToHide.AddRange(GameObject.FindGameObjectsWithTag("LevelBlock"));
+            
+            foreach (GameObject obj in objectsToHide)
+            {
+                obj.transform.SetParent(map.GetComponent<OverworldMapContainer>().testMap.transform);
+            }
             other.transform.SetParent(map.GetComponent<OverworldMapContainer>().testMap.transform);
            
             map.GetComponent<OverworldMapContainer>().DisplayOverworldMap(true);
