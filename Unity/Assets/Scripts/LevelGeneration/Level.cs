@@ -32,7 +32,7 @@ public class Level : MonoBehaviour
     public void InitializeLevel(int BlockCount)
     {
         Blocks = new LevelBlock[BlockCount];
-        BlockSpaceCache = new bool[(Blocks.Length + 1) * (Blocks.Length + 1)];
+        BlockSpaceCache = new bool[(Blocks.Length + 1) * (Blocks.Length + 1) * 4];
         for (int i = 0; i < BlockSpaceCache.Length; i++)
         {
             BlockSpaceCache[i] = false;
@@ -47,8 +47,8 @@ public class Level : MonoBehaviour
             // LEVEL IS FULL
             return false;
         }
-        Block.SetMapXPos(mapXPos);
-        Block.SetMapZPos(mapZPos);
+        Block.SetMapXPos(mapXPos + (int)(Blocks.Length / 2));
+        Block.SetMapZPos(mapZPos + (int)(Blocks.Length / 2));
 
 
         Blocks.SetValue(Block, BlockIndex);
@@ -59,7 +59,7 @@ public class Level : MonoBehaviour
 
     public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
     {
-        float Offset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2) * blockScale; // truncating is intentional
+        float Offset = Blocks[0].BlockSize * Blocks.Length * blockScale; // truncating is intentional
         foreach (var block in Blocks)
         {
             //block.transform.position = 
