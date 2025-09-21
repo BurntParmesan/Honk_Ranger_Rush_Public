@@ -16,6 +16,7 @@ using UnityEngine;
 //
 // Ver 0.04: 21/09/2025: Samuel Hogan
 // + added CheckPosition and CachePosition functions for purposes of not making overlapping paths
+// + added orientation functionality
 
 
 public class Level : MonoBehaviour
@@ -31,7 +32,7 @@ public class Level : MonoBehaviour
     public void InitializeLevel(int BlockCount)
     {
         Blocks = new LevelBlock[BlockCount];
-        BlockSpaceCache = new bool[Blocks.Length * Blocks.Length];
+        BlockSpaceCache = new bool[(Blocks.Length + 1) * (Blocks.Length + 1)];
         for (int i = 0; i < BlockSpaceCache.Length; i++)
         {
             BlockSpaceCache[i] = false;
@@ -58,7 +59,7 @@ public class Level : MonoBehaviour
 
     public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
     {
-        float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2) * blockScale; // truncating is intentional
+        float Offset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2) * blockScale; // truncating is intentional
         foreach (var block in Blocks)
         {
             //block.transform.position = 
@@ -67,11 +68,12 @@ public class Level : MonoBehaviour
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize * blockScale) - XOffset;
-            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize * blockScale);
+            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize * blockScale) - Offset;
+            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize * blockScale) - Offset;
 
-            block.transform.position = worldPos;
             block.transform.localScale = new Vector3(blockScale, blockScale, blockScale);
+            block.transform.rotation = Quaternion.Euler(0, block.GetOrientation() * 90.0f, 0);
+            block.transform.position = worldPos;
         }
     }
 

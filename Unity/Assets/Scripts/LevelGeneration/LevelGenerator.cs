@@ -1,3 +1,4 @@
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.Timeline;
 
@@ -19,6 +20,9 @@ using UnityEngine.Timeline;
 // Ver 0.04: 20/09/2025: Samuel Hogan
 // - removed StraightBlockPrefab
 // + reworked prefab to use a LevelBlockSelector component, the intent was to make the prefab less clunky
+//
+// Ver 0.05: 21/09/2025: Samuel Hogan
+// + added "snake" level generation
 
 
 public class LevelGenerator : MonoBehaviour
@@ -35,6 +39,11 @@ public class LevelGenerator : MonoBehaviour
     public bool generateSnakeLevelOnStart = false;
 
 
+    public int temp_SnakeLength = 10;
+    public int temp_SnakeTurns = 4;
+
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -46,7 +55,7 @@ public class LevelGenerator : MonoBehaviour
 
         if (generateSnakeLevelOnStart)
         {
-            GenerateSnakeLevel(11, 4);
+            GenerateSnakeLevel(temp_SnakeLength, temp_SnakeTurns);
         }
 
     }
@@ -136,7 +145,7 @@ public class LevelGenerator : MonoBehaviour
 
 
         EBlockType[] path = new EBlockType[length];
-
+        EBlockJointDirection[] criticalPath = new EBlockJointDirection[length];
 
         for (int i = 0; i < length; i++) // determin order of straight and corner blocks
         {
@@ -189,10 +198,10 @@ public class LevelGenerator : MonoBehaviour
             Vector2Int nextBlock = new Vector2Int((length + 1) / 2, (length + 1) / 2);
 
 
-            EBlockType lastBlockType = path[0];
 
             for (int i = 0; i < length; i++)
             {
+            EBlockType lastBlockType = path[i];
                 if (lastBlockType == EBlockType.Straight)
                 {
                     switch (direction)
@@ -228,6 +237,8 @@ public class LevelGenerator : MonoBehaviour
                         success = false;
                         break;
                     }
+
+                    criticalPath[i] = direction; // store the direction
 
 
                 }
@@ -297,6 +308,7 @@ public class LevelGenerator : MonoBehaviour
                             }
                             newLevel.CachePosition(nextBlock.x, nextBlock.y);
                             direction = dirToCheck;
+                            criticalPath[i] = direction; // store the direction
                             posIsFree = true;
                             break;
                         }
@@ -307,76 +319,167 @@ public class LevelGenerator : MonoBehaviour
                         success = false;
                     }
 
-                    //bool checkLeftFirst = Random.Range(0, 1) == 0;
-                    //for (int dir = 0; dir <= 1; dir++)
-                    //{
-                    //    switch (direction)
-                    //    {
-                    //        case EBlockJointDirection.North:
-                    //            {
-                    //                if (dir == 0)
-                    //                {
-                    //                    if (checkLeftFirst && newLevel.CheckPosition(nextBlock.x - 1, nextBlock.y)) // check "left" (west) direction
-                    //                    {
-                    //                        newLevel.CachePosition(nextBlock.x - 1, nextBlock.y); // west position is valid
-                    //                        nextBlock = new Vector2Int(nextBlock.x - 1, nextBlock.y);
-                    //                        continue;
-                    //                    }
-                    //                    else if (!checkLeftFirst && newLevel.CheckPosition(nextBlock.x + 1, nextBlock.y)) // check "right" (east) direction
-                    //                    {
-                    //                        newLevel.CachePosition(nextBlock.x + 1, nextBlock.y); // east position is valid
-                    //                        nextBlock = new Vector2Int(nextBlock.x + 1, nextBlock.y);
-                    //                        continue;
-                    //                    }
-                    //                }
-                    //                else
-                    //                {
-                    //                    if(checkLeftFirst && newLevel.CheckPosition(nextBlock.x + 1, nextBlock.y)) // check "right" (east) direction
-                    //                    {
-                    //                        newLevel.CachePosition(nextBlock.x + 1, nextBlock.y); // east position is valid
-                    //                        nextBlock = new Vector2Int(nextBlock.x + 1, nextBlock.y);
-                    //                        continue;
-                    //                    }
-                    //                    else if (!checkLeftFirst && newLevel.CheckPosition(nextBlock.x - 1, nextBlock.y)) // check "left" (west) direction
-                    //                    {
-                    //                        newLevel.CachePosition(nextBlock.x - 1, nextBlock.y); // west position is valid
-                    //                        nextBlock = new Vector2Int(nextBlock.x - 1, nextBlock.y);
-                    //                        continue;
-                    //                    }
-                    //                }
-                    //                success = false;
-                    //                break;
-                    //            }
-                    //        case EBlockJointDirection.East:
-                    //            {
-                    //                break;
-                    //            }
-                    //        case EBlockJointDirection.South:
-                    //            {
-                    //                break;
-                    //            }
-                    //        case EBlockJointDirection.West:
-                    //            {
-                    //                break;
-                    //            }
-                    //    }
-                    //}
                 }
-
-
-
-
-
-
-
-
             }
 
 
         } while (success == false);
 
 
+
+
+        // instantiate blocks
+        Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2);
+        LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
+
+        for(int i = 0; i < length; i ++)
+        {
+            int orientation = 0;
+
+            EBlockJointDirection lastDirection = EBlockJointDirection.North;
+            if(i == 0)
+            {
+                lastDirection = EBlockJointDirection.North;
+            }
+            else
+            {
+                lastDirection = criticalPath[i - 1];
+            }
+
+            if (path[i] == EBlockType.Straight)
+            {
+                orientation = (int)criticalPath[i];
+            }
+            else
+            {
+                switch(lastDirection)
+                {
+                    case EBlockJointDirection.North:
+                        {
+                            if (criticalPath[i] == EBlockJointDirection.East) // bottom right turn
+                            {
+                                orientation = 0;
+                            }
+                            else // bottom left turn
+                            {
+                                orientation = 1;
+                            }
+                            break;
+                        }
+                    case EBlockJointDirection.East:
+                        {
+                            if (criticalPath[i] == EBlockJointDirection.North) // top left turn
+                            {
+                                orientation = 2;
+                            }
+                            else // bottom left turn
+                            {
+                                orientation = 1;
+                            }
+                            break;
+                        }
+                    case EBlockJointDirection.South:
+                        {
+                            if (criticalPath[i] == EBlockJointDirection.East) // top right turn
+                            {
+                                orientation = 3;
+                            }
+                            else // top left turn
+                            {
+                                orientation = 2;
+                            }
+                            break;
+                        }
+                    case EBlockJointDirection.West:
+                        {
+                            if (criticalPath[i] == EBlockJointDirection.North) // top right turn
+                            {
+                                orientation = 3;
+                            }
+                            else // bottom right turn
+                            {
+                                orientation = 0;
+                            }
+                            break;
+                        }
+                }
+            }
+
+
+
+            LevelBlock newBlock = blockSelector.ChooseLevelBlockPrefab(path[i], orientation).GetComponent<LevelBlock>();
+            newBlock.SetOrientation(orientation);
+            if(i == 0)
+            {
+                newBlock.SetSouthSide(EBlockJointType.Entrance);
+            }
+
+            newLevel.AddBlock(pos.x, pos.y, i, newBlock);
+
+            switch (criticalPath[i])
+            {
+                case EBlockJointDirection.North:
+                    {
+                        pos.y += 1;
+                        break;
+                    }
+                case EBlockJointDirection.East:
+                    {
+                        pos.x += 1;
+                        break;
+                    }
+                case EBlockJointDirection.South:
+                    {
+                        pos.y -= 1;
+                        break;
+                    }
+                case EBlockJointDirection.West:
+                    {
+                        pos.x -= 1;
+                        break;
+                    }
+            }
+
+            if (i == length)
+            {
+                switch (criticalPath[i])
+                {
+                    case EBlockJointDirection.North:
+                        {
+                            newBlock.SetNorthSide(EBlockJointType.Exit);
+                            break;
+                        }
+                    case EBlockJointDirection.East:
+                        {
+                            newBlock.SetEastSide(EBlockJointType.Exit);
+                            break;
+                        }
+                    case EBlockJointDirection.South:
+                        {
+                            newBlock.SetSouthSide(EBlockJointType.Exit);
+                            break;
+                        }
+                    case EBlockJointDirection.West:
+                        {
+                            newBlock.SetWestSide(EBlockJointType.Exit);
+                            break;
+                        }
+                }
+            }
+        }
+
+        // catches illegal scales
+        if (blockScale <= 0)
+        {
+            blockScale = 1.0f;
+        }
+
+        // ensure blocks are in the correct world positions
+        newLevel.PositionBlocks(this, blockScale);
+
         return true;
     }
+
+    
 
 }
