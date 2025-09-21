@@ -14,13 +14,17 @@ using UnityEngine;
 // Ver 0.03: 19/09/2025: Samuel Hogan
 // + added numberOfBlocks public int to test different level lengths more quickly
 // + added block scale options
+//
+// Ver 0.04: 20/09/2025: Samuel Hogan
+// - removed StraightBlockPrefab
+// + reworked prefab to use a LevelBlockSelector component, the intent was to make the prefab less clunky
 
 
 public class LevelGenerator : MonoBehaviour
 {
-    LevelBlockSelector levelBlockSelector;
+    //LevelBlockSelector levelBlockSelector;
 
-    public GameObject StraightBlockPrefab;
+    //public GameObject StraightBlockPrefab;
 
     public int numberOfBlocks = 5;
 
@@ -48,16 +52,24 @@ public class LevelGenerator : MonoBehaviour
             return;
         }
 
+        LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
+        if(blockSelector != null )
+        {
+            // something went wrong, LevelBlockSelector does not exist when it should
+            int bp = 5;
+            bp += 3;
+        }
+
         // create and initialize a new level
         Level newLevel = new Level();
         newLevel.InitializeLevel(length);
 
 
         // generate entrance tile
-        GameObject startBlockGO = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+        //GameObject startBlockGO = Instantiate(blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight), Vector3.zero, Quaternion.identity);
             //levelBlockSelector.ChooseLevelBlock(EBlockType.Straight); // TODO: implement random block of type selector
 
-        LevelBlock startBlock = startBlockGO.GetComponent<LevelBlock>();
+        LevelBlock startBlock = blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight).GetComponent<LevelBlock>();
 
         // create the entrance joint (functionality to be implemented)
         startBlock.SetSouthSide(EBlockJointType.Entrance);
@@ -67,19 +79,18 @@ public class LevelGenerator : MonoBehaviour
         // generate centre tiles
         for (int i = 1; i < length - 1; i++)
         {
-            GameObject levelBlock = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
+            LevelBlock midBlock = blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight).GetComponent<LevelBlock>();
 
-            LevelBlock levelBlockMesh = levelBlock.GetComponent<LevelBlock>();
+            //GameObject levelBlock = Instantiate(blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight), Vector3.zero, Quaternion.identity);
 
-            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, /*levelBlockSelector.ChooseLevelBlock(EBlockType.Straight)*/levelBlockMesh); // TODO: implement random block of type selector
+            //LevelBlock levelBlockMesh = levelBlock.GetComponent<LevelBlock>();
+
+            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, midBlock);
         }
 
 
         // generate exit tile
-        GameObject endBlockGO = Instantiate(StraightBlockPrefab, Vector3.zero, Quaternion.identity);
-        //levelBlockSelector.ChooseLevelBlock(EBlockType.Straight); // TODO: implement random block of type selector
-
-        LevelBlock endBlock = endBlockGO.GetComponent<LevelBlock>();
+        LevelBlock endBlock = blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight).GetComponent<LevelBlock>();
 
         // create the exit joint (functionality to be implemented)
         endBlock.SetNorthSide(EBlockJointType.Exit);
