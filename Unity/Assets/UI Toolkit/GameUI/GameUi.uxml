@@ -1,32 +1,18 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:Template name="PlayerStatusBar" src="project://database/Assets/UI%20Toolkit/GameUI/PlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=e05c3f032b1498f4fbf0ed5512a5989b&amp;type=3#PlayerStatusBar" />
+    <ui:Template name="PlayerStatusBar" src="project://database/Assets/UI%20Toolkit/GameUI/PlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=e05c3f032b1498f4fbf0ed5512a5989b&amp;type=3#PlayerStatusBar"  />
     <ui:Template name="PlayerAbilityBar" src="project://database/Assets/UI%20Toolkit/GameUI/PlayerAbilityBar.uxml?fileID=9197481963319205126&amp;guid=a8d05dcbc2c43ae4d886355f292efb5a&amp;type=3#PlayerAbilityBar" />
     <ui:Template name="InventoryStatsScreen" src="project://database/Assets/UI%20Toolkit/GameUI/InventoryStatsScreen.uxml?fileID=9197481963319205126&amp;guid=12365550f5700fb459aa1d31ca2f3aaa&amp;type=3#InventoryStatsScreen" />
     <Style src="project://database/Assets/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
-    <ui:VisualElement name="UpperHalfContainer" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch;">
-        <ui:VisualElement name="StatusBar" style="flex-grow: 0; background-color: rgba(0, 0, 0, 0.63); background-size: 100% 100%; align-self: center; align-items: center; justify-content: space-around; align-content: auto; height: 10%; top: 0; right: auto; left: auto; flex-direction: row; width: 30%;">
-            <ui:Label name="AreaLabel" data-source-type="DummyAreaInfo, Assembly-CSharp" text="AREA" double-click-selects-word="true" style="color: rgb(255, 255, 255);">
-                <Bindings>
-                    <ui:DataBinding property="text" data-source-path="Area" data-source-type="DummyAreaInfo, Assembly-CSharp" binding-mode="ToTarget" />
-                </Bindings>
-            </ui:Label>
-            <ui:Button text="Inventory / Status &#10;Button" name="InventoryButton" />
-            <ui:Label text="LEVEL" name="LevelLabel" data-source-type="DummyAreaInfo, Assembly-CSharp" style="color: rgb(255, 255, 255);">
-                <Bindings>
-                    <ui:DataBinding property="text" data-source-path="Level" binding-mode="ToTarget" />
-                </Bindings>
-            </ui:Label>
-        </ui:VisualElement>
-    </ui:VisualElement>
+    <ui:VisualElement name="UpperHalfContainer" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch;" />
     <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1; align-items: auto; align-content: center; align-self: stretch; justify-content: space-between;">
         <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 0.5; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: center; flex-shrink: 0;">
             <ui:Instance template="PlayerStatusBar" name="PlayerStatus" style="position: absolute; top: -112px; left: -26px;" />
         </ui:VisualElement>
-        <ui:VisualElement name="PlayerAbilitiesContainer" style="flex-grow: 1; position: absolute; top: 68px; left: 1578px;">
-            <ui:Instance template="PlayerAbilityBar" />
+        <ui:VisualElement name="PlayerAbilitiesContainer" style="flex-grow: 0.5; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: center; flex-shrink: 0;">
+            <ui:Instance template="PlayerAbilityBar" style="position: absolute; top: -177px; left: 616px;" />
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="InventoryContainer" enabled="true" style="flex-grow: 1; position: absolute; align-content: stretch; align-self: auto; align-items: stretch; top: 0; left: 0; bottom: 0; right: 0; display: flex; visibility: hidden; overflow: visible;">
-        <ui:Instance template="InventoryStatsScreen" />
+    <ui:VisualElement name="InventoryScreenContainer" enabled="true" style="flex-grow: 1; position: absolute; align-content: stretch; align-self: stretch; align-items: center; top: 0; left: 0; bottom: 0; right: 0; display: flex; visibility: visible; overflow: visible;">
+        <ui:Instance template="InventoryStatsScreen" style="align-self: stretch; align-content: stretch; justify-content: center; align-items: auto; flex-grow: 1;" />
     </ui:VisualElement>
 </ui:UXML>

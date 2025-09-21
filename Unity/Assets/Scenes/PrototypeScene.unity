@@ -480,9 +480,11 @@ MonoBehaviour:
       myDefinition: {fileID: 0}
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
-  NumInventoryRows: 4
+  NumInventoryRows: 3
   NumInventorySlotsPerRow: 4
-  inventorySlotSize: 0
+  inventorySlotSize:
+    m_Value: 0
+    m_Unit: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -497,7 +499,6 @@ MonoBehaviour:
       m_Calls: []
   AreaInfo: {fileID: 0}
   gameManager: {fileID: 0}
-  Player: {fileID: 0}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:

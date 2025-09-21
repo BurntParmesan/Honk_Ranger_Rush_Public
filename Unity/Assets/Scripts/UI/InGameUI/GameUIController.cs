@@ -5,6 +5,7 @@ using System.Linq;
 using System;
 using System.Collections.Generic;
 using UnityEditor.UIElements;
+using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -54,11 +55,12 @@ public class GameUIController : MonoBehaviour
     //Inventory slot Configuration
     public VisualTreeAsset InventorySlotUXML;
 
+    private VisualElement InventoryScreen;
     public int NumInventoryRows;
     public int NumInventorySlotsPerRow;
     //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
     [HideInInspector]
-    public float inventorySlotSize;
+    public Length inventorySlotSize;
 
     private VisualElement ItemDescriptionContainer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -107,19 +109,17 @@ public class GameUIController : MonoBehaviour
             //AbilitiesContainer.Q("RangedAbility").dataSource = PlayerData.Abilities[2];
             //AbilitiesContainer.Q("OtherAbility").dataSource = PlayerData.Abilities[3];
 
-            //Configuring Top info bar
+            //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
             var LevelLabel = GameUI.rootVisualElement.Q("LevelLabel");
 
             LevelLabel.dataSource = AreaInfo;
             AreaLabel.dataSource = AreaInfo;
 
-            var InventoryOpenButton = (Button)GameUI.rootVisualElement.Q("InventoryButton");
-            InventoryOpenButton.clicked += ToggleInventory;
+            InventoryScreen = GameUI.rootVisualElement.Q("InventoryScreenContainer").Q("ScaleContainer");
 
-            //Configuring Inventory screen
-            var InventoryCloseButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("CloseButton");
-            InventoryCloseButton.clicked += ToggleInventory;
+            var InventoryToggleButton = (Button)GameUI.rootVisualElement.Q("InventoryToggleButton");
+            InventoryToggleButton.clicked += ToggleInventory;
 
             ItemDescriptionContainer = GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel");
             var UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
@@ -146,14 +146,14 @@ public class GameUIController : MonoBehaviour
             //loop inside to fill row
             for (int j = 0; j < NumInventorySlotsPerRow; j++) {
                 int gridPos = i * NumInventorySlotsPerRow + j;
-                var slot = InventorySlotUXML.Instantiate();
+                var slot = InventorySlotUXML.Instantiate().Q("InventorySlot");
 
                 //the slot's data source is set to the controller, but the child of the slot is set to the item
                 //this is a small workaround to get the slots to scale properly based on how many you want per row
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos)
+                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos && gameManager.PlayerList[0].playerInventory.Contents.Count > gridPos)
                 {
                     var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
@@ -164,8 +164,11 @@ public class GameUIController : MonoBehaviour
                
             }
         }
-        inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
+        // inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
 
+        float sizeRatio = 1.0f / NumInventorySlotsPerRow; //100 is Temporary, as player has no max health at the moment
+        float sizePct = Mathf.Lerp(0, 100, sizeRatio);
+        inventorySlotSize = Length.Percent(sizePct);
     }
 
     // Update is called once per frame
@@ -216,10 +219,16 @@ public class GameUIController : MonoBehaviour
     void ToggleInventory()
     {
         IsInventoryOpen = !IsInventoryOpen;
-        GameUI.rootVisualElement.Q("InventoryContainer").visible = IsInventoryOpen;
+        //GameUI.rootVisualElement.Q("InventoryScreenContainer").visible = IsInventoryOpen;
+        //switch between inactive and active position
         if (IsInventoryOpen)
         {
+            InventoryScreen.RemoveFromClassList("Inactive");
             BuildInventoryGrid();
+        }
+        else
+        {
+            InventoryScreen.AddToClassList("Inactive");
         }
     }
 
