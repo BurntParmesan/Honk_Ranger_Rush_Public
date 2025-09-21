@@ -13,6 +13,9 @@ using UnityEngine;
 //
 // Ver 0.03: 19/09/2025: Samuel Hogan
 // + Added XOffset formula to move blocks to 0 on X axis
+//
+// Ver 0.04: 21/09/2025: Samuel Hogan
+// + added CheckPosition and CachePosition functions for purposes of not making overlapping paths
 
 
 public class Level : MonoBehaviour
@@ -29,12 +32,16 @@ public class Level : MonoBehaviour
     {
         Blocks = new LevelBlock[BlockCount];
         BlockSpaceCache = new bool[Blocks.Length * Blocks.Length];
+        for (int i = 0; i < BlockSpaceCache.Length; i++)
+        {
+            BlockSpaceCache[i] = false;
+        }
     }
 
     public bool AddBlock(int mapXPos, int mapZPos, int BlockIndex, LevelBlock Block)
     {
 
-        if(BlockIndex > Blocks.Length)
+        if (BlockIndex > Blocks.Length)
         {
             // LEVEL IS FULL
             return false;
@@ -52,7 +59,7 @@ public class Level : MonoBehaviour
     public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
     {
         float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2) * blockScale; // truncating is intentional
-        foreach(var block in Blocks)
+        foreach (var block in Blocks)
         {
             //block.transform.position = 
 
@@ -68,15 +75,54 @@ public class Level : MonoBehaviour
         }
     }
 
+    public bool CheckPosition(int x, int y)
+    {
+        return !BlockSpaceCache[y * Blocks.Length + x];
+    }
+    public bool CheckPosition(int x, int y, EBlockJointDirection direction)
+    {
+        switch(direction)
+        {
+            case EBlockJointDirection.North:
+                {
+                    return CheckPosition(x, y + 1);
+                }
+                case EBlockJointDirection.East:
+                { 
+                    return CheckPosition(x + 1, y);
+                }
+                case EBlockJointDirection.South:
+                {
+                    return CheckPosition(x, y - 1);
+                }
+                case EBlockJointDirection.West:
+                {
+                    return CheckPosition(x - 1, y);
+                }
+        }
+
+        return false;
+    }
+    public bool CachePosition(int x, int y)
+    {
+        if (BlockSpaceCache[y * Blocks.Length + x]) // the location is already occupied, this should never be true
+        {
+            return false;
+        }
+        BlockSpaceCache[y * Blocks.Length + x] = true;
+
+        return true;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 }
