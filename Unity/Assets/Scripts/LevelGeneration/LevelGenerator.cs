@@ -26,6 +26,9 @@ using UnityEngine.Timeline;
 //
 // Ver 0.06: 22/09/2025: Samuel Hogan
 // + fixed straight line generation due to changes to functionality while making snake level generator
+//
+// Ver 0.07: 22/09/2025: Samuel Hogan
+// + fixed rotation on Exit block
 
 
 public class LevelGenerator : MonoBehaviour
@@ -45,6 +48,7 @@ public class LevelGenerator : MonoBehaviour
     public int temp_SnakeLength = 10;
     public int temp_SnakeTurns = 4;
 
+    public bool temp_fixedExitBlock = true;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -328,7 +332,7 @@ public class LevelGenerator : MonoBehaviour
 
         } while (success == false);
 
-
+        path[length - 1] = EBlockType.Exit;
 
 
         // instantiate blocks
@@ -349,7 +353,7 @@ public class LevelGenerator : MonoBehaviour
                 lastDirection = criticalPath[i - 1];
             }
 
-            if (path[i] == EBlockType.Straight)
+            if (path[i] == EBlockType.Straight || path[i] == EBlockType.Exit)
             {
                 orientation = (int)criticalPath[i];
             }
@@ -406,11 +410,12 @@ public class LevelGenerator : MonoBehaviour
                             break;
                         }
                 }
+
             }
 
 
 
-            LevelBlock newBlock = blockSelector.ChooseLevelBlockPrefab(path[i], orientation).GetComponent<LevelBlock>();
+                LevelBlock newBlock = blockSelector.ChooseLevelBlockPrefab(path[i], orientation).GetComponent<LevelBlock>();
             newBlock.SetOrientation(orientation);
             if(i == 0)
             {
