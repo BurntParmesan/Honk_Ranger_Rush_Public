@@ -11,6 +11,12 @@
 //
 // Ver. 0.03: 17/09/2025: Michael Vogl
 // + Created ItemInstanceManagement class and added CreateItemInstance function which can be called anywhere
+//
+// Ver. 0.04: 18/09/2025: Michael Vogl
+// + Renamed ItemInstanceManagement to InstanceTools
+// + Renamed ItemTools to SharedTools
+// + Renamed ItemTools to SharedTools
+// + Moved InstanceTools to its own script
 
 using EditorStyles;
 using System.Collections.Generic;
@@ -18,21 +24,9 @@ using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
-using ItemInstanceManagement;
+using InstanceTools;
 
-//A namespace of shared functions which can be called to create item instances
-namespace ItemInstanceManagement
-{
-    public static class ItemTools
-    {
-        public static ItemInstance CreateItemInstance(ItemDefinition itemDefinition)
-        {
-            return new ItemInstance(itemDefinition);
-        }
-    }
-}
-
-    public class ItemSpawner : MonoBehaviour
+public class ItemSpawner : MonoBehaviour
 {
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
 
@@ -82,7 +76,7 @@ namespace ItemInstanceManagement
     //Internal function which creates the ItemInstance and spawns the item
     private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
     {
-        ItemInstance newItem = ItemTools.CreateItemInstance(item);
+        ItemInstance newItem = SharedTools.CreateItemInstance(item);
 
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))

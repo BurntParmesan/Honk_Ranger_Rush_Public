@@ -1,6 +1,20 @@
 using System.Collections;
 using UnityEngine;
 
+// File created: 12/09/2025
+// Author: Samuel Hogan
+// This script is responsible for defining and storing the characteristics of a given block in
+// a level, it will assist  in level generation and seperate path making
+// 
+// Ver 0.01: 12/09/2025: Samuel Hogan
+// + added block joint direction, block joint type, and block type enums
+// + added block side struct
+// + some getters and setters in place
+//
+// Ver 0.02: 21/09/2025: Samuel Hogan
+// + added Orientation member variable
+
+
 public enum EBlockJointDirection : int
 {
     North = 0, // positive Z
@@ -22,6 +36,7 @@ public enum EBlockType : int
     Corner,
     TJunction,
     Cross,
+    Exit,
     DeadEnd
 }
 
@@ -35,6 +50,9 @@ public struct BlockSide
 
 public class LevelBlock : MonoBehaviour
 {
+
+    public float BlockSize = 6;
+
     BlockSide NorthSide = new BlockSide { Direction = EBlockJointDirection.North };
     BlockSide EastSide = new BlockSide { Direction = EBlockJointDirection.East };
     BlockSide SouthSide = new BlockSide { Direction = EBlockJointDirection.South };
@@ -63,9 +81,13 @@ public class LevelBlock : MonoBehaviour
     int MapXPos;
     int MapZPos;
 
+    int Orientation;
+
     public void SetBlockType(EBlockType type, int orientation = 0)
     {
         this.BlockType = type;
+
+        this.Orientation = orientation;
 
         switch (type)
         {
@@ -104,10 +126,12 @@ public class LevelBlock : MonoBehaviour
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
+    public void SetOrientation(int value) { this.Orientation = value; }
+    public int GetOrientation() { return this.Orientation; }
 
-
-    public void CreateBlock(EBlockType type, EBlockJointType pathPosition, int orientation = 0)
+    public void CreateBlock(EBlockType type, EBlockJointType pathPosition, int orientation = 0) // If the block is the entrance block, pass in Enterance, same for exit, if it is in between, pass in BlockToBlock
     {
+        
         switch (pathPosition)
         {
             case EBlockJointType.Entrance: // block is the entrance block

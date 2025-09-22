@@ -1,26 +1,48 @@
+// File Created: 12/09/2025
+// Author: Michael Vogl
+// This script stores all information about the player which is persistent between scenes
+
+// Ver 0.0.1: 12/09/2025: Michael Vogl
+// +Added basic player data (health, lives, shouldRespawn)
+// +Implemented IHealth interface
+
+// Ver 0.0.2: 18/09/2025: Michael Vogl
+// +Wrote constructor for PlayerInstance
+// +Removed libraries that aren't in use
+
 using ItemInterfaces;
-using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
-using UnityEngine.UI;
 
-public class PlayerInstance : MonoBehaviour, IHealth
+public class PlayerInstance : IHealth
 {
     //Item Storage
-    private InventorySlot itemSlotA;
-    private InventorySlot itemSlotB;
-    private List<InventorySlot> playerInventory;
+    [SerializeField] public Inventory playerInventory;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
 
     //Player Health and Damage 
     private int playerMaxHealth = 100;
 
     private int playerLives;
     private int playerHealth;
-    private bool shouldRespawn;
+    
+    private bool shouldRespawn = true;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
+    public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
+
+    //Constructor for this PlayerInstance
+    public PlayerInstance()
+    {
+        this.playerInventory = new Inventory();
+        this.inventorySlotA = new InventorySlot();
+        this.inventorySlotB = new InventorySlot();
+
+        this.playerLives = 3;
+        this.playerHealth = playerMaxHealth;
+        this.shouldRespawn = true;
+    }
 
     //IHEALTH Implementation
 
@@ -47,4 +69,6 @@ public class PlayerInstance : MonoBehaviour, IHealth
     {
         return playerHealth;
     }
+
+    
 }

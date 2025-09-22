@@ -37,24 +37,44 @@ using UnityEngine.UIElements;
 // + Finished implementation of inventory
 // + Organized UI and moved rotation and movement sliders to custom inspector
 
+// Ver 0.0.6: 18/09/2025: Michael Vogl
+// + Implemented PlayerInstance
+// + Added Init() to initialize the PlayerScript with the PlayerInstance
+// + Moved the Inventory into the PlayerInstance
+// + Added initialization for PlayerInstances
+
+// Ver 0.0.7: 19/09/2025: Patrick McLaren
+// + Changed Move() and Rotate() to use callbackContext
+// + Added temporary move and rotate functions to use until we get the input hooked up
+
+// Ver 0.0.8: 22/09/2025: Aimee Shields
+// + Added combat functions for attacking with a held weapon
+
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
+// TODO: Add way to recognize held weapon on Attack()
+
 
 public class PlayerScript : MonoBehaviour
 {
+    public PlayerInstance myPlayerInstance;
+
     //For player movement
+    private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
     [SerializeField] [HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField] [HideInInspector] private float rotationSpeed = 10.0f;
 
+    private float dashTimer;
+
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
-    public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public PlayerInteractionTrigger PlayerInteractionTrigger        { get { return playerInteractionTrigger; }  set { playerInteractionTrigger = value; } }
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -62,13 +82,14 @@ public class PlayerScript : MonoBehaviour
     public Text uiItemText;
     public UnityEngine.UI.Image uiItemIcon;
 
-    //Inventory
-    [SerializeField] public Inventory playerInventory;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
+    public Inventory playerInventory                                { get  { return myPlayerInstance.playerInventory; }          set { myPlayerInstance.playerInventory = value; } }
+    public InventorySlot inventorySlotA                             { get { return myPlayerInstance.inventorySlotA; }            set { myPlayerInstance.inventorySlotA = value; } }
+    public InventorySlot inventorySlotB                             { get { return myPlayerInstance.inventorySlotB; }            set { myPlayerInstance.inventorySlotB = value; } }
 
     void Start()
     {
+        // Grabs PlayerController component
+        playerController = GetComponent<PlayerController>();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -79,34 +100,66 @@ public class PlayerScript : MonoBehaviour
         playerInventory.Init();
     }
 
+    public void Init(PlayerInstance instance)
+    {
+        myPlayerInstance = instance;
+    }
+
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
-        // Reads the movement value in the InputSystem
-        Vector3 tempMoveValue = moveAction.ReadValue<Vector2>();
-        tempMoveValue.z = tempMoveValue.y;
-        tempMoveValue.y = 0;
-        float currentAngle = Mathf.Atan2(tempMoveValue.z, tempMoveValue.x) * Mathf.Rad2Deg;
-        if (tempMoveValue != Vector3.zero)
-        {
-            Move(tempMoveValue);
-            Rotate(currentAngle);
-        }
-
-        //Handle interaction
+        // Handle movement
+        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        // Handle interaction
         Interact();
+
+        if (dashTimer > 0.0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
+    }
+
+    void tempMove(Vector3 moveVector)
+    {
+        if (moveVector != Vector3.zero)
+        {
+            moveVector.z = moveVector.y;
+            moveVector.y = 0;
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
+    }
+
+    void tempRotate(Vector3 moveVector)
+    {
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
     }
 
     // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    void Move(Vector3 moveValue)
+    public void OnMove(InputAction.CallbackContext context)
     {
-        rigidbody.MovePosition(transform.position + moveValue * movementSpeed * Time.fixedDeltaTime);
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        moveVector.z = moveVector.y;
+        moveVector.y = 0;
+        if (moveVector != Vector3.zero)
+        {
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
     }
 
     // Rotates the player according to direction using a Slerp
-    void Rotate(float angle)
+    public void OnRotate(InputAction.CallbackContext context)
     {
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
     }
 
     //////////////////////////////////////////////////////////
@@ -114,7 +167,7 @@ public class PlayerScript : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
-    void OnInteract(InputAction.CallbackContext context)
+    public void OnInteract(InputAction.CallbackContext context)
     {
         bool hasInteracted = context.ReadValueAsButton();
 
@@ -142,7 +195,7 @@ public class PlayerScript : MonoBehaviour
                 Debug.LogWarning("Player's inventory is full!");
             }
 
-            RefreshItemInteraction();
+            RefreshItemInteraction(true);
         }
     }
 
@@ -166,6 +219,29 @@ public class PlayerScript : MonoBehaviour
             Debug.Log("something very bad has happened");
         }
     }
+    //////////////////////////////////////////////////////////
+    ///                    Combat Functions                ///
+    //////////////////////////////////////////////////////////
+
+    public void onAttack(InputAction.CallbackContext context)
+    {
+        if ((WeaponBase)inventorySlotA.StoredItem != null)
+        {
+            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
+            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
+            {
+                //Raycast x amt forward, hit if valid target
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
+            {
+                // generate hit cone from vectors 30deg to either side of fwd
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
+            {
+                // spawn and shoot projectile from player.fwd
+            }
+        }
+    }
 
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
@@ -174,17 +250,15 @@ public class PlayerScript : MonoBehaviour
     public class PlayerScriptInspector : Editor
     {
         private SerializedProperty serializedPlayerInventory;
-        private SerializedProperty serializedInventoryContents;
         private void OnEnable()
         {
             serializedPlayerInventory = serializedObject.FindProperty("playerInventory");
-            serializedInventoryContents = serializedPlayerInventory.FindPropertyRelative("playerInventory");
         }
 
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
-            PlayerScript myPlayerScript = target as PlayerScript;
+            PlayerScript myPlayerInstance = target as PlayerScript;
 
             serializedObject.Update();
 
@@ -197,13 +271,13 @@ public class PlayerScript : MonoBehaviour
             //Set the player's movement speed by inspector
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("Movement Speed: ");
-            myPlayerScript.movementSpeed = EditorGUILayout.Slider(myPlayerScript.movementSpeed, 0.0f, 25.0f);
+            myPlayerInstance.movementSpeed = EditorGUILayout.Slider(myPlayerInstance.movementSpeed, 0.0f, 25.0f);
             EditorGUILayout.EndHorizontal();
 
             //Set the player's rotation speed by inspector
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("Rotation Speed: ");
-            myPlayerScript.rotationSpeed = EditorGUILayout.Slider(myPlayerScript.rotationSpeed, 0.0f, 25.0f);
+            myPlayerInstance.rotationSpeed = EditorGUILayout.Slider(myPlayerInstance.rotationSpeed, 0.0f, 25.0f);
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.Space();
@@ -218,13 +292,13 @@ public class PlayerScript : MonoBehaviour
                 //Show the active object in the Inspector at runtime
                 EditorGUILayout.LabelField("Item Interaction", EditorStyles.editorStyles.headerTwo);
 
-                if (myPlayerScript.PlayerInteractionTrigger.ItemPresent())
+                if (myPlayerInstance.PlayerInteractionTrigger.ItemPresent())
                 {
-                    label = "Active Object: " + myPlayerScript.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+                    label = "Active Object: " + myPlayerInstance.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
                     EditorGUILayout.LabelField(label);
 
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -233,11 +307,11 @@ public class PlayerScript : MonoBehaviour
 
                 EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
                 
-                for (int x = 0; x < myPlayerScript.playerInventory.Contents.Count; x++)
+                for (int x = 0; x < myPlayerInstance.playerInventory.Contents.Count; x++)
                 {
-                    if (myPlayerScript.playerInventory.Contents[x].StoredItem != null)
+                    if (myPlayerInstance.playerInventory.Contents[x].StoredItem != null)
                     {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayerScript.playerInventory.Contents[x].StoredItem.Definition.itemName);
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayerInstance.playerInventory.Contents[x].StoredItem.Definition.itemName);
                     }
                     else
                     {
@@ -251,11 +325,11 @@ public class PlayerScript : MonoBehaviour
                 //Item Slot A
                 EditorGUILayout.BeginVertical();
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerScript.inventorySlotA.itemInstance.Definition != null)
+                if (myPlayerInstance.inventorySlotA.itemInstance != null)
                 {
-                    GUILayout.Label(myPlayerScript.inventorySlotA.StoredItem.Definition.itemName);
+                    GUILayout.Label(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemName);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -267,11 +341,11 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.BeginVertical();
 
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerScript.inventorySlotB.itemInstance.Definition != null)
+                if (myPlayerInstance.inventorySlotB.itemInstance != null)
                 {
-                    EditorGUILayout.LabelField(myPlayerScript.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerScript.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemIcon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -280,7 +354,6 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.EndVertical();
 
                 EditorGUILayout.EndHorizontal();
-                
             }
             else
             {
