@@ -43,6 +43,10 @@ using UnityEngine.UIElements;
 // + Moved the Inventory into the PlayerInstance
 // + Added initialization for PlayerInstances
 
+// Ver 0.0.7: 19/09/2025: Patrick McLaren
+// + Changed Move() and Rotate() to use callbackContext
+// + Added temporary move and rotate functions to use until we get the input hooked up
+
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
@@ -53,6 +57,7 @@ public class PlayerScript : MonoBehaviour
     public PlayerInstance myPlayerInstance;
 
     //For player movement
+    private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
@@ -76,6 +81,8 @@ public class PlayerScript : MonoBehaviour
 
     void Start()
     {
+        // Grabs PlayerController component
+        playerController = GetComponent<PlayerController>();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -94,31 +101,53 @@ public class PlayerScript : MonoBehaviour
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
-        // Reads the movement value in the InputSystem
-        Vector3 tempMoveValue = moveAction.ReadValue<Vector2>();
-        tempMoveValue.z = tempMoveValue.y;
-        tempMoveValue.y = 0;
-        float currentAngle = Mathf.Atan2(tempMoveValue.z, tempMoveValue.x) * Mathf.Rad2Deg;
-        if (tempMoveValue != Vector3.zero)
-        {
-            Move(tempMoveValue);
-            Rotate(currentAngle);
-        }
-
-        //Handle interaction
+        // Handle movement
+        tempMove(moveAction.ReadValue<Vector3>());
+        tempRotate(moveAction.ReadValue<Vector3>());
+        // Handle interaction
         Interact();
     }
 
-    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    void Move(Vector3 moveValue)
+    void tempMove(Vector3 moveVector)
     {
-        rigidbody.MovePosition(transform.position + moveValue * movementSpeed * Time.fixedDeltaTime);
+        if (moveVector != Vector3.zero)
+        {
+            moveVector.z = moveVector.y;
+            moveVector.y = 0;
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
+    }
+
+    void tempRotate(Vector3 moveVector)
+    {
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
+    }
+
+    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
+    void OnMove(InputAction.CallbackContext context)
+    {
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        moveVector.z = moveVector.y;
+        moveVector.y = 0;
+        if (moveVector != Vector3.zero)
+        {
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
     }
 
     // Rotates the player according to direction using a Slerp
-    void Rotate(float angle)
+    void OnRotate(InputAction.CallbackContext context)
     {
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
     }
 
     //////////////////////////////////////////////////////////
