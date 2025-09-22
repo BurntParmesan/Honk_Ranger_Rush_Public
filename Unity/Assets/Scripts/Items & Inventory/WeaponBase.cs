@@ -8,7 +8,8 @@ using UnityEngine.Rendering;
 // Basic weapon class that can be initialized as any number of weapon types.
 //
 // Ver. 0.01: 22/09/2025: Aimee Shields
-// 
+// +Weapon initializes itself using provided information from the weapon definition
+// +Properties are accessible by the player for combat use
 
 [System.Serializable]
 public class WeaponBase : ItemInstance
@@ -57,51 +58,15 @@ public class WeaponBase : ItemInstance
         Init(weaponDefinition);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void Init(WeaponDefinition definition)
     {
-        // Retrieve weapon info from a settings file
+        weaponDefinition = definition;
         damagePerHit = weaponDefinition.damagePerHit;
         attackIntervalSpeed = weaponDefinition.attackIntervalSpeed;
         attackDurationSpeed = weaponDefinition.attackDurationSpeed;
         knockBack = weaponDefinition.knockBack;
-        rangeType = (E_WeaponRangeType) weaponDefinition.weaponRangeType;
+        rangeType = (E_WeaponRangeType)weaponDefinition.weaponRangeType;
         weaponName = weaponDefinition.weaponName;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        // FSM
-        if (state == E_WeaponState.Resting)
-        {
-            //weapon visible, don't do damage
-        }
-        else if (state == E_WeaponState.Attacking)
-        {
-            Vector3 tempPos = Vector3.zero; // TEMP
-            Vector3 tempFwd = Vector3.forward; // TEMP
-            Attack(tempPos, tempFwd);
-        }
-        
-
-    }
-
-    void Attack(Vector3 ownerPosition, Vector3 ownerForward)
-    {
-        if (rangeType == E_WeaponRangeType.CloseRangeMelee) 
-        { 
-            //Raycast to target, miss if not close or in right direction. 
-        }
-        else if (rangeType == E_WeaponRangeType.ConeAOEMelee)
-        {
-            //raycast forward, cone is ~50 deg to either side.
-
-        }
-        else if (rangeType == E_WeaponRangeType.RangedProjectiles)
-        {
-            //Raycast forward, spawn and fire a projectile 
-        }
-
-    }
 }
