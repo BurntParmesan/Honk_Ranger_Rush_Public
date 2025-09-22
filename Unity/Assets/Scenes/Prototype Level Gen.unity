@@ -482,7 +482,9 @@ MonoBehaviour:
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   NumInventoryRows: 4
   NumInventorySlotsPerRow: 4
-  inventorySlotSize: 0
+  inventorySlotSize:
+    m_Value: 0
+    m_Unit: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -497,7 +499,6 @@ MonoBehaviour:
       m_Calls: []
   AreaInfo: {fileID: 0}
   gameManager: {fileID: 0}
-  Player: {fileID: 0}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -888,11 +889,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeTurns
-      value: 12
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeLength
-      value: 20
+      value: 21
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: generateSnakeLevelOnStart
@@ -1528,10 +1529,12 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 1
   gameState: 0
   DEBUG_START_ON_PLAY: 1
-  menuScene:
-    m_Handle: 0
-  gameScene:
-    m_Handle: 0
+  sceneMainMenu:
+    scene: {fileID: 0}
+    sceneName: 
+  sceneGame:
+    scene: {fileID: 0}
+    sceneName: 
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
