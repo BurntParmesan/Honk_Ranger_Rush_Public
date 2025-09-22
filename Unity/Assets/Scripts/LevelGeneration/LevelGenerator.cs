@@ -23,6 +23,9 @@ using UnityEngine.Timeline;
 //
 // Ver 0.05: 21/09/2025: Samuel Hogan
 // + added "snake" level generation
+//
+// Ver 0.06: 22/09/2025: Samuel Hogan
+// + fixed straight line generation due to changes to functionality while making snake level generator
 
 
 public class LevelGenerator : MonoBehaviour
@@ -76,7 +79,7 @@ public class LevelGenerator : MonoBehaviour
         }
 
         LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
-        if (blockSelector != null)
+        if (blockSelector == null)
         {
             // something went wrong, LevelBlockSelector does not exist when it should
             int bp = 5;
@@ -98,7 +101,7 @@ public class LevelGenerator : MonoBehaviour
         // create the entrance joint (functionality to be implemented)
         startBlock.SetSouthSide(EBlockJointType.Entrance);
 
-        newLevel.AddBlock((length + 1) / 2, 0, 0, startBlock);
+        newLevel.AddBlock((length + 1) / 2, (length + 1) / 2, 0, startBlock);
 
         // generate centre tiles
         for (int i = 1; i < length - 1; i++)
@@ -109,7 +112,7 @@ public class LevelGenerator : MonoBehaviour
 
             //LevelBlock levelBlockMesh = levelBlock.GetComponent<LevelBlock>();
 
-            newLevel.AddBlock(startBlock.GetMapXPos(), i, i, midBlock);
+            newLevel.AddBlock((length + 1) / 2, (length + 1) / 2 + i, i, midBlock);
         }
 
 
@@ -119,7 +122,7 @@ public class LevelGenerator : MonoBehaviour
         // create the exit joint (functionality to be implemented)
         endBlock.SetNorthSide(EBlockJointType.Exit);
 
-        newLevel.AddBlock((length + 1) / 2, length - 1, length - 1, endBlock);
+        newLevel.AddBlock((length + 1) / 2, (length + 1) / 2 + length - 1, length - 1, endBlock);
 
         // catches illegal scales
         if (blockScale <= 0)
