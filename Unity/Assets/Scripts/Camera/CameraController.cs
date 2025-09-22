@@ -91,7 +91,7 @@ public class CameraController : MonoBehaviour
 
     public void OnZoom(InputAction.CallbackContext context)
     {
-        //Reads input to adjust zoom
+        // Reads input to adjust zoom
         // Mouse/Keyboard: Scroll Wheel
 
         
