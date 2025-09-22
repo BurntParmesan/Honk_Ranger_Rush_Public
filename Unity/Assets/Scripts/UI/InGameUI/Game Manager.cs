@@ -116,6 +116,10 @@ public class GameManager : MonoBehaviour
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
         playerToRespawn.ShouldRespawn = false;
+
+        //Temporary camera targeting 
+        CameraController camera = FindFirstObjectByType<CameraController>();
+        camera.target = newPlayer.gameObject;
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame

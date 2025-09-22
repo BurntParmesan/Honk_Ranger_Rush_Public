@@ -65,9 +65,14 @@ public class CameraController : MonoBehaviour
         transform.position = startingPosition;
     }
 
+    
+
     // Update is called once per frame
     void Update()
     {
+        if (target == null)
+            return;
+
         // Move the camera in the same direction as the character
         Vector3 currentLocation = transform.position;
         targetPosition = target.transform.position;
