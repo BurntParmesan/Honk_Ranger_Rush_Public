@@ -7,8 +7,11 @@ using System.Collections.Generic;
 
 public class BossNode : MonoBehaviour, IPulse,INodeHandler
 {
+    //TODO make parent node...
     public Button button;
+    public Sprite bossSprite;
     public Sprite disableSprite;
+    public Sprite gooseSprite;
 
     //Animation Vars
     public float sizeRate = 0.1f;
@@ -17,24 +20,34 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     public float maxSize = 1.3f;
     private Vector3 ogScale;
     bool coroutineRunning = false;
-
+    bool isPlayerHere = false;
     List<GameObject> connectedNodes = new List<GameObject>();
+    bool isAccessible = true;
+    bool isGoosed = false;
 
     void Start()
     {
         button.onClick.AddListener(OnClick);
         ogScale = transform.localScale;
+        SetAccessible(true);
     }
 
     private void Update()
     {
-       
+        if (isAccessible)
+        {
+            button.image.sprite = bossSprite;
+        }
+        else
+        {
+            button.image.sprite = disableSprite;
+        }
     }
 
     void OnClick()
     {
-        button.image.sprite = disableSprite;
         button.enabled = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
@@ -84,5 +97,36 @@ public class BossNode : MonoBehaviour, IPulse,INodeHandler
     {
 
         return connectedNodes;
+    }
+
+    public bool IsAccessible()
+    {
+        return isAccessible;
+    }
+
+    public void SetAccessible(bool accessible)
+    {
+        isAccessible = accessible;
+
+    }
+
+    public bool IsGoosed()
+    {
+        return isGoosed;
+    }
+
+    public void SetGoosed(bool goosed)
+    {
+        isGoosed = goosed;   
+    }
+
+    public bool IsPlayerHere()
+    {
+        return isPlayerHere;
+    }
+
+    public void SetPlayerHere(bool playerIsHere)
+    {
+        isPlayerHere = playerIsHere;
     }
 }

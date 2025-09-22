@@ -22,8 +22,7 @@
 
 .classSelectButton:hover {
     transition-duration: 0.5s;
-    width: 25%;
-    height: 25%;
+    rotate: 10deg;
 }
 
 .backGroundDimOff {
@@ -41,10 +40,12 @@
     position: absolute;
     font-size: 36px;
     top: 57%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .optionsButtonOffScreen {
     translate: -110% 0;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .quitButtonOnScreen {
@@ -52,6 +53,7 @@
     position: absolute;
     font-size: 36px;
     top: 64%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .quitButtonOffScreen {
@@ -60,6 +62,7 @@
     font-size: 36px;
     top: 64%;
     translate: -110% 0;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .gameNameOnScreen {
@@ -93,15 +96,28 @@
     width: 15%;
     font-size: 36px;
     translate: -110% 0;
+    background-size: contain;
+    -unity-background-scale-mode: scale-to-fit;
+    height: 6%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .playButtonOnScreen {
     top: 50%;
     width: 15%;
     font-size: 36px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-position-y: bottom -2px;
+    background-size: contain;
+    height: 6%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
 .mainMenuButtons {
     transition-duration: 0.7s;
     transition-timing-function: ease-in;
+}
+
+.mainMenuButtons:hover {
+    -unity-background-image-tint-color: rgb(217, 179, 149);
 }

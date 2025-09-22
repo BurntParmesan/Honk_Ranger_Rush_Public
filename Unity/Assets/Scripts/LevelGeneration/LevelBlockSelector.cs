@@ -1,3 +1,4 @@
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -10,6 +11,11 @@ using UnityEngine;
 
 public class LevelBlockSelector : MonoBehaviour
 {
+
+    public GameObject TestStraightBlock;
+    public GameObject TestCornerBlock;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -31,4 +37,27 @@ public class LevelBlockSelector : MonoBehaviour
         return levelBlock;
     }
 
+    public GameObject ChooseLevelBlockPrefab(EBlockType blockType, int orientation = 0) // current chooses the only level block available at the moment, in future will choose algorythmically
+    {
+        GameObject levelBlockPrefab = null;
+        switch (blockType)
+        {
+            case EBlockType.Straight:
+                {
+                    levelBlockPrefab = TestStraightBlock;
+                    break;
+                }
+            case EBlockType.Corner:
+                {
+                    levelBlockPrefab = TestCornerBlock;
+                    break;
+                }
+        }
+
+        GameObject levelBlock = Instantiate(levelBlockPrefab, Vector3.zero, Quaternion.identity);
+
+        levelBlockPrefab.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+
+        return levelBlock;
+    }
 }
