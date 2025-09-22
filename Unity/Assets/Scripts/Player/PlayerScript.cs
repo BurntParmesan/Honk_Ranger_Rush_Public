@@ -43,16 +43,26 @@ using UnityEngine.UIElements;
 // + Moved the Inventory into the PlayerInstance
 // + Added initialization for PlayerInstances
 
+// Ver 0.0.7: 19/09/2025: Patrick McLaren
+// + Changed Move() and Rotate() to use callbackContext
+// + Added temporary move and rotate functions to use until we get the input hooked up
+
+// Ver 0.0.8: 22/09/2025: Aimee Shields
+// + Added combat functions for attacking with a held weapon
+
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
+// TODO: Add way to recognize held weapon on Attack()
+
 
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
 
     //For player movement
+    private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
@@ -76,6 +86,8 @@ public class PlayerScript : MonoBehaviour
 
     void Start()
     {
+        // Grabs PlayerController component
+        playerController = GetComponent<PlayerController>();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -94,31 +106,53 @@ public class PlayerScript : MonoBehaviour
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
-        // Reads the movement value in the InputSystem
-        Vector3 tempMoveValue = moveAction.ReadValue<Vector2>();
-        tempMoveValue.z = tempMoveValue.y;
-        tempMoveValue.y = 0;
-        float currentAngle = Mathf.Atan2(tempMoveValue.z, tempMoveValue.x) * Mathf.Rad2Deg;
-        if (tempMoveValue != Vector3.zero)
-        {
-            Move(tempMoveValue);
-            Rotate(currentAngle);
-        }
-
-        //Handle interaction
+        // Handle movement
+        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        // Handle interaction
         Interact();
     }
 
-    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    void Move(Vector3 moveValue)
+    void tempMove(Vector3 moveVector)
     {
-        rigidbody.MovePosition(transform.position + moveValue * movementSpeed * Time.fixedDeltaTime);
+        if (moveVector != Vector3.zero)
+        {
+            moveVector.z = moveVector.y;
+            moveVector.y = 0;
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
+    }
+
+    void tempRotate(Vector3 moveVector)
+    {
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
+    }
+
+    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
+    void OnMove(InputAction.CallbackContext context)
+    {
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        moveVector.z = moveVector.y;
+        moveVector.y = 0;
+        if (moveVector != Vector3.zero)
+        {
+            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+        }
     }
 
     // Rotates the player according to direction using a Slerp
-    void Rotate(float angle)
+    void OnRotate(InputAction.CallbackContext context)
     {
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        Vector3 moveVector = context.ReadValue<Vector3>();
+        if (moveVector != Vector3.zero)
+        {
+            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+        }
     }
 
     //////////////////////////////////////////////////////////
@@ -176,6 +210,29 @@ public class PlayerScript : MonoBehaviour
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+    //////////////////////////////////////////////////////////
+    ///                    Combat Functions                ///
+    //////////////////////////////////////////////////////////
+
+    public void onAttack(InputAction.CallbackContext context)
+    {
+        if ((WeaponBase)inventorySlotA.StoredItem != null)
+        {
+            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
+            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
+            {
+                //Raycast x amt forward, hit if valid target
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
+            {
+                // generate hit cone from vectors 30deg to either side of fwd
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
+            {
+                // spawn and shoot projectile from player.fwd
+            }
         }
     }
 

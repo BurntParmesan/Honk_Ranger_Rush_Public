@@ -13,6 +13,10 @@ using UnityEngine;
 //
 // Ver 0.03: 19/09/2025: Samuel Hogan
 // + Added XOffset formula to move blocks to 0 on X axis
+//
+// Ver 0.04: 21/09/2025: Samuel Hogan
+// + added CheckPosition and CachePosition functions for purposes of not making overlapping paths
+// + added orientation functionality
 
 
 public class Level : MonoBehaviour
@@ -21,24 +25,30 @@ public class Level : MonoBehaviour
 
     bool[] BlockSpaceCache;
 
+    //public float blockScale = 1.0f;
+
     //int blockSize = 6;
 
     public void InitializeLevel(int BlockCount)
     {
         Blocks = new LevelBlock[BlockCount];
-        BlockSpaceCache = new bool[Blocks.Length * Blocks.Length];
+        BlockSpaceCache = new bool[(Blocks.Length + 1) * (Blocks.Length + 1) * 4];
+        for (int i = 0; i < BlockSpaceCache.Length; i++)
+        {
+            BlockSpaceCache[i] = false;
+        }
     }
 
     public bool AddBlock(int mapXPos, int mapZPos, int BlockIndex, LevelBlock Block)
     {
 
-        if(BlockIndex > Blocks.Length)
+        if (BlockIndex > Blocks.Length)
         {
             // LEVEL IS FULL
             return false;
         }
-        Block.SetMapXPos(mapXPos);
-        Block.SetMapZPos(mapZPos);
+        Block.SetMapXPos(mapXPos + (int)(Blocks.Length / 2));
+        Block.SetMapZPos(mapZPos + (int)(Blocks.Length / 2));
 
 
         Blocks.SetValue(Block, BlockIndex);
@@ -47,33 +57,74 @@ public class Level : MonoBehaviour
         return true;
     }
 
-    public void PositionBlocks(LevelGenerator origin)
+    public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
     {
-        float XOffset = Blocks[0].BlockSize * ((Blocks.Length + 1) / 2); // truncating is intentional
-        foreach(var block in Blocks)
+        float Offset = Blocks[0].BlockSize * Blocks.Length * blockScale; // truncating is intentional
+        foreach (var block in Blocks)
         {
             //block.transform.position = 
+
 
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize) - XOffset;
-            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize);
+            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize * blockScale) - Offset;
+            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize * blockScale) - Offset;
 
+            block.transform.localScale = new Vector3(blockScale, blockScale, blockScale);
+            block.transform.rotation = Quaternion.Euler(0, block.GetOrientation() * 90.0f, 0);
             block.transform.position = worldPos;
-
         }
+    }
+
+    public bool CheckPosition(int x, int y)
+    {
+        return !BlockSpaceCache[y * Blocks.Length + x];
+    }
+    public bool CheckPosition(int x, int y, EBlockJointDirection direction)
+    {
+        switch(direction)
+        {
+            case EBlockJointDirection.North:
+                {
+                    return CheckPosition(x, y + 1);
+                }
+                case EBlockJointDirection.East:
+                { 
+                    return CheckPosition(x + 1, y);
+                }
+                case EBlockJointDirection.South:
+                {
+                    return CheckPosition(x, y - 1);
+                }
+                case EBlockJointDirection.West:
+                {
+                    return CheckPosition(x - 1, y);
+                }
+        }
+
+        return false;
+    }
+    public bool CachePosition(int x, int y)
+    {
+        if (BlockSpaceCache[y * Blocks.Length + x]) // the location is already occupied, this should never be true
+        {
+            return false;
+        }
+        BlockSpaceCache[y * Blocks.Length + x] = true;
+
+        return true;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 }

@@ -9,4 +9,5 @@ namespace ItemInterfaces
         void SetHealth(int amount);
         int GetHealth();
     }
+
 }
