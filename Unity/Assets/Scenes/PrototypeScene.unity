@@ -1450,8 +1450,12 @@ MonoBehaviour:
   playerRespawnLocation: {x: 0, y: 0.51, z: 0}
   gameState: 0
   DEBUG_START_ON_PLAY: 1
-  sceneMainMenu: {fileID: 0}
-  sceneGame: {fileID: 102900000, guid: 558f4d1b7b1b52e41a48491f0786f3e7, type: 3}
+  sceneMainMenu:
+    scene: {fileID: 102900000, guid: 5785b72329984544da8658812d159f34, type: 3}
+    sceneName: Menu
+  sceneGame:
+    scene: {fileID: 102900000, guid: 558f4d1b7b1b52e41a48491f0786f3e7, type: 3}
+    sceneName: PrototypeScene
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
