@@ -5,6 +5,7 @@ using System.Linq;
 using System;
 using System.Collections.Generic;
 using UnityEditor.UIElements;
+using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -24,20 +25,28 @@ using UnityEditor.UIElements;
 //
 // Ver. 0.04: 18/09/2025: Félix Turgeon
 // +Reworked inventory to support actual data
+//
+// Ver. 0.05: 19/09/2025: Félix Turgeon
+// +Reworked player status to work with new design
+// +removed old logic for abilities as new design is in, just needs to he hooked up to weapon classes
+
 
 public class GameUIController : MonoBehaviour
 {
     //UIDocument References
     private UIDocument GameUI;
 
-    private ProgressBar HealthBar;
-    private ProgressBar StaminaBar;
+    //Health bar
+    private VisualElement HealthBar;
+    private VisualElement StaminaBar;
 
-    private Label HealthBarValueText;
-    private Label StaminaBarValueText;
+    //private Label HealthBarValueText;
+    //private Label StaminaBarValueText;
 
-    private Label HealthBarMaxValueText;
-    private Label StaminaBarMaxValueText;
+    //private Label HealthBarMaxValueText;
+    //private Label StaminaBarMaxValueText;
+
+    VisualElement StatusBar;
 
     //UI states
     public bool IsInventoryOpen;
@@ -46,11 +55,12 @@ public class GameUIController : MonoBehaviour
     //Inventory slot Configuration
     public VisualTreeAsset InventorySlotUXML;
 
+    private VisualElement InventoryScreen;
     public int NumInventoryRows;
     public int NumInventorySlotsPerRow;
     //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
     [HideInInspector]
-    public float inventorySlotSize;
+    public Length inventorySlotSize;
 
     private VisualElement ItemDescriptionContainer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -67,20 +77,26 @@ public class GameUIController : MonoBehaviour
         if(TryGetComponent<UIDocument>(out GameUI))
         {
             //configuring health bar
-            HealthBar = (ProgressBar)GameUI.rootVisualElement.Q("HealthBar");
-            HealthBarValueText = (Label)GameUI.rootVisualElement.Q("HealthBarValueText");
-            HealthBarMaxValueText = (Label)GameUI.rootVisualElement.Q("HealthBarMaxValueText");
-            OnHealthChanged.AddListener(HandleHealthChangedEvent);
-            OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
-            OnHealthChanged.AddListener(HandleHealthChangedEvent);
-            OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
+            //HealthBar = (ProgressBar)GameUI.rootVisualElement.Q("HealthBar");
+            //HealthBarValueText = (Label)GameUI.rootVisualElement.Q("HealthBarValueText");
+            //HealthBarMaxValueText = (Label)GameUI.rootVisualElement.Q("HealthBarMaxValueText");
 
-            //configuring stamina bar
-            StaminaBar = (ProgressBar)GameUI.rootVisualElement.Q("StaminaBar");
-            StaminaBarValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarValueText");
-            StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
+            //configuring status bar
+            StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
+            HealthBar = StatusBar.Q("HealthBarContainer");
+            StaminaBar = StatusBar.Q("StaminaBarContainer");
+
+            OnHealthChanged.AddListener(HandleHealthChangedEvent);
+            //OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
             OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
-            OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
+            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
+
+            ////configuring stamina bar
+            //StaminaBar = (ProgressBar)GameUI.rootVisualElement.Q("StaminaBar");
+            //StaminaBarValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarValueText");
+            //StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
+            //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
+            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
 
             //Configuring Abilities
             var AbilitiesContainer = GameUI.rootVisualElement.Q("AbilitiesStatusContainer");
@@ -93,19 +109,17 @@ public class GameUIController : MonoBehaviour
             //AbilitiesContainer.Q("RangedAbility").dataSource = PlayerData.Abilities[2];
             //AbilitiesContainer.Q("OtherAbility").dataSource = PlayerData.Abilities[3];
 
-            //Configuring Top info bar
+            //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
             var LevelLabel = GameUI.rootVisualElement.Q("LevelLabel");
 
             LevelLabel.dataSource = AreaInfo;
             AreaLabel.dataSource = AreaInfo;
 
-            var InventoryOpenButton = (Button)GameUI.rootVisualElement.Q("InventoryButton");
-            InventoryOpenButton.clicked += ToggleInventory;
+            InventoryScreen = GameUI.rootVisualElement.Q("InventoryScreenContainer").Q("ScaleContainer");
 
-            //Configuring Inventory screen
-            var InventoryCloseButton = (Button)GameUI.rootVisualElement.Q("InventoryContainer").Q("CloseButton");
-            InventoryCloseButton.clicked += ToggleInventory;
+            var InventoryToggleButton = (Button)GameUI.rootVisualElement.Q("InventoryToggleButton");
+            InventoryToggleButton.clicked += ToggleInventory;
 
             ItemDescriptionContainer = GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel");
             var UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
@@ -132,14 +146,14 @@ public class GameUIController : MonoBehaviour
             //loop inside to fill row
             for (int j = 0; j < NumInventorySlotsPerRow; j++) {
                 int gridPos = i * NumInventorySlotsPerRow + j;
-                var slot = InventorySlotUXML.Instantiate();
+                var slot = InventorySlotUXML.Instantiate().Q("InventorySlot");
 
                 //the slot's data source is set to the controller, but the child of the slot is set to the item
                 //this is a small workaround to get the slots to scale properly based on how many you want per row
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos)
+                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos && gameManager.PlayerList[0].playerInventory.Contents.Count > gridPos)
                 {
                     var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
@@ -150,8 +164,11 @@ public class GameUIController : MonoBehaviour
                
             }
         }
-        inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
+        // inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
 
+        float sizeRatio = 1.0f / NumInventorySlotsPerRow; //100 is Temporary, as player has no max health at the moment
+        float sizePct = Mathf.Lerp(0, 100, sizeRatio);
+        inventorySlotSize = Length.Percent(sizePct);
     }
 
     // Update is called once per frame
@@ -160,10 +177,10 @@ public class GameUIController : MonoBehaviour
         //The following is temporary, just here so events can be fired for testing
         if (Time.fixedTime > 1 && !Sent)
         {
-            OnMaxHealthChanged.Invoke(HealthBar.highValue);
-            OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
-            OnHealthChanged.Invoke(HealthBar.value, HealthBar.value - 5);
-            OnStaminaChanged.Invoke(StaminaBar.value, StaminaBar.value - 10);
+            //OnMaxHealthChanged.Invoke(HealthBar.highValue);
+            //OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
+            OnHealthChanged.Invoke(100,56);
+            OnStaminaChanged.Invoke(20,20);
             Sent = true;
         }
 
@@ -171,36 +188,50 @@ public class GameUIController : MonoBehaviour
     
     void HandleHealthChangedEvent(float oldValue, float newValue)
     {
-        HealthBar.value = newValue;
-        HealthBarValueText.text = newValue.ToString();
+        float healthRatio = newValue/ 100.0f; //100 is Temporary, as player has no max health at the moment
+        float healthPct = Mathf.Lerp(0,100, healthRatio);
+        HealthBar.Q("mask").style.width = Length.Percent(healthPct);
     }
     void HandleMaxHealthChangedEvent(float newValue)
     {
-        HealthBar.highValue = newValue;
-        HealthBarMaxValueText.text = newValue.ToString();
+        //HealthBar.highValue = newValue;
+        //HealthBarMaxValueText.text = newValue.ToString();
     }
 
     void HandleStaminaChangedEvent(float oldValue, float newValue)
     {
-        StaminaBar.value = newValue;
-        StaminaBarValueText.text = newValue.ToString();
+        float stamhRatio = newValue / 100.0f; //100 is Temporary, as player has no max health at the moment
+        float stamPct = Mathf.Lerp(0, 100, stamhRatio);
+        StaminaBar.Q("mask").style.width = Length.Percent(stamPct);
     }
 
     void HandleMaxStaminaChangedEvent(float newValue)
     {
-        StaminaBar.highValue = newValue;
-        StaminaBarMaxValueText.text = newValue.ToString();
+        //StaminaBar.highValue = newValue;
+        //StaminaBarMaxValueText.text = newValue.ToString();
+    }
 
+    void UpdateHealthValues()
+    {
     }
 
     //Opens the inventory if it's closed, and closes it if it's open
     void ToggleInventory()
     {
         IsInventoryOpen = !IsInventoryOpen;
-        GameUI.rootVisualElement.Q("InventoryContainer").visible = IsInventoryOpen;
+        //GameUI.rootVisualElement.Q("InventoryScreenContainer").visible = IsInventoryOpen;
+        //switch between inactive and active position
         if (IsInventoryOpen)
         {
+            InventoryScreen.AddToClassList("Active");
+            InventoryScreen.RemoveFromClassList("Inactive");
             BuildInventoryGrid();
+        }
+        else
+        {
+            InventoryScreen.AddToClassList("Inactive");
+            InventoryScreen.RemoveFromClassList("Active");
+
         }
     }
 
@@ -266,7 +297,6 @@ public class GameUIController : MonoBehaviour
     public DummyAreaInfo AreaInfo;
 
     public GameManager gameManager;
-    public PlayerScript Player;
     public bool Sent = false;
     void Awake()
     {
