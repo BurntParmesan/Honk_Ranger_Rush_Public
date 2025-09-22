@@ -1,9 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEditor;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -20,6 +21,9 @@ using UnityEngine.SceneManagement;
 // +Added allPlayers list of player instances and the playerPrefab
 // +Wrote EGameState, LoadScene, SetGameState, RespawnCheck and RespawnPlayer
 // +Wrote code to start the game and control the state
+//
+// Ver. 0.03: 22/09/2025: Michael Vogl
+// +Wrote a custom editor to display the Scene variables in the inspector
 
 //Enum which tracks the game state
 public enum EGameState
@@ -47,9 +51,8 @@ public class GameManager : MonoBehaviour
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
 
-    [Header("Scenes")]
-    [SerializeField] public UnityEngine.SceneManagement.Scene menuScene;
-    [SerializeField] public UnityEngine.SceneManagement.Scene gameScene;
+    [SerializeField][HideInInspector] public Object sceneMainMenu;
+    [SerializeField][HideInInspector] public Object sceneGame;
 
     public void Start()
     {
@@ -134,6 +137,61 @@ public class GameManager : MonoBehaviour
                 }
             }
             yield return new WaitForSeconds(1);
+        }
+    }
+}
+
+[CustomEditor(typeof(GameManager))]
+public class GameManagerInspector : Editor
+{
+    private SerializedProperty serializedGameScene;
+    private SerializedProperty serializedMenuScene;
+    
+    public void OnEnable()
+    {
+        serializedGameScene = serializedObject.FindProperty("sceneGame");
+        serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        GameManager myGameManager = target as GameManager;
+        DrawDefaultInspector();
+
+        //Header
+        EditorGUILayout.LabelField("Scene Setup", EditorStyles.editorStyles.headerOne);
+        EditorGUILayout.Space();
+
+        //Set the game scene in the inspector
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.PrefixLabel("Game Scene");
+        myGameManager.sceneGame = EditorGUILayout.ObjectField(myGameManager.sceneGame, typeof(Object), true);
+        EditorGUILayout.EndHorizontal();
+
+        //Safety checks
+        if (myGameManager.sceneGame == null)
+        {
+            EditorGUILayout.HelpBox("No scene has been set for gameScene!", MessageType.Warning);
+        }
+        else if (myGameManager.sceneGame !is Scene)
+        {
+            EditorGUILayout.HelpBox("This thing isn't a scene!", MessageType.Error);
+        }
+
+        //Set the main menu scene in the inspector
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.PrefixLabel("Main Menu Scene");
+        myGameManager.sceneMainMenu = EditorGUILayout.ObjectField(myGameManager.sceneMainMenu, typeof(Object), true);
+        EditorGUILayout.EndHorizontal();
+
+        //Safety checks
+        if (myGameManager.sceneMainMenu == null)
+        {
+            EditorGUILayout.HelpBox("No scene has been set for sceneMainMenu!", MessageType.Warning);
+        }
+        else if (myGameManager.sceneMainMenu !is Scene)
+        {
+            EditorGUILayout.HelpBox("This thing isn't a scene!", MessageType.Error);
         }
     }
 }
