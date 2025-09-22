@@ -135,7 +135,7 @@ public class PlayerScript : MonoBehaviour
     }
 
     // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    void OnMove(InputAction.CallbackContext context)
+    public void OnMove(InputAction.CallbackContext context)
     {
         Vector3 moveVector = context.ReadValue<Vector3>();
         moveVector.z = moveVector.y;
@@ -147,7 +147,7 @@ public class PlayerScript : MonoBehaviour
     }
 
     // Rotates the player according to direction using a Slerp
-    void OnRotate(InputAction.CallbackContext context)
+    public void OnRotate(InputAction.CallbackContext context)
     {
         Vector3 moveVector = context.ReadValue<Vector3>();
         if (moveVector != Vector3.zero)
@@ -162,7 +162,7 @@ public class PlayerScript : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
-    void OnInteract(InputAction.CallbackContext context)
+    public void OnInteract(InputAction.CallbackContext context)
     {
         bool hasInteracted = context.ReadValueAsButton();
 
