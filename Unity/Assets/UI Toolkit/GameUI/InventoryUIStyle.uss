@@ -2,10 +2,11 @@
 }
 
 .Active {
-    position: absolute;
-    bottom: 0%;
+    position: relative;
+    bottom: auto;
 }
 
 .Inactive {
-    bottom: 58%;
+    bottom: 0%;
+    translate: 0 -58%;
 }

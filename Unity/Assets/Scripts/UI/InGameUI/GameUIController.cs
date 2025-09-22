@@ -223,12 +223,15 @@ public class GameUIController : MonoBehaviour
         //switch between inactive and active position
         if (IsInventoryOpen)
         {
+            InventoryScreen.AddToClassList("Active");
             InventoryScreen.RemoveFromClassList("Inactive");
             BuildInventoryGrid();
         }
         else
         {
             InventoryScreen.AddToClassList("Inactive");
+            InventoryScreen.RemoveFromClassList("Active");
+
         }
     }
 
