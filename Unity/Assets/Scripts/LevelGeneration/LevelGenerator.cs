@@ -479,7 +479,4 @@ public class LevelGenerator : MonoBehaviour
 
         return true;
     }
-
-    
-
 }
