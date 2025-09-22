@@ -117,7 +117,7 @@ public class LevelGenerator : MonoBehaviour
 
 
         // generate exit tile
-        LevelBlock endBlock = blockSelector.ChooseLevelBlockPrefab(EBlockType.Straight).GetComponent<LevelBlock>();
+        LevelBlock endBlock = blockSelector.ChooseLevelBlockPrefab(EBlockType.Exit).GetComponent<LevelBlock>();
 
         // create the exit joint (functionality to be implemented)
         endBlock.SetNorthSide(EBlockJointType.Exit);

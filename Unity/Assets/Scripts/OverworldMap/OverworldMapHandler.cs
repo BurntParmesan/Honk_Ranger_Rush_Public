@@ -275,9 +275,7 @@ public class OverworldMapHandler : MonoBehaviour
     {
         yield return new WaitForSeconds(loadLevelDelay);
         //TODO change to scene manager
-        //SceneManager.LoadScene("tempPlayerMapTrigger");
-        HideMap();
-        FindAnyObjectByType<OverworldMapContainer>().DisplayTestLevel(true);
+        FindAnyObjectByType<OverworldMapContainer>().DisplayOverworldMap(false);
 
     }
     // Update is called once per frame

@@ -61,7 +61,7 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(this.gameObject);
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 3 || temp_alwaysLoadPlayer))
+        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 4 || temp_alwaysLoadPlayer))
         {
             SetGameState(EGameState.GameActive);
         }
