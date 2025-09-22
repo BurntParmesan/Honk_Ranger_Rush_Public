@@ -27,12 +27,12 @@ public partial class FaceTargetAction : Action
 
         if (faceTarget)
         {
-            Transform.Value.eulerAngles = new Vector3(-90, Transform.Value.eulerAngles.y, 0);
+            Transform.Value.eulerAngles = new Vector3(0, Transform.Value.eulerAngles.y, 0);
         }
 
         else
         {
-            Transform.Value.eulerAngles = new Vector3(-90, -Transform.Value.eulerAngles.y, 0);
+            Transform.Value.eulerAngles = new Vector3(0, Transform.Value.eulerAngles.y + 180, 0);
         }
 
         return Status.Success;

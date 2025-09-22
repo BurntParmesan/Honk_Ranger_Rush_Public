@@ -482,7 +482,9 @@ MonoBehaviour:
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   NumInventoryRows: 4
   NumInventorySlotsPerRow: 4
-  inventorySlotSize: 0
+  inventorySlotSize:
+    m_Value: 0
+    m_Unit: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -497,7 +499,6 @@ MonoBehaviour:
       m_Calls: []
   AreaInfo: {fileID: 0}
   gameManager: {fileID: 0}
-  Player: {fileID: 0}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -1647,10 +1648,12 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 1
-  menuScene:
-    m_Handle: 0
-  gameScene:
-    m_Handle: 0
+  sceneMainMenu:
+    scene: {fileID: 0}
+    sceneName: 
+  sceneGame:
+    scene: {fileID: 0}
+    sceneName: 
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -2051,11 +2054,11 @@ PrefabInstance:
     - target: {fileID: 6830626874963173106, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: rabbitPrefab
       value: 
-      objectReference: {fileID: 5034409048559282895, guid: c1f040a2eb1ca704b8196b7033ef3a97, type: 3}
+      objectReference: {fileID: 2816202373841058730, guid: 181674c888238584fb3005208aa9ef24, type: 3}
     - target: {fileID: 6830626874963173106, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: porcupinePrefab
       value: 
-      objectReference: {fileID: 5809698889694674214, guid: 7424b8f3d921a8e448e97deb9dc4e743, type: 3}
+      objectReference: {fileID: 2816202373841058730, guid: 181674c888238584fb3005208aa9ef24, type: 3}
     - target: {fileID: 6830626874963173106, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: spawnPositions.Array.size
       value: 4
@@ -2079,6 +2082,10 @@ PrefabInstance:
     - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: m_Name
       value: EnemyManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
