@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4681102777267117240}
   - component: {fileID: 2428464777229861820}
+  - component: {fileID: -4560493246688507911}
   m_Layer: 0
   m_Name: Level Generator
   m_TagString: Untagged
@@ -44,5 +45,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  StraightBlockPrefab: {fileID: 1018188039331610299, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
   numberOfBlocks: 5
+  blockScale: 1
+--- !u!114 &-4560493246688507911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8218774814388862732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  TestStraightBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  TestCornerBlock: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
