@@ -102,8 +102,8 @@ public class PlayerScript : MonoBehaviour
     void FixedUpdate()
     {
         // Handle movement
-        tempMove(moveAction.ReadValue<Vector3>());
-        tempRotate(moveAction.ReadValue<Vector3>());
+        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
         // Handle interaction
         Interact();
     }
