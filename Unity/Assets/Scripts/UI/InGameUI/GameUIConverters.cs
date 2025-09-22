@@ -1,7 +1,6 @@
-using Unity.VisualScripting;
+using System.Drawing;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.UIElements;
 // File Created: 13/09/2025
 // Author: Félix Turgeon
@@ -9,33 +8,50 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.01: 18/09/2025: Félix Turgeon
 // +Added additional conversions to handle empty inventory slots
-
+//
+// Ver. 0.02: 22/09/2025: Félix Turgeon
+// +Added conversion for health bar, needs support for maximum health
+// -Disabled most converters as they're no longer compatible
 public class GameUIConverters
 {
     [InitializeOnLoadMethod]
     public static void InitConverters()
     {
+
+        //Health converters
         // Create a converter group
-        var AbilityGroup = new ConverterGroup("IsAbilityReady");
+        var HealthGroup = new ConverterGroup("ConvertToHealthPCT");
 
         // Add converters to the converter group
-        AbilityGroup.AddConverter((ref bool input) =>
+        HealthGroup.AddConverter((ref int input) =>
         {
-            return (StyleColor)(input ? new StyleColor(Color.green) : new StyleColor(Color.red));
-        } );
+            return (StyleLength)(Length.Percent(input));
+        });
 
-        ConverterGroups.RegisterConverterGroup(AbilityGroup);
+        ConverterGroups.RegisterConverterGroup(HealthGroup);
+
+
+        // Create a converter group
+        //var AbilityGroup = new ConverterGroup("IsAbilityReady");
+
+        //// Add converters to the converter group
+        //AbilityGroup.AddConverter((ref bool input) =>
+        //{
+        //    return (StyleColor)(input ? new StyleColor(Color.green) : new StyleColor(Color.red));
+        //} );
+
+        //ConverterGroups.RegisterConverterGroup(AbilityGroup);
 
         //Inventory converters
 
-        var InventoryGroup = new ConverterGroup("InventoryConversions");
+        //var InventoryGroup = new ConverterGroup("InventoryConversions");
 
         // Add converters to the converter group
-        InventoryGroup.AddConverter((ref InventorySlot input) =>
-        {
-            return (StyleColor)(input.isOccupied()? new StyleColor(Color.green) : new StyleColor(Color.red));
-        });
-        ConverterGroups.RegisterConverterGroup(InventoryGroup);
+        //InventoryGroup.AddConverter((ref InventorySlot input) =>
+        //{
+        //    return (StyleColor)(input.isOccupied()? new StyleColor(Color.green) : new StyleColor(Color.red));
+        //});
+        //ConverterGroups.RegisterConverterGroup(InventoryGroup);
 
         //The ui toolkit for some reason doesn't have a native way to have a default value.
         //this is a workaround that defaults to a blank string if a slot is empty. - FT
