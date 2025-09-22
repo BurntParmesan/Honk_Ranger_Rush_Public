@@ -64,6 +64,8 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] [HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField] [HideInInspector] private float rotationSpeed = 10.0f;
 
+    private float dashTimer;
+
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
@@ -106,6 +108,11 @@ public class PlayerScript : MonoBehaviour
         tempRotate(moveAction.ReadValue<Vector3>());
         // Handle interaction
         Interact();
+
+        if (dashTimer > 0.0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
     }
 
     void tempMove(Vector3 moveVector)
