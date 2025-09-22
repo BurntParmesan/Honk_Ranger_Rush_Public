@@ -25,6 +25,11 @@ using UnityEditor;
 // +Rewrote the custom editor to display the scene variables in the inspector
 // +Wrote the SceneEntry class
 // +Rewrote LoadScene()
+//
+//Ver. 0.04 22/09/2025: Félix Turgeon
+// +Changed player spawn location to level generator start tile.
+// +Addded reference to UI controller to allow ui to bind to player once spawned.
+
 
 //Enum which tracks the game state
 public enum EGameState
@@ -55,6 +60,9 @@ public class GameManager : MonoBehaviour
 
     [SerializeField][HideInInspector] public SceneEntry sceneMainMenu;
     [SerializeField][HideInInspector] public SceneEntry sceneGame;
+    
+
+    public GameUIController UI;
 
     public void Start()
     {
@@ -98,6 +106,14 @@ public class GameManager : MonoBehaviour
             case (EGameState.GameInactive):
                 break;
             case (EGameState.GameActive):
+                //get level generator
+                GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
+                if (levelGenerator != null)
+                {
+                    playerRespawnLocation = levelGenerator.transform.position;
+                    playerRespawnLocation.y += playerPrefab.GetComponent<BoxCollider>().size.y / 2.0f;
+                }
+                //set player spawn
                 StartCoroutine(RespawnCheck());
                 break;
         }
@@ -115,6 +131,7 @@ public class GameManager : MonoBehaviour
     {
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
+        UI.OnPlayerSpawned();
         playerToRespawn.ShouldRespawn = false;
     }
 

@@ -498,7 +498,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   AreaInfo: {fileID: 0}
-  gameManager: {fileID: 0}
+  gameManager: {fileID: 1922854567}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -644,6 +644,63 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2710929, y: 2.7713645, z: 0.26568365}
   m_Center: {x: 1.3003614, y: 1.6947767, z: -0.0036215782}
+--- !u!1001 &699379396
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_Name
+      value: Level Generator
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
 --- !u!1001 &1145092360
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1503,7 +1560,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   playerRespawnLocation: {x: 0, y: 0.51, z: 0}
-  temp_alwaysLoadPlayer: 0
+  temp_alwaysLoadPlayer: 1
   gameState: 0
   DEBUG_START_ON_PLAY: 1
   sceneMainMenu:
@@ -1512,6 +1569,7 @@ MonoBehaviour:
   sceneGame:
     scene: {fileID: 102900000, guid: 558f4d1b7b1b52e41a48491f0786f3e7, type: 3}
     sceneName: PrototypeScene
+  UI: {fileID: 408553530}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -1554,7 +1612,7 @@ MonoBehaviour:
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
-  m_DefaultActionMap: df70fa95-8a34-4494-b137-73ab6b9c7d37
+  m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!1001 &1980379606
@@ -1840,7 +1898,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5771633594641822246, guid: 531846171c781c74e97ade8078649899, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.4748
+      value: -2.83
       objectReference: {fileID: 0}
     - target: {fileID: 5771633594641822246, guid: 531846171c781c74e97ade8078649899, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1915,3 +1973,4 @@ SceneRoots:
   - {fileID: 1240236314}
   - {fileID: 1922854568}
   - {fileID: 7350083631444454943}
+  - {fileID: 699379396}
