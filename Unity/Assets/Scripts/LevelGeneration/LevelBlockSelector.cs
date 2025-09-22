@@ -14,7 +14,7 @@ public class LevelBlockSelector : MonoBehaviour
 
     public GameObject TestStraightBlock;
     public GameObject TestCornerBlock;
-
+    public GameObject TestExitBlock;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -52,6 +52,12 @@ public class LevelBlockSelector : MonoBehaviour
                     levelBlockPrefab = TestCornerBlock;
                     break;
                 }
+            case EBlockType.Exit:
+                { 
+                    levelBlockPrefab = TestExitBlock;
+                    break;
+                }
+                
         }
 
         GameObject levelBlock = Instantiate(levelBlockPrefab, Vector3.zero, Quaternion.identity);

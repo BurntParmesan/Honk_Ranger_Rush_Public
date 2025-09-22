@@ -1,25 +1,30 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEditor;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
 // This file will create and hold information about the player and game that will be passed from scene to scene.
 // It will not be delted at any time until the game is closed.
-// 
 //
 // Ver. 0.01: 12/09/2025: Daniel Azevedo
 // +Created file testing DontDestroyOnLoad()
-//
 //
 // Ver. 0.02: 18/09/2025: Michael Vogl
 // +Removed default Unity comments
 // +Added allPlayers list of player instances and the playerPrefab
 // +Wrote EGameState, LoadScene, SetGameState, RespawnCheck and RespawnPlayer
 // +Wrote code to start the game and control the state
+//
+// Ver. 0.03: 22/09/2025: Michael Vogl
+// +Wrote a custom editor to display the Scene variables in the inspector
+// +Rewrote the custom editor to display the scene variables in the inspector
+// +Wrote the SceneEntry class
+// +Rewrote LoadScene()
 
 //Enum which tracks the game state
 public enum EGameState
@@ -48,16 +53,15 @@ public class GameManager : MonoBehaviour
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
 
-    [Header("Scenes")]
-    [SerializeField] public UnityEngine.SceneManagement.Scene menuScene;
-    [SerializeField] public UnityEngine.SceneManagement.Scene gameScene;
+    [SerializeField][HideInInspector] public SceneEntry sceneMainMenu;
+    [SerializeField][HideInInspector] public SceneEntry sceneGame;
 
     public void Start()
     {
         DontDestroyOnLoad(this.gameObject);
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 3 || temp_alwaysLoadPlayer))
+        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 4 || temp_alwaysLoadPlayer))
         {
             SetGameState(EGameState.GameActive);
         }
@@ -66,30 +70,22 @@ public class GameManager : MonoBehaviour
     }
 
     //Loads the given scene
-    public void LoadScene(Scene sceneToLoad)
+    public void LoadScene(SceneEntry sceneToLoad)
     {
-        SceneManager.LoadScene(sceneToLoad.buildIndex);
-
-        /* Scene List Build Index
-         * 0: Intro
-         * 1: Title
-         * 2: Main Menu
-         * 3: Game
-         *                       */
-
-        switch (sceneToLoad.buildIndex)
+        if (sceneToLoad == sceneMainMenu)
         {
-            case 0:
-                break;
-            case 1:
-                break;
-            case 2:
-                SetGameState(EGameState.MainMenu);
-                break;
-            case 3:
-                SetGameState(EGameState.GameActive);
-                break;
+            SetGameState(EGameState.MainMenu);
         }
+        else if (sceneToLoad == sceneGame)
+        {
+            SetGameState(EGameState.GameActive);
+        }
+        else
+        {
+
+        }
+
+        SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
     }
 
     //Function which sets the game state 
@@ -135,6 +131,73 @@ public class GameManager : MonoBehaviour
                 }
             }
             yield return new WaitForSeconds(1);
+        }
+    }
+}
+
+//Custom editor to set up the game manager
+[CustomEditor(typeof(GameManager))]
+public class GameManagerInspector : Editor
+{
+    private SerializedProperty serializedGameScene;
+    private SerializedProperty serializedMenuScene;
+
+    private void OnEnable()
+    {
+        serializedGameScene = serializedObject.FindProperty("sceneGame");
+        serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        DrawDefaultInspector();
+
+        //Scene setup
+        EditorGUILayout.LabelField("Scene Setup", EditorStyles.editorStyles.headerOne);
+        EditorGUILayout.Space();
+
+        //Serialized object property fields
+        serializedObject.Update();
+
+        EditorGUILayout.PropertyField(serializedGameScene.FindPropertyRelative("scene"), new GUIContent("Game Scene"), true);
+        EditorGUILayout.PropertyField(serializedMenuScene.FindPropertyRelative("scene"), new GUIContent("Menu Scene"), true);
+
+        serializedObject.ApplyModifiedProperties();
+
+        GameManager myGameManager = (GameManager)target;
+        myGameManager.sceneGame.UpdateSceneName();
+        myGameManager.sceneMainMenu.UpdateSceneName();
+
+        //Safety checks
+        if (myGameManager.sceneGame.Scene() == null)
+        {
+            EditorGUILayout.HelpBox("No scene has been set for sceneGame!", MessageType.Warning);
+        }
+
+        if (myGameManager.sceneMainMenu.Scene() == null)
+        {
+            EditorGUILayout.HelpBox("No scene has been set for sceneMainMenu!", MessageType.Warning);
+        }
+    }
+}
+
+//A class to display Scene assets in the inspector because Unity doesn't like that
+[System.Serializable]
+public class SceneEntry
+{
+    [SerializeField] public SceneAsset scene;
+    [SerializeField] private string sceneName;
+
+    public Scene Scene()
+    {
+        return SceneManager.GetSceneByName(sceneName);
+    }
+
+    public void UpdateSceneName()
+    {
+        if (scene != null)
+        {
+            sceneName = scene.name;
         }
     }
 }
