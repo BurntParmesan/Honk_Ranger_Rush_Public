@@ -47,10 +47,15 @@ using UnityEngine.UIElements;
 // + Changed Move() and Rotate() to use callbackContext
 // + Added temporary move and rotate functions to use until we get the input hooked up
 
+// Ver 0.0.8: 22/09/2025: Aimee Shields
+// + Added combat functions for attacking with a held weapon
+
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
+// TODO: Add way to recognize held weapon on Attack()
+
 
 public class PlayerScript : MonoBehaviour
 {
@@ -104,8 +109,8 @@ public class PlayerScript : MonoBehaviour
     void FixedUpdate()
     {
         // Handle movement
-        tempMove(moveAction.ReadValue<Vector3>());
-        tempRotate(moveAction.ReadValue<Vector3>());
+        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
         // Handle interaction
         Interact();
 
@@ -190,7 +195,7 @@ public class PlayerScript : MonoBehaviour
                 Debug.LogWarning("Player's inventory is full!");
             }
 
-            RefreshItemInteraction();
+            RefreshItemInteraction(true);
         }
     }
 
@@ -212,6 +217,29 @@ public class PlayerScript : MonoBehaviour
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+    //////////////////////////////////////////////////////////
+    ///                    Combat Functions                ///
+    //////////////////////////////////////////////////////////
+
+    public void onAttack(InputAction.CallbackContext context)
+    {
+        if ((WeaponBase)inventorySlotA.StoredItem != null)
+        {
+            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
+            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
+            {
+                //Raycast x amt forward, hit if valid target
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
+            {
+                // generate hit cone from vectors 30deg to either side of fwd
+            }
+            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
+            {
+                // spawn and shoot projectile from player.fwd
+            }
         }
     }
 
@@ -326,7 +354,6 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.EndVertical();
 
                 EditorGUILayout.EndHorizontal();
-                
             }
             else
             {

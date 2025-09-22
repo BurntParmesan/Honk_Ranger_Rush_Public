@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8218774814388862732
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4681102777267117240}
+  - component: {fileID: 2428464777229861820}
+  - component: {fileID: -4560493246688507911}
+  m_Layer: 0
+  m_Name: Level Generator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4681102777267117240
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8218774814388862732}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2428464777229861820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8218774814388862732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  numberOfBlocks: 3
+  blockScale: 1
+  generateStraightLevelOnStart: 1
+  generateSnakeLevelOnStart: 0
+  temp_SnakeLength: 10
+  temp_SnakeTurns: 4
+--- !u!114 &-4560493246688507911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8218774814388862732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  TestStraightBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  TestCornerBlock: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
+  TestExitBlock: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
