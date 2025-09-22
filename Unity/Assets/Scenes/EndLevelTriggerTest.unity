@@ -176,7 +176,7 @@ GameObject:
   - component: {fileID: 121219693}
   - component: {fileID: 121219695}
   - component: {fileID: 121219694}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GooseIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -884,7 +884,7 @@ GameObject:
   m_Component:
   - component: {fileID: 720995003}
   - component: {fileID: 720995002}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: OverworldMapContainer
   m_TagString: OverworldMap
   m_Icon: {fileID: 0}
@@ -904,7 +904,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   overworldMap: {fileID: 806711241}
-  testMap: {fileID: 43806437}
+  UIGameObject: {fileID: 408553527}
+  mainCam: {fileID: 150390231}
+  mapLayer: 6
 --- !u!4 &720995003
 Transform:
   m_ObjectHideFlags: 0
@@ -951,7 +953,7 @@ GameObject:
   - component: {fileID: 806711244}
   - component: {fileID: 806711243}
   - component: {fileID: 806711242}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: OverworldMapHandler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1118,7 +1120,7 @@ GameObject:
   - component: {fileID: 1106266604}
   - component: {fileID: 1106266603}
   - component: {fileID: 1106266602}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GooseLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1181,7 +1183,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -813, y: 0}
+  m_AnchoredPosition: {x: -813.00006, y: 0}
   m_SizeDelta: {x: 2000, y: 900}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1145092360
@@ -1537,7 +1539,7 @@ GameObject:
   - component: {fileID: 1639128185}
   - component: {fileID: 1639128187}
   - component: {fileID: 1639128186}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GooseDestoryLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2390,7 +2392,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2059619490}
   - component: {fileID: 2059619489}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: LineConnector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
