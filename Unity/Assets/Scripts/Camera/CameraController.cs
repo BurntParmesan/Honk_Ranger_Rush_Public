@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 
@@ -14,6 +15,8 @@ using UnityEngine.UI;
 //
 // Ver. 0.02: 17/09/2025: Aimee Shields
 // 
+// Ver. 0.03: 22/09/2025: Daniel Azevedo
+// +Added clamp to zoom parameters
 
 public class CameraController : MonoBehaviour
 {
@@ -28,7 +31,7 @@ public class CameraController : MonoBehaviour
     private Vector3 currentRotation;
 
     // Zoom variables
-    private float zoomMinimum = 5.0f;
+    private float zoomMinimum = -10.0f;
     private float zoomMaximum = 10.0f;
     public  float currentZoom;
     private float targetZoom;
@@ -82,12 +85,18 @@ public class CameraController : MonoBehaviour
         targetPrevPosition = targetPosition;
         //camera.transform.position = currentLocation;
 
-        targetZoom += scrollAmount;
+        targetZoom += scrollAmount * 10;
         currentZoom = Mathf.Lerp(currentZoom, targetZoom, Time.deltaTime * speed);
-        //currentZoom = Mathf.Clamp(currentZoom, zoomMinimum, zoomMaximum);
+
         targetZoom = Mathf.Lerp(targetZoom, 0, Time.deltaTime * speed);
 
-        Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
+        Vector3 destination = new Vector3(transform.localPosition.x + currentZoom, transform.localPosition.y + currentZoom, transform.localPosition.z + currentZoom);
+        
+        //This was the old camera code but it would only move on the z axis so i added current zoom to all variables
+        //Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
+
+        //Clamping the camera zoom
+        destination = new Vector3(Mathf.Clamp(destination.x, zoomMinimum, zoomMaximum), Mathf.Clamp(destination.y, zoomMinimum, zoomMaximum), Mathf.Clamp(destination.z, zoomMinimum, zoomMaximum));
         transform.localPosition = Vector3.Lerp(transform.localPosition, destination, Time.deltaTime);
     }
 
