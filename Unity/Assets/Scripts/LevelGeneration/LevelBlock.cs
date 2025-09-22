@@ -10,6 +10,9 @@ using UnityEngine;
 // + added block joint direction, block joint type, and block type enums
 // + added block side struct
 // + some getters and setters in place
+//
+// Ver 0.02: 21/09/2025: Samuel Hogan
+// + added Orientation member variable
 
 
 public enum EBlockJointDirection : int
@@ -77,9 +80,13 @@ public class LevelBlock : MonoBehaviour
     int MapXPos;
     int MapZPos;
 
+    int Orientation;
+
     public void SetBlockType(EBlockType type, int orientation = 0)
     {
         this.BlockType = type;
+
+        this.Orientation = orientation;
 
         switch (type)
         {
@@ -118,7 +125,8 @@ public class LevelBlock : MonoBehaviour
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
-
+    public void SetOrientation(int value) { this.Orientation = value; }
+    public int GetOrientation() { return this.Orientation; }
 
     public void CreateBlock(EBlockType type, EBlockJointType pathPosition, int orientation = 0) // If the block is the entrance block, pass in Enterance, same for exit, if it is in between, pass in BlockToBlock
     {

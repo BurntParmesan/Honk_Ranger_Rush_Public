@@ -1,0 +1,21 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="Abillity" src="project://database/Assets/UI%20Toolkit/GameUI/Abillity.uxml?fileID=9197481963319205126&amp;guid=afcb17f25a25bb046ad5b890db62a4ac&amp;type=3#Abillity" />
+    <ui:VisualElement name="Container" style="flex-grow: 1; position: relative; height: 356px; width: 836px; align-items: stretch; justify-content: flex-start; align-self: flex-start; align-content: auto;">
+        <ui:VisualElement name="Background" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/HudTextures/AbilityBarBackground.png?fileID=2800000&amp;guid=ebf681325ca7add4a9c4cbcb08d566e4&amp;type=3#AbilityBarBackground&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: left 0; background-position-y: top 0; background-repeat: no-repeat no-repeat; position: absolute; height: 269px; width: 314px; top: 182px; left: 36px; -unity-background-image-tint-color: rgb(93, 140, 94);">
+            <ui:VisualElement name="AbilitiesContainer" style="flex-grow: 1; position: absolute; top: 107px; left: 142px; height: 110px; width: 112px;">
+                <ui:VisualElement name="RangedAbility" style="flex-grow: 1; position: absolute; height: 85px; width: 85px; top: -29px; left: -101px;">
+                    <ui:Instance template="Abillity" style="height: 100%; width: 100%;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="MobilityAbility" style="flex-grow: 1; position: absolute; height: 85px; width: 85px; top: 57px; left: -46px;">
+                    <ui:Instance template="Abillity" style="height: 100%; width: 100%;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="MeleeAbility" style="flex-grow: 1; position: absolute; height: 85px; width: 85px; top: -69px; left: -13px;">
+                    <ui:Instance template="Abillity" style="height: 100%; width: 100%;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="SpecialAbility" style="flex-grow: 1; position: absolute; height: 110px; width: 110px; top: 13px; left: 37px;">
+                    <ui:Instance template="Abillity" style="height: 100%; width: 100%;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
