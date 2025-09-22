@@ -1506,10 +1506,12 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 1
-  menuScene:
-    m_Handle: 0
-  gameScene:
-    m_Handle: 0
+  sceneMainMenu:
+    scene: {fileID: 102900000, guid: 5785b72329984544da8658812d159f34, type: 3}
+    sceneName: Menu
+  sceneGame:
+    scene: {fileID: 102900000, guid: 558f4d1b7b1b52e41a48491f0786f3e7, type: 3}
+    sceneName: PrototypeScene
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0

@@ -188,7 +188,7 @@ public class PlayerScript : MonoBehaviour
                 Debug.LogWarning("Player's inventory is full!");
             }
 
-            RefreshItemInteraction();
+            RefreshItemInteraction(true);
         }
     }
 
@@ -347,7 +347,6 @@ public class PlayerScript : MonoBehaviour
                 EditorGUILayout.EndVertical();
 
                 EditorGUILayout.EndHorizontal();
-                
             }
             else
             {
