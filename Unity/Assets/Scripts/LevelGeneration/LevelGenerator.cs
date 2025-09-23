@@ -29,6 +29,9 @@ using UnityEngine.Timeline;
 //
 // Ver 0.07: 22/09/2025: Samuel Hogan
 // + fixed rotation on Exit block
+//
+// Ver 0.08: 23/09/2025: Samuel Hogan
+// + added level as member variable
 
 
 public class LevelGenerator : MonoBehaviour
@@ -50,6 +53,7 @@ public class LevelGenerator : MonoBehaviour
 
     public bool temp_fixedExitBlock = true;
 
+    public Level level = null;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -63,7 +67,7 @@ public class LevelGenerator : MonoBehaviour
         if (generateSnakeLevelOnStart)
         {
             bool temp_succ = GenerateSnakeLevel(temp_SnakeLength, temp_SnakeTurns);
-            if(temp_succ == false)
+            if (temp_succ == false)
             {
                 int bp = 5;
                 bp += 4;
@@ -97,8 +101,8 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // create and initialize a new level
-        Level newLevel = new Level();
-        newLevel.InitializeLevel(length);
+        level = new Level();
+        level.InitializeLevel(length);
 
 
         // generate entrance tile
@@ -110,7 +114,7 @@ public class LevelGenerator : MonoBehaviour
         // create the entrance joint (functionality to be implemented)
         startBlock.SetSouthSide(EBlockJointType.Entrance);
 
-        newLevel.AddBlock((length + 1) / 2, (length + 1) / 2, 0, startBlock);
+        level.AddBlock((length + 1) / 2, (length + 1) / 2, 0, startBlock);
 
         // generate centre tiles
         for (int i = 1; i < length - 1; i++)
@@ -121,7 +125,7 @@ public class LevelGenerator : MonoBehaviour
 
             //LevelBlock levelBlockMesh = levelBlock.GetComponent<LevelBlock>();
 
-            newLevel.AddBlock((length + 1) / 2, (length + 1) / 2 + i, i, midBlock);
+            level.AddBlock((length + 1) / 2, (length + 1) / 2 + i, i, midBlock);
         }
 
 
@@ -131,7 +135,7 @@ public class LevelGenerator : MonoBehaviour
         // create the exit joint (functionality to be implemented)
         endBlock.SetNorthSide(EBlockJointType.Exit);
 
-        newLevel.AddBlock((length + 1) / 2, (length + 1) / 2 + length - 1, length - 1, endBlock);
+        level.AddBlock((length + 1) / 2, (length + 1) / 2 + length - 1, length - 1, endBlock);
 
         // catches illegal scales
         if (blockScale <= 0)
@@ -140,27 +144,35 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // ensure blocks are in the correct world positions
-        newLevel.PositionBlocks(this, blockScale);
+        level.PositionBlocks(this, blockScale);
 
         return true;
     }
 
     public bool GenerateSnakeLevel(int length, int turnCount)
     {
-        if (turnCount > length || length <= 1 || turnCount < 0)
+        if (turnCount > length || length <= 1 || turnCount < 0) // ensure no illegal paramaters are in play
         {
             return false;
         }
 
-        int corners = turnCount;
-        int straights = length - turnCount;
+        int corners = turnCount; // set turn number
+        int straights = length - turnCount; // set straight number
+        if (temp_fixedExitBlock)
+        {
+            straights--;
+        }
 
 
         EBlockType[] path = new EBlockType[length];
         EBlockJointDirection[] criticalPath = new EBlockJointDirection[length];
 
-        for (int i = 0; i < length; i++) // determin order of straight and corner blocks
+        for (int i = 0; i < length; i++) // determine order of straight and corner blocks
         {
+            if (temp_fixedExitBlock && i == 0)
+            {
+                continue;
+            }
             if (corners == 0)
             {
                 path[i] = EBlockType.Straight;
@@ -196,7 +208,7 @@ public class LevelGenerator : MonoBehaviour
 
 
         // create a new level
-        Level newLevel = new Level();
+        level = new Level();
 
         bool success = true;
 
@@ -204,16 +216,16 @@ public class LevelGenerator : MonoBehaviour
         {
             success = true;
 
-            newLevel.InitializeLevel(length);
+            level.InitializeLevel(length);
 
-            newLevel.CachePosition((length + 1) / 2, (length + 1) / 2);
+            level.CachePosition((length + 1) / 2, (length + 1) / 2);
             Vector2Int nextBlock = new Vector2Int((length + 1) / 2, (length + 1) / 2);
 
 
 
             for (int i = 0; i < length; i++)
             {
-            EBlockType lastBlockType = path[i];
+                EBlockType lastBlockType = path[i];
                 if (lastBlockType == EBlockType.Straight)
                 {
                     switch (direction)
@@ -240,9 +252,9 @@ public class LevelGenerator : MonoBehaviour
                             }
                     }
 
-                    if (newLevel.CheckPosition(nextBlock.x, nextBlock.y))
+                    if (level.CheckPosition(nextBlock.x, nextBlock.y))
                     {
-                        newLevel.CachePosition(nextBlock.x, nextBlock.y);
+                        level.CachePosition(nextBlock.x, nextBlock.y);
                     }
                     else // straight line leads to collision, generate path again
                     {
@@ -293,7 +305,7 @@ public class LevelGenerator : MonoBehaviour
                             dirToCheck = EBlockJointDirection.West;
                         }
 
-                        if (newLevel.CheckPosition(nextBlock.x, nextBlock.y, dirToCheck))
+                        if (level.CheckPosition(nextBlock.x, nextBlock.y, dirToCheck))
                         {
                             switch (dirToCheck)
                             {
@@ -318,7 +330,7 @@ public class LevelGenerator : MonoBehaviour
                                         break;
                                     }
                             }
-                            newLevel.CachePosition(nextBlock.x, nextBlock.y);
+                            level.CachePosition(nextBlock.x, nextBlock.y);
                             direction = dirToCheck;
                             criticalPath[i] = direction; // store the direction
                             posIsFree = true;
@@ -344,12 +356,12 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2);
         LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
 
-        for(int i = 0; i < length; i ++)
+        for (int i = 0; i < length; i++)
         {
             int orientation = 0;
 
             EBlockJointDirection lastDirection = EBlockJointDirection.North;
-            if(i == 0)
+            if (i == 0)
             {
                 lastDirection = EBlockJointDirection.North;
             }
@@ -364,7 +376,7 @@ public class LevelGenerator : MonoBehaviour
             }
             else
             {
-                switch(lastDirection)
+                switch (lastDirection)
                 {
                     case EBlockJointDirection.North:
                         {
@@ -420,14 +432,14 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-                LevelBlock newBlock = blockSelector.ChooseLevelBlockPrefab(path[i], orientation).GetComponent<LevelBlock>();
+            LevelBlock newBlock = blockSelector.ChooseLevelBlockPrefab(path[i], orientation).GetComponent<LevelBlock>();
             newBlock.SetOrientation(orientation);
-            if(i == 0)
+            if (i == 0)
             {
                 newBlock.SetSouthSide(EBlockJointType.Entrance);
             }
 
-            newLevel.AddBlock(pos.x, pos.y, i, newBlock);
+            level.AddBlock(pos.x, pos.y, i, newBlock);
 
             switch (criticalPath[i])
             {
@@ -488,7 +500,7 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // ensure blocks are in the correct world positions
-        newLevel.PositionBlocks(this, blockScale);
+        level.PositionBlocks(this, blockScale);
 
         return true;
     }
