@@ -32,7 +32,8 @@ using UnityEngine.Timeline;
 //
 // Ver 0.08: 23/09/2025: Samuel Hogan
 // + added level as member variable
-
+// + added comments for clarity
+// + fixed exit rotation
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -51,7 +52,7 @@ public class LevelGenerator : MonoBehaviour
     public int temp_SnakeLength = 10;
     public int temp_SnakeTurns = 4;
 
-    public bool temp_fixedExitBlock = true;
+    public bool temp_fixedExitBlock = true; // if true, turns cannot be greater than OR equal to length
 
     public Level level = null;
 
@@ -151,14 +152,14 @@ public class LevelGenerator : MonoBehaviour
 
     public bool GenerateSnakeLevel(int length, int turnCount)
     {
-        if (turnCount > length || length <= 1 || turnCount < 0) // ensure no illegal paramaters are in play
+        if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitBlock && turnCount >= length)) // ensure no illegal paramaters are in play
         {
             return false;
         }
 
         int corners = turnCount; // set turn number
         int straights = length - turnCount; // set straight number
-        if (temp_fixedExitBlock)
+        if (temp_fixedExitBlock) // if the last block is fixed as an exit, remove one straight block from the "deck"
         {
             straights--;
         }
@@ -169,8 +170,9 @@ public class LevelGenerator : MonoBehaviour
 
         for (int i = 0; i < length; i++) // determine order of straight and corner blocks
         {
-            if (temp_fixedExitBlock && i == 0)
+            if (temp_fixedExitBlock && i == length - 1) // if the exit block is fixed, set it as exit block at end of loop
             {
+                path[i] = EBlockType.Exit;
                 continue;
             }
             if (corners == 0)
@@ -202,9 +204,10 @@ public class LevelGenerator : MonoBehaviour
             }
         }
 
+
         // generate a path that does not overlap with itself
 
-        EBlockJointDirection direction = EBlockJointDirection.North;
+        EBlockJointDirection direction = EBlockJointDirection.North; // start in the north direction because player "enters" from south
 
 
         // create a new level
@@ -214,19 +217,18 @@ public class LevelGenerator : MonoBehaviour
 
         do // create a level layout that does not overlap with itself
         {
-            success = true;
+            direction = EBlockJointDirection.North;
+            success = true; // bool must be reset each attempt
 
             level.InitializeLevel(length);
-
-            level.CachePosition((length + 1) / 2, (length + 1) / 2);
+            level.CachePosition((length + 1) / 2, (length + 1) / 2); // first position is fixed as center of map
             Vector2Int nextBlock = new Vector2Int((length + 1) / 2, (length + 1) / 2);
 
 
-
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < length; i++) // attempt to generate a level
             {
-                EBlockType lastBlockType = path[i];
-                if (lastBlockType == EBlockType.Straight)
+
+                if (path[i] == EBlockType.Straight || path[i] == EBlockType.Exit) // if the current block is straight, continue in the same current direction for the next block
                 {
                     switch (direction)
                     {
@@ -251,10 +253,9 @@ public class LevelGenerator : MonoBehaviour
                                 break;
                             }
                     }
-
-                    if (level.CheckPosition(nextBlock.x, nextBlock.y))
+                    if (level.CheckPosition(nextBlock.x, nextBlock.y)) // ensure that block in front of block is safe
                     {
-                        level.CachePosition(nextBlock.x, nextBlock.y);
+                        level.CachePosition(nextBlock.x, nextBlock.y); // mark that block as occupied
                     }
                     else // straight line leads to collision, generate path again
                     {
@@ -268,12 +269,12 @@ public class LevelGenerator : MonoBehaviour
                 }
                 else
                 {
-                    EBlockJointDirection dirToCheck = EBlockJointDirection.North;
+                    EBlockJointDirection dirToCheck = EBlockJointDirection.North; // initialize direction to check
 
                     bool checkLeftFirst = Random.Range(0, 100) % 2 == 0;
 
                     bool posIsFree = false;
-                    for (int dir = 0; dir < 1; dir++)
+                    for (int dir = 0; dir < 1; dir++) // check two directions, randomize which is checked first
                     {
 
                         if (
@@ -304,8 +305,13 @@ public class LevelGenerator : MonoBehaviour
                             // check west direction
                             dirToCheck = EBlockJointDirection.West;
                         }
-
-                        if (level.CheckPosition(nextBlock.x, nextBlock.y, dirToCheck))
+                        else
+                        {
+                            // this should never be run
+                            int temp_bp = 5;
+                            temp_bp += 72;
+                        }
+                        if (level.CheckPosition(nextBlock.x, nextBlock.y, dirToCheck)) // check the block in the designated direction
                         {
                             switch (dirToCheck)
                             {
@@ -349,25 +355,27 @@ public class LevelGenerator : MonoBehaviour
 
         } while (success == false);
 
-        path[length - 1] = EBlockType.Exit;
+        if (temp_fixedExitBlock)
+        {
+            path[length - 1] = EBlockType.Exit;
+        }
 
 
         // instantiate blocks
-        Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2);
+        Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2); // start position on map
         LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
 
         for (int i = 0; i < length; i++)
         {
-            int orientation = 0;
-
-            EBlockJointDirection lastDirection = EBlockJointDirection.North;
+            int orientation = 0; // initialize orientation
+            EBlockJointDirection lastDirection = EBlockJointDirection.North; // initialize last direction
             if (i == 0)
             {
                 lastDirection = EBlockJointDirection.North;
             }
             else
             {
-                lastDirection = criticalPath[i - 1];
+                lastDirection = criticalPath[i - 1]; // determine last direction
             }
 
             if (path[i] == EBlockType.Straight || path[i] == EBlockType.Exit)
