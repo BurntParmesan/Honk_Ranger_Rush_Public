@@ -1,15 +1,8 @@
 using EditorStyles;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using Unity.AppUI.Editor;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 // File Created: 08/09/2025
 // Author: Patrick McLaren
@@ -273,6 +266,7 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
@@ -399,4 +393,5 @@ public class PlayerScript : MonoBehaviour
             serializedObject.ApplyModifiedProperties();
         }
     }
+#endif
 }

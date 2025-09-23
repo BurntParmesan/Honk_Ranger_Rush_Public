@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
-using System;
-using System.Collections.Generic;
-using UnityEditor.UIElements;
-using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon

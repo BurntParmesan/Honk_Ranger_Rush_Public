@@ -13,8 +13,6 @@
 // Ver 0.0.3: 22/09/2025: Félix Turgeon
 // +Made player health and max health serialized for use in ui.
 using ItemInterfaces;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInstance : IHealth
@@ -73,6 +71,4 @@ public class PlayerInstance : IHealth
     {
         return playerHealth;
     }
-
-    
 }

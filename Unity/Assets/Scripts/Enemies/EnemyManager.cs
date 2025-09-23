@@ -1,8 +1,4 @@
-using NUnit.Framework;
-using System.Collections.Generic;
-using Unity.Behavior;
 using UnityEngine;
-using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 
 public class EnemyManager : MonoBehaviour
