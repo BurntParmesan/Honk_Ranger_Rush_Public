@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 
@@ -14,6 +15,8 @@ using UnityEngine.UI;
 //
 // Ver. 0.02: 17/09/2025: Aimee Shields
 // 
+// Ver. 0.03: 22/09/2025: Daniel Azevedo
+// +Added clamp to zoom parameters
 
 public class CameraController : MonoBehaviour
 {
@@ -28,13 +31,16 @@ public class CameraController : MonoBehaviour
     private Vector3 currentRotation;
 
     // Zoom variables
-    private float zoomMinimum = 5.0f;
+    private float zoomMinimum = -10.0f;
     private float zoomMaximum = 10.0f;
-    private float currentZoom;
+    public  float currentZoom;
+    private float targetZoom;
 
     // Input Actions
     private InputAction adjustZoom;
-    private InputAction rotateAroundTarget; 
+    private InputAction rotateAroundTarget;
+
+    private float scrollAmount;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -59,22 +65,45 @@ public class CameraController : MonoBehaviour
         transform.position = startingPosition;
     }
 
+    
+
     // Update is called once per frame
     void Update()
     {
+        if (target == null)
+            return;
+
         // Move the camera in the same direction as the character
         Vector3 currentLocation = transform.position;
         targetPosition = target.transform.position;
         Vector3 directionToMove = targetPosition - targetPrevPosition;
-        currentLocation += directionToMove * speed * Time.deltaTime;
+        //currentLocation += directionToMove * speed * Time.deltaTime;
+        //currentLocation += directionToMove * currentZoom;
 
         // Use the current rotation input to rotate around the target
-        transform.RotateAround(targetPosition, Vector3.right, currentRotation.y * speed * Time.deltaTime);
-        transform.RotateAround(targetPosition, Vector3.up, currentRotation.x * speed * Time.deltaTime);
+        camera.transform.RotateAround(targetPosition, Vector3.right, currentRotation.y * speed * Time.deltaTime);
+        camera.transform.RotateAround(targetPosition, Vector3.up, currentRotation.x * speed * Time.deltaTime);
         camera.transform.rotation = Quaternion.LookRotation(targetPosition - transform.position);
+
         
         // Establish this tick's current location as next tick's previous location
         targetPrevPosition = targetPosition;
+        //camera.transform.position = currentLocation;
+
+        targetZoom += scrollAmount * 10;
+        currentZoom = Mathf.Lerp(currentZoom, targetZoom, Time.deltaTime * speed);
+
+        targetZoom = Mathf.Lerp(targetZoom, 0, Time.deltaTime * speed);
+
+        //This was the old camera code but it would only move on the z axis so i added current zoom to all variables, need to tweak this still
+        //Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
+        Vector3 destination = new Vector3(transform.localPosition.x + currentZoom, transform.localPosition.y + currentZoom, transform.localPosition.z + currentZoom);
+
+        //Clamping the camera zoom
+        destination = new Vector3(Mathf.Clamp(destination.x, destination.x + zoomMinimum, destination.x + zoomMaximum), 
+                                  Mathf.Clamp(destination.y, destination.y + zoomMinimum, destination.y + zoomMaximum), 
+                                  Mathf.Clamp(destination.z, destination.z + zoomMinimum, destination.z + zoomMaximum));
+        transform.localPosition = Vector3.Lerp(transform.localPosition, destination, Time.deltaTime);
     }
 
 
@@ -93,9 +122,21 @@ public class CameraController : MonoBehaviour
     {
         // Reads input to adjust zoom
         // Mouse/Keyboard: Scroll Wheel
+        Vector2 scrollDelta = context.ReadValue<Vector2>();
+        //Debug.Log(scrollDelta.y);
 
-        
-        
+        scrollAmount = scrollDelta.y;
+
+        //float nextZoom = currentZoom;    
+        //nextZoom += scrollDelta.y;
+        //if (nextZoom > zoomMaximum || nextZoom < zoomMinimum)
+        //{
+        //    //current zoom doesnt change
+        //}
+        //else
+        //{
+        //    currentZoom = nextZoom;
+        //}
     }
 
 }
