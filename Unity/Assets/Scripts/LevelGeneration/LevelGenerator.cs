@@ -62,7 +62,12 @@ public class LevelGenerator : MonoBehaviour
 
         if (generateSnakeLevelOnStart)
         {
-            GenerateSnakeLevel(temp_SnakeLength, temp_SnakeTurns);
+            bool temp_succ = GenerateSnakeLevel(temp_SnakeLength, temp_SnakeTurns);
+            if(temp_succ == false)
+            {
+                int bp = 5;
+                bp += 4;
+            }
         }
 
     }

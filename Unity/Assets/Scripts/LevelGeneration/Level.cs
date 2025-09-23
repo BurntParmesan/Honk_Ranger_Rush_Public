@@ -79,7 +79,7 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        return !BlockSpaceCache[y * Blocks.Length + x];
+        return !BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)];
     }
     public bool CheckPosition(int x, int y, EBlockJointDirection direction)
     {
@@ -107,11 +107,11 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
-        if (BlockSpaceCache[y * Blocks.Length + x]) // the location is already occupied, this should never be true
+        if (BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)]) // the location is already occupied, this should never be true
         {
             return false;
         }
-        BlockSpaceCache[y * Blocks.Length + x] = true;
+        BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)] = true;
 
         return true;
     }
