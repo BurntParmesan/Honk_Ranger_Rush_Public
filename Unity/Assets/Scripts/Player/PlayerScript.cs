@@ -7,6 +7,7 @@ using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 
@@ -50,6 +51,8 @@ using UnityEngine.UIElements;
 // Ver 0.0.8: 22/09/2025: Aimee Shields
 // + Added combat functions for attacking with a held weapon
 
+// Ver 0.0.9: 22/09/2025: Daniel Azevedo
+// + Added rotation and movement in direction of camera
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
@@ -66,15 +69,15 @@ public class PlayerScript : MonoBehaviour
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
-    [SerializeField] [HideInInspector] private float movementSpeed = 10.0f;
-    [SerializeField] [HideInInspector] private float rotationSpeed = 10.0f;
+    [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
+    [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
 
     private float dashTimer;
 
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
-    public PlayerInteractionTrigger PlayerInteractionTrigger        { get { return playerInteractionTrigger; }  set { playerInteractionTrigger = value; } }
+    public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -82,9 +85,9 @@ public class PlayerScript : MonoBehaviour
     public Text uiItemText;
     public UnityEngine.UI.Image uiItemIcon;
 
-    public Inventory playerInventory                                { get  { return myPlayerInstance.playerInventory; }          set { myPlayerInstance.playerInventory = value; } }
-    public InventorySlot inventorySlotA                             { get { return myPlayerInstance.inventorySlotA; }            set { myPlayerInstance.inventorySlotA = value; } }
-    public InventorySlot inventorySlotB                             { get { return myPlayerInstance.inventorySlotB; }            set { myPlayerInstance.inventorySlotB = value; } }
+    public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
+    public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
+    public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
 
     void Start()
     {
@@ -110,7 +113,8 @@ public class PlayerScript : MonoBehaviour
     {
         // Handle movement
         tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
-        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
+        //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
         Interact();
 
@@ -125,8 +129,12 @@ public class PlayerScript : MonoBehaviour
         if (moveVector != Vector3.zero)
         {
             moveVector.z = moveVector.y;
+            //Added this for world space movement (movement follows camera look direction
+            moveVector = Camera.main.transform.TransformDirection(moveVector);
             moveVector.y = 0;
+            tempRotate(moveVector);
             transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+
         }
     }
 
@@ -134,8 +142,9 @@ public class PlayerScript : MonoBehaviour
     {
         if (moveVector != Vector3.zero)
         {
-            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+            Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
+            //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
         }
     }
 
@@ -145,6 +154,7 @@ public class PlayerScript : MonoBehaviour
         Vector3 moveVector = context.ReadValue<Vector3>();
         moveVector.z = moveVector.y;
         moveVector.y = 0;
+
         if (moveVector != Vector3.zero)
         {
             transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
@@ -306,7 +316,7 @@ public class PlayerScript : MonoBehaviour
                 }
 
                 EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
-                
+
                 for (int x = 0; x < myPlayerInstance.playerInventory.Contents.Count; x++)
                 {
                     if (myPlayerInstance.playerInventory.Contents[x].StoredItem != null)
