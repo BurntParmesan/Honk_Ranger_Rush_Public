@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class OverworldMapContainer : MonoBehaviour
 {
     public GameObject overworldMap;
     public GameObject UIGameObject;
-    public Camera mainCam;
+    public Camera mapCam;
     public int mapLayer;
     
     int layerMask;
@@ -42,16 +43,22 @@ public class OverworldMapContainer : MonoBehaviour
         //ver3
         if (display)
         {
-            mainCam.cullingMask = layerMask;
+            mapCam.GetComponent<PlayerInput>().DeactivateInput();
+            mapCam.transform.position = new Vector3(0, 0.5f, -10);
+            mapCam.cullingMask = layerMask;
             overworldMap.GetComponent<OverworldMapHandler>().ShowMap();
             UIGameObject.SetActive(false);
-
+            GameManager myManager = GameObject.FindFirstObjectByType<GameManager>();
+            myManager.PlayerList[0].playerScript.GetComponent<GameObject>().SetActive(false);
         }
         else 
         {
-            mainCam.cullingMask = ~layerMask;
+            mapCam.cullingMask = ~layerMask;
+            mapCam.GetComponent<PlayerInput>().ActivateInput();
             overworldMap.GetComponent<OverworldMapHandler>().HideMap();
             UIGameObject.SetActive(true);
+            GameManager myManager = GameObject.FindFirstObjectByType<GameManager>();
+            myManager.PlayerList[0].playerScript.GetComponent<GameObject>().SetActive(true);
         }
     }
 }

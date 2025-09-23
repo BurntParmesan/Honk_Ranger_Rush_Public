@@ -110,6 +110,7 @@ public class PlayerScript : MonoBehaviour
     public void Init(PlayerInstance instance)
     {
         myPlayerInstance = instance;
+        myPlayerInstance.playerScript = this;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
