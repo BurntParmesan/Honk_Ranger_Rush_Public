@@ -752,18 +752,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 43806438}
     m_Modifications:
+    - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: TestStraightBlock
+      value: 
+      objectReference: {fileID: 6235256638136994181, guid: 28c0928fbd3f4d34cad200177aa366d3, type: 3}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: blockScale
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: numberOfBlocks
-      value: 2
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: exitBlockPrefab
       value: 
       objectReference: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: generateSnakeLevelOnStart
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: generateStraightLevelOnStart
       value: 1
@@ -2147,10 +2155,13 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 1
-  menuScene:
-    m_Handle: 0
-  gameScene:
-    m_Handle: 0
+  sceneMainMenu:
+    scene: {fileID: 0}
+    sceneName: 
+  sceneGame:
+    scene: {fileID: 0}
+    sceneName: 
+  UI: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
