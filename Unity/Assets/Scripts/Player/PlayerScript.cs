@@ -203,7 +203,7 @@ public class PlayerScript : MonoBehaviour
                 Debug.LogWarning("Player's inventory is full!");
             }
 
-            RefreshItemInteraction();
+            RefreshItemInteraction(true);
         }
     }
 
