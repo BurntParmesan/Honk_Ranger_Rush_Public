@@ -64,6 +64,7 @@ public class LevelBlockGenerator : MonoBehaviour
 
     List<EnviromentArea> envAreaList;
     public EnviromentArea envArea;
+    List<PathArea> pathAreaList;
     public PathArea pathArea;
     private void Awake()
     {
@@ -71,6 +72,7 @@ public class LevelBlockGenerator : MonoBehaviour
         terrainData = block.terrainData;
         terrainData.size = new Vector3(blockWidth, blockHeight, blockLength);
         envAreaList = new List<EnviromentArea>();
+        pathAreaList = new List<PathArea>();
         //TODO this will only work with straight blocks, change it later...
         envArea.startPoint = new Vector2(0, 0);
         envArea.endPoint = new Vector2(blockWidth/5, blockLength);
@@ -78,6 +80,13 @@ public class LevelBlockGenerator : MonoBehaviour
         envArea.startPoint = new Vector2(blockWidth - (blockWidth / 5), 0);
         envArea.endPoint = new Vector2(blockWidth, blockLength);
         envAreaList.Add(envArea);
+
+        pathArea.startPoint = new Vector2(blockWidth / 5, 0);
+        pathArea.endPoint = new Vector2(blockWidth - (blockWidth / 5), 0);
+        pathAreaList.Add(pathArea);
+        pathArea.startPoint = new Vector2(blockWidth / 5, blockLength);
+        pathArea.endPoint = new Vector2(blockWidth - (blockWidth / 5), blockLength);
+        pathAreaList.Add(pathArea);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -100,7 +109,7 @@ public class LevelBlockGenerator : MonoBehaviour
     {
         GenerateEnviroment();
         GeneratePath();
-        ChangeTerrainTexture(0);
+        //ChangeTerrainTexture(1);//TODO
         block.Flush();
         return true;
     }
@@ -159,10 +168,49 @@ public class LevelBlockGenerator : MonoBehaviour
         block = GetComponent<Terrain>();
 
         terrainData = block.terrainData;
+
         int numbLayers = terrainData.alphamapLayers;
         int mapHeight = terrainData.alphamapHeight;
-        
+        int mapWidth = terrainData.alphamapWidth;
+
+        float[,,] alphaMap = new float[mapWidth, mapHeight, numbLayers];
 
 
+        //ver1
+        int endPathX = (int)((pathAreaList[0].endPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
+        int endPathZ = (int)((pathAreaList[0].endPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
+
+        int startPathX = (int)((pathAreaList[0].startPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
+        int startPathZ = (int)((pathAreaList[0].startPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
+
+        //ver2
+        //int endPathX = (int)((pathAreaList[0].endPoint.x ));
+        //int endPathZ = (int)((pathAreaList[0].endPoint.y ) );
+
+        //int startPathX = (int)((pathAreaList[0].startPoint.x ) );
+        //int startPathZ = (int)((pathAreaList[0].startPoint.y ) );
+
+        for (int x = 0; x < mapWidth; x++) //used to paint all terrain
+        {
+            for (int y = 0; y < mapHeight; y++)
+            {
+                for (int l = 0; l < numbLayers; l++)
+                {
+                    alphaMap[x, y, l] = (1 == layerIndex) ? 1 : 0;
+                }
+            }
+        }
+
+        for (int x = startPathX; x < endPathX; x++)//paint path
+        {
+            for (int z= startPathZ; z< endPathZ; z++)
+            {
+                alphaMap[x, z, 0] = 1;
+                alphaMap[x, z, 1] = 0;
+                alphaMap[x, z, 2] = 1;
+            }
+        }
+
+        terrainData.SetAlphamaps(0, 0, alphaMap);
     }
 }
