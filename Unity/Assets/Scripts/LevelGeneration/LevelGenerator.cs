@@ -56,6 +56,8 @@ public class LevelGenerator : MonoBehaviour
 
     public Level level = null;
 
+    bool isGenerated = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -80,7 +82,13 @@ public class LevelGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        if (!isGenerated)
+        {
+            Debug.Log("Level Generator");
+            EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+            enemyManager.SpawnEnemies();
+            isGenerated = true;
+        }
     }
 
 
