@@ -257,9 +257,14 @@ public class GameUIController : MonoBehaviour
         if (SelectedItem != null) {
             if(true){
                 //item is a weapon
+                var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
                 gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
                 SelectedItem.RemoveItem();
-                SelectedItem = null;
+                if (tempStorage != null)
+                {
+                    SelectedItem.StoreItem(tempStorage);
+
+                }
                 BuildInventoryGrid();
 
             }
