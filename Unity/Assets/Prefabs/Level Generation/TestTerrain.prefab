@@ -120,9 +120,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ef057b44bcd00d4daa0251d2fd7a984, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  newWidth: 10
-  newLength: 10
-  newHeight: 600
-  treeMinSize: 0.1
+  blockWidth: 10
+  blockLength: 10
+  blockHeight: 600
+  minNumbTrees: 0
+  maxNumbTrees: 3
+  treeMinSize: 1
   treeMaxSize: 1
   treePrefab: {fileID: 1905550520796425852, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
