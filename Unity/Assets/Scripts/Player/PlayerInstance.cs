@@ -19,6 +19,8 @@ using UnityEngine;
 
 public class PlayerInstance : IHealth
 {
+    [SerializeField] public PlayerScript? playerScript;
+
     //Item Storage
     [SerializeField] public Inventory playerInventory;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
