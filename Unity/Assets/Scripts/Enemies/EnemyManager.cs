@@ -26,14 +26,19 @@ public class EnemyManager : MonoBehaviour
         {
             GameObject tempGO = null;
 
-            if (i % 2 == 0)
+            if (i % 3 == 0)
             {
                 tempGO = Instantiate(rabbitPrefab, spawnPositions[i].transform);
             }
 
-            else if (i % 2 == 1)
+            else if (i % 3 == 1)
             {
                 tempGO = Instantiate(porcupinePrefab, spawnPositions[i].transform);
+            }
+
+            else if (i % 3 == 2)
+            {
+                tempGO = Instantiate(bearPrefab, spawnPositions[i].transform);
             }
 
             Blackboard blackboard = tempGO.GetComponent<BehaviorGraphAgent>().Graph.BlackboardReference.Blackboard;
