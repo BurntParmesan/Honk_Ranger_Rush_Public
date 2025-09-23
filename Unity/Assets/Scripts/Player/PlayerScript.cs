@@ -51,6 +51,8 @@ using UnityEngine.UIElements;
 // Ver 0.0.8: 22/09/2025: Aimee Shields
 // + Added combat functions for attacking with a held weapon
 
+// Ver 0.0.9: 22/09/2025: Daniel Azevedo
+// + Added rotation and movement in direction of camera
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
@@ -111,7 +113,8 @@ public class PlayerScript : MonoBehaviour
     {
         // Handle movement
         tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
-        //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
+        //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
         Interact();
 
@@ -140,7 +143,6 @@ public class PlayerScript : MonoBehaviour
         if (moveVector != Vector3.zero)
         {
             Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-
             //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
         }

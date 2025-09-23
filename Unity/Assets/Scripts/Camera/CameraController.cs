@@ -95,10 +95,9 @@ public class CameraController : MonoBehaviour
 
         targetZoom = Mathf.Lerp(targetZoom, 0, Time.deltaTime * speed);
 
-        Vector3 destination = new Vector3(transform.localPosition.x + currentZoom, transform.localPosition.y + currentZoom, transform.localPosition.z + currentZoom);
-        
-        //This was the old camera code but it would only move on the z axis so i added current zoom to all variables
+        //This was the old camera code but it would only move on the z axis so i added current zoom to all variables, need to tweak this still
         //Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
+        Vector3 destination = new Vector3(transform.localPosition.x + currentZoom, transform.localPosition.y + currentZoom, transform.localPosition.z + currentZoom);
 
         //Clamping the camera zoom
         destination = new Vector3(Mathf.Clamp(destination.x, destination.x + zoomMinimum, destination.x + zoomMaximum), 
