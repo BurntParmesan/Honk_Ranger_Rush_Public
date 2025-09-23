@@ -101,7 +101,9 @@ public class CameraController : MonoBehaviour
         //Vector3 destination = new Vector3(transform.localPosition.x, transform.localPosition.y, transform.localPosition.z + currentZoom);
 
         //Clamping the camera zoom
-        destination = new Vector3(Mathf.Clamp(destination.x, zoomMinimum, zoomMaximum), Mathf.Clamp(destination.y, zoomMinimum, zoomMaximum), Mathf.Clamp(destination.z, zoomMinimum, zoomMaximum));
+        destination = new Vector3(Mathf.Clamp(destination.x, destination.x + zoomMinimum, destination.x + zoomMaximum), 
+                                  Mathf.Clamp(destination.y, destination.y + zoomMinimum, destination.y + zoomMaximum), 
+                                  Mathf.Clamp(destination.z, destination.z + zoomMinimum, destination.z + zoomMaximum));
         transform.localPosition = Vector3.Lerp(transform.localPosition, destination, Time.deltaTime);
     }
 
@@ -122,7 +124,7 @@ public class CameraController : MonoBehaviour
         // Reads input to adjust zoom
         // Mouse/Keyboard: Scroll Wheel
         Vector2 scrollDelta = context.ReadValue<Vector2>();
-        Debug.Log(scrollDelta.y);
+        //Debug.Log(scrollDelta.y);
 
         scrollAmount = scrollDelta.y;
 
