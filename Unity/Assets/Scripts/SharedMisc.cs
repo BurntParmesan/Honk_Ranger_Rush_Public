@@ -11,8 +11,6 @@
 // +Added InstanceTools namespace
 
 using UnityEngine;
-using UnityEditor;
-using Unity.AppUI.UI;
 
 namespace EditorStyles
 {

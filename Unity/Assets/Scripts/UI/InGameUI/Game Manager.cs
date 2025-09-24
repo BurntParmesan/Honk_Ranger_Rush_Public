@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -58,9 +57,8 @@ public class GameManager : MonoBehaviour
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
 
-    [SerializeField][HideInInspector] public SceneEntry sceneMainMenu;
-    [SerializeField][HideInInspector] public SceneEntry sceneGame;
-    
+    [SerializeField] public SceneEntry sceneMainMenu;
+    [SerializeField] public SceneEntry sceneGame;
 
     public GameUIController UI;
 
@@ -133,6 +131,10 @@ public class GameManager : MonoBehaviour
         newPlayer.Init(playerToRespawn);
         UI.OnPlayerSpawned();
         playerToRespawn.ShouldRespawn = false;
+
+        //Temporary camera targeting 
+        CameraController camera = FindFirstObjectByType<CameraController>();
+        camera.target = newPlayer.gameObject;
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
@@ -151,7 +153,7 @@ public class GameManager : MonoBehaviour
         }
     }
 }
-
+#if UNITY_EDITOR
 //Custom editor to set up the game manager
 [CustomEditor(typeof(GameManager))]
 public class GameManagerInspector : Editor
@@ -161,8 +163,8 @@ public class GameManagerInspector : Editor
 
     private void OnEnable()
     {
-        serializedGameScene = serializedObject.FindProperty("sceneGame");
-        serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
+        //serializedGameScene = serializedObject.FindProperty("sceneGame");
+        //serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
     }
 
     public override void OnInspectorGUI()
@@ -172,10 +174,10 @@ public class GameManagerInspector : Editor
         //Scene setup
         EditorGUILayout.LabelField("Scene Setup", EditorStyles.editorStyles.headerOne);
         EditorGUILayout.Space();
+        /*
 
         //Serialized object property fields
         serializedObject.Update();
-
         EditorGUILayout.PropertyField(serializedGameScene.FindPropertyRelative("scene"), new GUIContent("Game Scene"), true);
         EditorGUILayout.PropertyField(serializedMenuScene.FindPropertyRelative("scene"), new GUIContent("Menu Scene"), true);
 
@@ -195,14 +197,17 @@ public class GameManagerInspector : Editor
         {
             EditorGUILayout.HelpBox("No scene has been set for sceneMainMenu!", MessageType.Warning);
         }
+        */
     }
 }
 
+#endif
 //A class to display Scene assets in the inspector because Unity doesn't like that
 [System.Serializable]
 public class SceneEntry
 {
-    [SerializeField] public SceneAsset scene;
+    //[SerializeField] public SceneAsset scene;
+    [SerializeField] public string SceneName;
     [SerializeField] private string sceneName;
 
     public Scene Scene()
@@ -212,9 +217,9 @@ public class SceneEntry
 
     public void UpdateSceneName()
     {
-        if (scene != null)
+        if (SceneName != "")
         {
-            sceneName = scene.name;
+            sceneName = SceneName;
         }
     }
 }

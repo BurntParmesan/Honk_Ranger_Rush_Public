@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
-using System;
-using System.Collections.Generic;
-using UnityEditor.UIElements;
-using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -257,9 +253,14 @@ public class GameUIController : MonoBehaviour
         if (SelectedItem != null) {
             if(true){
                 //item is a weapon
+                var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
                 gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
                 SelectedItem.RemoveItem();
-                SelectedItem = null;
+                if (tempStorage != null)
+                {
+                    SelectedItem.StoreItem(tempStorage);
+
+                }
                 BuildInventoryGrid();
 
             }
