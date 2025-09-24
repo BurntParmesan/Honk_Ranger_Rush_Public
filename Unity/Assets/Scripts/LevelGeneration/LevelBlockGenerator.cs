@@ -42,41 +42,43 @@ public class LevelBlockGenerator : MonoBehaviour
     TerrainData terrainData;
     [Header("Block Settings")]
     [Range(5, 25)]
-    public float blockWidth = 10f;
+    [SerializeField] float blockWidth = 10f;
     [Range(5, 25)]
-    public float blockLength = 10f;
-    public float blockHeight = 600f;
+    [SerializeField] float blockLength = 10f;
+    [SerializeField] float blockHeight = 600f;
 
     [Header("Tree Settings")]
     [Range(0, 10)]
-    public int minNumbTrees = 0;
+    [SerializeField] int minNumbTrees = 0;
     [Range(0, 10)]
-    public int maxNumbTrees = 3;
+    [SerializeField] int maxNumbTrees = 3;
     [Range(1, 10)]
-    public float treeMinSize = 1f;
+    [SerializeField] float treeMinSize = 1f;
     [Range(1, 10)]
-    public float treeMaxSize = 10f;
-    public GameObject treePrefab;
+    [SerializeField] float treeMaxSize = 10f;
+    [SerializeField] GameObject treePrefab;
 
     [Header("Rock Settings")]
     [Range(0, 10)]
-    public int minNumbRocks = 0;
+    [SerializeField] int minNumbRocks = 0;
     [Range(0, 10)]
-    public int maxNumbRocks = 3;
+    [SerializeField] int maxNumbRocks = 3;
     [Range(1, 10)]
-    public float rockMinSize = 1f;
+    [SerializeField] float rockMinSize = 1f;
     [Range(1, 10)]
-    public float rockMaxSize = 10f;
-    public GameObject rockPrefab;
+    [SerializeField] float rockMaxSize = 10f;
+    [SerializeField] GameObject rockPrefab;
 
     [Header("Biome Settings")]
-    public EBiome currentBiome = EBiome.Forest;
+    [SerializeField] EBiome currentBiome = EBiome.Forest;
+ 
     int terrainPathIndex;
     int terrainEnviromentIndex;
     List<SEnviromentArea> envAreaList;
     SEnviromentArea envArea;
     List<SPathArea> pathAreaList;
     SPathArea pathArea;
+
     private void Awake()
     {
         block = GetComponent<Terrain>();
@@ -86,7 +88,7 @@ public class LevelBlockGenerator : MonoBehaviour
         pathAreaList = new List<SPathArea>();
         //TODO this will only work with straight blocks, change it later... ScriptableObject maybe
         envArea.startPoint = new Vector2(0, 0);
-        envArea.endPoint = new Vector2(blockWidth/5, blockLength);
+        envArea.endPoint = new Vector2(blockWidth / 5, blockLength);
         envAreaList.Add(envArea);
         envArea.startPoint = new Vector2(blockWidth - (blockWidth / 5), 0);
         envArea.endPoint = new Vector2(blockWidth, blockLength);
@@ -99,6 +101,22 @@ public class LevelBlockGenerator : MonoBehaviour
         pathArea.endPoint = new Vector2(blockWidth - (blockWidth / 5), blockLength);
         pathAreaList.Add(pathArea);
         //
+        //BoxCollider[] boxList = GetComponents<BoxCollider>();
+        //foreach (var box in boxList)
+        //{
+
+        //    var yHalfExtents = box.bounds.extents.y;
+
+        //    var yCenter = box.bounds.center.y;
+
+        //    float yUpper = transform.position.y + (yCenter + yHalfExtents);
+            
+        //    envArea.startPoint = new Vector2(0, 0);
+        //    envArea.endPoint = new Vector2(box.size.x, box.size.z);
+        //    envAreaList.Add(envArea);
+        //}
+
+
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
