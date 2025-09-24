@@ -54,7 +54,7 @@ public class LevelGenerator : MonoBehaviour
 
     public Level level = null;
 
-    bool isGenerated = false;
+    bool isGenerated = true;//TODO switch to false
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

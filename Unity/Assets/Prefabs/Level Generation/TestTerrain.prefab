@@ -123,8 +123,14 @@ MonoBehaviour:
   blockWidth: 10
   blockLength: 10
   blockHeight: 600
-  minNumbTrees: 0
-  maxNumbTrees: 3
+  minNumbTrees: 1
+  maxNumbTrees: 5
   treeMinSize: 1
-  treeMaxSize: 1
-  treePrefab: {fileID: 1905550520796425852, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+  treeMaxSize: 2.01
+  treePrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+  minNumbRocks: 0
+  maxNumbRocks: 3
+  rockMinSize: 1
+  rockMaxSize: 10
+  rockPrefab: {fileID: 0}
+  currentBiome: 0
