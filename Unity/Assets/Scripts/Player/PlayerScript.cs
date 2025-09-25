@@ -90,6 +90,7 @@ public class PlayerScript : MonoBehaviour
     {
         // Grabs PlayerController component
         playerController = GetComponent<PlayerController>();
+        playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -126,6 +127,7 @@ public class PlayerScript : MonoBehaviour
     {
         if (moveVector != Vector3.zero)
         {
+            
             moveVector.z = moveVector.y;
             //Added this for world space movement (movement follows camera look direction
             Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);

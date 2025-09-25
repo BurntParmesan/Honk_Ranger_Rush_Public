@@ -55,7 +55,7 @@ public partial class HopToTargetAction : Action
 
         if (!Physics.Raycast(AgentPos, -Vector3.up, Collider.size.z / 2, mask))
         {
-            Debug.Log("Not on ground");
+            //Debug.Log("Not on ground");
             return Status.Running;
         }
 
