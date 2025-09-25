@@ -16,6 +16,7 @@ using static Unity.Collections.AllocatorManager;
 // + created an area for where the enviroment will generate
 // + created easy biome switch for diffrent assests and textures
 //
+//TODO terrain can't rotate, change prefab to only have box colliders
 //TODO set path boundries for the player, enemies and items
 //TODO add more assests
 public struct SEnviromentArea
@@ -23,11 +24,7 @@ public struct SEnviromentArea
     public Vector2 startPoint {  get; set; }
     public Vector2 endPoint { get; set; }
 }
-public struct SPathArea
-{
-    public Vector2 startPoint { get; set; }
-    public Vector2 endPoint { get; set; }
-}
+
 public enum EBiome
 { 
     Forest,
@@ -76,47 +73,30 @@ public class LevelBlockGenerator : MonoBehaviour
     int terrainEnviromentIndex;
     List<SEnviromentArea> envAreaList;
     SEnviromentArea envArea;
-    List<SPathArea> pathAreaList;
-    SPathArea pathArea;
 
     private void Awake()
     {
+
         block = GetComponent<Terrain>();
         terrainData = block.terrainData;
         terrainData.size = new Vector3(blockWidth, blockHeight, blockLength);
         envAreaList = new List<SEnviromentArea>();
-        pathAreaList = new List<SPathArea>();
-        //TODO this will only work with straight blocks, change it later... ScriptableObject maybe
-        envArea.startPoint = new Vector2(0, 0);
-        envArea.endPoint = new Vector2(blockWidth / 5, blockLength);
-        envAreaList.Add(envArea);
-        envArea.startPoint = new Vector2(blockWidth - (blockWidth / 5), 0);
-        envArea.endPoint = new Vector2(blockWidth, blockLength);
-        envAreaList.Add(envArea);
 
-        pathArea.startPoint = new Vector2(blockWidth / 5, 0);
-        pathArea.endPoint = new Vector2(blockWidth - (blockWidth / 5), 0);
-        pathAreaList.Add(pathArea);
-        pathArea.startPoint = new Vector2(blockWidth / 5, blockLength);
-        pathArea.endPoint = new Vector2(blockWidth - (blockWidth / 5), blockLength);
-        pathAreaList.Add(pathArea);
-        //
-        //BoxCollider[] boxList = GetComponents<BoxCollider>();
-        //foreach (var box in boxList)
-        //{
+        //use box colliders to create an area to spawn the enviroment assests and prevent the player from leaving the path
+        BoxCollider[] boxList = GetComponents<BoxCollider>();
+        foreach (var box in boxList)
+        {
+            Vector3 minPOS = box.center - box.size * 0.5f;
+            Vector3 maxPOS = box.center + box.size * 0.5f;
 
-        //    var yHalfExtents = box.bounds.extents.y;
+            Vector3 leftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
+            envArea.startPoint = new Vector2(leftCorner.x, leftCorner.z);
 
-        //    var yCenter = box.bounds.center.y;
+            Vector3 rightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
+            envArea.endPoint = new Vector2(rightCorner.x, rightCorner.z);
 
-        //    float yUpper = transform.position.y + (yCenter + yHalfExtents);
-            
-        //    envArea.startPoint = new Vector2(0, 0);
-        //    envArea.endPoint = new Vector2(box.size.x, box.size.z);
-        //    envAreaList.Add(envArea);
-        //}
-
-
+            envAreaList.Add(envArea);
+        }
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -128,7 +108,10 @@ public class LevelBlockGenerator : MonoBehaviour
     {
        
     }
-
+    private void LateUpdate()
+    {
+        
+    }
     public bool GenerateLevelBlock()
     {
         SwitchBiome(currentBiome);
@@ -159,6 +142,7 @@ public class LevelBlockGenerator : MonoBehaviour
                 break;
         }
     }
+    
     void GenerateEnviroment()
     {
         block = GetComponent<Terrain>();
@@ -209,41 +193,99 @@ public class LevelBlockGenerator : MonoBehaviour
 
     void ChangeTerrainTexture()
     {
-
-        block = GetComponent<Terrain>();
-
-        terrainData = block.terrainData;
-
-        int numbLayers = terrainData.alphamapLayers;
-        int mapHeight = terrainData.alphamapHeight;
-        int mapWidth = terrainData.alphamapWidth;
-
-        float[,,] alphaMap = new float[mapWidth, mapHeight, numbLayers];
-
-        int endPathX = (int)((pathAreaList[0].endPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
-        int endPathZ = (int)((pathAreaList[1].endPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
-
-        int startPathX = (int)((pathAreaList[0].startPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
-        int startPathZ = (int)((pathAreaList[0].startPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
-
-        for (int x = 0; x < mapWidth; x++) //used to paint all terrain
+        //ver1 used for ref, TODO remove
         {
-            for (int z = 0; z < mapHeight; z++)
-            {
-                for (int l = 0; l < numbLayers; l++)
-                {
-                    alphaMap[z, x, l] = (l == terrainEnviromentIndex) ? 1 : 0;
+        //    block = GetComponent<Terrain>();
 
-                    if (x >= startPathX && x <= endPathX)
+        //    terrainData = block.terrainData;
+
+        //    int numbLayers = terrainData.alphamapLayers;
+        //    int mapHeight = terrainData.alphamapHeight;
+        //    int mapWidth = terrainData.alphamapWidth;
+
+        //    float[,,] alphaMap = new float[mapWidth, mapHeight, numbLayers];
+
+        //    int endPathX = (int)((pathAreaList[0].endPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
+        //    int endPathZ = (int)((pathAreaList[1].endPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
+
+        //    int startPathX = (int)((pathAreaList[0].startPoint.x / terrainData.size.x) * terrainData.alphamapWidth);
+        //    int startPathZ = (int)((pathAreaList[0].startPoint.y / terrainData.size.z) * terrainData.alphamapHeight);
+
+
+        //    for (int x = 0; x < mapWidth; x++) //used to paint all terrain
+        //    {
+        //        for (int z = 0; z < mapHeight; z++)
+        //        {
+        //            for (int l = 0; l < numbLayers; l++)
+        //            {
+        //                alphaMap[z, x, l] = (l == terrainEnviromentIndex) ? 1 : 0;//paint enviroment area
+
+        //                if (x >= startPathX && x <= endPathX)
+        //                {
+        //                    if (z >= startPathZ && z <= endPathZ)
+        //                    {
+
+        //                        alphaMap[z, x, l] = (l == terrainPathIndex) ? 1 : 0;//paint path
+
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //    terrainData.SetAlphamaps(0, 0, alphaMap);
+        }
+
+        {
+            block = GetComponent<Terrain>();
+
+            terrainData = block.terrainData;
+
+            int numbLayers = terrainData.alphamapLayers;
+            int mapHeight = terrainData.alphamapHeight;
+            int mapWidth = terrainData.alphamapWidth;
+
+            float[,,] alphaMap = new float[mapWidth, mapHeight, numbLayers];
+
+            List<int> endPathX = new List<int>();
+            List<int> endPathZ = new List<int>();
+
+            List<int> startPathX = new List<int>();
+            List<int> startPathZ = new List<int>();
+
+            //get world POS of enviroment area
+            foreach (var envArea in envAreaList)
+            {
+                endPathX.Add( (int)((envArea.endPoint.x / terrainData.size.x) * terrainData.alphamapWidth));
+                endPathZ.Add((int)((envArea.endPoint.y / terrainData.size.z) * terrainData.alphamapHeight));
+
+                startPathX.Add((int)((envArea.startPoint.x / terrainData.size.x) * terrainData.alphamapWidth));
+                startPathZ.Add((int)((envArea.startPoint.y / terrainData.size.z) * terrainData.alphamapHeight));
+            }
+
+            //texture terrain
+            for (int x = 0; x < mapWidth; x++) 
+            {
+                for (int z = 0; z < mapHeight; z++)
+                {
+                    for (int l = 0; l < numbLayers; l++)
                     {
-                        if (z >= startPathZ && z <= endPathZ)
+                        alphaMap[z, x, l] = (l == terrainPathIndex) ? 1 : 0;//paint path
+                        for (int i = 0; i < envAreaList.Count; i++)
                         {
-                            alphaMap[z, x, l] = (l == terrainPathIndex) ? 1 : 0;
+                            if (x >= startPathX[i] && x <= endPathX[i])
+                            {
+                                if (z >= startPathZ[i] && z <= endPathZ[i])
+                                {
+                                    alphaMap[z, x, l] = (l == terrainEnviromentIndex) ? 1 : 0;//paint enviroment area
+                                }
+                            }
                         }
                     }
+                    
                 }
             }
+            terrainData.SetAlphamaps(0, 0, alphaMap);
+
         }
-        terrainData.SetAlphamaps(0, 0, alphaMap);
     }
 }
