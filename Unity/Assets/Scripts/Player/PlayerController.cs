@@ -8,6 +8,7 @@
 // Ver 0.02: 25/09/2025: Daniel Azevedo
 // + Starting to reshape how our movement looks to resemble how Konstantine taught us
 // + Inherited from Interface made from Input action event
+// + Implemented button holding functionality
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -71,6 +72,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called)
         if (!context.ReadValueAsButton())
             return;
+
 
         Debug.Log("melee weapon");
     }
