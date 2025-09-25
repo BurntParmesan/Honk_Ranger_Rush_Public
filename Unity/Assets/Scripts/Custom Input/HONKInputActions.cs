@@ -103,12 +103,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": ""MeleeAttack"",
-                    ""type"": ""Value"",
+                    ""type"": ""Button"",
                     ""id"": ""c361399a-0048-487f-9d2f-384ee3fba659"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
-                    ""initialStateCheck"": true
+                    ""initialStateCheck"": false
                 },
                 {
                     ""name"": ""RangedAttack"",

@@ -56,12 +56,17 @@ using UnityEngine.UI;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
+// Ver 0.0.10 23/09/2025: Daniel
+// +Changed the get movement vector to recieve movement from the controller
+
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
 
     //For player movement
     private PlayerController playerController;
+    private Vector3 playerMovementInput;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
@@ -105,6 +110,11 @@ public class PlayerScript : MonoBehaviour
     {
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+    }
+
+    private void Update()
+    {
+        moveVector = playerController.MovementInput;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -152,7 +162,7 @@ public class PlayerScript : MonoBehaviour
     {
         if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
         {
-            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+            //moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
 
             //if (moveVector != Vector3.zero)
             //{

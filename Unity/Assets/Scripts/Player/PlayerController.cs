@@ -7,6 +7,7 @@
 //
 // Ver 0.02: 25/09/2025: Daniel Azevedo
 // + Starting to reshape how our movement looks to resemble how Konstantine taught us
+// + Inherited from Interface made from Input action event
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,7 +16,9 @@ using UnityEngine.UI;
 //https://docs.unity3d.com/Packages/com.unity.inputsystem@1.5/manual/Concepts.html <- stuff i worked on
 public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
-    HONKInputActions controls;
+    private HONKInputActions controls;
+    private Vector2 movementInput;
+    public Vector2 MovementInput { get { return movementInput; } }
 
     public void Init()
     {
@@ -33,41 +36,49 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         controls.PlayerControls.Disable();
     }
 
-    public void UpdateControls(InputAction.CallbackContext context)
-    {
-
-    }
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
+        movementInput = context.ReadValue<Vector2>();
         Debug.Log(context.ReadValue<Vector2>());
     }
 
     public void OnMeleeAttack(InputAction.CallbackContext context)
     {
-        Debug.Log(context.ReadValue<bool>() + "Melee Pressed");
+        //If button isn't currently being clicked but function got called
+        if (!context.ReadValueAsButton())
+            return;
+        
+            Debug.Log("melee");
+        
     }
 
     public void OnRangedAttack(InputAction.CallbackContext context)
     {
-        Debug.Log(context.ReadValue<bool>() + "Ranged Pressed");
+        if (!context.ReadValueAsButton())
+            return;
+
+            Debug.Log("Ranged Attack");
     }
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        Debug.Log(context.ReadValue<bool>() + "Dash Pressed");
+        if (!context.ReadValueAsButton())
+            return;
 
     }
 
     public void OnShield(InputAction.CallbackContext context)
     {
-        Debug.Log(context.ReadValue<bool>() + "shield Pressed");
+        if (!context.ReadValueAsButton())
+            return;
 
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
     {
-        Debug.Log(context.ReadValue<bool>() + "open inv Pressed");
+        if (!context.ReadValueAsButton())
+            return;
 
     }
 
@@ -83,6 +94,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     //Item Interaction Input Handling
     public void OnInteract(InputAction.CallbackContext context)
     {
+        if (!context.ReadValueAsButton())
+            return;
+
         bool hasInteracted = context.ReadValueAsButton();
 
 
@@ -108,5 +122,5 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         }
     }
 
-    
+
 }
