@@ -48,7 +48,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 100
+  controlID: 66
   draggingID: 0
 --- !u!114 &3
 MonoBehaviour:
@@ -69,8 +69,8 @@ MonoBehaviour:
     y: 0
     width: 590
     height: 1293.3334
-  m_MinSize: {x: 276, y: 76}
-  m_MaxSize: {x: 4001, y: 4026}
+  m_MinSize: {x: 275, y: 50}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 18}
   m_Panes:
   - {fileID: 18}
@@ -95,8 +95,8 @@ MonoBehaviour:
     y: 0
     width: 526.6667
     height: 858.6667
-  m_MinSize: {x: 201, y: 226}
-  m_MaxSize: {x: 4001, y: 4026}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 19}
   m_Panes:
   - {fileID: 19}
@@ -224,7 +224,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 100}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 101
+  controlID: 67
   draggingID: 0
 --- !u!114 &10
 MonoBehaviour:
@@ -250,7 +250,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 50}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 102
+  controlID: 68
   draggingID: 0
 --- !u!114 &11
 MonoBehaviour:
@@ -283,7 +283,7 @@ MonoBehaviour:
   - {fileID: 13}
   - {fileID: 12}
   m_Selected: 1
-  m_LastSelected: 3
+  m_LastSelected: 0
 --- !u!114 &12
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -921,9 +921,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 720.6666, y: 405.83334, z: 0}
+    m_Target: {x: 369.19244, y: 200.94772, z: 2.8059416}
     speed: 2
-    m_Value: {x: 720.6666, y: 405.83334, z: 0}
+    m_Value: {x: 369.19244, y: 200.94772, z: 2.8059416}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -973,9 +973,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 827.07983
+    m_Target: 546.4845
     speed: 2
-    m_Value: 827.07983
+    m_Value: 546.4845
   m_Ortho:
     m_Target: 1
     speed: 2
@@ -993,7 +993,7 @@ MonoBehaviour:
     m_FarClip: 10000
     m_DynamicClip: 1
     m_OcclusionCulling: 0
-  m_LastSceneViewRotation: {x: 0.1828239, y: -0.22653031, z: 0.044588227, w: 0.95565534}
+  m_LastSceneViewRotation: {x: -0.08717229, y: 0.89959055, z: -0.21045254, w: -0.3726226}
   m_LastSceneViewOrtho: 0
   m_Viewpoint:
     m_SceneView: {fileID: 15}
@@ -1092,7 +1092,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets
+    - Assets/Prefabs/Entities
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1102,16 +1102,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets
+  - Assets/Prefabs/Entities
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\vogl0004\Desktop\TeamD2025\Unity
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
     scrollPos: {x: 0, y: 79}
-    m_SelectedIDs: b45b0100
-    m_LastClickedID: 89012
-    m_ExpandedIDs: 00000000b45b0100ba5b0100bc5b0100be5b0100c45b0100c85b01001a5c0100025e010000ca9a3bffffff7f
+    m_SelectedIDs: 58690100
+    m_LastClickedID: 92504
+    m_ExpandedIDs: 00000000145c01001e5c010000ca9a3bffffff7f
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1286,9 +1286,9 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: 
-      m_LastClickedID: 0
-      m_ExpandedIDs: 3089fdff7a8bfdfff624fefffe24feff0425feff4c84feffb284feffc284feff
+      m_SelectedIDs: 4a5a0100
+      m_LastClickedID: 88650
+      m_ExpandedIDs: 64a7fdff8aa7fdff38a9fdff2484feff225a0100
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1836,9 +1836,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 14.307651, y: 1.4369348, z: 3.3808305}
+    m_Target: {x: 24.743092, y: 26.379578, z: 1.686403}
     speed: 2
-    m_Value: {x: 14.307651, y: 1.4369348, z: 3.3808305}
+    m_Value: {x: 24.743092, y: 26.379578, z: 1.686403}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1863,7 +1863,7 @@ MonoBehaviour:
         m_Value: 0
       m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 0.4}
       m_Pivot: {x: 0, y: 0, z: 0}
-      m_Size: {x: 0, y: 0}
+      m_Size: {x: 1, y: 1}
     yGrid:
       m_Fade:
         m_Target: 1
@@ -1884,13 +1884,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: -0.044377085, y: 0.18658419, z: 0.008487429, w: 0.98155105}
+    m_Target: {x: 0.13919906, y: -0.7557885, z: 0.1705979, w: 0.61669415}
     speed: 2
-    m_Value: {x: -0.044370487, y: 0.18655646, z: 0.008486167, w: 0.98140514}
+    m_Value: {x: 0.13919851, y: -0.7557855, z: 0.17059723, w: 0.6166917}
   m_Size:
-    m_Target: 22.82727
+    m_Target: 1.42273
     speed: 2
-    m_Value: 22.82727
+    m_Value: 1.42273
   m_Ortho:
     m_Target: 0
     speed: 2
