@@ -278,7 +278,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IsInventoryOpen: 0
-  SelectedItem: {fileID: 0}
+  SelectedItem:
+    itemInstance:
+      myDefinition: {fileID: 0}
+    maxStack: 0
+  InventorySlotUXML: {fileID: 0}
+  NumInventoryRows: 0
+  NumInventorySlotsPerRow: 0
+  inventorySlotSize: 0
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -291,8 +298,9 @@ MonoBehaviour:
   OnMaxStaminaChanged:
     m_PersistentCalls:
       m_Calls: []
-  PlayerData: {fileID: 0}
   AreaInfo: {fileID: 0}
+  gameManager: {fileID: 0}
+  Player: {fileID: 0}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -734,6 +742,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   StraightBlockPrefab: {fileID: 886663370187643757, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  exitBlockPrefab: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
+  numberOfBlocks: 5
 --- !u!4 &1886384352
 Transform:
   m_ObjectHideFlags: 0

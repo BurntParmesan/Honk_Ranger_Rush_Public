@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -25,6 +24,11 @@ using UnityEditor;
 // +Rewrote the custom editor to display the scene variables in the inspector
 // +Wrote the SceneEntry class
 // +Rewrote LoadScene()
+//
+//Ver. 0.04 22/09/2025: Félix Turgeon
+// +Changed player spawn location to level generator start tile.
+// +Addded reference to UI controller to allow ui to bind to player once spawned.
+
 
 //Enum which tracks the game state
 public enum EGameState
@@ -53,15 +57,17 @@ public class GameManager : MonoBehaviour
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
 
-    [SerializeField][HideInInspector] public SceneEntry sceneMainMenu;
-    [SerializeField][HideInInspector] public SceneEntry sceneGame;
+    [SerializeField] public SceneEntry sceneMainMenu;
+    [SerializeField] public SceneEntry sceneGame;
+
+    public GameUIController UI;
 
     public void Start()
     {
         DontDestroyOnLoad(this.gameObject);
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 3 || temp_alwaysLoadPlayer))
+        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 4 || temp_alwaysLoadPlayer))
         {
             SetGameState(EGameState.GameActive);
         }
@@ -98,6 +104,14 @@ public class GameManager : MonoBehaviour
             case (EGameState.GameInactive):
                 break;
             case (EGameState.GameActive):
+                //get level generator
+                GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
+                if (levelGenerator != null)
+                {
+                    playerRespawnLocation = levelGenerator.transform.position;
+                    playerRespawnLocation.y += playerPrefab.GetComponent<BoxCollider>().size.y / 2.0f;
+                }
+                //set player spawn
                 StartCoroutine(RespawnCheck());
                 break;
         }
@@ -115,7 +129,12 @@ public class GameManager : MonoBehaviour
     {
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
+        UI.OnPlayerSpawned();
         playerToRespawn.ShouldRespawn = false;
+
+        //Temporary camera targeting 
+        CameraController camera = FindFirstObjectByType<CameraController>();
+        camera.target = newPlayer.gameObject;
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
@@ -134,7 +153,7 @@ public class GameManager : MonoBehaviour
         }
     }
 }
-
+#if UNITY_EDITOR
 //Custom editor to set up the game manager
 [CustomEditor(typeof(GameManager))]
 public class GameManagerInspector : Editor
@@ -144,8 +163,8 @@ public class GameManagerInspector : Editor
 
     private void OnEnable()
     {
-        serializedGameScene = serializedObject.FindProperty("sceneGame");
-        serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
+        //serializedGameScene = serializedObject.FindProperty("sceneGame");
+        //serializedMenuScene = serializedObject.FindProperty("sceneMainMenu");
     }
 
     public override void OnInspectorGUI()
@@ -155,10 +174,10 @@ public class GameManagerInspector : Editor
         //Scene setup
         EditorGUILayout.LabelField("Scene Setup", EditorStyles.editorStyles.headerOne);
         EditorGUILayout.Space();
+        /*
 
         //Serialized object property fields
         serializedObject.Update();
-
         EditorGUILayout.PropertyField(serializedGameScene.FindPropertyRelative("scene"), new GUIContent("Game Scene"), true);
         EditorGUILayout.PropertyField(serializedMenuScene.FindPropertyRelative("scene"), new GUIContent("Menu Scene"), true);
 
@@ -178,14 +197,17 @@ public class GameManagerInspector : Editor
         {
             EditorGUILayout.HelpBox("No scene has been set for sceneMainMenu!", MessageType.Warning);
         }
+        */
     }
 }
 
+#endif
 //A class to display Scene assets in the inspector because Unity doesn't like that
 [System.Serializable]
 public class SceneEntry
 {
-    [SerializeField] public SceneAsset scene;
+    //[SerializeField] public SceneAsset scene;
+    [SerializeField] public string SceneName;
     [SerializeField] private string sceneName;
 
     public Scene Scene()
@@ -195,9 +217,9 @@ public class SceneEntry
 
     public void UpdateSceneName()
     {
-        if (scene != null)
+        if (SceneName != "")
         {
-            sceneName = scene.name;
+            sceneName = SceneName;
         }
     }
 }

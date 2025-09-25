@@ -5,7 +5,6 @@
 // Ver. 0.01: 12/09/2025: Michael Vogl
 // +Features present in the initial version are listed here.
 
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;

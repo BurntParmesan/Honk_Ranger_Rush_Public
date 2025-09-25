@@ -1,14 +1,8 @@
 using EditorStyles;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using Unity.AppUI.Editor;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 // File Created: 08/09/2025
 // Author: Patrick McLaren
@@ -50,12 +44,17 @@ using UnityEngine.UIElements;
 // Ver 0.0.8: 22/09/2025: Aimee Shields
 // + Added combat functions for attacking with a held weapon
 
+// Ver 0.0.9: 22/09/2025: Daniel Azevedo
+// + Added rotation and movement in direction of camera
 // TODO: Test with controller inputs. Should be fine... but you never know.
 // TODO: Switch movement code to callback-based movement rather than just reading the input dirty
 // TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
 // TODO: Add way to recognize held weapon on Attack()
 
+// Ver 0.0.10 23/09/2025: Félix Turgeon
+// +reworked movement slightly
+// -Reverted changes to picking up items, as it broke the inventory
 
 public class PlayerScript : MonoBehaviour
 {
@@ -66,13 +65,16 @@ public class PlayerScript : MonoBehaviour
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
-    [SerializeField] [HideInInspector] private float movementSpeed = 10.0f;
-    [SerializeField] [HideInInspector] private float rotationSpeed = 10.0f;
+    [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
+    [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
+
+    private float dashTimer;
+    private Vector3 moveVector;
 
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
-    public PlayerInteractionTrigger PlayerInteractionTrigger        { get { return playerInteractionTrigger; }  set { playerInteractionTrigger = value; } }
+    public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -80,9 +82,9 @@ public class PlayerScript : MonoBehaviour
     public Text uiItemText;
     public UnityEngine.UI.Image uiItemIcon;
 
-    public Inventory playerInventory                                { get  { return myPlayerInstance.playerInventory; }          set { myPlayerInstance.playerInventory = value; } }
-    public InventorySlot inventorySlotA                             { get { return myPlayerInstance.inventorySlotA; }            set { myPlayerInstance.inventorySlotA = value; } }
-    public InventorySlot inventorySlotB                             { get { return myPlayerInstance.inventorySlotB; }            set { myPlayerInstance.inventorySlotB = value; } }
+    public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
+    public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
+    public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
 
     void Start()
     {
@@ -101,25 +103,35 @@ public class PlayerScript : MonoBehaviour
     public void Init(PlayerInstance instance)
     {
         myPlayerInstance = instance;
+        myPlayerInstance.playerScript = this;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
         // Handle movement
-        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
-        tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempMove();
+        //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
+        //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
         Interact();
+
+        if (dashTimer > 0.0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
     }
 
-    void tempMove(Vector3 moveVector)
+    void tempMove()
     {
         if (moveVector != Vector3.zero)
         {
             moveVector.z = moveVector.y;
-            moveVector.y = 0;
-            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+            //Added this for world space movement (movement follows camera look direction
+            Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
+            camMoveVector.y = 0;
+            transform.position += camMoveVector * movementSpeed * Time.fixedDeltaTime;
+            tempRotate(camMoveVector);
         }
     }
 
@@ -127,32 +139,40 @@ public class PlayerScript : MonoBehaviour
     {
         if (moveVector != Vector3.zero)
         {
-            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
+            Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
+            //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
         }
     }
 
     // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    void OnMove(InputAction.CallbackContext context)
+    public void OnMove(InputAction.CallbackContext context)
     {
-        Vector3 moveVector = context.ReadValue<Vector3>();
-        moveVector.z = moveVector.y;
-        moveVector.y = 0;
-        if (moveVector != Vector3.zero)
+        if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
         {
-            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+
+            //if (moveVector != Vector3.zero)
+            //{
+            //    moveVector.z = moveVector.y;
+            //    //Added this for world space movement (movement follows camera look direction
+            //    moveVector = Camera.main.transform.TransformDirection(moveVector);
+            //    moveVector.y = 0;
+            //    transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+            //    tempRotate(moveVector);
+            //}
         }
     }
 
     // Rotates the player according to direction using a Slerp
-    void OnRotate(InputAction.CallbackContext context)
+    public void OnRotate(InputAction.CallbackContext context)
     {
-        Vector3 moveVector = context.ReadValue<Vector3>();
-        if (moveVector != Vector3.zero)
-        {
-            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
-        }
+        //if (moveVector != Vector3.zero)
+        //{
+        //    Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
+        //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
+        //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+        //}
     }
 
     //////////////////////////////////////////////////////////
@@ -160,14 +180,24 @@ public class PlayerScript : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
-    void OnInteract(InputAction.CallbackContext context)
+    public void OnInteract(InputAction.CallbackContext context)
     {
         bool hasInteracted = context.ReadValueAsButton();
-
         if (hasInteracted && playerInteractionTrigger.ItemPresent())
         {
-            inventorySlotA.StoreItem(playerInteractionTrigger.ActiveObject.MyInstance);
-            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+            //Add the item. If it returns true, it was a success. Otherwise, there was no space
+            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+            {
+                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
+                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+            }
+            else
+            {
+                Debug.LogWarning("Player's inventory is full!");
+            }
+
+            RefreshItemInteraction(true);
         }
     }
 
@@ -236,6 +266,7 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
@@ -299,7 +330,7 @@ public class PlayerScript : MonoBehaviour
                 }
 
                 EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
-                
+
                 for (int x = 0; x < myPlayerInstance.playerInventory.Contents.Count; x++)
                 {
                     if (myPlayerInstance.playerInventory.Contents[x].StoredItem != null)
@@ -362,4 +393,5 @@ public class PlayerScript : MonoBehaviour
             serializedObject.ApplyModifiedProperties();
         }
     }
+#endif
 }

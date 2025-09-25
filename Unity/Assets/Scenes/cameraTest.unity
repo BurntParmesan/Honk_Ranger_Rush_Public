@@ -242,18 +242,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 962c8287baf999c4c97ab385b128f027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rigidbody: {fileID: 259563818}
-  moveAction:
-    m_Name: Move
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: 40f96da2-0625-479a-8ef7-969344b255ad
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings: []
-    m_Flags: 0
   movementSpeed: 10
   rotationSpeed: 10
+  uiItemPickupCanvas: {fileID: 0}
+  uiItemText: {fileID: 0}
+  uiItemIcon: {fileID: 0}
+  inventorySlotA:
+    itemInstance:
+      myDefinition: {fileID: 0}
+    maxStack: 0
+  inventorySlotB:
+    itemInstance:
+      myDefinition: {fileID: 0}
+    maxStack: 0
 --- !u!54 &259563818
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -638,6 +639,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 259563812}
+  scale: 1
 --- !u!114 &1129858309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -775,14 +777,6 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: ba1e71f6-8fe8-4e9b-b2c8-ea368479deac
     m_ActionName: 'Camera Controller/Zoom[/Mouse/middleButton]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 70d4aceb-09d8-4959-a735-a37e0b42e88b
-    m_ActionName: 'Camera Controller/DragMouse[/Mouse/delta]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 30921aec-bf56-4272-9e59-511255a45707
-    m_ActionName: 'Camera Controller/RightClick[/Mouse/rightButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: 
