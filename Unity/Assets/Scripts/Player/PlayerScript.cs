@@ -56,7 +56,7 @@ using UnityEngine.UI;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
-// Ver 0.0.10 23/09/2025: Daniel
+// Ver 0.0.11 23/09/2025: Daniel Azevedo
 // +Changed the get movement vector to recieve movement from the controller
 
 
@@ -66,7 +66,6 @@ public class PlayerScript : MonoBehaviour
 
     //For player movement
     private PlayerController playerController;
-    private Vector3 playerMovementInput;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 

@@ -20,6 +20,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     private Vector2 movementInput;
     public Vector2 MovementInput { get { return movementInput; } }
 
+    //Holdable buttons
+    private bool holdingShield;
+
     public void Init()
     {
         if (controls == null)
@@ -36,6 +39,17 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         controls.PlayerControls.Disable();
     }
 
+    void Update()
+    {
+        CallHoldableButtonActions();
+    }
+
+    void CallHoldableButtonActions()
+    {
+        if (holdingShield)
+            Debug.Log("HoldingShield");
+    }
+
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
@@ -43,14 +57,22 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         Debug.Log(context.ReadValue<Vector2>());
     }
 
+    void RemapButtonClicked(InputAction actionToRebind)
+    {
+        //Rebinding stuff
+        var rebindOperation = actionToRebind
+            .PerformInteractiveRebinding()
+            .WithControlsExcluding("Mouse")
+            .OnMatchWaitForAnother(0.1f).Start();
+    }
+
     public void OnMeleeAttack(InputAction.CallbackContext context)
     {
-        //If button isn't currently being clicked but function got called
+        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called)
         if (!context.ReadValueAsButton())
             return;
-        
-            Debug.Log("melee");
-        
+
+        Debug.Log("melee weapon");
     }
 
     public void OnRangedAttack(InputAction.CallbackContext context)
@@ -58,7 +80,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (!context.ReadValueAsButton())
             return;
 
-            Debug.Log("Ranged Attack");
+        Debug.Log("range weapon");
     }
 
     public void OnDash(InputAction.CallbackContext context)
@@ -66,13 +88,12 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (!context.ReadValueAsButton())
             return;
 
+        Debug.Log("Dash");
     }
 
     public void OnShield(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
-            return;
-
+        holdingShield = context.ReadValueAsButton();
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
@@ -80,6 +101,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (!context.ReadValueAsButton())
             return;
 
+        Debug.Log("OpenInventory");
     }
 
     //Item Interaction

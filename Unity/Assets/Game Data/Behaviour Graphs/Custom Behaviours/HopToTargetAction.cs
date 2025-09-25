@@ -72,7 +72,7 @@ public partial class HopToTargetAction : Action
             rb.freezeRotation = true;
 
             Debug.DrawLine(AgentPos, AgentPos + difference, Color.red, 15.0f);
-            Debug.Log("Normalized Difference: " + difference);
+            //Debug.Log("Normalized Difference: " + difference);
         }
 
         return Status.Success;
