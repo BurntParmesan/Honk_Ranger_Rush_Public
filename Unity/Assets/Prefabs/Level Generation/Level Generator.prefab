@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: -4560493246688507911}
   m_Layer: 0
   m_Name: Level Generator
-  m_TagString: Untagged
+  m_TagString: LevelGenerator
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -45,8 +45,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numberOfBlocks: 5
+  numberOfBlocks: 3
   blockScale: 1
+  generateStraightLevelOnStart: 0
+  generateSnakeLevelOnStart: 1
+  temp_SnakeLength: 10
+  temp_SnakeTurns: 4
+  temp_fixedExitBlock: 1
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61,3 +66,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   TestStraightBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
   TestCornerBlock: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
+  TestExitBlock: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}

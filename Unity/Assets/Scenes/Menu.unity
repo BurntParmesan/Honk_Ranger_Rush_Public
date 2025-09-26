@@ -390,12 +390,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerPrefab: {fileID: 0}
   playerRespawnLocation: {x: 0, y: 1, z: 0}
+  temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 0
-  menuScene:
-    m_Handle: 0
-  gameScene:
-    m_Handle: 0
+  sceneMainMenu:
+    SceneName: Menu
+    sceneName: Menu
+  sceneGame:
+    SceneName: PrototypeScene
+    sceneName: PrototypeScene
+  UI: {fileID: 0}
 --- !u!4 &568207401
 Transform:
   m_ObjectHideFlags: 0

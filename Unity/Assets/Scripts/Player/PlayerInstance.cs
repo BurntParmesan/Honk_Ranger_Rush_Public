@@ -10,23 +10,25 @@
 // +Wrote constructor for PlayerInstance
 // +Removed libraries that aren't in use
 
+// Ver 0.0.3: 22/09/2025: Félix Turgeon
+// +Made player health and max health serialized for use in ui.
 using ItemInterfaces;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInstance : IHealth
 {
+    [SerializeField] public PlayerScript? playerScript;
+
     //Item Storage
     [SerializeField] public Inventory playerInventory;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
 
     //Player Health and Damage 
-    private int playerMaxHealth = 100;
+    [SerializeField] private int playerMaxHealth = 100;
 
     private int playerLives;
-    private int playerHealth;
+    [SerializeField] private int playerHealth;
     
     private bool shouldRespawn = true;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
