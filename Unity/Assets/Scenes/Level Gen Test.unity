@@ -1197,6 +1197,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: TestExitBlock
+      value: 
+      objectReference: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+    - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: TestCornerBlock
+      value: 
+      objectReference: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
+    - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: TestStraightBlock
       value: 
       objectReference: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
@@ -1206,11 +1214,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeTurns
-      value: 14
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeLength
-      value: 21
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: generateSnakeLevelOnStart
@@ -1968,15 +1976,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 0
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
   playerRespawnLocation: {x: 0, y: 0.51, z: 0}
   temp_alwaysLoadPlayer: 1
   gameState: 0
   DEBUG_START_ON_PLAY: 1
   sceneMainMenu:
-    scene: {fileID: 0}
+    SceneName: 
     sceneName: 
   sceneGame:
-    scene: {fileID: 0}
+    SceneName: 
     sceneName: 
   UI: {fileID: 0}
 --- !u!4 &1922854568
