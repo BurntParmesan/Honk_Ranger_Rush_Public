@@ -110,7 +110,7 @@ public class PlayerScript : MonoBehaviour
     void FixedUpdate()
     {
         // Handle movement
-        tempMove();
+        //tempMove();
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
@@ -152,15 +152,15 @@ public class PlayerScript : MonoBehaviour
         {
             moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
 
-            //if (moveVector != Vector3.zero)
-            //{
-            //    moveVector.z = moveVector.y;
-            //    //Added this for world space movement (movement follows camera look direction
-            //    moveVector = Camera.main.transform.TransformDirection(moveVector);
-            //    moveVector.y = 0;
-            //    transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
-            //    tempRotate(moveVector);
-            //}
+            if (moveVector != Vector3.zero)
+            {
+                moveVector.z = moveVector.y;
+                //Added this for world space movement (movement follows camera look direction
+                moveVector = Camera.main.transform.TransformDirection(moveVector);
+                moveVector.y = 0;
+                transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+                tempRotate(moveVector);
+            }
         }
     }
 
