@@ -61,9 +61,27 @@
                     "initialStateCheck": true
                 },
                 {
+                    "name": "ThrowItem",
+                    "type": "Button",
+                    "id": "33d54adf-b7da-48aa-b7a5-3e450d7d43c5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
                     "name": "OpenInventory",
                     "type": "Button",
                     "id": "87b385a4-2cbc-43ef-94df-e52f9b4f7954",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "OpenMenu",
+                    "type": "Button",
+                    "id": "08f8e1f7-30c4-47a0-9017-7cd76a1efc38",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -200,6 +218,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "OpenInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f9006507-b56b-424e-b8c1-5a10b297dfc4",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ThrowItem",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4ad67635-bed9-4081-b5f0-a6e33923b2c2",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "OpenMenu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

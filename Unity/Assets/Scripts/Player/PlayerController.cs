@@ -17,12 +17,16 @@ using UnityEngine.UI;
 //https://docs.unity3d.com/Packages/com.unity.inputsystem@1.5/manual/Concepts.html <- stuff i worked on
 public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
+    //Controls interface setup
     private HONKInputActions controls;
-    private Vector2 movementInput;
+    
+    //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
+    private Vector2 movementInput;
 
     //Holdable buttons
     private bool holdingShield;
+    private bool holdingFireRanged;
 
     public void Init()
     {
@@ -32,7 +36,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
-        //TODO make a UI one that disables this one and enables the UI one
+        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
     }
 
     public void DisableControls()
@@ -49,6 +53,11 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     {
         if (holdingShield)
             Debug.Log("HoldingShield");
+
+        if (holdingFireRanged)
+            Debug.Log("range weapon");
+
+
     }
 
     //This is the Input actions function
@@ -69,20 +78,16 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     public void OnMeleeAttack(InputAction.CallbackContext context)
     {
-        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called)
+        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
-
 
         Debug.Log("melee weapon");
     }
 
     public void OnRangedAttack(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
-            return;
-
-        Debug.Log("range weapon");
+        holdingFireRanged = context.ReadValueAsButton();
     }
 
     public void OnDash(InputAction.CallbackContext context)
@@ -98,12 +103,27 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         holdingShield = context.ReadValueAsButton();
     }
 
+    public void OnThrowItem(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Throw Item");
+    }
+
     public void OnOpenInventory(InputAction.CallbackContext context)
     {
         if (!context.ReadValueAsButton())
             return;
 
         Debug.Log("OpenInventory");
+    }
+    public void OnOpenMenu(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenMenu");
     }
 
     //Item Interaction
@@ -121,10 +141,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (!context.ReadValueAsButton())
             return;
 
-        bool hasInteracted = context.ReadValueAsButton();
+        Debug.Log("Interact");
 
-
-        if (hasInteracted)
+        if (context.ReadValueAsButton())
         {
 
         }
@@ -145,6 +164,4 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
             uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
-
-
 }
