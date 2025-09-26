@@ -19,7 +19,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 {
     //Controls interface setup
     private HONKInputActions controls;
-    
+
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -37,6 +37,19 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         }
         controls.PlayerControls.Enable();
         //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
+
+        var rebinds = PlayerPrefs.GetString("rebinds");
+        if (!string.IsNullOrEmpty(rebinds))
+            controls.LoadBindingOverridesFromJson(rebinds);
+
+    }
+
+    void RemapButtonClicked(InputAction actionToRebind)
+    {
+
+
+        controls.PlayerControls.RangedAttack.ChangeBinding(0).WithPath(actionToRebind.ToString());
+
     }
 
     public void DisableControls()
@@ -65,15 +78,6 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     {
         movementInput = context.ReadValue<Vector2>();
         Debug.Log(context.ReadValue<Vector2>());
-    }
-
-    void RemapButtonClicked(InputAction actionToRebind)
-    {
-        //Rebinding stuff
-        var rebindOperation = actionToRebind
-            .PerformInteractiveRebinding()
-            .WithControlsExcluding("Mouse")
-            .OnMatchWaitForAnother(0.1f).Start();
     }
 
     public void OnMeleeAttack(InputAction.CallbackContext context)
