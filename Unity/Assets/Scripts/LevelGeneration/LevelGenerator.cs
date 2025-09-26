@@ -32,6 +32,11 @@ using UnityEngine;
 // + added level as member variable
 // + added comments for clarity
 // + fixed exit rotation
+//
+// Ver 0.09: 26/09/2025: Samuel Hogan
+// + Modified level bahaviour to instantiate a gameobject as opposed to a member variable
+// + Added NavMesh baking functionality
+// + Added error catch for LevelBlockSelector in case it's empty
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -52,7 +57,9 @@ public class LevelGenerator : MonoBehaviour
 
     public bool temp_fixedExitBlock = true; // if true, turns cannot be greater than OR equal to length
 
-    public Level level = null;
+    public GameObject levelPrefab;
+
+    //public Level level = null;
 
     bool isGenerated = true;//TODO switch to false
 
@@ -108,7 +115,13 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // create and initialize a new level
-        level = new Level();
+
+        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        if(level == null)
+        {
+            return false;
+        }
         level.InitializeLevel(length);
 
 
@@ -216,7 +229,12 @@ public class LevelGenerator : MonoBehaviour
 
 
         // create a new level
-        level = new Level();
+        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        if (level == null)
+        {
+            return false;
+        }
 
         bool success = true;
 
@@ -370,6 +388,13 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2); // start position on map
         LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
 
+        if(blockSelector == null)
+        {
+            return false;
+        }
+
+        blockSelector.SetLevel(level);
+
         for (int i = 0; i < length; i++)
         {
             int orientation = 0; // initialize orientation
@@ -514,6 +539,9 @@ public class LevelGenerator : MonoBehaviour
 
         // ensure blocks are in the correct world positions
         level.PositionBlocks(this, blockScale);
+
+        level.BakeNavMesh();
+
 
         return true;
     }
