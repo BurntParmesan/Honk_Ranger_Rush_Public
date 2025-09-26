@@ -1,4 +1,4 @@
-using UnityEditor.Experimental.GraphView;
+
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -8,7 +8,10 @@ using UnityEngine;
 //
 // Ver 0.01: 12/09/2025: Samuel Hogan
 // + basic architecture in place, no real functionality yet
-
+//
+//Ver 0.02: 25/09/22: Filipe Botelho
+// + call to GenerateLevelBlock  to generate blocks
+//
 public class LevelBlockSelector : MonoBehaviour
 {
 
@@ -63,7 +66,11 @@ public class LevelBlockSelector : MonoBehaviour
         GameObject levelBlock = Instantiate(levelBlockPrefab, Vector3.zero, Quaternion.identity);
 
         levelBlockPrefab.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
-
+        PlaneLevelBlockGenerator plbg;
+        if (levelBlock.TryGetComponent<PlaneLevelBlockGenerator>(out plbg))
+        {
+            plbg.GenerateLevelBlock();
+        }
         return levelBlock;
     }
 }

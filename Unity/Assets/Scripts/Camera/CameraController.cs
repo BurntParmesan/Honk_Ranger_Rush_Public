@@ -1,8 +1,5 @@
-using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
-using UnityEngine.UI;
 
 
 // File Created: 12/09/2025
@@ -113,7 +110,7 @@ public class CameraController : MonoBehaviour
         // Reads in input values to adjust rotation
         // Mouse/Keyboard: RClick + mouse movement.
         Vector2 xyRotation = context.ReadValue<Vector2>();
-        Debug.Log(currentRotation.x);
+        //Debug.Log(currentRotation.x);
         currentRotation.x = xyRotation.x;
         currentRotation.y = xyRotation.y;
     }

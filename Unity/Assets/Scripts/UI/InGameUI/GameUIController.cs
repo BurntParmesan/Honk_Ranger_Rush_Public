@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
-using System;
-using System.Collections.Generic;
-using UnityEditor.UIElements;
-using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -34,6 +30,10 @@ using Unity.Collections.LowLevel.Unsafe;
 // +Connected weapon ui to player slots A and B
 // +Added ability to equip items, needs to be restricted to only weapons
 // +Connected health bar directly to player health
+//
+// Ver. 0.07: 25/09/2025: Michael Vogl
+// +Added "true" as an argument to RemoveItem() when an item is dropped so that it respawns into the world
+// +Changed "RemoveItem()" to "EquipItem()" in the use item function
 
 public class GameUIController : MonoBehaviour
 {
@@ -257,9 +257,14 @@ public class GameUIController : MonoBehaviour
         if (SelectedItem != null) {
             if(true){
                 //item is a weapon
+                var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
                 gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
-                SelectedItem.RemoveItem();
-                SelectedItem = null;
+                SelectedItem.EquipItem(gameManager);
+                if (tempStorage != null)
+                {
+                    SelectedItem.StoreItem(tempStorage);
+
+                }
                 BuildInventoryGrid();
 
             }
@@ -270,7 +275,7 @@ public class GameUIController : MonoBehaviour
     {
         if(SelectedItem != null)
         {
-            SelectedItem.RemoveItem();
+            SelectedItem.RemoveItem(true);
             SelectedItem = null;
             BuildInventoryGrid();
         }

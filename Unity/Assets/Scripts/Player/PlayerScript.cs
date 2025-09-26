@@ -1,15 +1,8 @@
 using EditorStyles;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using Unity.AppUI.Editor;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 // File Created: 08/09/2025
 // Author: Patrick McLaren
@@ -59,6 +52,13 @@ using UnityEngine.UIElements;
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
 // TODO: Add way to recognize held weapon on Attack()
 
+// Ver 0.0.10 23/09/2025: Félix Turgeon
+// +reworked movement slightly
+// -Reverted changes to picking up items, as it broke the inventory
+
+// Ver 0.0.11: 25/09/2025: Michael Vogl
+// + Removed the temporary Interact() function, as everything has been switched over to input callbacks
+// + Added reference to the player's right hand, which can be set in the inspector
 
 public class PlayerScript : MonoBehaviour
 {
@@ -73,11 +73,14 @@ public class PlayerScript : MonoBehaviour
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
 
     private float dashTimer;
+    private Vector3 moveVector;
 
     //Item Interaction
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public Transform playerHand;
+    public WorldItem heldItem;
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -106,17 +109,17 @@ public class PlayerScript : MonoBehaviour
     public void Init(PlayerInstance instance)
     {
         myPlayerInstance = instance;
+        myPlayerInstance.playerScript = this;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
         // Handle movement
-        tempMove(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0));
+        tempMove();
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
-        Interact();
 
         if (dashTimer > 0.0f)
         {
@@ -124,17 +127,16 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
-    void tempMove(Vector3 moveVector)
+    void tempMove()
     {
         if (moveVector != Vector3.zero)
         {
             moveVector.z = moveVector.y;
             //Added this for world space movement (movement follows camera look direction
-            moveVector = Camera.main.transform.TransformDirection(moveVector);
-            moveVector.y = 0;
-            tempRotate(moveVector);
-            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
-
+            Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
+            camMoveVector.y = 0;
+            transform.position += camMoveVector * movementSpeed * Time.fixedDeltaTime;
+            tempRotate(camMoveVector);
         }
     }
 
@@ -151,25 +153,31 @@ public class PlayerScript : MonoBehaviour
     // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
     public void OnMove(InputAction.CallbackContext context)
     {
-        Vector3 moveVector = context.ReadValue<Vector3>();
-        moveVector.z = moveVector.y;
-        moveVector.y = 0;
-
-        if (moveVector != Vector3.zero)
+        if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
         {
-            transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+
+            //if (moveVector != Vector3.zero)
+            //{
+            //    moveVector.z = moveVector.y;
+            //    //Added this for world space movement (movement follows camera look direction
+            //    moveVector = Camera.main.transform.TransformDirection(moveVector);
+            //    moveVector.y = 0;
+            //    transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
+            //    tempRotate(moveVector);
+            //}
         }
     }
 
     // Rotates the player according to direction using a Slerp
     public void OnRotate(InputAction.CallbackContext context)
     {
-        Vector3 moveVector = context.ReadValue<Vector3>();
-        if (moveVector != Vector3.zero)
-        {
-            float angle = Mathf.Atan2(moveVector.y, moveVector.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0.0f, -angle, 0.0f), Time.fixedDeltaTime * rotationSpeed);
-        }
+        //if (moveVector != Vector3.zero)
+        //{
+        //    Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
+        //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
+        //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+        //}
     }
 
     //////////////////////////////////////////////////////////
@@ -180,25 +188,14 @@ public class PlayerScript : MonoBehaviour
     public void OnInteract(InputAction.CallbackContext context)
     {
         bool hasInteracted = context.ReadValueAsButton();
-
         if (hasInteracted && playerInteractionTrigger.ItemPresent())
-        {
-            inventorySlotA.StoreItem(playerInteractionTrigger.ActiveObject.MyInstance);
-            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-        }
-    }
-
-    //Temporary thing for handling item interaction while we don't have a PlayerInput module anywhere for callbacks
-    void Interact()
-    {
-        //Was the interact key pressed, and is there an item present?
-        if (interAction.ReadValue<float>() > 0.1f && playerInteractionTrigger.ItemPresent())
         {
             //Add the item. If it returns true, it was a success. Otherwise, there was no space
             if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
             {
-                Debug.Log("Item \"" + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + "\" added to player's inventory");
+                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
                 Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
             }
             else
             {
@@ -253,6 +250,7 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
@@ -379,4 +377,5 @@ public class PlayerScript : MonoBehaviour
             serializedObject.ApplyModifiedProperties();
         }
     }
+#endif
 }
