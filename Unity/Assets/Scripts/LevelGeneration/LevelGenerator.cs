@@ -523,13 +523,13 @@ public class LevelGenerator : MonoBehaviour
 
     void GenerateLevelBlockEnviroment()
     {
-        foreach (var block in level.Blocks)
-        {
-            LevelBlockGenerator lbg;
-            if (block.TryGetComponent<LevelBlockGenerator>(out lbg))
-            {
-                lbg.GenerateLevelBlock();
-            }
-        }
+        //foreach (var block in level.Blocks)
+        //{
+        //    PlaneLevelBlockGenerator lbg;
+        //    if (block.TryGetComponent<PlaneLevelBlockGenerator>(out lbg))
+        //    {
+        //        lbg.GenerateLevelBlock();
+        //    }
+        //}
     }
 }

@@ -71,8 +71,8 @@ public class LevelBlockGenerator : MonoBehaviour
 
     int terrainPathIndex;
     int terrainEnviromentIndex;
-    List<SEnviromentArea> envAreaList;
-    SEnviromentArea envArea;
+    List<SEnviromentArea2> envAreaList;
+    SEnviromentArea2 envArea;
 
     private void Awake()
     {
@@ -80,7 +80,7 @@ public class LevelBlockGenerator : MonoBehaviour
         ////levelTerrain = GetComponent<Terrain>();
         //terrainData = levelTerrain.terrainData;
         ////terrainData.size = new Vector3(blockWidth, blockHeight, blockLength);
-        //envAreaList = new List<SEnviromentArea>();
+        //envAreaList = new List<SEnviromentArea2>();
 
         ////use box colliders to create an area to spawn the enviroment assests and prevent the player from leaving the path
         //BoxCollider[] boxList = GetComponents<BoxCollider>();
@@ -149,7 +149,7 @@ public class LevelBlockGenerator : MonoBehaviour
         //levelTerrain = GetComponent<Terrain>();
         terrainData = levelTerrain.terrainData;
         //terrainData.size = new Vector3(blockWidth, blockHeight, blockLength);
-        envAreaList = new List<SEnviromentArea>();
+        envAreaList = new List<SEnviromentArea2>();
 
         //use box colliders to create an area to spawn the enviroment assests and prevent the player from leaving the path
         BoxCollider[] boxList = GetComponents<BoxCollider>();
