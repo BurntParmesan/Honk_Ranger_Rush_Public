@@ -66,6 +66,9 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     [SerializeField] float rockMaxSize = 10f;
     [SerializeField] List<GameObject> rockPrefabList;
 
+    [Header("Border Settings")]
+    [SerializeField] List<GameObject> borderPrefabList;
+
     [Header("Biome Settings")]
     [SerializeField] EBiome currentBiome = EBiome.Forest;
     [Range(0, 10)]
