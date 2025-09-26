@@ -102,7 +102,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""MeleeAttack"",
+                    ""name"": ""SlotA"",
                     ""type"": ""Button"",
                     ""id"": ""c361399a-0048-487f-9d2f-384ee3fba659"",
                     ""expectedControlType"": """",
@@ -111,7 +111,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""RangedAttack"",
+                    ""name"": ""SlotB"",
                     ""type"": ""Button"",
                     ""id"": ""68865b68-17b7-4022-9f0e-2860ceb44273"",
                     ""expectedControlType"": """",
@@ -248,7 +248,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""MeleeAttack"",
+                    ""action"": ""SlotA"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -259,7 +259,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""RangedAttack"",
+                    ""action"": ""SlotB"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -337,8 +337,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         // PlayerControls
         m_PlayerControls = asset.FindActionMap("PlayerControls", throwIfNotFound: true);
         m_PlayerControls_Movement = m_PlayerControls.FindAction("Movement", throwIfNotFound: true);
-        m_PlayerControls_MeleeAttack = m_PlayerControls.FindAction("MeleeAttack", throwIfNotFound: true);
-        m_PlayerControls_RangedAttack = m_PlayerControls.FindAction("RangedAttack", throwIfNotFound: true);
+        m_PlayerControls_SlotA = m_PlayerControls.FindAction("SlotA", throwIfNotFound: true);
+        m_PlayerControls_SlotB = m_PlayerControls.FindAction("SlotB", throwIfNotFound: true);
         m_PlayerControls_Interact = m_PlayerControls.FindAction("Interact", throwIfNotFound: true);
         m_PlayerControls_Dash = m_PlayerControls.FindAction("Dash", throwIfNotFound: true);
         m_PlayerControls_Shield = m_PlayerControls.FindAction("Shield", throwIfNotFound: true);
@@ -426,8 +426,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputActionMap m_PlayerControls;
     private List<IPlayerControlsActions> m_PlayerControlsActionsCallbackInterfaces = new List<IPlayerControlsActions>();
     private readonly InputAction m_PlayerControls_Movement;
-    private readonly InputAction m_PlayerControls_MeleeAttack;
-    private readonly InputAction m_PlayerControls_RangedAttack;
+    private readonly InputAction m_PlayerControls_SlotA;
+    private readonly InputAction m_PlayerControls_SlotB;
     private readonly InputAction m_PlayerControls_Interact;
     private readonly InputAction m_PlayerControls_Dash;
     private readonly InputAction m_PlayerControls_Shield;
@@ -450,13 +450,13 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Movement => m_Wrapper.m_PlayerControls_Movement;
         /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/MeleeAttack".
+        /// Provides access to the underlying input action "PlayerControls/SlotA".
         /// </summary>
-        public InputAction @MeleeAttack => m_Wrapper.m_PlayerControls_MeleeAttack;
+        public InputAction @SlotA => m_Wrapper.m_PlayerControls_SlotA;
         /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/RangedAttack".
+        /// Provides access to the underlying input action "PlayerControls/SlotB".
         /// </summary>
-        public InputAction @RangedAttack => m_Wrapper.m_PlayerControls_RangedAttack;
+        public InputAction @SlotB => m_Wrapper.m_PlayerControls_SlotB;
         /// <summary>
         /// Provides access to the underlying input action "PlayerControls/Interact".
         /// </summary>
@@ -510,12 +510,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Movement.started += instance.OnMovement;
             @Movement.performed += instance.OnMovement;
             @Movement.canceled += instance.OnMovement;
-            @MeleeAttack.started += instance.OnMeleeAttack;
-            @MeleeAttack.performed += instance.OnMeleeAttack;
-            @MeleeAttack.canceled += instance.OnMeleeAttack;
-            @RangedAttack.started += instance.OnRangedAttack;
-            @RangedAttack.performed += instance.OnRangedAttack;
-            @RangedAttack.canceled += instance.OnRangedAttack;
+            @SlotA.started += instance.OnSlotA;
+            @SlotA.performed += instance.OnSlotA;
+            @SlotA.canceled += instance.OnSlotA;
+            @SlotB.started += instance.OnSlotB;
+            @SlotB.performed += instance.OnSlotB;
+            @SlotB.canceled += instance.OnSlotB;
             @Interact.started += instance.OnInteract;
             @Interact.performed += instance.OnInteract;
             @Interact.canceled += instance.OnInteract;
@@ -548,12 +548,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Movement.started -= instance.OnMovement;
             @Movement.performed -= instance.OnMovement;
             @Movement.canceled -= instance.OnMovement;
-            @MeleeAttack.started -= instance.OnMeleeAttack;
-            @MeleeAttack.performed -= instance.OnMeleeAttack;
-            @MeleeAttack.canceled -= instance.OnMeleeAttack;
-            @RangedAttack.started -= instance.OnRangedAttack;
-            @RangedAttack.performed -= instance.OnRangedAttack;
-            @RangedAttack.canceled -= instance.OnRangedAttack;
+            @SlotA.started -= instance.OnSlotA;
+            @SlotA.performed -= instance.OnSlotA;
+            @SlotA.canceled -= instance.OnSlotA;
+            @SlotB.started -= instance.OnSlotB;
+            @SlotB.performed -= instance.OnSlotB;
+            @SlotB.canceled -= instance.OnSlotB;
             @Interact.started -= instance.OnInteract;
             @Interact.performed -= instance.OnInteract;
             @Interact.canceled -= instance.OnInteract;
@@ -620,19 +620,19 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnMovement(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "MeleeAttack" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "SlotA" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnMeleeAttack(InputAction.CallbackContext context);
+        void OnSlotA(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "RangedAttack" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "SlotB" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnRangedAttack(InputAction.CallbackContext context);
+        void OnSlotB(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

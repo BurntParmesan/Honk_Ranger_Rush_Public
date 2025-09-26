@@ -18,6 +18,7 @@ using UnityEngine.UI;
 public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //Controls interface setup
+    public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
 
     //Movement Direction 
@@ -38,9 +39,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         controls.PlayerControls.Enable();
         //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
 
-        var rebinds = PlayerPrefs.GetString("rebinds");
-        if (!string.IsNullOrEmpty(rebinds))
-            controls.LoadBindingOverridesFromJson(rebinds);
+        //var rebinds = PlayerPrefs.GetString("rebinds");
+        //if (!string.IsNullOrEmpty(rebinds))
+            //controls.LoadBindingOverridesFromJson(rebinds);
 
     }
 
@@ -48,8 +49,8 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     {
 
 
-        controls.PlayerControls.RangedAttack.ChangeBinding(0).WithPath(actionToRebind.ToString());
-
+        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
+        //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }
 
     public void DisableControls()
@@ -80,17 +81,21 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         Debug.Log(context.ReadValue<Vector2>());
     }
 
-    public void OnMeleeAttack(InputAction.CallbackContext context)
+    public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
 
         Debug.Log("melee weapon");
+
+        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+
     }
 
-    public void OnRangedAttack(InputAction.CallbackContext context)
+    public void OnSlotB(InputAction.CallbackContext context)
     {
+        Debug.Log("ranged weapon");
         holdingFireRanged = context.ReadValueAsButton();
     }
 

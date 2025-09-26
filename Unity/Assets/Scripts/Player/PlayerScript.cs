@@ -65,6 +65,7 @@ public class PlayerScript : MonoBehaviour
     public PlayerInstance myPlayerInstance;
 
     //For player movement
+    public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
