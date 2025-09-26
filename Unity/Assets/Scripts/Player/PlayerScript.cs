@@ -1,15 +1,8 @@
 using EditorStyles;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using Unity.AppUI.Editor;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 
 // File Created: 08/09/2025
 // Author: Patrick McLaren
@@ -63,6 +56,10 @@ using UnityEngine.UIElements;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
+// Ver 0.0.11: 25/09/2025: Michael Vogl
+// + Removed the temporary Interact() function, as everything has been switched over to input callbacks
+// + Added reference to the player's right hand, which can be set in the inspector
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
@@ -82,6 +79,8 @@ public class PlayerScript : MonoBehaviour
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public Transform playerHand;
+    public WorldItem heldItem;
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -110,6 +109,7 @@ public class PlayerScript : MonoBehaviour
     public void Init(PlayerInstance instance)
     {
         myPlayerInstance = instance;
+        myPlayerInstance.playerScript = this;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -120,7 +120,6 @@ public class PlayerScript : MonoBehaviour
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
-        Interact();
 
         if (dashTimer > 0.0f)
         {
@@ -207,27 +206,6 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
-    //Temporary thing for handling item interaction while we don't have a PlayerInput module anywhere for callbacks
-    void Interact()
-    {
-        //Was the interact key pressed, and is there an item present?
-        if (interAction.ReadValue<float>() > 0.1f && playerInteractionTrigger.ItemPresent())
-        {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
-            {
-                Debug.Log("Item \"" + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + "\" added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
-
-            RefreshItemInteraction(true);
-        }
-    }
-
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
      * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff                            
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
@@ -272,6 +250,7 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
@@ -398,4 +377,5 @@ public class PlayerScript : MonoBehaviour
             serializedObject.ApplyModifiedProperties();
         }
     }
+#endif
 }

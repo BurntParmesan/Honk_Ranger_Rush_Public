@@ -1,6 +1,4 @@
-using System.Drawing;
 using UnityEditor;
-using UnityEngine;
 using UnityEngine.UIElements;
 // File Created: 13/09/2025
 // Author: Félix Turgeon
@@ -14,7 +12,7 @@ using UnityEngine.UIElements;
 // -Disabled most converters as they're no longer compatible
 public class GameUIConverters
 {
-    [InitializeOnLoadMethod]
+    //[InitializeOnLoadMethod]
     public static void InitConverters()
     {
 

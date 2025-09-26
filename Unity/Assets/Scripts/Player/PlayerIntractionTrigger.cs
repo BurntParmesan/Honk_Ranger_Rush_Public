@@ -12,9 +12,6 @@
 // +Materials are now switched for debugging when an object is present
 
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 
 public class PlayerInteractionTrigger : MonoBehaviour
 {

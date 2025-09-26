@@ -1,21 +1,8 @@
 using MapButtonInterface;
-using Mono.Cecil.Cil;
-using NUnit.Framework;
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
-using Unity.VisualScripting;
-using UnityEditor;
-using UnityEditor.Experimental.GraphView;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.InputSystem.HID;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.XR;
-using static UnityEditor.MaterialProperty;
-using static UnityEngine.Rendering.HighDefinition.CameraSettings;
 
 // File Created: 25/09/13
 // Author: Filipe Botelho

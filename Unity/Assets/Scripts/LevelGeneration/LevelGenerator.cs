@@ -1,6 +1,4 @@
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using UnityEngine.Timeline;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -40,7 +38,6 @@ using UnityEngine.Timeline;
 // + Added NavMesh baking functionality
 // + Added error catch for LevelBlockSelector in case it's empty
 
-
 public class LevelGenerator : MonoBehaviour
 {
     //LevelBlockSelector levelBlockSelector;
@@ -63,6 +60,8 @@ public class LevelGenerator : MonoBehaviour
     public GameObject levelPrefab;
 
     //public Level level = null;
+
+    bool isGenerated = true;//TODO switch to false
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -88,7 +87,13 @@ public class LevelGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        if (!isGenerated)
+        {
+            Debug.Log("Level Generator");
+            EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+            enemyManager.SpawnEnemies();
+            isGenerated = true;
+        }
     }
 
 
@@ -160,7 +165,6 @@ public class LevelGenerator : MonoBehaviour
 
         // ensure blocks are in the correct world positions
         level.PositionBlocks(this, blockScale);
-
         return true;
     }
 
@@ -240,7 +244,6 @@ public class LevelGenerator : MonoBehaviour
             success = true; // bool must be reset each attempt
 
             level.InitializeLevel(length);
-
             level.CachePosition((length + 1) / 2, (length + 1) / 2); // first position is fixed as center of map
             Vector2Int nextBlock = new Vector2Int((length + 1) / 2, (length + 1) / 2);
 
@@ -273,7 +276,6 @@ public class LevelGenerator : MonoBehaviour
                                 break;
                             }
                     }
-
                     if (level.CheckPosition(nextBlock.x, nextBlock.y)) // ensure that block in front of block is safe
                     {
                         level.CachePosition(nextBlock.x, nextBlock.y); // mark that block as occupied
@@ -332,7 +334,6 @@ public class LevelGenerator : MonoBehaviour
                             int temp_bp = 5;
                             temp_bp += 72;
                         }
-
                         if (level.CheckPosition(nextBlock.x, nextBlock.y, dirToCheck)) // check the block in the designated direction
                         {
                             switch (dirToCheck)
@@ -397,7 +398,6 @@ public class LevelGenerator : MonoBehaviour
         for (int i = 0; i < length; i++)
         {
             int orientation = 0; // initialize orientation
-
             EBlockJointDirection lastDirection = EBlockJointDirection.North; // initialize last direction
             if (i == 0)
             {
@@ -545,4 +545,5 @@ public class LevelGenerator : MonoBehaviour
 
         return true;
     }
+
 }
