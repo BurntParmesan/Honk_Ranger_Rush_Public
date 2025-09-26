@@ -1072,6 +1072,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: OverworldMapContainer
       objectReference: {fileID: 0}
+    - target: {fileID: 2367457399205960096, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -813.0002
+      objectReference: {fileID: 0}
     - target: {fileID: 2866365131330629296, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
       propertyPath: mapCam
       value: 
@@ -1197,6 +1201,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 4ead47aea19ae9b458272e6479034945, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -6319199260136789031, guid: 4197afe31f9bc1e419ad2dcb6b941454, type: 3}
     - target: {fileID: 919132149155446097, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_Name
       value: The Sky Itself
@@ -2043,6 +2051,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 90
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
   playerRespawnLocation: {x: 0, y: 0.51, z: 0}
   temp_alwaysLoadPlayer: 1
   gameState: 0
@@ -2379,6 +2397,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: e5f044bcdb44caa428b128b5d2676695, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     - target: {fileID: 919132149155446097, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_Name
       value: Skybox Layer
@@ -2408,15 +2430,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3.5
+      value: 4.3869
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.57
+      value: 5.7212405
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.z
-      value: 3.5
+      value: 4.3869
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2424,7 +2446,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.00000096658
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2462,6 +2484,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 3df1f342b0890694e97438d94531a759, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     - target: {fileID: 919132149155446097, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_Name
       value: Skybox Layer 2
