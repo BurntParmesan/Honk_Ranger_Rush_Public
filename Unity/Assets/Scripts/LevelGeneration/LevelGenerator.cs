@@ -54,7 +54,7 @@ public class LevelGenerator : MonoBehaviour
 
     public Level level = null;
 
-    bool isGenerated = false;
+    bool isGenerated = true;//TODO switch to false
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -152,7 +152,6 @@ public class LevelGenerator : MonoBehaviour
 
         // ensure blocks are in the correct world positions
         level.PositionBlocks(this, blockScale);
-
         return true;
     }
 
@@ -518,4 +517,5 @@ public class LevelGenerator : MonoBehaviour
 
         return true;
     }
+
 }
