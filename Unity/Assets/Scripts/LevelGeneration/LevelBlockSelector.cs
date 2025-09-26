@@ -66,10 +66,10 @@ public class LevelBlockSelector : MonoBehaviour
         GameObject levelBlock = Instantiate(levelBlockPrefab, Vector3.zero, Quaternion.identity);
 
         levelBlockPrefab.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
-        PlaneLevelBlockGenerator lbg;
-        if (levelBlock.TryGetComponent<PlaneLevelBlockGenerator>(out lbg))
+        PlaneLevelBlockGenerator plbg;
+        if (levelBlock.TryGetComponent<PlaneLevelBlockGenerator>(out plbg))
         {
-            lbg.GenerateLevelBlock();
+            plbg.GenerateLevelBlock();
         }
         return levelBlock;
     }

@@ -152,7 +152,6 @@ public class LevelGenerator : MonoBehaviour
 
         // ensure blocks are in the correct world positions
         level.PositionBlocks(this, blockScale);
-        GenerateLevelBlockEnviroment();
         return true;
     }
 
@@ -516,20 +515,7 @@ public class LevelGenerator : MonoBehaviour
         // ensure blocks are in the correct world positions
         level.PositionBlocks(this, blockScale);
 
-        GenerateLevelBlockEnviroment();
-
         return true;
     }
 
-    void GenerateLevelBlockEnviroment()
-    {
-        //foreach (var block in level.Blocks)
-        //{
-        //    PlaneLevelBlockGenerator lbg;
-        //    if (block.TryGetComponent<PlaneLevelBlockGenerator>(out lbg))
-        //    {
-        //        lbg.GenerateLevelBlock();
-        //    }
-        //}
-    }
 }
