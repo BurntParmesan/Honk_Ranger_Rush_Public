@@ -1,4 +1,6 @@
 using EditorStyles;
+using Unity.Mathematics.Geometry;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -56,11 +58,24 @@ using UnityEngine.UI;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
+// Vert 0.0.11 26/09/2025: Patrick McLaren
+// + Added Konstantin's Movement Code + Ground Variables
+// + Added new Rotation Function
+// TODO: Fix the rotation function. Doesn't work.
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
 
     //For player movement
+    public Vector3 GroundVelocity { get; private set; }
+    public Vector3 GroundAngularVelocity { get; private set; }
+    public Vector3 GroundNormal { get; private set; }
+
+    public float GroundMoveAccel = 10.0f;
+    public float GroundMaxSpeed = 10.0f;
+    public float GroundStopEaseSpeed = 10.0f;
+
     private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
@@ -70,6 +85,7 @@ public class PlayerScript : MonoBehaviour
 
     private float dashTimer;
     private Vector3 moveVector;
+    private Vector3 playerVelocity;
 
     //Item Interaction
     private InputAction interAction;
@@ -98,6 +114,8 @@ public class PlayerScript : MonoBehaviour
 
         //Initialize the player's inventory
         playerInventory.Init();
+
+        playerVelocity = Vector3.zero;
     }
 
     public void Init(PlayerInstance instance)
@@ -109,8 +127,10 @@ public class PlayerScript : MonoBehaviour
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
+        playerVelocity = rigidbody.linearVelocity;
+
         // Handle movement
-        //tempMove();
+        MoveRigidbody();
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
@@ -122,6 +142,39 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+    void MoveRigidbody()
+    {
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            Vector3 localVelocity = playerVelocity - GroundVelocity;
+            Vector3 moveAccel = CalcMoveAccel(moveVector);
+
+            Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
+            groundTangent.Normalize();
+            moveAccel = groundTangent;
+
+            Vector3 velAlongMoveDir = Vector3.Project(localVelocity, moveAccel);
+
+            if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
+            {
+                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+            }
+            else
+            {
+                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+            }
+
+            moveAccel *= GroundMoveAccel;
+            localVelocity += moveAccel * Time.fixedDeltaTime;
+            localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
+            playerVelocity = localVelocity + GroundVelocity;
+        }
+
+        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
+        rigidbody.AddForce(velocityDiff * 10, ForceMode.VelocityChange);
+        RotateRigidbody();
+    }
+
     void tempMove()
     {
         if (moveVector != Vector3.zero)
@@ -131,7 +184,16 @@ public class PlayerScript : MonoBehaviour
             Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
             camMoveVector.y = 0;
             transform.position += camMoveVector * movementSpeed * Time.fixedDeltaTime;
-            tempRotate(camMoveVector);
+        }
+    }
+
+    void RotateRigidbody()
+    {
+        if (moveVector != Vector3.zero)
+        {
+            Vector3 rotation = moveVector;
+            rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+            //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
         }
     }
 
@@ -150,9 +212,10 @@ public class PlayerScript : MonoBehaviour
     {
         if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
         {
-            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+            moveVector = new Vector3(context.ReadValue<Vector2>().x, 0, context.ReadValue<Vector2>().y).normalized;
+            print("read context: " + moveVector);
 
-            if (moveVector != Vector3.zero)
+            /*if (moveVector != Vector3.zero)
             {
                 moveVector.z = moveVector.y;
                 //Added this for world space movement (movement follows camera look direction
@@ -160,7 +223,7 @@ public class PlayerScript : MonoBehaviour
                 moveVector.y = 0;
                 transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
                 tempRotate(moveVector);
-            }
+            }*/
         }
     }
 
@@ -173,6 +236,13 @@ public class PlayerScript : MonoBehaviour
         //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
         //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
         //}
+    }
+
+    Vector3 CalcMoveAccel(Vector3 moveVector)
+    {
+        Vector3 moveAccel = moveVector;
+        moveAccel = transform.TransformDirection(moveAccel);
+        return moveAccel;
     }
 
     //////////////////////////////////////////////////////////
