@@ -21,7 +21,6 @@ public class LevelBlockSelector : MonoBehaviour
     public GameObject TestExitBlock;
 
     Level level;
-
     public void SetLevel (Level level) {  this.level = level; }
     public Level GetLevel () { return level; }
 
