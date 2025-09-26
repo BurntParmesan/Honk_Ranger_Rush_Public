@@ -56,6 +56,10 @@ using UnityEngine.UI;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
+// Ver 0.0.11: 25/09/2025: Michael Vogl
+// + Removed the temporary Interact() function, as everything has been switched over to input callbacks
+// + Added reference to the player's right hand, which can be set in the inspector
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
@@ -75,6 +79,8 @@ public class PlayerScript : MonoBehaviour
     private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public Transform playerHand;
+    public WorldItem heldItem;
 
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
@@ -114,7 +120,6 @@ public class PlayerScript : MonoBehaviour
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
-        Interact();
 
         if (dashTimer > 0.0f)
         {
@@ -191,27 +196,6 @@ public class PlayerScript : MonoBehaviour
                 Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
                 Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                 playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
-
-            RefreshItemInteraction(true);
-        }
-    }
-
-    //Temporary thing for handling item interaction while we don't have a PlayerInput module anywhere for callbacks
-    void Interact()
-    {
-        //Was the interact key pressed, and is there an item present?
-        if (interAction.ReadValue<float>() > 0.1f && playerInteractionTrigger.ItemPresent())
-        {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
-            {
-                Debug.Log("Item \"" + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + "\" added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
             }
             else
             {
