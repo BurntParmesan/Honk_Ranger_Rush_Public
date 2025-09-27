@@ -4,13 +4,137 @@
 //
 // Ver. 0.01: 12/09/2025: Michael Vogl
 // +Features present in the initial version are listed here.
+//
+// Ver 0.02: 25/09/2025: Daniel Azevedo
+// + Starting to reshape how our movement looks to resemble how Konstantine taught us
+// + Inherited from Interface made from Input action event
+// + Implemented button holding functionality
 
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class PlayerController : MonoBehaviour
+//https://docs.unity3d.com/Packages/com.unity.inputsystem@1.5/manual/Concepts.html <- stuff i worked on
+public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
+    //Controls interface setup
+    public HONKInputActions Controls { get { return controls; } }
+    private HONKInputActions controls;
+
+    //Movement Direction 
+    public Vector2 MovementInput { get { return movementInput; } }
+    private Vector2 movementInput;
+
+    //Holdable buttons
+    private bool holdingShield;
+    private bool holdingFireRanged;
+
+    public void Init()
+    {
+        if (controls == null)
+        {
+            controls = new HONKInputActions();
+            controls.PlayerControls.SetCallbacks(this);
+        }
+        controls.PlayerControls.Enable();
+        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
+
+        //var rebinds = PlayerPrefs.GetString("rebinds");
+        //if (!string.IsNullOrEmpty(rebinds))
+            //controls.LoadBindingOverridesFromJson(rebinds);
+
+    }
+
+    void RemapButtonClicked(InputAction actionToRebind)
+    {
+
+
+        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
+        //controls.PlayerControls.SlotB.ChangeBindingWithPath
+    }
+
+    public void DisableControls()
+    {
+        controls.PlayerControls.Disable();
+    }
+
+    void Update()
+    {
+        CallHoldableButtonActions();
+    }
+
+    void CallHoldableButtonActions()
+    {
+        if (holdingShield)
+            Debug.Log("HoldingShield");
+
+        if (holdingFireRanged)
+            Debug.Log("range weapon");
+
+
+    }
+
+    //This is the Input actions function
+    public void OnMovement(InputAction.CallbackContext context)
+    {
+        movementInput = context.ReadValue<Vector2>();
+        Debug.Log(context.ReadValue<Vector2>());
+    }
+
+    public void OnSlotA(InputAction.CallbackContext context)
+    {
+        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("melee weapon");
+
+        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+
+    }
+
+    public void OnSlotB(InputAction.CallbackContext context)
+    {
+        Debug.Log("ranged weapon");
+        holdingFireRanged = context.ReadValueAsButton();
+    }
+
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Dash");
+    }
+
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        holdingShield = context.ReadValueAsButton();
+    }
+
+    public void OnThrowItem(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Throw Item");
+    }
+
+    public void OnOpenInventory(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenInventory");
+    }
+    public void OnOpenMenu(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenMenu");
+    }
+
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
@@ -23,9 +147,12 @@ public class PlayerController : MonoBehaviour
     //Item Interaction Input Handling
     public void OnInteract(InputAction.CallbackContext context)
     {
-        bool hasInteracted = context.ReadValueAsButton();
+        if (!context.ReadValueAsButton())
+            return;
 
-        if (hasInteracted)
+        Debug.Log("Interact");
+
+        if (context.ReadValueAsButton())
         {
 
         }

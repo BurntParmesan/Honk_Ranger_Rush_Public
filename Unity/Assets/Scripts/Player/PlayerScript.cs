@@ -54,11 +54,14 @@ using UnityEngine.UI;
 // TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
 // TODO: Add way to recognize held weapon on Attack()
 
-// Ver 0.0.10 23/09/2025: Félix Turgeon
+// Ver 0.0.10 23/09/2025: Fï¿½lix Turgeon
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
-// Vert 0.0.11 26/09/2025: Patrick McLaren
+// Ver 0.0.11 23/09/2025: Daniel Azevedo
+// +Changed the get movement vector to recieve movement from the controller
+
+// Vert 0.0.12 26/09/2025: Patrick McLaren
 // + Added Konstantin's Movement Code + Ground Variables
 // + Added new Rotation Function
 // TODO: Fix the rotation function. Doesn't work.
@@ -76,6 +79,8 @@ public class PlayerScript : MonoBehaviour
     public float GroundMaxSpeed = 10.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
+
+    public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
@@ -106,6 +111,7 @@ public class PlayerScript : MonoBehaviour
     {
         // Grabs PlayerController component
         playerController = GetComponent<PlayerController>();
+        playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -122,6 +128,11 @@ public class PlayerScript : MonoBehaviour
     {
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+    }
+
+    private void Update()
+    {
+        moveVector = playerController.MovementInput;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -179,6 +190,7 @@ public class PlayerScript : MonoBehaviour
     {
         if (moveVector != Vector3.zero)
         {
+            
             moveVector.z = moveVector.y;
             //Added this for world space movement (movement follows camera look direction
             Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
@@ -214,6 +226,8 @@ public class PlayerScript : MonoBehaviour
         {
             moveVector = new Vector3(context.ReadValue<Vector2>().x, 0, context.ReadValue<Vector2>().y).normalized;
             print("read context: " + moveVector);
+
+            //moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
 
             /*if (moveVector != Vector3.zero)
             {
