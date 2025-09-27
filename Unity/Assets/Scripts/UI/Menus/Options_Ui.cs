@@ -69,17 +69,17 @@ public class Options_Ui : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (controls == null)
-        {
-            PlayerController controller = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
-            if (controller != null)
-            {
+        //if (controls == null)
+        //{
+        //    PlayerController controller = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+        //    if (controller != null)
+        //    {
 
-                controls = controller.Controls;
-                if (controls != null)
-                    Debug.Log("controls found");
-            }
-        }
+        //        controls = controller.Controls;
+        //        if (controls != null)
+        //            Debug.Log("controls found");
+        //    }
+        //}
 
     }
 
