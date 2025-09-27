@@ -3,6 +3,7 @@ using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
 using System;
+using Unity.VisualScripting;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -248,24 +249,35 @@ public class GameUIController : MonoBehaviour
 
         }
     }
-    
+
     void UseSelectedItem()
     {
-        if (SelectedItem != null) {
-            if(true){
-                //item is a weapon
+        if (SelectedItem != null && SelectedItem.isOccupied())
+        {
+            if (SelectedItem.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+            {
+                EquipSelectedItem();
+            }
+            else
+            {
+                //use item
+            }
+        }
+    }
+    void EquipSelectedItem()
+    {
                 var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
                 gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
-                SelectedItem.EquipItem(gameManager);
+                //added remove item back in, to avoid duplication when equiping items - FT
+                SelectedItem.RemoveItem(false);
+                gameManager.PlayerList[0].inventorySlotA.EquipItem(gameManager);
+
                 if (tempStorage != null)
                 {
                     SelectedItem.StoreItem(tempStorage);
-
                 }
                 BuildInventoryGrid();
 
-            }
-        }
     }
 
     void TossSelectedItem()
