@@ -1,3 +1,4 @@
+using NUnit.Framework.Internal;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -30,8 +31,13 @@ using static Unity.Collections.AllocatorManager;
 //TODO add more assests
 public struct SEnviromentArea2
 { 
-    public Vector2 startPoint {  get; set; }
-    public Vector2 endPoint { get; set; }
+    //public Vector2 startPoint {  get; set; }
+    //public Vector2 endPoint { get; set; }
+
+    public Vector3 bottomFrontLeftCorner { get; set; }
+    public Vector3 bottomFrontRightCorner { get; set; }
+    public Vector3 bottomBackLeftCorner { get; set; }
+    public Vector3 bottomBackRightCorner { get; set; }
 }
 
 public enum EBiome2
@@ -66,8 +72,23 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     [SerializeField] float rockMaxSize = 10f;
     [SerializeField] List<GameObject> rockPrefabList;
 
-    [Header("Border Settings")]
-    [SerializeField] List<GameObject> borderPrefabList;
+    [Header("Boundary Settings")]
+    [Range(0, 10)]
+    [SerializeField] int numberOfBoundary = 2;
+    [Range(0, 100)]
+    [SerializeField] int fenceVSWallProbability = 80;
+    [SerializeField] GameObject fencePrefab;
+    [Range(0,100)]
+    [SerializeField] int fenceProbability = 80;
+    [SerializeField] GameObject brokenFencePrefab;
+    [Range(0, 100)]
+    [SerializeField] int brokenFenceProbability = 20;
+    [SerializeField] GameObject wallPrefab;
+    [Range(0, 100)]
+    [SerializeField] int wallProbability = 50;
+    [SerializeField] GameObject brokenWallPrefab;
+    [Range(0, 100)]
+    [SerializeField] int brokenWallProbability = 50;
 
     [Header("Biome Settings")]
     [SerializeField] EBiome currentBiome = EBiome.Forest;
@@ -100,8 +121,10 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     {
         SwitchBiome(currentBiome);
         InitilizeTerrain();
-        GenerateEnviroment();
+        
         GeneratePath();
+        GenerateBoundary();
+        GenerateEnviroment();
         ChangeTerrainTexture();
         return true;
     }
@@ -129,7 +152,6 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
 
     void InitilizeTerrain()
     {
-
         envAreaList = new List<SEnviromentArea2>();
         placedObjectList = new List<GameObject>();
         //use box colliders to create an area to spawn the enviroment assests
@@ -139,12 +161,15 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
             Vector3 minPOS = box.center - box.size * 0.5f;
             Vector3 maxPOS = box.center + box.size * 0.5f;
 
-            Vector3 leftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
-            envArea.startPoint = new Vector2(leftCorner.x, leftCorner.z);
-
-            Vector3 rightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
-            envArea.endPoint = new Vector2(rightCorner.x, rightCorner.z);
-
+            //Vector3 leftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
+            //envArea.startPoint = new Vector2(leftCorner.x, leftCorner.z);
+            envArea.bottomFrontLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
+            envArea.bottomFrontRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, minPOS.z));
+            //Vector3 rightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
+            //envArea.endPoint = new Vector2(rightCorner.x, rightCorner.z);
+            envArea.bottomBackLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, maxPOS.z));
+            envArea.bottomBackRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
+            
             envAreaList.Add(envArea);
         }
     }
@@ -160,15 +185,15 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                 int maxAttempts = 25;
                 for (int i=0;i<numbTrees ;i++)
                 {
-                    float xPOS=0, YPOS=0;
+                    float xPOS=0, ZPOS=0;
                     Vector3 worldTreePos;
                     int attempts = 0;
                     do
                     {
                         int pickedList = Random.Range(0, envAreaList.Count);
-                        xPOS = Random.Range(envAreaList[pickedList].startPoint.x, envAreaList[pickedList].endPoint.x);
-                        YPOS = Random.Range(envAreaList[pickedList].startPoint.y, envAreaList[pickedList].endPoint.y);
-                        worldTreePos = new Vector3(xPOS, transform.position.y, YPOS);
+                        xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
+                        ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
+                        worldTreePos = new Vector3(xPOS, transform.position.y, ZPOS);
                         positionIsValid = CheckDistanceBetween(worldTreePos);
                         attempts++;
                     } while (!positionIsValid && attempts < maxAttempts);
@@ -181,7 +206,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
         }
         //Rocks
         {
-            if (maxNumbTrees > 0)
+            if (maxNumbRocks > 0)
             {
                 placedRocksList = new List<GameObject>();
                 int numbRocks = Random.Range(minNumbRocks, maxNumbRocks + 1);
@@ -189,15 +214,15 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                 int maxAttempts = 25;
                 for (int i = 0; i < numbRocks; i++)
                 {
-                    float xPOS = 0, YPOS = 0;
+                    float xPOS = 0, ZPOS = 0;
                     Vector3 worldRockPos;
                     int attempts = 0;
                     do
                     {
                         int pickedList = Random.Range(0, envAreaList.Count);
-                        xPOS = Random.Range(envAreaList[pickedList].startPoint.x, envAreaList[pickedList].endPoint.x);
-                        YPOS = Random.Range(envAreaList[pickedList].startPoint.y, envAreaList[pickedList].endPoint.y);
-                        worldRockPos = new Vector3(xPOS, transform.position.y, YPOS);
+                        xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
+                        ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
+                        worldRockPos = new Vector3(xPOS, transform.position.y, ZPOS);
                         positionIsValid = CheckDistanceBetween(worldRockPos);
                         attempts++;
                     } while (!positionIsValid && attempts < maxAttempts);
@@ -214,6 +239,73 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     void GeneratePath()
     {
         //TODO
+    }
+
+    void GenerateBoundary()
+    {
+        //if i need the size of the plane
+        //MeshFilter meshFilter = GetComponent<MeshFilter>();
+        //Mesh planeMesh = meshFilter.mesh;
+        //Bounds bounds = planeMesh.bounds;
+        //Vector3 unscaledMeshSize = bounds.size;
+        //Vector3 planeLocalScale = transform.localScale;
+        //Vector3 worldSize = Vector3.Scale(unscaledMeshSize, planeLocalScale);
+        //float blockSizeX = worldSize.x;
+        //float blockSizeZ = worldSize.z;
+
+        //loop both sides
+        for (int i = 0; i < envAreaList.Count; i++)
+        {
+            //TODO if envAreaList[i].startPoint.x != envAreaList[i].endPoint.x it's an angle
+            float x = envAreaList[i].startPoint.x;
+            
+            if (Random.Range(0, 100) <= fenceVSWallProbability)
+            {
+                //spawn fence
+                Vector3 fenceSize = CalculatePrefabSize(fencePrefab);
+                //loop along the z axis
+                for (float z = envAreaList[i].startPoint.y; z< envAreaList[i].endPoint.y; z++)
+                {
+                    if (Random.Range(0, 100) <= fenceProbability)
+                    {   
+                        //normal fence
+                        Vector3 worldPos = new Vector3(x, transform.position.y, z);
+                        placedObjectList.Add(Instantiate(fencePrefab, worldPos, Quaternion.identity, transform));
+                        z += fenceSize.z;
+                    }
+                    else
+                    {
+                        //broken fence
+                        Vector3 worldPos = new Vector3(x, transform.position.y, z);
+                        placedObjectList.Add(Instantiate(brokenFencePrefab, worldPos, Quaternion.identity, transform));
+                        z += fenceSize.z;
+                    }
+                }
+            }
+            else
+            {
+                //spawn wall
+                Vector3 wallSize = CalculatePrefabSize(wallPrefab);
+                //loop along the z axis
+                for (float z = envAreaList[i].startPoint.y; z < envAreaList[i].endPoint.y; z++)
+                {
+                    if (Random.Range(0, 100) <= fenceProbability)
+                    {
+                        //normal fence
+                        Vector3 worldPos = new Vector3(x, transform.position.y, z);
+                        placedObjectList.Add(Instantiate(fencePrefab, worldPos, Quaternion.identity, transform));
+                        z += wallSize.z;
+                    }
+                    else
+                    {
+                        //broken fence
+                        Vector3 worldPos = new Vector3(x, transform.position.y, z);
+                        placedObjectList.Add(Instantiate(brokenFencePrefab, worldPos, Quaternion.identity, transform));
+                        z += wallSize.z;
+                    }
+                }
+            }
+        }
     }
 
     void ChangeTerrainTexture()
@@ -233,5 +325,15 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
             }
         }
         return validPOS;
+    }
+
+    Vector3 CalculatePrefabSize(GameObject objectToCalc)
+    {
+        Vector3 size = new Vector3();
+        GameObject tempGO = Instantiate(objectToCalc);
+        Renderer prefabRenderer = tempGO.GetComponentInChildren<Renderer>();
+        size = prefabRenderer.bounds.size;
+        Destroy(tempGO);
+        return size;
     }
 }
