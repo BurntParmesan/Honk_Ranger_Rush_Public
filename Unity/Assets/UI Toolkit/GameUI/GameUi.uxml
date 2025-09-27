@@ -1,15 +1,15 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:Template name="PlayerStatusBar" src="project://database/Assets/UI%20Toolkit/GameUI/PlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=e05c3f032b1498f4fbf0ed5512a5989b&amp;type=3#PlayerStatusBar"  />
     <ui:Template name="PlayerAbilityBar" src="project://database/Assets/UI%20Toolkit/GameUI/PlayerAbilityBar.uxml?fileID=9197481963319205126&amp;guid=a8d05dcbc2c43ae4d886355f292efb5a&amp;type=3#PlayerAbilityBar" />
+    <ui:Template name="NEWPlayerStatusBar" src="project://database/Assets/UI%20Toolkit/GameUI/NEWPlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=d62378a10daa58041906bdb92b827665&amp;type=3#NEWPlayerStatusBar" />
     <ui:Template name="InventoryStatsScreen" src="project://database/Assets/UI%20Toolkit/GameUI/InventoryStatsScreen.uxml?fileID=9197481963319205126&amp;guid=12365550f5700fb459aa1d31ca2f3aaa&amp;type=3#InventoryStatsScreen" />
     <Style src="project://database/Assets/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
     <ui:VisualElement name="UpperHalfContainer" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch;" />
-    <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1; align-items: auto; align-content: center; align-self: stretch; justify-content: space-between;">
-        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 0.5; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: center; flex-shrink: 0;">
-            <ui:Instance template="PlayerStatusBar" name="PlayerStatus" style="position: absolute; top: -112px; left: -26px;" />
+    <ui:VisualElement name="BottomHalfContainer" class="rowFlex" style="flex-grow: 1; align-items: stretch; align-content: center; align-self: stretch; justify-content: space-between;">
+        <ui:VisualElement name="PlayerAbilitiesContainer" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: 0; bottom: 0; left: auto; top: auto; height: 238px; width: 403px;">
+            <ui:Instance template="PlayerAbilityBar" name="PlayerAbilities" style="flex-grow: 1;" />
         </ui:VisualElement>
-        <ui:VisualElement name="PlayerAbilitiesContainer" style="flex-grow: 0.5; background-size: 100% 100%; justify-content: flex-start; align-items: stretch; align-content: auto; align-self: center; flex-shrink: 0;">
-            <ui:Instance template="PlayerAbilityBar" style="position: absolute; top: -177px; left: 616px;" />
+        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: auto; bottom: 0; left: 0; top: auto; height: 280px; width: 464px;">
+            <ui:Instance template="NEWPlayerStatusBar" name="PlayerStatus" style="flex-grow: 1;" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="InventoryScreenContainer" enabled="true" style="flex-grow: 1; position: absolute; align-content: stretch; align-self: stretch; align-items: center; top: 0; left: 0; bottom: 0; right: 0; display: flex; visibility: visible; overflow: visible;">

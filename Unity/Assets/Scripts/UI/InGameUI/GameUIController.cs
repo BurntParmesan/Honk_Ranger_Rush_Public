@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
+using System;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -34,6 +35,8 @@ using System.Linq;
 // Ver. 0.07: 25/09/2025: Michael Vogl
 // +Added "true" as an argument to RemoveItem() when an item is dropped so that it respawns into the world
 // +Changed "RemoveItem()" to "EquipItem()" in the use item function
+
+// Ver. 0.08 25/09/2025: Félix Turgeon
 
 public class GameUIController : MonoBehaviour
 {
@@ -70,8 +73,15 @@ public class GameUIController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //Any UI related setup needs to be done within OnEnable, as the UIDocument isn't ready before then. 
-        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+        //Any UI related setup needs to be done within OnEnable, as the UIDocument isn't ready before then.
+        try
+        {
+            gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+
+        }catch(Exception e)
+        {
+            Debug.LogError("UI Controller could not find game mamager. Details: " + e.Message);
+        }
     }
 
     public void OnPlayerSpawned()
@@ -81,10 +91,10 @@ public class GameUIController : MonoBehaviour
         StatusBar.dataSource = gameManager.PlayerList[0];
 
         //configuring abilities
-        var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilitiesContainer");
+        var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
 
-        AbilitiesContainer.Q("MeleeAbility").Q("AbilityContainer").dataSource = gameManager.PlayerList[0].inventorySlotA;
-        AbilitiesContainer.Q("RangedAbility").Q("AbilityContainer").dataSource = gameManager.PlayerList[0].inventorySlotB;
+        AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer").dataSource = gameManager.PlayerList[0].inventorySlotA;
+        AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer").dataSource = gameManager.PlayerList[0].inventorySlotB;
 
     }
     //Binds UI elements to game data and events
@@ -99,20 +109,9 @@ public class GameUIController : MonoBehaviour
 
             //configuring status bar
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
-            HealthBar = StatusBar.Q("HealthBarContainer");
-            StaminaBar = StatusBar.Q("StaminaBarContainer");
+            HealthBar = StatusBar.Q("HealthBar");
+            StaminaBar = StatusBar.Q("StaminaBar");
 
-            //OnHealthChanged.AddListener(HandleHealthChangedEvent);
-            //OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
-            //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
-            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
-
-            ////configuring stamina bar
-            //StaminaBar = (ProgressBar)GameUI.rootVisualElement.Q("StaminaBar");
-            //StaminaBarValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarValueText");
-            //StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
-            //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
-            //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
 
             //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
@@ -169,8 +168,6 @@ public class GameUIController : MonoBehaviour
                
             }
         }
-        // inventorySlotSize = (int)(InventoryGrid.contentRect.size.x / NumInventorySlotsPerRow); //conversion loses float perision, intentional to scale slots properly
-
         float sizeRatio = 1.0f / NumInventorySlotsPerRow; //100 is Temporary, as player has no max health at the moment
         float sizePct = Mathf.Lerp(0, 100, sizeRatio);
         inventorySlotSize = Length.Percent(sizePct);
@@ -184,8 +181,8 @@ public class GameUIController : MonoBehaviour
         {
             //OnMaxHealthChanged.Invoke(HealthBar.highValue);
             //OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
-            OnHealthChanged.Invoke(100,56);
-            OnStaminaChanged.Invoke(20,20);
+            //OnHealthChanged.Invoke(100,56);
+            //OnStaminaChanged.Invoke(20,20);
             Sent = true;
         }
 
