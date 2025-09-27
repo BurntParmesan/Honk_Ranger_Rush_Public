@@ -32,7 +32,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3262132304608807526}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -52,6 +52,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da45025a626122845a321fa22d048667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  currentBiome: 0
+  distanceBetweenObjects: 1
   minNumbTrees: 0
   maxNumbTrees: 6
   treeMinSize: 1
@@ -66,18 +68,11 @@ MonoBehaviour:
   - {fileID: 6291137167191515632, guid: 75017f03981759c469b208bff175a007, type: 3}
   - {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
   - {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
-  numberOfBoundary: 2
-  fenceVSWallProbability: 80
-  fencePrefab: {fileID: 0}
-  fenceProbability: 80
-  brokenFencePrefab: {fileID: 0}
-  brokenFenceProbability: 20
-  wallPrefab: {fileID: 0}
-  wallProbability: 50
-  brokenWallPrefab: {fileID: 0}
-  brokenWallProbability: 50
-  currentBiome: 0
-  distanceBetweenObjects: 1
+  boundaryData: []
+  fencePrefab: {fileID: 3858267722718825947, guid: b938ab39c51c8da4e86b9a3e2d7ad34a, type: 3}
+  brokenFencePrefab: {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
+  wallPrefab: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
+  brokenWallPrefab: {fileID: 318712581749419841, guid: e07f1e65248bd6f48b273ac9dbc12b04, type: 3}
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0
