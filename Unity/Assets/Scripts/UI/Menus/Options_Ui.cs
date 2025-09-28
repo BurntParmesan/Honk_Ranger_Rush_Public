@@ -2,6 +2,13 @@
 // Author: Daniel Azevedo
 // Handles the Options menu calls functions to update settings in game and swap controls
 
+// Ver 0.0.1: 26/09/2025: Daniel Azevedo
+// + Setup option class and added Rebinding class to rebind
+// + created rebind class temporarily in here
+
+// Ver 0.02: 28/09/2025: Daniel Azevedo
+// + Got rebinding working properly through the player controller.
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -20,19 +27,7 @@ public class Options_Ui : MonoBehaviour
 
     //}
 
-    private void SwapInputs(ClickEvent evt)
-    {
-
-    }
-
-    void RemapButtonClicked(InputAction actionToRebind)
-    {
-        //Rebinding stuff
-        var rebindOperation = actionToRebind
-            .PerformInteractiveRebinding()
-            .WithControlsExcluding("Mouse")
-            .OnMatchWaitForAnother(0.1f).Start();
-    }
+  //TODO Swap this into RebindScript class
 
     public InputActionAsset inputActions;
 
@@ -99,36 +94,36 @@ public class Options_Ui : MonoBehaviour
 
     private void Rebind()
     {
-
+        //Disable the action map to swap buttons
         inputActions.FindActionMap("PlayerControls").Disable();
         rebindingLabel.text = "Choose button";
+        //Disable the button from being used again
         rebindingButton.SetEnabled(false);
-        //slotBAction.ChangeBinding(0).WithPath(evt.actionKey.ToString());
+
+        //Call rebind complete when rebinding is done
         rebindingOperation = slotBAction.PerformInteractiveRebinding().OnComplete(operation => RebindComplete());
         rebindingOperation.Start();
-        Debug.Log(slotBAction.bindings[0].effectivePath);
-        Debug.Log(controls.PlayerControls.SlotB.bindings[0].effectivePath);
-        //RebindComplete();
+
     }
 
     private void RebindComplete()
     {
-
+        //TODO make a Dictionary of <action, string> default path to reset defaults
         controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(slotBAction.bindings[0].effectivePath);
-        Debug.Log("AFTER");
-        Debug.Log(slotBAction.bindings[0].effectivePath);
-        Debug.Log(controls.PlayerControls.SlotB.bindings[0].effectivePath);
+
+        //Dipose of old 
         rebindingOperation.Dispose();
 
-        //TODO Keep track of default button for each button for reset all button
+        //Display new button
         string newButtonBinding = slotBAction.bindings[0].effectivePath;
         rebindingLabel.text = $"Rebind Completed: {newButtonBinding}";
 
         inputActions.FindActionMap("PlayerControls").Enable();
 
-        //??? Could be cool
-        var rebinds = inputActions.SaveBindingOverridesAsJson();
-        PlayerPrefs.SetString("rebinds", rebinds);
+        rebindingButton.SetEnabled(true);
+        //TODO implement this through Micheal's settings class
+        //var rebinds = inputActions.SaveBindingOverridesAsJson();
+        //PlayerPrefs.SetString("rebinds", rebinds);
     }
 
 }
