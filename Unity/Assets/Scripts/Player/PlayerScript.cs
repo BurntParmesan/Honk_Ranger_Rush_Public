@@ -61,14 +61,20 @@ using UnityEngine.UI;
 // Ver 0.0.11 23/09/2025: Daniel Azevedo
 // +Changed the get movement vector to recieve movement from the controller
 
-// Vert 0.0.12 26/09/2025: Patrick McLaren
+// Ver 0.0.12 26/09/2025: Patrick McLaren
 // + Added Konstantin's Movement Code + Ground Variables
 // + Added new Rotation Function
 // TODO: Fix the rotation function. Doesn't work.
 
+// Ver 0.0.13 28/09/2025: Patrick McLaren
+// + Player now rotates based on the direction of the camera
+// - Removed unused functions (the temp functions and OnMove functions)
+// TODO: Player movement is still tied to player rotation and not camera rotation, fix
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
+    public GameObject ranger;
 
     //For player movement
     public Vector3 GroundVelocity { get; private set; }
@@ -79,11 +85,12 @@ public class PlayerScript : MonoBehaviour
     public float GroundMaxSpeed = 10.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
+    private Vector3 cameraForwardVector;
+
 
     public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
-    private InputAction moveAction;
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
@@ -114,9 +121,6 @@ public class PlayerScript : MonoBehaviour
         playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
-        // Grabs the "Move" action from the InputSystem
-        moveAction = InputSystem.actions.FindAction("Move");
-        interAction = InputSystem.actions.FindAction("Interact");
 
         //Initialize the player's inventory
         playerInventory.Init();
@@ -130,9 +134,12 @@ public class PlayerScript : MonoBehaviour
         myPlayerInstance.playerScript = this;
     }
 
-    private void Update()
+    // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
+    void Update()
     {
-        moveVector = playerController.MovementInput;
+        // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
+        moveVector = new Vector3(playerController.MovementInput.x, 0 , playerController.MovementInput.y);
+        cameraForwardVector = Camera.current.transform.forward;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -186,75 +193,25 @@ public class PlayerScript : MonoBehaviour
         RotateRigidbody();
     }
 
-    void tempMove()
-    {
-        if (moveVector != Vector3.zero)
-        {
-            
-            moveVector.z = moveVector.y;
-            //Added this for world space movement (movement follows camera look direction
-            Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
-            camMoveVector.y = 0;
-            transform.position += camMoveVector * movementSpeed * Time.fixedDeltaTime;
-        }
-    }
 
     void RotateRigidbody()
     {
         if (moveVector != Vector3.zero)
         {
-            Vector3 rotation = moveVector;
-            rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+            float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            float moveVectorAngle = Mathf.Atan2(moveVector.z, moveVector.x) * Mathf.Rad2Deg;
+            print("camera angle: " + cameraAngle);
+            rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+
+            //Vector3 rotation = moveVector;
+            //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
             //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
         }
     }
 
-    void tempRotate(Vector3 moveVector)
+    Vector3 CalcMoveAccel(Vector3 movementVector)
     {
-        if (moveVector != Vector3.zero)
-        {
-            Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-            //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-        }
-    }
-
-    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    public void OnMove(InputAction.CallbackContext context)
-    {
-        if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
-        {
-            moveVector = new Vector3(context.ReadValue<Vector2>().x, 0, context.ReadValue<Vector2>().y).normalized;
-            print("read context: " + moveVector);
-
-            //moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
-
-            /*if (moveVector != Vector3.zero)
-            {
-                moveVector.z = moveVector.y;
-                //Added this for world space movement (movement follows camera look direction
-                moveVector = Camera.main.transform.TransformDirection(moveVector);
-                moveVector.y = 0;
-                transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
-                tempRotate(moveVector);
-            }*/
-        }
-    }
-
-    // Rotates the player according to direction using a Slerp
-    public void OnRotate(InputAction.CallbackContext context)
-    {
-        //if (moveVector != Vector3.zero)
-        //{
-        //    Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-        //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
-        //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-        //}
-    }
-
-    Vector3 CalcMoveAccel(Vector3 moveVector)
-    {
-        Vector3 moveAccel = moveVector;
+        Vector3 moveAccel = movementVector;
         moveAccel = transform.TransformDirection(moveAccel);
         return moveAccel;
     }

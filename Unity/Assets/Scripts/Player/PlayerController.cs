@@ -78,7 +78,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     public void OnMovement(InputAction.CallbackContext context)
     {
         movementInput = context.ReadValue<Vector2>();
-        Debug.Log(context.ReadValue<Vector2>());
+        Debug.Log("movement: " + context.ReadValue<Vector2>());
     }
 
     public void OnSlotA(InputAction.CallbackContext context)

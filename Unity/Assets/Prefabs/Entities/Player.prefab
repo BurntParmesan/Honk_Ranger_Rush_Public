@@ -347,8 +347,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8887978338959670184}
-  - {fileID: 373596367921155021}
+  - {fileID: 8984840521414380420}
   - {fileID: 1045896121955732524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -364,6 +363,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 962c8287baf999c4c97ab385b128f027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ranger: {fileID: 5892536296869106643}
+  GroundMoveAccel: 10
+  GroundMaxSpeed: 10
+  GroundStopEaseSpeed: 10
   movementSpeed: 6
   rotationSpeed: 10
   uiItemPickupCanvas: {fileID: 5241894699541718382}
@@ -511,12 +514,56 @@ MonoBehaviour:
       m_Calls: []
   m_ActionEvents:
   - m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 6720626412478260975}
+        m_TargetAssemblyTypeName: PlayerScript, Assembly-CSharp
+        m_MethodName: OnMove
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
     m_ActionId: 3b03967d-9916-4512-81cf-0e9caea2dd4d
     m_ActionName: 'PlayerMovement/Movement[/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: c361399a-0048-487f-9d2f-384ee3fba659
+    m_ActionName: 'PlayerControls/SlotA[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 68865b68-17b7-4022-9f0e-2860ceb44273
+    m_ActionName: 'PlayerControls/SlotB[/Mouse/rightButton]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: cd02056a-c2f8-4157-a784-53467368a765
+    m_ActionName: 'PlayerControls/Interact[/Keyboard/e]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18
+    m_ActionName: 'PlayerControls/Dash[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 3be8e09a-542b-4399-8210-5454b980ded7
+    m_ActionName: 'PlayerControls/Shield[/Keyboard/leftShift]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 33d54adf-b7da-48aa-b7a5-3e450d7d43c5
+    m_ActionName: 'PlayerControls/ThrowItem[/Keyboard/t]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 87b385a4-2cbc-43ef-94df-e52f9b4f7954
+    m_ActionName: 'PlayerControls/OpenInventory[/Keyboard/i]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 08f8e1f7-30c4-47a0-9017-7cd76a1efc38
+    m_ActionName: 'PlayerControls/OpenMenu[/Keyboard/escape]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
-  m_DefaultActionMap: d53f8c74-c03d-468a-a188-68d5f1ea8d12
+  m_DefaultActionMap: PlayerControls
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!1 &5379033364819610184
@@ -547,12 +594,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5379033364819610184}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0.625}
-  m_LocalScale: {x: 0.5, y: 0.19, z: 0.5}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.03628, y: 0, z: 0.45119}
+  m_LocalScale: {x: 0.5, y: 0.19000001, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5307121189375404861}
+  m_Father: {fileID: 8984840521414380420}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!33 &721045687322455673
 MeshFilter:
@@ -671,12 +718,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5644867167191033803}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: -0.5, z: 0}
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.03628, y: -1, z: -0.17381}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5307121189375404861}
+  m_Father: {fileID: 8984840521414380420}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!33 &3871725963644836483
 MeshFilter:
@@ -855,3 +902,36 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!1 &5892536296869106643
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8984840521414380420}
+  m_Layer: 0
+  m_Name: PlayerModel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8984840521414380420
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5892536296869106643}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.03628, y: 0.5, z: 0.17381}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8887978338959670184}
+  - {fileID: 373596367921155021}
+  m_Father: {fileID: 5307121189375404861}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
