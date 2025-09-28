@@ -31,7 +31,13 @@ using static UnityEditor.PlayerSettings;
 // 27/09/25: Filipe B
 // + added Boundary generation
 //
-
+// Ver. 0.05
+// 27/09/25: Filipe B
+// + BoundaryData will hold all the boundary info 
+// + probability added for what type of boundary spawns and what interrupts  the boundary
+// + currently working fence and broken fance
+//
+//TODO add tree, rocks, wall and broken walls to boundary
 //TODO generate path textures
 //TODO switch between biomes textures and assests
 //TODO set path boundries for the player, enemies and items
@@ -39,13 +45,12 @@ using static UnityEditor.PlayerSettings;
 [System.Serializable]
 public struct BoundaryData
 {
-    [SerializeField] public SplineContainer splineContainer;
+    [SerializeField] public GameObject mainBoundaryPrefab;
     [Range(0, 100)]
-    [SerializeField] public int fenceVSWallProbability;
+    [SerializeField] public int mainBoundaryProbabilityWeight;
+    [SerializeField] public List<GameObject> interruptPrefab;
     [Range(0, 100)]
-    [SerializeField] public int fenceNormalVsBrokenProbability;
-    [Range(0, 100)]
-    [SerializeField] public int wallNormalVsBrokenProbability;
+    [SerializeField] public int interruptProbabilityWeight;
 }
 public struct SEnviromentArea2
 { 
@@ -96,21 +101,22 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     [SerializeField] List<GameObject> rockPrefabList;
 
     [Header("Boundary Settings")]
+    [SerializeField] List<SplineContainer> boundarySplineContainerList;
     //[SerializeField] List<SplineContainer> boundarySplines;
     [SerializeField] List<BoundaryData> boundaryData = new List<BoundaryData>();
     //private Dictionary<SplineContainer, bool> myActualDictionary = new Dictionary<SplineContainer, bool>();
     //[Range(0, 100)]
     //[SerializeField] int fenceVSWallProbability = 80;
-    [SerializeField] GameObject fencePrefab;
+    //[SerializeField] GameObject fencePrefab;
     //[Range(0,100)]
     //[SerializeField] int fenceProbability = 80;
-    [SerializeField] GameObject brokenFencePrefab;
+    //[SerializeField] GameObject brokenFencePrefab;
     //[Range(0, 100)]
     //[SerializeField] int brokenFenceProbability = 20;
-    [SerializeField] GameObject wallPrefab;
+    //[SerializeField] GameObject wallPrefab;
     //[Range(0, 100)]
     //[SerializeField] int wallProbability = 50;
-    [SerializeField] GameObject brokenWallPrefab;
+    //[SerializeField] GameObject brokenWallPrefab;
     //[Range(0, 100)]
     //[SerializeField] int brokenWallProbability = 50;
 
@@ -268,75 +274,150 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
 
     void GenerateBoundary()
     {
-        if (boundaryData.Count<=0 || boundaryData.Any(spline => spline.splineContainer == null))
+        if (boundaryData.Count<=0 || boundarySplineContainerList.Any(spline => spline == null))
             return;
-       
-        //loop both sides
-        for (int i = 0; i < boundaryData.Count; i++)
+        //ver1
         {
-            float splineLength = boundaryData[i].splineContainer.CalculateLength();
-           
-            if (Random.Range(0, 100) <= boundaryData[i].fenceVSWallProbability)
+            //loop both sides
+            //for (int i = 0; i < boundaryData.Count; i++)
+            //{
+            //    float splineLength = boundaryData[i].splineContainer.CalculateLength();
+
+            //    if (Random.Range(0, 100) <= boundaryData[i].fenceVSWallProbability)
+            //    {
+            //        //spawn fence
+            //        Vector3 boundaryPrefabSize = CalculatePrefabSize(fencePrefab);
+            //        int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
+            //        //loop along the spline
+            //        for (float z = 0; z< numbOfBoundarys; z++)
+            //        {
+            //            if (Random.Range(0, 100) <= boundaryData[i].fenceNormalVsBrokenProbability)
+            //            {
+            //                //normal fence 
+            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
+            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
+            //                placedObjectList.Add(Instantiate(fencePrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+            //                Vector3 newScale = new Vector3
+            //                    (
+            //                        (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+            //                        (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+            //                        (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+            //                    );
+            //                placedObjectList[^1].transform.localScale = newScale;
+            //            }
+            //            else
+            //            {
+            //                //broken fence  
+            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
+            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
+            //                placedObjectList.Add(Instantiate(brokenFencePrefab, pos, Quaternion.Euler(0, 180, 0), transform));
+            //                Vector3 newScale = new Vector3
+            //                    (
+            //                        (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+            //                        (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+            //                        (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+            //                    );
+            //                placedObjectList[^1].transform.localScale = newScale;
+            //            }
+            //        }
+            //    }
+            //    else
+            //    {
+            //        //spawn wall
+            //        Vector3 boundaryPrefabSize = CalculatePrefabSize(wallPrefab);
+            //        int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
+            //        //loop along the spline
+            //        for (float z = 0; z < numbOfBoundarys; z++)
+            //        {
+            //            if (Random.Range(0, 100) <= boundaryData[i].wallNormalVsBrokenProbability)
+            //            {
+            //                //normal wall
+            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
+            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
+            //                placedObjectList.Add(Instantiate(wallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+            //                //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
+            //            }
+            //            else
+            //            {
+            //                //broken wall
+            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
+            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
+            //                placedObjectList.Add(Instantiate(brokenWallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+            //                //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
+            //            }
+            //        }
+            //    }
+            //}
+        }
+        
+        foreach (var splineContainer in boundarySplineContainerList)
+        {
+            float splineLength = splineContainer.CalculateLength();
+            BoundaryData mainBoundary = new BoundaryData();
+            //logic to pick a main boundary
             {
-                //spawn fence
-                Vector3 boundaryPrefabSize = CalculatePrefabSize(fencePrefab);
-                int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
-                //loop along the spline
-                for (float z = 0; z< numbOfBoundarys; z++)
+                int totalMainboundaryWeights = 0;
+                Dictionary<BoundaryData, int> boundaryWeight = new Dictionary<BoundaryData, int>();
+                foreach (var boudndary in boundaryData)
                 {
-                    if (Random.Range(0, 100) <= boundaryData[i].fenceNormalVsBrokenProbability)
+                    totalMainboundaryWeights += boudndary.mainBoundaryProbabilityWeight;
+                    boundaryWeight.Add(boudndary, totalMainboundaryWeights);
+                }
+                int result = Random.Range(0, totalMainboundaryWeights);
+                foreach (var boudndary in boundaryWeight)
+                {
+                    if (result <= boudndary.Value)
                     {
-                        //normal fence 
-                        float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-                        Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-                        placedObjectList.Add(Instantiate(fencePrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-                        Vector3 newScale = new Vector3
-                            (
-                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                            );
-                        placedObjectList[^1].transform.localScale = newScale;
-                    }
-                    else
-                    {
-                        //broken fence  
-                        float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-                        Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-                        placedObjectList.Add(Instantiate(brokenFencePrefab, pos, Quaternion.Euler(0, 180, 0), transform));
-                        Vector3 newScale = new Vector3
-                            (
-                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                            );
-                        placedObjectList[^1].transform.localScale = newScale;
+                        mainBoundary = boudndary.Key;
+                        break;
                     }
                 }
             }
-            else
+
             {
-                //spawn wall
-                Vector3 boundaryPrefabSize = CalculatePrefabSize(wallPrefab);
-                int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
+                Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
                 //loop along the spline
-                for (float z = 0; z < numbOfBoundarys; z++)
+                for (float z = 0; z < splineLength; z++)
                 {
-                    if (Random.Range(0, 100) <= boundaryData[i].wallNormalVsBrokenProbability)
+                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || z<=0 || z >= (mainBoundaryPrefabSize.x + mainBoundaryPrefabSize.x)) //force the first and last 2 to be main boundary
                     {
-                        //normal wall
-                        float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-                        Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-                        placedObjectList.Add(Instantiate(wallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-                        //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
+                        //normal Boundary 
+                        //if (z + mainBoundaryPrefabSize.x > splineLength)
+                        //{
+                        //    break;
+                        //}
+                        float evalPOS = z/splineLength;
+                        Vector3 pos = splineContainer.EvaluatePosition(evalPOS);
+                        z += splineLength / mainBoundaryPrefabSize.x;
+                        placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+                        Vector3 newScale = new Vector3
+                            (
+                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+                            );
+                        placedObjectList[^1].transform.localScale = newScale;
                     }
                     else
                     {
-                        //broken wall
-                        float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-                        Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-                        placedObjectList.Add(Instantiate(brokenWallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-                        //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
+                        //interrupt Boundary
+                        GameObject interuptPrefab = mainBoundary.interruptPrefab[Random.Range(0, mainBoundary.interruptPrefab.Count)];
+                        Vector3 interruptBoundaryPrefabSize = CalculatePrefabSize(interuptPrefab);
+                        if (z + interruptBoundaryPrefabSize.x > splineLength)
+                        {
+                            break;
+                        }
+                        float evalPOS = z / splineLength;
+                        Vector3 pos = splineContainer.EvaluatePosition(evalPOS);
+                        z += splineLength / interruptBoundaryPrefabSize.x;
+                        placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 180, 0), transform));//TODO 180 because temp fence assest has the wrong pivot point...remove in future
+                        Vector3 newScale = new Vector3
+                            (
+                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+                            );
+                        placedObjectList[^1].transform.localScale = newScale;
                     }
                 }
             }
@@ -365,7 +446,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
         Vector3 size = new Vector3();
-        GameObject tempGO = Instantiate(objectToCalc, transform.position, Quaternion.Euler(0, 0, 0), transform);
+        GameObject tempGO = Instantiate(objectToCalc, transform.position, objectToCalc.transform.rotation, transform);
         Vector3 newScale = new Vector3
             (
                 (1 / transform.localScale.x) * tempGO.transform.localScale.x, 

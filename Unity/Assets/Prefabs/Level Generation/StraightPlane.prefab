@@ -180,19 +180,20 @@ MonoBehaviour:
   - {fileID: 6291137167191515632, guid: 75017f03981759c469b208bff175a007, type: 3}
   - {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
   - {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
+  boundarySplineContainerList:
+  - {fileID: 8364195010129169121}
+  - {fileID: 7703241638483529855}
   boundaryData:
-  - splineContainer: {fileID: 8364195010129169121}
-    fenceVSWallProbability: 0
-    fenceNormalVsBrokenProbability: 50
-    wallNormalVsBrokenProbability: 100
-  - splineContainer: {fileID: 7703241638483529855}
-    fenceVSWallProbability: 100
-    fenceNormalVsBrokenProbability: 50
-    wallNormalVsBrokenProbability: 50
-  fencePrefab: {fileID: 3858267722718825947, guid: b938ab39c51c8da4e86b9a3e2d7ad34a, type: 3}
-  brokenFencePrefab: {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
-  wallPrefab: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
-  brokenWallPrefab: {fileID: 318712581749419841, guid: e07f1e65248bd6f48b273ac9dbc12b04, type: 3}
+  - mainBoundaryPrefab: {fileID: 3858267722718825947, guid: b938ab39c51c8da4e86b9a3e2d7ad34a, type: 3}
+    mainBoundaryProbabilityWeight: 100
+    interruptPrefab:
+    - {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
+    interruptProbabilityWeight: 20
+  - mainBoundaryPrefab: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
+    mainBoundaryProbabilityWeight: 0
+    interruptPrefab:
+    - {fileID: 318712581749419841, guid: e07f1e65248bd6f48b273ac9dbc12b04, type: 3}
+    interruptProbabilityWeight: 0
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0
