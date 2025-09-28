@@ -165,7 +165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentBiome: 0
-  distanceBetweenObjects: 1
+  distanceBetweenObjects: 1.53
   minNumbTrees: 0
   maxNumbTrees: 6
   treeMinSize: 1
@@ -184,11 +184,13 @@ MonoBehaviour:
   - {fileID: 8364195010129169121}
   - {fileID: 7703241638483529855}
   boundaryData:
-  - mainBoundaryPrefab: {fileID: 3858267722718825947, guid: b938ab39c51c8da4e86b9a3e2d7ad34a, type: 3}
+  - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
     mainBoundaryProbabilityWeight: 100
     interruptPrefab:
-    - {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
-    interruptProbabilityWeight: 20
+    - {fileID: 3566014404151991367, guid: a5a9067b1240d4d489fc757343af4c4f, type: 3}
+    - {fileID: 4507516349708541732, guid: fae1149e5326d2b449c9b936feb65fd9, type: 3}
+    - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
+    interruptProbabilityWeight: 21
   - mainBoundaryPrefab: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
     mainBoundaryProbabilityWeight: 0
     interruptPrefab:

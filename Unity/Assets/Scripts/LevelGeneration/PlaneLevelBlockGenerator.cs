@@ -36,8 +36,9 @@ using static UnityEditor.PlayerSettings;
 // + BoundaryData will hold all the boundary info 
 // + probability added for what type of boundary spawns and what interrupts  the boundary
 // + currently working fence and broken fance
+// + fixed distance calculation between boundary assests
 //
-//TODO add tree, rocks, wall and broken walls to boundary
+//TODO add wall and broken walls to boundary
 //TODO generate path textures
 //TODO switch between biomes textures and assests
 //TODO set path boundries for the player, enemies and items
@@ -377,18 +378,19 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
             {
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
                 //loop along the spline
-                for (float z = 0; z < splineLength; z++)
+                for (float z = 0; z < splineLength; )
                 {
-                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || z<=0 || z >= (mainBoundaryPrefabSize.x + mainBoundaryPrefabSize.x)) //force the first and last 2 to be main boundary
+                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || z <= 0 || z >= (mainBoundaryPrefabSize.x + mainBoundaryPrefabSize.x)) //force the first and last 2 to be main boundary
                     {
                         //normal Boundary 
-                        //if (z + mainBoundaryPrefabSize.x > splineLength)
-                        //{
-                        //    break;
-                        //}
-                        float evalPOS = z/splineLength;
+                        if (z + mainBoundaryPrefabSize.x > splineLength)
+                        {
+                            break;
+                        }
+
+                        float evalPOS = z / splineLength;
                         Vector3 pos = splineContainer.EvaluatePosition(evalPOS);
-                        z += splineLength / mainBoundaryPrefabSize.x;
+                        z += mainBoundaryPrefabSize.x;
                         placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
                         Vector3 newScale = new Vector3
                             (
@@ -409,8 +411,8 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         }
                         float evalPOS = z / splineLength;
                         Vector3 pos = splineContainer.EvaluatePosition(evalPOS);
-                        z += splineLength / interruptBoundaryPrefabSize.x;
-                        placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 180, 0), transform));//TODO 180 because temp fence assest has the wrong pivot point...remove in future
+                        z += interruptBoundaryPrefabSize.x;
+                        placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 0, 0), transform));//TODO 180 because temp fence assest has the wrong pivot point...remove in future
                         Vector3 newScale = new Vector3
                             (
                                 (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
