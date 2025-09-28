@@ -114,7 +114,7 @@ public class Options_Ui : MonoBehaviour
     private void RebindComplete()
     {
 
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+        controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(slotBAction.bindings[0].effectivePath);
         Debug.Log("AFTER");
         Debug.Log(slotBAction.bindings[0].effectivePath);
         Debug.Log(controls.PlayerControls.SlotB.bindings[0].effectivePath);
