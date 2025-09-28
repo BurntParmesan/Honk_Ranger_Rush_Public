@@ -109,6 +109,7 @@ public class Options_Ui : MonoBehaviour
     private void RebindComplete()
     {
         //TODO make a Dictionary of <action, string> default path to reset defaults
+        //TODO check if using controller or keyboard
         controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(slotBAction.bindings[0].effectivePath);
 
         //Dipose of old 
