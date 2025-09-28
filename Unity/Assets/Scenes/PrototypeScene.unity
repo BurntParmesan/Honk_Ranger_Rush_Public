@@ -711,13 +711,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameManager: {fileID: 1922854567}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
-  NumInventoryRows: 3
+  InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
+  NumInventoryRows: 2
   NumInventorySlotsPerRow: 4
   inventorySlotSize:
     m_Value: 0
@@ -735,7 +737,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   AreaInfo: {fileID: 0}
-  gameManager: {fileID: 1922854567}
   Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
@@ -749,8 +750,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c03e278796e894aa7d9e208bd9b62a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Level: TEST LEVEL
-  Area: TEST AREA
+  Level: 'Level '
+  Area: Area
 --- !u!114 &408553532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1074,7 +1075,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2367457399205960096, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -813.0002
+      value: -813.00024
       objectReference: {fileID: 0}
     - target: {fileID: 2866365131330629296, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
       propertyPath: mapCam

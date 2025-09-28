@@ -4,6 +4,10 @@ using UnityEngine.Events;
 using System.Linq;
 using System;
 using Unity.VisualScripting;
+using static UnityEditor.Progress;
+using System.Reflection.Emit;
+using static UnityEngine.GraphicsBuffer;
+using UnityEngine.EventSystems;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -36,41 +40,55 @@ using Unity.VisualScripting;
 // Ver. 0.07: 25/09/2025: Michael Vogl
 // +Added "true" as an argument to RemoveItem() when an item is dropped so that it respawns into the world
 // +Changed "RemoveItem()" to "EquipItem()" in the use item function
+//
+// Ver. 0.08 27/09/2025: Félix Turgeon
+// +Reworked ui logic to fit new format
+// +Added function to equip items
+// +Added RemoveItem(), to fix duplication issue
+// +Restricted equipping to weapons only.
+//
+//Ver. 0.09 28/09/2025: Félix Turgeon
+//+Added proper support for equipping and unequipping weapons
+//+Added drag and drop support for inventory items
 
-// Ver. 0.08 25/09/2025: Félix Turgeon
 
 public class GameUIController : MonoBehaviour
 {
+    public GameManager gameManager;
+
     //UIDocument References
     private UIDocument GameUI;
 
-    //Health bar
+    //Status bar
+    private VisualElement StatusBar;
     private VisualElement HealthBar;
     private VisualElement StaminaBar;
 
-    //private Label HealthBarValueText;
-    //private Label StaminaBarValueText;
+    //Player Ability slots
+    VisualElement SlotA;
+    VisualElement SlotB;
 
-    //private Label HealthBarMaxValueText;
-    //private Label StaminaBarMaxValueText;
-
-    VisualElement StatusBar;
-
-    //UI states
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
+    private bool IsSelectedItemFromEquipmentSlot;
 
-    //Inventory slot Configuration
-    public VisualTreeAsset InventorySlotUXML;
-
+    //Inventory screen
     private VisualElement InventoryScreen;
+    private VisualElement ItemDescriptionContainer;
+    private Button UseItemButton;
+    private Button UnequipItemButton;
+    private Button EquipSlotAButton;
+    private Button EquipSlotBButton;
+    private Button TossItemButton;
+
+    //Inventory Configuration
+    public VisualTreeAsset InventorySlotUXML;
+    public VisualTreeAsset InventoryItemUXML;
     public int NumInventoryRows;
     public int NumInventorySlotsPerRow;
-    //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
-    [HideInInspector]
-    public Length inventorySlotSize;
+    [HideInInspector] public Length inventorySlotSize;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
-    private VisualElement ItemDescriptionContainer;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -87,32 +105,28 @@ public class GameUIController : MonoBehaviour
 
     public void OnPlayerSpawned()
     {
-
         //configuring health bar
         StatusBar.dataSource = gameManager.PlayerList[0];
 
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
+        SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
+        SlotA.dataSource = gameManager.PlayerList[0].inventorySlotA;
 
-        AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer").dataSource = gameManager.PlayerList[0].inventorySlotA;
-        AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer").dataSource = gameManager.PlayerList[0].inventorySlotB;
+        SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
+        SlotB.dataSource = gameManager.PlayerList[0].inventorySlotB;
 
     }
+
     //Binds UI elements to game data and events
     void OnEnable()
     {
         if(TryGetComponent<UIDocument>(out GameUI))
         {
-            //configuring health bar
-            //HealthBar = (ProgressBar)GameUI.rootVisualElement.Q("HealthBar");
-            //HealthBarValueText = (Label)GameUI.rootVisualElement.Q("HealthBarValueText");
-            //HealthBarMaxValueText = (Label)GameUI.rootVisualElement.Q("HealthBarMaxValueText");
-
             //configuring status bar
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
             HealthBar = StatusBar.Q("HealthBar");
             StaminaBar = StatusBar.Q("StaminaBar");
-
 
             //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
@@ -121,17 +135,29 @@ public class GameUIController : MonoBehaviour
             LevelLabel.dataSource = AreaInfo;
             AreaLabel.dataSource = AreaInfo;
 
-            InventoryScreen = GameUI.rootVisualElement.Q("InventoryScreenContainer").Q("ScaleContainer");
-
             var InventoryToggleButton = (Button)GameUI.rootVisualElement.Q("InventoryToggleButton");
             InventoryToggleButton.clicked += ToggleInventory;
 
+
+            //configuring inventory screen
+            InventoryScreen = GameUI.rootVisualElement.Q("InventoryScreenContainer").Q("ScaleContainer");
+
             ItemDescriptionContainer = GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel");
-            var UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
+
+            UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
             UseItemButton.clicked += UseSelectedItem;
 
-            var tossItemButton = (Button)ItemDescriptionContainer.Q("TossButton");
-            tossItemButton.clicked += TossSelectedItem;
+            EquipSlotAButton = (Button)ItemDescriptionContainer.Q("EquipSlotAButton");
+            EquipSlotAButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotA, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+
+            EquipSlotBButton = (Button)ItemDescriptionContainer.Q("EquipSlotBButton");
+            EquipSlotBButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotB, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+
+            TossItemButton = (Button)ItemDescriptionContainer.Q("TossButton");
+            TossItemButton.clicked += TossSelectedItem;
+
+            UnequipItemButton = (Button)ItemDescriptionContainer.Q("UnequipButton");
+            UnequipItemButton.clicked += UnequipSelectedItem;
         }
         else
         {
@@ -139,7 +165,7 @@ public class GameUIController : MonoBehaviour
         }
     }
 
-    //creates the inventory ui grid, and assigns the players inventory to it. This shouldn't be called while the inventory is open.
+    //creates the inventory ui grid, and assigns the players inventory to it.
     void BuildInventoryGrid()
     {
         //get container
@@ -152,7 +178,6 @@ public class GameUIController : MonoBehaviour
             for (int j = 0; j < NumInventorySlotsPerRow; j++) {
                 int gridPos = i * NumInventorySlotsPerRow + j;
                 var slot = InventorySlotUXML.Instantiate().Q("InventorySlot");
-
                 //the slot's data source is set to the controller, but the child of the slot is set to the item
                 //this is a small workaround to get the slots to scale properly based on how many you want per row
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
@@ -162,62 +187,51 @@ public class GameUIController : MonoBehaviour
                 {
                     var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
-                    ((Button)slot.Q("ItemSelectorButton")).clicked += delegate { SetSelectedItem(inventorySlot); };
-                }
 
-                InventoryGrid.Add(slot);
-               
+                    var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+                    slotItem.dataSource = this;
+                    slotItem.Q("ItemIcon").dataSource = inventorySlot.itemInstance;
+                    slot.Q("Background").Add(slotItem);
+                    InventoryGrid.Add(slot);
+
+                    DragAndDropInventoryManipulator manipulator = new(slotItem,this,false);
+                    slotItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(inventorySlot, false); });
+
+                }
+                else
+                {
+                    InventoryGrid.Add(slot);
+                }
             }
         }
-        float sizeRatio = 1.0f / NumInventorySlotsPerRow; //100 is Temporary, as player has no max health at the moment
+        float sizeRatio = 1.0f / NumInventorySlotsPerRow;
         float sizePct = Mathf.Lerp(0, 100, sizeRatio);
         inventorySlotSize = Length.Percent(sizePct);
     }
 
-    // Update is called once per frame
-    void Update()
+    //Rebuilds the two ability slots
+    void BuildAbilitySlots()
     {
-        //The following is temporary, just here so events can be fired for testing
-        if (Time.fixedTime > 1 && !Sent)
-        {
-            //OnMaxHealthChanged.Invoke(HealthBar.highValue);
-            //OnMaxStaminaChanged.Invoke(StaminaBar.highValue);
-            //OnHealthChanged.Invoke(100,56);
-            //OnStaminaChanged.Invoke(20,20);
-            Sent = true;
-        }
+        //Slot A
+        var SlotAContainer = SlotA.Q("ItemContainer");
+        SlotAContainer.Clear();
+        var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+        slotAItem.dataSource = gameManager.PlayerList[0].inventorySlotA.itemInstance;
+        SlotAContainer.Add(slotAItem);
+        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this,true);
+        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotA, true);  });
+
+        //Slot B
+        var SlotBContainer = SlotB.Q("ItemContainer");
+        SlotBContainer.Clear();
+        var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+        slotBItem.dataSource = gameManager.PlayerList[0].inventorySlotB.itemInstance;
+        SlotBContainer.Add(slotBItem);
+        DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this,true);
+        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotB, true); });
 
     }
     
-    void HandleHealthChangedEvent(float oldValue, float newValue)
-    {
-        float healthRatio = newValue/ 100.0f; //100 is Temporary, as player has no max health at the moment
-        float healthPct = Mathf.Lerp(0,100, healthRatio);
-        HealthBar.Q("mask").style.width = Length.Percent(healthPct);
-    }
-    void HandleMaxHealthChangedEvent(float newValue)
-    {
-        //HealthBar.highValue = newValue;
-        //HealthBarMaxValueText.text = newValue.ToString();
-    }
-
-    void HandleStaminaChangedEvent(float oldValue, float newValue)
-    {
-        float stamhRatio = newValue / 100.0f; //100 is Temporary, as player has no max health at the moment
-        float stamPct = Mathf.Lerp(0, 100, stamhRatio);
-        StaminaBar.Q("mask").style.width = Length.Percent(stamPct);
-    }
-
-    void HandleMaxStaminaChangedEvent(float newValue)
-    {
-        //StaminaBar.highValue = newValue;
-        //StaminaBarMaxValueText.text = newValue.ToString();
-    }
-
-    void UpdateHealthValues()
-    {
-    }
-
     //Opens the inventory if it's closed, and closes it if it's open
     void ToggleInventory()
     {
@@ -236,102 +250,212 @@ public class GameUIController : MonoBehaviour
             InventoryScreen.RemoveFromClassList("Active");
 
         }
+        BuildAbilitySlots();
+
     }
 
 
-    //Sets the selected item in the inventory
-    void SetSelectedItem(InventorySlot slot)
+    //Sets the selected item in the inventory screen
+    void SetSelectedItem(InventorySlot slot, bool FromEquipmentSlot)
     {
         if (slot.isOccupied())
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-
-        }
-    }
-
-    void UseSelectedItem()
-    {
-        if (SelectedItem != null && SelectedItem.isOccupied())
-        {
             if (SelectedItem.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
             {
-                EquipSelectedItem();
+                UseItemButton.style.display = DisplayStyle.None;
+                if (FromEquipmentSlot)
+                {
+                    ItemDescriptionContainer.Q("EquipLabel").style.display = DisplayStyle.None;
+                    EquipSlotAButton.style.display = DisplayStyle.None;
+                    EquipSlotBButton.style.display = DisplayStyle.None;
+                    UnequipItemButton.style.display = DisplayStyle.Flex;
+
+                }
+                else
+                {
+                    ItemDescriptionContainer.Q("EquipLabel").style.display = DisplayStyle.Flex;
+                    EquipSlotAButton.style.display = DisplayStyle.Flex;
+                    EquipSlotBButton.style.display = DisplayStyle.Flex;
+                    UnequipItemButton.style.display = DisplayStyle.None;
+                }
             }
             else
             {
-                //use item
+                UseItemButton.style.display = DisplayStyle.Flex;
+                ItemDescriptionContainer.Q("EquipLabel").style.display = DisplayStyle.None;
+                EquipSlotAButton.style.display = DisplayStyle.None;
+                EquipSlotBButton.style.display = DisplayStyle.None;
+            }
+            TossItemButton.style.display = DisplayStyle.Flex;
+            ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.Flex;
+            ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.Flex;
+            IsSelectedItemFromEquipmentSlot = FromEquipmentSlot;
+        }
+        else
+        {
+            ClearSelectedItem();
+        }
+    }
+
+    //hides all selected item interactions
+    void ClearSelectedItem()
+    {
+        SelectedItem = null;
+        IsSelectedItemFromEquipmentSlot = false;
+        ItemDescriptionContainer.Q("ItemName").style.display =DisplayStyle.None;
+        ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.None;
+
+        UseItemButton.style.display = DisplayStyle.None;
+        EquipSlotAButton.style.display = DisplayStyle.None;
+        EquipSlotBButton.style.display = DisplayStyle.None;
+        TossItemButton.style.display = DisplayStyle.None;
+        UnequipItemButton.style.display = DisplayStyle.None;
+
+    }
+    void UseSelectedItem()
+    {
+        //use the item
+        //not implemented yet!
+    }
+    
+    //Unequips the selected item, if there's room in the inventory
+    void UnequipSelectedItem()
+    {
+        if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
+        {
+            if (gameManager.PlayerList[0].playerInventory.Add(SelectedItem.itemInstance))
+            {
+                SelectedItem.UnequipItem(gameManager);
+                SelectedItem.RemoveItem(false);
+                ClearSelectedItem();
             }
         }
     }
-    void EquipSelectedItem()
-    {
-                var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
-                gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
-                //added remove item back in, to avoid duplication when equiping items - FT
-                SelectedItem.RemoveItem(false);
-                gameManager.PlayerList[0].inventorySlotA.EquipItem(gameManager);
 
-                if (tempStorage != null)
-                {
-                    SelectedItem.StoreItem(tempStorage);
-                }
-                BuildInventoryGrid();
+    //Equips an item to another slot, equipmentSlot should only be slotA or slotB
+    void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
+    {
+        if (item.isOccupied() && item.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+        {
+            var tempStorage = equipmentSlot.StoredItem;
+           
+            equipmentSlot.StoreItem(item.StoredItem);
+            //added remove item back in, to avoid duplication when equiping items - FT
+            item.RemoveItem(false);
+            equipmentSlot.EquipItem(gameManager);
+            if (tempStorage != null)
+            {
+                item.StoreItem(tempStorage);
+            }
+        }
+        BuildInventoryGrid();
+        BuildAbilitySlots();
 
     }
-
+    
+    //removes item from inventory
     void TossSelectedItem()
     {
         if(SelectedItem != null)
         {
             SelectedItem.RemoveItem(true);
-            SelectedItem = null;
+            ClearSelectedItem();
             BuildInventoryGrid();
+            BuildAbilitySlots();
         }
 
     }
 
-    //THE FOLLOWING IS TEMPORARY I PROMISE
-    //Below are events and classes that are required for the user inteface to function.
-    //Until we have a good spot / replacements for these, I'm placing them at the end of this file.
-    //-Félix Turgeon
+    //Swaps the data of two item slots
+    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot)
+    {
+        try
+        {
+            InventorySlot A = null;
+            if (SlotA != null)
+            {
+                if (FromAbilitySlot)
+                {
+                    A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
+                    A.UnequipItem(gameManager);
+                }
+                else
+                {
+                    A = (InventorySlot)SlotA.Q("Background")?.dataSource;
+                }
+            }
+            if (A != null && A.isOccupied())
+            {
+                InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
+                if (FromAbilitySlot)
+                {
+                    if (!B.isOccupied() ||(B.isOccupied() && B.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true)))
+                    {
+                        A.UnequipItem(gameManager);
+                        ItemInstance temp = A.StoredItem;
+                        A.StoredItem = B.StoredItem;
+                        B.StoredItem = temp;
+                    }
+                }
+                else
+                {
+                    ItemInstance temp = A.StoredItem;
+                    A.StoredItem = B.StoredItem;
+                    B.StoredItem = temp;
+                }
+                
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Could not swap dragged item! Details:"+ex.Message);
+        }
+        BuildInventoryGrid();
+        BuildAbilitySlots();
+    }
 
-    //Event declarations
+    //handles dragging an item onto Slot A or Slot B
+    public void EquipDraggedItem(VisualElement ItemSlot, VisualElement EquipmentSlot, bool FromAbilitySlot)
+    {
+        try
+        {
+            InventorySlot A = null;
+            if (ItemSlot != null)
+            {
 
-    /// <summary>
-    /// Invoked whenever the player's health changes.
-    /// Two parameters, one for the old value, and one for the current value.
-    /// </summary>
-    public UnityEvent<float, float> OnHealthChanged;
+                if (FromAbilitySlot)
+                {
+                    A = (InventorySlot)ItemSlot.parent.parent.Q("ScaleContainer")?.dataSource;
 
-    /// <summary>
-    /// Invoked whenever the player's maximum health changes.
-    /// One parameter, for the new value.
-    /// </summary>
-    public UnityEvent<float> OnMaxHealthChanged;
+                }
+                else
+                {
+                    A = (InventorySlot)ItemSlot.Q("Background")?.dataSource;
+                }
+            }
+            if (EquipmentSlot != null)
+            {
+                InventorySlot B = (InventorySlot)EquipmentSlot.Q("ScaleContainer")?.dataSource;
 
-    /// <summary>
-    /// Invoked whenever the player's stamina changes.
-    /// Two parameters, one for the old value, and one for the current value.
-    /// </summary>
-    public UnityEvent<float, float> OnStaminaChanged;
+                if (A != null && B != null && A != B)
+                {
+                    EquipItemToSlot(A, B, FromAbilitySlot);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("Could not equip dragged item! Details:" + ex.Message);
 
-    /// <summary>
-    /// Invoked whenever the player's maximum Stamina changes.
-    /// One parameter, for the new value.
-    /// </summary>
-    public UnityEvent<float> OnMaxStaminaChanged;
+        }
+    }
 
     public DummyAreaInfo AreaInfo;
 
-    public GameManager gameManager;
-    public bool Sent = false;
     void Awake()
     {
-        OnHealthChanged = new UnityEvent<float, float>();
-        OnStaminaChanged = new UnityEvent<float, float>();
-        OnMaxHealthChanged = new UnityEvent<float>();
-        OnMaxStaminaChanged = new UnityEvent<float>();
 
         AreaInfo = GetComponent<DummyAreaInfo>();
     }
