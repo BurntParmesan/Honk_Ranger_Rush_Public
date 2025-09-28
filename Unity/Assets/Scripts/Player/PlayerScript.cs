@@ -85,8 +85,6 @@ public class PlayerScript : MonoBehaviour
     public float GroundMaxSpeed = 10.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
-    private Vector3 cameraForwardVector;
-
 
     public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
@@ -139,7 +137,6 @@ public class PlayerScript : MonoBehaviour
     {
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(playerController.MovementInput.x, 0 , playerController.MovementInput.y);
-        cameraForwardVector = Camera.current.transform.forward;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -199,9 +196,9 @@ public class PlayerScript : MonoBehaviour
         if (moveVector != Vector3.zero)
         {
             float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
-            float moveVectorAngle = Mathf.Atan2(moveVector.z, moveVector.x) * Mathf.Rad2Deg;
-            print("camera angle: " + cameraAngle);
+            float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
             rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime*rotationSpeed);
 
             //Vector3 rotation = moveVector;
             //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
