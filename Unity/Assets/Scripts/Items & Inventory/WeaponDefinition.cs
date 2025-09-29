@@ -18,7 +18,7 @@ public class WeaponDefinition : ItemDefinition
     //2 = ConeAOEMelee,
     //3 = Ranged
     public int weaponRangeType;   
-    public float damagePerHit;
+    public int damagePerHit;
     public float attackIntervalSpeed;
     public float attackDurationSpeed;
     public float knockBack;

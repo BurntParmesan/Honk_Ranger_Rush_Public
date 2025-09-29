@@ -117,8 +117,8 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (holdingShield)
             Debug.Log("HoldingShield");
 
-        if (holdingFireRanged)
-            Debug.Log("range weapon");
+        //if (holdingFireRanged)
+        //    Debug.Log("range weapon");
     }
 
     //This is the Input actions function
@@ -135,7 +135,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
         primaryAttackTriggered = true;
       
-        Debug.Log("melee weapon");
+        //Debug.Log("melee weapon");
 
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
@@ -143,7 +143,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        Debug.Log("ranged weapon");
+        //Debug.Log("ranged weapon");
         secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
     }
