@@ -277,80 +277,6 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     {
         if (boundaryData.Count<=0 || boundarySplineContainerList.Any(spline => spline == null))
             return;
-        //ver1
-        {
-            //loop both sides
-            //for (int i = 0; i < boundaryData.Count; i++)
-            //{
-            //    float splineLength = boundaryData[i].splineContainer.CalculateLength();
-
-            //    if (Random.Range(0, 100) <= boundaryData[i].fenceVSWallProbability)
-            //    {
-            //        //spawn fence
-            //        Vector3 boundaryPrefabSize = CalculatePrefabSize(fencePrefab);
-            //        int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
-            //        //loop along the spline
-            //        for (float z = 0; z< numbOfBoundarys; z++)
-            //        {
-            //            if (Random.Range(0, 100) <= boundaryData[i].fenceNormalVsBrokenProbability)
-            //            {
-            //                //normal fence 
-            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-            //                placedObjectList.Add(Instantiate(fencePrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-            //                Vector3 newScale = new Vector3
-            //                    (
-            //                        (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-            //                        (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-            //                        (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-            //                    );
-            //                placedObjectList[^1].transform.localScale = newScale;
-            //            }
-            //            else
-            //            {
-            //                //broken fence  
-            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-            //                placedObjectList.Add(Instantiate(brokenFencePrefab, pos, Quaternion.Euler(0, 180, 0), transform));
-            //                Vector3 newScale = new Vector3
-            //                    (
-            //                        (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-            //                        (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-            //                        (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-            //                    );
-            //                placedObjectList[^1].transform.localScale = newScale;
-            //            }
-            //        }
-            //    }
-            //    else
-            //    {
-            //        //spawn wall
-            //        Vector3 boundaryPrefabSize = CalculatePrefabSize(wallPrefab);
-            //        int numbOfBoundarys = Mathf.FloorToInt(splineLength / boundaryPrefabSize.x);
-            //        //loop along the spline
-            //        for (float z = 0; z < numbOfBoundarys; z++)
-            //        {
-            //            if (Random.Range(0, 100) <= boundaryData[i].wallNormalVsBrokenProbability)
-            //            {
-            //                //normal wall
-            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-            //                placedObjectList.Add(Instantiate(wallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-            //                //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
-            //            }
-            //            else
-            //            {
-            //                //broken wall
-            //                float evalPOS = (float)z * boundaryPrefabSize.x / splineLength;
-            //                Vector3 pos = boundaryData[i].splineContainer.EvaluatePosition(evalPOS);
-            //                placedObjectList.Add(Instantiate(brokenWallPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
-            //                //placedObjectList[^1].transform.localScale = new Vector3(.5f, .5f, .5f);//TODO dont hardcode
-            //            }
-            //        }
-            //    }
-            //}
-        }
-        
         foreach (var splineContainer in boundarySplineContainerList)
         {
             float splineLength = splineContainer.CalculateLength();
@@ -377,10 +303,12 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
 
             {
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
+                float forLoopFailSafe = 0;
                 //loop along the spline
                 for (float z = 0; z < splineLength; )
                 {
-                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || z <= 0 || z >= (mainBoundaryPrefabSize.x + mainBoundaryPrefabSize.x)) //force the first and last 2 to be main boundary
+                    forLoopFailSafe = z;
+                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight /*|| z <= 0 || z >= (mainBoundaryPrefabSize.x + mainBoundaryPrefabSize.x)*/) //force the first and last 2 to be main boundary
                     {
                         //normal Boundary 
                         if (z + mainBoundaryPrefabSize.x > splineLength)
@@ -420,6 +348,11 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                                 (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
                             );
                         placedObjectList[^1].transform.localScale = newScale;
+                    }
+
+                    if (forLoopFailSafe == z)//infinite loop prevention
+                    {
+                        break;
                     }
                 }
             }
