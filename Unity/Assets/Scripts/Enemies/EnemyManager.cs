@@ -1,16 +1,18 @@
 using UnityEngine;
 
 
-//
-// Ver ???: 26/09/2025: Samuel Hogan
+// Ver 1.0: 23/09/2025: Thomas Rozon
+// + Creation and implementation of script
+// Ver 1.1: 26/09/2025: Samuel Hogan
 // + modified SpawnEnemies function to find first object by type of level instead of levelGenerator's level
+// Ver 1.2: 27/09/2025: Thomas Rozon
+// + Removed unnecessary lines and cleaned up script. Also now checks if the block is the first in the sequence and doesn't spawn enemies there
 
 public class EnemyManager : MonoBehaviour
 {
     //public List<GameObject> spawnPositions = new List<GameObject>();
 
     public int dangerValue;
-    public GameObject tempPlayer;
     public GameObject rabbitPrefab;
     public GameObject porcupinePrefab;
     public GameObject bearPrefab;
@@ -23,34 +25,19 @@ public class EnemyManager : MonoBehaviour
         
     }
 
-    private void Awake()
-    {
-        
-    }
-
     public void SpawnEnemies()
     {
         level = GameObject.FindFirstObjectByType<Level>();
-        //GameObject player = null;
-        //try
-        //{
-        //    player = GameObject.FindGameObjectWithTag("Player");
-        //    Debug.Log(player.name);
-        //}
-        //catch 
-        //{
-        //    Debug.LogError("can't find the fucking thing");
-        //}
 
         Debug.Log("Enemies Spawned");
 
-        //if (player != null)
+        foreach (LevelBlock block in level.Blocks)
         {
-            foreach (LevelBlock block in level.Blocks)
+            if (block.transform.position != transform.position)
             {
                 GameObject tempGO = null;
 
-                int temp = (int)(Random.value * 10);
+                int temp = Random.Range( 0, 3);
 
                 if (temp % 3 == 0)
                 {
@@ -66,16 +53,7 @@ public class EnemyManager : MonoBehaviour
                 {
                     tempGO = Instantiate(bearPrefab, block.transform);
                 }
-
-                //Blackboard blackboard = tempGO.GetComponent<BehaviorGraphAgent>().Graph.BlackboardReference.Blackboard;
-                //blackboard.Variables.Find(x => x.Name == "Player")?.SetObjectValueWithoutNotify(player);
-            }
+            }            
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }
