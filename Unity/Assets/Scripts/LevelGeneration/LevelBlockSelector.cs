@@ -12,12 +12,22 @@ using UnityEngine;
 //Ver 0.02: 25/09/22: Filipe Botelho
 // + call to GenerateLevelBlock  to generate blocks
 //
+//
+// Ver 0.02: 26/09/2025: Samuel Hogan
+// + Added level member variable
+// + Blocks now instantiate as a child of Level
+
 public class LevelBlockSelector : MonoBehaviour
 {
 
     public GameObject TestStraightBlock;
     public GameObject TestCornerBlock;
     public GameObject TestExitBlock;
+
+    Level level;
+    public void SetLevel (Level level) {  this.level = level; }
+    public Level GetLevel () { return level; }
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -63,7 +73,7 @@ public class LevelBlockSelector : MonoBehaviour
                 
         }
 
-        GameObject levelBlock = Instantiate(levelBlockPrefab, Vector3.zero, Quaternion.identity);
+        GameObject levelBlock = Instantiate(levelBlockPrefab, level.transform);
 
         levelBlockPrefab.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
         PlaneLevelBlockGenerator plbg;

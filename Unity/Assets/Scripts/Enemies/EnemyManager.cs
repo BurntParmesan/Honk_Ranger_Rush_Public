@@ -1,6 +1,10 @@
 using UnityEngine;
 
 
+//
+// Ver ???: 26/09/2025: Samuel Hogan
+// + modified SpawnEnemies function to find first object by type of level instead of levelGenerator's level
+
 public class EnemyManager : MonoBehaviour
 {
     //public List<GameObject> spawnPositions = new List<GameObject>();
@@ -26,7 +30,7 @@ public class EnemyManager : MonoBehaviour
 
     public void SpawnEnemies()
     {
-        level = GameObject.FindFirstObjectByType<LevelGenerator>().level;
+        level = GameObject.FindFirstObjectByType<Level>();
         //GameObject player = null;
         //try
         //{
