@@ -15,7 +15,7 @@ GameObject:
   m_TagString: LevelBlock
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &7175016588654521869
 Transform:
@@ -25,7 +25,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 886663370187643757}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -54,9 +54,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6190732638077139165}
     m_Modifications:
+    - target: {fileID: 73259019703885007, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 2138076479906973743, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_Name
       value: ExitGate
+      objectReference: {fileID: 0}
+    - target: {fileID: 2138076479906973743, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 5134239650754786055, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 6143029731045672919, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -97,6 +109,14 @@ PrefabInstance:
     - target: {fileID: 6143029731045672919, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 7474032088094691973, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8459831330754557488, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -159,6 +179,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 64ee7a366ecff58429885eb1f212c589, type: 3}
       propertyPath: m_Name
       value: Tile_Strigth_Test1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 64ee7a366ecff58429885eb1f212c589, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
