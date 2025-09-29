@@ -75,12 +75,10 @@ MonoBehaviour:
   m_Nodes:
   - rid: 3859055363206414616
   - rid: 3859055363206414645
-  - rid: 3859055363206414754
   - rid: 3859055363206414917
   - rid: 2535530428922331351
   - rid: 4999095167109824893
-  - rid: 4999095167109824913
-  m_VersionTimestamp: 638945771367695891
+  m_VersionTimestamp: 638947509302562551
   m_DebugInfo: {fileID: -2037765945405578052}
   m_RuntimeGraph: {fileID: 6002135608547092860}
   AssetID:
@@ -104,48 +102,6 @@ MonoBehaviour:
       m_Value0: 10181448252506100447
       m_Value1: 8737116843063128493
     Variables: []
-    NamedChildren: []
-  - Name: Navigate To Target
-    Story: '[Agent] navigates to [Target]'
-    RuntimeTypeID:
-      m_Value0: 14505029119854362939
-      m_Value1: 1167385928027178409
-    Variables:
-    - Name: Agent
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    - Name: Target
-      Type:
-        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-          Culture=neutral, PublicKeyToken=null
-      Tooltip: 
-    - Name: Speed
-      Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: DistanceThreshold
-      Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: AnimatorSpeedParam
-      Type:
-        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: SlowDownDistance
-      Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      Tooltip: 
-    - Name: m_TargetPositionMode
-      Type:
-        m_SerializableType: Unity.Behavior.NavigateToTargetAction+TargetPositionMode,
-          Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      Tooltip: 
     NamedChildren: []
   - Name: FaceTarget
     Story: '[Agent] faces Target'
@@ -193,6 +149,48 @@ MonoBehaviour:
           Culture=neutral, PublicKeyToken=null
       Tooltip: 
     NamedChildren: []
+  - Name: Navigate To Target
+    Story: '[Agent] navigates to [Target]'
+    RuntimeTypeID:
+      m_Value0: 14505029119854362939
+      m_Value1: 1167385928027178409
+    Variables:
+    - Name: Agent
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Target
+      Type:
+        m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
+          Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    - Name: Speed
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: DistanceThreshold
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: AnimatorSpeedParam
+      Type:
+        m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: SlowDownDistance
+      Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      Tooltip: 
+    - Name: m_TargetPositionMode
+      Type:
+        m_SerializableType: Unity.Behavior.NavigateToTargetAction+TargetPositionMode,
+          Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+      Tooltip: 
+    NamedChildren: []
   - Name: Conditional Branch
     Story: 
     RuntimeTypeID:
@@ -215,7 +213,7 @@ MonoBehaviour:
     - rid: 2535530428922331351
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: -191.65605, y: 267.83176}
+        Position: {x: -129.78932, y: 252.36504}
         ID:
           m_Value0: 1146838730157803996
           m_Value1: 18385701285622281524
@@ -346,212 +344,15 @@ MonoBehaviour:
           rid: 3859055363206414645
         m_Connections:
         - rid: 2535530428922331352
-        - rid: 4999095167109824914
-    - rid: 3859055363206414710
-      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        ID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        IsExposed: 1
-        m_IsShared: 0
-        m_Value: {fileID: 0}
-    - rid: 3859055363206414720
-      type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        ID:
-          m_Value0: 3791439096269418752
-          m_Value1: 763384077995282946
-        Name: Player
-        IsExposed: 1
-        m_IsShared: 0
-        m_Value: {fileID: 0}
-    - rid: 3859055363206414754
-      type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        Position: {x: -429.50598, y: 227.39684}
-        ID:
-          m_Value0: 5679396352413791749
-          m_Value1: 3171906171554225154
-        Parents: []
-        PortModels:
-        - rid: 3859055363206414755
-        - rid: 3859055363206414756
-        NodeType:
-          m_SerializableType: Unity.Behavior.NavigateToTargetAction, Unity.Behavior,
-            Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-        NodeTypeID:
-          m_Value0: 14505029119854362939
-          m_Value1: 1167385928027178409
-        m_FieldValues:
-        - rid: 3859055363206414757
-        - rid: 3859055363206414758
-        - rid: 3859055363206414759
-        - rid: 3859055363206414760
-        - rid: 3859055363206414761
-        - rid: 3859055363206414762
-        - rid: 3859055363206414763
-    - rid: 3859055363206414755
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: InputPort
-        m_PortDataFlowType: 0
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 3859055363206414754
-        m_Connections: []
-    - rid: 3859055363206414756
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: OutputPort
-        m_PortDataFlowType: 1
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 3859055363206414754
-        m_Connections: []
-    - rid: 3859055363206414757
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Agent
-        Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
-        LocalValue:
-          rid: 3859055363206414764
-        LinkedVariable:
-          rid: 3859055363206414710
-    - rid: 3859055363206414758
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Target
-        Type:
-          m_SerializableType: UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0,
-            Culture=neutral, PublicKeyToken=null
-        LocalValue:
-          rid: 3859055363206414765
-        LinkedVariable:
-          rid: 3859055363206414720
-    - rid: 3859055363206414759
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: Speed
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 3859055363206414766
-        LinkedVariable:
-          rid: -2
-    - rid: 3859055363206414760
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: DistanceThreshold
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 3859055363206414767
-        LinkedVariable:
-          rid: -2
-    - rid: 3859055363206414761
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: AnimatorSpeedParam
-        Type:
-          m_SerializableType: System.String, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 3859055363206414768
-        LinkedVariable:
-          rid: -2
-    - rid: 3859055363206414762
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: SlowDownDistance
-        Type:
-          m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-            PublicKeyToken=b77a5c561934e089
-        LocalValue:
-          rid: 3859055363206414769
-        LinkedVariable:
-          rid: -2
-    - rid: 3859055363206414763
-      type: {class: BehaviorGraphNodeModel/FieldModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
-      data:
-        FieldName: m_TargetPositionMode
-        Type:
-          m_SerializableType: Unity.Behavior.NavigateToTargetAction+TargetPositionMode,
-            Unity.Behavior, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-        LocalValue:
-          rid: 3859055363206414770
-        LinkedVariable:
-          rid: -2
-    - rid: 3859055363206414764
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 3859055363206414765
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: {fileID: 0}
-    - rid: 3859055363206414766
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 3859055363206414767
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 3
-    - rid: 3859055363206414768
-      type: {class: 'BlackboardVariable`1[[System.String, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: SpeedMagnitude
-    - rid: 3859055363206414769
-      type: {class: 'BlackboardVariable`1[[System.Single, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 1
-    - rid: 3859055363206414770
-      type: {class: 'BlackboardVariable`1[[Unity.Behavior.NavigateToTargetAction/TargetPositionMode, Unity.Behavior]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
+        - rid: 4999095167109824894
     - rid: 3859055363206414917
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 65.94378, y: 249.79686}
+        Position: {x: 276.46292, y: 330.0634}
         ID:
           m_Value0: 18412555601829042316
           m_Value1: 3780791892847413528
-        Parents:
-        - rid: 4999095167109824913
+        Parents: []
         PortModels:
         - rid: 3859055363206414918
         - rid: 3859055363206414919
@@ -604,12 +405,11 @@ MonoBehaviour:
     - rid: 4999095167109824893
       type: {class: ActionNodeModel, ns: Unity.Behavior, asm: Unity.Behavior.Authoring}
       data:
-        Position: {x: 67.743454, y: 237.69856}
+        Position: {x: 112.34389, y: 251.3967}
         ID:
           m_Value0: 14233415025598752436
           m_Value1: 17224457091606071470
-        Parents:
-        - rid: 4999095167109824913
+        Parents: []
         PortModels:
         - rid: 4999095167109824894
         - rid: 4999095167109824895
@@ -630,7 +430,8 @@ MonoBehaviour:
         m_IsFloating: 0
         m_NodeModel:
           rid: 4999095167109824893
-        m_Connections: []
+        m_Connections:
+        - rid: 3859055363206414647
     - rid: 4999095167109824895
       type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -678,39 +479,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: {fileID: 0}
-    - rid: 4999095167109824913
-      type: {class: SequenceNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        Position: {x: 94.74388, y: 264.19675}
-        ID:
-          m_Value0: 5712255415852698827
-          m_Value1: 15153079717091113847
-        Parents: []
-        PortModels:
-        - rid: 4999095167109824914
-        - rid: 4999095167109824915
-        Nodes:
-        - rid: 4999095167109824893
-        - rid: 3859055363206414917
-    - rid: 4999095167109824914
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: InputPort
-        m_PortDataFlowType: 0
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 4999095167109824913
-        m_Connections:
-        - rid: 3859055363206414647
-    - rid: 4999095167109824915
-      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
-      data:
-        m_Name: OutputPort
-        m_PortDataFlowType: 1
-        m_IsFloating: 0
-        m_NodeModel:
-          rid: 4999095167109824913
-        m_Connections: []
     - rid: 4999095167109824933
       type: {class: 'TypedVariableModel`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
@@ -813,24 +581,16 @@ MonoBehaviour:
   m_Name: BG_Porcupine
   m_EditorClassIdentifier: 
   Graphs:
-  - rid: 4999095167109825007
+  - rid: 8297860995886088444
   RootGraph:
-    rid: 4999095167109825007
+    rid: 8297860995886088444
   m_DebugInfo: {fileID: -2037765945405578052}
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 4999095167109825005
-      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 0
-          m_Value1: 0
-        Name: 
-        m_Value: 0
-    - rid: 4999095167109825007
+    - rid: 8297860995886088444
       type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         AuthoringAssetID:
@@ -838,63 +598,63 @@ MonoBehaviour:
           m_Value1: 16632585405164701643
         m_DebugInfo: {fileID: 0}
         BlackboardReference:
-          rid: 4999095167109825008
+          rid: 8297860995886088445
         BlackboardGroupReferences: []
         Root:
-          rid: 4999095167109825009
+          rid: 8297860995886088446
         m_ActiveNodes: []
         m_NodesToTick: []
         m_NodesToEnd:
-          rid: 4999095167109825010
+          rid: 8297860995886088447
         m_EndedNodes:
-          rid: 4999095167109825011
-        m_VersionTimestamp: 638945771367695891
-    - rid: 4999095167109825008
+          rid: 8297860995886088448
+        m_VersionTimestamp: 638947509302562551
+    - rid: 8297860995886088445
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Blackboard:
-          rid: 4999095167109825012
+          rid: 8297860995886088449
         m_Source: {fileID: 1367723216796399123}
-    - rid: 4999095167109825009
+    - rid: 8297860995886088446
       type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
           m_Value0: 11822747636063202554
           m_Value1: 2498220024662109272
         Graph:
-          rid: 4999095167109825007
+          rid: 8297860995886088444
         m_Parent:
           rid: -2
         m_Child:
-          rid: 4999095167109825013
+          rid: 8297860995886088450
         Repeat: 1
         AllowMultipleRepeatsPerTick: 0
-    - rid: 4999095167109825010
+    - rid: 8297860995886088447
       type: {class: 'Stack`1[[Unity.Behavior.Node, Unity.Behavior]]', ns: System.Collections.Generic, asm: mscorlib}
       data: 
-    - rid: 4999095167109825011
+    - rid: 8297860995886088448
       type: {class: 'HashSet`1[[Unity.Behavior.Node, Unity.Behavior]]', ns: System.Collections.Generic, asm: System.Core}
       data: 
-    - rid: 4999095167109825012
+    - rid: 8297860995886088449
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 4999095167109825014
-        - rid: 4999095167109825015
-    - rid: 4999095167109825013
+        - rid: 8297860995886088451
+        - rid: 8297860995886088452
+    - rid: 8297860995886088450
       type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         ID:
           m_Value0: 101046903693696203
           m_Value1: 10642888128598186787
         Graph:
-          rid: 4999095167109825007
+          rid: 8297860995886088444
         m_Parent:
-          rid: 4999095167109825009
+          rid: 8297860995886088446
         m_Children:
-        - rid: 4999095167109825016
-        - rid: 4999095167109825017
-    - rid: 4999095167109825014
+        - rid: 8297860995886088453
+        - rid: 8297860995886088454
+    - rid: 8297860995886088451
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -902,7 +662,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 0}
-    - rid: 4999095167109825015
+    - rid: 8297860995886088452
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -910,56 +670,29 @@ MonoBehaviour:
           m_Value1: 763384077995282946
         Name: Player
         m_Value: {fileID: 0}
-    - rid: 4999095167109825016
+    - rid: 8297860995886088453
       type: {class: FindPlayerAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
           m_Value0: 1146838730157803996
           m_Value1: 18385701285622281524
         Graph:
-          rid: 4999095167109825007
+          rid: 8297860995886088444
         m_Parent:
-          rid: 4999095167109825013
+          rid: 8297860995886088450
         Player:
-          rid: 4999095167109825015
-    - rid: 4999095167109825017
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 5712255415852698827
-          m_Value1: 15153079717091113847
-        Graph:
-          rid: 4999095167109825007
-        m_Parent:
-          rid: 4999095167109825013
-        m_Children:
-        - rid: 4999095167109825018
-        - rid: 4999095167109825019
-    - rid: 4999095167109825018
+          rid: 8297860995886088452
+    - rid: 8297860995886088454
       type: {class: ChaseTargetAction, ns: , asm: Assembly-CSharp}
       data:
         ID:
           m_Value0: 14233415025598752436
           m_Value1: 17224457091606071470
         Graph:
-          rid: 4999095167109825007
+          rid: 8297860995886088444
         m_Parent:
-          rid: 4999095167109825017
+          rid: 8297860995886088450
         Agent:
-          rid: 4999095167109825014
+          rid: 8297860995886088451
         Target:
-          rid: 4999095167109825015
-    - rid: 4999095167109825019
-      type: {class: FaceTargetAction, ns: , asm: Assembly-CSharp}
-      data:
-        ID:
-          m_Value0: 18412555601829042316
-          m_Value1: 3780791892847413528
-        Graph:
-          rid: 4999095167109825007
-        m_Parent:
-          rid: 4999095167109825017
-        Agent:
-          rid: 4999095167109825014
-        faceTarget:
-          rid: 4999095167109825005
+          rid: 8297860995886088452

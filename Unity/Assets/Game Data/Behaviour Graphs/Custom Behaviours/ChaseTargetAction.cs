@@ -20,24 +20,37 @@ public partial class ChaseTargetAction : Action
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        navAgent.destination = Target.Value.transform.position;
         //Vector3 pos = Agent.Value.transform.position;
         //bool bingus = navAgent.Warp(new Vector3(pos.x, 0, pos.z));
         //Debug.Log(bingus);
-        //navAgent.baseOffset = Agent.Value.GetComponent<BoxCollider>().size.z;
+        //navAgent.speed = 30.0f;
+        //navAgent.baseOffset = Agent.Value.GetComponent<BoxCollider>().size.z / 4;
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        NavMeshSurface surface = navAgent.GetComponent<NavMeshSurface>();
-        if (surface == null)
+        if (GetDistanceXZ() < 5)
         {
-            Debug.Log("Surface not found");
-            return Status.Running;
+            navAgent.isStopped = true;
+            return Status.Success;
         }
 
-        surface.tag = Agent.Value.tag;
+        else
+        {
+            navAgent.isStopped = false;
+        }
+
+        navAgent.destination = Target.Value.transform.position;
+
+        //NavMeshSurface surface = navAgent.GetComponent<NavMeshSurface>();
+        //if (surface == null)
+        //{
+        //    Debug.Log("Surface not found");
+        //    return Status.Running;
+        //}
+
+        //surface.tag = Agent.Value.tag;
 
         if(!navAgent.isOnNavMesh)
         {
@@ -48,20 +61,14 @@ public partial class ChaseTargetAction : Action
 
         navAgent.destination = Target.Value.transform.position;
 
-        if (navAgent.remainingDistance ==0)
-        {
-            navAgent.isStopped = true;
-            return Status.Success;
-        }
+        return Status.Running;
 
-        else
-        {
-            return Status.Running;
-        }
     }
 
-    protected override void OnEnd()
+    private float GetDistanceXZ()
     {
+        Vector3 agentPosition = new Vector3(Agent.Value.transform.position.x, Agent.Value.transform.position.y, Agent.Value.transform.position.z);
+        return Vector3.Distance(agentPosition, Target.Value.transform.position);
     }
 }
 

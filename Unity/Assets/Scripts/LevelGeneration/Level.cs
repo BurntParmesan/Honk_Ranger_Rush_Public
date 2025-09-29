@@ -88,7 +88,6 @@ public class Level : MonoBehaviour
         if (navMeshSurface != null)
         {
             navMeshSurface.BuildNavMesh();
-            navMeshSurface.tag = 
         }
     }
 

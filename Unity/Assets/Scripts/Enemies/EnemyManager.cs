@@ -31,13 +31,17 @@ public class EnemyManager : MonoBehaviour
 
         Debug.Log("Enemies Spawned");
 
+        //GameObject tempGO = null;
+        //tempGO = Instantiate(rabbitPrefab, level.Blocks[1].transform);
+
+
         foreach (LevelBlock block in level.Blocks)
         {
             if (block.transform.position != transform.position)
             {
                 GameObject tempGO = null;
 
-                int temp = Random.Range( 0, 3);
+                int temp = Random.Range(0, 3);
 
                 if (temp % 3 == 0)
                 {
@@ -53,7 +57,7 @@ public class EnemyManager : MonoBehaviour
                 {
                     tempGO = Instantiate(bearPrefab, block.transform);
                 }
-            }            
+            }
         }
     }
 }
