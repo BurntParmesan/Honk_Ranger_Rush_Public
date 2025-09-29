@@ -56,7 +56,10 @@ using UnityEngine.UI;
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
-// Ver 0.0.11: 25/09/2025: Michael Vogl
+// Ver 0.0.11 23/09/2025: Daniel Azevedo
+// +Changed the get movement vector to recieve movement from the controller
+
+// Ver 0.0.12: 25/09/2025: Michael Vogl
 // + Removed the temporary Interact() function, as everything has been switched over to input callbacks
 // + Added reference to the player's right hand, which can be set in the inspector
 
@@ -65,6 +68,7 @@ public class PlayerScript : MonoBehaviour
     public PlayerInstance myPlayerInstance;
 
     //For player movement
+    public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
@@ -96,6 +100,7 @@ public class PlayerScript : MonoBehaviour
     {
         // Grabs PlayerController component
         playerController = GetComponent<PlayerController>();
+        playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem
@@ -110,6 +115,11 @@ public class PlayerScript : MonoBehaviour
     {
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+    }
+
+    private void Update()
+    {
+        moveVector = playerController.MovementInput;
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -131,6 +141,7 @@ public class PlayerScript : MonoBehaviour
     {
         if (moveVector != Vector3.zero)
         {
+            
             moveVector.z = moveVector.y;
             //Added this for world space movement (movement follows camera look direction
             Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
@@ -155,7 +166,7 @@ public class PlayerScript : MonoBehaviour
     {
         if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
         {
-            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+            //moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
 
             //if (moveVector != Vector3.zero)
             //{
