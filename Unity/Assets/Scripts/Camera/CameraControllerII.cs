@@ -3,7 +3,10 @@
 // A reworking of Aimee's camera controller
 //
 // Ver. 0.01: 25/09/2025: Michael Vogl
-// +
+// +Wrote base of new camera controller
+//
+// Ver. 0.02: 29/09/2025: Michael Vogl
+// +Finished implementation of new camera controller
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -15,35 +18,68 @@ public class CameraControllerII : MonoBehaviour
     { 
         FollowPlayer,
         FollowTarget,
+        OverworldMap,
         DebugFocusObject
     }
 
     //A struct to be used as constraints
     [System.Serializable]
-    public struct AngleConstraint
+    public struct CameraConstraint
     {
+        public CameraConstraint(float newMin, float newMax)
+        {
+            min = newMin;
+            max = newMax;
+        }
+
         [SerializeField] public float min;
         [SerializeField] public float max;
     }
 
     public ECameraControllerMode cameraMode;
     public Transform activeTarget;
-    public float targetRotation;
+    public Vector3 targetRotation;
     private PlayerScript player;
     private Transform previousTarget;
-    private Camera myCamera;
+    private Transform fallbackTarget;
 
-    public float movementSpeed;
-    public float rotationSpeed;
+    private float targetZoom;
+
+    public CameraConstraint zoomLimits = new CameraConstraint(2, 15);
+    public CameraConstraint xRotationLimits = new CameraConstraint(0,90);
+    public CameraConstraint yRotationLimits = new CameraConstraint(0, 360);
+
+    [SerializeField] float movementSpeed;
+    [SerializeField] float rotationSpeed;
+    [SerializeField] float rotationDamping;
+
+    [SerializeField] float ROTATION_INPUT;
+    [SerializeField] float ZOOM_INPUT;
+
+    private Transform CameraRig;
+    private Transform GimbalArm;
+    private Camera myCamera;
 
     public void Awake()
     {
-        targetRotation = transform.rotation.y;
+        targetRotation = transform.eulerAngles;
+        myCamera = gameObject.GetComponentInChildren<Camera>();
+
+        CameraRig = this.transform;
+        GimbalArm = this.transform.GetChild(0);
     }
 
     //Updates the camera
     public void FixedUpdate()
     {
+        RotateAxisY(ROTATION_INPUT);
+        ROTATION_INPUT = 0;
+
+        RotateCameraX();
+
+        ZoomCamera(ZOOM_INPUT);
+        ZOOM_INPUT = 0;
+
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -66,19 +102,56 @@ public class CameraControllerII : MonoBehaviour
             return;
 
         TrackTarget();
-        RotateCamera();
     }
 
     //////////////////////////////////////////////////////////
     ///                 Camera Functions                   ///
     //////////////////////////////////////////////////////////
 
-    public void RotateCamera()
+    public void RotateAxisY(float axisIncrement)
+    {
+        targetRotation.y += axisIncrement * rotationSpeed * Time.deltaTime;
+        targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
+
+        Quaternion desiredRotation = Quaternion.Euler(targetRotation);
+
+        CameraRig.rotation = Quaternion.Slerp(CameraRig.rotation, desiredRotation, Time.deltaTime * rotationDamping);
+    }
+
+    public void RotateCameraX()
+    {
+        //Use the target zoom to see how zoomed we are
+        float zoomPercent = Mathf.InverseLerp(zoomLimits.max, zoomLimits.min, targetZoom);
+        float adjustedXRotation = Mathf.Lerp(xRotationLimits.min, xRotationLimits.max, zoomPercent);
+
+        Quaternion GimbalTargetRotation = GimbalArm.rotation;
+        Quaternion desiredRotation = Quaternion.Euler(new Vector3(adjustedXRotation, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
+
+        GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
+
+    }
+
+    /*
+
+    public void RotateCameraX()
     {
         Quaternion newRotation = Quaternion.identity;
-        //Vector3.RotateTowards(transform.eulerAngles, new Vector3(transform.eulerAngles.x, targetRotation, transform.eulerAngles.z));
+        targetRotation.x = Mathf.Clamp(targetRotation.x, xRotationLimits.min, xRotationLimits.max);
 
-        transform.rotation = newRotation;
+        Quaternion desiredRotation = Quaternion.Euler(targetRotation);
+
+        GimbalArm.rotation = Quaternion.Slerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * rotationDamping);
+    }
+    */
+
+    public void ZoomCamera(float zoomIncrement)
+    {
+        targetZoom += zoomIncrement;
+        targetZoom = Mathf.Clamp(targetZoom, zoomLimits.min, zoomLimits.max);
+
+        Vector3 targetZoomPosition = new Vector3(myCamera.transform.localPosition.x, myCamera.transform.localPosition.y, targetZoom);
+
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
     }
 
     public void TrackTarget()
@@ -131,9 +204,17 @@ public class CameraControllerII : MonoBehaviour
     }
 
     //Function to find the player
-    public void FindPlayer()
+    public bool FindPlayer()
     {
-        player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerScript>();
+        try
+        {
+            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerScript>();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     //Function to set the target to something new
