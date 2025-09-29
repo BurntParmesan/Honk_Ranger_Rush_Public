@@ -1,4 +1,5 @@
 using EditorStyles;
+using NUnit.Framework.Constraints;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -73,14 +74,30 @@ using UnityEngine.UI;
 // Ver 0.0.14 28/09/2025: Patrick McLaren
 // + Player now rotates based on the direction of the camera
 // - Removed unused functions (the temp functions and OnMove functions)
-// TODO: Player movement is still tied to player rotation and not camera rotation, fix
+//
+// Ver 0.0.15 29/09/2025: Patrick McLaren
+// + The player's forward vector is now based on the camera's forward vector, which gets updated when input is called
+// + Changed how the player prefab is structured: the collision triggers and player model are now their own sub-object.
+// + Fixed bug where the player would sometimes get stuck on walls due to how the rigidbody calculates rotations.
+// + Completed merging Konstantin's code, we now have slope movement and ground/air detection!
 
 public class PlayerScript : MonoBehaviour
 {
+    enum EGroundState
+    {
+        Ground,
+        Air,
+        Disable
+    }
+
+
     public PlayerInstance myPlayerInstance;
     public GameObject ranger;
+    public CapsuleCollider CapsuleCollider;
 
     //For player movement
+
+    // Ground Movement Variables
     public Vector3 GroundVelocity { get; private set; }
     public Vector3 GroundAngularVelocity { get; private set; }
     public Vector3 GroundNormal { get; private set; }
@@ -89,17 +106,31 @@ public class PlayerScript : MonoBehaviour
     public float GroundMaxSpeed = 10.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
+    public float CheckForGroundRad = 0.5f;
+    public float MinAllowedSurfaceAngle = 20.0f;
+    public float GroundResOverlap = 0.05f;
+    public float GroundCheckStartOffsetY = 0.5f;
+
+    // Air Movement Variables
+    public float AirMoveAccel = 30.0f;
+    public float AirMaxHorizSpeed = 20.0f;
+    public float AirMaxVertSpeed = 50.0f;
+
 
     public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
 
+    private EGroundState groundState;
+
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
 
     private float dashTimer;
+
     private Vector3 moveVector;
     private Vector3 playerVelocity;
+    private float centerHeight;
 
     //Item Interaction
     private InputAction interAction;
@@ -125,6 +156,8 @@ public class PlayerScript : MonoBehaviour
         playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
+        // Grabs the capsule collider
+        CapsuleCollider = GetComponent<CapsuleCollider>();
 
         //Initialize the player's inventory
         playerInventory.Init();
@@ -154,8 +187,23 @@ public class PlayerScript : MonoBehaviour
     {
         playerVelocity = rigidbody.linearVelocity;
 
+        // Check Ground Info
+        UpdateGroundInfo();
+
         // Handle movement
-        MoveRigidbody();
+        switch (groundState)
+        {
+            case EGroundState.Ground:
+                Debug.Log("on ground");
+                MoveRigidbodyOnGround();
+                break;
+            case EGroundState.Air:
+                Debug.Log("on air");
+                MoveRigidbodyInAir();
+                break;
+            case EGroundState.Disable:
+                break;
+        }
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
@@ -166,7 +214,66 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
-    void MoveRigidbody()
+    void UpdateGroundInfo()
+    {
+        GroundAngularVelocity = Vector3.zero;
+        GroundVelocity = Vector3.zero;
+        GroundNormal.Set(0.0f, 0.0f, 1.0f);
+
+        centerHeight = transform.position.y;
+
+        Vector3 rayStart = transform.position;
+        rayStart.y += GroundCheckStartOffsetY;
+
+        Vector3 rayDir = Vector3.down;
+        float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
+
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+
+        RaycastHit groundHitInfo = new RaycastHit();
+        bool validGroundFound = false;
+        float minGroundDist = float.MaxValue;
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            {
+                continue;
+            }
+            if (hitInfo.distance < minGroundDist)
+            {
+                minGroundDist = hitInfo.distance;
+                groundHitInfo = hitInfo;
+                validGroundFound = true;
+            }
+        }
+
+        if (!validGroundFound)
+        {
+            if (groundState != EGroundState.Disable)
+            {
+                SetGroundState(EGroundState.Air);
+            }
+            return;
+        }
+
+        Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
+            groundHitInfo.point,
+            transform.position,
+            CapsuleCollider.height/2,
+            CheckForGroundRad);
+        float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
+        centerHeight += stepUpAmount - GroundResOverlap;
+        GroundNormal = groundHitInfo.normal;
+
+        if (groundState != EGroundState.Disable)
+        {
+            SetGroundState(EGroundState.Ground);
+        }
+        
+    }
+    void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
@@ -194,9 +301,23 @@ public class PlayerScript : MonoBehaviour
             playerVelocity = localVelocity + GroundVelocity;
         }
 
-        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
-        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
-        RotateRigidbody();
+        ApplyVelocity();
+    }
+
+    void MoveRigidbodyInAir()
+    {
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            Vector3 moveAccel = CalcMoveAccel(moveVector);
+            moveAccel *= AirMoveAccel;
+            playerVelocity += moveAccel * Time.fixedDeltaTime;
+
+            // Clamp the velocity
+            playerVelocity = MathUtils.HorizontalClamp(playerVelocity, AirMaxHorizSpeed);
+            playerVelocity.y = Mathf.Clamp(playerVelocity.y, -AirMaxVertSpeed, AirMaxVertSpeed);
+        }
+
+        ApplyVelocity();
     }
 
 
@@ -215,11 +336,38 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+    void ApplyVelocity()
+    {
+        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
+        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        RotateRigidbody();
+    }
+
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
         Vector3 moveAccel = movementVector;
         moveAccel = transform.TransformDirection(moveAccel);
         return moveAccel;
+    }
+
+    void SetGroundState(EGroundState state)
+    {
+        // TODO: add velocity logic later
+        switch (state)
+        {
+            case EGroundState.Ground:
+                break;
+            case EGroundState.Air:
+                break;
+            case EGroundState.Disable:
+                playerVelocity = Vector3.zero;
+                break;
+            default:
+                Debug.Log("Error: Invalid Ground State");
+                Debug.Assert(false);
+                break;
+        }
+        groundState = state;
     }
 
     //////////////////////////////////////////////////////////
