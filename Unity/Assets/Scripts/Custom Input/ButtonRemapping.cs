@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 
 public class ButtonRemapping : MonoBehaviour
 {
+    private GameManager gameManager;
+    private Options_Ui optionsUi;
     //Input actions
     private InputAction slotBAction;
 
@@ -14,13 +16,16 @@ public class ButtonRemapping : MonoBehaviour
     private HONKInputActions controls;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void Init(Options_Ui options)
     {
+        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+        optionsUi = options;
+        controls = gameManager.PlayerController.Controls;
         slotBAction = inputActions.FindAction("SlotB");
 
     }
 
-    void Rebind()
+    public void Rebind()
     {
         //Disable the action map to swap buttons
         inputActions.FindActionMap("PlayerControls").Disable();
@@ -30,7 +35,7 @@ public class ButtonRemapping : MonoBehaviour
         rebindingOperation.Start();
     }
 
-    void RebindComplete()
+    private void RebindComplete()
     {
         //TODO make a Dictionary of <action, string> default path to reset defaults
         //if controller index = 1; if keyboard index = 0;
@@ -39,13 +44,12 @@ public class ButtonRemapping : MonoBehaviour
         //Dipose of old bindings
         rebindingOperation.Dispose();
 
+        inputActions.FindActionMap("PlayerControls").Enable();
+
         //Display new button
         string newButtonBinding = slotBAction.bindings[0].effectivePath;
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        //Invoke(nameof(optionsUi.RebindComplete), 0.001f);
+        optionsUi.RebindComplete(newButtonBinding);
     }
 }

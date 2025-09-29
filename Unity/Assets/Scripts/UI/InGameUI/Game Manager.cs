@@ -4,6 +4,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -69,7 +70,12 @@ public class GameManager : MonoBehaviour
     [SerializeField] public SceneEntry sceneMainMenu;
     [SerializeField] public SceneEntry sceneGame;
 
+    //UI
     public GameUIController UI;
+
+    //PlayerController
+    private PlayerController playerController;
+    public PlayerController PlayerController { get { return playerController; } }
 
     public void Start()
     {
@@ -82,6 +88,8 @@ public class GameManager : MonoBehaviour
         }
 
         allPlayers.Add(new PlayerInstance());
+
+        playerController = GetComponent<PlayerController>();
 
         StartCoroutine(SettingsUpdateCheck());
     }

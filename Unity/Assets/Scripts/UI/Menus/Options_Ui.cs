@@ -27,7 +27,7 @@ public class Options_Ui : MonoBehaviour
     //Health bar
     private Button swapInputs;
 
-    private ButtonRemapping buttonRemapping
+    private ButtonRemapping buttonRemapping;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     //void Start()
     //{
@@ -49,7 +49,8 @@ public class Options_Ui : MonoBehaviour
     {
         //I could probably find a better way to do this, just seeing if this works
         rebindingUIRootElement = GetComponent<UIDocument>().rootVisualElement;
-
+        buttonRemapping = new ButtonRemapping();
+        buttonRemapping.Init(this);
         rebindingButton = rebindingUIRootElement.Q<Button>("RebindButton");
         if (rebindingButton != null)
             Debug.Log("Button found");
@@ -95,19 +96,14 @@ public class Options_Ui : MonoBehaviour
         rebindingLabel.text = "Choose button";
         //Disable the button from being used again
         rebindingButton.SetEnabled(false);
-
-
-
+        buttonRemapping.Rebind();
     }
 
-    private void RebindComplete()
+    public void RebindComplete(string newButtonBinding)
     {
-        string newButtonBinding = 
         rebindingLabel.text = $"Rebind Completed: {newButtonBinding}";
-
-        inputActions.FindActionMap("PlayerControls").Enable();
-
         rebindingButton.SetEnabled(true);
+
         //TODO implement this through Micheal's settings class
         //var rebinds = inputActions.SaveBindingOverridesAsJson();
         //PlayerPrefs.SetString("rebinds", rebinds);

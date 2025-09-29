@@ -37,8 +37,6 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
 
-    //private PlayerInput playerInput;
-
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -55,9 +53,10 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
+
         //playerInput = GetComponent<PlayerInput>();
         //if (playerInput != null)
-        
+
         //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
 
         //var rebinds = PlayerPrefs.GetString("rebinds");

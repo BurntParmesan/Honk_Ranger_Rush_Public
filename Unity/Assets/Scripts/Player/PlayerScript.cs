@@ -65,10 +65,13 @@ using UnityEngine.UI;
 
 public class PlayerScript : MonoBehaviour
 {
+    //Player Instance
     public PlayerInstance myPlayerInstance;
 
+    //Game Manager
+    private GameManager gameManager;
+
     //For player movement
-    public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
@@ -99,7 +102,8 @@ public class PlayerScript : MonoBehaviour
     void Start()
     {
         // Grabs PlayerController component
-        playerController = GetComponent<PlayerController>();
+        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+        playerController = gameManager.GetComponent<PlayerController>();
         playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
