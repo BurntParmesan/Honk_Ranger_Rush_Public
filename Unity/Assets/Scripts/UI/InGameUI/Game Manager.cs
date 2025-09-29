@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
-using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using static PlayerController;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -81,6 +82,8 @@ public class GameManager : MonoBehaviour
     //PlayerController
     private PlayerController playerController;
     public PlayerController PlayerController { get { return playerController; } }
+    private ControllerType controllerType;
+    public ControllerType CurrentController { get { return controllerType; } set { controllerType = value; } }
 
     public void Start()
     {

@@ -30,12 +30,15 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         Controller,
     }
 
-    private ControllerType controllerType;
-    public ControllerType CurrentController { get { return controllerType; } }
+    //Game Manager
+    private GameManager gameManager;
 
     //Controls interface setup
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
+
+    //Player Input
+    private PlayerInput playerInput;
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
@@ -47,6 +50,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     public void Init()
     {
+        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         if (controls == null)
         {
             controls = new HONKInputActions();
@@ -54,8 +58,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         }
         controls.PlayerControls.Enable();
 
-        //playerInput = GetComponent<PlayerInput>();
-        //if (playerInput != null)
+        playerInput = GetComponent<PlayerInput>();
 
         //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
 
@@ -67,23 +70,26 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     }
 
+
     private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
     {
-        if (device == null)
-            return;
 
-        //This will start working once the other input devices are removed
-        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        if (change == InputUserChange.ControlSchemeChanged)
         {
-            controllerType = ControllerType.MouseKeyboard;
-            Debug.Log(controllerType + " " + device.name);
+            Debug.Log(change);
         }
-        else
-        {
-            controllerType = ControllerType.Controller;
-            Debug.Log(controllerType + " " + device.name);
 
-        }
+
+        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        //{
+        //    gameManager.CurrentController = ControllerType.MouseKeyboard;
+        //    Debug.Log(gameManager.CurrentController + " " + device.name);
+        //}
+        //else
+        //{
+        //    gameManager.CurrentController = ControllerType.Controller;
+        //    Debug.Log(gameManager.CurrentController + " " + device.name);
+        //}
 
     }
 
@@ -103,6 +109,8 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     void Update()
     {
+        Debug.Log(playerInput.currentControlScheme);
+
         CallHoldableButtonActions();
     }
 
@@ -131,13 +139,10 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
         Debug.Log("melee weapon");
 
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
-
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        Debug.Log("ranged weapon");
         holdingFireRanged = context.ReadValueAsButton();
     }
 
