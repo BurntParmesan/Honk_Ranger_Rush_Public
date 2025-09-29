@@ -35,17 +35,17 @@ public class Options_Ui : MonoBehaviour
 
   //TODO Swap this into RebindScript class
 
-    public InputActionAsset inputActions;
     
     
-    private InputActionRebindingExtensions.RebindingOperation rebindingOperation;
 
     private InputAction slotBAction;
     private Button rebindingButton;
     private Label rebindingLabel;
-
     private VisualElement rebindingUIRootElement;
 
+
+    public InputActionAsset inputActions;
+    private InputActionRebindingExtensions.RebindingOperation rebindingOperation;
     private HONKInputActions controls;
 
     private void Awake()
