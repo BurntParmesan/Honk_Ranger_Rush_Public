@@ -9,17 +9,35 @@
 // + Starting to reshape how our movement looks to resemble how Konstantine taught us
 // + Inherited from Interface made from Input action event
 // + Implemented button holding functionality
+//
+// Ver 0.03: 29/09/2025: Daniel Azevedo
+// + Added checking to see if we're using Keyboard or controller and enum to set it
 
+using System;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 using UnityEngine.UI;
 
 //https://docs.unity3d.com/Packages/com.unity.inputsystem@1.5/manual/Concepts.html <- stuff i worked on
 public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
+    //Keep track of what controller type we are using
+    public enum ControllerType
+    {
+        MouseKeyboard,
+        Controller,
+    }
+
+    private ControllerType controllerType;
+    public ControllerType CurrentController { get { return controllerType; } }
+
     //Controls interface setup
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
+
+    //private PlayerInput playerInput;
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
@@ -37,11 +55,36 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
+        //playerInput = GetComponent<PlayerInput>();
+        //if (playerInput != null)
+        
         //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
 
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
-            //controls.LoadBindingOverridesFromJson(rebinds);
+        //controls.LoadBindingOverridesFromJson(rebinds);
+        InputUser.onChange += OnControlsChanged;
+
+
+    }
+
+    private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
+    {
+        if (device == null)
+            return;
+
+        //This will start working once the other input devices are removed
+        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        {
+            controllerType = ControllerType.MouseKeyboard;
+            Debug.Log(controllerType + " " + device.name);
+        }
+        else
+        {
+            controllerType = ControllerType.Controller;
+            Debug.Log(controllerType + " " + device.name);
+
+        }
 
     }
 
@@ -56,6 +99,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     public void DisableControls()
     {
         controls.PlayerControls.Disable();
+        InputUser.onChange -= OnControlsChanged;
     }
 
     void Update()
@@ -78,7 +122,6 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     public void OnMovement(InputAction.CallbackContext context)
     {
         movementInput = context.ReadValue<Vector2>();
-        Debug.Log("movement: " + context.ReadValue<Vector2>());
     }
 
     public void OnSlotA(InputAction.CallbackContext context)

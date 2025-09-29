@@ -1,3 +1,4 @@
+using Unity.AI.Navigation;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -17,6 +18,10 @@ using UnityEngine;
 // Ver 0.04: 21/09/2025: Samuel Hogan
 // + added CheckPosition and CachePosition functions for purposes of not making overlapping paths
 // + added orientation functionality
+//
+// Ver 0.05: 26/09/2025: Samuel Hogan
+// + Changed level from acting as a standalone script to a script on a GameObject
+// + Added BakeMesh function
 
 
 public class Level : MonoBehaviour
@@ -76,6 +81,17 @@ public class Level : MonoBehaviour
             block.transform.position = worldPos;
         }
     }
+
+    public void BakeNavMesh()
+    {
+        NavMeshSurface navMeshSurface = GetComponent<NavMeshSurface>();
+        if (navMeshSurface != null)
+        {
+            navMeshSurface.BuildNavMesh();
+        }
+    }
+
+
 
     public bool CheckPosition(int x, int y)
     {

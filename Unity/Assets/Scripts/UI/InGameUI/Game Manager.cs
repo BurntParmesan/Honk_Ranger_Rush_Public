@@ -28,6 +28,13 @@ using UnityEditor;
 //Ver. 0.04 22/09/2025: Félix Turgeon
 // +Changed player spawn location to level generator start tile.
 // +Addded reference to UI controller to allow ui to bind to player once spawned.
+//
+//Ver. 0.05 26/09/2025: Michael Vogl
+// +Wrote the RuntimeGameSettings struct to store game settings at runtime
+// +Added constructor for RuntimeGameSettings, getters and setters which constrain settings within limits
+// +Wrote "ReloadSettings()" function to apply the settings, most of which don't exist yet
+// +Added argument to ReloadSettings to only set the camera FOV
+// +Added coroutine to check if settings need to be modified so that there's nothing running every frame
 
 
 //Enum which tracks the game state
@@ -44,6 +51,8 @@ public class GameManager : MonoBehaviour
 {
     [SerializeField] public List<PlayerInstance> allPlayers = new List<PlayerInstance>();
     [SerializeField] public GameObject playerPrefab;
+
+    public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
     public Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
@@ -73,25 +82,27 @@ public class GameManager : MonoBehaviour
         }
 
         allPlayers.Add(new PlayerInstance());
+
+        StartCoroutine(SettingsUpdateCheck());
     }
 
     //Loads the given scene
     public void LoadScene(SceneEntry sceneToLoad)
     {
+        SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
+
         if (sceneToLoad == sceneMainMenu)
         {
             SetGameState(EGameState.MainMenu);
         }
         else if (sceneToLoad == sceneGame)
         {
-            SetGameState(EGameState.GameActive);
+            SetGameState(EGameState.GameInactive);
         }
         else
         {
 
         }
-
-        SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
     }
 
     //Function which sets the game state 
@@ -102,6 +113,8 @@ public class GameManager : MonoBehaviour
             case (EGameState.MainMenu):
                 break;
             case (EGameState.GameInactive):
+                ReloadSettings(true);
+                SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
                 //get level generator
@@ -123,6 +136,10 @@ public class GameManager : MonoBehaviour
 
         gameState = newState;
     }
+
+    //////////////////////////////////////////////////////////
+    ///                    Player Spawning                 ///
+    //////////////////////////////////////////////////////////
 
     //Respawns the player and assigns it a player instance
     public void RespawnPlayer(PlayerInstance playerToRespawn)
@@ -148,6 +165,50 @@ public class GameManager : MonoBehaviour
                 {
                     RespawnPlayer(player);
                 }
+            }
+            yield return new WaitForSeconds(1);
+        }
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                   Settings Loading                 ///
+    //////////////////////////////////////////////////////////
+    //Applies the settings from the current RuntimeGameSettings data stored in gameSettings
+    public void ReloadSettings(bool setCameraFOVonly = false)
+    {
+        //Set the CameraFOV if we're in the game
+        if (gameState == EGameState.GameActive || gameState == EGameState.GameInactive)
+        {
+            Camera.main.fieldOfView = gameSettings.CameraFOV;
+        }
+
+        if (setCameraFOVonly)
+            return;
+
+        //Set the resolution
+        Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
+        Screen.SetResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y), gameSettings.DisplayModeBool());
+
+        //Set the volume for things
+        //audioMixerThing = gameSettings.VolumeMusic;
+        //audioMixerThing = gameSettings.VolumeGameplay;
+        //audioMixerThing = gameSettings.VolumeMusic;
+
+        //Set accessibility stuff
+        //gameSettings.ColourBlindnessMode;
+        //gameSettings.HighContrastMode;
+
+        gameSettings.settingsChanged = false;
+    }
+
+    //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame
+    IEnumerator SettingsUpdateCheck()
+    {
+        while (true)
+        {
+            if (gameSettings.settingsChanged)
+            {
+                ReloadSettings();
             }
             yield return new WaitForSeconds(1);
         }
@@ -221,5 +282,110 @@ public class SceneEntry
         {
             sceneName = SceneName;
         }
+    }
+}
+
+//A struct to store game settings at runtime
+[System.Serializable]
+public struct RuntimeGameSettings
+{
+    //Bool for unapplied changes. When this is checked, the game will apply the settings
+    public bool settingsChanged;
+
+    //Constants set before runtime
+    [SerializeField] private const float fovMax = 120.0f;
+    [SerializeField] private const float fovMin = 50.0f;
+
+    //Enum for application display mode
+    [System.Serializable]
+    public enum EDisplayMode
+    {
+        Windowed = 0,
+        Borderless = 1,
+        Fullscreen = 2
+    }
+
+    //Enum for colour blindness filters
+    [System.Serializable]
+    public enum EColourBlindnessMode
+    {
+        None,
+        Deuteranopia,
+        Protanopia,
+        Tritanopia,
+        Monochromacy
+    }
+
+    [SerializeField] private Vector2 displayResolution;
+    [SerializeField] private EDisplayMode displayMode;
+    [SerializeField] private EColourBlindnessMode colourBlindnessMode;
+    [SerializeField] private float cameraFOV;
+    [SerializeField] private float volumeMusic;
+    [SerializeField] private float volumeSFX;
+    [SerializeField] private float volumeGameplay;
+    [SerializeField] private bool highContrastMode;
+
+    //Public getters and setters
+    public Vector2 DisplayResolution                        { get { return displayResolution; }             set { displayResolution = value;                        settingsChanged = true; } }
+    public EDisplayMode DisplayMode                         { get { return displayMode; }                   set { displayMode = value;                              settingsChanged = true; } }
+    public EColourBlindnessMode ColourBlindnessMode         { get { return colourBlindnessMode; }           set { colourBlindnessMode = value;                      settingsChanged = true; } }
+    public float CameraFOV                                  { get { return cameraFOV; }                     set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax);   settingsChanged = true; } }
+    public float VolumeMusic                                { get { return volumeMusic; }                   set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f);     settingsChanged = true; } }
+    public float VolumeSFX                                  { get { return volumeSFX; }                     set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f);       settingsChanged = true; } }
+    public float VolumeGameplay                             { get { return volumeGameplay; }                set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f);  settingsChanged = true; } }
+    public bool HighContrastMode                            { get { return highContrastMode; }              set { highContrastMode = value;                         settingsChanged = true; } }
+
+    //Returns DisplayMode as a bool compatible with Screen.SetResolution
+    public bool DisplayModeBool()
+    {
+        switch (displayMode)
+        {
+            case EDisplayMode.Windowed:
+                return false;
+            case EDisplayMode.Fullscreen:
+                return true;
+            case EDisplayMode.Borderless:
+                return false;
+        }
+
+        return false;
+    }
+
+    //Store a public controller mapping, starting with the default
+    //public ControllerMappingThing controlMap;
+
+    //Constructor for this
+    public RuntimeGameSettings(bool whyCantIHaveAParameterlessStructConstructor = false)
+    {
+        settingsChanged = false;
+        this.displayResolution = new Vector2(Display.main.systemWidth, Display.main.systemHeight);
+        this.displayMode = EDisplayMode.Fullscreen;
+        this.colourBlindnessMode = EColourBlindnessMode.None;
+        this.cameraFOV = 60.0f;
+        this.volumeMusic = 0.75f;
+        this.volumeSFX = 0.85f;
+        this.volumeGameplay = 1.0f;
+        this.highContrastMode = false;
+    }
+
+    //Another constructor with arguments
+    public RuntimeGameSettings(Vector2 defaultResolution = default(Vector2),
+        EDisplayMode defaultDisplayMode = EDisplayMode.Windowed,
+        float defaultFOV = 60.0f,
+        EColourBlindnessMode defaultColourBlindnessMode = EColourBlindnessMode.None,
+        float defaultVolumeMusic = 0.75f,
+        float defaultVolumeSFX = 0.85f,
+        float defaultVolumeGameplay = 1.0f,
+        bool defaultHighContrastMode = false)
+    {
+        settingsChanged = false;
+        this.displayResolution = defaultResolution;
+        this.displayMode = defaultDisplayMode;
+        this.colourBlindnessMode = defaultColourBlindnessMode;
+        this.cameraFOV = defaultFOV;
+        this.volumeMusic = defaultVolumeMusic;
+        this.volumeSFX = defaultVolumeSFX;
+        this.volumeGameplay = defaultVolumeGameplay;
+        this.highContrastMode = defaultHighContrastMode;
     }
 }
