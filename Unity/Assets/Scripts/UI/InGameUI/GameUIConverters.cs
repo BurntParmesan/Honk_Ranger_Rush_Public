@@ -23,7 +23,7 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent((input.playerHealth / input.playerMaxHealth)*100.0f));
+            return (StyleLength)(Length.Percent((input.GetHealth() / input.GetMaxHealth())*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
