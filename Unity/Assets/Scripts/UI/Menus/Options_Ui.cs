@@ -9,12 +9,18 @@
 // Ver 0.02: 28/09/2025: Daniel Azevedo
 // + Got rebinding working properly through the player controller.
 
+// Ver 0.03: 29/09/2025: Daniel Azevedo
+// + Added
+
+using UnityEditor.Purchasing;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class Options_Ui : MonoBehaviour
 {
+
+
     //UIDocument References
     private UIDocument OptionsMenu;
 
@@ -30,7 +36,8 @@ public class Options_Ui : MonoBehaviour
   //TODO Swap this into RebindScript class
 
     public InputActionAsset inputActions;
-
+    
+    
     private InputActionRebindingExtensions.RebindingOperation rebindingOperation;
 
     private InputAction slotBAction;
@@ -46,9 +53,6 @@ public class Options_Ui : MonoBehaviour
         //I could probably find a better way to do this, just seeing if this works
         rebindingUIRootElement = GetComponent<UIDocument>().rootVisualElement;
 
-
-
-
         slotBAction = inputActions.FindAction("SlotB");
         if (slotBAction != null)
             Debug.Log("Found input action");
@@ -62,21 +66,21 @@ public class Options_Ui : MonoBehaviour
             Debug.Log("Rebinding Label found");
     }
 
-    private void FixedUpdate()
-    {
-        if (controls == null)
-        {
-            PlayerController controller = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
-            if (controller != null)
-            {
+    //private void FixedUpdate()
+    //{
+    //    if (controls == null)
+    //    {
+    //        PlayerController controller = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+    //        if (controller != null)
+    //        {
 
-                controls = controller.Controls;
-                if (controls != null)
-                    Debug.Log("controls found");
-            }
-        }
+    //            controls = controller.Controls;
+    //            if (controls != null)
+    //                Debug.Log("controls found");
+    //        }
+    //    }
 
-    }
+    //}
 
     private void OnEnable()
     {
@@ -109,10 +113,10 @@ public class Options_Ui : MonoBehaviour
     private void RebindComplete()
     {
         //TODO make a Dictionary of <action, string> default path to reset defaults
-        //TODO check if using controller or keyboard
-        controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(slotBAction.bindings[0].effectivePath);
+        //if controller index = 1; if keyboard index = 0;
+        controls.PlayerControls.SlotB.ChangeBinding(1).WithPath(slotBAction.bindings[1].effectivePath);
 
-        //Dipose of old 
+        //Dipose of old bindings
         rebindingOperation.Dispose();
 
         //Display new button
@@ -129,8 +133,3 @@ public class Options_Ui : MonoBehaviour
 
 }
 //https://www.youtube.com/watch?v=JfuqMaOiNPs input rebind video
-
-public class RebindScript : MonoBehaviour
-{
-
-}
