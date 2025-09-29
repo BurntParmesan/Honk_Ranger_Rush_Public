@@ -1,4 +1,5 @@
 using EditorStyles;
+using JetBrains.Annotations;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,6 +64,21 @@ using UnityEngine.UI;
 // + Removed the temporary Interact() function, as everything has been switched over to input callbacks
 // + Added reference to the player's right hand, which can be set in the inspector
 
+// Ver 0.0.13: 29/09/2025: Aimee Shields
+// + Added AttackStage enum for tracking if an attack is currently in progress
+// + Added CheckWeaponParameters to test if an equipped item is a weapon
+
+
+//  Enum for an FSM to track the current state of the attack. 
+public enum E_AttackState
+{
+    unknown         = 0,
+    drawingWeapon   = 1,
+    midAttack       = 2,
+    sheatheWeapon   = 3,
+    idle            = 4
+}
+
 public class PlayerScript : MonoBehaviour
 {
     public PlayerInstance myPlayerInstance;
@@ -120,6 +136,14 @@ public class PlayerScript : MonoBehaviour
     private void Update()
     {
         moveVector = playerController.MovementInput;
+        if (playerController.primaryAttackTriggered)
+        {
+            if (CheckWeaponParameters())
+            {
+                WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+                OnAttack(usedWeapon);
+            }
+        }
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -241,24 +265,36 @@ public class PlayerScript : MonoBehaviour
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    public void onAttack(InputAction.CallbackContext context)
+    public void OnAttack(WeaponDefinition activeWeapon)
     {
-        if ((WeaponBase)inventorySlotA.StoredItem != null)
+
+        if (activeWeapon.weaponRangeType == 1)
         {
-            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
-            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
-            {
                 //Raycast x amt forward, hit if valid target
-            }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
-            {
-                // generate hit cone from vectors 30deg to either side of fwd
-            }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
-            {
-                // spawn and shoot projectile from player.fwd
-            }
         }
+        else if (activeWeapon.weaponRangeType == 2)
+        {
+                // generate hit cone from vectors 30deg to either side of fwd
+        }
+        else if (activeWeapon.weaponRangeType == 3)
+        {
+                // spawn and shoot projectile from player.fwd
+        }
+        
+    }
+
+    public bool CheckWeaponParameters()
+    {
+        //check weapon params, pass into atk if valid
+        try
+        {
+            WeaponDefinition attackThing = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+        }
+        catch
+        {
+            return false;
+        }
+        return true;
     }
 
 #if UNITY_EDITOR

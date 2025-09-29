@@ -12,7 +12,12 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Scriptable Objects/WeaponDefinition")]
 public class WeaponDefinition : ItemDefinition
 {
-    public int weaponRangeType;
+    //range type enum correspondance
+    //0 = unknown
+    //1 = CloseRangeMelee,
+    //2 = ConeAOEMelee,
+    //3 = Ranged
+    public int weaponRangeType;   
     public float damagePerHit;
     public float attackIntervalSpeed;
     public float attackDurationSpeed;
