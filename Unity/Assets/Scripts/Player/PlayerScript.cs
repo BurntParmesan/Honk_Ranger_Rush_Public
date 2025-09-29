@@ -130,6 +130,10 @@ public class PlayerScript : MonoBehaviour
         playerInventory.Init();
 
         playerVelocity = Vector3.zero;
+
+        //Initialize the player interaction trigger
+        playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
+        PlayerInteractionTrigger.myPlayer = this;
     }
 
     public void Init(PlayerInstance instance)
@@ -191,7 +195,7 @@ public class PlayerScript : MonoBehaviour
         }
 
         Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
-        rigidbody.AddForce(velocityDiff * 10, ForceMode.VelocityChange);
+        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 

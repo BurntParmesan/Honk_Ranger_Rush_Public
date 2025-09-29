@@ -35,6 +35,9 @@ using UnityEditor;
 // +Wrote "ReloadSettings()" function to apply the settings, most of which don't exist yet
 // +Added argument to ReloadSettings to only set the camera FOV
 // +Added coroutine to check if settings need to be modified so that there's nothing running every frame
+//
+//Ver. 0.05 29/09/2025: Michael Vogl
+// +Changed the respawn position code to a fixed 0.5f Y offset
 
 
 //Enum which tracks the game state
@@ -122,7 +125,7 @@ public class GameManager : MonoBehaviour
                 if (levelGenerator != null)
                 {
                     playerRespawnLocation = levelGenerator.transform.position;
-                    playerRespawnLocation.y += playerPrefab.GetComponent<BoxCollider>().size.y / 2.0f;
+                    playerRespawnLocation.y += 0.5f;//playerPrefab.<BoxCollider>().size.y / 2.0f; 
                 }
                 //set player spawn
                 StartCoroutine(RespawnCheck());
