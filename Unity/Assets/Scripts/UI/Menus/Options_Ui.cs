@@ -10,16 +10,18 @@
 // + Got rebinding working properly through the player controller.
 
 // Ver 0.03: 29/09/2025: Daniel Azevedo
-// + Added
+// - Removed ButtonRemapping stuff and put it into its own class
+// + Refactored rebindings
+// + Added a public inputActions to get the actions
 
-using UnityEditor.Purchasing;
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class Options_Ui : MonoBehaviour
 {
-
+    public InputActionAsset inputActions;
 
     //UIDocument References
     private UIDocument OptionsMenu;
@@ -50,7 +52,6 @@ public class Options_Ui : MonoBehaviour
         //I could probably find a better way to do this, just seeing if this works
         rebindingUIRootElement = GetComponent<UIDocument>().rootVisualElement;
         buttonRemapping = new ButtonRemapping();
-        buttonRemapping.Init(this);
         rebindingButton = rebindingUIRootElement.Q<Button>("RebindButton");
         if (rebindingButton != null)
             Debug.Log("Button found");
@@ -58,6 +59,9 @@ public class Options_Ui : MonoBehaviour
         rebindingLabel = rebindingUIRootElement.Q<Label>("RebindText");
         if (rebindingLabel != null)
             Debug.Log("Rebinding Label found");
+
+        enabled = false;
+
     }
 
     //private void FixedUpdate()
@@ -78,6 +82,9 @@ public class Options_Ui : MonoBehaviour
 
     private void OnEnable()
     {
+        buttonRemapping.Init(this);
+
+
         rebindingButton.Focus();
         rebindingButton.clicked += Rebind;
         //rebindingButton.RegisterCallback<ClickEvent>(Rebind);

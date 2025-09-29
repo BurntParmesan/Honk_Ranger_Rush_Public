@@ -104,7 +104,7 @@ public class PlayerScript : MonoBehaviour
         // Grabs PlayerController component
         gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         playerController = gameManager.GetComponent<PlayerController>();
-        playerController.Init();
+        //playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
         // Grabs the "Move" action from the InputSystem

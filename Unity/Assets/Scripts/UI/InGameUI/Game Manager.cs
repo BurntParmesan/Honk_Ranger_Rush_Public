@@ -37,6 +37,10 @@ using UnityEngine.InputSystem;
 // +Added argument to ReloadSettings to only set the camera FOV
 // +Added coroutine to check if settings need to be modified so that there's nothing running every frame
 
+//Ver. 0.06 29/09/2025: Daniel Azevedo
+// +Moved PlayerInput to this gameObject
+// +Added a PlayerController to this
+// +Added Options UI to this class
 
 //Enum which tracks the game state
 public enum EGameState
@@ -72,6 +76,7 @@ public class GameManager : MonoBehaviour
 
     //UI
     public GameUIController UI;
+    public Options_Ui optionsUI;
 
     //PlayerController
     private PlayerController playerController;
@@ -90,6 +95,7 @@ public class GameManager : MonoBehaviour
         allPlayers.Add(new PlayerInstance());
 
         playerController = GetComponent<PlayerController>();
+        playerController.Init();
 
         StartCoroutine(SettingsUpdateCheck());
     }
@@ -154,7 +160,9 @@ public class GameManager : MonoBehaviour
     {
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
+        
         UI.OnPlayerSpawned();
+        optionsUI.enabled = true;
         playerToRespawn.ShouldRespawn = false;
 
         //Temporary camera targeting 

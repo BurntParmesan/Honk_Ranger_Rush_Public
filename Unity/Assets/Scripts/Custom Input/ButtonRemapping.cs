@@ -1,7 +1,17 @@
+// File Created: 29/09/2025
+// Author: Daniel Azevedo
+// Rebinds buttons in tandem with the options class, this is a class created by and 
+// called from the Options_UI class
+
+// Ver 0.0.1: 29/09/2025: Daniel Azevedo
+// + Moved logic from Options_UI to this
+
+
+using UnityEditor.Purchasing;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class ButtonRemapping : MonoBehaviour
+public class ButtonRemapping: MonoBehaviour
 {
     private GameManager gameManager;
     private Options_Ui optionsUi;
@@ -11,18 +21,17 @@ public class ButtonRemapping : MonoBehaviour
     //Things for remapping
     private string pathDisplay;
 
-    public InputActionAsset inputActions;
+    private InputActionAsset inputActions;
     private InputActionRebindingExtensions.RebindingOperation rebindingOperation;
     private HONKInputActions controls;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void Init(Options_Ui options)
     {
-        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         optionsUi = options;
+        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
+        inputActions = optionsUi.inputActions;
         controls = gameManager.PlayerController.Controls;
         slotBAction = inputActions.FindAction("SlotB");
-
     }
 
     public void Rebind()

@@ -57,15 +57,18 @@ public class CameraController : MonoBehaviour
         //rightClick = input.actions["RightClick"];
         //dragMouse = input.actions["DragMouse"];
 
-        rotateAroundTarget = input.actions["RotateAroundTarget"];
-        rotateAroundTarget.AddCompositeBinding("OneModifier")
-            .With("Binding", "<Mouse>/delta")
-            .With("Modifier", "<Mouse>/rightButton");
+        // COMMENTED OUT UNTIL NEW INPUT GETS CAMERA INPUTS
+        //TODO: Setup camera at top down angle and rotate 90 degrees
+
+        //rotateAroundTarget = input.actions["RotateAroundTarget"];
+        //rotateAroundTarget.AddCompositeBinding("OneModifier")
+        //    .With("Binding", "<Mouse>/delta")
+        //    .With("Modifier", "<Mouse>/rightButton");
 
         // Establish starting position of Camera
-        Vector3 startingPosition = targetPosition;
-        startingPosition.y += ((zoomMaximum + zoomMinimum) * 0.5f);
-        transform.position = startingPosition;
+        //Vector3 startingPosition = targetPosition;
+        //startingPosition.y += ((zoomMaximum + zoomMinimum) * 0.5f);
+        //transform.position = startingPosition;
     }
 
     
