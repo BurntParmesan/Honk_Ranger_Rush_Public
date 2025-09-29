@@ -35,8 +35,8 @@ public enum EBlockType : int
     Corner,
     TJunction,
     Cross,
-    Exit,
-    DeadEnd
+    DeadEnd,
+    Exit
 }
 
 public struct BlockSide
