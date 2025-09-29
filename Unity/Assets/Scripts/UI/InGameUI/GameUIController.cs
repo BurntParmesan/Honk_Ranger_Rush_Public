@@ -158,6 +158,8 @@ public class GameUIController : MonoBehaviour
 
             UnequipItemButton = (Button)ItemDescriptionContainer.Q("UnequipButton");
             UnequipItemButton.clicked += UnequipSelectedItem;
+
+            GameUI.rootVisualElement.Q("DraggedElementContainer").dataSource = this;
         }
         else
         {

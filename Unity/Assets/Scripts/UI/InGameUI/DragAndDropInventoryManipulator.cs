@@ -19,6 +19,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         ParentInventorySlot = target.parent;
         this.controller = controller;
         this.isParentAbilitySlot = isParentAbilitySlot;
+        BringToFrontContainer = root.Q("DraggedElementContainer").Q("InventorySlot").Q("Background");
     }
 
     protected override void RegisterCallbacksOnTarget()
@@ -50,10 +51,13 @@ public class DragAndDropInventoryManipulator : PointerManipulator
 
     private GameUIController controller { get; }
     private bool isParentAbilitySlot { get; }
+    private VisualElement BringToFrontContainer {get; }
 
 
     private void PointerDownHandler(PointerDownEvent evt)
     {
+        BringToFrontContainer.Add(target);
+
         targetStartPosition = target.transform.position;
         pointerStartPosition = evt.position;
         target.CapturePointer(evt.pointerId);
@@ -66,8 +70,8 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         {
             Vector3 pointerDelta = evt.position - pointerStartPosition;
             target.transform.position = new Vector2(
-               targetStartPosition.x + pointerDelta.x,
-               targetStartPosition.y + pointerDelta.y);
+               targetStartPosition.x + pointerDelta.x - RootSpaceOfSlot(ParentInventorySlot).x,
+               targetStartPosition.y + pointerDelta.y - RootSpaceOfSlot(ParentInventorySlot).y) ;
         }
     }
 
@@ -76,6 +80,9 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         if (enabled && target.HasPointerCapture(evt.pointerId))
         {
             target.ReleasePointer(evt.pointerId);
+            BringToFrontContainer.Remove(target);
+            ParentInventorySlot.Add(target);
+
         }
     }
 
