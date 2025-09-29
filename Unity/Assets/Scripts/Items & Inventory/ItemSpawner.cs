@@ -20,8 +20,6 @@
 
 using EditorStyles;
 using System.Collections.Generic;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using InstanceTools;
@@ -105,6 +103,7 @@ public class ItemSpawner : MonoBehaviour
     }
 }
 
+#if UNITY_EDITOR
 //Custom editor tools
 [CustomEditor(typeof(ItemSpawner))]
 public class ItemSpawnerInspector : Editor
@@ -161,3 +160,4 @@ public class ItemSpawnerInspector : Editor
         serializedObject.ApplyModifiedProperties();
     }
 }
+#endif

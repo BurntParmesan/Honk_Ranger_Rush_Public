@@ -1,6 +1,4 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 using InstanceTools;
 using UnityEditor;
 
@@ -51,6 +49,7 @@ public class WorldItem : MonoBehaviour
     }
 }
 
+#if UNITY_EDITOR
 //Custom editor extension to help set up the item if it's being placed in the world
 [CustomEditor(typeof(WorldItem))]
 public class WorldItemEditor : Editor
@@ -89,3 +88,4 @@ public class WorldItemEditor : Editor
         }    
     }
 }
+#endif

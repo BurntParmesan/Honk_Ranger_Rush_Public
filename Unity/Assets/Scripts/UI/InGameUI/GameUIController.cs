@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Events;
 using System.Linq;
-using System;
-using System.Collections.Generic;
-using UnityEditor.UIElements;
-using Unity.Collections.LowLevel.Unsafe;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -29,7 +25,15 @@ using Unity.Collections.LowLevel.Unsafe;
 // Ver. 0.05: 19/09/2025: Félix Turgeon
 // +Reworked player status to work with new design
 // +removed old logic for abilities as new design is in, just needs to he hooked up to weapon classes
-
+//
+// Ver. 0.06: 22/09/2025: Félix Turgeon
+// +Connected weapon ui to player slots A and B
+// +Added ability to equip items, needs to be restricted to only weapons
+// +Connected health bar directly to player health
+//
+// Ver. 0.07: 25/09/2025: Michael Vogl
+// +Added "true" as an argument to RemoveItem() when an item is dropped so that it respawns into the world
+// +Changed "RemoveItem()" to "EquipItem()" in the use item function
 
 public class GameUIController : MonoBehaviour
 {
@@ -70,7 +74,19 @@ public class GameUIController : MonoBehaviour
         gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
     }
 
+    public void OnPlayerSpawned()
+    {
 
+        //configuring health bar
+        StatusBar.dataSource = gameManager.PlayerList[0];
+
+        //configuring abilities
+        var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilitiesContainer");
+
+        AbilitiesContainer.Q("MeleeAbility").Q("AbilityContainer").dataSource = gameManager.PlayerList[0].inventorySlotA;
+        AbilitiesContainer.Q("RangedAbility").Q("AbilityContainer").dataSource = gameManager.PlayerList[0].inventorySlotB;
+
+    }
     //Binds UI elements to game data and events
     void OnEnable()
     {
@@ -86,9 +102,9 @@ public class GameUIController : MonoBehaviour
             HealthBar = StatusBar.Q("HealthBarContainer");
             StaminaBar = StatusBar.Q("StaminaBarContainer");
 
-            OnHealthChanged.AddListener(HandleHealthChangedEvent);
+            //OnHealthChanged.AddListener(HandleHealthChangedEvent);
             //OnMaxHealthChanged.AddListener(HandleMaxHealthChangedEvent);
-            OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
+            //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
             //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
 
             ////configuring stamina bar
@@ -97,17 +113,6 @@ public class GameUIController : MonoBehaviour
             //StaminaBarMaxValueText = (Label)GameUI.rootVisualElement.Q("StaminaBarMaxValueText");
             //OnStaminaChanged.AddListener(HandleStaminaChangedEvent);
             //OnMaxStaminaChanged.AddListener(HandleMaxStaminaChangedEvent);
-
-            //Configuring Abilities
-            var AbilitiesContainer = GameUI.rootVisualElement.Q("AbilitiesStatusContainer");
-
-            ////this is temporary, will be replaced when I know more about how the player's abilities are detailed - FT
-            ////Commented out while we switch over to a real player -FT 18/09/2025
-            ////currently only a binding for the keybind, and if the ability can be used is set
-            //AbilitiesContainer.Q("SpecialAbility").dataSource = PlayerData.Abilities[0];
-            //AbilitiesContainer.Q("PhysicalAbility").dataSource = PlayerData.Abilities[1];
-            //AbilitiesContainer.Q("RangedAbility").dataSource = PlayerData.Abilities[2];
-            //AbilitiesContainer.Q("OtherAbility").dataSource = PlayerData.Abilities[3];
 
             //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
@@ -249,14 +254,28 @@ public class GameUIController : MonoBehaviour
     
     void UseSelectedItem()
     {
-       //???
+        if (SelectedItem != null) {
+            if(true){
+                //item is a weapon
+                var tempStorage = gameManager.PlayerList[0].inventorySlotA.StoredItem;
+                gameManager.PlayerList[0].inventorySlotA.StoreItem(SelectedItem.StoredItem);
+                SelectedItem.EquipItem(gameManager);
+                if (tempStorage != null)
+                {
+                    SelectedItem.StoreItem(tempStorage);
+
+                }
+                BuildInventoryGrid();
+
+            }
+        }
     }
 
     void TossSelectedItem()
     {
         if(SelectedItem != null)
         {
-            SelectedItem.RemoveItem();
+            SelectedItem.RemoveItem(true);
             SelectedItem = null;
             BuildInventoryGrid();
         }

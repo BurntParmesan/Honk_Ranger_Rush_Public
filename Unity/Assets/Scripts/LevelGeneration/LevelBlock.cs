@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -36,6 +35,7 @@ public enum EBlockType : int
     Corner,
     TJunction,
     Cross,
+    Exit,
     DeadEnd
 }
 
@@ -57,6 +57,7 @@ public class LevelBlock : MonoBehaviour
     BlockSide SouthSide = new BlockSide { Direction = EBlockJointDirection.South };
     BlockSide WestSide = new BlockSide { Direction = EBlockJointDirection.West };
 
+    bool SpawnsEnemies = true;
     public void SetNorthSide(EBlockJointType type)
     {
         NorthSide.JointType = type;

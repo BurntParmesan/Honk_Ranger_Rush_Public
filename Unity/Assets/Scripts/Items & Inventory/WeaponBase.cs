@@ -1,6 +1,4 @@
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 
 // File Created: 22/09/2025
@@ -33,7 +31,7 @@ public class WeaponBase : ItemInstance
 
     // Weapon definition parameters
     [SerializeField]
-    private WeaponDefinition weaponDefinition;
+    public WeaponDefinition weaponDefinition;
     private float damagePerHit;
     private float attackIntervalSpeed; //the number of seconds between discrete attacks
     private float attackDurationSpeed; //the amount of time it takes to perform one attack

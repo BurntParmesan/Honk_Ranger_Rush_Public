@@ -1,7 +1,5 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 
 // File Created: 11/09/2025
 // Author: Michael Vogl
@@ -20,7 +18,14 @@ using Unity.VisualScripting;
 // +Added two remove functions—one to remove by index and another to remove by reference
 // +Added an Add function to add an item to the first free slot
 // +Converted InventorySlot to a class
+//
+// Ver. 0.04: 25/09/2025: Michael Vogl
+// +Added comments to functions in the Inventory Slot class
+// +Wrote body for RemoveItem(), allowing items to be dropped from the inventory and instantiated back into the world
+// +Added argument in RemoveItem to determine whether or not an item being removed will be instantiated
+// +Wrote code for equipping items to the player's hand
 
+//A class which contains a single inventory item
 [System.Serializable]
 public class InventorySlot
 {
@@ -28,11 +33,13 @@ public class InventorySlot
     [SerializeField] public ItemInstance StoredItem { get { return itemInstance; } set { itemInstance = value; } } 
     public int maxStack;
 
+    //Initialize the inventory slot
     public void Awake()
     {
         itemInstance = null;
     }
 
+    //Do we have room in this inventory slot? 
     public bool isOccupied()
     {
         if (itemInstance == null) 
@@ -41,13 +48,53 @@ public class InventorySlot
             return true;
     }
 
+    //Copies the ItemInstance's data into this inventory slot
     public void StoreItem(ItemInstance newItem)
     {
         itemInstance = newItem.Data();
     }
 
-    public void RemoveItem()
+    public void EquipItem(GameManager gameManager)
     {
+        GameObject playerHand = gameManager.allPlayers[0].playerScript.playerHand.gameObject;
+        GameObject equippedItem = GameObject.Instantiate(itemInstance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
+        equippedItem.transform.SetParent(playerHand.transform);
+
+        Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+        equippedItem.transform.localScale *= 0.5f;
+    }
+
+    public void UnequipItem(GameManager gameManager)
+    {
+        foreach (Transform child in gameManager.allPlayers[0].playerScript.playerHand.transform)
+        {
+            GameObject.Destroy(child);
+        }
+    }
+
+    //Drops the item from the player's inventory and spawns it in front of the player
+    public void RemoveItem(bool dropItem = false)
+    {
+        if (dropItem)
+        {
+            //Instantiate the object
+            Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
+            GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.itemPrefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+
+            //Try to throw the object
+            try
+            {
+                Rigidbody droppedRigidbody = droppedObject.GetComponent<Rigidbody>();
+                droppedRigidbody.AddExplosionForce(1000.0f, dropPosition.position, 10.0f);
+            }
+            catch
+            {
+                Debug.LogWarning("No rigidbody found on dropped object");
+            }
+
+            //TODO: Throwing objects does damage
+        }
+
         itemInstance = null;
     }
 }
