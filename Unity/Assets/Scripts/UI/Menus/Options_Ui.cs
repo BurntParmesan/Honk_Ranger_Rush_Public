@@ -27,6 +27,7 @@ public class Options_Ui : MonoBehaviour
     //Health bar
     private Button swapInputs;
 
+    private ButtonRemapping buttonRemapping
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     //void Start()
     //{
@@ -38,24 +39,16 @@ public class Options_Ui : MonoBehaviour
     
     
 
-    private InputAction slotBAction;
     private Button rebindingButton;
     private Label rebindingLabel;
     private VisualElement rebindingUIRootElement;
 
 
-    public InputActionAsset inputActions;
-    private InputActionRebindingExtensions.RebindingOperation rebindingOperation;
-    private HONKInputActions controls;
 
     private void Awake()
     {
         //I could probably find a better way to do this, just seeing if this works
         rebindingUIRootElement = GetComponent<UIDocument>().rootVisualElement;
-
-        slotBAction = inputActions.FindAction("SlotB");
-        if (slotBAction != null)
-            Debug.Log("Found input action");
 
         rebindingButton = rebindingUIRootElement.Q<Button>("RebindButton");
         if (rebindingButton != null)
@@ -98,29 +91,18 @@ public class Options_Ui : MonoBehaviour
 
     private void Rebind()
     {
-        //Disable the action map to swap buttons
-        inputActions.FindActionMap("PlayerControls").Disable();
+
         rebindingLabel.text = "Choose button";
         //Disable the button from being used again
         rebindingButton.SetEnabled(false);
 
-        //Call rebind complete when rebinding is done
-        rebindingOperation = slotBAction.PerformInteractiveRebinding().OnComplete(operation => RebindComplete());
-        rebindingOperation.Start();
+
 
     }
 
     private void RebindComplete()
     {
-        //TODO make a Dictionary of <action, string> default path to reset defaults
-        //if controller index = 1; if keyboard index = 0;
-        controls.PlayerControls.SlotB.ChangeBinding(1).WithPath(slotBAction.bindings[1].effectivePath);
-
-        //Dipose of old bindings
-        rebindingOperation.Dispose();
-
-        //Display new button
-        string newButtonBinding = slotBAction.bindings[0].effectivePath;
+        string newButtonBinding = 
         rebindingLabel.text = $"Rebind Completed: {newButtonBinding}";
 
         inputActions.FindActionMap("PlayerControls").Enable();
