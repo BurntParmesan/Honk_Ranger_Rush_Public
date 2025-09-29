@@ -12,8 +12,7 @@ using UnityEngine;
 //Ver 0.02: 25/09/22: Filipe Botelho
 // + call to GenerateLevelBlock  to generate blocks
 //
-//
-// Ver 0.02: 26/09/2025: Samuel Hogan
+// Ver 0.03: 26/09/2025: Samuel Hogan
 // + Added level member variable
 // + Blocks now instantiate as a child of Level
 

@@ -37,6 +37,9 @@ using UnityEngine;
 // + Modified level bahaviour to instantiate a gameobject as opposed to a member variable
 // + Added NavMesh baking functionality
 // + Added error catch for LevelBlockSelector in case it's empty
+//
+// Ver 0.10: 29/09/2025: Samuel Hogan
+// + Added FavourNorth member variable to make the level generally generate in the northern direction (positive z)
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -56,6 +59,8 @@ public class LevelGenerator : MonoBehaviour
     public int temp_SnakeTurns = 4;
 
     public bool temp_fixedExitBlock = true; // if true, turns cannot be greater than OR equal to length
+
+    public float FavourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
     public GameObject levelPrefab;
 
@@ -118,7 +123,7 @@ public class LevelGenerator : MonoBehaviour
 
         GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        if(level == null)
+        if (level == null)
         {
             return false;
         }
@@ -294,7 +299,29 @@ public class LevelGenerator : MonoBehaviour
                 {
                     EBlockJointDirection dirToCheck = EBlockJointDirection.North; // initialize direction to check
 
-                    bool checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    bool checkLeftFirst = true;
+                    if (direction == EBlockJointDirection.East || direction == EBlockJointDirection.West)
+                    {
+                        switch (direction)
+                        {
+                            case EBlockJointDirection.East:
+                                {
+                                    float randValue = Random.Range(0.01f, 1.0f);
+                                    checkLeftFirst =  randValue <= FavourNorth;
+                                    break;
+                                }
+                            case EBlockJointDirection.West:
+                                {
+                                    checkLeftFirst = Random.Range(0.01f, 1.0f) > FavourNorth;
+                                    break;
+                                }
+                        }
+                    }
+                    else
+                    {
+                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    }
+
 
                     bool posIsFree = false;
                     for (int dir = 0; dir < 1; dir++) // check two directions, randomize which is checked first
@@ -388,7 +415,7 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2); // start position on map
         LevelBlockSelector blockSelector = GetComponent<LevelBlockSelector>();
 
-        if(blockSelector == null)
+        if (blockSelector == null)
         {
             return false;
         }
