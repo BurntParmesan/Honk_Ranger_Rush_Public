@@ -109,7 +109,7 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     void Update()
     {
-        Debug.Log(playerInput.currentControlScheme);
+        //Debug.Log(playerInput.currentControlScheme);
 
         CallHoldableButtonActions();
     }

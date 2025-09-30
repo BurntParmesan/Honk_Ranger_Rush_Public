@@ -26,22 +26,13 @@ public class Options_Ui : MonoBehaviour
     //UIDocument References
     private UIDocument OptionsMenu;
 
-    //Health bar
-    private Button swapInputs;
-
+    //RemappingScript
     private ButtonRemapping buttonRemapping;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    //void Start()
-    //{
-
-    //}
-
-  //TODO Swap this into RebindScript class
-
-    
-    
-
+    //Buttons 
+    private Button swapInputs;
     private Button rebindingButton;
+
+    
     private Label rebindingLabel;
     private VisualElement rebindingUIRootElement;
 
@@ -63,22 +54,6 @@ public class Options_Ui : MonoBehaviour
         enabled = false;
 
     }
-
-    //private void FixedUpdate()
-    //{
-    //    if (controls == null)
-    //    {
-    //        PlayerController controller = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
-    //        if (controller != null)
-    //        {
-
-    //            controls = controller.Controls;
-    //            if (controls != null)
-    //                Debug.Log("controls found");
-    //        }
-    //    }
-
-    //}
 
     private void OnEnable()
     {
