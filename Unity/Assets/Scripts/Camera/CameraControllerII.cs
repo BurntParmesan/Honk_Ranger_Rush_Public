@@ -7,6 +7,10 @@
 //
 // Ver. 0.02: 29/09/2025: Michael Vogl
 // +Finished implementation of new camera controller
+//
+// Ver. 0.03: 30/09/2025: Michael Vogl
+// +Removed ROTATION_INPUT and ZOOM_INPUT
+// +Rejiggled rotation functions to take input from the playerscript
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -53,9 +57,6 @@ public class CameraControllerII : MonoBehaviour
     [SerializeField] float rotationSpeed;
     [SerializeField] float rotationDamping;
 
-    [SerializeField] float ROTATION_INPUT;
-    [SerializeField] float ZOOM_INPUT;
-
     private Transform CameraRig;
     private Transform GimbalArm;
     private Camera myCamera;
@@ -72,13 +73,9 @@ public class CameraControllerII : MonoBehaviour
     //Updates the camera
     public void FixedUpdate()
     {
-        RotateAxisY(ROTATION_INPUT);
-        ROTATION_INPUT = 0;
-
+        RotateAxisY();
         RotateCameraX();
-
-        ZoomCamera(ZOOM_INPUT);
-        ZOOM_INPUT = 0;
+        ZoomCamera();
 
         switch (cameraMode)
         {
@@ -108,7 +105,7 @@ public class CameraControllerII : MonoBehaviour
     ///                 Camera Functions                   ///
     //////////////////////////////////////////////////////////
 
-    public void RotateAxisY(float axisIncrement)
+    public void RotateAxisY(float axisIncrement = 0)
     {
         targetRotation.y += axisIncrement * rotationSpeed * Time.deltaTime;
         targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
@@ -131,20 +128,7 @@ public class CameraControllerII : MonoBehaviour
 
     }
 
-    /*
-
-    public void RotateCameraX()
-    {
-        Quaternion newRotation = Quaternion.identity;
-        targetRotation.x = Mathf.Clamp(targetRotation.x, xRotationLimits.min, xRotationLimits.max);
-
-        Quaternion desiredRotation = Quaternion.Euler(targetRotation);
-
-        GimbalArm.rotation = Quaternion.Slerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * rotationDamping);
-    }
-    */
-
-    public void ZoomCamera(float zoomIncrement)
+    public void ZoomCamera(float zoomIncrement = 0)
     {
         targetZoom += zoomIncrement;
         targetZoom = Mathf.Clamp(targetZoom, zoomLimits.min, zoomLimits.max);
@@ -209,6 +193,7 @@ public class CameraControllerII : MonoBehaviour
         try
         {
             player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerScript>();
+            SetTarget(player.transform);
             return true;
         }
         catch
