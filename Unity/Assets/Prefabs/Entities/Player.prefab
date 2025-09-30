@@ -430,6 +430,7 @@ MonoBehaviour:
   movementSpeed: 6
   rotationSpeed: 10
   playerHand: {fileID: 8390093714300288022}
+  heldItem: {fileID: 0}
   uiItemPickupCanvas: {fileID: 5241894699541718382}
   uiItemText: {fileID: 7973102182257423931}
   uiItemIcon: {fileID: 8464762158189038369}
@@ -565,7 +566,7 @@ MonoBehaviour:
     m_ActionName: 'PlayerMovement/Movement[/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
-  m_DefaultActionMap: d53f8c74-c03d-468a-a188-68d5f1ea8d12
+  m_DefaultActionMap: PlayerControls
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!1 &5379033364819610184

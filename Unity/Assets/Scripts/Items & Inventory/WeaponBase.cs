@@ -32,7 +32,7 @@ public class WeaponBase : ItemInstance
     // Weapon definition parameters
     [SerializeField]
     public WeaponDefinition weaponDefinition;
-    private float damagePerHit;
+    private int damagePerHit;
     private float attackIntervalSpeed; //the number of seconds between discrete attacks
     private float attackDurationSpeed; //the amount of time it takes to perform one attack
     private float knockBack;           //knockback weapon force- less for close range, more for aoe
@@ -41,7 +41,7 @@ public class WeaponBase : ItemInstance
     private string weaponName;
 
     // Getters
-    public float DamagePerHit { get { return damagePerHit; }  }
+    public int DamagePerHit { get { return damagePerHit; }  }
     public float AttackIntervalSpeed { get { return attackIntervalSpeed; } }
     public float AttackDurationSpeed { get { return attackDurationSpeed; } }
     public float KnockBack { get { return knockBack; } }

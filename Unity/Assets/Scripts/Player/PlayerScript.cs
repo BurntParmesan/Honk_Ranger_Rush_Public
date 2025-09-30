@@ -1,7 +1,9 @@
 using EditorStyles;
 using UnityEditor;
+using UnityEditor.ShaderGraph;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 using UnityEngine.UI;
 
 // File Created: 08/09/2025
@@ -46,11 +48,6 @@ using UnityEngine.UI;
 
 // Ver 0.0.9: 22/09/2025: Daniel Azevedo
 // + Added rotation and movement in direction of camera
-// TODO: Test with controller inputs. Should be fine... but you never know.
-// TODO: Switch movement code to callback-based movement rather than just reading the input dirty
-// TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
-// TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
-// TODO: Add way to recognize held weapon on Attack()
 
 // Ver 0.0.10 23/09/2025: Félix Turgeon
 // +reworked movement slightly
@@ -63,16 +60,49 @@ using UnityEngine.UI;
 // + Removed the temporary Interact() function, as everything has been switched over to input callbacks
 // + Added reference to the player's right hand, which can be set in the inspector
 
-public class PlayerScript : MonoBehaviour
-{
-    //Player Instance
-    public PlayerInstance myPlayerInstance;
+// Ver 0.0.13: 30/09/2025: Michael Vogl
+// + Migrated movement stuff from PlayerController.cs
+// + Reordered the init function
+// + Fixed item interaction
 
-    //Game Manager
-    private GameManager gameManager;
+// TODO: Test with controller inputs. Should be fine... but you never know.
+// TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
+// TODO: Add way to recognize held weapon on Attack()
+
+public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
+{
+    //INPUT
+    //Keep track of what controller type we are using
+    public enum ControllerType
+    {
+        MouseKeyboard,
+        Controller,
+    }
+
+    private ControllerType controllerType;
+    public ControllerType CurrentController { get { return controllerType; } }
+
+    //Controls interface setup
+    public HONKInputActions Controls { get { return controls; } }
+    private HONKInputActions controls;
+
+    //private PlayerInput playerInput;
+
+    //Movement Direction 
+    public Vector2 MovementInput { get { return movementInput; } }
+    private Vector2 movementInput;
+
+    //Holdable buttons
+    private bool holdingShield;
+    private bool holdingFireRanged;
+
+    //
+    public PlayerInstance myPlayerInstance;
+    public CameraControllerII myCameraController;
 
     //For player movement
-    private PlayerController playerController;
+    //public PlayerController PlayerController {  get { return playerController; } }
+    //private PlayerController playerController;
     private Rigidbody rigidbody;
     private InputAction moveAction;
 
@@ -101,17 +131,9 @@ public class PlayerScript : MonoBehaviour
 
     void Start()
     {
-        // Grabs PlayerController component
-        gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
-        playerController = gameManager.GetComponent<PlayerController>();
-        //playerController.Init();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
-        // Grabs the "Move" action from the InputSystem
-        moveAction = InputSystem.actions.FindAction("Move");
-        interAction = InputSystem.actions.FindAction("Interact");
-
-        //Initialize the player's inventory
+        myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
         playerInventory.Init();
     }
 
@@ -119,11 +141,30 @@ public class PlayerScript : MonoBehaviour
     {
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+
+        //Initialize Controls
+        //playerInput = GetComponent<PlayerInput>();
+        //if (playerInput != null)
+
+        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
+
+        //var rebinds = PlayerPrefs.GetString("rebinds");
+        //if (!string.IsNullOrEmpty(rebinds))
+        //controls.LoadBindingOverridesFromJson(rebinds);
+
+        if (controls == null)
+        {
+            controls = new HONKInputActions();
+            controls.PlayerControls.SetCallbacks(this);
+        }
+        controls.PlayerControls.Enable();
+        InputUser.onChange += OnControlsChanged;
     }
 
     private void Update()
     {
-        moveVector = playerController.MovementInput;
+        moveVector = MovementInput;
+        CallHoldableButtonActions();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -165,34 +206,126 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
-    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    public void OnMove(InputAction.CallbackContext context)
+    //////////////////////////////////////////////////////////
+    ///                         Input                      ///
+    //////////////////////////////////////////////////////////
+    void CallHoldableButtonActions()
     {
-        if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
-        {
-            //moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
+        if (holdingShield)
+            Debug.Log("HoldingShield");
 
-            //if (moveVector != Vector3.zero)
-            //{
-            //    moveVector.z = moveVector.y;
-            //    //Added this for world space movement (movement follows camera look direction
-            //    moveVector = Camera.main.transform.TransformDirection(moveVector);
-            //    moveVector.y = 0;
-            //    transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
-            //    tempRotate(moveVector);
-            //}
-        }
+        if (holdingFireRanged)
+            Debug.Log("range weapon");
+
+
     }
 
-    // Rotates the player according to direction using a Slerp
-    public void OnRotate(InputAction.CallbackContext context)
+    //This is the Input actions function
+    public void OnMovement(InputAction.CallbackContext context)
     {
-        //if (moveVector != Vector3.zero)
-        //{
-        //    Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-        //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
-        //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-        //}
+        movementInput = context.ReadValue<Vector2>();
+    }
+
+    public void OnSlotA(InputAction.CallbackContext context)
+    {
+        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("melee weapon");
+
+        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+
+    }
+
+    public void OnSlotB(InputAction.CallbackContext context)
+    {
+        Debug.Log("ranged weapon");
+        holdingFireRanged = context.ReadValueAsButton();
+    }
+
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Dash");
+    }
+
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        holdingShield = context.ReadValueAsButton();
+    }
+
+    public void OnThrowItem(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Throw Item");
+    }
+
+    public void OnOpenInventory(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenInventory");
+    }
+    public void OnOpenMenu(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenMenu");
+    }
+
+    void RemapButtonClicked(InputAction actionToRebind)
+    {
+
+
+        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
+        //controls.PlayerControls.SlotB.ChangeBindingWithPath
+    }
+
+    public void OnCameraZoom(InputAction.CallbackContext context)
+    {
+        myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+    }
+
+    public void OnCameraRotate(InputAction.CallbackContext context)
+    {
+        myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+    }
+
+    public void DisableControls()
+    {
+        controls.PlayerControls.Disable();
+        InputUser.onChange -= OnControlsChanged;
+    }
+
+    private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
+    {
+
+        if (device == null)
+        {
+            Debug.Log("ate shit");
+            return;
+        }
+
+        //This will start working once the other input devices are removed
+        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        {
+            controllerType = ControllerType.MouseKeyboard;
+            Debug.Log(controllerType + " " + device.name);
+        }
+        else
+        {
+            controllerType = ControllerType.Controller;
+            Debug.Log(controllerType + " " + device.name);
+
+        }
+
     }
 
     //////////////////////////////////////////////////////////
@@ -241,6 +374,7 @@ public class PlayerScript : MonoBehaviour
             Debug.Log("something very bad has happened");
         }
     }
+
     //////////////////////////////////////////////////////////
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
