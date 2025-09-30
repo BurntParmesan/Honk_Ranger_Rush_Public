@@ -283,8 +283,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentBiome: 0
   distanceBetweenObjects: 1
-  enviromentDataList: []
-  ForceMatchingMainBoundary: 0
+  enviromentDataList:
+  - enviromentPrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+    minSpawnNumber: 1
+    maxSpawnNumber: 5
+    minScale: 1.6
+    maxScale: 3.14
+  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
+    minSpawnNumber: 0
+    maxSpawnNumber: 2
+    minScale: 1.6
+    maxScale: 2.2
+  - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
+    minSpawnNumber: 2
+    maxSpawnNumber: 4
+    minScale: 1.6
+    maxScale: 2.2
+  - enviromentPrefab: {fileID: 6291137167191515632, guid: 75017f03981759c469b208bff175a007, type: 3}
+    minSpawnNumber: 4
+    maxSpawnNumber: 6
+    minScale: 1.6
+    maxScale: 2.2
+  - enviromentPrefab: {fileID: 518215550059639525, guid: 238105f90f5f3c04fb905b23f6323150, type: 3}
+    minSpawnNumber: 6
+    maxSpawnNumber: 10
+    minScale: 1.6
+    maxScale: 2.2
+  ForceMatchingMainBoundary: 1
   boundarySplinesList:
   - boundarySplineContainer: {fileID: 6036377250319157727}
     boundaryData:
