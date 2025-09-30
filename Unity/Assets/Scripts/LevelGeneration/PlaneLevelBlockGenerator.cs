@@ -44,6 +44,10 @@ using static UnityEditor.PlayerSettings;
 // + bool ForceMatchingMainBoundary to have the boundaries match if needed
 // + added some logic for angled splines
 //
+// Ver. 0.07
+// 25/09/30: Filipe B
+// ~ gave end boundaries to have more leway to place the assest
+//
 
 //TODO generate path textures
 //TODO switch between biomes textures and assests
@@ -302,7 +306,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                     if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight)
                     {
                         //normal Boundary 
-                        if (z + mainBoundaryPrefabSize.x > splineLength)
+                        if (z + mainBoundaryPrefabSize.x > (splineLength+0.5))
                         {
                             break;
                         }
@@ -315,7 +319,15 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         float yRot = newRot.eulerAngles.y;
                         if (yRot != 0) //used for corner blocks
                         {
+                            Spline spline = boundarySplinesData.boundarySplineContainer.Spline;
+
                             newRot = Quaternion.Euler(0, -90, 0);
+                            
+                            if(yRot>300)
+                            {
+                                newRot = Quaternion.Euler(0, 0, 0);
+                            }
+
                             placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, newRot, transform));
                         }
                         else
@@ -336,7 +348,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         //interrupt Boundary
                         GameObject interuptPrefab = mainBoundary.interruptPrefab[Random.Range(0, mainBoundary.interruptPrefab.Count)];
                         Vector3 interruptBoundaryPrefabSize = CalculatePrefabSize(interuptPrefab);
-                        if (z + interruptBoundaryPrefabSize.x > splineLength)
+                        if (z + interruptBoundaryPrefabSize.x > (splineLength + 0.5))
                         {
                             break;
                         }
