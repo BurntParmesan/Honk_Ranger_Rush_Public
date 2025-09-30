@@ -143,7 +143,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3262132304608807526}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
@@ -151,7 +151,7 @@ Transform:
   - {fileID: 8194375284100712494}
   - {fileID: 4528923710786920998}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &5505711376088025410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,6 +192,7 @@ MonoBehaviour:
     maxSpawnNumber: 10
     minScale: 2
     maxScale: 4
+  ForceMatchingMainBoundary: 0
   boundarySplinesList:
   - boundarySplineContainer: {fileID: 8364195010129169121}
     boundaryData:
@@ -223,20 +224,6 @@ MonoBehaviour:
       interruptPrefab:
       - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
       - {fileID: 1731640219205745869, guid: 3d65722b16cd7874eaa6a3ef8326b3b8, type: 3}
-  boundaryData:
-  - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-    mainBoundaryProbabilityWeight: 80
-    interruptProbabilityWeight: 20
-    interruptPrefab:
-    - {fileID: 3566014404151991367, guid: a5a9067b1240d4d489fc757343af4c4f, type: 3}
-    - {fileID: 4507516349708541732, guid: fae1149e5326d2b449c9b936feb65fd9, type: 3}
-    - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-  - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-    mainBoundaryProbabilityWeight: 20
-    interruptProbabilityWeight: 20
-    interruptPrefab:
-    - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-    - {fileID: 1731640219205745869, guid: 3d65722b16cd7874eaa6a3ef8326b3b8, type: 3}
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0
