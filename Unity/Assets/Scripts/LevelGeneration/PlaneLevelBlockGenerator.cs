@@ -12,7 +12,7 @@ using static UnityEditor.PlayerSettings;
 // This file will generate level blocks and fill them with eviroment assets.
 //
 // Ver. 0.01
-// 25/09/12: Filipe B
+// 25/09/22: Filipe B
 // + set size of block
 // + randomly set rocks on level block
 //
@@ -28,21 +28,26 @@ using static UnityEditor.PlayerSettings;
 // + Added a check between objects to not overlap
 //
 // Ver. 0.04
-// 27/09/25: Filipe B
+// 25/09/27: Filipe B
 // + added Boundary generation
 //
 // Ver. 0.05
-// 27/09/25: Filipe B
+// 25/09/27: Filipe B
 // + BoundaryData will hold all the boundary info 
 // + probability added for what type of boundary spawns and what interrupts  the boundary
 // + currently working fence and broken fance
 // + fixed distance calculation between boundary assests
 //
-//TODO add wall and broken walls to boundary
+// Ver. 0.06
+// 25/09/29: Filipe B
+// ~ Code cleanup 
+// + bool ForceMatchingMainBoundary to have the boundaries match if needed
+// + added some logic for angled splines
+//
+
 //TODO generate path textures
 //TODO switch between biomes textures and assests
-//TODO set path boundries for the player, enemies and items
-//TODO add more assests
+
 [System.Serializable]
 public struct SEnviromentData
 {
@@ -74,9 +79,6 @@ public struct SBoundarySplines
 }
 public struct SEnviromentArea
 { 
-    //public Vector2 startPoint {  get; set; }
-    //public Vector2 endPoint { get; set; }
-
     public Vector3 bottomFrontLeftCorner { get; set; }
     public Vector3 bottomFrontRightCorner { get; set; }
     public Vector3 bottomBackLeftCorner { get; set; }
@@ -103,44 +105,16 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     List<SEnviromentArea> envAreaList;
     SEnviromentArea envArea;
 
-    //[Header("Tree Settings")]
-    //[Range(0, 10)]
-    //[SerializeField] int minNumbTrees = 0;
-    //[Range(0, 10)]
-    //[SerializeField] int maxNumbTrees = 3;
-    //[Range(1, 10)]
-    //[SerializeField] float treeMinSize = 1f;
-    //[Range(1, 10)]
-    //[SerializeField] float treeMaxSize = 10f;
-    //[SerializeField] GameObject treePrefab;
-
-    //[Header("Rock Settings")]
-    //[Range(0, 10)]
-    //[SerializeField] int minNumbRocks = 0;
-    //[Range(0, 10)]
-    //[SerializeField] int maxNumbRocks = 3;
-    //[Range(1, 10)]
-    //[SerializeField] float rockMinSize = 1f;
-    //[Range(1, 10)]
-    //[SerializeField] float rockMaxSize = 10f;
-    //[SerializeField] List<GameObject> rockPrefabList;
-
     [Header("Boundary Settings")]
-    //[SerializeField] List<SplineContainer> boundarySplineContainerList;
+    [SerializeField] bool ForceMatchingMainBoundary = false;
     [SerializeField] List<SBoundarySplines> boundarySplinesList = new List<SBoundarySplines>();
-    //[SerializeField] List<SBoundaryData> boundaryData = new List<SBoundaryData>();
 
     int terrainPathIndex;
     int terrainEnviromentIndex;
-    List<GameObject> placedTreesList;
-    List<GameObject> placedRocksList;
     List<GameObject> placedObjectList;
     private void Awake()
     {
-        //foreach (var kvp in mySerializableList)
-        //{
-        //    myActualDictionary[kvp.splineContainer] = kvp.forceFence;
-        //}
+       
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -198,12 +172,8 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
             Vector3 minPOS = box.center - box.size * 0.5f;
             Vector3 maxPOS = box.center + box.size * 0.5f;
 
-            //Vector3 leftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
-            //envArea.startPoint = new Vector2(leftCorner.x, leftCorner.z);
             envArea.bottomFrontLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
             envArea.bottomFrontRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, minPOS.z));
-            //Vector3 rightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
-            //envArea.endPoint = new Vector2(rightCorner.x, rightCorner.z);
             envArea.bottomBackLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, maxPOS.z));
             envArea.bottomBackRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
             
@@ -226,6 +196,8 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                 float xPOS = 0, ZPOS = 0;
                 Vector3 worldPos;
                 int attempts = 0;
+
+                //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
                 do
                 {
                     int pickedList = Random.Range(0, envAreaList.Count);
@@ -243,9 +215,12 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                     positionIsValid = CheckDistanceBetween(worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
+
                 placedObjectList.Add(Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform));
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+
+                //newScale because LevelGenerator is forcing a scale value, this will rescale the object
                 Vector3 newScale = new Vector3
                             (
                                 (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
@@ -254,67 +229,6 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                             );
                 placedObjectList[^1].transform.localScale = newScale;
             }
-        }
-        
-
-        //Trees
-        {
-            //if (maxNumbTrees > 0 && treePrefab!=null)
-            //{
-            //    placedTreesList = new List<GameObject>();
-            //    int numbTrees = Random.Range(minNumbTrees, maxNumbTrees + 1);
-            //    bool positionIsValid=false;
-            //    int maxAttempts = 25;
-            //    for (int i=0;i<numbTrees ;i++)
-            //    {
-            //        float xPOS=0, ZPOS=0;
-            //        Vector3 worldTreePos;
-            //        int attempts = 0;
-            //        do
-            //        {
-            //            int pickedList = Random.Range(0, envAreaList.Count);
-            //            xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
-            //            ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
-            //            worldTreePos = new Vector3(xPOS, transform.position.y, ZPOS);
-            //            positionIsValid = CheckDistanceBetween(worldTreePos);
-            //            attempts++;
-            //        } while (!positionIsValid && attempts < maxAttempts);
-            //        placedTreesList.Add(Instantiate(treePrefab, worldTreePos, Quaternion.identity, transform));
-            //        placedTreesList[^1].transform.localScale = Vector3.one * Random.Range(treeMinSize, treeMaxSize);
-            //        placedTreesList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-            //        placedObjectList.Add(placedTreesList[^1]);
-            //    }
-            //} 
-        }
-        //Rocks
-        {
-            //if (maxNumbRocks > 0 && !rockPrefabList.Any(rock => rock == null))
-            //{
-            //    placedRocksList = new List<GameObject>();
-            //    int numbRocks = Random.Range(minNumbRocks, maxNumbRocks + 1);
-            //    bool positionIsValid = false;
-            //    int maxAttempts = 25;
-            //    for (int i = 0; i < numbRocks; i++)
-            //    {
-            //        float xPOS = 0, ZPOS = 0;
-            //        Vector3 worldRockPos;
-            //        int attempts = 0;
-            //        do
-            //        {
-            //            int pickedList = Random.Range(0, envAreaList.Count);
-            //            xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
-            //            ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
-            //            worldRockPos = new Vector3(xPOS, transform.position.y, ZPOS);
-            //            positionIsValid = CheckDistanceBetween(worldRockPos);
-            //            attempts++;
-            //        } while (!positionIsValid && attempts < maxAttempts);
-            //        int randRock = Random.Range(0, rockPrefabList.Count);
-            //        placedRocksList.Add(Instantiate(rockPrefabList[randRock], worldRockPos, Quaternion.identity, transform));
-            //        placedRocksList[^1].transform.localScale = Vector3.one * Random.Range(rockMinSize, rockMaxSize);
-            //        placedRocksList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-            //        placedObjectList.Add(placedRocksList[^1]);
-            //    }
-            //}
         }
     }
 
@@ -327,30 +241,57 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     {
         if (boundarySplinesList.Count<=0)
             return;
+        SBoundaryData mainBoundary = new SBoundaryData();
+        int mainBourdayIndex = 0;
         foreach (var boundarySplinesData in boundarySplinesList)
         {
             float splineLength = boundarySplinesData.boundarySplineContainer.CalculateLength();
-            SBoundaryData mainBoundary = new SBoundaryData();
+            
             //logic to pick a main boundary
             {
-                int totalMainboundaryWeights = 0;
-                Dictionary<SBoundaryData, int> boundaryWeight = new Dictionary<SBoundaryData, int>();
-                foreach (var boudndary in boundarySplinesData.boundaryData)
+                if (mainBoundary.mainBoundaryPrefab == null || !ForceMatchingMainBoundary)
                 {
-                    totalMainboundaryWeights += boudndary.mainBoundaryProbabilityWeight;
-                    boundaryWeight.Add(boudndary, totalMainboundaryWeights);
-                }
-                int result = Random.Range(0, totalMainboundaryWeights);
-                foreach (var boudndary in boundaryWeight)
-                {
-                    if (result <= boudndary.Value)
+                    int totalMainboundaryWeights = 0;
+                    Dictionary<SBoundaryData, int> boundaryWeight = new Dictionary<SBoundaryData, int>();
+                    foreach (var boudndary in boundarySplinesData.boundaryData)
                     {
-                        mainBoundary = boudndary.Key;
-                        break;
+                        totalMainboundaryWeights += boudndary.mainBoundaryProbabilityWeight;
+                        boundaryWeight.Add(boudndary, totalMainboundaryWeights);
                     }
+                    int result = Random.Range(0, totalMainboundaryWeights);
+                    foreach (var boudndary in boundaryWeight)
+                    {
+                        if (result <= boudndary.Value)
+                        {
+                            mainBoundary = boudndary.Key;
+                            break;
+                        }
+                        mainBourdayIndex++;
+                    }
+                }
+                else //force boundarys to have the same main prefab
+                { 
+                    //check if angled spline
+                    if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z !=0)
+                    {
+                        mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
+                    }
+                    else
+                    {
+                        foreach (var boudndary in boundarySplinesData.boundaryData)
+                        {
+                            if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
+                            {
+                                mainBoundary = boudndary;
+                                break;
+                            }
+                        }
+                    }
+                    
                 }
             }
 
+            //spawn boundary logic
             {
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
                 float forLoopFailSafe = 0;
@@ -372,10 +313,9 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         
                         Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         float yRot = newRot.eulerAngles.y;
-                        if (yRot != 0)
+                        if (yRot != 0) //used for corner blocks
                         {
                             newRot = Quaternion.Euler(0, -90, 0);
-                            //newRot.y -= 90;
                             placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, newRot, transform));
                         }
                         else
@@ -403,7 +343,17 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         float evalPOS = z / splineLength;
                         Vector3 pos = boundarySplinesData.boundarySplineContainer.EvaluatePosition(evalPOS);
                         z += interruptBoundaryPrefabSize.x;
-                        placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+                        Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
+                        float yRot = newRot.eulerAngles.y;
+                        if (yRot != 0) //used for corner blocks
+                        {
+                            newRot = Quaternion.Euler(0, -90, 0);
+                            placedObjectList.Add(Instantiate(interuptPrefab, pos, newRot, transform));
+                        }
+                        else
+                        {
+                            placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
+                        }
                         Vector3 newScale = new Vector3
                             (
                                 (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
