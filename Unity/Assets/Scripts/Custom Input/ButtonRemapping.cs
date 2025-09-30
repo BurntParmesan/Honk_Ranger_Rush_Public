@@ -41,12 +41,12 @@ public class ButtonRemapping : MonoBehaviour
     private Dictionary<InputAction, string> GamePadDefaultInputs = new Dictionary<InputAction, string>();
 
 
-    public void Init(Options_Ui options)
+    public void Init()
     {
-        optionsUi = options;
+        optionsUi = GetComponent<Options_Ui>();
         gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         inputActions = optionsUi.inputActions;
-        controls = gameManager.PlayerController.Controls;
+        controls = gameManager.GetPlayer.Controls;
         //Debug.Log(slotBAction.bindings[0].effectivePath);
         SetupActionList();
     }

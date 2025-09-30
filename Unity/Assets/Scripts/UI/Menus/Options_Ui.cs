@@ -42,7 +42,7 @@ public class Options_Ui : MonoBehaviour
     {
         //I could probably find a better way to do this, just seeing if this works
         rebindingUIRootElement = GetComponent<UIDocument>().rootVisualElement;
-        buttonRemapping = new ButtonRemapping();
+        buttonRemapping = GetComponent<ButtonRemapping>();
         rebindingButton = rebindingUIRootElement.Q<Button>("RebindButton");
         if (rebindingButton != null)
             Debug.Log("Button found");
@@ -55,9 +55,14 @@ public class Options_Ui : MonoBehaviour
 
     }
 
+    public void Init()
+    {
+
+    }
+
     private void OnEnable()
     {
-        buttonRemapping.Init(this);
+        buttonRemapping.Init();
 
 
         rebindingButton.Focus();

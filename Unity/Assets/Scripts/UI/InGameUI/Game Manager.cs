@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using static PlayerController;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -42,6 +41,10 @@ using static PlayerController;
 // +Moved PlayerInput to this gameObject
 // +Added a PlayerController to this
 // +Added Options UI to this class
+
+//Ver. 0.07 30/09/2025: Daniel Azevedo
+// -Removed playerController references
+// +Added player and player getter
 
 //Enum which tracks the game state
 public enum EGameState
@@ -80,10 +83,9 @@ public class GameManager : MonoBehaviour
     public Options_Ui optionsUI;
 
     //PlayerController
-    private PlayerController playerController;
-    public PlayerController PlayerController { get { return playerController; } }
-    private ControllerType controllerType;
-    public ControllerType CurrentController { get { return controllerType; } set { controllerType = value; } }
+    private PlayerScript player;
+    public PlayerScript GetPlayer { get { return player; } }
+
 
     public void Start()
     {
@@ -96,9 +98,6 @@ public class GameManager : MonoBehaviour
         }
 
         allPlayers.Add(new PlayerInstance());
-
-        playerController = GetComponent<PlayerController>();
-        playerController.Init();
 
         StartCoroutine(SettingsUpdateCheck());
     }
@@ -163,6 +162,7 @@ public class GameManager : MonoBehaviour
     {
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
+        player = newPlayer;
         
         UI.OnPlayerSpawned();
         optionsUI.enabled = true;
