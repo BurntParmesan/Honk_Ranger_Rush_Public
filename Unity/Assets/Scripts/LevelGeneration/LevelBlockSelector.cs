@@ -9,14 +9,17 @@ using UnityEngine;
 // Ver 0.01: 12/09/2025: Samuel Hogan
 // + basic architecture in place, no real functionality yet
 //
-//Ver 0.02: 25/09/22: Filipe Botelho
+// Ver 0.02: 25/09/22: Filipe Botelho
 // + call to GenerateLevelBlock  to generate blocks
 //
 //
-// Ver 0.02: 26/09/2025: Samuel Hogan
+// Ver 0.03: 26/09/2025: Samuel Hogan
 // + Added level member variable
 // + Blocks now instantiate as a child of Level
-
+//
+// Ver 0.04: 25/09/27: Filipe Botelho
+// ~ switched rotation from prefab to gameobject
+//
 public class LevelBlockSelector : MonoBehaviour
 {
 
@@ -75,12 +78,14 @@ public class LevelBlockSelector : MonoBehaviour
 
         GameObject levelBlock = Instantiate(levelBlockPrefab, level.transform);
 
-        levelBlockPrefab.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
         PlaneLevelBlockGenerator plbg;
         if (levelBlock.TryGetComponent<PlaneLevelBlockGenerator>(out plbg))
         {
             plbg.GenerateLevelBlock();
         }
+
+        levelBlock.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+
         return levelBlock;
     }
 }
