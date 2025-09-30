@@ -18,6 +18,16 @@ using UnityEngine;
 // Ver. 0.04: 18/09/2025: Michael Vogl
 // +Added Data() function to perform a deep copy of ItemInstance data
 
+// Ver. 0.05: 29/09/2025: Aimee Shields
+// +Added E_ItemType to distinguish between derived classes
+
+public enum E_ItemType
+{
+    unknown     = 0,
+    weapon      = 1,
+    //  can add other types later! 
+}
+
 [System.Serializable]
 public class ItemInstance
 {
@@ -25,9 +35,12 @@ public class ItemInstance
     private ItemDefinition myDefinition;
     private int itemQuantity;
     private int itemDurability;
+    private E_ItemType itemType;
     public ItemDefinition Definition { get { return myDefinition; } }
     public int ItemQuantity { get { return itemQuantity; } }
     public int ItemDurability { get { return itemDurability; } }
+    public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
+    
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed
@@ -48,7 +61,8 @@ public class ItemInstance
         {
             myDefinition = this.myDefinition,
             itemQuantity = this.itemQuantity,
-            itemDurability = this.itemDurability
+            itemDurability = this.itemDurability,
+            itemType = (E_ItemType)this.itemType
         };
     }
 }

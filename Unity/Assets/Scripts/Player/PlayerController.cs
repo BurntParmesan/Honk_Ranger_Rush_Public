@@ -12,6 +12,9 @@
 //
 // Ver 0.03: 29/09/2025: Daniel Azevedo
 // + Added checking to see if we're using Keyboard or controller and enum to set it
+//
+// Ver 0.04: 29/09/2025: Aimee Shields
+// + Added attack triggers for the player script to check
 
 using System;
 using UnityEditor.Build.Reporting;
@@ -43,6 +46,10 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
+    //Attack Triggers
+    public bool primaryAttackTriggered {  get; set; }
+    public bool secondaryAttackTriggered {  get; set; }
+    
     //Holdable buttons
     private bool holdingShield;
     private bool holdingFireRanged;
@@ -90,8 +97,6 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     void RemapButtonClicked(InputAction actionToRebind)
     {
-
-
         //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
         //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }
@@ -112,10 +117,8 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (holdingShield)
             Debug.Log("HoldingShield");
 
-        if (holdingFireRanged)
-            Debug.Log("range weapon");
-
-
+        //if (holdingFireRanged)
+        //    Debug.Log("range weapon");
     }
 
     //This is the Input actions function
@@ -130,7 +133,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("melee weapon");
+        primaryAttackTriggered = true;
+      
+        //Debug.Log("melee weapon");
 
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
@@ -138,7 +143,8 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        Debug.Log("ranged weapon");
+        //Debug.Log("ranged weapon");
+        secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
     }
 
@@ -216,4 +222,9 @@ public class PlayerController : MonoBehaviour, HONKInputActions.IPlayerControlsA
             uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
+
+
+ 
+    
+
 }
