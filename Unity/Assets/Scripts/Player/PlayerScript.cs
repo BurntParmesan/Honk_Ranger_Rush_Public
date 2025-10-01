@@ -309,7 +309,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         if (device == null)
         {
-            Debug.Log("ate shit");
+            //Debug.Log("ate shit");
             return;
         }
 
@@ -317,12 +317,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
         {
             controllerType = ControllerType.MouseKeyboard;
-            Debug.Log(controllerType + " " + device.name);
+            //Debug.Log(controllerType + " " + device.name);
         }
         else
         {
             controllerType = ControllerType.Controller;
-            Debug.Log(controllerType + " " + device.name);
+            //Debug.Log(controllerType + " " + device.name);
 
         }
 
