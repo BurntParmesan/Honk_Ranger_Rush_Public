@@ -51,7 +51,14 @@ public class PlayerInteractionTrigger : MonoBehaviour
     //Returns whether or not there is an item present
     public bool ItemPresent()
     {
-        return activeObject != null;
+        try
+        {
+            return activeObject != null;
+        }
+        catch
+        { 
+            return false; 
+        }
     }
 
     //Tells the player there has been a change in active item to trigger a UI refresh
