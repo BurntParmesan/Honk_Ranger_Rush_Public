@@ -1,9 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
-using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -36,6 +37,14 @@ using UnityEditor;
 // +Added argument to ReloadSettings to only set the camera FOV
 // +Added coroutine to check if settings need to be modified so that there's nothing running every frame
 
+//Ver. 0.06 29/09/2025: Daniel Azevedo
+// +Moved PlayerInput to this gameObject
+// +Added a PlayerController to this
+// +Added Options UI to this class
+
+//Ver. 0.07 30/09/2025: Daniel Azevedo
+// -Removed playerController references
+// +Added player and player getter
 
 //Enum which tracks the game state
 public enum EGameState
@@ -69,7 +78,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] public SceneEntry sceneMainMenu;
     [SerializeField] public SceneEntry sceneGame;
 
+    //UI
     public GameUIController UI;
+    public Options_Ui optionsUI;
+
+    //PlayerController
+    private PlayerScript player;
+    public PlayerScript GetPlayer { get { return player; } }
+
 
     public void Start()
     {
@@ -146,7 +162,12 @@ public class GameManager : MonoBehaviour
     {
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
+        player = newPlayer;
+
         UI.OnPlayerSpawned();
+        //TODO Make this call init and move OnEnabled Stuff to init
+        if (optionsUI != null)
+            optionsUI.enabled = true;
         playerToRespawn.ShouldRespawn = false;
 
 
@@ -324,14 +345,14 @@ public struct RuntimeGameSettings
     [SerializeField] private bool highContrastMode;
 
     //Public getters and setters
-    public Vector2 DisplayResolution                        { get { return displayResolution; }             set { displayResolution = value;                        settingsChanged = true; } }
-    public EDisplayMode DisplayMode                         { get { return displayMode; }                   set { displayMode = value;                              settingsChanged = true; } }
-    public EColourBlindnessMode ColourBlindnessMode         { get { return colourBlindnessMode; }           set { colourBlindnessMode = value;                      settingsChanged = true; } }
-    public float CameraFOV                                  { get { return cameraFOV; }                     set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax);   settingsChanged = true; } }
-    public float VolumeMusic                                { get { return volumeMusic; }                   set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f);     settingsChanged = true; } }
-    public float VolumeSFX                                  { get { return volumeSFX; }                     set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f);       settingsChanged = true; } }
-    public float VolumeGameplay                             { get { return volumeGameplay; }                set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f);  settingsChanged = true; } }
-    public bool HighContrastMode                            { get { return highContrastMode; }              set { highContrastMode = value;                         settingsChanged = true; } }
+    public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
+    public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
+    public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+    public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+    public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+    public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+    public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+    public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
 
     //Returns DisplayMode as a bool compatible with Screen.SetResolution
     public bool DisplayModeBool()

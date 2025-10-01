@@ -14,6 +14,11 @@ using UnityEngine.InputSystem;
 // 
 // Ver. 0.03: 22/09/2025: Daniel Azevedo
 // +Added clamp to zoom parameters
+//
+// Ver. 0.04: 29/09/2025: Daniel Azevedo
+// - Removed player input from the gameobject
+// + Hooked up player input from gamemanager
+// TODO: Add zoom input 
 
 public class CameraController : MonoBehaviour
 {
@@ -44,22 +49,26 @@ public class CameraController : MonoBehaviour
     {
         camera = GetComponent<Camera>();
 
+        GameManager gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         // Establish references to the input system for specific actions
-        PlayerInput input = GetComponent<PlayerInput>();
+        PlayerInput input = gameManager.GetComponent<PlayerInput>();
 
-        adjustZoom = input.actions["Zoom"];
+        //adjustZoom = input.actions["Zoom"];
         //rightClick = input.actions["RightClick"];
         //dragMouse = input.actions["DragMouse"];
 
-        rotateAroundTarget = input.actions["RotateAroundTarget"];
-        rotateAroundTarget.AddCompositeBinding("OneModifier")
-            .With("Binding", "<Mouse>/delta")
-            .With("Modifier", "<Mouse>/rightButton");
+        // COMMENTED OUT UNTIL NEW INPUT GETS CAMERA INPUTS
+        //TODO: Setup camera at top down angle and rotate 90 degrees
+
+        //rotateAroundTarget = input.actions["RotateAroundTarget"];
+        //rotateAroundTarget.AddCompositeBinding("OneModifier")
+        //    .With("Binding", "<Mouse>/delta")
+        //    .With("Modifier", "<Mouse>/rightButton");
 
         // Establish starting position of Camera
-        Vector3 startingPosition = targetPosition;
-        startingPosition.y += ((zoomMaximum + zoomMinimum) * 0.5f);
-        transform.position = startingPosition;
+        //Vector3 startingPosition = targetPosition;
+        //startingPosition.y += ((zoomMaximum + zoomMinimum) * 0.5f);
+        //transform.position = startingPosition;
     }
 
     
@@ -119,10 +128,10 @@ public class CameraController : MonoBehaviour
     {
         // Reads input to adjust zoom
         // Mouse/Keyboard: Scroll Wheel
-        Vector2 scrollDelta = context.ReadValue<Vector2>();
-        //Debug.Log(scrollDelta.y);
+        //Vector2 scrollDelta = context.ReadValue<Vector2>();
+        ////Debug.Log(scrollDelta.y);
 
-        scrollAmount = scrollDelta.y;
+        //scrollAmount = scrollDelta.y;
 
         //float nextZoom = currentZoom;    
         //nextZoom += scrollDelta.y;

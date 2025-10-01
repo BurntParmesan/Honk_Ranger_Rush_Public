@@ -388,7 +388,6 @@ GameObject:
   - component: {fileID: 9127211736483641107}
   - component: {fileID: 8589776257874765964}
   - component: {fileID: 6504903252060140031}
-  - component: {fileID: 47972736854895380}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -427,6 +426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 962c8287baf999c4c97ab385b128f027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  myCameraController: {fileID: 0}
   movementSpeed: 6
   rotationSpeed: 10
   playerHand: {fileID: 8390093714300288022}
@@ -535,40 +535,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 84
   m_CollisionDetection: 0
---- !u!114 &47972736854895380
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5210014877443932760}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Actions: {fileID: -944628639613478452, guid: 4233e7c3947af534d8e32106bad3a234, type: 3}
-  m_NotificationBehavior: 3
-  m_UIInputModule: {fileID: 0}
-  m_DeviceLostEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_DeviceRegainedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ControlsChangedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ActionEvents:
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: 3b03967d-9916-4512-81cf-0e9caea2dd4d
-    m_ActionName: 'PlayerMovement/Movement[/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d]'
-  m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: 
-  m_DefaultActionMap: PlayerControls
-  m_SplitScreenIndex: -1
-  m_Camera: {fileID: 0}
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0
