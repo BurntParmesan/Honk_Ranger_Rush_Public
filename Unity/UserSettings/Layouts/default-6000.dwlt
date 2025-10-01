@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PixelRect:
     serializedVersion: 2
-    x: 512
-    y: 1292
-    width: 2544
-    height: 726
+    x: 2826
+    y: 754
+    width: 500
+    height: 578
   m_ShowMode: 0
-  m_Title: UI Builder
+  m_Title: HDRP Wizard (17.1.0)
   m_RootView: {fileID: 5}
-  m_MinSize: {x: 972, y: 426}
+  m_MinSize: {x: 500, y: 476}
   m_MaxSize: {x: 4000, y: 4026}
   m_Maximized: 0
 --- !u!114 &2
@@ -67,7 +67,7 @@ MonoBehaviour:
     width: 2560
     height: 1349
   m_ShowMode: 4
-  m_Title: Game
+  m_Title: Project
   m_RootView: {fileID: 12}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -82,16 +82,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 12006, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: Builder
+  m_Name: HDWizard
   m_EditorClassIdentifier: 
   m_Children: []
   m_Position:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 2544
-    height: 726
-  m_MinSize: {x: 972, y: 426}
+    width: 500
+    height: 578
+  m_MinSize: {x: 500, y: 476}
   m_MaxSize: {x: 4000, y: 4026}
   m_ActualView: {fileID: 18}
   m_Panes:
@@ -116,12 +116,12 @@ MonoBehaviour:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 2544
-    height: 726
-  m_MinSize: {x: 972, y: 426}
+    width: 500
+    height: 578
+  m_MinSize: {x: 500, y: 476}
   m_MaxSize: {x: 4000, y: 4026}
   vertical: 0
-  controlID: 3027
+  controlID: 188
   draggingID: 0
 --- !u!114 &6
 MonoBehaviour:
@@ -172,7 +172,7 @@ MonoBehaviour:
   m_MinSize: {x: 50, y: 76}
   m_MaxSize: {x: 4000, y: 4026}
   vertical: 0
-  controlID: 339
+  controlID: 25
   draggingID: 0
 --- !u!114 &8
 MonoBehaviour:
@@ -198,7 +198,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 106
+  controlID: 179
   draggingID: 0
 --- !u!114 &9
 MonoBehaviour:
@@ -219,8 +219,8 @@ MonoBehaviour:
     y: 0
     width: 353
     height: 1293
-  m_MinSize: {x: 275, y: 50}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 276, y: 76}
+  m_MaxSize: {x: 4001, y: 4026}
   m_ActualView: {fileID: 23}
   m_Panes:
   - {fileID: 23}
@@ -244,7 +244,7 @@ MonoBehaviour:
     x: 0
     y: 0
     width: 587
-    height: 997
+    height: 684
   m_MinSize: {x: 201, y: 226}
   m_MaxSize: {x: 4001, y: 4026}
   m_ActualView: {fileID: 24}
@@ -268,9 +268,9 @@ MonoBehaviour:
   m_Position:
     serializedVersion: 2
     x: 0
-    y: 997
+    y: 684
     width: 2207
-    height: 296
+    height: 609
   m_MinSize: {x: 231, y: 276}
   m_MaxSize: {x: 10001, y: 10026}
   m_ActualView: {fileID: 22}
@@ -374,7 +374,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 100}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 67
+  controlID: 100
   draggingID: 0
 --- !u!114 &16
 MonoBehaviour:
@@ -396,11 +396,11 @@ MonoBehaviour:
     x: 0
     y: 0
     width: 2207
-    height: 997
+    height: 684
   m_MinSize: {x: 200, y: 50}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 68
+  controlID: 101
   draggingID: 0
 --- !u!114 &17
 MonoBehaviour:
@@ -420,9 +420,9 @@ MonoBehaviour:
     x: 587
     y: 0
     width: 1620
-    height: 997
-  m_MinSize: {x: 200, y: 200}
-  m_MaxSize: {x: 4000, y: 4000}
+    height: 684
+  m_MinSize: {x: 202, y: 226}
+  m_MaxSize: {x: 4002, y: 4026}
   m_ActualView: {fileID: 26}
   m_Panes:
   - {fileID: 25}
@@ -440,22 +440,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 13999, guid: 0000000000000000e000000000000000, type: 0}
+  m_Script: {fileID: 0}
   m_Name: 
-  m_EditorClassIdentifier: 
-  m_MinSize: {x: 972, y: 400}
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Editor:UnityEditor.Rendering.HighDefinition:HDWizard
+  m_MinSize: {x: 500, y: 450}
   m_MaxSize: {x: 4000, y: 4000}
   m_TitleContent:
-    m_Text: UI Builder
-    m_Image: {fileID: 8683992553321208622, guid: 0000000000000000d000000000000000, type: 0}
+    m_Text: HDRP Wizard (17.1.0)
+    m_Image: {fileID: 0}
     m_Tooltip: 
-    m_TextWithWhitespace: "UI Builder\u200B"
+    m_TextWithWhitespace: "HDRP Wizard (17.1.0)\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 512
-    y: 1292
-    width: 2544
-    height: 700
+    x: 2826
+    y: 754
+    width: 500
+    height: 552
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -506,8 +506,8 @@ MonoBehaviour:
   m_DebuggerImpl:
     m_LastVisualTreeName: PanelSettings
   m_DebuggerContext:
-    m_SelectedElementIndex: 124
-    m_ShowLayoutBound: 1
+    m_SelectedElementIndex: 132
+    m_ShowLayoutBound: 0
     m_ShowRepaintOverlay: 0
     m_ShowDrawStats: 0
     m_BreakBatches: 0
@@ -1197,9 +1197,9 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 1076
+    y: 763
     width: 2206
-    height: 270
+    height: 583
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1222,7 +1222,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/UI Toolkit/GameUI
+    - Assets/Textures/UI/HUD/PlayerStatus/StatusBar
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1232,16 +1232,16 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/UI Toolkit/GameUI
+  - Assets/Textures/UI/HUD/PlayerStatus/StatusBar
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\felix\Documents\Capstone\Dev test\TeamD2025\Unity
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 110}
-    m_SelectedIDs: 64760100
-    m_LastClickedID: 95844
-    m_ExpandedIDs: 00000000466401006264010000ca9a3b
+    scrollPos: {x: 0, y: 65}
+    m_SelectedIDs: c2640100
+    m_LastClickedID: 91330
+    m_ExpandedIDs: 0000000070640100886401008c6401009a640100a2640100b6640100be64010000ca9a3b
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1401,7 +1401,7 @@ MonoBehaviour:
     x: 0
     y: 79
     width: 586
-    height: 971
+    height: 658
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1416,7 +1416,7 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: 925a0100
+      m_SelectedIDs: 
       m_LastClickedID: 0
       m_ExpandedIDs: 5e72feff
       m_RenameOverlay:
@@ -2030,7 +2030,7 @@ MonoBehaviour:
   m_Rotation:
     m_Target: {x: 0.22587445, y: -0.09200947, z: 0.021094827, w: 0.96974456}
     speed: 2
-    m_Value: {x: 0.22583668, y: -0.091994084, z: 0.0210913, w: 0.9695824}
+    m_Value: {x: -0.22587447, y: 0.09200948, z: -0.021094829, w: -0.9697446}
   m_Size:
     m_Target: 0.21064274
     speed: 2
@@ -2092,7 +2092,7 @@ MonoBehaviour:
     x: 587
     y: 79
     width: 1618
-    height: 971
+    height: 658
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -2110,7 +2110,7 @@ MonoBehaviour:
   m_ShowGizmos: 0
   m_TargetDisplay: 0
   m_ClearColor: {r: 0, g: 0, b: 0, a: 0}
-  m_TargetSize: {x: 1618, y: 910}
+  m_TargetSize: {x: 1132, y: 637}
   m_TextureFilterMode: 0
   m_TextureHideFlags: 61
   m_RenderIMGUI: 1
@@ -2125,10 +2125,10 @@ MonoBehaviour:
     m_VRangeLocked: 0
     hZoomLockedByDefault: 0
     vZoomLockedByDefault: 0
-    m_HBaseRangeMin: -809
-    m_HBaseRangeMax: 809
-    m_VBaseRangeMin: -455
-    m_VBaseRangeMax: 455
+    m_HBaseRangeMin: -566
+    m_HBaseRangeMax: 566
+    m_VBaseRangeMin: -318.5
+    m_VBaseRangeMax: 318.5
     m_HAllowExceedBaseRangeMin: 1
     m_HAllowExceedBaseRangeMax: 1
     m_VAllowExceedBaseRangeMin: 1
@@ -2147,9 +2147,9 @@ MonoBehaviour:
       x: 0
       y: 21
       width: 1618
-      height: 950
+      height: 637
     m_Scale: {x: 1, y: 1}
-    m_Translation: {x: 809, y: 475}
+    m_Translation: {x: 809, y: 318.5}
     m_MarginLeft: 0
     m_MarginRight: 0
     m_MarginTop: 0
@@ -2157,12 +2157,12 @@ MonoBehaviour:
     m_LastShownAreaInsideMargins:
       serializedVersion: 2
       x: -809
-      y: -475
+      y: -318.5
       width: 1618
-      height: 950
+      height: 637
     m_MinimalGUI: 1
   m_defaultScale: 1
-  m_LastWindowPixelSize: {x: 1618, y: 971}
+  m_LastWindowPixelSize: {x: 1618, y: 658}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 01000000000000000000
@@ -2191,9 +2191,9 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 1076
+    y: 763
     width: 2206
-    height: 270
+    height: 583
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
