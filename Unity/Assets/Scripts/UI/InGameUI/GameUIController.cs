@@ -50,7 +50,9 @@ using UnityEngine.EventSystems;
 //Ver. 0.09 28/09/2025: Félix Turgeon
 //+Added proper support for equipping and unequipping weapons
 //+Added drag and drop support for inventory items
-
+//
+//Ver. 0.10 30/09/2025: Félix Turgeon
+//+Added calls to rebuild UI in EquipDraggedItem
 
 public class GameUIController : MonoBehaviour
 {
@@ -452,6 +454,8 @@ public class GameUIController : MonoBehaviour
             Debug.LogError("Could not equip dragged item! Details:" + ex.Message);
 
         }
+        BuildInventoryGrid();
+        BuildAbilitySlots();
     }
 
     public DummyAreaInfo AreaInfo;

@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -7,9 +9,10 @@ using UnityEngine.UIElements;
 // Author: Félix Turgeon
 // Handles dragging and dropping items to and from the equipment slots
 // adpted from: https://docs.unity3d.com/6000.2/Documentation/Manual/UIE-create-drag-and-drop-ui.html
-// Known issues:
-// -Dragged element can go behind other items.
-// -Dragging an equipped item just a little bit doesn't return it to it's original position
+//
+//Ver. 0.01 30/09/2025: Félix Turgeon
+//+Fixed issue where dragged item can go behind other elements
+//+Fixed issue where equipped and dragged items could be moved just a teeny tiny bit at a time without having their position reset
 public class DragAndDropInventoryManipulator : PointerManipulator
 {
     public DragAndDropInventoryManipulator(VisualElement target, GameUIController controller,bool isParentAbilitySlot)
@@ -56,12 +59,17 @@ public class DragAndDropInventoryManipulator : PointerManipulator
 
     private void PointerDownHandler(PointerDownEvent evt)
     {
+        BringToFrontContainer.style.display = DisplayStyle.Flex;
+        BringToFrontContainer.Clear();
         BringToFrontContainer.Add(target);
-
-        targetStartPosition = target.transform.position;
+        BringToFrontContainer.style.width = ParentInventorySlot.resolvedStyle.width;
+        BringToFrontContainer.style.height = ParentInventorySlot.resolvedStyle.height;
+        targetStartPosition = target.transform.position+RootSpaceOfSlot(ParentInventorySlot);
+        target.transform.position = targetStartPosition;
         pointerStartPosition = evt.position;
         target.CapturePointer(evt.pointerId);
         enabled = true;
+
     }
 
     private void PointerMoveHandler(PointerMoveEvent evt)
@@ -70,8 +78,10 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         {
             Vector3 pointerDelta = evt.position - pointerStartPosition;
             target.transform.position = new Vector2(
-               targetStartPosition.x + pointerDelta.x - RootSpaceOfSlot(ParentInventorySlot).x,
-               targetStartPosition.y + pointerDelta.y - RootSpaceOfSlot(ParentInventorySlot).y) ;
+               targetStartPosition.x + pointerDelta.x,
+               targetStartPosition.y + pointerDelta.y) ;
+
+            //Debug.Log("MousePos:" + evt.position + "| item starting pos: " + targetStartPosition + "| item current pos: " + target.transform.position + "| container pos:" + RootSpaceOfSlot(BringToFrontContainer) + "| original container pos:" + RootSpaceOfSlot(ParentInventorySlot) + "| worldBound: " + target.worldBound);
         }
     }
 
@@ -80,8 +90,8 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         if (enabled && target.HasPointerCapture(evt.pointerId))
         {
             target.ReleasePointer(evt.pointerId);
-            BringToFrontContainer.Remove(target);
-            ParentInventorySlot.Add(target);
+            BringToFrontContainer.style.display = DisplayStyle.None;
+
 
         }
     }
@@ -91,14 +101,10 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         if (enabled)
         {
             //checking if overlapping with inventory slots
-            VisualElement slotsContainer = root.Q("InventoryContainer").Q("InventoryGrid");
-            UQueryBuilder<VisualElement> allSlots =  slotsContainer.Query<VisualElement>("InventorySlot");
-            UQueryBuilder<VisualElement> overlappingSlots = allSlots.Where(OverlapsTarget);
+            List<VisualElement> Slots = root.Q("InventoryContainer").Q("InventoryGrid").Children().ToList();
+            List<VisualElement> overlappingSlots = Slots.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot = FindClosestSlot(overlappingSlots);
-
-
-
-            if(closestOverlappingSlot != null)
+            if (closestOverlappingSlot != null)
             {
                 controller.SwapItemSlots(ParentInventorySlot,closestOverlappingSlot,isParentAbilitySlot);
             }
@@ -108,7 +114,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 VisualElement abilitySlotsContainer = root.Q("MainAbilityPanel");
                 UQueryBuilder<VisualElement> abilitySlots = abilitySlotsContainer.Query<VisualElement>(className: "AbilitySlot");
                 UQueryBuilder<VisualElement> overlappingAbilitySlots = abilitySlots.Where(OverlapsTarget);
-                VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots);
+                VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots.ToList());
 
                 if (overlappingAbilitySlot != null)
                 {
@@ -116,11 +122,12 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 }
                 else
                 {
+                    ParentInventorySlot.Add(target);
                     target.transform.position = targetStartPosition;
-
                 }
             }
             enabled = false;
+            target.transform.position = new Vector2(0, 0);
         }
     }
 
@@ -129,14 +136,13 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         return target.worldBound.Overlaps(slot.worldBound);
     }
 
-    private VisualElement FindClosestSlot(UQueryBuilder<VisualElement> slots)
+    private VisualElement FindClosestSlot(List<VisualElement> slots)
     {
-        List<VisualElement> slotsList = slots.ToList();
         float bestDistanceSq = float.MaxValue;
         VisualElement closest = null;
-        foreach (VisualElement slot in slotsList)
+        foreach (VisualElement slot in slots)
         {
-            Vector3 displacement = RootSpaceOfSlot(slot) - target.transform.position;
+            Vector3 displacement =RootSpaceOfSlot(slot) - target.transform.position;
             float distanceSq = displacement.sqrMagnitude;
             if (distanceSq < bestDistanceSq)
             {
@@ -150,6 +156,6 @@ public class DragAndDropInventoryManipulator : PointerManipulator
     private Vector3 RootSpaceOfSlot(VisualElement slot)
     {
         Vector2 slotWorldSpace = slot.parent.LocalToWorld(slot.layout.position);
-        return ParentInventorySlot.WorldToLocal(slotWorldSpace);
+        return slot.worldBound.position;
     }
 }

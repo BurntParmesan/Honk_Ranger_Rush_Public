@@ -16,10 +16,5 @@
     <ui:VisualElement name="InventoryScreenContainer" enabled="true" picking-mode="Ignore" style="flex-grow: 1; position: absolute; align-content: stretch; align-self: stretch; align-items: center; top: 0; left: 0; bottom: 0; right: 0; display: flex; visibility: visible; overflow: visible;">
         <ui:Instance template="InventoryStatsScreen" picking-mode="Ignore" style="align-self: stretch; align-content: stretch; justify-content: center; align-items: auto; flex-grow: 1;" />
     </ui:VisualElement>
-    <ui:Instance template="InventorySlot" name="DraggedElementContainer" data-source-type="GameUIController, Assembly-CSharp" picking-mode="Ignore" style="position: absolute; visibility: visible; display: flex; overflow: visible; opacity: 1;">
-        <Bindings>
-            <ui:DataBinding property="style.width" data-source-path="inventorySlotSize" binding-mode="ToTarget" />
-            <ui:DataBinding property="style.height" data-source-path="inventorySlotSize" binding-mode="ToTarget" />
-        </Bindings>
-    </ui:Instance>
+    <ui:Instance template="InventorySlot" name="DraggedElementContainer" data-source-type="GameUIController, Assembly-CSharp" picking-mode="Ignore" style="position: absolute; visibility: visible; display: flex; overflow: visible; opacity: 1; height: 64px; width: 77px; align-items: stretch; align-self: stretch;" />
 </ui:UXML>
