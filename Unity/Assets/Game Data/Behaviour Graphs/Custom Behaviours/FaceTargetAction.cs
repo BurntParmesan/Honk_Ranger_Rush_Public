@@ -25,8 +25,6 @@ public partial class FaceTargetAction : Action
 
     protected override Status OnUpdate()
     {
-
-        navAgent.enabled = true;
         navAgent.SetDestination(Target.Value.transform.position);
         Vector3 targetPosition = navAgent.steeringTarget;
 
