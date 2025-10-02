@@ -417,32 +417,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameManager: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
+  InventoryItemUXML: {fileID: 0}
   NumInventoryRows: 4
   NumInventorySlotsPerRow: 4
   inventorySlotSize:
     m_Value: 0
     m_Unit: 0
-  OnHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
   AreaInfo: {fileID: 0}
-  gameManager: {fileID: 0}
-  Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -477,7 +465,7 @@ MonoBehaviour:
   Items:
   - {fileID: 11400000, guid: c3be0177367f00a4faa3892ab8195ddf, type: 2}
   - {fileID: 11400000, guid: 5f1000752aeb2b645a8932100db35bc2, type: 2}
---- !u!1001 &667162469
+--- !u!1001 &1175743105
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -528,10 +516,6 @@ PrefabInstance:
     - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: m_Name
       value: EnemyManager
-      objectReference: {fileID: 0}
-    - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1050,6 +1034,7 @@ MonoBehaviour:
     SceneName: 
     sceneName: 
   UI: {fileID: 0}
+  optionsUI: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -1177,4 +1162,4 @@ SceneRoots:
   - {fileID: 408553529}
   - {fileID: 1922854568}
   - {fileID: 1330399599}
-  - {fileID: 667162469}
+  - {fileID: 1175743105}
