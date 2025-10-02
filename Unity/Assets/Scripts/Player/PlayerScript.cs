@@ -143,9 +143,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Holdable buttons
     private bool holdingShield;
     private bool holdingFireRanged;
-    
-    
-    public PlayerInstance myPlayerInstance;
+
     public CameraControllerII myCameraController;
 
     private EGroundState groundState;
