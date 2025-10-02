@@ -1,7 +1,12 @@
 using EditorStyles;
+using NUnit.Framework.Constraints;
+using Unity.Mathematics.Geometry;
+using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.ShaderGraph;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 using UnityEngine.UI;
 
 // File Created: 08/09/2025
@@ -46,34 +51,151 @@ using UnityEngine.UI;
 
 // Ver 0.0.9: 22/09/2025: Daniel Azevedo
 // + Added rotation and movement in direction of camera
-// TODO: Test with controller inputs. Should be fine... but you never know.
-// TODO: Switch movement code to callback-based movement rather than just reading the input dirty
-// TODO: Propose that we migrate FixedUpdate into its own function and call it so that things are tidy
-// TODO: Implement data copying for adding items to a player's inventory so they can be destroyed
-// TODO: Add way to recognize held weapon on Attack()
 
-// Ver 0.0.10 23/09/2025: Félix Turgeon
+// Ver 0.0.10 23/09/2025: Fï¿½lix Turgeon
 // +reworked movement slightly
 // -Reverted changes to picking up items, as it broke the inventory
 
-// Ver 0.0.11: 25/09/2025: Michael Vogl
+// Ver 0.0.11 23/09/2025: Daniel Azevedo
+// +Changed the get movement vector to recieve movement from the controller
+
+// Ver 0.0.12: 25/09/2025: Michael Vogl
 // + Removed the temporary Interact() function, as everything has been switched over to input callbacks
 // + Added reference to the player's right hand, which can be set in the inspector
 
-public class PlayerScript : MonoBehaviour
+public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
+    //INPUT
+    //Keep track of what controller type we are using
+    public enum ControllerType
+    {
+        MouseKeyboard,
+        Controller,
+    }
+
+    private ControllerType controllerType;
+    public ControllerType CurrentController { get { return controllerType; } }
+
+    //Controls interface setup
+    public HONKInputActions Controls { get { return controls; } }
+    private HONKInputActions controls;
+
+    //private PlayerInput playerInput;
+
+    //Movement Direction 
+    public Vector2 MovementInput { get { return movementInput; } }
+    private Vector2 movementInput;
+
+    //Holdable buttons
+    private bool holdingShield;
+    private bool holdingFireRanged;
+
+    //
     public PlayerInstance myPlayerInstance;
+    public CameraControllerII myCameraController;
 
     //For player movement
+    //public PlayerController PlayerController {  get { return playerController; } }
+    //private PlayerController playerController;
+=======
+// Ver 0.0.13 26/09/2025: Patrick McLaren
+// + Added Konstantin's Movement Code + Ground Variables
+// + Added new Rotation Function
+// TODO: Fix the rotation function. Doesn't work.
+
+// Ver 0.0.14 28/09/2025: Patrick McLaren
+// + Player now rotates based on the direction of the camera
+// - Removed unused functions (the temp functions and OnMove functions)
+//
+// Ver 0.0.15 29/09/2025: Patrick McLaren
+// + The player's forward vector is now based on the camera's forward vector, which gets updated when input is called
+// + Changed how the player prefab is structured: the collision triggers and player model are now their own sub-object.
+// + Fixed bug where the player would sometimes get stuck on walls due to how the rigidbody calculates rotations.
+// + Completed merging Konstantin's code, we now have slope movement and ground/air detection!
+
+// Ver 0.0.16: 30/09/2025: Michael Vogl
+// + Migrated movement stuff from PlayerController.cs
+// + Reordered the init function
+// + Fixed item interaction
+
+public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
+{
+    //INPUT
+    //Keep track of what controller type we are using
+    public enum ControllerType
+    {
+        MouseKeyboard,
+        Controller,
+    }
+    
+    private ControllerType controllerType;
+    public ControllerType CurrentController { get { return controllerType; } }
+
+    //Controls interface setup
+    public HONKInputActions Controls { get { return controls; } }
+    private HONKInputActions controls;
+    
+    // Keep track of what the player is standing on
+    enum EGroundState
+    {
+        Ground,
+        Air,
+        Disable
+    }
+
+
+    public PlayerInstance myPlayerInstance;
+    public GameObject ranger;
+    public CapsuleCollider CapsuleCollider;
+
+    //For player movement
+
+    // Ground Movement Variables
+    public Vector3 GroundVelocity { get; private set; }
+    public Vector3 GroundAngularVelocity { get; private set; }
+    public Vector3 GroundNormal { get; private set; }
+
+    public float GroundMoveAccel = 10.0f;
+    public float GroundMaxSpeed = 10.0f;
+    public float GroundStopEaseSpeed = 10.0f;
+
+    public float CheckForGroundRad = 0.5f;
+    public float MinAllowedSurfaceAngle = 20.0f;
+    public float GroundResOverlap = 0.05f;
+    public float GroundCheckStartOffsetY = 0.5f;
+
+    // Air Movement Variables
+    public float AirMoveAccel = 30.0f;
+    public float AirMaxHorizSpeed = 20.0f;
+    public float AirMaxVertSpeed = 50.0f;
+
+
+    public PlayerController PlayerController {  get { return playerController; } }
     private PlayerController playerController;
     private Rigidbody rigidbody;
-    private InputAction moveAction;
+    
+    //Movement Direction 
+    public Vector2 MovementInput { get { return movementInput; } }
+    private Vector2 movementInput;
+
+    //Holdable buttons
+    private bool holdingShield;
+    private bool holdingFireRanged;
+    
+    
+    public PlayerInstance myPlayerInstance;
+    public CameraControllerII myCameraController;
+
+    private EGroundState groundState;
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
 
     private float dashTimer;
+
     private Vector3 moveVector;
+    private Vector3 playerVelocity;
+    private float centerHeight;
 
     //Item Interaction
     private InputAction interAction;
@@ -94,29 +216,76 @@ public class PlayerScript : MonoBehaviour
 
     void Start()
     {
-        // Grabs PlayerController component
-        playerController = GetComponent<PlayerController>();
         // Grabs the rigidbody component
         rigidbody = GetComponent<Rigidbody>();
-        // Grabs the "Move" action from the InputSystem
-        moveAction = InputSystem.actions.FindAction("Move");
-        interAction = InputSystem.actions.FindAction("Interact");
+        myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        // Grabs the capsule collider
+        CapsuleCollider = GetComponent<CapsuleCollider>();
 
         //Initialize the player's inventory
         playerInventory.Init();
+
+        playerVelocity = Vector3.zero;
+
+        //Initialize the player interaction trigger
+        playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
+        PlayerInteractionTrigger.myPlayer = this;
     }
 
     public void Init(PlayerInstance instance)
     {
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+
+        //Initialize Controls
+        //playerInput = GetComponent<PlayerInput>();
+        //if (playerInput != null)
+
+        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
+
+        //var rebinds = PlayerPrefs.GetString("rebinds");
+        //if (!string.IsNullOrEmpty(rebinds))
+        //controls.LoadBindingOverridesFromJson(rebinds);
+
+        if (controls == null)
+        {
+            controls = new HONKInputActions();
+            controls.PlayerControls.SetCallbacks(this);
+        }
+        controls.PlayerControls.Enable();
+        InputUser.onChange += OnControlsChanged;
+    }
+
+    // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
+    void Update()
+    {
+        CallHoldableButtonActions();
+        // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
+        moveVector = new Vector3(playerController.MovementInput.x, 0 , playerController.MovementInput.y);
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
+        playerVelocity = rigidbody.linearVelocity;
+
+        // Check Ground Info
+        UpdateGroundInfo();
+
         // Handle movement
-        tempMove();
+        switch (groundState)
+        {
+            case EGroundState.Ground:
+                Debug.Log("on ground");
+                MoveRigidbodyOnGround();
+                break;
+            case EGroundState.Air:
+                Debug.Log("on air");
+                MoveRigidbodyInAir();
+                break;
+            case EGroundState.Disable:
+                break;
+        }
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
@@ -127,57 +296,279 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
-    void tempMove()
+    void UpdateGroundInfo()
+    {
+        GroundAngularVelocity = Vector3.zero;
+        GroundVelocity = Vector3.zero;
+        GroundNormal.Set(0.0f, 0.0f, 1.0f);
+
+        centerHeight = transform.position.y;
+
+        Vector3 rayStart = transform.position;
+        rayStart.y += GroundCheckStartOffsetY;
+
+        Vector3 rayDir = Vector3.down;
+        float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
+
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+
+        RaycastHit groundHitInfo = new RaycastHit();
+        bool validGroundFound = false;
+        float minGroundDist = float.MaxValue;
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            {
+                continue;
+            }
+            if (hitInfo.distance < minGroundDist)
+            {
+                minGroundDist = hitInfo.distance;
+                groundHitInfo = hitInfo;
+                validGroundFound = true;
+            }
+        }
+
+        if (!validGroundFound)
+        {
+            if (groundState != EGroundState.Disable)
+            {
+                SetGroundState(EGroundState.Air);
+            }
+            return;
+        }
+
+        Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
+            groundHitInfo.point,
+            transform.position,
+            CapsuleCollider.height/2,
+            CheckForGroundRad);
+        float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
+        centerHeight += stepUpAmount - GroundResOverlap;
+        GroundNormal = groundHitInfo.normal;
+
+        if (groundState != EGroundState.Disable)
+        {
+            SetGroundState(EGroundState.Ground);
+        }
+        
+    }
+    void MoveRigidbodyOnGround()
+    {
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            Vector3 localVelocity = playerVelocity - GroundVelocity;
+            Vector3 moveAccel = CalcMoveAccel(moveVector);
+
+            Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
+            groundTangent.Normalize();
+            moveAccel = groundTangent;
+
+            Vector3 velAlongMoveDir = Vector3.Project(localVelocity, moveAccel);
+
+            if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
+            {
+                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+            }
+            else
+            {
+                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+            }
+
+            moveAccel *= GroundMoveAccel;
+            localVelocity += moveAccel * Time.fixedDeltaTime;
+            localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
+            playerVelocity = localVelocity + GroundVelocity;
+        }
+
+        ApplyVelocity();
+    }
+
+    void MoveRigidbodyInAir()
+    {
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            Vector3 moveAccel = CalcMoveAccel(moveVector);
+            moveAccel *= AirMoveAccel;
+            playerVelocity += moveAccel * Time.fixedDeltaTime;
+
+            // Clamp the velocity
+            playerVelocity = MathUtils.HorizontalClamp(playerVelocity, AirMaxHorizSpeed);
+            playerVelocity.y = Mathf.Clamp(playerVelocity.y, -AirMaxVertSpeed, AirMaxVertSpeed);
+        }
+
+        ApplyVelocity();
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                         Input                      ///
+    //////////////////////////////////////////////////////////
+    void CallHoldableButtonActions()
+    {
+        if (holdingShield)
+            Debug.Log("HoldingShield");
+
+        if (holdingFireRanged)
+            Debug.Log("range weapon");
+
+
+    }
+
+    //This is the Input actions function
+    public void OnMovement(InputAction.CallbackContext context)
+    {
+        movementInput = context.ReadValue<Vector2>();
+    }
+
+    public void OnSlotA(InputAction.CallbackContext context)
+    {
+        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("melee weapon");
+
+        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+
+    }
+
+    public void OnSlotB(InputAction.CallbackContext context)
+    {
+        Debug.Log("ranged weapon");
+        holdingFireRanged = context.ReadValueAsButton();
+    }
+
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Dash");
+    }
+
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        holdingShield = context.ReadValueAsButton();
+    }
+
+    public void OnThrowItem(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("Throw Item");
+    }
+
+    public void OnOpenInventory(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenInventory");
+    }
+    public void OnOpenMenu(InputAction.CallbackContext context)
+    {
+        if (!context.ReadValueAsButton())
+            return;
+
+        Debug.Log("OpenMenu");
+    }
+
+    void RemapButtonClicked(InputAction actionToRebind)
+    {
+
+
+        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
+        //controls.PlayerControls.SlotB.ChangeBindingWithPath
+    }
+
+    public void OnCameraZoom(InputAction.CallbackContext context)
+    {
+        myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+    }
+
+    public void OnCameraRotate(InputAction.CallbackContext context)
+    {
+        myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+    }
+
+    public void DisableControls()
+    {
+        controls.PlayerControls.Disable();
+        InputUser.onChange -= OnControlsChanged;
+    }
+
+    private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
+    {
+
+        if (device == null)
+        {
+            //Debug.Log("ate shit");
+            return;
+        }
+
+        //This will start working once the other input devices are removed
+        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        {
+            controllerType = ControllerType.MouseKeyboard;
+            //Debug.Log(controllerType + " " + device.name);
+        }
+        else
+        {
+            controllerType = ControllerType.Controller;
+            //Debug.Log(controllerType + " " + device.name);
+
+        }
+
+    void RotateRigidbody()
     {
         if (moveVector != Vector3.zero)
         {
-            moveVector.z = moveVector.y;
-            //Added this for world space movement (movement follows camera look direction
-            Vector3 camMoveVector = Camera.main.transform.TransformDirection(moveVector);
-            camMoveVector.y = 0;
-            transform.position += camMoveVector * movementSpeed * Time.fixedDeltaTime;
-            tempRotate(camMoveVector);
+            float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
+            rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime*rotationSpeed);
+
+            //Vector3 rotation = moveVector;
+            //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+            //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
         }
     }
 
-    void tempRotate(Vector3 moveVector)
+    void ApplyVelocity()
     {
-        if (moveVector != Vector3.zero)
+        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
+        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        RotateRigidbody();
+    }
+
+    Vector3 CalcMoveAccel(Vector3 movementVector)
+    {
+        Vector3 moveAccel = movementVector;
+        moveAccel = transform.TransformDirection(moveAccel);
+        return moveAccel;
+    }
+
+    void SetGroundState(EGroundState state)
+    {
+        // TODO: add velocity logic later
+        switch (state)
         {
-            Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-            //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+            case EGroundState.Ground:
+                break;
+            case EGroundState.Air:
+                break;
+            case EGroundState.Disable:
+                playerVelocity = Vector3.zero;
+                break;
+            default:
+                Debug.Log("Error: Invalid Ground State");
+                Debug.Assert(false);
+                break;
         }
-    }
-
-    // Adds the movement value to the current position and multiplies it by the speed and fixedDeltaTime
-    public void OnMove(InputAction.CallbackContext context)
-    {
-        if ((context.phase == InputActionPhase.Performed || context.phase == InputActionPhase.Canceled))
-        {
-            moveVector = new Vector3(context.ReadValue<Vector2>().x, context.ReadValue<Vector2>().y, 0).normalized;
-
-            //if (moveVector != Vector3.zero)
-            //{
-            //    moveVector.z = moveVector.y;
-            //    //Added this for world space movement (movement follows camera look direction
-            //    moveVector = Camera.main.transform.TransformDirection(moveVector);
-            //    moveVector.y = 0;
-            //    transform.position += moveVector * movementSpeed * Time.fixedDeltaTime;
-            //    tempRotate(moveVector);
-            //}
-        }
-    }
-
-    // Rotates the player according to direction using a Slerp
-    public void OnRotate(InputAction.CallbackContext context)
-    {
-        //if (moveVector != Vector3.zero)
-        //{
-        //    Vector3 rotation = Vector3.RotateTowards(Camera.main.transform.forward, moveVector, rotationSpeed, Time.fixedDeltaTime);
-        //    //float angle = Mathf.Atan2(moveVector.x, moveVector.y) * Mathf.Rad2Deg;
-        //    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-        //}
+        groundState = state;
     }
 
     //////////////////////////////////////////////////////////
@@ -226,6 +617,7 @@ public class PlayerScript : MonoBehaviour
             Debug.Log("something very bad has happened");
         }
     }
+
     //////////////////////////////////////////////////////////
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
