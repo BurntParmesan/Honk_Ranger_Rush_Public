@@ -82,6 +82,9 @@ using UnityEngine.UI;
 // + Reordered the init function
 // + Fixed item interaction
 
+// Ver 0.0.17: 02/10/2025: Patrick McLaren
+// + Added comments to player movement code
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -91,14 +94,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         MouseKeyboard,
         Controller,
     }
-    
+
     private ControllerType controllerType;
     public ControllerType CurrentController { get { return controllerType; } }
 
     //Controls interface setup
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
-    
+
     // Keep track of what the player is standing on
     enum EGroundState
     {
@@ -134,7 +137,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float AirMaxVertSpeed = 50.0f;
 
     private Rigidbody rigidbody;
-    
+
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -223,7 +226,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
-        moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -260,10 +263,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void UpdateGroundInfo()
     {
+        // Sets the ground variables to their default state
         GroundAngularVelocity = Vector3.zero;
         GroundVelocity = Vector3.zero;
         GroundNormal.Set(0.0f, 0.0f, 1.0f);
 
+        // We start creating a raycast
         centerHeight = transform.position.y;
 
         Vector3 rayStart = transform.position;
@@ -278,6 +283,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         bool validGroundFound = false;
         float minGroundDist = float.MaxValue;
 
+        // Checks if any of the hitInfos[] hit the ground. If it finds out it has, return.
         foreach (RaycastHit hitInfo in hitInfos)
         {
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
@@ -293,6 +299,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
         }
 
+        // If hitInfos[] did NOT say we are on the ground
         if (!validGroundFound)
         {
             if (groundState != EGroundState.Disable)
@@ -305,7 +312,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
             transform.position,
-            CapsuleCollider.height/2,
+            CapsuleCollider.height / 2,
             CheckForGroundRad);
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
@@ -315,12 +322,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             SetGroundState(EGroundState.Ground);
         }
-        
+
     }
     void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity - GroundVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
@@ -352,6 +360,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // We're in the air, no need to check for a ground normal.
             Vector3 moveAccel = CalcMoveAccel(moveVector);
             moveAccel *= AirMoveAccel;
             playerVelocity += moveAccel * Time.fixedDeltaTime;
@@ -488,10 +497,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (moveVector != Vector3.zero)
         {
+            // Grabs the current camera and finds its y-rotation
             float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
+            // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
             rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime*rotationSpeed);
+            // Then we also adjust the rotation of the ranger object via the moveVector
+            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
             //Vector3 rotation = moveVector;
             //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
