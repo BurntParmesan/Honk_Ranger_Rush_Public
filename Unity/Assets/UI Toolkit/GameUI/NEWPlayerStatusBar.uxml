@@ -1,5 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="StatusBar" src="project://database/Assets/UI%20Toolkit/GameUI/StatusBar.uxml?fileID=9197481963319205126&amp;guid=e476595e56cf8cb4ab1e3a96e45633ba&amp;type=3#StatusBar" />
+    <Style src="project://database/Assets/UI%20Toolkit/GameUI/StatusBarStyle.uss?fileID=7433441132597879392&amp;guid=d208e22964ffd504d818049e0c56c044&amp;type=3#StatusBarStyle" />
     <ui:VisualElement name="ScaleContainer" style="flex-grow: 1;">
         <ui:VisualElement name="Background" style="flex-grow: 1; position: absolute; width: 100%; height: 100%;">
             <ui:VisualElement name="Background" style="flex-grow: 1; position: absolute; width: 100%; height: 100%; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/PlayerStatus/Background/StatusBarBackground.png?fileID=2800000&amp;guid=17c01948aef70f84ca96e3f3ea2547de&amp;type=3#StatusBarBackground&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: bottom 0; background-position-x: left 0; -unity-background-image-tint-color: rgb(188, 219, 123);" />
