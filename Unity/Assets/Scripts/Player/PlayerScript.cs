@@ -82,6 +82,12 @@ using UnityEngine.UI;
 // + Reordered the init function
 // + Fixed item interaction
 
+// Ver. 0.0.17: 02/10/2025: Aimee Shields
+// + Added AttackState FSM that transitions between states to execute attacks
+// + Added CheckWeaponParameters to check if the equipped item has weapon properties
+// + Added variables for timing the attack stages
+// + Short range melee now uses raycast to check if there is an enemy in range
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -173,6 +179,31 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
 
+    // Combat Variables //
+
+
+    // Attack State FSM Enum 
+    public enum E_AttackState
+    {
+        Unknown = 0,
+        DrawingWeapon = 1,
+        MidAttack = 2,
+        Idle = 3
+    }
+
+    // Variables
+    private E_AttackState attackState;
+    private float drawWeaponSpeed;
+    private float drawWeaponTimer;
+    private float attackTimer;
+    private bool weaponAlreadyDrawn = false;
+    private bool primaryAttackTriggered = false;
+    private bool secondaryAttackTriggered = false;
+    //Getters
+    public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
+
+
+
     void Start()
     {
         // Grabs the rigidbody component
@@ -224,6 +255,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
+        UpdateAttackState();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -238,11 +270,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         switch (groundState)
         {
             case EGroundState.Ground:
-                Debug.Log("on ground");
+                //Debug.Log("on ground");
                 MoveRigidbodyOnGround();
                 break;
             case EGroundState.Air:
-                Debug.Log("on air");
+                //Debug.Log("on air");
                 MoveRigidbodyInAir();
                 break;
             case EGroundState.Disable:
@@ -369,13 +401,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //////////////////////////////////////////////////////////
     void CallHoldableButtonActions()
     {
-        if (holdingShield)
-            Debug.Log("HoldingShield");
+        //if (holdingShield)
+        //    Debug.Log("HoldingShield");
 
-        if (holdingFireRanged)
-            Debug.Log("range weapon");
-
-
+        //if (holdingFireRanged)
+        //    Debug.Log("range weapon");
     }
 
     //This is the Input actions function
@@ -390,15 +420,19 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("melee weapon");
+        //Debug.Log("melee weapon");
 
+        // TODO: check if equipped item is weapon
+        primaryAttackTriggered = true;
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        Debug.Log("ranged weapon");
+        //Debug.Log("ranged weapon");
+
+        secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
     }
 
@@ -584,24 +618,119 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    public void onAttack(InputAction.CallbackContext context)
+    void UpdateAttackState()
     {
-        if ((WeaponBase)inventorySlotA.StoredItem != null)
+        // Combat FSM 
+        if (attackState == E_AttackState.Idle)
         {
-            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
-            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
+            //if checkweapon
+            //if primaryAttackTrigger
+            if (primaryAttackTriggered)
             {
-                //Raycast x amt forward, hit if valid target
+                Debug.Log("PrimaryAttackTriggered");
+                primaryAttackTriggered = false;
+                if (weaponAlreadyDrawn)
+                {
+                    attackState = E_AttackState.MidAttack;
+                }
+                else
+                {
+                    attackState = E_AttackState.DrawingWeapon;
+                }
             }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
+            else if (secondaryAttackTriggered)
+            {
+                secondaryAttackTriggered = false;
+                if (weaponAlreadyDrawn)
+                {
+                    attackState = E_AttackState.MidAttack;
+                }
+                else
+                {
+                    attackState = E_AttackState.DrawingWeapon;
+                }
+            }
+        }
+        else if (attackState == E_AttackState.DrawingWeapon)
+        {
+            drawWeaponTimer += Time.deltaTime;
+            if (drawWeaponTimer >= drawWeaponSpeed)
+            {
+                drawWeaponTimer = 0;
+                attackState = E_AttackState.MidAttack;
+            }
+
+        }
+        else if (attackState == E_AttackState.MidAttack)
+        {
+            WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+            attackTimer += Time.deltaTime;
+            if (attackTimer >= usedWeapon.attackDurationSpeed)
+            {
+                attackState = E_AttackState.Idle;
+            }
+
+            OnAttack(usedWeapon);
+        }
+    }
+
+    public void OnAttack(WeaponDefinition activeWeapon)
+    {
+        Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
+        playerForward.y = 0;
+        
+            if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+            {
+                RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+                Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
+                if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
+                {
+                    GameObject hitObject = hitInfo.collider.gameObject;
+                    //if collider belongs to enemy, send signal to take damage
+                    EnemyInstance enemy;
+                    try
+                    {
+                        enemy = hitObject.GetComponent<EnemyInstance>();
+                    }
+                    catch
+                    {
+                        return;
+                        //not an enemy! do nada
+                    }
+                    enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
+                    Debug.Log("Enemy Hit");
+                    attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
+                } 
+                else
+                {
+                    Debug.Log("No Enemy in Range");
+                    //Didn't find anything in range, miss
+                }
+            }
+            else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
             {
                 // generate hit cone from vectors 30deg to either side of fwd
             }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
+            else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
             {
                 // spawn and shoot projectile from player.fwd
             }
+        
+    }
+
+    public bool CheckWeaponParameters()
+    {
+        try
+        {
+            WeaponDefinition attackThing = inventorySlotA.StoredItem.Definition as WeaponDefinition;
         }
+        catch
+        {
+            Debug.Log("Weapon Param Invalid");
+            return false;
+        }
+
+        return true; 
     }
 
 #if UNITY_EDITOR
