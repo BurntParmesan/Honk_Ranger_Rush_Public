@@ -1,11 +1,14 @@
 using UnityEngine;
 
-
-// Ver 1.0: 23/09/2025: Thomas Rozon
+// File created: 23/09/2025:
+// Author: Thomas Rozon
+// This script is responsible for spawning enemies
+//
+// Ver 0.01: 23/09/2025: Thomas Rozon
 // + Creation and implementation of script
-// Ver 1.1: 26/09/2025: Samuel Hogan
+// Ver 0.02: 26/09/2025: Samuel Hogan
 // + modified SpawnEnemies function to find first object by type of level instead of levelGenerator's level
-// Ver 1.2: 27/09/2025: Thomas Rozon
+// Ver 0.03: 27/09/2025: Thomas Rozon
 // + Removed unnecessary lines and cleaned up script. Also now checks if the block is the first in the sequence and doesn't spawn enemies there
 
 public class EnemyManager : MonoBehaviour

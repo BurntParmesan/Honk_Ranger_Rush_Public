@@ -9,6 +9,15 @@ using UnityEngine.AI;
 using static UnityEditor.PlayerSettings;
 using Unity.AI.Navigation;
 
+// File created: 17/09/2025:
+// Author: Thomas Rozon
+// This script handles the execution of the HopToTarget action. 
+// The agent will hop to the target while following a path given
+// to it by a NavMeshAgent
+//
+// Ver 0.01: 17/09/2025: Thomas Rozon
+// + Creation and implementation of script
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Hop to target", story: "[Agent] hops toward a [Target]", category: "Action/Navigation", id: "2e4d789cf692155ffa58030302cc2091")]
 

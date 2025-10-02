@@ -7,6 +7,15 @@ using UnityEngine.Experimental.AI;
 using UnityEngine.AI;
 using Unity.AI.Navigation;
 
+// File created: 25/09/2025:
+// Author: Thomas Rozon
+// This script handles the execution of the ChaseTarget action.
+// The agent will chase the target following a path given by a
+// NavMeshAgent.
+//
+// Ver 0.01: 25/09/2025: Thomas Rozon
+// + Creation and implementation of script
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Chase Target", story: "[Agent] chases [Target]", category: "Action/Navigation", id: "b3b851a6d94f1928269fa342a0caa313")]
 public partial class ChaseTargetAction : Action
