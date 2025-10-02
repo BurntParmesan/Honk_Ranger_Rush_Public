@@ -71,4 +71,10 @@ public class PlayerInstance : IHealth
     {
         return playerHealth;
     }
+
+    //Get the player's max health
+    public int GetMaxHealth()
+    {
+        return playerMaxHealth;
+    }
 }

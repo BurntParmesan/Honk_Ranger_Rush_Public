@@ -12,7 +12,7 @@ using UnityEngine.UIElements;
 // -Disabled most converters as they're no longer compatible
 public class GameUIConverters
 {
-    //[InitializeOnLoadMethod]
+    [InitializeOnLoadMethod]
     public static void InitConverters()
     {
 
@@ -21,9 +21,9 @@ public class GameUIConverters
         var HealthGroup = new ConverterGroup("ConvertToHealthPCT");
 
         // Add converters to the converter group
-        HealthGroup.AddConverter((ref int input) =>
+        HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent(input));
+            return (StyleLength)(Length.Percent((input.GetHealth() / input.GetMaxHealth())*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
