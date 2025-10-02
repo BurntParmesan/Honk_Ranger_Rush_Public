@@ -63,41 +63,6 @@ using UnityEngine.UI;
 // + Removed the temporary Interact() function, as everything has been switched over to input callbacks
 // + Added reference to the player's right hand, which can be set in the inspector
 
-public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
-{
-    //INPUT
-    //Keep track of what controller type we are using
-    public enum ControllerType
-    {
-        MouseKeyboard,
-        Controller,
-    }
-
-    private ControllerType controllerType;
-    public ControllerType CurrentController { get { return controllerType; } }
-
-    //Controls interface setup
-    public HONKInputActions Controls { get { return controls; } }
-    private HONKInputActions controls;
-
-    //private PlayerInput playerInput;
-
-    //Movement Direction 
-    public Vector2 MovementInput { get { return movementInput; } }
-    private Vector2 movementInput;
-
-    //Holdable buttons
-    private bool holdingShield;
-    private bool holdingFireRanged;
-
-    //
-    public PlayerInstance myPlayerInstance;
-    public CameraControllerII myCameraController;
-
-    //For player movement
-    //public PlayerController PlayerController {  get { return playerController; } }
-    //private PlayerController playerController;
-=======
 // Ver 0.0.13 26/09/2025: Patrick McLaren
 // + Added Konstantin's Movement Code + Ground Variables
 // + Added new Rotation Function
@@ -521,7 +486,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             //Debug.Log(controllerType + " " + device.name);
 
         }
-
+    }
     void RotateRigidbody()
     {
         if (moveVector != Vector3.zero)
