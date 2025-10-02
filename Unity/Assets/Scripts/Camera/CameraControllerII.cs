@@ -1,3 +1,7 @@
+using System.Collections;
+using Unity.VisualScripting;
+using UnityEngine;
+
 // File Created: 25/09/2025
 // Author: Michael Vogl
 // A reworking of Aimee's camera controller
@@ -11,9 +15,7 @@
 // Ver. 0.03: 30/09/2025: Michael Vogl
 // +Removed ROTATION_INPUT and ZOOM_INPUT
 // +Rejiggled rotation functions to take input from the playerscript
-using System.Collections;
-using Unity.VisualScripting;
-using UnityEngine;
+
 
 public class CameraControllerII : MonoBehaviour
 {

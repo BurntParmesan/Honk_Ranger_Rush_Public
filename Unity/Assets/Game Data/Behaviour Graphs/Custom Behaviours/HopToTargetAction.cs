@@ -6,6 +6,19 @@ using UnityEngine;
 using static UnityEngine.Rendering.DebugUI;
 using Action = Unity.Behavior.Action;
 using UnityEngine.AI;
+using Unity.AI.Navigation;
+
+// File created: 17/09/2025:
+// Author: Thomas Rozon
+// This script handles the execution of the HopToTarget action. 
+// The agent will hop to the target while following a path given
+// to it by a NavMeshAgent
+//
+// Ver 0.01: 17/09/2025: Thomas Rozon
+// + Creation and implementation of script
+//
+// Ver 0.02: 02/10/2025: Thomas Rozon
+// + Cleaned up the script
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Hop to target", story: "[Agent] hops toward a [Target]", category: "Action/Navigation", id: "2e4d789cf692155ffa58030302cc2091")]
@@ -24,98 +37,38 @@ public partial class HopToTargetAction : Action
     [SerializeReference] public BlackboardVariable<TargetPositionMode> m_TargetPositionMode = new(TargetPositionMode.ClosestPointOnAnyCollider);
     [SerializeReference] public BlackboardVariable<float> DistanceThreshold = new BlackboardVariable<float>(0.2f);
 
-    private NavMeshAgent m_NavMeshAgent;
-    private Vector3 m_LastTargetPosition;
-    private Vector3 m_ColliderAdjustedTargetPosition;
-    [CreateProperty] private float m_OriginalStoppingDistance = -1f;
-    [CreateProperty] private float m_OriginalSpeed = -1f;
-    private float m_ColliderOffset;
-    private float m_CurrentSpeed;
-
-    //float distance = 1;
+    private NavMeshAgent navAgent;
 
     protected override Status OnStart()
     {
-        return Status.Running;
+        navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+              
+        navAgent.destination = Target.Value.transform.position;
+        navAgent.speed = 0;
+
+        return Status.Running;        
     }
 
     protected override Status OnUpdate()
-    {     
-        m_ColliderAdjustedTargetPosition = GetPositionColliderAdjusted();        
-
-        float distance = GetDistanceXZ();
-        bool destinationReached = distance <= (DistanceThreshold + m_ColliderOffset);
-
+    {      
+        navAgent.SetDestination(Target.Value.transform.position);
         Vector3 AgentPos = Agent.Value.transform.position;
-        Vector3 TargetPos = Target.Value.transform.position;
+        Vector3 TargetPos = navAgent.destination;
 
         BoxCollider Collider = Agent.Value.GetComponent<BoxCollider>();
+     
+        Vector3 difference = AgentPos - navAgent.steeringTarget;    
 
-        int mask = ~LayerMask.GetMask("Enemy");
+        difference.Normalize();
+        difference.y = AgentPos.y + Collider.size.y;
+        Rigidbody rb = Agent.Value.GetComponent<Rigidbody>();
 
-        if (!Physics.Raycast(AgentPos, -Vector3.up, Collider.size.z / 2, mask))
-        {
-            //Debug.Log("Not on ground");
-            return Status.Running;
-        }
+        rb.AddExplosionForce(300, AgentPos + (difference), 3, 1);
+        rb.freezeRotation = true;
 
-        else if (!destinationReached)
-        {
-            Vector3 difference = AgentPos - m_ColliderAdjustedTargetPosition;
-
-            difference.Normalize();
-            difference.y = AgentPos.y + Collider.size.y;
-
-            Rigidbody rb = Agent.Value.GetComponent<Rigidbody>();
-
-            rb.AddExplosionForce(300, AgentPos + (difference), 3, 1);
-            rb.freezeRotation = true;
-
-            Debug.DrawLine(AgentPos, AgentPos + difference, Color.red, 15.0f);
-            //Debug.Log("Normalized Difference: " + difference);
-        }
+        Debug.DrawLine(AgentPos, navAgent.steeringTarget, Color.red);
 
         return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
-        if (m_NavMeshAgent != null)
-        {
-            if (m_NavMeshAgent.isOnNavMesh)
-            {
-                m_NavMeshAgent.ResetPath();
-            }
-            m_NavMeshAgent.speed = m_OriginalSpeed;
-            m_NavMeshAgent.stoppingDistance = m_OriginalStoppingDistance;
-        }
-
-        m_NavMeshAgent = null;
-    }
-    private Vector3 GetPositionColliderAdjusted()
-    {
-        switch (m_TargetPositionMode.Value)
-        {
-            case TargetPositionMode.ClosestPointOnAnyCollider:
-                Collider anyCollider = Target.Value.GetComponentInChildren<Collider>(includeInactive: false);
-                if (anyCollider == null || anyCollider.enabled == false)
-                    break;
-                return anyCollider.ClosestPoint(Agent.Value.transform.position);
-            case TargetPositionMode.ClosestPointOnTargetCollider:
-                Collider targetCollider = Target.Value.GetComponent<Collider>();
-                if (targetCollider == null || targetCollider.enabled == false)
-                    break;
-                return targetCollider.ClosestPoint(Agent.Value.transform.position);
-        }
-
-        // Default to target position.
-        return Target.Value.transform.position;
-    }
-
-    private float GetDistanceXZ()
-    {
-        Vector3 agentPosition = new Vector3(Agent.Value.transform.position.x, m_ColliderAdjustedTargetPosition.y, Agent.Value.transform.position.z);
-        return Vector3.Distance(agentPosition, m_ColliderAdjustedTargetPosition);
     }
 }
 

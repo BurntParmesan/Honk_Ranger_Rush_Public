@@ -3,7 +3,6 @@ using NUnit.Framework.Constraints;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
-using UnityEditor.ShaderGraph;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -221,6 +220,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Initialize the player interaction trigger
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
         PlayerInteractionTrigger.myPlayer = this;
+
+        //Find the player's hand
+        playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
     }
 
     public void Init(PlayerInstance instance)

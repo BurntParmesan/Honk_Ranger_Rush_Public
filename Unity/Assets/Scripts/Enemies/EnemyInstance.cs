@@ -1,6 +1,13 @@
 using UnityEngine;
 using ItemInterfaces;
 
+// File created: 17/09/2025:
+// Author: Thomas Rozon
+// This script holds information about the enemy it is attached to
+//
+// Ver 0.01: 17/09/2025: Thomas Rozon
+// + Creation and implementation of script
+
 public class EnemyInstance : MonoBehaviour, IHealth
 {
     private int enemyHealth;
