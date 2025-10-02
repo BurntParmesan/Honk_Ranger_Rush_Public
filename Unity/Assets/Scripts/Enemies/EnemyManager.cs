@@ -2,8 +2,11 @@ using UnityEngine;
 
 
 //
-// Ver ???: 26/09/2025: Samuel Hogan
+// Ver. ???: 26/09/2025: Samuel Hogan
 // + modified SpawnEnemies function to find first object by type of level instead of levelGenerator's level
+//
+// Ver. ??? + 0.01: 02/10/2025: Samuel Hogan
+// + replaced all instances of "block" with "tile"
 
 public class EnemyManager : MonoBehaviour
 {
@@ -46,7 +49,7 @@ public class EnemyManager : MonoBehaviour
 
         //if (player != null)
         {
-            foreach (LevelBlock block in level.Blocks)
+            foreach (LevelTile tile in level.Tiles)
             {
                 GameObject tempGO = null;
 
@@ -54,17 +57,17 @@ public class EnemyManager : MonoBehaviour
 
                 if (temp % 3 == 0)
                 {
-                    tempGO = Instantiate(rabbitPrefab, block.transform);
+                    tempGO = Instantiate(rabbitPrefab, tile.transform);
                 }
 
                 else if (temp % 3 == 1)
                 {
-                    tempGO = Instantiate(porcupinePrefab, block.transform);
+                    tempGO = Instantiate(porcupinePrefab, tile.transform);
                 }
 
                 else if (temp % 3 == 2)
                 {
-                    tempGO = Instantiate(bearPrefab, block.transform);
+                    tempGO = Instantiate(bearPrefab, tile.transform);
                 }
 
                 //Blackboard blackboard = tempGO.GetComponent<BehaviorGraphAgent>().Graph.BlackboardReference.Blackboard;

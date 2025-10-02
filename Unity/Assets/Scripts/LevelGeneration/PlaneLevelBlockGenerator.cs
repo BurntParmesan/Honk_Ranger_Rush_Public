@@ -48,6 +48,9 @@ using static UnityEditor.PlayerSettings;
 // 25/09/30: Filipe B
 // ~ gave end boundaries to have more leway to place the assest
 //
+// Ver. 0.08: 02/10/2025: Samuel Hogan
+// + changed file name from "PlaneLevelBlockGenerator" to "PlaneLevelTileGenerator"
+// + replaced all instances of "block" with "tile"
 
 //TODO generate path textures
 //TODO switch between biomes textures and assests
@@ -97,7 +100,7 @@ public enum EBiome
     None,
     MAX
 }
-public class PlaneLevelBlockGenerator : MonoBehaviour
+public class PlaneLevelTileGenerator : MonoBehaviour
 {
     [Header("Biome Settings")]
     [SerializeField] EBiome currentBiome = EBiome.Forest;
@@ -132,7 +135,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
     private void LateUpdate()
     {
     }
-    public bool GenerateLevelBlock()
+    public bool GenerateLevelTile()
     {
         SwitchBiome(currentBiome);
         InitilizeTerrain();
@@ -317,7 +320,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         
                         Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         float yRot = newRot.eulerAngles.y;
-                        if (yRot != 0) //used for corner blocks
+                        if (yRot != 0) //used for corner Tiles
                         {
                             Spline spline = boundarySplinesData.boundarySplineContainer.Spline;
 
@@ -357,7 +360,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                         z += interruptBoundaryPrefabSize.x;
                         Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         float yRot = newRot.eulerAngles.y;
-                        if (yRot != 0) //used for corner blocks
+                        if (yRot != 0) //used for corner Tiles
                         {
                             newRot = Quaternion.Euler(0, -90, 0);
                             placedObjectList.Add(Instantiate(interuptPrefab, pos, newRot, transform));
