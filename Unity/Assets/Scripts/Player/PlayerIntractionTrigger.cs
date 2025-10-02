@@ -15,21 +15,14 @@ using UnityEngine;
 
 public class PlayerInteractionTrigger : MonoBehaviour
 {
-    private PlayerScript myPlayer;
-    private WorldItem activeObject;
+    [HideInInspector] public PlayerScript myPlayer;
+    [HideInInspector] public WorldItem activeObject;
 
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
     [SerializeField] Material objectAbsentMaterial;
 
     public WorldItem ActiveObject { get { return activeObject; } }
-
-    //Initialize the trigger by finding the player
-    public void Awake()
-    {
-        myPlayer = transform.parent.GetComponent<PlayerScript>();
-        myPlayer.PlayerInteractionTrigger = this;
-    }
 
     //If the object enters the trigger, set it as the active object
     public void OnTriggerEnter(Collider other)
@@ -58,7 +51,14 @@ public class PlayerInteractionTrigger : MonoBehaviour
     //Returns whether or not there is an item present
     public bool ItemPresent()
     {
-        return activeObject != null;
+        try
+        {
+            return activeObject != null;
+        }
+        catch
+        { 
+            return false; 
+        }
     }
 
     //Tells the player there has been a change in active item to trigger a UI refresh
