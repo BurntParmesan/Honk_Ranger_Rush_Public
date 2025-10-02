@@ -5,7 +5,6 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
 using static Unity.Collections.AllocatorManager;
-using static UnityEditor.PlayerSettings;
 
 // File Created: 25/09/22
 // Author: Filipe Botelho
