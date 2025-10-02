@@ -173,7 +173,6 @@ public class GameManager : MonoBehaviour
             optionsUI.enabled = true;
         playerToRespawn.ShouldRespawn = false;
 
-
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
