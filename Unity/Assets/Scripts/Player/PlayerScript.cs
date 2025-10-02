@@ -134,9 +134,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float AirMaxHorizSpeed = 20.0f;
     public float AirMaxVertSpeed = 50.0f;
 
-
-    public PlayerController PlayerController {  get { return playerController; } }
-    private PlayerController playerController;
     private Rigidbody rigidbody;
     
     //Movement Direction 
@@ -226,7 +223,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
-        moveVector = new Vector3(playerController.MovementInput.x, 0 , playerController.MovementInput.y);
+        moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
