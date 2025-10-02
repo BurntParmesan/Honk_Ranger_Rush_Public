@@ -509,20 +509,7 @@ MonoBehaviour:
   inventorySlotSize:
     m_Value: 0
     m_Unit: 0
-  OnHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
   AreaInfo: {fileID: 0}
-  Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -624,7 +611,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5609830940565004058, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.1399999
+      value: 1.27
       objectReference: {fileID: 0}
     - target: {fileID: 5609830940565004058, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
       propertyPath: m_LocalPosition.y
@@ -632,7 +619,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5609830940565004058, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.56
+      value: 0.23
       objectReference: {fileID: 0}
     - target: {fileID: 5609830940565004058, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1165,7 +1152,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1671784171879089495, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.06
+      value: 1.19
       objectReference: {fileID: 0}
     - target: {fileID: 1671784171879089495, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1173,7 +1160,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1671784171879089495, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.56
+      value: 0.23000002
       objectReference: {fileID: 0}
     - target: {fileID: 1671784171879089495, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1207,6 +1194,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Screaming Child
       objectReference: {fileID: 0}
+    - target: {fileID: 8646383319121045698, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
+      propertyPath: defaultDefinition
+      value: 
+      objectReference: {fileID: 11400000, guid: a71e28db842d6ba4d95e415cbcb4316d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
