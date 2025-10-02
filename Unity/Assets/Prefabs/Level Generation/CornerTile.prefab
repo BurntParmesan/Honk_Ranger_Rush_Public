@@ -50,7 +50,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 774ee2c23ae838e4c85b2ced73dc10c9, type: 3}
       propertyPath: m_Name
-      value: CornerBlock
+      value: CornerTile
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 774ee2c23ae838e4c85b2ced73dc10c9, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 774ee2c23ae838e4c85b2ced73dc10c9, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -84,7 +88,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f9085b5f23cbc141873a5fba54a599d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  BlockSize: 6
+  TileSize: 6
 --- !u!64 &-3866750150414595396
 MeshCollider:
   m_ObjectHideFlags: 0

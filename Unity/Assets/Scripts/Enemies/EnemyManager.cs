@@ -38,12 +38,12 @@ public class EnemyManager : MonoBehaviour
         Debug.Log("Enemies Spawned");
 
         //GameObject tempGO = null;
-        //tempGO = Instantiate(rabbitPrefab, level.Blocks[1].transform);
+        //tempGO = Instantiate(rabbitPrefab, level.Tiles[1].transform);
 
 
-        foreach (LevelBlock block in level.Blocks)
+        foreach (LevelTile tile in level.Tiles)
         {
-            if (block.transform.position != transform.position)
+            if (tile.transform.position != transform.position)
             {
                 GameObject tempGO = null;
 
