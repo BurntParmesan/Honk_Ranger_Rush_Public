@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1497415061462722907}
   - component: {fileID: 8548152416220628380}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: RightCorner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -122,7 +122,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9083935815667713831}
   - component: {fileID: 2300367968919331467}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: TopSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -241,7 +241,7 @@ GameObject:
   - component: {fileID: 370830727286623607}
   - component: {fileID: 8232112261415359772}
   - component: {fileID: -5504953457363802288}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: ExitPlane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -527,7 +527,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f9085b5f23cbc141873a5fba54a599d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  BlockSize: 10
+  TileSize: 6
 --- !u!1 &3922754392236401787
 GameObject:
   m_ObjectHideFlags: 0
@@ -538,7 +538,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8219032615452908123}
   - component: {fileID: 2615561128153601906}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: LeftCorner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -650,7 +650,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6946381969058539555}
   - component: {fileID: 4582128062841231702}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: LeftSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -762,7 +762,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7530371825114934230}
   - component: {fileID: 6036377250319157727}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: RightSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -873,6 +873,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 4132823933139470938}
     m_Modifications:
     - target: {fileID: 73259019703885007, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 73259019703885007, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
       objectReference: {fileID: 0}
@@ -881,8 +885,16 @@ PrefabInstance:
       value: ExitGate
       objectReference: {fileID: 0}
     - target: {fileID: 2138076479906973743, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2138076479906973743, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 5134239650754786055, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 5134239650754786055, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -929,8 +941,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7474032088094691973, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7474032088094691973, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8459831330754557488, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 8459831330754557488, guid: 7cf3b05d5722c064782198129ffece3b, type: 3}
       propertyPath: m_StaticEditorFlags
