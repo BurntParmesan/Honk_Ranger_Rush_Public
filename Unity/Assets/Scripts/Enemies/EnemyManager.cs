@@ -10,6 +10,9 @@ using UnityEngine;
 // + modified SpawnEnemies function to find first object by type of level instead of levelGenerator's level
 // Ver 0.03: 27/09/2025: Thomas Rozon
 // + Removed unnecessary lines and cleaned up script. Also now checks if the block is the first in the sequence and doesn't spawn enemies there
+//
+// Ver. ??? + 0.01: 02/10/2025: Samuel Hogan
+// + replaced all instances of "block" with "tile"
 
 public class EnemyManager : MonoBehaviour
 {
@@ -35,12 +38,12 @@ public class EnemyManager : MonoBehaviour
         Debug.Log("Enemies Spawned");
 
         //GameObject tempGO = null;
-        //tempGO = Instantiate(rabbitPrefab, level.Blocks[1].transform);
+        //tempGO = Instantiate(rabbitPrefab, level.Tiles[1].transform);
 
 
-        foreach (LevelBlock block in level.Blocks)
+        foreach (LevelTile tile in level.Tiles)
         {
-            if (block.transform.position != transform.position)
+            if (tile.transform.position != transform.position)
             {
                 GameObject tempGO = null;
 
@@ -48,17 +51,17 @@ public class EnemyManager : MonoBehaviour
 
                 if (temp % 3 == 0)
                 {
-                    tempGO = Instantiate(rabbitPrefab, block.transform);
+                    tempGO = Instantiate(rabbitPrefab, tile.transform);
                 }
 
                 else if (temp % 3 == 1)
                 {
-                    tempGO = Instantiate(porcupinePrefab, block.transform);
+                    tempGO = Instantiate(porcupinePrefab, tile.transform);
                 }
 
                 else if (temp % 3 == 2)
                 {
-                    tempGO = Instantiate(bearPrefab, block.transform);
+                    tempGO = Instantiate(bearPrefab, tile.transform);
                 }
             }
         }
