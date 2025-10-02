@@ -11,6 +11,7 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
     public Sprite mainSprite;
     public Sprite disableSprite;
     public Sprite gooseSprite;
+    public Sprite rangerSprite;
 
     //Animation Vars
     public float sizeRate = 0.1f;
@@ -19,10 +20,10 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
     public float maxSize = 1.3f;
     private Vector3 ogScale;
     bool coroutineRunning = false;
-
-    List<GameObject> connectedNodes = new List<GameObject>();
     bool isAccessible = true;
     bool isGoosed = false;
+    bool isPlayerHere = false;
+    List<GameObject> connectedNodes = new List<GameObject>();
 
     void Start()
     {
@@ -33,7 +34,11 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
 
     private void Update()
     {
-        if (isGoosed)
+        if (isPlayerHere)
+        {
+            button.image.sprite = rangerSprite;
+        }
+        else if (isGoosed && isAccessible)
         {
             button.image.sprite = gooseSprite;
         }
@@ -47,16 +52,16 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
         }
     }
 
-    public virtual void OnClick()
+    void OnClick()
     {
         button.enabled = false;
-        isAccessible = false;
+        SetAccessible(false);
         StopPulseEffect();
         //TODO disable map view...
         //TODO Loading Screen...
-        //TODO call generate level...
+        //TODO call generate shop level...
     }
-    
+
     public void StartPulseEffect()
     {
         if (button.enabled && !coroutineRunning)
@@ -98,6 +103,7 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
 
     public List<GameObject> GetConnectedNodes()
     {
+
         return connectedNodes;
     }
 
@@ -109,8 +115,8 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
     public void SetAccessible(bool accessible)
     {
         isAccessible = accessible;
-    }
 
+    }
     public bool IsGoosed()
     {
         return isGoosed;
@@ -118,16 +124,17 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
 
     public void SetGoosed(bool goosed)
     {
-        isGoosed = goosed; 
+        isGoosed = goosed;
+
     }
 
     public bool IsPlayerHere()
     {
-        throw new System.NotImplementedException();
+        return isPlayerHere;
     }
 
-    public void SetPlayerHere(bool playerHere)
+    public void SetPlayerHere(bool playerIsHere)
     {
-        throw new System.NotImplementedException();
+        isPlayerHere = playerIsHere;
     }
 }

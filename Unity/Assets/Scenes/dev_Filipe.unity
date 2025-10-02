@@ -692,32 +692,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameManager: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
+  InventoryItemUXML: {fileID: 0}
   NumInventoryRows: 4
   NumInventorySlotsPerRow: 4
   inventorySlotSize:
     m_Value: 0
     m_Unit: 0
-  OnHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnMaxStaminaChanged:
-    m_PersistentCalls:
-      m_Calls: []
   AreaInfo: {fileID: 0}
-  gameManager: {fileID: 0}
-  Sent: 0
 --- !u!114 &408553531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1923,6 +1911,7 @@ MonoBehaviour:
     SceneName: 
     sceneName: 
   UI: {fileID: 0}
+  optionsUI: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -2232,6 +2221,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2367457399205960096, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -813.00006
+      objectReference: {fileID: 0}
     - target: {fileID: 2866365131330629296, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
       propertyPath: mapCam
       value: 
@@ -2288,6 +2281,42 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 150390231}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[0].nodes.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[1].nodes.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[0].nodes.Array.data[0].nodePrefab
+      value: 
+      objectReference: {fileID: 30539695525845079, guid: 64f16b807fe0ec24d91dda34b578e820, type: 3}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[1].nodes.Array.data[0].nodePrefab
+      value: 
+      objectReference: {fileID: 30539695525845079, guid: 64f16b807fe0ec24d91dda34b578e820, type: 3}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[1].nodes.Array.data[1].nodePrefab
+      value: 
+      objectReference: {fileID: 30539695525845079, guid: 64f16b807fe0ec24d91dda34b578e820, type: 3}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[0].nodes.Array.data[0].nodeProbability
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[1].nodes.Array.data[0].nodeProbability
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190308605459353779, guid: 9bead121942facf42abb6f7c7a5482a2, type: 3}
+      propertyPath: floorList.Array.data[1].nodes.Array.data[1].nodeProbability
+      value: 100
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
