@@ -45,6 +45,23 @@ using UnityEngine;
 // + added null check to isGenerated test, how isGenerated got here still unclear
 // + replaced all instances of "block" with "tile"
 
+
+
+public struct LevelParamaters
+{
+    public int minTileCount;
+    public int maxTileCount;
+
+
+
+
+
+}
+
+
+
+
+
 public class LevelGenerator : MonoBehaviour
 {
     //LevelTileSelector levelTileSelector;
