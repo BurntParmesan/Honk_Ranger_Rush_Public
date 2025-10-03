@@ -3,7 +3,7 @@ using NUnit.Framework.Interfaces;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
+//using UnityEngine.UI;
 using UnityEngine.UIElements;
 
 // File Created: 25/09/13
@@ -57,13 +57,19 @@ public struct SFloor
 public class OverworldMapHandler : MonoBehaviour
 {
     public VisualTreeAsset uiMapDoc;
-    public Canvas mapCanvas;
+    VisualElement mapContainer;
+    VisualElement paperMap;
+    VisualElement mainScreenArea;
+    Button openMap;
+    
+
+    //public Canvas mapCanvas;
     public LineConnector lineConnector;
     public GameObject linePrefab;
     public List<SFloor> floorList = new List<SFloor>();
     public UnityEngine.UI.Image gooseArmyLine;
 
-    Vector2 resolution;//Track resolution of screen to check for changes to scale the map
+    //Vector2 resolution;//Track resolution of screen to check for changes to scale the map
     GameObject playerLocationNode;//Track the players current node
     int gooseArmyCurrentFloor = 0;//Track what floor the goose line is currently
     int loadLevelDelay = 1;//Timed delay between map and level
@@ -73,7 +79,13 @@ public class OverworldMapHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        var root = GetComponent<UIDocument>().rootVisualElement;
+        mapContainer = root.Q<VisualElement>("MapContainer");
+        paperMap = root.Q<VisualElement>("PaperVElement");
+        mainScreenArea = root.Q<VisualElement>("MainScreenArea");
+
+        openMap = root.Q<Button>("OpenClose");
+        openMap.RegisterCallback<ClickEvent>(toggleMap);
         //mapCanvas = gameObject.GetComponent<Canvas>();
         //ResetMap();
         HideMap();
@@ -81,7 +93,7 @@ public class OverworldMapHandler : MonoBehaviour
     private void Awake()
     {
         
-        resolution = new Vector2(Screen.width, Screen.height);
+        //resolution = new Vector2(Screen.width, Screen.height);
     }
 
     void GenerateNodePOS()
@@ -146,40 +158,64 @@ public class OverworldMapHandler : MonoBehaviour
         //    xVal += distanceBetweenX;
         //}
     }
+    public void toggleMap(ClickEvent clickEvent)
+    {
+        if (mapContainer.style.display == DisplayStyle.Flex)
+        {
+            paperMap.RemoveFromClassList("OpenMapAnim");
+            
+            //TODO fade in main screen area
+            //HideMap();
+            
+        }
+        else
+        {
+            ShowMap();
+            
+            //TODO fade out main screen area
+            
+            paperMap.AddToClassList("OpenMapAnim");
+        }
+           
+        //this.gameObject.SetActive(true);
+        //start effect on connected nods without disabled icon
+        //{
+        //    INodeHandler nodeHandler;
+        //    if (playerLocationNode != null)
+        //    {
+        //        if (playerLocationNode.TryGetComponent<INodeHandler>(out nodeHandler))
+        //        {
+        //            foreach (GameObject connectedNode in nodeHandler.GetConnectedNodes())
+        //            {
+        //                IPulse pulse;
+        //                if (connectedNode.TryGetComponent<IPulse>(out pulse))
+        //                {
+        //                    connectedNode.GetComponent<UnityEngine.UI.Button>().enabled = true;
+        //                    pulse.StartPulseEffect();
+        //                }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        foreach (SMapNode mapNode in floorList[0].nodeList)
+        //        {
+        //            mapNode.node.GetComponent<UnityEngine.UI.Button>().enabled = true;
+        //            mapNode.node.GetComponent<IPulse>()?.StartPulseEffect();
+        //        }
+        //    }
+        //}
+    }
     public void ShowMap()
     {
-        this.gameObject.SetActive(true);
-        //start effect on connected nods without disabled icon
-        {
-            INodeHandler nodeHandler;
-            if (playerLocationNode != null)
-            {
-                if (playerLocationNode.TryGetComponent<INodeHandler>(out nodeHandler))
-                {
-                    foreach (GameObject connectedNode in nodeHandler.GetConnectedNodes())
-                    {
-                        IPulse pulse;
-                        if (connectedNode.TryGetComponent<IPulse>(out pulse))
-                        {
-                            connectedNode.GetComponent<UnityEngine.UI.Button>().enabled = true;
-                            pulse.StartPulseEffect();
-                        }
-                    }
-                }
-            }
-            else
-            {
-                foreach (SMapNode mapNode in floorList[0].nodeList)
-                {
-                    mapNode.node.GetComponent<UnityEngine.UI.Button>().enabled = true;
-                    mapNode.node.GetComponent<IPulse>()?.StartPulseEffect();
-                }
-            }
-        }
+        //TODO fade out main screen dont use DisplayStyle.Flex
+        mapContainer.style.display = DisplayStyle.Flex;
     }
     public void HideMap()
     {
-        this.gameObject.SetActive(false);
+        //TODO fade in main screen don't use DisplayStyle.None
+        mapContainer.style.display = DisplayStyle.None;
+        //this.gameObject.SetActive(false);
     }
     private void OnClickMapHandler(ParentNode node)
     {
@@ -249,15 +285,15 @@ public class OverworldMapHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (resolution.x != Screen.width || resolution.y != Screen.height)
-        {
-            resolution.x = Screen.width;
-            resolution.y = Screen.height;
+        //if (resolution.x != Screen.width || resolution.y != Screen.height)
+        //{
+        //    resolution.x = Screen.width;
+        //    resolution.y = Screen.height;
 
-            //TODO adjust icon size
+        //    //TODO adjust icon size
 
-            ResetMap();//TODO don't fully reset, need to check if node is complete
-        } 
+        //    ResetMap();//TODO don't fully reset, need to check if node is complete
+        //} 
     }
     void ResetMap()
     {
@@ -358,15 +394,15 @@ public class OverworldMapHandler : MonoBehaviour
     ParentNode GenerateNodeButton(ParentNode nodeType, Vector3 pos)
     {
         ParentNode button;
-        RectTransform rectTransform;
+        //RectTransform rectTransform;
 
         button = Instantiate(nodeType);
-        button.transform.SetParent (mapCanvas.transform);
-        rectTransform = button.gameObject.GetComponent<RectTransform>();
-        rectTransform.SetParent(mapCanvas.transform);
-        rectTransform.transform.localPosition = pos;
-        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => OnClickMapHandler(button));
-        button.GetComponent<UnityEngine.UI.Button>().enabled = false;
+        //button.transform.SetParent (mapCanvas.transform);
+        //rectTransform = button.gameObject.GetComponent<RectTransform>();
+        //rectTransform.SetParent(mapCanvas.transform);
+        //rectTransform.transform.localPosition = pos;
+        //button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => OnClickMapHandler(button));
+        //button.GetComponent<UnityEngine.UI.Button>().enabled = false;
 
         return button;
     }
