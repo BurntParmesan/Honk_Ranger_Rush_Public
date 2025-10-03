@@ -60,7 +60,7 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement mapContainer;
     VisualElement paperMap;
     VisualElement mainScreenArea;
-    Button openMap;
+    Button toggleMap; //TODO used for testing **REMOVE**
     
 
     //public Canvas mapCanvas;
@@ -84,11 +84,11 @@ public class OverworldMapHandler : MonoBehaviour
         paperMap = root.Q<VisualElement>("PaperVElement");
         mainScreenArea = root.Q<VisualElement>("MainScreenArea");
 
-        openMap = root.Q<Button>("OpenClose");
-        openMap.RegisterCallback<ClickEvent>(toggleMap);
+        toggleMap = root.Q<Button>("OpenClose");
+        toggleMap.RegisterCallback<ClickEvent>(ToggleMap);
         //mapCanvas = gameObject.GetComponent<Canvas>();
         //ResetMap();
-        HideMap();
+        //HideMap();
     }
     private void Awake()
     {
@@ -158,22 +158,16 @@ public class OverworldMapHandler : MonoBehaviour
         //    xVal += distanceBetweenX;
         //}
     }
-    public void toggleMap(ClickEvent clickEvent)
+    public void ToggleMap(ClickEvent clickEvent)
     {
-        if (mapContainer.style.display == DisplayStyle.Flex)
+        if (paperMap.ClassListContains("OpenMapAnim"))
         {
+            mainScreenArea.RemoveFromClassList("FadeOut");
             paperMap.RemoveFromClassList("OpenMapAnim");
-            
-            //TODO fade in main screen area
-            //HideMap();
-            
         }
         else
         {
-            ShowMap();
-            
-            //TODO fade out main screen area
-            
+            mainScreenArea.AddToClassList("FadeOut");
             paperMap.AddToClassList("OpenMapAnim");
         }
            
@@ -209,12 +203,14 @@ public class OverworldMapHandler : MonoBehaviour
     public void ShowMap()
     {
         //TODO fade out main screen dont use DisplayStyle.Flex
-        mapContainer.style.display = DisplayStyle.Flex;
+        //mapContainer.style.display = DisplayStyle.Flex;
+        paperMap.AddToClassList("OpenMapAnim");
     }
     public void HideMap()
     {
         //TODO fade in main screen don't use DisplayStyle.None
-        mapContainer.style.display = DisplayStyle.None;
+        paperMap.RemoveFromClassList("OpenMapAnim");
+        //mapContainer.style.display = DisplayStyle.None;
         //this.gameObject.SetActive(false);
     }
     private void OnClickMapHandler(ParentNode node)
