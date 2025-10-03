@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 // File Created: 25/09/13
 // Author: Filipe Botelho
@@ -55,11 +56,12 @@ public struct SFloor
 }
 public class OverworldMapHandler : MonoBehaviour
 {
+    public VisualTreeAsset uiMapDoc;
     public Canvas mapCanvas;
     public LineConnector lineConnector;
     public GameObject linePrefab;
     public List<SFloor> floorList = new List<SFloor>();
-    public Image gooseArmyLine;
+    public UnityEngine.UI.Image gooseArmyLine;
 
     Vector2 resolution;//Track resolution of screen to check for changes to scale the map
     GameObject playerLocationNode;//Track the players current node
@@ -72,12 +74,13 @@ public class OverworldMapHandler : MonoBehaviour
     void Start()
     {
         
-        mapCanvas = gameObject.GetComponent<Canvas>();
-        ResetMap();
+        //mapCanvas = gameObject.GetComponent<Canvas>();
+        //ResetMap();
         HideMap();
     }
     private void Awake()
     {
+        
         resolution = new Vector2(Screen.width, Screen.height);
     }
 
@@ -158,7 +161,7 @@ public class OverworldMapHandler : MonoBehaviour
                         IPulse pulse;
                         if (connectedNode.TryGetComponent<IPulse>(out pulse))
                         {
-                            connectedNode.GetComponent<Button>().enabled = true;
+                            connectedNode.GetComponent<UnityEngine.UI.Button>().enabled = true;
                             pulse.StartPulseEffect();
                         }
                     }
@@ -168,7 +171,7 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 foreach (SMapNode mapNode in floorList[0].nodeList)
                 {
-                    mapNode.node.GetComponent<Button>().enabled = true;
+                    mapNode.node.GetComponent<UnityEngine.UI.Button>().enabled = true;
                     mapNode.node.GetComponent<IPulse>()?.StartPulseEffect();
                 }
             }
@@ -206,7 +209,7 @@ public class OverworldMapHandler : MonoBehaviour
                 {
                     pulse.StopPulseEffect();
                 }
-                nodeToDisable.node.GetComponent<Button>().enabled = false;
+                nodeToDisable.node.GetComponent<UnityEngine.UI.Button>().enabled = false;
             }
         }
         //move goosearmy line
@@ -362,8 +365,8 @@ public class OverworldMapHandler : MonoBehaviour
         rectTransform = button.gameObject.GetComponent<RectTransform>();
         rectTransform.SetParent(mapCanvas.transform);
         rectTransform.transform.localPosition = pos;
-        button.GetComponent<Button>().onClick.AddListener(() => OnClickMapHandler(button));
-        button.GetComponent<Button>().enabled = false;
+        button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => OnClickMapHandler(button));
+        button.GetComponent<UnityEngine.UI.Button>().enabled = false;
 
         return button;
     }
@@ -378,146 +381,146 @@ public class OverworldMapHandler : MonoBehaviour
     
     void GenerateLineConnecters()
     {
-        //TODO check if line is already connected before creating a new one
-        lineConnector.lineGO = linePrefab;
-        INodeHandler nodeHandler;
-        System.Random rnd = new System.Random();
-        for (int i = 0; i < floorNodes.Count-1; i++)
-        {
+        ////TODO check if line is already connected before creating a new one
+        //lineConnector.lineGO = linePrefab;
+        //INodeHandler nodeHandler;
+        //System.Random rnd = new System.Random();
+        //for (int i = 0; i < floorNodes.Count-1; i++)
+        //{
 
-            //attach all top nodes
-            lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][0].transform, floorNodes[i + 1][0].transform));//always connected the buttom nodes
-            if (floorNodes[i][0].TryGetComponent<INodeHandler>(out nodeHandler))
-            {
-                nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
-                if (floorNodes[i + 1][0].TryGetComponent<INodeHandler>(out nodeHandler))
-                {
-                    nodeHandler.ConnectedNode(floorNodes[i][0]);
-                }
-            }
-            //attach all buttom nodes
-            lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][floorNodes[i].Count - 1].transform, floorNodes[i + 1][floorNodes[i + 1].Count - 1].transform));//always connected the top nodes
-            if (floorNodes[i][floorNodes[i].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
-            {
-                nodeHandler.ConnectedNode(floorNodes[i + 1][floorNodes[i + 1].Count - 1]);
-                if (floorNodes[i + 1][floorNodes[i + 1].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
-                {
-                    nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
-                }
-            }
-            ////attach all floor 1 nodes to start node
-            //foreach (var node in floorNodes[1])
-            //{
-            //    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, node.transform));
-            //    nodeHandler.ConnectedNode(node);
-            //    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-            //    {
-            //        nodeHandler.ConnectedNode(floorNodes[0][0]);
-            //    }
-            //}
-            //attach all other nodes
-            for (int k = 1; k < floorNodes[i].Count; k++)
-            {
+        //    //attach all top nodes
+        //    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][0].transform, floorNodes[i + 1][0].transform));//always connected the buttom nodes
+        //    if (floorNodes[i][0].TryGetComponent<INodeHandler>(out nodeHandler))
+        //    {
+        //        nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
+        //        if (floorNodes[i + 1][0].TryGetComponent<INodeHandler>(out nodeHandler))
+        //        {
+        //            nodeHandler.ConnectedNode(floorNodes[i][0]);
+        //        }
+        //    }
+        //    //attach all buttom nodes
+        //    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][floorNodes[i].Count - 1].transform, floorNodes[i + 1][floorNodes[i + 1].Count - 1].transform));//always connected the top nodes
+        //    if (floorNodes[i][floorNodes[i].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
+        //    {
+        //        nodeHandler.ConnectedNode(floorNodes[i + 1][floorNodes[i + 1].Count - 1]);
+        //        if (floorNodes[i + 1][floorNodes[i + 1].Count - 1].TryGetComponent<INodeHandler>(out nodeHandler))
+        //        {
+        //            nodeHandler.ConnectedNode(floorNodes[i][floorNodes[i].Count - 1]);
+        //        }
+        //    }
+        //    ////attach all floor 1 nodes to start node
+        //    //foreach (var node in floorNodes[1])
+        //    //{
+        //    //    lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[0][0].transform, node.transform));
+        //    //    nodeHandler.ConnectedNode(node);
+        //    //    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+        //    //    {
+        //    //        nodeHandler.ConnectedNode(floorNodes[0][0]);
+        //    //    }
+        //    //}
+        //    //attach all other nodes
+        //    for (int k = 1; k < floorNodes[i].Count; k++)
+        //    {
                 
-                int numbOfConnectedNodes = rnd.Next(1, 3);
-                for (int j = 0; j < numbOfConnectedNodes; j++)
-                {
-                    if (floorNodes[i + 1].Count == 1)
-                    {
-                        //BossFloor
-                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][0].transform));
-                        if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
-                        {
-                            nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
+        //        int numbOfConnectedNodes = rnd.Next(1, 3);
+        //        for (int j = 0; j < numbOfConnectedNodes; j++)
+        //        {
+        //            if (floorNodes[i + 1].Count == 1)
+        //            {
+        //                //BossFloor
+        //                lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][0].transform));
+        //                if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
+        //                {
+        //                    nodeHandler.ConnectedNode(floorNodes[i + 1][0]);
 
-                        }
-                    }
-                    else if (floorNodes[i + 1].Count > (j + k))
-                    {
-                        lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][k + j].transform));
-                        if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
-                        {
-                            nodeHandler.ConnectedNode(floorNodes[i + 1][k + j]);
-                            if (floorNodes[i + 1][k + j].TryGetComponent<INodeHandler>(out nodeHandler))
-                            {
-                                nodeHandler.ConnectedNode(floorNodes[i][k]);
-                            }
-                        }
-                    }
-                }
-            }
+        //                }
+        //            }
+        //            else if (floorNodes[i + 1].Count > (j + k))
+        //            {
+        //                lineConnections.Add(lineConnector.GenerateLineConnection(floorNodes[i][k].transform, floorNodes[i + 1][k + j].transform));
+        //                if (floorNodes[i][k].TryGetComponent<INodeHandler>(out nodeHandler))
+        //                {
+        //                    nodeHandler.ConnectedNode(floorNodes[i + 1][k + j]);
+        //                    if (floorNodes[i + 1][k + j].TryGetComponent<INodeHandler>(out nodeHandler))
+        //                    {
+        //                        nodeHandler.ConnectedNode(floorNodes[i][k]);
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
 
-            //TODO check if a node is not connected
-        }
+        //    //TODO check if a node is not connected
+        //}
     }
 
     public void ReDrawLineConnections()
     {
-        foreach (var line in lineConnections)
-        {
-            Destroy(line);
-        }
-        lineConnections.Clear();
-        lineConnector.lineGO = linePrefab;
-        INodeHandler nodeHandler;
-        foreach (var (floor, nodes) in floorNodes)
-        {
-            foreach (var node in nodes)
-            {
-                if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-                {
-                    foreach (var connectedNode in nodeHandler.GetConnectedNodes())
-                    {
-                        lineConnections.Add(lineConnector.GenerateLineConnection(node.transform, connectedNode.transform));
-                    }
-                }
-            }
-        }
+        //foreach (var line in lineConnections)
+        //{
+        //    Destroy(line);
+        //}
+        //lineConnections.Clear();
+        //lineConnector.lineGO = linePrefab;
+        //INodeHandler nodeHandler;
+        //foreach (var (floor, nodes) in floorNodes)
+        //{
+        //    foreach (var node in nodes)
+        //    {
+        //        if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+        //        {
+        //            foreach (var connectedNode in nodeHandler.GetConnectedNodes())
+        //            {
+        //                lineConnections.Add(lineConnector.GenerateLineConnection(node.transform, connectedNode.transform));
+        //            }
+        //        }
+        //    }
+        //}
     }
 
     void MoveGooseLine(bool reset)
     {
        
-        INodeHandler nodeHandler;
-        int screenW = Screen.width;
-        int screenH = Screen.height;
+        //INodeHandler nodeHandler;
+        //int screenW = Screen.width;
+        //int screenH = Screen.height;
 
-        float xVal = -0.95f * screenW;
+        //float xVal = -0.95f * screenW;
 
-        RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
-        gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
-        gooseArmyLineRectTransform.sizeDelta = resolution;
-        if (reset)
-        {
-            gooseArmyLineRectTransform.transform.localPosition = new Vector3(xVal, 0, 0);
-            gooseArmyCurrentFloor = 0;
-            gooseArmyMoveDelay = 1;//TODO don't hardcode here
-        }
-        else
-        {
-            if (gooseArmyMoveDelay <= 0)
-            {
-                float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count) * 0.88f) * -1; ;
-                Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
-                gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
-                xVal += distanceBetweenX;
-                //switch icons of buttons behind line to a goose icon
-                foreach (var node in floorNodes[gooseArmyCurrentFloor])
-                {
-                    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-                    {
-                        nodeHandler.SetGoosed(true);
-                    }
-                }
-                gooseArmyCurrentFloor++;
-            }
-            else
-            {
-                gooseArmyMoveDelay--;
-            }
+        //RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
+        //gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
+        //gooseArmyLineRectTransform.sizeDelta = resolution;
+        //if (reset)
+        //{
+        //    gooseArmyLineRectTransform.transform.localPosition = new Vector3(xVal, 0, 0);
+        //    gooseArmyCurrentFloor = 0;
+        //    gooseArmyMoveDelay = 1;//TODO don't hardcode here
+        //}
+        //else
+        //{
+        //    if (gooseArmyMoveDelay <= 0)
+        //    {
+        //        float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count) * 0.88f) * -1; ;
+        //        Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
+        //        gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
+        //        xVal += distanceBetweenX;
+        //        //switch icons of buttons behind line to a goose icon
+        //        foreach (var node in floorNodes[gooseArmyCurrentFloor])
+        //        {
+        //            if (node.TryGetComponent<INodeHandler>(out nodeHandler))
+        //            {
+        //                nodeHandler.SetGoosed(true);
+        //            }
+        //        }
+        //        gooseArmyCurrentFloor++;
+        //    }
+        //    else
+        //    {
+        //        gooseArmyMoveDelay--;
+        //    }
             
 
-        }    
+        //}    
         
 
     }
@@ -529,21 +532,21 @@ public class OverworldMapHandler : MonoBehaviour
     
     void ClearMap()
     {
-        foreach (var (floor,nodeList) in floorNodes)
-        {
-            foreach (var node in nodeList)
-            {
-                Destroy(node);
-            }
-            nodeList.Clear();
-        }
+        //foreach (var (floor,nodeList) in floorNodes)
+        //{
+        //    foreach (var node in nodeList)
+        //    {
+        //        Destroy(node);
+        //    }
+        //    nodeList.Clear();
+        //}
 
-        foreach (var line in lineConnections)
-        {
-            Destroy(line);
-        }
-        lineConnections.Clear();
-        nodePosList.Clear();
+        //foreach (var line in lineConnections)
+        //{
+        //    Destroy(line);
+        //}
+        //lineConnections.Clear();
+        //nodePosList.Clear();
         
 
 

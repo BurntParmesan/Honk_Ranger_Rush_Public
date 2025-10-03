@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using System.Collections;
 using MapButtonInterface;
 using System.Collections.Generic;
+using System;
 
 public class ParentNode : MonoBehaviour, IPulse, INodeHandler
 {
@@ -136,5 +137,10 @@ public class ParentNode : MonoBehaviour, IPulse, INodeHandler
     public void SetPlayerHere(bool playerIsHere)
     {
         isPlayerHere = playerIsHere;
+    }
+
+    public static implicit operator GameObject(ParentNode v)
+    {
+        throw new NotImplementedException();
     }
 }
