@@ -91,13 +91,16 @@ using UnityEngine.UI;
 // + Added variables for timing the attack stages
 // + Short range melee now uses raycast to check if there is an enemy in range
 
+//Ver. 0.0.19: 04/10/2025: Felix Turgeon
+// + Updated OnControlsChanged to handle more specific types of input device changes
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
     //Keep track of what controller type we are using
     public enum ControllerType
     {
-        MouseKeyboard,
+        KeyBoardMouse,
         Controller,
     }
 
@@ -513,19 +516,48 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             //Debug.Log("ate shit");
             return;
         }
-
+        Debug.Log("Device:" + device + "- change:" + change.ToString());
+        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
+        switch (change)
+        {
+            case InputUserChange.Added:
+            case InputUserChange.DeviceRegained:
+            case InputUserChange.ControlsChanged:
+            case InputUserChange.ControlSchemeChanged:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                else
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                break;
+            case InputUserChange.Removed:
+            case InputUserChange.DeviceLost:
+            case InputUserChange.DeviceUnpaired:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                else
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                break;
+        }
         //This will start working once the other input devices are removed
-        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-        {
-            controllerType = ControllerType.MouseKeyboard;
-            //Debug.Log(controllerType + " " + device.name);
-        }
-        else
-        {
-            controllerType = ControllerType.Controller;
-            //Debug.Log(controllerType + " " + device.name);
+        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        //{
+        //    controllerType = ControllerType.KeyBoardMouse;
+        //    //Debug.Log(controllerType + " " + device.name);
+        //}
+        //else
+        //{
+        //    controllerType = ControllerType.Controller;
+        //    //Debug.Log(controllerType + " " + device.name);
 
-        }
+        //}
     }
     void RotateRigidbody()
     {
