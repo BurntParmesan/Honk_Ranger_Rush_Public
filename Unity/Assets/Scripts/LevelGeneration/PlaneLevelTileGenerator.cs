@@ -50,6 +50,11 @@ using static Unity.Collections.AllocatorManager;
 // Ver. 0.08: 02/10/2025: Samuel Hogan
 // + changed file name from "PlaneLevelBlockGenerator" to "PlaneLevelTileGenerator"
 // + replaced all instances of "block" with "tile"
+//
+// Ver. 0.09
+// 25/10/03: Filipe B
+// ~ bugfix for 0 interrupt prefabs
+//
 
 //TODO generate path textures
 //TODO switch between biomes textures and assests
@@ -305,7 +310,7 @@ public class PlaneLevelTileGenerator : MonoBehaviour
                 for (float z = 0; z < splineLength; )
                 {
                     forLoopFailSafe = z;
-                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight)
+                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || mainBoundary.interruptPrefab.Count<=0)
                     {
                         //normal Boundary 
                         if (z + mainBoundaryPrefabSize.x > (splineLength+0.5))
