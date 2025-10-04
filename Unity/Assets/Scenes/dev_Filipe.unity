@@ -1389,16 +1389,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff73a7fad634d57448ebfa231dd2eb2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  uiMapDoc: {fileID: 9197481963319205126, guid: 1d3674106379c84489b37cb32113372a, type: 3}
+  floorData:
+  - floorName: floor0
+    numberOfNodesOnThisFloor: 3
+    nodeTypesForThisFloor:
+    - nodeType: 0
+      nodeProbabilityWeight: 100
+  - floorName: floor1
+    numberOfNodesOnThisFloor: 4
+    nodeTypesForThisFloor:
+    - nodeType: 0
+      nodeProbabilityWeight: 83
+    - nodeType: 1
+      nodeProbabilityWeight: 10
+    - nodeType: 2
+      nodeProbabilityWeight: 53
+  - floorName: floor2
+    numberOfNodesOnThisFloor: 20
+    nodeTypesForThisFloor:
+    - nodeType: 0
+      nodeProbabilityWeight: 83
+    - nodeType: 1
+      nodeProbabilityWeight: 10
+    - nodeType: 2
+      nodeProbabilityWeight: 53
+  nodeData:
+  - nodeType: 0
+    nodeIcon: {fileID: 21300000, guid: e4746f5db0da84c44a839ce2fa514ca9, type: 3}
+  - nodeType: 1
+    nodeIcon: {fileID: 21300000, guid: 712326161ee80874b8a06ce89db31d4f, type: 3}
+  - nodeType: 2
+    nodeIcon: {fileID: 21300000, guid: e98507b835fae98409dd5ee5517898c0, type: 3}
+  - nodeType: 6
+    nodeIcon: {fileID: 21300000, guid: dfa6d22564cbd7b4b9886b5f4cde1070, type: 3}
+  - nodeType: 7
+    nodeIcon: {fileID: 21300000, guid: b59ac6744796db74eb4fe436e27dd624, type: 3}
+  - nodeType: 5
+    nodeIcon: {fileID: 21300000, guid: 2c258e45e5cbfe14f9e00bd373cc8a9a, type: 3}
+  gooseArmyLine: {fileID: 0}
   lineConnector: {fileID: 0}
   linePrefab: {fileID: 0}
-  floorData:
-  - nodeList:
-    - nodeType: 0
-      nodeProbabilityWeight: 50
-    - nodeType: 1
-      nodeProbabilityWeight: 50
-  gooseArmyLine: {fileID: 0}
 --- !u!114 &1560348158
 MonoBehaviour:
   m_ObjectHideFlags: 0

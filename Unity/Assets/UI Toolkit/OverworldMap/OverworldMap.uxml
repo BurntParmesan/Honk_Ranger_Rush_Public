@@ -8,7 +8,7 @@
                 <ui:VisualElement name="GooseLineImage2" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UI/Sprites/Map/GOOSE.gif?fileID=2800000&amp;guid=cc0552a9c40655c468003ec526efc3f5&amp;type=3#GOOSE&quot;); background-position-y: center 0; -unity-background-scale-mode: stretch-to-fill; background-position-x: right 0; background-size: contain;" />
                 <ui:VisualElement name="GooseLineImage3" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UI/Sprites/Map/GOOSE2.gif?fileID=2800000&amp;guid=85a9e0794c727c846b0a3b7821e440ba&amp;type=3#GOOSE2&quot;); background-position-y: bottom 0; -unity-background-scale-mode: scale-to-fit;" />
             </ui:VisualElement>
-            <ui:VisualElement name="NodeArea" style="flex-grow: 1; width: 80%; height: 100%; left: 20%; background-color: rgba(101, 101, 101, 0);" />
+            <ui:VisualElement name="NodeArea" style="flex-grow: 1; width: 80%; height: 100%; left: 20%; background-color: rgba(101, 101, 101, 0); flex-direction: row;" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Button text="Show/Hide" name="OpenClose" />

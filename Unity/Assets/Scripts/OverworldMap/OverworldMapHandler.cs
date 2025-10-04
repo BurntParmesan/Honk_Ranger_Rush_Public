@@ -2,12 +2,14 @@ using MapButtonInterface;
 using NUnit.Framework.Interfaces;
 using System.Collections;
 using System.Collections.Generic;
+using System.Xml;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 //using UnityEngine.UI;
 using UnityEngine.UIElements;
+using static UnityEngine.Rendering.DebugUI.MessageBox;
 
 // File Created: 25/09/13
 // Author: Filipe Botelho
@@ -55,9 +57,16 @@ public struct SMapNode
 [System.Serializable]
 public struct SFloor
 {
-    [SerializeField] public List<SMapNode> nodeList;
+    [SerializeField] string floorName;
+    [SerializeField] public int numberOfNodesOnThisFloor;
+    [SerializeField] public List<SMapNode> nodeTypesForThisFloor;
 }
-
+[System.Serializable]
+public struct SNodeData
+{
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public Sprite nodeIcon;
+}
 public enum ENodeType
 { 
     NormalCombat,
@@ -71,22 +80,25 @@ public enum ENodeType
     None,
     MAX
 }
+
 public class OverworldMapHandler : MonoBehaviour
 {
-    public VisualTreeAsset uiMapDoc;
     VisualElement mapContainer;
     VisualElement paperMap;
     VisualElement mainScreenArea;
     VisualElement NodeArea;
     Button toggleMap; //TODO used for testing **REMOVE**
     
-    public LineConnector lineConnector;
-    public GameObject linePrefab;
+
     public List<SFloor> floorData = new List<SFloor>();
-    public UnityEngine.UI.Image gooseArmyLine;
+
+    public List<SNodeData> nodeData = new List<SNodeData>();
 
     Dictionary<int,List<Button>> floorNodesList = new Dictionary<int,List<Button>>();
-    
+
+    public UnityEngine.UI.Image gooseArmyLine;
+    public LineConnector lineConnector;
+    public GameObject linePrefab;
     GameObject playerLocationNode;//Track the players current node
     int gooseArmyCurrentFloor = 0;//Track what floor the goose line is currently
     int loadLevelDelay = 1;//Timed delay between map and level
@@ -105,63 +117,91 @@ public class OverworldMapHandler : MonoBehaviour
         toggleMap = root.Q<Button>("OpenClose");//TODO used for testing **REMOVE**
         toggleMap.RegisterCallback<ClickEvent>(ToggleMap);//TODO used for testing **REMOVE**
 
+        GenrateFloorAreas();
         GenerateMapNodes();
+
+    }
+    void GenrateFloorAreas()
+    {
+        List<VisualElement> floorList = new List<VisualElement>();
+
+        for (int i=0;i<floorData.Count ;i++) 
+        {
+            VisualElement floor = new VisualElement();
+            floor.name = "Floor"+i;
+            floor.style.flexDirection = FlexDirection.Column;
+            floor.style.justifyContent = Justify.SpaceAround;
+            NodeArea.Add(floor);
+        }
+
 
     }
     void GenerateMapNodes()
     {
-        
-       
         bool firstFloor = true;
-       
+        int floorNumb = 0;
+        foreach (var floor in floorData)
         {
-            foreach (var floor in floorData)
+            for(int i=0;i<floor.numberOfNodesOnThisFloor ;i++)
             {
-                foreach (var node in floor.nodeList)
+                //Find node type to use based on Probability Weight
+                int totalNodeWeights = 0;
+                Dictionary<SMapNode, int> nodeWeight = new Dictionary<SMapNode, int>();
+                ENodeType nodeTypeToUse = ENodeType.None;
+                foreach (var n in floor.nodeTypesForThisFloor)
                 {
-                    int totalNodeWeights = 0;
-                    Dictionary<SMapNode, int> nodeWeight = new Dictionary<SMapNode, int>();
-                    ENodeType nodeTypeToUse = ENodeType.None;
-                    foreach (var n in floor.nodeList)
+                    totalNodeWeights += n.nodeProbabilityWeight;
+                    nodeWeight.Add(n, totalNodeWeights);
+                }
+                int result = Random.Range(0, totalNodeWeights);
+                foreach (var n in nodeWeight)
+                {
+                    if (result <= n.Value)
                     {
-                        totalNodeWeights += n.nodeProbabilityWeight;
-                        nodeWeight.Add(n, totalNodeWeights);
-                    }
-                    int result = Random.Range(0, totalNodeWeights);
-                    foreach (var n in nodeWeight)
-                    {
-                        if (result <= n.Value)
-                        {
-                            nodeTypeToUse = n.Key.nodeType;
-                            break;
-                        }
-                    }
-
-                    if (firstFloor)
-                    {
-                        //TODO
-                        floorNodesList.TryAdd(0, new List<Button> { GenerateNodeButton(nodeTypeToUse) });
-                      
+                        nodeTypeToUse = n.Key.nodeType;
+                        break;
                     }
                 }
+
+                //floorNodesList.TryAdd(floorNumb, new List<Button> { GenerateNodeButton(floorNumb, nodeTypeToUse) });
+                if (!floorNodesList.ContainsKey(floorNumb))
+                {
+                    floorNodesList.Add(floorNumb, new List<Button> { GenerateNodeButton(floorNumb, nodeTypeToUse) });
+                }
+                else
+                {
+                    floorNodesList[floorNumb].Add(GenerateNodeButton(floorNumb, nodeTypeToUse));
+                }
+                //enable first floor
+                if (firstFloor)
+                {  
+                    floorNodesList[floorNumb][^1].SetEnabled(true);
+                } 
             }
-        }
+            firstFloor=false;
+            floorNumb++;
+        }  
     }
-    Button GenerateNodeButton(ENodeType nodeType)
+    Button GenerateNodeButton(int floorNumber,ENodeType nodeType)
     {
         Button button = new Button();
         button.RegisterCallback<ClickEvent, ENodeType>(OnNodeClickHandler, nodeType);
-        button.SetEnabled(true);//TODO change to false;
-        NodeArea.Add(button);
-        //RectTransform rectTransform;
-
-        //button.transform.SetParent (mapCanvas.transform);
-        //rectTransform = button.gameObject.GetComponent<RectTransform>();
-        //rectTransform.SetParent(mapCanvas.transform);
-        //rectTransform.transform.localPosition = pos;
-        //button.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() => OnClickMapHandler(button));
-        //button.GetComponent<UnityEngine.UI.Button>().enabled = false;
-
+        button.SetEnabled(false);
+        foreach (var node in nodeData)
+        {
+            if (node.nodeType == nodeType)
+            {
+                button.iconImage = node.nodeIcon.texture;
+                break;
+            }
+        }
+        button.style.backgroundColor = new Color(0, 0, 0, 0);
+        button.style.borderLeftWidth = 0;
+        button.style.borderRightWidth = 0;
+        button.style.borderTopWidth = 0;
+        button.style.borderBottomWidth = 0;
+        button.style.flexGrow = 1;
+        NodeArea.Q<VisualElement>("Floor"+ floorNumber).Add(button);
         return button;
     }
     void GenerateNodePOS()
@@ -237,45 +277,18 @@ public class OverworldMapHandler : MonoBehaviour
         {
             mainScreenArea.AddToClassList("FadeOut");
             paperMap.AddToClassList("OpenMapAnim");
-        }
-           
-        //this.gameObject.SetActive(true);
-        //start effect on connected nods without disabled icon
-        //{
-        //    INodeHandler nodeHandler;
-        //    if (playerLocationNode != null)
-        //    {
-        //        if (playerLocationNode.TryGetComponent<INodeHandler>(out nodeHandler))
-        //        {
-        //            foreach (GameObject connectedNode in nodeHandler.GetConnectedNodes())
-        //            {
-        //                IPulse pulse;
-        //                if (connectedNode.TryGetComponent<IPulse>(out pulse))
-        //                {
-        //                    connectedNode.GetComponent<UnityEngine.UI.Button>().enabled = true;
-        //                    pulse.StartPulseEffect();
-        //                }
-        //            }
-        //        }
-        //    }
-        //    else
-        //    {
-        //        foreach (SMapNode mapNode in floorList[0].nodeList)
-        //        {
-        //            mapNode.node.GetComponent<UnityEngine.UI.Button>().enabled = true;
-        //            mapNode.node.GetComponent<IPulse>()?.StartPulseEffect();
-        //        }
-        //    }
-        //}
+        } 
     }
     public void ShowMap()
     {
         //TODO fade out main screen dont use DisplayStyle.Flex
         //mapContainer.style.display = DisplayStyle.Flex;
+        mainScreenArea.AddToClassList("FadeOut");
         paperMap.AddToClassList("OpenMapAnim");
     }
     public void HideMap()
     {
+        mainScreenArea.RemoveFromClassList("FadeOut");
         //TODO fade in main screen don't use DisplayStyle.None
         paperMap.RemoveFromClassList("OpenMapAnim");
         //mapContainer.style.display = DisplayStyle.None;

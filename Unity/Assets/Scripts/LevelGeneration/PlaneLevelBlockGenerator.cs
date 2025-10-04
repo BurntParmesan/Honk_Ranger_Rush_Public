@@ -303,7 +303,7 @@ public class PlaneLevelBlockGenerator : MonoBehaviour
                 for (float z = 0; z < splineLength; )
                 {
                     forLoopFailSafe = z;
-                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight)
+                    if (Random.Range(0, 100) >= mainBoundary.interruptProbabilityWeight || mainBoundary.interruptPrefab.Count <=0)
                     {
                         //normal Boundary 
                         if (z + mainBoundaryPrefabSize.x > (splineLength+0.5))
