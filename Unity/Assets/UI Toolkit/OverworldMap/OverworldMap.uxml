@@ -1,13 +1,14 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/OverworldMap/OverworldMap.uss?fileID=7433441132597879392&amp;guid=bbf854774cd5e634694824c087050b13&amp;type=3#OverworldMap" />
-    <ui:VisualElement name="MapContainer" picking-mode="Ignore" style="flex-grow: 1; position: relative; background-color: rgba(0, 0, 0, 0); flex-direction: row; align-items: auto; align-self: auto; align-content: flex-start; width: 100%; height: 100%; opacity: 1;">
+    <ui:VisualElement name="MapContainer" picking-mode="Ignore" style="flex-grow: 1; position: relative; background-color: rgba(0, 0, 0, 0); flex-direction: row; align-items: auto; align-self: auto; align-content: flex-start; width: 100%; height: 100%; opacity: 1; justify-content: space-evenly;">
         <ui:VisualElement name="MainScreenArea" picking-mode="Ignore" class="FadeIn" />
-        <ui:VisualElement name="PaperVElement" class="CloseMapAnim" style="flex-direction: column; display: flex; opacity: 1; position: relative; top: auto; left: auto; right: auto; bottom: auto;">
-            <ui:VisualElement name="GooseLineVElement" style="flex-grow: 1; background-color: rgba(255, 0, 0, 0.39); width: 20%; height: 100%;">
+        <ui:VisualElement name="PaperArea" class="CloseMapAnim" style="flex-direction: column; display: flex; opacity: 1; position: relative; top: auto; left: auto; right: auto; bottom: auto; align-items: stretch; justify-content: flex-start; align-self: flex-start;">
+            <ui:VisualElement name="GooseLine" style="flex-grow: 1; background-color: rgba(255, 0, 0, 0.39); width: 20%; height: 100%; position: absolute;">
                 <ui:VisualElement name="GooseLineImage1" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UI/Sprites/Map/GOOSE.gif?fileID=2800000&amp;guid=cc0552a9c40655c468003ec526efc3f5&amp;type=3#GOOSE&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: center 0; background-position-y: top 0; width: auto; height: auto; background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: rgb(255, 255, 255);" />
                 <ui:VisualElement name="GooseLineImage2" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UI/Sprites/Map/GOOSE.gif?fileID=2800000&amp;guid=cc0552a9c40655c468003ec526efc3f5&amp;type=3#GOOSE&quot;); background-position-y: center 0; -unity-background-scale-mode: stretch-to-fill; background-position-x: right 0; background-size: contain;" />
                 <ui:VisualElement name="GooseLineImage3" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UI/Sprites/Map/GOOSE2.gif?fileID=2800000&amp;guid=85a9e0794c727c846b0a3b7821e440ba&amp;type=3#GOOSE2&quot;); background-position-y: bottom 0; -unity-background-scale-mode: scale-to-fit;" />
             </ui:VisualElement>
+            <ui:VisualElement name="NodeArea" style="flex-grow: 1; width: 80%; height: 100%; left: 20%; background-color: rgba(101, 101, 101, 0);" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Button text="Show/Hide" name="OpenClose" />

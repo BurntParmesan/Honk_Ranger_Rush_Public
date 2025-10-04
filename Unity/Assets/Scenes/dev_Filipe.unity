@@ -1392,7 +1392,12 @@ MonoBehaviour:
   uiMapDoc: {fileID: 9197481963319205126, guid: 1d3674106379c84489b37cb32113372a, type: 3}
   lineConnector: {fileID: 0}
   linePrefab: {fileID: 0}
-  floorList: []
+  floorData:
+  - nodeList:
+    - nodeType: 0
+      nodeProbabilityWeight: 50
+    - nodeType: 1
+      nodeProbabilityWeight: 50
   gooseArmyLine: {fileID: 0}
 --- !u!114 &1560348158
 MonoBehaviour:
