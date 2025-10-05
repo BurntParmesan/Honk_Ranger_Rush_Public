@@ -85,8 +85,8 @@ public enum ENodeType
     Puzzle,
     Boss,
     Goosed,
-    Closed,
-    Ranger,
+    Closed ,
+    Ranger ,
     None,
     MAX
 }
@@ -98,6 +98,8 @@ public class ConnectedNodes
 }
 public class OverworldMapHandler : MonoBehaviour
 {
+    public static OverworldMapHandler Instance { get; private set; }
+
     VisualElement mapContainer;
     VisualElement paperMap;
     VisualElement mainScreenArea;
@@ -111,6 +113,8 @@ public class OverworldMapHandler : MonoBehaviour
     Dictionary<int,List<Button>> floorNodesList = new Dictionary<int,List<Button>>();
     
     List<ConnectedNodes> connectedNodesList = new List<ConnectedNodes>();
+
+    List<Button> hasPulseEffectRegistered = new List<Button>();
     //public UnityEngine.UI.Image gooseArmyLine;
     //public LineConnector lineConnector;
     //public GameObject linePrefab;
@@ -119,6 +123,16 @@ public class OverworldMapHandler : MonoBehaviour
     int gooseArmyMoveDelay = 1;//Delay the goose line from moving after picking a node
     int counttest = 0;
     bool rangerActive = false;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -219,6 +233,7 @@ public class OverworldMapHandler : MonoBehaviour
         //button.RegisterCallback<ClickEvent, ENodeType>(OnNodeClickHandler, nodeType);
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
         button.SetEnabled(false);
+        button.name=nodeType.ToString();
         foreach (var node in nodeData)
         {
             if (node.nodeType == nodeType)
@@ -275,6 +290,7 @@ public class OverworldMapHandler : MonoBehaviour
         {
             enableConnectedNodes();
         }
+        StartPulseEffect();
         //TODO enable connected nodes if ranger type node present.
     }
     public void HideMap()
@@ -295,11 +311,21 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 if (playerLocationNode == connectedNodes.connectedNode1)
                 {
-                    connectedNodes.connectedNode2.SetEnabled(true);
+                    if (!connectedNodes.connectedNode2.enabledInHierarchy)
+                    {
+                        Debug.Log("Enable : " + connectedNodes.connectedNode2.name);
+                        connectedNodes.connectedNode2.SetEnabled(true);
+                        SetupPulseEffect(connectedNodes.connectedNode2);
+                    } 
                 }
                 else if (playerLocationNode == connectedNodes.connectedNode2)
                 {
-                    connectedNodes.connectedNode1.SetEnabled(true);
+                    if (!connectedNodes.connectedNode1.enabledInHierarchy)
+                    {
+                        Debug.Log("Enable : " + connectedNodes.connectedNode1.name);
+                        connectedNodes.connectedNode1.SetEnabled(true);
+                        SetupPulseEffect(connectedNodes.connectedNode1);
+                    }
                 }
             }
         }
@@ -326,6 +352,7 @@ public class OverworldMapHandler : MonoBehaviour
     private void OnNodeClickHandler(Button node,ENodeType nodeType)
     {
         Debug.Log("NodeType: " + nodeType);
+        
         HideMap();
         //close previous location
         if (rangerActive)
@@ -335,6 +362,7 @@ public class OverworldMapHandler : MonoBehaviour
                 if (noded.nodeType == ENodeType.Closed)
                 {
                     playerLocationNode.iconImage = noded.nodeIcon.texture;
+                    playerLocationNode.name = ENodeType.Closed.ToString();
                     break;
                 }
             }
@@ -348,6 +376,7 @@ public class OverworldMapHandler : MonoBehaviour
                     node.iconImage = noded.nodeIcon.texture;
                     rangerActive= true;
                     playerLocationNode = node;
+                    node.name = ENodeType.Ranger.ToString();
                     break;
                 }
             }
@@ -431,6 +460,7 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][floorNodesList[i].Count - 1].worldBound.center, floorNodesList[i + 1][floorNodesList[i + 1].Count - 1].worldBound.center);
                 connectedNodesList.Add(ConnectNodes(floorNodesList[i][floorNodesList[i].Count - 1], floorNodesList[i + 1][floorNodesList[i + 1].Count - 1], cle));
+               
             }
         }
         //always connect second last floor to last floor (boss)
@@ -445,13 +475,30 @@ public class OverworldMapHandler : MonoBehaviour
             connectedNodes.connectingLine.AddToClassList("LineHidden");
             paperMap.Add(connectedNodes.connectingLine);
         }
+        Debug.Log("connectedNodesList : "+ connectedNodesList.Count);
     }
-    private void SetupPulseEffect(Button node)
+    void SetupPulseEffect(Button node)
     {
-        node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
-        paperMap.schedule.Execute(() => node.ToggleInClassList("PulseEffect")).StartingIn(100);
+        if(!hasPulseEffectRegistered.Contains(node)) 
+        {
+            node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
+            hasPulseEffectRegistered.Add(node);
+        }
     }
-    
+
+    void StartPulseEffect()
+    {
+        foreach (var (floor, nodeList) in floorNodesList)
+        {
+            foreach (var node in nodeList)
+            {
+                if (node.enabledInHierarchy && hasPulseEffectRegistered.Contains(node))
+                {
+                    paperMap.schedule.Execute(() => node.ToggleInClassList("PulseEffect")).StartingIn(100);
+                }
+            }
+        } 
+    }
     void MoveGooseLine(bool reset)
     {
        
