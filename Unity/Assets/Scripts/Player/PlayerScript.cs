@@ -94,6 +94,9 @@ using UnityEngine.UI;
 //Ver. 0.0.19: 04/10/2025: Felix Turgeon
 // + Updated OnControlsChanged to handle more specific types of input device changes
 
+//Ver. 0.0.20: 05/10/2025: Felix Turgeon
+// + Added calls to UI functions in OnSlotA, OnSlotB, and OnOpenInventory
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -208,7 +211,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Getters
     public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
 
-
+    //UI 
+    public GameUIController playerUI;
 
     void Start()
     {
@@ -438,6 +442,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         primaryAttackTriggered = true;
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
+            if (playerUI != null)
+            {
+                playerUI.OnSlotA(context);
+            }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -446,6 +454,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
+        if (playerUI != null)
+        {
+            playerUI.OnSlotB(context);
+        }
     }
 
     public void OnDash(InputAction.CallbackContext context)
@@ -473,8 +485,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (!context.ReadValueAsButton())
             return;
-
-        Debug.Log("OpenInventory");
+        if (context.performed)
+        {
+            if (playerUI != null)
+            {
+                Debug.Log("OpenInventory");
+                playerUI.ToggleInventory();
+            }
+        }
+        
     }
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
