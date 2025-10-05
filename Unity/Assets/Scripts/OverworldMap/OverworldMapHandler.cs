@@ -13,6 +13,7 @@ using UnityEngine.SceneManagement;
 //using UnityEngine.UI;
 using UnityEngine.UIElements;
 using static UnityEditor.Rendering.FilterWindow;
+using static UnityEngine.Rendering.DebugUI;
 using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 
@@ -104,6 +105,7 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement paperMap;
     VisualElement mainScreenArea;
     VisualElement nodeArea;
+    VisualElement gooseLine;
     Button toggleMap; //TODO used for testing **REMOVE**
 
     public List<SFloor> floorData = new List<SFloor>();
@@ -115,13 +117,13 @@ public class OverworldMapHandler : MonoBehaviour
     List<ConnectedNodes> connectedNodesList = new List<ConnectedNodes>();
 
     List<Button> hasPulseEffectRegistered = new List<Button>();
-    //public UnityEngine.UI.Image gooseArmyLine;
-    //public LineConnector lineConnector;
-    //public GameObject linePrefab;
+
+    List<Button> closedNodes = new List<Button>();
+
     Button playerLocationNode;//Track the players current node
     int gooseArmyCurrentFloor = -1;//Track what floor the goose line is currently
-    int gooseArmyMoveDelay = 1;//Delay the goose line from moving after picking a node
-    int counttest = 0;
+    //float gooseLineMovementIncrement = 10;
+    int gooseLineMovementDelay = 2;//Delay the goose line from moving after picking a node
     bool rangerActive = false;
 
     private void Awake()
@@ -143,7 +145,7 @@ public class OverworldMapHandler : MonoBehaviour
         paperMap = root.Q<VisualElement>("PaperArea");
         mainScreenArea = root.Q<VisualElement>("MainScreenArea");
         nodeArea = root.Q<VisualElement>("NodeArea");
-
+        gooseLine = root.Q<VisualElement>("GooseLine");
         toggleMap = root.Q<Button>("OpenClose");//TODO used for testing **REMOVE**
         toggleMap.RegisterCallback<ClickEvent>(ToggleMap);//TODO used for testing **REMOVE**
 
@@ -158,7 +160,6 @@ public class OverworldMapHandler : MonoBehaviour
         foreach (VisualElement floor in nodeArea.GetChildren<VisualElement>(false))
         {
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
-
         }
         GenerateLineConnecters(); 
     }
@@ -230,7 +231,6 @@ public class OverworldMapHandler : MonoBehaviour
     Button GenerateNodeButton(int floorNumber,ENodeType nodeType)
     {
         Button button = new Button();
-        //button.RegisterCallback<ClickEvent, ENodeType>(OnNodeClickHandler, nodeType);
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
         button.SetEnabled(false);
         button.name=nodeType.ToString();
@@ -291,7 +291,6 @@ public class OverworldMapHandler : MonoBehaviour
             enableConnectedNodes();
         }
         StartPulseEffect();
-        //TODO enable connected nodes if ranger type node present.
     }
     public void HideMap()
     {
@@ -351,9 +350,8 @@ public class OverworldMapHandler : MonoBehaviour
     }
     private void OnNodeClickHandler(Button node,ENodeType nodeType)
     {
-        Debug.Log("NodeType: " + nodeType);
-        
-        HideMap();
+        Debug.Log("ClickNodeType: " + nodeType);
+        closedNodes.Add(node);
         //close previous location
         if (rangerActive)
         {
@@ -363,52 +361,44 @@ public class OverworldMapHandler : MonoBehaviour
                 {
                     playerLocationNode.iconImage = noded.nodeIcon.texture;
                     playerLocationNode.name = ENodeType.Closed.ToString();
+                    
                     break;
                 }
             }
         }
         //switch to Ranger Icon
+        foreach (var noded in nodeData)
         {
-            foreach (var noded in nodeData)
+            if (noded.nodeType == ENodeType.Ranger)
             {
-                if (noded.nodeType == ENodeType.Ranger)
-                {
-                    node.iconImage = noded.nodeIcon.texture;
-                    rangerActive= true;
-                    playerLocationNode = node;
-                    node.name = ENodeType.Ranger.ToString();
-                    break;
-                }
+                node.iconImage = noded.nodeIcon.texture;
+                rangerActive= true;
+                playerLocationNode = node;
+                node.name = ENodeType.Ranger.ToString();
+                break;
             }
         }
         //disable all buttons
+        foreach (var (floor,nodeList) in floorNodesList)
         {
-            foreach (var (floor,nodeList) in floorNodesList)
+            foreach (var nodeToDisable in nodeList)
             {
-                foreach (var nodeToDisable in nodeList)
-                {
-                    nodeToDisable.SetEnabled(false);
-                }
+                nodeToDisable.SetEnabled(false);
             }
         }
         
+        
         //move goosearmy line
         {
-            ////if the player clicked on a goosed node delay the army
-            //INodeHandler nodeHandler;
-            //if (node != null)
-            //{
-            //    if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-            //    {
-            //        if (nodeHandler.IsGoosed())
-            //        {
-            //            gooseArmyMoveDelay = 1;
-            //        }
-            //    }
-            //}
-            //MoveGooseLine(false);
+            //if the player clicked on a goosed node delay the army
+            if (nodeType == ENodeType.Goosed)
+            {
+                gooseLineMovementDelay = 1;
+            }
+            
+            MoveGooseLine(false);
         }
-
+        HideMap();
         //load level
         {
             StartCoroutine(LoadLevel());
@@ -501,49 +491,45 @@ public class OverworldMapHandler : MonoBehaviour
     }
     void MoveGooseLine(bool reset)
     {
-       
-        //INodeHandler nodeHandler;
-        //int screenW = Screen.width;
-        //int screenH = Screen.height;
+        if (gooseLineMovementDelay <= 0)
+        {
+            gooseArmyCurrentFloor++;
+            if (floorNodesList.Count <= gooseArmyCurrentFloor)
+            {
+                return;
+            }
 
-        //float xVal = -0.95f * screenW;
+            //find furthest node on the floor and move the goose line to it
+            float gooseLineMovementIncrement = 0;
+            foreach (var node in floorNodesList[gooseArmyCurrentFloor])
+            {
+                float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
+                if (gooseLineMovementIncrement < rightEdgeOfNode)
+                {
+                    gooseLineMovementIncrement = rightEdgeOfNode;
+                }
 
-        //RectTransform gooseArmyLineRectTransform = gooseArmyLine.GetComponent<RectTransform>();
-        //gooseArmyLineRectTransform.SetParent(mapCanvas.transform);
-        //gooseArmyLineRectTransform.sizeDelta = resolution;
-        //if (reset)
-        //{
-        //    gooseArmyLineRectTransform.transform.localPosition = new Vector3(xVal, 0, 0);
-        //    gooseArmyCurrentFloor = 0;
-        //    gooseArmyMoveDelay = 1;//TODO don't hardcode here
-        //}
-        //else
-        //{
-        //    if (gooseArmyMoveDelay <= 0)
-        //    {
-        //        float distanceBetweenX = ((xVal / numbOfNodesPerFloor.Count) * 0.88f) * -1; ;
-        //        Vector3 ogPos = gooseArmyLineRectTransform.transform.localPosition;
-        //        gooseArmyLineRectTransform.transform.localPosition = new Vector3(ogPos.x + distanceBetweenX, 0, 0);
-        //        xVal += distanceBetweenX;
-        //        //switch icons of buttons behind line to a goose icon
-        //        foreach (var node in floorNodes[gooseArmyCurrentFloor])
-        //        {
-        //            if (node.TryGetComponent<INodeHandler>(out nodeHandler))
-        //            {
-        //                nodeHandler.SetGoosed(true);
-        //            }
-        //        }
-        //        gooseArmyCurrentFloor++;
-        //    }
-        //    else
-        //    {
-        //        gooseArmyMoveDelay--;
-        //    }
-            
-
-        //}    
-        
-
+                //if node is not closed or ranger change node icons to Goose
+                if (!closedNodes.Contains(node) && node != playerLocationNode)
+                {
+                    foreach (var nodeD in nodeData)
+                    {
+                        if (nodeD.nodeType == ENodeType.Goosed)
+                        {
+                            node.iconImage = nodeD.nodeIcon.texture;
+                            break;
+                        }
+                    }
+                }
+                
+               
+            }
+            gooseLine.style.width = (gooseLineMovementIncrement);
+        }
+        else
+        {
+            gooseLineMovementDelay--;
+        }
     }
     IEnumerator LoadLevel()
     {
