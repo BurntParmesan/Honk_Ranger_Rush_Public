@@ -1,20 +1,8 @@
-using MapButtonInterface;
-using NUnit.Framework.Interfaces;
 using System.Collections;
 using System.Collections.Generic;
-using System.Xml;
 using Unity.AppUI.UI;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
-
-
-//using UnityEngine.UI;
 using UnityEngine.UIElements;
-using static UnityEditor.Rendering.FilterWindow;
-using static UnityEngine.Rendering.DebugUI;
-using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 
 // File Created: 25/09/13
@@ -55,8 +43,11 @@ using Button = UnityEngine.UIElements.Button;
 // + added a trigger to open the map
 //
 // 25/10/04: FB
-// + Refactor code to use UI toolkit
+// ~ Refactor code to use UI toolkit
 //
+
+// SMapNode
+// Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
 public struct SMapNode
 {
@@ -64,6 +55,8 @@ public struct SMapNode
     [Range(0, 100)]
     [SerializeField] public int nodeProbabilityWeight;
 }
+// SFloor
+// Dynamicly create the number of floors, the number of nodes on said floor and the type of nodes that should spawn
 [System.Serializable]
 public struct SFloor
 {
@@ -71,12 +64,16 @@ public struct SFloor
     [SerializeField] public int numberOfNodesOnThisFloor;
     [SerializeField] public List<SMapNode> nodeTypesForThisFloor;
 }
+// SNodeData
+// used to match the node type with the node icon
 [System.Serializable]
 public struct SNodeData
 {
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public Sprite nodeIcon;
 }
+// ENodeType
+// all current types of nodes
 public enum ENodeType
 { 
     NormalCombat,
@@ -91,42 +88,43 @@ public enum ENodeType
     None,
     MAX
 }
+// ConnectedNodes
+// class to keep track of all nodes that are connected to eachother and the line it uses
 public class ConnectedNodes
 {
     public Button connectedNode1 { get; set; }
     public Button connectedNode2 { get; set; }
     public CustomLineElement connectingLine { get; set; }
 }
+
 public class OverworldMapHandler : MonoBehaviour
 {
+    //used as a singleton
     public static OverworldMapHandler Instance { get; private set; }
-
-    VisualElement mapContainer;
-    VisualElement paperMap;
-    VisualElement mainScreenArea;
-    VisualElement nodeArea;
-    VisualElement gooseLine;
-    Button toggleMap; //TODO used for testing **REMOVE**
-
-    public List<SFloor> floorData = new List<SFloor>();
-
-    public List<SNodeData> nodeData = new List<SNodeData>();
-
-    Dictionary<int,List<Button>> floorNodesList = new Dictionary<int,List<Button>>();
-    
-    List<ConnectedNodes> connectedNodesList = new List<ConnectedNodes>();
-
-    List<Button> hasPulseEffectRegistered = new List<Button>();
-
-    List<Button> closedNodes = new List<Button>();
-
-    Button playerLocationNode;//Track the players current node
-    int gooseArmyCurrentFloor = -1;//Track what floor the goose line is currently
-    //float gooseLineMovementIncrement = 10;
-    int gooseLineMovementDelay = 2;//Delay the goose line from moving after picking a node
-    bool rangerActive = false;
-
-    private void Awake()
+    //UXML
+    VisualElement mapContainer;     //main Container for the map
+    VisualElement paperMap;         //Paper area of the map
+    VisualElement mainScreenArea;   //player screen area
+    VisualElement nodeArea;         //the area where the nodes and lines will spawn
+    VisualElement gooseLine;        //the goose line that moves acros the map
+    Button playerLocationNode;      //Track the players current node
+    //Setup Data
+    [Header("Floors Settings")]
+    public List<SFloor> floorData = new List<SFloor>();     //ref SFloor
+    [Header("Nodes Settings")]
+    public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
+    //Containers
+    Dictionary<int, List<Button>> floorNodesList = new Dictionary<int, List<Button>>(); //floor number and the list of nodes on said floor
+    List<ConnectedNodes> connectedNodesList = new List<ConnectedNodes>();               //ref class ConnectedNodes
+    List<Button> hasPulseEffectRegistered = new List<Button>();                         //list of nodes that has been given ToggleInClassList("PulseEffect")
+    List<Button> closedNodes = new List<Button>();                                      //list of nodes that has been closed
+    //Var
+    int gooseArmyCurrentFloor = -1;                 //Track what floor the goose line is currently
+    [Header("Goose Line Settings")]
+    [Range(0, 10)]
+    [SerializeField] int gooseLineMovementDelay = 2;//Delay the goose line from moving after picking a node
+    bool rangerActive = false;                      //used if the player is currently in a map node
+    void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -138,24 +136,19 @@ public class OverworldMapHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
         var root = GetComponent<UIDocument>().rootVisualElement;
-
         mapContainer = root.Q<VisualElement>("MapContainer");
         paperMap = root.Q<VisualElement>("PaperArea");
         mainScreenArea = root.Q<VisualElement>("MainScreenArea");
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
-        toggleMap = root.Q<Button>("OpenClose");//TODO used for testing **REMOVE**
-        toggleMap.RegisterCallback<ClickEvent>(ToggleMap);//TODO used for testing **REMOVE**
-
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
         StartCoroutine(LevelStart());
-
-        GenrateFloorAreas();
+        //create a VisualElement for each floor
+        GenerateFloorAreas();
+        //Create the map nodes for each floor
         GenerateMapNodes();
-
         //Ajust node Positions once the UI elements are in place
         foreach (VisualElement floor in nodeArea.GetChildren<VisualElement>(false))
         {
@@ -163,19 +156,40 @@ public class OverworldMapHandler : MonoBehaviour
         }
         GenerateLineConnecters(); 
     }
-
-    private void UpdateLinePositions()
+    public void ToggleMap(ClickEvent clickEvent)
     {
-        foreach (var connectedNodes in connectedNodesList)
+        if (paperMap.ClassListContains("OpenMapAnim"))
         {
-            Vector2 startPOS = connectedNodes.connectedNode1.worldBound.center;
-            Vector2 endPOS = connectedNodes.connectedNode2.worldBound.center;
-
-            connectedNodes.connectingLine.UpdateLine(startPOS, endPOS);
+            HideMap();
+        }
+        else
+        {
+            ShowMap();
         }
     }
-
-    void GenrateFloorAreas()
+    public void ShowMap()
+    {
+        mainScreenArea.AddToClassList("FadeOut");
+        paperMap.AddToClassList("OpenMapAnim");
+        StartCoroutine(PopInLineEffect());
+        if (rangerActive)
+        {
+            enableConnectedNodes();
+        }
+        StartPulseEffect();
+    }
+    public void HideMap()
+    {
+        mainScreenArea.RemoveFromClassList("FadeOut");
+        paperMap.RemoveFromClassList("OpenMapAnim");
+        foreach (var connectedNodes in connectedNodesList)
+        {
+            connectedNodes.connectingLine.AddToClassList("LineHidden");
+            connectedNodes.connectingLine.RemoveFromClassList("LinePopIn");
+        }
+    }
+    //create a VisualElement for each floor
+    void GenerateFloorAreas()
     {
         List<VisualElement> floorList = new List<VisualElement>();
         for (int i=0;i<floorData.Count ;i++) 
@@ -187,6 +201,7 @@ public class OverworldMapHandler : MonoBehaviour
             nodeArea.Add(floor);
         }
     }
+    //Create the map nodes for each floor based on probability
     void GenerateMapNodes()
     {
         bool firstFloor = true;
@@ -213,7 +228,7 @@ public class OverworldMapHandler : MonoBehaviour
                         break;
                     }
                 }
-
+                //create and add node to the list
                 AddOrUpdateFloorNodeList(floorNodesList, floorNumb, GenerateNodeButton(floorNumb, nodeTypeToUse));
                
                 //enable first floor
@@ -228,6 +243,7 @@ public class OverworldMapHandler : MonoBehaviour
             floorNumb++;
         }  
     }
+    //Create the node button with all the ajusted styles
     Button GenerateNodeButton(int floorNumber,ENodeType nodeType)
     {
         Button button = new Button();
@@ -254,6 +270,7 @@ public class OverworldMapHandler : MonoBehaviour
         
         return button;
     }
+    //move nodes around the map within the floor area to make it less grid like
     void AjustNodePOS(GeometryChangedEvent geoChangeEvent,VisualElement floor)
     {
         floor.UnregisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS);
@@ -266,42 +283,52 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 n.style.left = new Length(Random.Range(-floorWidth, floorWidth), LengthUnit.Pixel);
                 n.style.top = new Length(Random.Range(-10, 10), LengthUnit.Percent);
-
             });
         }
     }
-    public void ToggleMap(ClickEvent clickEvent)
-    { 
-        if (paperMap.ClassListContains("OpenMapAnim"))
-        {
-            HideMap();
-        }
-        else
-        {
-            ShowMap();
-        } 
-    }
-    public void ShowMap()
+    //Connect and draw a line for each node between floors
+    void GenerateLineConnecters()
     {
-        mainScreenArea.AddToClassList("FadeOut");
-        paperMap.AddToClassList("OpenMapAnim");
-        StartCoroutine(PopInLineEffect());
-        if (rangerActive)
+        for (int i = 0; i < floorNodesList.Count - 1; i++)
         {
-            enableConnectedNodes();
+            //attach all nodes with a random number of connections
+            for (int k = 0; k < floorNodesList[i].Count; k++)
+            {
+                int numbOfConnectedNodes = Random.Range(1, 3);
+                for (int j = 0; j < numbOfConnectedNodes; j++)
+                {
+                    if (floorNodesList[i + 1].Count > (j + k))
+                    {
+                        CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][k].worldBound.center, floorNodesList[i + 1][k + j].worldBound.center);
+                        connectedNodesList.Add(ConnectNodes(floorNodesList[i][k], floorNodesList[i + 1][k + j], cle));
+                    }
+                }
+            }
+            //always connect top nodes
+            {
+                CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][0].worldBound.center, floorNodesList[i + 1][0].worldBound.center);
+                connectedNodesList.Add(ConnectNodes(floorNodesList[i][0], floorNodesList[i + 1][0], cle));
+            }
+            //always connect bottom nodes
+            {
+                CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][floorNodesList[i].Count - 1].worldBound.center, floorNodesList[i + 1][floorNodesList[i + 1].Count - 1].worldBound.center);
+                connectedNodesList.Add(ConnectNodes(floorNodesList[i][floorNodesList[i].Count - 1], floorNodesList[i + 1][floorNodesList[i + 1].Count - 1], cle));
+            }
         }
-        StartPulseEffect();
-    }
-    public void HideMap()
-    {
-        mainScreenArea.RemoveFromClassList("FadeOut");
-        paperMap.RemoveFromClassList("OpenMapAnim");
+        //always connect second last floor to last floor (boss)
+        foreach (var node in floorNodesList[floorNodesList.Count - 2])
+        {
+            CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
+            connectedNodesList.Add(ConnectNodes(node, floorNodesList[floorNodesList.Count - 1][0], cle));
+        }
+        //add lines to UI
         foreach (var connectedNodes in connectedNodesList)
         {
             connectedNodes.connectingLine.AddToClassList("LineHidden");
-            connectedNodes.connectingLine.RemoveFromClassList("LinePopIn");
+            paperMap.Add(connectedNodes.connectingLine);
         }
     }
+    // if the player is on the map, all connected nodes will become active and start the pulse effect
     void enableConnectedNodes()
     {
         if (rangerActive)
@@ -329,28 +356,58 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
     }
-    IEnumerator PopInLineEffect()
+    //Move the goose line between floors, nodes behind the line will be goosed
+    void MoveGooseLine(bool reset)
     {
-        float animTime = 1.5f;
-        foreach (var item in paperMap.resolvedStyle.transitionDuration)
+        if (gooseLineMovementDelay <= 0)
         {
-            animTime = item.value;
-        };
-
-        yield return new WaitForSeconds(animTime);
-
-        UpdateLinePositions();
-
-        foreach (var connectedNodes in connectedNodesList)
+            gooseArmyCurrentFloor++;
+            if (floorNodesList.Count <= gooseArmyCurrentFloor)
+            {
+                return;
+            }
+            //find furthest node on the floor and move the goose line to it
+            float gooseLineMovementIncrement = 0;
+            foreach (var node in floorNodesList[gooseArmyCurrentFloor])
+            {
+                float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
+                if (gooseLineMovementIncrement < rightEdgeOfNode)
+                {
+                    gooseLineMovementIncrement = rightEdgeOfNode;
+                }
+                //if node is not closed or ranger change node icons to Goose
+                if (!closedNodes.Contains(node) && node != playerLocationNode)
+                {
+                    foreach (var nodeD in nodeData)
+                    {
+                        if (nodeD.nodeType == ENodeType.Goosed)
+                        {
+                            node.iconImage = nodeD.nodeIcon.texture;
+                            break;
+                        }
+                    }
+                }
+            }
+            gooseLine.style.width = (gooseLineMovementIncrement);
+        }
+        else
         {
-            connectedNodes.connectingLine.RemoveFromClassList("LineHidden");
-            connectedNodes.connectingLine.AddToClassList("LinePopIn");
-            yield return new WaitForSeconds(0.05f);
+            gooseLineMovementDelay--;
         }
     }
-    private void OnNodeClickHandler(Button node,ENodeType nodeType)
+    //Used to redraw lines with updated positions
+    void UpdateLinePositions()
     {
-        Debug.Log("ClickNodeType: " + nodeType);
+        foreach (var connectedNodes in connectedNodesList)
+        {
+            Vector2 startPOS = connectedNodes.connectedNode1.worldBound.center;
+            Vector2 endPOS = connectedNodes.connectedNode2.worldBound.center;
+            connectedNodes.connectingLine.UpdateLine(startPOS, endPOS);
+        }
+    }
+    //Event when node is clicked
+    void OnNodeClickHandler(Button node,ENodeType nodeType)
+    {
         closedNodes.Add(node);
         //close previous location
         if (rangerActive)
@@ -386,8 +443,6 @@ public class OverworldMapHandler : MonoBehaviour
                 nodeToDisable.SetEnabled(false);
             }
         }
-        
-        
         //move goosearmy line
         {
             //if the player clicked on a goosed node delay the army
@@ -395,15 +450,11 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 gooseLineMovementDelay = 1;
             }
-            
             MoveGooseLine(false);
         }
         HideMap();
         //load level
-        {
-            StartCoroutine(LoadLevel());
-        }
-
+        StartCoroutine(LoadLevel(nodeType));
     }
     void AddOrUpdateFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
     {
@@ -412,61 +463,16 @@ public class OverworldMapHandler : MonoBehaviour
 
         floorDictionary[key].Add(value);
     }
-    
+    //create ConnectedNodes, helps track which nodes are connected and the line it uses
     ConnectedNodes ConnectNodes(Button node1,Button node2, CustomLineElement line)
     {
         ConnectedNodes cn = new ConnectedNodes();
-
         cn.connectedNode1 = node1;
         cn.connectedNode2 = node2;
         cn.connectingLine = line;
         return cn;
     }
-    
-    void GenerateLineConnecters()
-    {
-        for (int i = 0; i < floorNodesList.Count - 1; i++)
-        {
-            //attach all nodes with a random number of connections
-            for (int k = 0; k < floorNodesList[i].Count; k++)
-            {
-                int numbOfConnectedNodes = Random.Range(1, 3);
-                for (int j = 0; j < numbOfConnectedNodes; j++)
-                {
-                    if (floorNodesList[i + 1].Count > (j + k))
-                    {
-                        CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][k].worldBound.center, floorNodesList[i + 1][k + j].worldBound.center);
-                        connectedNodesList.Add(ConnectNodes(floorNodesList[i][k], floorNodesList[i + 1][k + j], cle));
-                    }
-                }
-
-            }
-            //always connect top nodes
-            {
-                CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][0].worldBound.center, floorNodesList[i + 1][0].worldBound.center);
-                connectedNodesList.Add(ConnectNodes(floorNodesList[i][0], floorNodesList[i + 1][0], cle));
-            }
-            //always connect bottom nodes
-            {
-                CustomLineElement cle = new CustomLineElement(5, Color.black, floorNodesList[i][floorNodesList[i].Count - 1].worldBound.center, floorNodesList[i + 1][floorNodesList[i + 1].Count - 1].worldBound.center);
-                connectedNodesList.Add(ConnectNodes(floorNodesList[i][floorNodesList[i].Count - 1], floorNodesList[i + 1][floorNodesList[i + 1].Count - 1], cle));
-               
-            }
-        }
-        //always connect second last floor to last floor (boss)
-        foreach (var node in floorNodesList[floorNodesList.Count - 2])
-        {
-            CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
-            connectedNodesList.Add(ConnectNodes(node, floorNodesList[floorNodesList.Count - 1][0], cle));
-        }
-        //add lines to UI
-        foreach (var connectedNodes in connectedNodesList)
-        {
-            connectedNodes.connectingLine.AddToClassList("LineHidden");
-            paperMap.Add(connectedNodes.connectingLine);
-        }
-        Debug.Log("connectedNodesList : "+ connectedNodesList.Count);
-    }
+    //add pulse effect to node
     void SetupPulseEffect(Button node)
     {
         if(!hasPulseEffectRegistered.Contains(node)) 
@@ -475,7 +481,7 @@ public class OverworldMapHandler : MonoBehaviour
             hasPulseEffectRegistered.Add(node);
         }
     }
-
+    //start pulse effect on all active nodes
     void StartPulseEffect()
     {
         foreach (var (floor, nodeList) in floorNodesList)
@@ -489,49 +495,25 @@ public class OverworldMapHandler : MonoBehaviour
             }
         } 
     }
-    void MoveGooseLine(bool reset)
+    //used to create a draw line effect leading to the boss
+    IEnumerator PopInLineEffect()
     {
-        if (gooseLineMovementDelay <= 0)
+        float animTime = 1.5f;
+        foreach (var time in paperMap.resolvedStyle.transitionDuration)
         {
-            gooseArmyCurrentFloor++;
-            if (floorNodesList.Count <= gooseArmyCurrentFloor)
-            {
-                return;
-            }
-
-            //find furthest node on the floor and move the goose line to it
-            float gooseLineMovementIncrement = 0;
-            foreach (var node in floorNodesList[gooseArmyCurrentFloor])
-            {
-                float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
-                if (gooseLineMovementIncrement < rightEdgeOfNode)
-                {
-                    gooseLineMovementIncrement = rightEdgeOfNode;
-                }
-
-                //if node is not closed or ranger change node icons to Goose
-                if (!closedNodes.Contains(node) && node != playerLocationNode)
-                {
-                    foreach (var nodeD in nodeData)
-                    {
-                        if (nodeD.nodeType == ENodeType.Goosed)
-                        {
-                            node.iconImage = nodeD.nodeIcon.texture;
-                            break;
-                        }
-                    }
-                }
-                
-               
-            }
-            gooseLine.style.width = (gooseLineMovementIncrement);
-        }
-        else
+            animTime = time.value;
+        };
+        yield return new WaitForSeconds(animTime);
+        UpdateLinePositions();
+        foreach (var connectedNodes in connectedNodesList)
         {
-            gooseLineMovementDelay--;
+            connectedNodes.connectingLine.RemoveFromClassList("LineHidden");
+            connectedNodes.connectingLine.AddToClassList("LinePopIn");
+            yield return new WaitForSeconds(0.05f);
         }
     }
-    IEnumerator LoadLevel()
+    //uses GameManager to load a new scene based on ENodeType
+    IEnumerator LoadLevel(ENodeType nodeType)
     {
         mainScreenArea.AddToClassList("FadeOut");
         float animTime = 1.5f;
@@ -541,10 +523,38 @@ public class OverworldMapHandler : MonoBehaviour
         };
 
         yield return new WaitForSeconds(animTime);
-        GameManager myManager = GameObject.FindFirstObjectByType<GameManager>();
-        myManager.LoadScene(myManager.sceneGame); 
+        GameManager gm= GameObject.FindFirstObjectByType<GameManager>();
+        switch (nodeType)
+        {
+            case ENodeType.NormalCombat:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.EliteCombat:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.Goosed:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.Boss:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.TimeTrial:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.Rest:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            case ENodeType.Puzzle:
+                gm.LoadScene(gm.sceneGame);
+                break;
+            default:
+                gm.LoadScene(gm.sceneGame);
+                break;
+        }
+       
         StartCoroutine(LevelStart());
     }
+    //create fade in effect on level load
     IEnumerator LevelStart()
     {
         yield return new WaitForSeconds(0.2f);

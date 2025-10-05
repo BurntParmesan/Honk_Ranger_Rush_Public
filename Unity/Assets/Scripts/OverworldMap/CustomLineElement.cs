@@ -2,6 +2,10 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+// File Created: 25/10/05
+// Author: Filipe Botelho
+// This File will create a line between 2 points on the UI
+
 public class CustomLineElement : VisualElement
 {
     float lineWidth;
@@ -22,8 +26,7 @@ public class CustomLineElement : VisualElement
         style.width = new StyleLength(new Length(100, LengthUnit.Percent));
         style.height = new StyleLength(new Length(100, LengthUnit.Percent));
         pickingMode = PickingMode.Ignore;
-        generateVisualContent += OnDrawLine;
-       
+        generateVisualContent += OnDrawLine; 
     }
 
     void RedrawLine(GeometryChangedEvent evt)
