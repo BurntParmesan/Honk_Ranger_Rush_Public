@@ -1,5 +1,8 @@
 using UnityEngine;
-
+// File Created: 25/10/05
+// Author: Filipe Botelho
+// This file can be added to any gameobject that needs to be DontDestroyOnLoad
+// HOWTO: Drag and drop file in the component list
 public class DontDestroyComponent : MonoBehaviour
 {
     [HideInInspector]
@@ -27,3 +30,5 @@ public class DontDestroyComponent : MonoBehaviour
     }
 
 }
+//Referenced videos/files
+//https://www.youtube.com/watch?v=HXaFLm3gQws

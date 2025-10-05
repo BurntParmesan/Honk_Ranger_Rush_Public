@@ -114,10 +114,11 @@ public class OverworldMapHandler : MonoBehaviour
     //public UnityEngine.UI.Image gooseArmyLine;
     //public LineConnector lineConnector;
     //public GameObject linePrefab;
-    //GameObject playerLocationNode;//Track the players current node
+    Button playerLocationNode;//Track the players current node
     int gooseArmyCurrentFloor = -1;//Track what floor the goose line is currently
     int gooseArmyMoveDelay = 1;//Delay the goose line from moving after picking a node
     int counttest = 0;
+    bool rangerActive = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -270,6 +271,11 @@ public class OverworldMapHandler : MonoBehaviour
         mainScreenArea.AddToClassList("FadeOut");
         paperMap.AddToClassList("OpenMapAnim");
         StartCoroutine(PopInLineEffect());
+        if (rangerActive)
+        {
+            enableConnectedNodes();
+        }
+        //TODO enable connected nodes if ranger type node present.
     }
     public void HideMap()
     {
@@ -281,7 +287,23 @@ public class OverworldMapHandler : MonoBehaviour
             connectedNodes.connectingLine.RemoveFromClassList("LinePopIn");
         }
     }
-
+    void enableConnectedNodes()
+    {
+        if (rangerActive)
+        {
+            foreach (var connectedNodes in connectedNodesList)
+            {
+                if (playerLocationNode == connectedNodes.connectedNode1)
+                {
+                    connectedNodes.connectedNode2.SetEnabled(true);
+                }
+                else if (playerLocationNode == connectedNodes.connectedNode2)
+                {
+                    connectedNodes.connectedNode1.SetEnabled(true);
+                }
+            }
+        }
+    }
     IEnumerator PopInLineEffect()
     {
         float animTime = 1.5f;
@@ -305,6 +327,18 @@ public class OverworldMapHandler : MonoBehaviour
     {
         Debug.Log("NodeType: " + nodeType);
         HideMap();
+        //close previous location
+        if (rangerActive)
+        {
+            foreach (var noded in nodeData)
+            {
+                if (noded.nodeType == ENodeType.Closed)
+                {
+                    playerLocationNode.iconImage = noded.nodeIcon.texture;
+                    break;
+                }
+            }
+        }
         //switch to Ranger Icon
         {
             foreach (var noded in nodeData)
@@ -312,6 +346,8 @@ public class OverworldMapHandler : MonoBehaviour
                 if (noded.nodeType == ENodeType.Ranger)
                 {
                     node.iconImage = noded.nodeIcon.texture;
+                    rangerActive= true;
+                    playerLocationNode = node;
                     break;
                 }
             }
@@ -344,17 +380,9 @@ public class OverworldMapHandler : MonoBehaviour
             //MoveGooseLine(false);
         }
 
-        //TODO check node type, load level
+        //load level
         {
-            ////if (node.gameObject == combatButtonPrefab)
-            //{
-            //    //TODO save map
-            //    Debug.Log("Saved Scene");
-            //    //TODO transition animation'
-                    StartCoroutine(LoadLevel());
-            //}
-            
-            //SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            StartCoroutine(LoadLevel());
         }
 
     }
