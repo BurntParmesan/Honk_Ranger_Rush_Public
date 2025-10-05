@@ -1390,12 +1390,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   floorData:
-  - floorName: floor0
+  - floorName: Floor0
     numberOfNodesOnThisFloor: 3
     nodeTypesForThisFloor:
     - nodeType: 0
       nodeProbabilityWeight: 100
-  - floorName: floor1
+  - floorName: Floor1
     numberOfNodesOnThisFloor: 4
     nodeTypesForThisFloor:
     - nodeType: 0
@@ -1404,8 +1404,8 @@ MonoBehaviour:
       nodeProbabilityWeight: 10
     - nodeType: 2
       nodeProbabilityWeight: 53
-  - floorName: floor2
-    numberOfNodesOnThisFloor: 20
+  - floorName: Floor2
+    numberOfNodesOnThisFloor: 4
     nodeTypesForThisFloor:
     - nodeType: 0
       nodeProbabilityWeight: 83
@@ -1413,6 +1413,29 @@ MonoBehaviour:
       nodeProbabilityWeight: 10
     - nodeType: 2
       nodeProbabilityWeight: 53
+  - floorName: Floor3
+    numberOfNodesOnThisFloor: 4
+    nodeTypesForThisFloor:
+    - nodeType: 0
+      nodeProbabilityWeight: 83
+    - nodeType: 1
+      nodeProbabilityWeight: 10
+    - nodeType: 2
+      nodeProbabilityWeight: 53
+  - floorName: Floor4
+    numberOfNodesOnThisFloor: 4
+    nodeTypesForThisFloor:
+    - nodeType: 0
+      nodeProbabilityWeight: 83
+    - nodeType: 1
+      nodeProbabilityWeight: 10
+    - nodeType: 2
+      nodeProbabilityWeight: 53
+  - floorName: Boss
+    numberOfNodesOnThisFloor: 1
+    nodeTypesForThisFloor:
+    - nodeType: 5
+      nodeProbabilityWeight: 100
   nodeData:
   - nodeType: 0
     nodeIcon: {fileID: 21300000, guid: e4746f5db0da84c44a839ce2fa514ca9, type: 3}
@@ -1426,9 +1449,6 @@ MonoBehaviour:
     nodeIcon: {fileID: 21300000, guid: b59ac6744796db74eb4fe436e27dd624, type: 3}
   - nodeType: 5
     nodeIcon: {fileID: 21300000, guid: 2c258e45e5cbfe14f9e00bd373cc8a9a, type: 3}
-  gooseArmyLine: {fileID: 0}
-  lineConnector: {fileID: 0}
-  linePrefab: {fileID: 0}
 --- !u!114 &1560348158
 MonoBehaviour:
   m_ObjectHideFlags: 0
