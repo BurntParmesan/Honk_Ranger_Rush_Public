@@ -41,6 +41,32 @@
     opacity: 1;
 }
 
-Button:disabled {
+Button:disabled 
+{
     opacity: 0.9;
+    
+}
+
+Button:enabled 
+{
+    transition-duration: 1s;
+}
+
+.LinePopIn
+{
+    scale: 1;
+    opacity: 1;
+    transition-property: transform, opacity;
+    transition-duration: 1s;
+    transition-timing-function: ease-in-out;
+}
+.LineHidden 
+{
+    scale: 0.5; 
+    opacity: 0;
+}
+
+.PulseEffect
+{
+    scale: 1.2 1.2;
 }

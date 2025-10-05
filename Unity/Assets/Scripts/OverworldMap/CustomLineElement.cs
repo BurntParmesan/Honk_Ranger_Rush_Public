@@ -21,6 +21,7 @@ public class CustomLineElement : VisualElement
         style.top = 0;
         style.width = new StyleLength(new Length(100, LengthUnit.Percent));
         style.height = new StyleLength(new Length(100, LengthUnit.Percent));
+        pickingMode = PickingMode.Ignore;
         generateVisualContent += OnDrawLine;
        
     }
