@@ -43,6 +43,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
         if (other.GetComponent<EndLevelHandler>())
         {
             exitObject = other.GetComponent<EndLevelHandler>();
+            UpdateActiveObject();
         }
     }
 
@@ -60,6 +61,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
         if (exitObject && other.gameObject == exitObject.gameObject)
         {
             exitObject = null;
+            UpdateActiveObject();
         }
     }
 
@@ -93,4 +95,5 @@ public class PlayerInteractionTrigger : MonoBehaviour
     {
         myPlayer.RefreshItemInteraction();
     }
+
 }

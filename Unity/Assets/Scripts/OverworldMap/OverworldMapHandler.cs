@@ -446,10 +446,10 @@ public class OverworldMapHandler : MonoBehaviour
         //move goosearmy line
         {
             //if the player clicked on a goosed node delay the army
-            if (nodeType == ENodeType.Goosed)
-            {
-                gooseLineMovementDelay = 1;
-            }
+            //if (nodeType == ENodeType.Goosed)
+            //{
+            //    gooseLineMovementDelay = 1;
+            //}
             MoveGooseLine(false);
         }
         HideMap();
