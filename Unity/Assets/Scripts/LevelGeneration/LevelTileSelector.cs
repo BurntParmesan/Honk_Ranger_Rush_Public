@@ -24,12 +24,16 @@ using UnityEngine;
 // + file name changed from "LevelBlockSelector" to "LevelTileSelector"
 // + Replaced all instances of "block" with "tile"
 // 
+// Ver. 0.06: 06/10/2025: Samuel Hogan
+// + fixed ChooseLevelTilePrefab function to set the tile type appropriately
+
 
 public class LevelTileSelector : MonoBehaviour
 {
 
     public GameObject TestStraightTile;
     public GameObject TestCornerTile;
+    public GameObject TestEntranceTile;
     public GameObject TestExitTile;
 
     Level level;
@@ -73,15 +77,26 @@ public class LevelTileSelector : MonoBehaviour
                     levelTilePrefab = TestCornerTile;
                     break;
                 }
+            case ETileType.Entrance:
+                { 
+                    levelTilePrefab = TestEntranceTile;
+                    break;
+                }
             case ETileType.Exit:
                 { 
                     levelTilePrefab = TestExitTile;
                     break;
                 }
-                
         }
 
         GameObject levelTile = Instantiate(levelTilePrefab, level.transform);
+
+        LevelTile LT = levelTile.GetComponent<LevelTile>();
+        if(LT != null)
+        {
+            LT.SetTileType(tileType);
+        }
+        
 
         PlaneLevelTileGenerator plbg;
         if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
