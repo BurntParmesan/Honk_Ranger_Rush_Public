@@ -8,6 +8,9 @@ using UnityEngine;
 // Ver. 0.01: 22/09/2025: Aimee Shields
 // +Weapon initializes itself using provided information from the weapon definition
 // +Properties are accessible by the player for combat use
+// 
+// Ver. 0.02: 06/10/2025: Aimee Shields
+// +Added framework functionality for ranged weapon types
 
 [System.Serializable]
 public class WeaponBase : ItemInstance
@@ -39,6 +42,9 @@ public class WeaponBase : ItemInstance
     private E_WeaponRangeType rangeType;
     private E_WeaponState state;
     private string weaponName;
+
+    // If ranged:
+    // enum for ammuntiontype model- scriptableobject for mesh?
 
     // Getters
     public int DamagePerHit { get { return damagePerHit; }  }
