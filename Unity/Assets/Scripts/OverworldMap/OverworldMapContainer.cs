@@ -48,7 +48,7 @@ public class OverworldMapContainer : MonoBehaviour
             overworldMap.GetComponent<OverworldMapHandler>().ShowMap();
             UIGameObject.SetActive(false);
             GameManager myManager = GameObject.FindFirstObjectByType<GameManager>();
-            myManager.PlayerList[0].playerScript.GetComponent<GameObject>().SetActive(false);
+            myManager.playerInstance.playerScript.GetComponent<GameObject>().SetActive(false);
         }
         else 
         {
@@ -57,7 +57,7 @@ public class OverworldMapContainer : MonoBehaviour
             overworldMap.GetComponent<OverworldMapHandler>().HideMap();
             UIGameObject.SetActive(true);
             GameManager myManager = GameObject.FindFirstObjectByType<GameManager>();
-            myManager.PlayerList[0].playerScript.GetComponent<GameObject>().SetActive(true);
+            myManager.playerInstance.playerScript.GetComponent<GameObject>().SetActive(true);
         }
     }
 }

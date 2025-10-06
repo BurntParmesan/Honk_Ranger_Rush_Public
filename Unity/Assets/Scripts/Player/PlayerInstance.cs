@@ -19,6 +19,7 @@
 using ItemInterfaces;
 using UnityEngine;
 
+[System.Serializable]
 public class PlayerInstance : IHealth
 {
     [SerializeField] public PlayerScript? playerScript;
@@ -31,10 +32,11 @@ public class PlayerInstance : IHealth
     //Player Health and Damage 
     [SerializeField] private int playerMaxHealth = 100;
 
-    private int playerLives;
-    [SerializeField] private int playerHealth;
+    [SerializeField] private int playerLives = 0;
+    [SerializeField] private int playerHealth = 0;
+    [SerializeField] private int id = 0;
     
-    private bool shouldRespawn = true;
+    private bool shouldRespawn = false;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
     public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
 
@@ -43,7 +45,12 @@ public class PlayerInstance : IHealth
     private PlayerClass playerClass;
 
     //Constructor for this PlayerInstance
-    public PlayerInstance()
+    //public PlayerInstance()
+    //{
+    //    Debug.Log("i've been BIRTHED. i haven't a name");
+    //}
+
+    public void Init()
     {
         this.playerInventory = new Inventory();
         this.inventorySlotA = new InventorySlot();
@@ -52,6 +59,14 @@ public class PlayerInstance : IHealth
         this.playerLives = 3;
         this.playerHealth = playerMaxHealth;
         this.shouldRespawn = true;
+        this.id = Random.RandomRange(0, 32768);
+
+        Debug.Log("i've been initialized. i am " + id.ToString());
+    }
+
+    public void Awake()
+    {
+        Debug.Log("i AM AWAKE");
     }
 
     //IHEALTH Implementation

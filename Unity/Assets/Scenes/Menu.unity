@@ -371,7 +371,7 @@ GameObject:
   - component: {fileID: 568207400}
   m_Layer: 0
   m_Name: GameManager
-  m_TagString: Untagged
+  m_TagString: GameController
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -388,18 +388,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 0}
+  playerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    playerMaxHealth: 100
+    playerLives: 0
+    playerHealth: 0
+    id: 0
+  playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 0
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
   playerRespawnLocation: {x: 0, y: 1, z: 0}
   temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 0
   sceneMainMenu:
-    SceneName: Menu
     sceneName: Menu
   sceneGame:
-    SceneName: PrototypeScene
     sceneName: PrototypeScene
   UI: {fileID: 0}
+  optionsUI: {fileID: 0}
 --- !u!4 &568207401
 Transform:
   m_ObjectHideFlags: 0

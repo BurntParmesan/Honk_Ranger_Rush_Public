@@ -106,15 +106,15 @@ public class GameUIController : MonoBehaviour
     public void OnPlayerSpawned()
     {
         //configuring health bar
-        StatusBar.dataSource = gameManager.PlayerList[0];
+        StatusBar.dataSource = gameManager.playerInstance;
 
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
         SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
-        SlotA.dataSource = gameManager.PlayerList[0].inventorySlotA;
+        SlotA.dataSource = gameManager.playerInstance.inventorySlotA;
 
         SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
-        SlotB.dataSource = gameManager.PlayerList[0].inventorySlotB;
+        SlotB.dataSource = gameManager.playerInstance.inventorySlotB;
 
     }
 
@@ -148,10 +148,10 @@ public class GameUIController : MonoBehaviour
             UseItemButton.clicked += UseSelectedItem;
 
             EquipSlotAButton = (Button)ItemDescriptionContainer.Q("EquipSlotAButton");
-            EquipSlotAButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotA, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+            EquipSlotAButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.playerInstance.inventorySlotA, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
 
             EquipSlotBButton = (Button)ItemDescriptionContainer.Q("EquipSlotBButton");
-            EquipSlotBButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotB, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+            EquipSlotBButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.playerInstance.inventorySlotB, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
 
             TossItemButton = (Button)ItemDescriptionContainer.Q("TossButton");
             TossItemButton.clicked += TossSelectedItem;
@@ -185,9 +185,9 @@ public class GameUIController : MonoBehaviour
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos && gameManager.PlayerList[0].playerInventory.Contents.Count > gridPos)
+                if (gameManager.playerInstance.playerInventory.InventorySize > gridPos && gameManager.playerInstance.playerInventory.Contents.Count > gridPos)
                 {
-                    var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
+                    var inventorySlot = gameManager.playerInstance.playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
@@ -218,19 +218,19 @@ public class GameUIController : MonoBehaviour
         var SlotAContainer = SlotA.Q("ItemContainer");
         SlotAContainer.Clear();
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = gameManager.PlayerList[0].inventorySlotA.itemInstance;
+        slotAItem.dataSource = gameManager.playerInstance.inventorySlotA.itemInstance;
         SlotAContainer.Add(slotAItem);
         DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this,true);
-        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotA, true);  });
+        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotA, true);  });
 
         //Slot B
         var SlotBContainer = SlotB.Q("ItemContainer");
         SlotBContainer.Clear();
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = gameManager.PlayerList[0].inventorySlotB.itemInstance;
+        slotBItem.dataSource = gameManager.playerInstance.inventorySlotB.itemInstance;
         SlotBContainer.Add(slotBItem);
         DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this,true);
-        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotB, true); });
+        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotB, true); });
 
     }
     
@@ -327,7 +327,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.PlayerList[0].playerInventory.Add(SelectedItem.itemInstance))
+            if (gameManager.playerInstance.playerInventory.Add(SelectedItem.itemInstance))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);

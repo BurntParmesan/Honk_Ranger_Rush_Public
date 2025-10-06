@@ -165,32 +165,33 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void Class1Select(ClickEvent evt) // Scene transition
     {
-        manager.allPlayers[0].PlayerClass = new DashClass();
+        manager.playerInstance.PlayerClass = new DashClass();
 
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
-        manager.allPlayers[0].PlayerClass = new ShieldClass();
+        manager.playerInstance.PlayerClass = new ShieldClass();
 
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
-        manager.allPlayers[0].PlayerClass = new StealthClass();
+        manager.playerInstance.PlayerClass = new StealthClass();
 
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
-        manager.allPlayers[0].PlayerClass = new ParryClass();
+        manager.playerInstance.PlayerClass = new ParryClass();
 
         SceneTransition();
     }
 
     private void SceneTransition()
     {
-        SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
+        //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
+        manager.LoadScene(manager.sceneGame);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
