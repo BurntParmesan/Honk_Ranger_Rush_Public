@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 // File created: 23/09/2025:
@@ -31,6 +32,7 @@ public class EnemyManager : MonoBehaviour
     public GameObject bearPrefab;
 
     private List<GameObject> enemies = new List<GameObject>();
+    public List<GameObject> Enemies { get { return enemies; } }
 
     private Level level = null;
     //bool spawned = false;
@@ -108,4 +110,13 @@ public class EnemyManager : MonoBehaviour
 
         //spawned = false;
     }
+
+    public void ResetAggression()
+    {
+        foreach(GameObject enemy in enemies)
+        {
+            enemy.GetComponent<EnemyInstance>().AggresionMeter = 0;
+        }
+    }
+
 }
