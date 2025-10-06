@@ -30,6 +30,7 @@ public class LevelTileSelector : MonoBehaviour
 
     public GameObject TestStraightTile;
     public GameObject TestCornerTile;
+    public GameObject TestEntranceTile;
     public GameObject TestExitTile;
 
     Level level;
@@ -73,11 +74,17 @@ public class LevelTileSelector : MonoBehaviour
                     levelTilePrefab = TestCornerTile;
                     break;
                 }
+            case ETileType.Entrance:
+                { 
+                    levelTilePrefab = TestEntranceTile;
+                    break;
+                }
             case ETileType.Exit:
                 { 
                     levelTilePrefab = TestExitTile;
                     break;
                 }
+                
                 
         }
 
