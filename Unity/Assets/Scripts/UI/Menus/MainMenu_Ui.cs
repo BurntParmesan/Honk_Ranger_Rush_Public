@@ -153,6 +153,8 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void ClassSelect(ClickEvent evt) // Scene transition
     {
+        manager.allPlayers[0].PlayerClass = new StealthClass();
+
         SceneTransition();
     }
 

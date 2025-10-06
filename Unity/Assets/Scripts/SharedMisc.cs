@@ -10,7 +10,12 @@
 // +Renamed this script to SharedMisc.cs
 // +Added InstanceTools namespace
 
+// Ver 0.0.4: 06/10/2025: Daniel Azevedo
+// +Added entity stats for player and enemies
+
+using JetBrains.Annotations;
 using UnityEngine;
+using static UnityEditorInternal.ReorderableList;
 
 namespace EditorStyles
 {
@@ -80,3 +85,56 @@ namespace InstanceTools
         }
     }
 }
+
+namespace StatList
+{
+    public enum ClassColours
+    {
+        red, 
+        green, 
+        blue, 
+        purple,
+    }
+
+    public class EntityStats
+    {
+        //Stats
+        public int health;
+        public int attack;
+        public int stamina;
+        public int healthRegenRate;
+        public int staminaRegenRate;
+        public int attackSpeed;
+        public int movementSpeed;
+        public int defence;
+
+        //Stat initialization
+        public EntityStats()
+        {
+            health = PlayerDefaultStats.defaultHP;
+            attack = PlayerDefaultStats.defaultAttack;
+            stamina = PlayerDefaultStats.defaultStamina;
+            healthRegenRate = PlayerDefaultStats.defaultHealthRegenRate;
+            staminaRegenRate = PlayerDefaultStats.defaultStaminaRegenRate;
+            attackSpeed = PlayerDefaultStats.defaultAttackSpeed;
+            movementSpeed = PlayerDefaultStats.defaultMovementSpeed;
+            defence = PlayerDefaultStats.defaultDefence;
+        }
+    }
+
+    public static class PlayerDefaultStats
+    {
+        public const int defaultHP = 10;
+        public const int defaultAttack = 10;
+        public const int defaultStamina = 10;
+        public const int defaultHealthRegenRate = 10;
+        public const int defaultStaminaRegenRate = 10;
+        public const int defaultAttackSpeed = 10;
+        public const int defaultMovementSpeed = 10;
+        public const int defaultDefence = 10;
+    }
+}
+
+
+
+

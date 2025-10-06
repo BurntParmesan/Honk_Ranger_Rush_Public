@@ -12,6 +12,10 @@
 
 // Ver 0.0.3: 22/09/2025: Félix Turgeon
 // +Made player health and max health serialized for use in ui.
+
+// Ver 0.0.4: 06/10/2025: Daniel Azevedo
+// +Added player class 
+
 using ItemInterfaces;
 using UnityEngine;
 
@@ -33,6 +37,10 @@ public class PlayerInstance : IHealth
     private bool shouldRespawn = true;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
     public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
+
+    //Player Class
+    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
+    private PlayerClass playerClass;
 
     //Constructor for this PlayerInstance
     public PlayerInstance()
