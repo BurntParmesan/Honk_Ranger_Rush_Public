@@ -3,6 +3,10 @@
 // A script that has a abstract default class and child classes.
 // Each child class contain its own stats, the class name, and class colour
 
+//Ver. 0.0.1: 06/10/2025: Félix Turgeon
+// + Added property for owning player script
+// + Began implementation for Parry ability
+
 using UnityEngine;
 using StatList;
 
@@ -22,7 +26,9 @@ public abstract class PlayerClass
     public string className;
     public ClassColours classColour;
 
-    public void Init() 
+    public PlayerScript playerScript;
+
+    public void Init(PlayerScript owner) 
     {
         myStats = new EntityStats();
 
@@ -131,5 +137,31 @@ public class ParryClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Parry Ability");
+        //prevent movement
+        //check if projectile is about to impact with the player
+        //should do a short spherecast in the player's direction to find projectiles
+        Vector3 playerForward = Camera.main.transform.TransformDirection(playerScript.MoveVector);
+        playerForward.y = 0;
+
+        RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+        Debug.DrawLine(playerScript.transform.position, playerScript.transform.position + playerForward, Color.green);
+        //for this test, the ray is 2M long, it should be based on a stat probably
+        //same with the radius
+        //should add mask to only check for enemy projectiles
+        if (Physics.SphereCast(playerScript.transform.position, 1.0f, playerForward, out hitInfo, 2))
+        {
+            GameObject hitObject = hitInfo.collider.gameObject;
+            if (hitObject != null)
+            {
+                Rigidbody rb = hitObject.GetComponent<Rigidbody>();
+                if(rb != null)
+                {
+                    
+                }
+            }
+            //destroy the original
+            //create a new one with the inverted direction, and boosted damage
+        }
+
     }
 }

@@ -100,6 +100,10 @@ using UnityEngine.UI;
 // Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
+// Ver. 0.0.22: 06/10/2025: Félix Turgeon
+// + Added public getter for MoveVector
+// + Added reference to playerscript in creation of PlayerClass
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -175,6 +179,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     private float dashTimer;
 
     private Vector3 moveVector;
+    public Vector3 MoveVector { get { return moveVector; } }
     private Vector3 playerVelocity;
     private float centerHeight;
 
@@ -252,7 +257,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (playerClass != null)
         {
             playerClass.SetIndividualStats();
-            playerClass.Init();
+            playerClass.Init(this);
         }
 
         myPlayerInstance = instance;
