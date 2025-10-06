@@ -61,13 +61,16 @@ PrefabInstance:
       addedObject: {fileID: 2633127496530780801}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6748643558402561950}
+      addedObject: {fileID: -7590989166585867463}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1105591252359586275}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
       insertIndex: -1
       addedObject: {fileID: 366446467877432005}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6713221601505810345}
   m_SourcePrefab: {fileID: 100100000, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
 --- !u!1 &5110400162468073152 stripped
 GameObject:
@@ -102,7 +105,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 5110400162468073152}
---- !u!54 &6748643558402561950
+--- !u!54 &-7590989166585867463
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,7 +130,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!65 &1105591252359586275
 BoxCollider:
@@ -162,3 +165,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c8a4bb8d31ddfc4b9a4a15587e5aa95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!195 &6713221601505810345
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5110400162468073152}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 1.5523298
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.8831095
+  m_BaseOffset: 0.29
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4

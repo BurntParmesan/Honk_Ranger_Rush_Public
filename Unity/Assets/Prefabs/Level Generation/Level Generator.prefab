@@ -45,13 +45,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numberOfBlocks: 3
-  blockScale: 1
+  numberOfTiles: 5
+  tileScale: 1
   generateStraightLevelOnStart: 0
   generateSnakeLevelOnStart: 1
   temp_SnakeLength: 10
   temp_SnakeTurns: 4
-  temp_fixedExitBlock: 1
+  temp_fixedExitTile: 1
+  favourNorth: 0.5
   levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
@@ -65,6 +66,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  TestStraightBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
-  TestCornerBlock: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
-  TestExitBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  TestStraightTile: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  TestCornerTile: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
+  TestExitTile: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}

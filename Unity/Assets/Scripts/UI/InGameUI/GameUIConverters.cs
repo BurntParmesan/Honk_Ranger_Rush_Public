@@ -12,7 +12,9 @@ using UnityEngine.UIElements;
 // -Disabled most converters as they're no longer compatible
 public class GameUIConverters
 {
+#if UNITY_EDITOR
     [InitializeOnLoadMethod]
+#endif
     public static void InitConverters()
     {
 
