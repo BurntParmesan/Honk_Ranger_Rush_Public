@@ -17,6 +17,9 @@ public class EndLevelHandler : MonoBehaviour
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
         map.ShowMap();
+        Destroy(player);
+        gm.PlayerList[0].ShouldRespawn = true;
     }
 }
