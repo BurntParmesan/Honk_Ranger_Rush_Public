@@ -17,6 +17,7 @@
 // +Added player class getter and setter
 
 using ItemInterfaces;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 [System.Serializable]
@@ -43,6 +44,8 @@ public class PlayerInstance : IHealth
     //Player Class
     public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
     private PlayerClass playerClass;
+    public PlayerClassScriptableObject ClassScript { get { return classScript; } set { classScript = value; } }
+    private PlayerClassScriptableObject classScript;
 
     //Constructor for this PlayerInstance
     //public PlayerInstance()

@@ -49,6 +49,12 @@ public class MainMenu_Ui : MonoBehaviour
     //GameManager
     public GameManager manager;
 
+    //ScriptableObject
+    public PlayerClassScriptableObject DashPreset;
+    public PlayerClassScriptableObject ShieldPreset;
+    public PlayerClassScriptableObject StealthPreset;
+    public PlayerClassScriptableObject ParryPreset;
+
     void Start()
     {
         //Register Doc
@@ -166,24 +172,27 @@ public class MainMenu_Ui : MonoBehaviour
     private void Class1Select(ClickEvent evt) // Scene transition
     {
         manager.playerInstance.PlayerClass = new DashClass();
-
+        manager.playerInstance.ClassScript = DashPreset;
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
         manager.playerInstance.PlayerClass = new ShieldClass();
+        manager.playerInstance.ClassScript = ShieldPreset;
 
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
         manager.playerInstance.PlayerClass = new StealthClass();
+        manager.playerInstance.ClassScript = StealthPreset;
 
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
         manager.playerInstance.PlayerClass = new ParryClass();
+        manager.playerInstance.ClassScript = ParryPreset;
 
         SceneTransition();
     }

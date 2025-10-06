@@ -248,8 +248,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Player class init
         if (playerClass != null)
         {
-            playerClass.SetIndividualStats();
-            playerClass.Init();
+            playerClass.Init(instance.ClassScript);
         }
 
         //Initialize Controls
