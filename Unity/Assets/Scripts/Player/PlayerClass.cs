@@ -34,8 +34,6 @@ public abstract class PlayerClass
         myStats.attackSpeed += attackSpeedBoost;
         myStats.movementSpeed += movementSpeedBoost;
         myStats.defence += defenceBoost;
-
-        Debug.Log(myStats.defence);
     }
 
     public abstract void SetIndividualStats();
