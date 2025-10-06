@@ -97,6 +97,9 @@ using UnityEngine.UI;
 //Ver. 0.0.20: 05/10/2025: Felix Turgeon
 // + Added calls to UI functions in OnSlotA, OnSlotB, and OnOpenInventory
 
+// Ver. 0.0.21: 06/10/2025: Daniel Azevedo
+// + Added player class getter and setter
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -126,6 +129,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public PlayerInstance myPlayerInstance;
     public GameObject ranger;
     public CapsuleCollider CapsuleCollider;
+
+    //Player Class
+    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
+    private PlayerClass playerClass;
 
     //For player movement
 
@@ -237,15 +244,23 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
+        //DEBUG SETTING PLAYERS CLASS
+        if (playerClass == null)
+            playerClass = new StealthClass();
+
+        //Player class init
+        if (playerClass != null)
+        {
+            playerClass.SetIndividualStats();
+            playerClass.Init();
+        }
+
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
 
         //Initialize Controls
-        //playerInput = GetComponent<PlayerInput>();
-        //if (playerInput != null)
-
-        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
-
+      
+        //This is for rebinds to make them work through player prefs
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
         //controls.LoadBindingOverridesFromJson(rebinds);
@@ -264,7 +279,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
-        moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
     }
 
@@ -465,7 +480,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("Dash");
+        playerClass.UseAbility();
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -742,44 +757,44 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
-        
-            if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+
+        if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+        {
+            RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+            Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
+            if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
             {
-                RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-                Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
-                if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
+                GameObject hitObject = hitInfo.collider.gameObject;
+                //if collider belongs to enemy, send signal to take damage
+                EnemyInstance enemy;
+                try
                 {
-                    GameObject hitObject = hitInfo.collider.gameObject;
-                    //if collider belongs to enemy, send signal to take damage
-                    EnemyInstance enemy;
-                    try
-                    {
-                        enemy = hitObject.GetComponent<EnemyInstance>();
-                    }
-                    catch
-                    {
-                        return;
-                        //not an enemy! do nada
-                    }
-                    enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
-                    Debug.Log("Enemy Hit");
-                    attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
-                } 
-                else
-                {
-                    Debug.Log("No Enemy in Range");
-                    //Didn't find anything in range, miss
+                    enemy = hitObject.GetComponent<EnemyInstance>();
                 }
+                catch
+                {
+                    return;
+                    //not an enemy! do nada
+                }
+                enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
+                Debug.Log("Enemy Hit");
+                attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
             }
-            else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+            else
             {
-                // generate hit cone from vectors 30deg to either side of fwd
+                Debug.Log("No Enemy in Range");
+                //Didn't find anything in range, miss
             }
-            else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
-            {
-                // spawn and shoot projectile from player.fwd
-            }
-        
+        }
+        else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+        {
+            // generate hit cone from vectors 30deg to either side of fwd
+        }
+        else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
+        {
+            // spawn and shoot projectile from player.fwd
+        }
+
     }
 
     public bool CheckWeaponParameters()
@@ -794,7 +809,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             return false;
         }
 
-        return true; 
+        return true;
     }
 
 #if UNITY_EDITOR
