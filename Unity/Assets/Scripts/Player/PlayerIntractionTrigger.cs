@@ -10,6 +10,10 @@
 // Ver. 0.02: 15/09/2025: Michael Vogl
 // +PlayerInteractionTrigger now gives the player a reference to itself
 // +Materials are now switched for debugging when an object is present
+//
+// Ver. 0.03: 06/10/2025: Filipe Botelho
+// +exitObject and ExitPresent() used to interact with the exit level object
+//
 
 using UnityEngine;
 
@@ -17,6 +21,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
 {
     [HideInInspector] public PlayerScript myPlayer;
     [HideInInspector] public WorldItem activeObject;
+    [HideInInspector] public EndLevelHandler exitObject;
 
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
@@ -34,6 +39,11 @@ public class PlayerInteractionTrigger : MonoBehaviour
 
             gameObject.GetComponent<MeshRenderer>().material = objectDetectedMaterial;
         }
+
+        if (other.GetComponent<EndLevelHandler>())
+        {
+            exitObject = other.GetComponent<EndLevelHandler>();
+        }
     }
 
     //If the object is no longer within the trigger, set the active object to null
@@ -45,6 +55,11 @@ public class PlayerInteractionTrigger : MonoBehaviour
             UpdateActiveObject();
 
             gameObject.GetComponent<MeshRenderer>().material = objectAbsentMaterial;
+        }
+
+        if (exitObject && other.gameObject == exitObject.gameObject)
+        {
+            exitObject = null;
         }
     }
 
@@ -58,6 +73,18 @@ public class PlayerInteractionTrigger : MonoBehaviour
         catch
         { 
             return false; 
+        }
+    }
+    //Returns whether or not there is an exit object present
+    public bool ExitPresent()
+    {
+        try
+        {
+            return exitObject != null;
+        }
+        catch
+        {
+            return false;
         }
     }
 

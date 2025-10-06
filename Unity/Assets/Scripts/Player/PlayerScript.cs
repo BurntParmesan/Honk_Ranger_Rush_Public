@@ -100,6 +100,9 @@ using UnityEngine.UI;
 // Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
+// Ver. 0.0.22: 06 / 10 / 2025: Filipe Botelho
+// + interaction with exit level object
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -669,6 +672,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
 
             RefreshItemInteraction(true);
+        }
+        //Ver. 0.0.22
+        if (hasInteracted && playerInteractionTrigger.ExitPresent())
+        {
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
         }
     }
 
