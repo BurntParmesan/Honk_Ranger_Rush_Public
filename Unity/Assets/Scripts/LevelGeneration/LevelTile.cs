@@ -16,6 +16,9 @@ using UnityEngine;
 // Ver. 0.03: 02/10/2025: Samuel Hogan
 // + file name changed from "LevelBlock" to "LevelTile"
 // + changed all instances of "block" to "tile"
+//
+// Ver. 0.04: 03/10/2025: Samuel Hogan
+// + added Entrance tile type
 
 
 public enum ETileJointDirection : int
@@ -40,6 +43,7 @@ public enum ETileType : int
     TJunction,
     Cross,
     DeadEnd,
+    Entrance,
     Exit
 }
 

@@ -13,6 +13,9 @@ using UnityEngine.UIElements;
 //Ver. 0.01 30/09/2025: Félix Turgeon
 //+Fixed issue where dragged item can go behind other elements
 //+Fixed issue where equipped and dragged items could be moved just a teeny tiny bit at a time without having their position reset
+//
+//Ver. 0.02 05/10/2025: Félix Turgeon
+//+added check to prevent dragging and dropping an item to and from the same slot
 public class DragAndDropInventoryManipulator : PointerManipulator
 {
     public DragAndDropInventoryManipulator(VisualElement target, GameUIController controller,bool isParentAbilitySlot)
@@ -104,7 +107,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             List<VisualElement> Slots = root.Q("InventoryContainer").Q("InventoryGrid").Children().ToList();
             List<VisualElement> overlappingSlots = Slots.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot = FindClosestSlot(overlappingSlots);
-            if (closestOverlappingSlot != null)
+            if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)
             {
                 controller.SwapItemSlots(ParentInventorySlot,closestOverlappingSlot,isParentAbilitySlot);
             }
@@ -116,7 +119,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 UQueryBuilder<VisualElement> overlappingAbilitySlots = abilitySlots.Where(OverlapsTarget);
                 VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots.ToList());
 
-                if (overlappingAbilitySlot != null)
+                if (overlappingAbilitySlot != null && overlappingAbilitySlot != ParentInventorySlot)
                 {
                     controller.EquipDraggedItem(ParentInventorySlot, overlappingAbilitySlot, isParentAbilitySlot);
                 }
