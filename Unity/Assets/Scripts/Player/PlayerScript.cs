@@ -82,6 +82,18 @@ using UnityEngine.UI;
 // + Reordered the init function
 // + Fixed item interaction
 
+// Ver 0.0.17: 02/10/2025: Patrick McLaren
+// + Added comments to player movement code
+
+// Ver. 0.0.18: 02/10/2025: Aimee Shields
+// + Added AttackState FSM that transitions between states to execute attacks
+// + Added CheckWeaponParameters to check if the equipped item has weapon properties
+// + Added variables for timing the attack stages
+// + Short range melee now uses raycast to check if there is an enemy in range
+
+// Ver. 0.0.19: 06/10/2025: Daniel Azevedo
+// + Added player class getter and setter
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -91,14 +103,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         MouseKeyboard,
         Controller,
     }
-    
+
     private ControllerType controllerType;
     public ControllerType CurrentController { get { return controllerType; } }
 
     //Controls interface setup
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
-    
+
     // Keep track of what the player is standing on
     enum EGroundState
     {
@@ -111,6 +123,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public PlayerInstance myPlayerInstance;
     public GameObject ranger;
     public CapsuleCollider CapsuleCollider;
+
+    //Player Class
+    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
+    private PlayerClass playerClass;
 
     //For player movement
 
@@ -134,7 +150,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float AirMaxVertSpeed = 50.0f;
 
     private Rigidbody rigidbody;
-    
+
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -173,6 +189,31 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
 
+    // Combat Variables //
+
+
+    // Attack State FSM Enum 
+    public enum E_AttackState
+    {
+        Unknown = 0,
+        DrawingWeapon = 1,
+        MidAttack = 2,
+        Idle = 3
+    }
+
+    // Variables
+    private E_AttackState attackState;
+    private float drawWeaponSpeed;
+    private float drawWeaponTimer;
+    private float attackTimer;
+    private bool weaponAlreadyDrawn = false;
+    private bool primaryAttackTriggered = false;
+    private bool secondaryAttackTriggered = false;
+    //Getters
+    public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
+
+
+
     void Start()
     {
         // Grabs the rigidbody component
@@ -196,15 +237,23 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
+        //DEBUG SETTING PLAYERS CLASS
+        if (playerClass == null)
+            playerClass = new StealthClass();
+
+        //Player class init
+        if (playerClass != null)
+        {
+            playerClass.SetIndividualStats();
+            playerClass.Init();
+        }
+
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
 
         //Initialize Controls
-        //playerInput = GetComponent<PlayerInput>();
-        //if (playerInput != null)
-
-        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
-
+      
+        //This is for rebinds to make them work through player prefs
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
         //controls.LoadBindingOverridesFromJson(rebinds);
@@ -223,7 +272,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
-        moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+        UpdateAttackState();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -238,11 +288,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         switch (groundState)
         {
             case EGroundState.Ground:
-                Debug.Log("on ground");
+                //Debug.Log("on ground");
                 MoveRigidbodyOnGround();
                 break;
             case EGroundState.Air:
-                Debug.Log("on air");
+                //Debug.Log("on air");
                 MoveRigidbodyInAir();
                 break;
             case EGroundState.Disable:
@@ -260,10 +310,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void UpdateGroundInfo()
     {
+        // Sets the ground variables to their default state
         GroundAngularVelocity = Vector3.zero;
         GroundVelocity = Vector3.zero;
         GroundNormal.Set(0.0f, 0.0f, 1.0f);
 
+        // We start creating a raycast
         centerHeight = transform.position.y;
 
         Vector3 rayStart = transform.position;
@@ -278,6 +330,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         bool validGroundFound = false;
         float minGroundDist = float.MaxValue;
 
+        // Checks if any of the hitInfos[] hit the ground. If it finds out it has, return.
         foreach (RaycastHit hitInfo in hitInfos)
         {
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
@@ -293,6 +346,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
         }
 
+        // If hitInfos[] did NOT say we are on the ground
         if (!validGroundFound)
         {
             if (groundState != EGroundState.Disable)
@@ -305,7 +359,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
             transform.position,
-            CapsuleCollider.height/2,
+            CapsuleCollider.height / 2,
             CheckForGroundRad);
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
@@ -315,12 +369,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             SetGroundState(EGroundState.Ground);
         }
-        
+
     }
     void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity - GroundVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
@@ -352,6 +407,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // We're in the air, no need to check for a ground normal.
             Vector3 moveAccel = CalcMoveAccel(moveVector);
             moveAccel *= AirMoveAccel;
             playerVelocity += moveAccel * Time.fixedDeltaTime;
@@ -369,13 +425,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //////////////////////////////////////////////////////////
     void CallHoldableButtonActions()
     {
-        if (holdingShield)
-            Debug.Log("HoldingShield");
+        //if (holdingShield)
+        //    Debug.Log("HoldingShield");
 
-        if (holdingFireRanged)
-            Debug.Log("range weapon");
-
-
+        //if (holdingFireRanged)
+        //    Debug.Log("range weapon");
     }
 
     //This is the Input actions function
@@ -390,15 +444,19 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("melee weapon");
+        //Debug.Log("melee weapon");
 
+        // TODO: check if equipped item is weapon
+        primaryAttackTriggered = true;
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        Debug.Log("ranged weapon");
+        //Debug.Log("ranged weapon");
+
+        secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
     }
 
@@ -407,7 +465,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("Dash");
+        playerClass.UseAbility();
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -488,10 +546,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (moveVector != Vector3.zero)
         {
+            // Grabs the current camera and finds its y-rotation
             float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
+            // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
             rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime*rotationSpeed);
+            // Then we also adjust the rotation of the ranger object via the moveVector
+            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
             //Vector3 rotation = moveVector;
             //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
@@ -584,24 +646,119 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    public void onAttack(InputAction.CallbackContext context)
+    void UpdateAttackState()
     {
-        if ((WeaponBase)inventorySlotA.StoredItem != null)
+        // Combat FSM 
+        if (attackState == E_AttackState.Idle)
         {
-            WeaponBase activeWeapon = (WeaponBase)inventorySlotA.StoredItem;
-            if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee)
+            //if checkweapon
+            //if primaryAttackTrigger
+            if (primaryAttackTriggered)
             {
-                //Raycast x amt forward, hit if valid target
+                Debug.Log("PrimaryAttackTriggered");
+                primaryAttackTriggered = false;
+                if (weaponAlreadyDrawn)
+                {
+                    attackState = E_AttackState.MidAttack;
+                }
+                else
+                {
+                    attackState = E_AttackState.DrawingWeapon;
+                }
             }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee)
+            else if (secondaryAttackTriggered)
             {
-                // generate hit cone from vectors 30deg to either side of fwd
-            }
-            else if (activeWeapon.RangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles)
-            {
-                // spawn and shoot projectile from player.fwd
+                secondaryAttackTriggered = false;
+                if (weaponAlreadyDrawn)
+                {
+                    attackState = E_AttackState.MidAttack;
+                }
+                else
+                {
+                    attackState = E_AttackState.DrawingWeapon;
+                }
             }
         }
+        else if (attackState == E_AttackState.DrawingWeapon)
+        {
+            drawWeaponTimer += Time.deltaTime;
+            if (drawWeaponTimer >= drawWeaponSpeed)
+            {
+                drawWeaponTimer = 0;
+                attackState = E_AttackState.MidAttack;
+            }
+
+        }
+        else if (attackState == E_AttackState.MidAttack)
+        {
+            WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+            attackTimer += Time.deltaTime;
+            if (attackTimer >= usedWeapon.attackDurationSpeed)
+            {
+                attackState = E_AttackState.Idle;
+            }
+
+            OnAttack(usedWeapon);
+        }
+    }
+
+    public void OnAttack(WeaponDefinition activeWeapon)
+    {
+        Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
+        playerForward.y = 0;
+
+        if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+        {
+            RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+            Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
+            if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
+            {
+                GameObject hitObject = hitInfo.collider.gameObject;
+                //if collider belongs to enemy, send signal to take damage
+                EnemyInstance enemy;
+                try
+                {
+                    enemy = hitObject.GetComponent<EnemyInstance>();
+                }
+                catch
+                {
+                    return;
+                    //not an enemy! do nada
+                }
+                enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
+                Debug.Log("Enemy Hit");
+                attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
+            }
+            else
+            {
+                Debug.Log("No Enemy in Range");
+                //Didn't find anything in range, miss
+            }
+        }
+        else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+        {
+            // generate hit cone from vectors 30deg to either side of fwd
+        }
+        else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
+        {
+            // spawn and shoot projectile from player.fwd
+        }
+
+    }
+
+    public bool CheckWeaponParameters()
+    {
+        try
+        {
+            WeaponDefinition attackThing = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+        }
+        catch
+        {
+            Debug.Log("Weapon Param Invalid");
+            return false;
+        }
+
+        return true;
     }
 
 #if UNITY_EDITOR

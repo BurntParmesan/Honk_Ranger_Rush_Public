@@ -25,7 +25,6 @@ public class WorldItem : MonoBehaviour
     {
         myInstance = newInstance;
     }
-
     //Constructor for this thing. Calls Init when spawned in
     public WorldItem(ItemInstance newInstance)
     {
