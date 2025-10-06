@@ -52,6 +52,9 @@ using UnityEngine;
 // + level length and number of turns are now randomized
 // + changed GenerateLevel from bool to int and created error codes
 // - removed straight level generation
+//
+// Ver. 0.13: 06/10/2025: Samuel Hogan
+// + Implemented scriptable object checking
 
 
 public struct LevelParamaters
@@ -69,6 +72,10 @@ public struct LevelParamaters
 
 public class LevelGenerator : MonoBehaviour
 {
+
+    public LevelData levelData;
+
+
     //LevelTileSelector levelTileSelector;
 
     //public GameObject StraightTilePrefab;
@@ -118,6 +125,22 @@ public class LevelGenerator : MonoBehaviour
         //{
         //    //GenerateStraightLevel(numberOfTiles);
         //}
+
+        if (levelData != null)
+        {
+            m_minTileCount =    levelData.minTileCount;
+            m_maxTileCount =    levelData.maxTileCount;
+
+            m_minTurnCount =    levelData.minTurnCount;
+            m_maxTurnCount =    levelData.maxTurnCount;
+
+            m_minBranchCount =  levelData.minBranchCount;   
+            m_maxBranchCount =  levelData.maxBranchCount;
+
+            m_minBranchDepth =  levelData.minBranchDepth;
+            m_maxBranchDepth =  levelData.maxBranchDepth;
+        }
+    
 
 
 
