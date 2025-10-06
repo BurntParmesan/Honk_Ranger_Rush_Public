@@ -14,7 +14,7 @@
 // +Made player health and max health serialized for use in ui.
 
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
-// +Added player class 
+// +Added player class getter and setter
 
 using ItemInterfaces;
 using UnityEngine;

@@ -41,7 +41,6 @@ public abstract class PlayerClass
     public abstract void SetIndividualStats();
 
     public abstract void UseAbility();
-
 }
 
 public class DashClass : PlayerClass

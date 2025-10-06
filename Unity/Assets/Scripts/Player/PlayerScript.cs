@@ -92,7 +92,7 @@ using UnityEngine.UI;
 // + Short range melee now uses raycast to check if there is an enemy in range
 
 // Ver. 0.0.19: 06/10/2025: Daniel Azevedo
-// + Added player class functionality
+// + Added player class getter and setter
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {

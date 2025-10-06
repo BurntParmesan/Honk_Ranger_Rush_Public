@@ -127,7 +127,7 @@ namespace StatList
         public const int defaultHP = 10;
         public const int defaultAttack = 10;
         public const int defaultStamina = 10;
-        public const int defaultHealthRegenRate = 10;
+        public const int defaultHealthRegenRate = 5;
         public const int defaultStaminaRegenRate = 10;
         public const int defaultAttackSpeed = 10;
         public const int defaultMovementSpeed = 10;
