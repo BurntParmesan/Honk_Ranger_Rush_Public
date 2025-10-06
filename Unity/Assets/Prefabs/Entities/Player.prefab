@@ -485,11 +485,14 @@ MonoBehaviour:
   myCameraController: {fileID: 0}
   movementSpeed: 6
   rotationSpeed: 10
+  dashDistance: 10
+  dashCooldownDuration: 2
   playerHand: {fileID: 0}
   heldItem: {fileID: 0}
   uiItemPickupCanvas: {fileID: 5241894699541718382}
   uiItemText: {fileID: 7973102182257423931}
   uiItemIcon: {fileID: 8464762158189038369}
+  playerUI: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -171,7 +171,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
+    public float dashDistance = 50.0f;
 
+    public float dashCooldownDuration = 0.75f;
     private float dashTimer;
 
     private Vector3 moveVector;
@@ -240,6 +242,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
+
+        dashTimer = dashCooldownDuration;
     }
 
     public void Init(PlayerInstance instance)
@@ -477,10 +481,22 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
+        EGroundState tempState = groundState;
+        SetGroundState(EGroundState.Disable);
+        float playerAngle = (ranger.transform.rotation.eulerAngles.y + transform.rotation.eulerAngles.y) * Mathf.Deg2Rad;
+        Debug.Log("angle: " + playerAngle);
+        Vector3 forceVector = new Vector3(Mathf.Cos(playerAngle), 0, Mathf.Sin(playerAngle)).normalized * dashDistance;
 
-        playerClass.UseAbility();
+        rigidbody.AddForce(forceVector, ForceMode.VelocityChange);
+
+        dashTimer = dashCooldownDuration;
+        Debug.Log("Added dash force");
+
+        SetGroundState(tempState);
+
+        //playerClass.UseAbility();
     }
 
     public void OnShield(InputAction.CallbackContext context)
