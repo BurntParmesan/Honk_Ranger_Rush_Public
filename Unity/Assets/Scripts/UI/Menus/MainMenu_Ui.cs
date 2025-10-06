@@ -33,7 +33,10 @@ public class MainMenu_Ui : MonoBehaviour
     private Button backButton;
     private Button optionsButton;
     private Button quitButton;
-    private Button testButton; //Class 1 selector
+    private Button class1Button; //Class 1 selector
+    private Button class2Button; //Class 1 selector
+    private Button class3Button; //Class 1 selector
+    private Button class4Button; //Class 1 selector
 
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
@@ -59,8 +62,17 @@ public class MainMenu_Ui : MonoBehaviour
         backButton = mainMenuDoc.rootVisualElement.Q("Back__button") as Button;
         backButton.RegisterCallback<ClickEvent>(CloseClassSelector);
 
-        testButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
-        testButton.RegisterCallback<ClickEvent>(ClassSelect);
+        class1Button = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
+        class1Button.RegisterCallback<ClickEvent>(Class1Select);
+
+        class2Button = mainMenuDoc.rootVisualElement.Q("class2__button") as Button;
+        class2Button.RegisterCallback<ClickEvent>(Class2Select);
+
+        class3Button = mainMenuDoc.rootVisualElement.Q("class3__button") as Button;
+        class3Button.RegisterCallback<ClickEvent>(Class3Select);
+
+        class4Button = mainMenuDoc.rootVisualElement.Q("class4__button") as Button;
+        class4Button.RegisterCallback<ClickEvent>(Class4Select);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
 
@@ -151,9 +163,27 @@ public class MainMenu_Ui : MonoBehaviour
         onScreen = !onScreen;
     }
 
-    private void ClassSelect(ClickEvent evt) // Scene transition
+    private void Class1Select(ClickEvent evt) // Scene transition
+    {
+        manager.allPlayers[0].PlayerClass = new DashClass();
+
+        SceneTransition();
+    }
+    private void Class2Select(ClickEvent evt) // Scene transition
+    {
+        manager.allPlayers[0].PlayerClass = new ShieldClass();
+
+        SceneTransition();
+    }
+    private void Class3Select(ClickEvent evt) // Scene transition
     {
         manager.allPlayers[0].PlayerClass = new StealthClass();
+
+        SceneTransition();
+    }
+    private void Class4Select(ClickEvent evt) // Scene transition
+    {
+        manager.allPlayers[0].PlayerClass = new ParryClass();
 
         SceneTransition();
     }

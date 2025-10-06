@@ -89,6 +89,10 @@ public class GameManager : MonoBehaviour
     private PlayerScript player;
     public PlayerScript GetPlayer { get { return player; } }
 
+    //Temp CurrentPlayerClass
+    public PlayerClass PlayerClass { get { return currentPlayerClass; } set { currentPlayerClass = value; } }
+    private PlayerClass currentPlayerClass;
+
 
     public void Start()
     {

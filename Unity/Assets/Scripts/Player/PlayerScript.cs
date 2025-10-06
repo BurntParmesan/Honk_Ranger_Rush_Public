@@ -237,9 +237,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
+
+        myPlayerInstance = instance;
+        myPlayerInstance.playerScript = this;
+
         //DEBUG SETTING PLAYERS CLASS
-        if (playerClass == null)
-            playerClass = new StealthClass();
+        if (playerClass == null && instance.PlayerClass != null)
+            playerClass = instance.PlayerClass;
 
         //Player class init
         if (playerClass != null)
@@ -247,9 +251,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerClass.SetIndividualStats();
             playerClass.Init();
         }
-
-        myPlayerInstance = instance;
-        myPlayerInstance.playerScript = this;
 
         //Initialize Controls
       
