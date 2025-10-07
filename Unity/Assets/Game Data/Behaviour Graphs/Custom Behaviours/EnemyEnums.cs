@@ -7,11 +7,23 @@ using Unity.Behavior;
 //
 // Ver 0.01: 02/10/2025: Thomas Rozon
 // + Creation and implementation of script
+// 
+// Ver 0.02: 06/10/2025: Thomas Rozon
+// + Renamed to EEnemyState to fit coding best practices
 
 [BlackboardEnum]
-public enum EnemyState
+public enum EEnemyState
 {
     Inactive,
-	Active,
+    Active,
     Engaged
 }
+
+[BlackboardEnum]
+public enum EEnemyAggressionState
+{
+    Passive,
+    Alert,
+    Pursuing,
+}
+

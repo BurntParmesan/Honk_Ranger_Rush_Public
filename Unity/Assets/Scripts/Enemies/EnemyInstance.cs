@@ -1,5 +1,6 @@
 using UnityEngine;
 using ItemInterfaces;
+using JetBrains.Annotations;
 
 // File created: 17/09/2025:
 // Author: Thomas Rozon
@@ -12,6 +13,8 @@ public class EnemyInstance : MonoBehaviour, IHealth
 {
     private int enemyHealth;
     private int enemyMaxHealth;
+    private int aggresionMeter;
+    public int AggresionMeter { get { return aggresionMeter; } set { aggresionMeter = value; } }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
