@@ -237,6 +237,7 @@ public class OverworldMapHandler : MonoBehaviour
                     floorNodesList[floorNumb][^1].SetEnabled(true);
                     
                     SetupPulseEffect(floorNodesList[floorNumb][^1]);
+                    StartPulseEffect();
                 } 
             }
             firstFloor=false;

@@ -26,7 +26,7 @@ using UnityEngine.SceneManagement;
 // +Wrote the SceneEntry class
 // +Rewrote LoadScene()
 //
-//Ver. 0.04 22/09/2025: Félix Turgeon
+//Ver. 0.04 22/09/2025: Fï¿½lix Turgeon
 // +Changed player spawn location to level generator start tile.
 // +Addded reference to UI controller to allow ui to bind to player once spawned.
 //
@@ -48,6 +48,11 @@ using UnityEngine.SceneManagement;
 //Ver. 0.07 30/09/2025: Daniel Azevedo
 // -Removed playerController references
 // +Added player and player getter
+
+//Ver. 0.08 06/10/2025: Filipe Botelho
+// + null check in player respawn
+// + temp fix for RespawnCheck() had to add delay before spawn check
+
 
 //Enum which tracks the game state
 public enum EGameState
@@ -163,6 +168,10 @@ public class GameManager : MonoBehaviour
     //Respawns the player and assigns it a player instance
     public void RespawnPlayer(PlayerInstance playerToRespawn)
     {
+        if (playerPrefab == null)//Ver. 0.08
+        {
+            return;
+        }
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
         player = newPlayer;
@@ -182,6 +191,7 @@ public class GameManager : MonoBehaviour
         {
             foreach (PlayerInstance player in PlayerList)
             {
+                yield return new WaitForSeconds(.1f);//Ver. 0.08
                 if (player.ShouldRespawn)
                 {
                     RespawnPlayer(player);
