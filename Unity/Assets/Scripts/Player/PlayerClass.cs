@@ -5,58 +5,49 @@
 
 using UnityEngine;
 using StatList;
+using Unity.VisualScripting;
 
 public abstract class PlayerClass
 {
     public EntityStats myStats;
 
-    public int healthBoost;
-    public int attackBoost;
-    public int staminaBoost;
-    public int healthRegenRateBoost;
-    public int staminaRegenRateBoost;
-    public int attackSpeedBoost;
-    public int movementSpeedBoost;
-    public int defenceBoost;
-
     public string className;
     public ClassColours classColour;
-
-    public void Init() 
+    public PlayerClassScriptableObject scriptableObject;
+    public PlayerClass(PlayerClassScriptableObject scriptableClass)
     {
-        myStats = new EntityStats();
+        Init(scriptableClass);
 
-        myStats.health += healthBoost;
-        myStats.attack += attackBoost;
-        myStats.stamina += staminaBoost;
-        myStats.healthRegenRate += healthRegenRateBoost;
-        myStats.staminaRegenRate += staminaRegenRateBoost;
-        myStats.attackSpeed += attackSpeedBoost;
-        myStats.movementSpeed += movementSpeedBoost;
-        myStats.defence += defenceBoost;
     }
+    public void Init(PlayerClassScriptableObject scriptableClass)
+    {
+        scriptableObject = scriptableClass;
+        myStats = new EntityStats();
+        if (scriptableClass != null)
+        {
+            myStats.health += scriptableClass.healthBoost;
+            myStats.attack += scriptableClass.attackBoost;
+            myStats.stamina += scriptableClass.staminaBoost;
+            myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
+            myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
+            myStats.attackSpeed += scriptableClass.attackSpeedBoost;
+            myStats.criticalHitChance += scriptableClass.criticalHitChance;
+            myStats.movementSpeed += scriptableClass.movementSpeedBoost;
+            myStats.defence += scriptableClass.defenceBoost;
 
-    public abstract void SetIndividualStats();
+            className = scriptableClass.className;
+            classColour = scriptableClass.classColour;
+        }
+    }
 
     public abstract void UseAbility();
 }
 
 public class DashClass : PlayerClass
 {
-    public override void SetIndividualStats()
+    public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        //Stat boosts
-        healthBoost = 0;
-        attackBoost = 0;
-        staminaBoost = 0;
-        healthRegenRateBoost = 0;
-        staminaRegenRateBoost = 0;
-        attackSpeedBoost = 0;
-        movementSpeedBoost = 0;
-        defenceBoost = 0;
-
-        className = "Spring Breeze";
-        classColour = ClassColours.red;
+        Init(scriptableClass);
     }
 
     public override void UseAbility()
@@ -66,68 +57,35 @@ public class DashClass : PlayerClass
 }
 public class ShieldClass : PlayerClass
 {
-    public override void SetIndividualStats()
+    public ShieldClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        //Stat boosts
-        healthBoost = 5;
-        attackBoost = 5;
-        staminaBoost = -3;
-        healthRegenRateBoost = -2;
-        staminaRegenRateBoost = -2;
-        attackSpeedBoost = -3;
-        movementSpeedBoost = -2;
-        defenceBoost = 2;
-
-        className = "Formidable Oak";
-        classColour = ClassColours.green;
+        Init(scriptableClass);
     }
-
     public override void UseAbility()
     {
-        Debug.Log("Use Shield Ability");
+        Debug.Log("Use Shield Ability" + className);
+
     }
 }
 public class StealthClass : PlayerClass
 {
-    public override void SetIndividualStats()
+    public StealthClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        //Stat boosts
-        healthBoost = -3;
-        attackBoost = -2;
-        staminaBoost = 5;
-        healthRegenRateBoost = -2;
-        staminaRegenRateBoost = 5;
-        attackSpeedBoost = 5;
-        movementSpeedBoost = 5;
-        defenceBoost = -2;
-
-        className = "Shady Brush";
-        classColour = ClassColours.blue;
+        Init(scriptableClass);
     }
-
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
+
+        GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
 }
 public class ParryClass : PlayerClass
 {
-    public override void SetIndividualStats()
+    public ParryClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        //Stat boosts
-        healthBoost = -3;
-        attackBoost = 5;
-        staminaBoost = 0;
-        healthRegenRateBoost = 5;
-        staminaRegenRateBoost = 0;
-        attackSpeedBoost = 0;
-        movementSpeedBoost = 0;
-        defenceBoost = -5;
-
-        className = "Sharp Stone";
-        classColour = ClassColours.purple;
+        Init(scriptableClass);
     }
-
     public override void UseAbility()
     {
         Debug.Log("Use Parry Ability");

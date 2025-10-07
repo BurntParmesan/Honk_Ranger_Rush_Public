@@ -56,7 +56,7 @@ public class InventorySlot
 
     public void EquipItem(GameManager gameManager)
     {
-        GameObject playerHand = gameManager.allPlayers[0].playerScript.playerHand.gameObject;
+        GameObject playerHand = gameManager.playerInstance.playerScript.playerHand.gameObject;
         GameObject equippedItem = GameObject.Instantiate(itemInstance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
@@ -66,7 +66,7 @@ public class InventorySlot
 
     public void UnequipItem(GameManager gameManager)
     {
-        foreach (Transform child in gameManager.allPlayers[0].playerScript.playerHand.transform)
+        foreach (Transform child in gameManager.playerInstance.playerScript.playerHand.transform)
         {
             GameObject.Destroy(child);
         }
