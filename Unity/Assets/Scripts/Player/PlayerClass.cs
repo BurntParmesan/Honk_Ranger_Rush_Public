@@ -11,22 +11,18 @@ public abstract class PlayerClass
 {
     public EntityStats myStats;
 
-    public int healthBoost;
-    public int attackBoost;
-    public int staminaBoost;
-    public int healthRegenRateBoost;
-    public int staminaRegenRateBoost;
-    public int attackSpeedBoost;
-    public int movementSpeedBoost;
-    public int defenceBoost;
-
     public string className;
     public ClassColours classColour;
+    public PlayerClassScriptableObject scriptableObject;
+    public PlayerClass(PlayerClassScriptableObject scriptableClass)
+    {
+        Init(scriptableClass);
 
+    }
     public void Init(PlayerClassScriptableObject scriptableClass)
     {
+        scriptableObject = scriptableClass;
         myStats = new EntityStats();
-
         if (scriptableClass != null)
         {
             myStats.health += scriptableClass.healthBoost;
@@ -35,13 +31,13 @@ public abstract class PlayerClass
             myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
             myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
             myStats.attackSpeed += scriptableClass.attackSpeedBoost;
+            myStats.criticalHitChance += scriptableClass.criticalHitChance;
             myStats.movementSpeed += scriptableClass.movementSpeedBoost;
             myStats.defence += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
             classColour = scriptableClass.classColour;
         }
-
     }
 
     public abstract void UseAbility();
@@ -49,6 +45,11 @@ public abstract class PlayerClass
 
 public class DashClass : PlayerClass
 {
+    public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    {
+        Init(scriptableClass);
+    }
+
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
@@ -56,6 +57,10 @@ public class DashClass : PlayerClass
 }
 public class ShieldClass : PlayerClass
 {
+    public ShieldClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    {
+        Init(scriptableClass);
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Shield Ability" + className);
@@ -64,6 +69,10 @@ public class ShieldClass : PlayerClass
 }
 public class StealthClass : PlayerClass
 {
+    public StealthClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    {
+        Init(scriptableClass);
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
@@ -71,6 +80,10 @@ public class StealthClass : PlayerClass
 }
 public class ParryClass : PlayerClass
 {
+    public ParryClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    {
+        Init(scriptableClass);
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Parry Ability");

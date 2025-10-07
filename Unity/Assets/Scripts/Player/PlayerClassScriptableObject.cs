@@ -12,6 +12,7 @@ public class PlayerClassScriptableObject : ScriptableObject
     public int healthRegenRateBoost;
     public int staminaRegenRateBoost;
     public int attackSpeedBoost;
+    public int criticalHitChance;
     public int movementSpeedBoost;
     public int defenceBoost;
 

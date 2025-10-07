@@ -250,11 +250,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else if (playerClass == null && instance.PlayerClass == null)
         {
             //DEBUG Temporary for PrototypeScene
-            playerClass = new DashClass();
+            playerClass = new DashClass(null);
         }
-        //Player class init
-        if (playerClass != null)
-            playerClass.Init(instance.ClassScript);
+        ////Player class init
+        //if (playerClass != null)
+        //    playerClass.Init(instance.ClassScript);
         else
             Debug.Log("You done fuckd up -.- // playerClass was null");
         

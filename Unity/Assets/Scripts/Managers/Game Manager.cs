@@ -213,12 +213,11 @@ public class GameManager : MonoBehaviour
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator RespawnCheck()
     {
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(1);
         if (playerInstance.ShouldRespawn)
         {
             RespawnPlayer(playerInstance);
         }
-        yield return new WaitForSeconds(1);
     }
 
     //////////////////////////////////////////////////////////
