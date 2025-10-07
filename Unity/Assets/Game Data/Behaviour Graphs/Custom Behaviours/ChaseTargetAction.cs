@@ -59,13 +59,7 @@ public partial class ChaseTargetAction : Action
 
         navAgent.destination = Target.Value.transform.position;
 
-        if (GetDistanceXZ() > 15)
-        {
-            navAgent.isStopped = true;
-            return Status.Success;
-        }
-
-        return Status.Running;
+        return Status.Success;
     }
 
     private float GetDistanceXZ()

@@ -4,26 +4,47 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
+// File created: 06/10/2025:
+// Author: Thomas Rozon
+// This script increases the aggression of the Agent
+//
+// Ver 0.01: 06/10/2025: Thomas Rozon
+// + Creation and implementation of script
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
 public partial class IncreaseAggressionAction : Action
 {
     [SerializeReference] public BlackboardVariable<int> Value;
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    EnemyInstance instance;
 
     protected override Status OnStart()
     {
+        instance = Agent.Value.GetComponent<EnemyInstance>();
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        Agent.Value.GetComponent<EnemyInstance>().AggresionMeter += Value.Value;
-        return Status.Success;
-    }
+        if (instance != null)
+        {
+            if (instance.AggresionMeter + Value.Value < 1000)
+            {
+                instance.AggresionMeter += Value.Value;
+            }
 
-    protected override void OnEnd()
-    {
+            else
+            {
+                instance.AggresionMeter = 1000;
+            }
+
+            //Debug.Log(instance.AggresionMeter);
+
+            return Status.Success;
+        }
+
+        return Status.Failure;
     }
 }
 
