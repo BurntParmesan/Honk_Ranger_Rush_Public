@@ -19,6 +19,9 @@ using UnityEngine;
 //
 // Ver. 0.04: 03/10/2025: Samuel Hogan
 // + added Entrance tile type
+//
+// Ver. 0.05: 07/10/2025: Samuel Hogan
+// + Added CorrectTileType which correctly sets tile types based on their joints
 
 
 public enum ETileJointDirection : int
@@ -91,6 +94,11 @@ public class LevelTile : MonoBehaviour
 
     int Orientation;
 
+    private int JointID;
+
+    public int GetJointID() { return JointID; }
+
+
     public void SetTileType(ETileType type, int orientation = 0)
     {
         this.TileType = type;
@@ -115,7 +123,7 @@ public class LevelTile : MonoBehaviour
                         SouthSide.JointType = ETileJointType.None;
                         WestSide.JointType = ETileJointType.TileToTile;
                     }
-                        break;
+                    break;
                 }
             default:
                 {
@@ -139,7 +147,7 @@ public class LevelTile : MonoBehaviour
 
     public void CreateTile(ETileType type, ETileJointType pathPosition, int orientation = 0) // If the Tile is the entrance Tile, pass in Enterance, same for exit, if it is in between, pass in TileToTile
     {
-        
+
         switch (pathPosition)
         {
             case ETileJointType.Entrance: // Tile is the entrance Tile
@@ -172,6 +180,160 @@ public class LevelTile : MonoBehaviour
         }
     }
 
+    public ETileType CorrectTileType()
+    {
+        int jointsID = 0; // each side that has a TileToTile joint will increase the jointsID by its corresponding value
+        if (NorthSide.JointType == ETileJointType.TileToTile)
+        {
+            jointsID += 2;
+        }
+        if (EastSide.JointType == ETileJointType.TileToTile)
+        {
+            jointsID += 4;
+        }
+        if (SouthSide.JointType == ETileJointType.TileToTile)
+        {
+            jointsID += 8;
+        }
+        if (WestSide.JointType == ETileJointType.TileToTile)
+        {
+            jointsID += 16;
+        }
+
+        JointID = jointsID;
+
+        // if has an entrance or exit node
+        if (NorthSide.JointType == ETileJointType.Entrance ||
+            EastSide.JointType == ETileJointType.Entrance ||
+            SouthSide.JointType == ETileJointType.Entrance ||
+            WestSide.JointType == ETileJointType.Entrance)
+        {
+            this.TileType = ETileType.Entrance;
+
+            int logMod = 2;
+            for (int i = 0; i < 4; i++) // determine which side the TileToTile joint is on and set the orientation appropriately
+            {
+                if (logMod == jointsID)
+                {
+                    Orientation = i;
+                    break;
+                }
+                logMod *= 2;
+            }
+
+            return this.TileType;
+        }
+        if (NorthSide.JointType == ETileJointType.Exit ||
+            EastSide.JointType == ETileJointType.Exit ||
+            SouthSide.JointType == ETileJointType.Exit ||
+            WestSide.JointType == ETileJointType.Exit)
+        {
+            this.TileType = ETileType.Exit;
+
+            int logMod = 2;
+            for (int i = 0; i < 4; i++) // determine which side the TileToTile joint is on and set the orientation appropriately
+            {
+                if (logMod == jointsID)
+                {
+                    Orientation = (i + 2) % 4;
+                    break;
+                }
+                logMod *= 2;
+            }
+
+            return this.TileType;
+        }
+
+
+        if (jointsID == 0)
+        {
+            // ERROR
+            Debug.Log("Level Tile error, piece has no connection points");
+        }
+
+        else if (jointsID == 30) // tile is cross
+        {
+            this.TileType = ETileType.Cross;
+            Orientation = 0;
+        }
+        else if (jointsID % 10 == 0) // tile is straight
+        {
+            this.TileType = ETileType.Straight;
+            Orientation = (jointsID / 10) - 1; // if jointsID == 10, tile is north-south, if jointsID == 20, tile is east-west
+        }
+        else if (jointsID % 6 == 0) // tile is corner
+        {
+            this.TileType = ETileType.Corner;
+
+            int or = jointsID / 6;
+            if (or == 2) // due to the way orientations are set for corner tiles, conversions need to take place
+            {
+                Orientation = 0;
+            }
+            else if (or == 4)
+            {
+                Orientation = 1;
+            }
+            else if (or == 3)
+            {
+                Orientation = 2;
+            }
+            else if (or == 1)
+            {
+                Orientation = 3;
+            }
+        }
+        else // tile is either DeadEnd or TJunction
+        {
+
+            int logMod = 2;
+            for (int i = 0; i <= 4; i++)
+            {
+                if (logMod == jointsID) // tile has exactly one TileToTile joint, thus is a DeadEnd tile
+                {
+                    this.TileType = ETileType.DeadEnd;
+                    Orientation = (i + 2) % 4;
+                    break;
+                }
+                else if (30 - logMod == jointsID) // tile has exactly three TileToTile joints, thus is a TJunction Tile
+                {
+                    this.TileType = ETileType.TJunction;
+                    Orientation = i;
+                    break;
+                }
+                logMod *= 2;
+            }
+        }
+        return this.TileType;
+    }
+
+    public void SetSide(ETileJointDirection direction, ETileJointType type)
+    {
+        switch (direction)
+        {
+            case ETileJointDirection.North:
+                {
+                    NorthSide.JointType = type;
+                    break;
+                }
+            case ETileJointDirection.East:
+                {
+                    EastSide.JointType = type;
+                    break;
+                }
+            case ETileJointDirection.South:
+                {
+                    SouthSide.JointType = type;
+                    break;
+                }
+            case ETileJointDirection.West:
+                {
+                    WestSide.JointType = type;
+                    break;
+                }
+        }
+
+    }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

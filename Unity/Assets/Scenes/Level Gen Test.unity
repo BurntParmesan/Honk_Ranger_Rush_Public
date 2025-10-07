@@ -1226,15 +1226,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxTileCount
-      value: 100
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_maxTurnCount
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minTileCount
-      value: 70
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_minTurnCount
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeTurns
       value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_maxBranchCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_maxBranchDepth
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeLength
@@ -1995,6 +2011,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    playerMaxHealth: 100
+    playerLives: 0
+    playerHealth: 0
+    id: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -2010,11 +2040,10 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 1
   gameState: 0
   DEBUG_START_ON_PLAY: 1
+  DEBUG_DONT_DESTROY_GAME_MANAGER: 0
   sceneMainMenu:
-    SceneName: 
     sceneName: 
   sceneGame:
-    SceneName: 
     sceneName: 
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
