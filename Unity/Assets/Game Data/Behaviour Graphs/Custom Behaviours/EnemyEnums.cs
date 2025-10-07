@@ -15,6 +15,15 @@ using Unity.Behavior;
 public enum EEnemyState
 {
     Inactive,
-	Active,
+    Active,
     Engaged
 }
+
+[BlackboardEnum]
+public enum EEnemyAggressionState
+{
+    Passive,
+    Alert,
+    Pursuing,
+}
+
