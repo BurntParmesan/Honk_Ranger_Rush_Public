@@ -76,6 +76,8 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
+
+        GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
 }
 public class ParryClass : PlayerClass

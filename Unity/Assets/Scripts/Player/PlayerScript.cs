@@ -91,10 +91,21 @@ using UnityEngine.UI;
 // + Added variables for timing the attack stages
 // + Short range melee now uses raycast to check if there is an enemy in range
 
-// Ver. 0.0.19: 06/10/2025: Daniel Azevedo
+//Ver. 0.0.19: 04/10/2025: Felix Turgeon
+// + Updated OnControlsChanged to handle more specific types of input device changes
+
+//Ver. 0.0.20: 05/10/2025: Felix Turgeon
+// + Added calls to UI functions in OnSlotA, OnSlotB, and OnOpenInventory
+
+// Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
-// Ver. 0.0.19: 06/10/2025: Daniel Azevedo
+// Ver. 0.0.22: 06 / 10 / 2025: Filipe Botelho
+// + interaction with exit level object
+// + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
+// + uiPickupPromt to be able to change the text prompt
+
+// Ver. 0.0.23: 07/10/2025: Daniel Azevedo
 // + Commented Code
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -103,7 +114,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Keep track of what controller type we are using
     public enum ControllerType
     {
-        MouseKeyboard,
+        KeyBoardMouse,
         Controller,
     }
 
@@ -186,6 +197,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //This will be replaced with real UI code by the UI people
     public Canvas uiItemPickupCanvas;
     public Text uiItemText;
+    public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
     public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
@@ -215,7 +227,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Getters
     public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
 
-
+    //UI 
+    public GameUIController playerUI;
 
     void Start()
     {
@@ -456,6 +469,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
+
+            if (playerUI != null)
+            {
+                playerUI.OnSlotA(context);
+            }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -464,6 +482,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
+        if (playerUI != null)
+        {
+            playerUI.OnSlotB(context);
+        }
     }
 
     public void OnDash(InputAction.CallbackContext context)
@@ -491,8 +513,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (!context.ReadValueAsButton())
             return;
-
-        Debug.Log("OpenInventory");
+        if (context.performed)
+        {
+            if (playerUI != null)
+            {
+                Debug.Log("OpenInventory");
+                playerUI.ToggleInventory();
+            }
+        }
+        
     }
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
@@ -534,19 +563,48 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             //Debug.Log("ate shit");
             return;
         }
-
+        Debug.Log("Device:" + device + "- change:" + change.ToString());
+        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
+        switch (change)
+        {
+            case InputUserChange.Added:
+            case InputUserChange.DeviceRegained:
+            case InputUserChange.ControlsChanged:
+            case InputUserChange.ControlSchemeChanged:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                else
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                break;
+            case InputUserChange.Removed:
+            case InputUserChange.DeviceLost:
+            case InputUserChange.DeviceUnpaired:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                else
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                break;
+        }
         //This will start working once the other input devices are removed
-        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-        {
-            controllerType = ControllerType.MouseKeyboard;
-            //Debug.Log(controllerType + " " + device.name);
-        }
-        else
-        {
-            controllerType = ControllerType.Controller;
-            //Debug.Log(controllerType + " " + device.name);
+        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        //{
+        //    controllerType = ControllerType.KeyBoardMouse;
+        //    //Debug.Log(controllerType + " " + device.name);
+        //}
+        //else
+        //{
+        //    controllerType = ControllerType.Controller;
+        //    //Debug.Log(controllerType + " " + device.name);
 
-        }
+        //}
     }
     void RotateRigidbody()
     {
@@ -625,6 +683,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
             RefreshItemInteraction(true);
         }
+        //Ver. 0.0.22
+        if (hasInteracted && playerInteractionTrigger.ExitPresent())
+        {
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
+        }
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -645,6 +708,29 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+
+    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
+     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+    public void RefreshItemInteraction()
+    {
+        if (playerInteractionTrigger.ItemPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+            uiPickupPromt.text = "Press E to Pick Up";
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = "Exit Level";
+            uiPickupPromt.text = "Press E to Exit Level";
+        }
+        else
+        {
+            uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
 

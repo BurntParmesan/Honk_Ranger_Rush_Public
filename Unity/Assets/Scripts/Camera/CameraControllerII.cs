@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 // File Created: 25/09/2025
 // Author: Michael Vogl
@@ -15,8 +16,10 @@ using UnityEngine;
 // Ver. 0.03: 30/09/2025: Michael Vogl
 // +Removed ROTATION_INPUT and ZOOM_INPUT
 // +Rejiggled rotation functions to take input from the playerscript
-
-
+//
+// Ver. 0.04: 06/10/2025: Filipe Botelho
+// + null check for camera in ZoomCamera()
+//
 public class CameraControllerII : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -132,6 +135,10 @@ public class CameraControllerII : MonoBehaviour
 
     public void ZoomCamera(float zoomIncrement = 0)
     {
+        if (myCamera == null)// Ver. 0.04
+        {
+            return;
+        }
         targetZoom += zoomIncrement;
         targetZoom = Mathf.Clamp(targetZoom, zoomLimits.min, zoomLimits.max);
 
