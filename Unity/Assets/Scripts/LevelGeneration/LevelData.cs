@@ -1,15 +1,20 @@
 using UnityEngine;
 
+[CreateAssetMenu(fileName = "LevelData", menuName = "Scriptable Objects/LevelData")]
+
 public class LevelData : ScriptableObject
 {
 
-    public int minTileCount = 7;
-    public int maxTileCount = 15;
+    public uint minTileCount = 7;
+    public uint maxTileCount = 15;
 
-    public int minBranchCount = 0;
-    public int maxBranchCount = 3;
+    public uint minTurnCount = 0;
+    public uint maxTurnCount = 10;
 
-    public int minBranchDepth = 0; // the minimum number of times a branch can subdivide
-    public int maxBranchDepth = 2; // the maximum number of times a branch can subdivide
+    public uint minBranchCount = 0;
+    public uint maxBranchCount = 3;
+
+    public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
+    public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
 
 }
