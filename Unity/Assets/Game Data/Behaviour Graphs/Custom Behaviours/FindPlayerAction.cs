@@ -17,7 +17,7 @@ using Unity.Properties;
 [NodeDescription(name: "FindPlayer", story: "Finds [Player] in Scene", category: "Action", id: "cabe23774d512f7bf4c35ce5d9fb7f71")]
 public partial class FindPlayerAction : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Player = null;
+    [SerializeReference] public BlackboardVariable<GameObject> Player;
 
     protected override Status OnStart()
     {
