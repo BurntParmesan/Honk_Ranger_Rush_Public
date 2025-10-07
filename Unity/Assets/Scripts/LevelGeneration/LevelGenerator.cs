@@ -100,6 +100,7 @@ public class LevelGenerator : MonoBehaviour
 
     public int m_numberOfTiles;
     public int m_numberOfTurns;
+    public int m_numberOfBranches;
 
     public float m_tileScale = 1.0f;
 
@@ -314,7 +315,20 @@ public class LevelGenerator : MonoBehaviour
                 m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_maxTurnCount);
             }
 
-            if (m_numberOfTurns >= m_numberOfTiles - 1)
+
+            if(m_maxBranchCount > m_numberOfTiles - 2)
+            {
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles - 2);
+            }
+            else
+            {
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)m_maxBranchCount);
+            }
+
+
+
+
+            if (m_numberOfTurns > m_numberOfTiles - 2 || m_numberOfBranches > m_numberOfTiles - 2)
             {
                 safe = false;
             }
@@ -324,6 +338,25 @@ public class LevelGenerator : MonoBehaviour
             }
 
             temp_randomizationIterations++;
+
+            if (temp_randomizationIterations >= 50)
+            {
+                Debug.Log("Level randomization has taken at least 50 iterations, please screenshot the parameters in LevelData and send them to Hogan along with this message");
+
+
+                Debug.Log("min tile count: " + m_minTileCount);
+                Debug.Log("max tile count: " + m_maxTileCount);
+                Debug.Log("min turn count: " + m_minTurnCount);
+                Debug.Log("max turn count: " + m_maxTurnCount);
+                Debug.Log("min branch count: " + m_minBranchCount);
+                Debug.Log("max branch count: " + m_maxBranchCount);
+                Debug.Log("min branch depth: " + m_minBranchDepth);
+                Debug.Log("max branch depth: " + m_maxBranchDepth);
+                Debug.Log("difficulty: " + m_difficulty);
+                Debug.Log("======================================================================================================================================================");
+                Debug.Log("");
+            }
+
         } while (safe == false);
 
         Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
