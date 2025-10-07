@@ -180,6 +180,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float dashCooldownDuration = 0.75f;
     private float dashTimer;
     private Vector3 playerForwardVector;
+    private float currentDashingTimer = 0.0f;
+    public float dashDuration = 0.5f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -296,6 +298,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (playerVelocity != Vector3.zero)
         {
             playerForwardVector = playerVelocity.normalized;
+            playerForwardVector.y = 0;
         }
 
         // Draw debug stuff
@@ -331,6 +334,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (dashTimer > 0.0f)
         {
             dashTimer -= Time.fixedDeltaTime;
+        }
+        if (currentDashingTimer > 0.0f)
+        {
+            currentDashingTimer -= Time.fixedDeltaTime;
+        }
+        else if (rigidbody.isKinematic == true)
+        {
+            rigidbody.isKinematic = false;
         }
     }
 
@@ -502,26 +513,16 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
         if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
-
         // We want the player to sort of "lurch" in the direction we're facing, so player movement will be temporarily disabled.
-        EGroundState tempState = groundState;
-        SetGroundState(EGroundState.Disable);
-
-        // Grab the angle the player is facing and create a movement vector based off it.
-        float playerAngle = transform.rotation.eulerAngles.y * Mathf.Deg2Rad;
-        Debug.Log("angle: " + playerAngle);
-        Vector3 forceVector = new Vector3(Mathf.Cos(playerAngle) * Mathf.Rad2Deg, 0, Mathf.Sin(playerAngle) * Mathf.Rad2Deg).normalized * dashDistance;
-        //playerVelocity = forceVector;
+        rigidbody.linearVelocity = Vector3.zero;
 
         // Add the force for the dash.
         //ApplyVelocity();
-        rigidbody.AddForce(playerForwardVector * dashDistance, ForceMode.VelocityChange);
+        rigidbody.AddForce(playerForwardVector * dashDistance, ForceMode.Impulse);
 
         dashTimer = dashCooldownDuration;
         Debug.Log("Added dash force");
-
-        // Restore player movement.
-        SetGroundState(tempState);
+        currentDashingTimer = dashDuration;
 
         //playerClass.UseAbility();
     }
