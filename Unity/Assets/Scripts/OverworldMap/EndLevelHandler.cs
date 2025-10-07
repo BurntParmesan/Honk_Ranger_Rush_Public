@@ -5,6 +5,11 @@ using UnityEngine;
 // This file will Handle the logic for triggering the end of level and overworld map display
 //
 //TODO handle what happends to the player here (despawn,imune to dmg etc.) using gm
+
+// Ver 0.0.4: 07/10/2025: Daniel Azevedo
+// +Disabled the player instead of destroying it
+// -Removed what i just did lol ^ but added comments
+
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -19,7 +24,12 @@ public class EndLevelHandler : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         map.ShowMap();
+        //Have the player despawn in gamemanager
         Destroy(player);
-        gm.PlayerList[0].ShouldRespawn = true;
+        
+        //CameraControllerII camera = GameObject.Find("Camera Rig").GetComponent<CameraControllerII>();
+        //camera.SetCameraMode(CameraControllerII.ECameraControllerMode.None);
+        //Debug.Log("set to none");
+        gm.playerInstance.ShouldRespawn = true;
     }
 }

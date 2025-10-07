@@ -105,6 +105,10 @@ using UnityEngine.UI;
 // + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
 // + uiPickupPromt to be able to change the text prompt
 
+// Ver. 0.0.23: 07/10/2025: Daniel Azevedo
+// + Commented Code
+// + Added safety checks for after the scnene changes, the camera reference goes null sometimes
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -250,22 +254,27 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
-        //DEBUG SETTING PLAYERS CLASS
-        if (playerClass == null)
-            playerClass = new StealthClass();
-
-        //Player class init
-        if (playerClass != null)
-        {
-            playerClass.SetIndividualStats();
-            playerClass.Init();
-        }
-
+        //Get the players instance and share the players script with players instance
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
 
+        //Get the player's class from the playerInstance
+        if (playerClass == null && instance.PlayerClass != null)
+            playerClass = instance.PlayerClass;
+        else if (playerClass == null && instance.PlayerClass == null)
+        {
+            //DEBUG Temporary for PrototypeScene
+            playerClass = new DashClass(null);
+        }
+        ////Player class init
+        //if (playerClass != null)
+        //    playerClass.Init(instance.ClassScript);
+        else
+            Debug.Log("You done fuckd up -.- // playerClass was null");
+
+
         //Initialize Controls
-      
+
         //This is for rebinds to make them work through player prefs
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
@@ -277,7 +286,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
-        InputUser.onChange += OnControlsChanged;
+        //InputUser.onChange += OnControlsChanged;
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -292,6 +301,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
+        if (myCameraController == null)
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+
         playerVelocity = rigidbody.linearVelocity;
 
         // Check Ground Info
@@ -461,12 +473,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
-            if (playerUI != null)
-            {
-                playerUI.OnSlotA(context);
-            }
+        if (playerUI != null)
+        {
+            playerUI.OnSlotA(context);
+        }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -514,7 +525,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 playerUI.ToggleInventory();
             }
         }
-        
+
     }
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
@@ -534,11 +545,25 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 

@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 //
 // Ver. 0.02: 18/09/2025: Michael Vogl
 // +Removed default Unity comments
-// +Added allPlayers list of player instances and the playerPrefab
+// +Added playerInstance list of player instances and the playerPrefab
 // +Wrote EGameState, LoadScene, SetGameState, RespawnCheck and RespawnPlayer
 // +Wrote code to start the game and control the state
 //
@@ -53,6 +53,9 @@ using UnityEngine.SceneManagement;
 // + null check in player respawn
 // + temp fix for RespawnCheck() had to add delay before spawn check
 
+//Ver. 0.09 07/10/2025: Daniel Azevedo
+// -Moved GameManager script to a manager folder
+
 
 //Enum which tracks the game state
 public enum EGameState
@@ -66,7 +69,7 @@ public enum EGameState
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] public List<PlayerInstance> allPlayers = new List<PlayerInstance>();
+    [SerializeField] public PlayerInstance? playerInstance = null;
     [SerializeField] public GameObject playerPrefab;
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
@@ -78,10 +81,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private EGameState gameState;
     public EGameState GameState { get { return gameState; } set { gameState = value; } }
 
-    public List<PlayerInstance> PlayerList { get { return allPlayers; } }
-
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
+    public bool DEBUG_DONT_DESTROY_GAME_MANAGER;
 
     [SerializeField] public SceneEntry sceneMainMenu;
     [SerializeField] public SceneEntry sceneGame;
@@ -94,26 +96,49 @@ public class GameManager : MonoBehaviour
     private PlayerScript player;
     public PlayerScript GetPlayer { get { return player; } }
 
+    //Temp CurrentPlayerClass
+    public PlayerClass PlayerClass { get { return currentPlayerClass; } set { currentPlayerClass = value; } }
+    private PlayerClass currentPlayerClass;
 
-    public void Start()
+    private void Start()
     {
-        DontDestroyOnLoad(this.gameObject);
+
+        if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
+        {
+
+            //This is to remove the second game manager when going into a new scene
+            if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+            {
+                Destroy(this.gameObject);
+            }
+        }
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 4 || temp_alwaysLoadPlayer))
+        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2 || temp_alwaysLoadPlayer))
         {
             SetGameState(EGameState.GameActive);
         }
+    }
 
-        allPlayers.Add(new PlayerInstance());
-
-        StartCoroutine(SettingsUpdateCheck());
+    public void Awake()
+    {
+        if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
+        {
+            //This is to remove the second game manager when going into a new scene
+            if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+            {
+                Destroy(this.gameObject);
+                return;
+            }
+        }
+        DontDestroyOnLoad(this.gameObject);
     }
 
     //Loads the given scene
     public void LoadScene(SceneEntry sceneToLoad)
     {
-        SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
+        //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
+        SceneManager.LoadScene(2);
 
         if (sceneToLoad == sceneMainMenu)
         {
@@ -135,12 +160,22 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case (EGameState.MainMenu):
+                if (playerInstance == null)
+                {
+
+                }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
                 SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
+                if (playerInstance == null)
+                    playerInstance = new PlayerInstance();
+                playerInstance.Init();
+
+                StartCoroutine(SettingsUpdateCheck());
+
                 //get level generator
                 GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
                 if (levelGenerator != null)
@@ -172,32 +207,29 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
+
+
+
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
         player = newPlayer;
 
+        //UI.OnPlayerSpawned();
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI != null)
             optionsUI.enabled = true;
-        playerToRespawn.ShouldRespawn = false;
-        UI.OnPlayerSpawned();
 
+        //DEBUG SEE IF THIS CUASES PROBELSM
+        playerToRespawn.ShouldRespawn = true;
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator RespawnCheck()
     {
-        while (true)
+        yield return new WaitForSeconds(1);
+        if (playerInstance.ShouldRespawn)
         {
-            foreach (PlayerInstance player in PlayerList)
-            {
-                yield return new WaitForSeconds(.1f);//Ver. 0.08
-                if (player.ShouldRespawn)
-                {
-                    RespawnPlayer(player);
-                }
-            }
-            yield return new WaitForSeconds(1);
+            RespawnPlayer(playerInstance);
         }
     }
 
@@ -299,20 +331,11 @@ public class GameManagerInspector : Editor
 public class SceneEntry
 {
     //[SerializeField] public SceneAsset scene;
-    [SerializeField] public string SceneName;
-    [SerializeField] private string sceneName;
+    [SerializeField] public string sceneName;
 
     public Scene Scene()
     {
         return SceneManager.GetSceneByName(sceneName);
-    }
-
-    public void UpdateSceneName()
-    {
-        if (SceneName != "")
-        {
-            sceneName = SceneName;
-        }
     }
 }
 

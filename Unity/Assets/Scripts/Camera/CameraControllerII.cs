@@ -20,6 +20,10 @@ using UnityEngine.Rendering.HighDefinition;
 // Ver. 0.04: 06/10/2025: Filipe Botelho
 // + null check for camera in ZoomCamera()
 //
+//
+// Ver. 0.05: 07/10/2025: Michael Vogl
+// + Added a None mode for when we don't want to track anything
+
 public class CameraControllerII : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -28,7 +32,8 @@ public class CameraControllerII : MonoBehaviour
         FollowPlayer,
         FollowTarget,
         OverworldMap,
-        DebugFocusObject
+        DebugFocusObject,
+        None,
     }
 
     //A struct to be used as constraints
@@ -46,7 +51,7 @@ public class CameraControllerII : MonoBehaviour
     }
 
     public ECameraControllerMode cameraMode;
-    public Transform activeTarget;
+    public Transform? activeTarget;
     public Vector3 targetRotation;
     private PlayerScript player;
     private Transform previousTarget;
@@ -97,6 +102,10 @@ public class CameraControllerII : MonoBehaviour
                 break;
 
             case ECameraControllerMode.DebugFocusObject:
+                break;
+
+            case ECameraControllerMode.None:
+                SetTarget(null);
                 break;
         }
 
