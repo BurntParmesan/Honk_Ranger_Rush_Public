@@ -230,11 +230,11 @@ public class GameUIController : MonoBehaviour
     //sets the UI keybind icons to match the keybind for the provided controller type
     void SetKeyBinds(ControllerType t)
     {
-        if (gameManager.allPlayers.Count > 0)
+        if (gameManager.playerInstance != null)
         {
-            if (gameManager.PlayerList[0]?.playerScript?.Controls != null)
+            if (gameManager.playerInstance?.playerScript?.Controls != null)
             {
-                var controls = gameManager.PlayerList[0].playerScript.Controls;
+                var controls = gameManager.playerInstance.playerScript.Controls;
                 var slotAAction = controls.asset["SlotA"];
                 var bindingIndex = slotAAction.GetBindingIndex(InputBinding.MaskByGroup(t.ToString()));
                 if (slotAAction != null)
@@ -307,7 +307,7 @@ public class GameUIController : MonoBehaviour
                     slot.RegisterCallback<FocusEvent>(delegate { Debug.Log("Slot focused"); SetSelectedItem(inventorySlot, false); });
                     slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes:"button").Where(x=>x.style.display == DisplayStyle.Flex).First()?.Focus(); });
 
-                    if(IsInventoryOpen && gameManager.PlayerList[0].playerScript.CurrentController == ControllerType.Controller && inventorySlot == SelectedItem)
+                    if(IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller && inventorySlot == SelectedItem)
                     {
                         slot.Focus();
                         slotFocused = true;
@@ -322,7 +322,7 @@ public class GameUIController : MonoBehaviour
         float sizeRatio = 1.0f / NumInventorySlotsPerRow;
         float sizePct = Mathf.Lerp(0, 100, sizeRatio);
         inventorySlotSize = Length.Percent(sizePct);
-        if (IsInventoryOpen && gameManager.PlayerList[0].playerScript.CurrentController == ControllerType.Controller && !slotFocused)
+        if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
             InventoryGrid.Children().First().Focus();
@@ -585,11 +585,11 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && gameManager.PlayerList[0].playerScript.CurrentController == ControllerType.Controller)
+            if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller)
             {
-                if (gameManager.PlayerList[0].inventorySlotA.isOccupied())
+                if (gameManager.playerInstance.inventorySlotA.isOccupied())
                 {
-                    SetSelectedItem(gameManager.PlayerList[0].inventorySlotA, true);
+                    SetSelectedItem(gameManager.playerInstance.inventorySlotA, true);
                     ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus();
                 }
             }
@@ -601,11 +601,11 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && gameManager.PlayerList[0].playerScript.CurrentController == ControllerType.Controller)
+            if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller)
             {
-                if (gameManager.PlayerList[0].inventorySlotB.isOccupied())
+                if (gameManager.playerInstance.inventorySlotB.isOccupied())
                 {
-                    SetSelectedItem(gameManager.PlayerList[0].inventorySlotB, true);
+                    SetSelectedItem(gameManager.playerInstance.inventorySlotB, true);
                     ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus();
                 }
 
