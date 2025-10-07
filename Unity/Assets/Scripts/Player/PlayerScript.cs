@@ -100,6 +100,10 @@ using UnityEngine.UI;
 // Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
+// Ver 0.0.22: 06/10/2025: Patrick McLaren
+// + Started work on the dash mechanic, added dash variables
+// TODO: we should probably discuss when we're gonna switch over to 0.1.x instead of sticking with 0.0.x. Maybe after the first release? Idk
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -175,6 +179,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public float dashCooldownDuration = 0.75f;
     private float dashTimer;
+    private Vector3 playerForwardVector;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -244,6 +249,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
 
         dashTimer = dashCooldownDuration;
+
+        playerForwardVector = transform.forward;
     }
 
     public void Init(PlayerInstance instance)
@@ -263,7 +270,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         myPlayerInstance.playerScript = this;
 
         //Initialize Controls
-      
+
         //This is for rebinds to make them work through player prefs
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
@@ -285,6 +292,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
+
+        if (playerVelocity != Vector3.zero)
+        {
+            playerForwardVector = playerVelocity.normalized;
+        }
+
+        // Draw debug stuff
+        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -461,10 +476,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         primaryAttackTriggered = true;
         controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
-            if (playerUI != null)
-            {
-                playerUI.OnSlotA(context);
-            }
+        if (playerUI != null)
+        {
+            playerUI.OnSlotA(context);
+        }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -481,19 +496,31 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
+        // I would complain about how much more time this is taking than I thought and how much time is gonna be required when it comes to port the system over to the new class system...
+        // ...but that would require actually having a working dash in the first place. -Patrick M
+
+        // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
         if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
+
+        // We want the player to sort of "lurch" in the direction we're facing, so player movement will be temporarily disabled.
         EGroundState tempState = groundState;
         SetGroundState(EGroundState.Disable);
-        float playerAngle = (ranger.transform.rotation.eulerAngles.y + transform.rotation.eulerAngles.y) * Mathf.Deg2Rad;
-        Debug.Log("angle: " + playerAngle);
-        Vector3 forceVector = new Vector3(Mathf.Cos(playerAngle), 0, Mathf.Sin(playerAngle)).normalized * dashDistance;
 
-        rigidbody.AddForce(forceVector, ForceMode.VelocityChange);
+        // Grab the angle the player is facing and create a movement vector based off it.
+        float playerAngle = transform.rotation.eulerAngles.y * Mathf.Deg2Rad;
+        Debug.Log("angle: " + playerAngle);
+        Vector3 forceVector = new Vector3(Mathf.Cos(playerAngle) * Mathf.Rad2Deg, 0, Mathf.Sin(playerAngle) * Mathf.Rad2Deg).normalized * dashDistance;
+        //playerVelocity = forceVector;
+
+        // Add the force for the dash.
+        //ApplyVelocity();
+        rigidbody.AddForce(playerForwardVector * dashDistance, ForceMode.VelocityChange);
 
         dashTimer = dashCooldownDuration;
         Debug.Log("Added dash force");
 
+        // Restore player movement.
         SetGroundState(tempState);
 
         //playerClass.UseAbility();
@@ -524,7 +551,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 playerUI.ToggleInventory();
             }
         }
-        
+
     }
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
