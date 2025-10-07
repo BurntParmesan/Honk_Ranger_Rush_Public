@@ -15,7 +15,8 @@ using Unity.Behavior;
 public enum EEnemyState
 {
     Inactive,
-    Active
+    Active,
+    Engaged
 }
 
 [BlackboardEnum]
