@@ -8,6 +8,9 @@ using JetBrains.Annotations;
 //
 // Ver 0.01: 17/09/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 06/10/2025: Thomas Rozon
+// + Added aggression meter
 
 public class EnemyInstance : MonoBehaviour, IHealth
 {

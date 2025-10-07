@@ -2,10 +2,11 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.AI;
 
 // File created: 23/09/2025:
 // Author: Thomas Rozon
-// This script is responsible for spawning enemies
+// This script is responsible for managing enemies
 //
 // Ver 0.01: 23/09/2025: Thomas Rozon
 // + Creation and implementation of script
@@ -21,6 +22,9 @@ using UnityEngine;
 //
 // Ver 0.05: 05/10/2025: Thomas Rozon
 // + Added a method to despawn all enemies
+//
+// Ver 0.06: 06/10/2025: Thomas Rozon
+// + Added a method to reset the aggression on all enemies
 
 public class EnemyManager : MonoBehaviour
 {
@@ -116,6 +120,7 @@ public class EnemyManager : MonoBehaviour
         foreach(GameObject enemy in enemies)
         {
             enemy.GetComponent<EnemyInstance>().AggresionMeter = 0;
+            enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }
 
