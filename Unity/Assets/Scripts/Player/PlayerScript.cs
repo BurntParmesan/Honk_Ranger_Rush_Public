@@ -100,6 +100,11 @@ using UnityEngine.UI;
 // Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
+// Ver. 0.0.22: 06 / 10 / 2025: Filipe Botelho
+// + interaction with exit level object
+// + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
+// + uiPickupPromt to be able to change the text prompt
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -189,6 +194,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //This will be replaced with real UI code by the UI people
     public Canvas uiItemPickupCanvas;
     public Text uiItemText;
+    public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
     public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
@@ -670,6 +676,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
             RefreshItemInteraction(true);
         }
+        //Ver. 0.0.22
+        if (hasInteracted && playerInteractionTrigger.ExitPresent())
+        {
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
+        }
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -690,6 +701,29 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+
+    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
+     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+    public void RefreshItemInteraction()
+    {
+        if (playerInteractionTrigger.ItemPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+            uiPickupPromt.text = "Press E to Pick Up";
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = "Exit Level";
+            uiPickupPromt.text = "Press E to Exit Level";
+        }
+        else
+        {
+            uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
 

@@ -489,7 +489,9 @@ MonoBehaviour:
   heldItem: {fileID: 0}
   uiItemPickupCanvas: {fileID: 5241894699541718382}
   uiItemText: {fileID: 7973102182257423931}
+  uiPickupPromt: {fileID: 4046059997259573764}
   uiItemIcon: {fileID: 8464762158189038369}
+  playerUI: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -796,6 +798,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   myPlayer: {fileID: 0}
   activeObject: {fileID: 0}
+  exitObject: {fileID: 0}
   objectDetectedMaterial: {fileID: 2100000, guid: e953ca18212d1b74db2c016447a97b30, type: 2}
   objectAbsentMaterial: {fileID: 2100000, guid: e562a6dd65018594ab96f6ba8afb2140, type: 2}
 --- !u!1 &5644867167191033803

@@ -1,28 +1,25 @@
 using UnityEngine;
 
+// File Created: 25/10/06
+// Author: Filipe Botelho
+// This file will Handle the logic for triggering the end of level and overworld map display
+//
+//TODO handle what happends to the player here (despawn,imune to dmg etc.) using gm
 public class EndLevelHandler : MonoBehaviour
 {
-    GameObject map;
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        map = GameObject.FindWithTag("OverworldMap");
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            GameObject manager = GameObject.FindWithTag("GameController");
-            other.transform.localPosition = manager.GetComponent<GameManager>().playerRespawnLocation;
-            map.GetComponent<OverworldMapContainer>().DisplayOverworldMap(true);
-        }
+       
+    }
+
+    public void TriggerEndLevel()
+    {
+        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
+        //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        map.ShowMap();
+        Destroy(player);
+        gm.PlayerList[0].ShouldRespawn = true;
     }
 }
