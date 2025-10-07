@@ -55,20 +55,23 @@ using UnityEngine;
 //
 // Ver. 0.13: 06/10/2025: Samuel Hogan
 // + Implemented scriptable object checking
+//
+// Ver. 0.14: 07/10/2025: Samuel Hogan
+// - Removed LevelParameters struct
 
 
-public struct LevelParamaters
-{
-    public int minTileCount;
-    public int maxTileCount;
+//public struct LevelParamaters
+//{
+//    public int minTileCount;
+//    public int maxTileCount;
 
-    public int minBranchCount;
-    public int maxBranchCount;
+//    public int minBranchCount;
+//    public int maxBranchCount;
 
-    public int minBranchDepth; // the minimum number of times a branch can subdivide
-    public int maxBranchDepth; // the maximum number of times a branch can subdivide
+//    public int minBranchDepth; // the minimum number of times a branch can subdivide
+//    public int maxBranchDepth; // the maximum number of times a branch can subdivide
 
-}
+//}
 
 public class LevelGenerator : MonoBehaviour
 {
