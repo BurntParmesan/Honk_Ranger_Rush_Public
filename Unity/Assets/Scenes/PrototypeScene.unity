@@ -1617,6 +1617,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    playerMaxHealth: 100
+    playerLives: 0
+    playerHealth: 0
+    id: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -1632,11 +1646,10 @@ MonoBehaviour:
   temp_alwaysLoadPlayer: 1
   gameState: 0
   DEBUG_START_ON_PLAY: 1
+  DEBUG_DONT_DESTROY_GAME_MANAGER: 1
   sceneMainMenu:
-    SceneName: 
     sceneName: Menu
   sceneGame:
-    SceneName: 
     sceneName: PrototypeScene
   UI: {fileID: 408553530}
   optionsUI: {fileID: 0}

@@ -94,6 +94,9 @@ using UnityEngine.UI;
 // Ver. 0.0.19: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
+// Ver. 0.0.19: 06/10/2025: Daniel Azevedo
+// + Commented Code
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -237,19 +240,24 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
-
+        //Get the players instance and share the players script with players instance
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
 
-        //DEBUG SETTING PLAYERS CLASS
+        //Get the player's class from the playerInstance
         if (playerClass == null && instance.PlayerClass != null)
             playerClass = instance.PlayerClass;
-
+        else if (playerClass == null && instance.PlayerClass == null)
+        {
+            //DEBUG Temporary for PrototypeScene
+            playerClass = new DashClass();
+        }
         //Player class init
         if (playerClass != null)
-        {
             playerClass.Init(instance.ClassScript);
-        }
+        else
+            Debug.Log("You done fuckd up -.- // playerClass was null");
+        
 
         //Initialize Controls
       
@@ -448,8 +456,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
-
     }
 
     public void OnSlotB(InputAction.CallbackContext context)

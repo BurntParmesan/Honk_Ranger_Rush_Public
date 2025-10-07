@@ -23,21 +23,25 @@ public abstract class PlayerClass
     public string className;
     public ClassColours classColour;
 
-    public void Init(PlayerClassScriptableObject scriptableClass) 
+    public void Init(PlayerClassScriptableObject scriptableClass)
     {
         myStats = new EntityStats();
-        
-        myStats.health += scriptableClass.healthBoost;
-        myStats.attack += scriptableClass.attackBoost;
-        myStats.stamina += scriptableClass.staminaBoost;
-        myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-        myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-        myStats.attackSpeed += scriptableClass.attackSpeedBoost;
-        myStats.movementSpeed += scriptableClass.movementSpeedBoost;
-        myStats.defence += scriptableClass.defenceBoost;
 
-        className = scriptableClass.className;
-        classColour = scriptableClass.classColour;
+        if (scriptableClass != null)
+        {
+            myStats.health += scriptableClass.healthBoost;
+            myStats.attack += scriptableClass.attackBoost;
+            myStats.stamina += scriptableClass.staminaBoost;
+            myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
+            myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
+            myStats.attackSpeed += scriptableClass.attackSpeedBoost;
+            myStats.movementSpeed += scriptableClass.movementSpeedBoost;
+            myStats.defence += scriptableClass.defenceBoost;
+
+            className = scriptableClass.className;
+            classColour = scriptableClass.classColour;
+        }
+
     }
 
     public abstract void UseAbility();
@@ -55,7 +59,7 @@ public class ShieldClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Shield Ability" + className);
-        
+
     }
 }
 public class StealthClass : PlayerClass

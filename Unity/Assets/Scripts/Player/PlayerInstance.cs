@@ -47,6 +47,8 @@ public class PlayerInstance : IHealth
     public PlayerClassScriptableObject ClassScript { get { return classScript; } set { classScript = value; } }
     private PlayerClassScriptableObject classScript;
 
+
+    //Moved This code to Init()
     //Constructor for this PlayerInstance
     //public PlayerInstance()
     //{
@@ -62,9 +64,6 @@ public class PlayerInstance : IHealth
         this.playerLives = 3;
         this.playerHealth = playerMaxHealth;
         this.shouldRespawn = true;
-        this.id = Random.RandomRange(0, 32768);
-
-        Debug.Log("i've been initialized. i am " + id.ToString());
     }
 
     public void Awake()

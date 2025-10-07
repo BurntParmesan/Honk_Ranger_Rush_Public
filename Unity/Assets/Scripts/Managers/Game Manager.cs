@@ -49,6 +49,9 @@ using UnityEngine.SceneManagement;
 // -Removed playerController references
 // +Added player and player getter
 
+//Ver. 0.07 30/09/2025: Daniel Azevedo
+// -Moved GameManager script to a manager folder
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -75,6 +78,7 @@ public class GameManager : MonoBehaviour
 
     //For debugging when the game starts from the game scene
     public bool DEBUG_START_ON_PLAY;
+    public bool DEBUG_DONT_DESTROY_GAME_MANAGER;
 
     [SerializeField] public SceneEntry sceneMainMenu;
     [SerializeField] public SceneEntry sceneGame;
@@ -93,9 +97,15 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+
+        if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
         {
-            Destroy(this.gameObject);
+
+            //This is to remove the second game manager when going into a new scene
+            if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+            {
+                Destroy(this.gameObject);
+            }
         }
 
         //If this is checked, it means that we're starting in the Game Scene and we need to set the state as active
@@ -107,13 +117,15 @@ public class GameManager : MonoBehaviour
 
     public void Awake()
     {
-        if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+        if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
         {
-            Destroy(this.gameObject);
-            Debug.Log("get fucked!");
-            return;
+            //This is to remove the second game manager when going into a new scene
+            if (DEBUG_START_ON_PLAY && (SceneManager.GetActiveScene().buildIndex == 2))
+            {
+                Destroy(this.gameObject);
+                return;
+            }
         }
-
         DontDestroyOnLoad(this.gameObject);
     }
 
