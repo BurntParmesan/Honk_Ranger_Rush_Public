@@ -39,7 +39,7 @@ public partial class IncreaseAggressionAction : Action
                 instance.AggresionMeter = 1000;
             }
 
-            Debug.Log(instance.AggresionMeter);
+            //Debug.Log(instance.AggresionMeter);
 
             return Status.Success;
         }

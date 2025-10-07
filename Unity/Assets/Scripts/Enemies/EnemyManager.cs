@@ -25,6 +25,9 @@ using UnityEngine.AI;
 //
 // Ver 0.06: 06/10/2025: Thomas Rozon
 // + Added a method to reset the aggression on all enemies
+//
+// Ver 0.07: 07/10/2025: Thomas Rozon
+// + Fixed the issue of enemies spanwing on entry and exit tiles
 
 public class EnemyManager : MonoBehaviour
 {
@@ -76,7 +79,8 @@ public class EnemyManager : MonoBehaviour
 
         foreach (LevelTile tile in level.Tiles)
         {
-            if (tile.transform.position != transform.position)
+            //if (tile.transform.position != transform.position)
+            if(tile.GetTileType() != ETileType.Entrance && tile.GetTileType() != ETileType.Exit)
             {
                 GameObject tempGO = null;
 
