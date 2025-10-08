@@ -2,9 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.AppUI.UI;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static TreeEditor.TreeEditorHelper;
 using Button = UnityEngine.UIElements.Button;
+using Random = UnityEngine.Random;
 
 // File Created: 25/09/13
 // Author: Filipe Botelho
@@ -122,6 +125,7 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement nodeArea;         //the area where the nodes and lines will spawn
     VisualElement gooseLine;        //the goose line that moves acros the map
     Button playerLocationNode;      //Track the players current node
+    [SerializeField] public LevelGenerator levelGeneratorPrefab;
     [Header("Biome Settings")]
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
     //Setup Data
@@ -171,7 +175,7 @@ public class OverworldMapHandler : MonoBehaviour
         defaultGooseLineMovementDelay = gooseLineMovementDelay;
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
-        StartCoroutine(LevelStart());
+        
         //create a VisualElement for each floor
         GenerateFloorAreas();
         //Create the map nodes for each floor
@@ -182,6 +186,10 @@ public class OverworldMapHandler : MonoBehaviour
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
         GenerateLineConnecters();
+        //default starting level
+       
+        //StartCoroutine(LevelStart(ENodeType.NormalCombat));
+        LevelStart(ENodeType.NormalCombat);
     }
 
     public void LoadNewMap(EBiome biome)
@@ -196,7 +204,7 @@ public class OverworldMapHandler : MonoBehaviour
         floorData = data.floorData;
         currentBiome = data.biome;
         mainScreenArea.AddToClassList("FadeOut");
-        StartCoroutine(LevelStart());
+        
         //create a VisualElement for each floor
         GenerateFloorAreas();
         //Create the map nodes for each floor
@@ -207,7 +215,9 @@ public class OverworldMapHandler : MonoBehaviour
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
         GenerateLineConnecters();
-
+        //LoadNewLevel(ENodeType.NormalCombat);
+        //StartCoroutine(LevelStart(ENodeType.NormalCombat));
+        LevelStart(ENodeType.NormalCombat);
     }
     OverworldMapScriptableObject SelectOverworldMapScriptableObject(EBiome biome)
     {
@@ -222,7 +232,17 @@ public class OverworldMapHandler : MonoBehaviour
         }
         return returnData;
     }
-
+    void LoadNewLevel(ENodeType nodeType)
+    {
+        LevelGenerator levelGen = Instantiate(levelGeneratorPrefab, new Vector3(0, 0, 0), quaternion.identity);
+        if (levelGen == null)
+        {
+            return;
+        }
+        //TODO levelGen.m_difficulty  = (Node type + floor number)
+        levelGen.Init(nodeType);
+        levelGen.GenerateLevel();
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -624,47 +644,53 @@ public class OverworldMapHandler : MonoBehaviour
     {
         mainScreenArea.AddToClassList("FadeOut");
         float animTime = 1.5f;
-        foreach (var item in paperMap.resolvedStyle.transitionDuration)
+        foreach (var time in paperMap.resolvedStyle.transitionDuration)
         {
-            animTime = item.value;
-        };
-
+            animTime = time.value;
+        }
         yield return new WaitForSeconds(animTime);
         GameManager gm= GameObject.FindFirstObjectByType<GameManager>();
-        switch (nodeType)
-        {
-            case ENodeType.NormalCombat:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.EliteCombat:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Goosed:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Boss:
-                gm.LoadScene(gm.sceneGame,true);
-                break;
-            case ENodeType.TimeTrial:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Rest:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Puzzle:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            default:
-                gm.LoadScene(gm.sceneGame);
-                break;
-        }
+        gm.LoadScene(gm.sceneGame);
+        //switch (nodeType)
+        //{
+        //    case ENodeType.NormalCombat:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    case ENodeType.EliteCombat:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    case ENodeType.Goosed:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    case ENodeType.Boss:
+        //        gm.LoadScene(gm.sceneGame,true);
+        //        break;
+        //    case ENodeType.TimeTrial:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    case ENodeType.Rest:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    case ENodeType.Puzzle:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //    default:
+        //        gm.LoadScene(gm.sceneGame);
+        //        break;
+        //}
        
-        StartCoroutine(LevelStart());
+        LevelStart(nodeType);
     }
     //create fade in effect on level load
-    IEnumerator LevelStart()
+    void LevelStart(ENodeType nodeType)
     {
-        yield return new WaitForSeconds(0.2f);
+        LoadNewLevel(nodeType);
+        float animTime = 1.5f;
+        foreach (var time in paperMap.resolvedStyle.transitionDuration)
+        {
+            animTime = time.value;
+        }
+        //yield return new WaitForSeconds(animTime);
         mainScreenArea.RemoveFromClassList("FadeOut");
     }
 }

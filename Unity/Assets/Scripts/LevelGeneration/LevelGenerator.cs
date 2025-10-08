@@ -1,3 +1,5 @@
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -58,6 +60,9 @@ using UnityEngine;
 //
 // Ver. 0.14: 07/10/2025: Samuel Hogan
 // - Removed LevelParameters struct
+//
+// Ver. 0.15: 08/10/2025: Filipe Botelho
+// + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 
 
 //public struct LevelParamaters
@@ -73,11 +78,20 @@ using UnityEngine;
 
 //}
 
+//
+[System.Serializable]
+public struct LevelTypes
+{
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public LevelData levelData;
+}
+
 public class LevelGenerator : MonoBehaviour
 {
 
-    public LevelData levelData;
+    LevelData levelData;
 
+    public List<LevelTypes> levelTypesList = new List<LevelTypes>();
 
     //LevelTileSelector levelTileSelector;
 
@@ -120,6 +134,38 @@ public class LevelGenerator : MonoBehaviour
 
     bool isGenerated = false;
 
+    public void Init(ENodeType nodeType)
+    {
+        levelData = SelectLevelDataScriptableObject(nodeType);
+        if (levelData != null)
+        {
+            m_minTileCount = levelData.minTileCount;
+            m_maxTileCount = levelData.maxTileCount;
+
+            m_minTurnCount = levelData.minTurnCount;
+            m_maxTurnCount = levelData.maxTurnCount;
+
+            m_minBranchCount = levelData.minBranchCount;
+            m_maxBranchCount = levelData.maxBranchCount;
+
+            m_minBranchDepth = levelData.minBranchDepth;
+            m_maxBranchDepth = levelData.maxBranchDepth;
+        }
+    }
+
+    LevelData SelectLevelDataScriptableObject(ENodeType nodeType)
+    {
+        LevelData returnData = new LevelData();
+        foreach (var data in levelTypesList)
+        {
+            if (data.nodeType == nodeType)
+            {
+                returnData = data.levelData;
+                break;
+            }
+        }
+        return returnData;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -129,55 +175,55 @@ public class LevelGenerator : MonoBehaviour
         //    //GenerateStraightLevel(numberOfTiles);
         //}
 
-        if (levelData != null)
-        {
-            m_minTileCount =    levelData.minTileCount;
-            m_maxTileCount =    levelData.maxTileCount;
+        //if (levelData != null)
+        //{
+        //    m_minTileCount =    levelData.minTileCount;
+        //    m_maxTileCount =    levelData.maxTileCount;
 
-            m_minTurnCount =    levelData.minTurnCount;
-            m_maxTurnCount =    levelData.maxTurnCount;
+        //    m_minTurnCount =    levelData.minTurnCount;
+        //    m_maxTurnCount =    levelData.maxTurnCount;
 
-            m_minBranchCount =  levelData.minBranchCount;   
-            m_maxBranchCount =  levelData.maxBranchCount;
+        //    m_minBranchCount =  levelData.minBranchCount;   
+        //    m_maxBranchCount =  levelData.maxBranchCount;
 
-            m_minBranchDepth =  levelData.minBranchDepth;
-            m_maxBranchDepth =  levelData.maxBranchDepth;
-        }
+        //    m_minBranchDepth =  levelData.minBranchDepth;
+        //    m_maxBranchDepth =  levelData.maxBranchDepth;
+        //}
     
 
 
 
-        if (temp_generateSnakeLevelOnStart)
-        {
-            int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
-            if(errorCode == 0)
-            {
-                Debug.Log("Level generated successfully");
-            }
-            else if(errorCode == 1)
-            {
-                Debug.Log("Error 1: Illegal parameters when generating level");
-            }
-            else if(errorCode == 2)
-            {
-                Debug.Log("Error 2: Level script component does not exist");
-            }
-            else if(errorCode == 3)
-            {
-                Debug.Log("Error 3: Tile selector component does not exist");
-            }
-            else
-            {
-                Debug.Log("Unkown Error when generating level");
-            }
+        //if (temp_generateSnakeLevelOnStart)
+        //{
+        //    int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
+        //    if(errorCode == 0)
+        //    {
+        //        Debug.Log("Level generated successfully");
+        //    }
+        //    else if(errorCode == 1)
+        //    {
+        //        Debug.Log("Error 1: Illegal parameters when generating level");
+        //    }
+        //    else if(errorCode == 2)
+        //    {
+        //        Debug.Log("Error 2: Level script component does not exist");
+        //    }
+        //    else if(errorCode == 3)
+        //    {
+        //        Debug.Log("Error 3: Tile selector component does not exist");
+        //    }
+        //    else
+        //    {
+        //        Debug.Log("Unkown Error when generating level");
+        //    }
             
-            //if (temp_success == false)
-            //{
-            //    int bp = 5;
-            //    bp += 4;
-            //    Debug.Log("level failed to generate");
-            //}
-        }
+        //    //if (temp_success == false)
+        //    //{
+        //    //    int bp = 5;
+        //    //    bp += 4;
+        //    //    Debug.Log("level failed to generate");
+        //    //}
+        //}
 
     }
 

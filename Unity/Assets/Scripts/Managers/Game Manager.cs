@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
@@ -107,8 +108,9 @@ public class GameManager : MonoBehaviour
     private PlayerClass currentPlayerClass;
     
     //for the Overworld Map and the biome to load
-    [SerializeField] public OverworldMapHandler OverworldMapPrefab;
+    [SerializeField] public OverworldMapHandler overworldMapPrefab;
     List<EBiome> availableBiomeList = new List<EBiome>();
+    EBiome currentBiome;
 
     private void Start()
     {
@@ -156,19 +158,14 @@ public class GameManager : MonoBehaviour
     }
     
     //Loads the given scene
-    public void LoadScene(SceneEntry sceneToLoad,bool loadNewMap=false)//Ver. 0.1
+    public void LoadScene(SceneEntry sceneToLoad)//Ver. 0.1
     {
         //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
         SceneManager.LoadScene(2);
-
+        
         if (sceneToLoad == sceneMainMenu)
         {
             SetGameState(EGameState.MainMenu);
-        }
-        else if (sceneToLoad == sceneGame && loadNewMap) 
-        {
-            InitializeNewOverworldMap();
-            SetGameState(EGameState.GameInactive);
         }
         else if (sceneToLoad == sceneGame)
         {
@@ -196,13 +193,14 @@ public class GameManager : MonoBehaviour
                 SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
+                SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 if (playerInstance == null)
                     playerInstance = new PlayerInstance();
 
                 playerInstance.Init();
 
                 StartCoroutine(SettingsUpdateCheck());
-
+                
                 //get level generator
                 GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
                 if (levelGenerator != null)
@@ -292,18 +290,19 @@ public class GameManager : MonoBehaviour
     }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-    void InitializeNewOverworldMap()
+    void InitializeNewOverworldMap(Scene arg0, LoadSceneMode arg1)
     {
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        EBiome chosenBiome = PickBiomeFromAvailableBiomes();
+        currentBiome = PickBiomeFromAvailableBiomes();
+   
         if (map != null)
         {
-            map.LoadNewMap(chosenBiome);
+            map.LoadNewMap(currentBiome);
         }
         else
         {
-            map = Instantiate(OverworldMapPrefab);
-            map.Init(chosenBiome);
+            map = Instantiate(overworldMapPrefab);
+            map.Init(currentBiome);
         }  
     }
     //Ver. 0.1
