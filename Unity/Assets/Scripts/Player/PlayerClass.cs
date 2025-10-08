@@ -45,10 +45,16 @@ public abstract class PlayerClass
     public abstract void SetIndividualStats();
 
     public abstract void UseAbility();
+
+    //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
+    public abstract void Update(float deltaTime);
+    public abstract void FixedUpdate(float fixedDeltaTime);
 }
 
 public class DashClass : PlayerClass
 {
+
+
     public override void SetIndividualStats()
     {
         //Stat boosts
@@ -63,6 +69,15 @@ public class DashClass : PlayerClass
 
         className = "Spring Breeze";
         classColour = ClassColours.red;
+    }
+
+    public override void Update(float deltaTime)
+    {
+        
+    }
+    public override void FixedUpdate(float fixedDeltaTime)
+    {
+
     }
 
     public override void UseAbility()
@@ -87,7 +102,14 @@ public class ShieldClass : PlayerClass
         className = "Formidable Oak";
         classColour = ClassColours.green;
     }
+    public override void Update(float deltaTime)
+    {
 
+    }
+    public override void FixedUpdate(float fixedDeltaTime)
+    {
+
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Shield Ability");
@@ -110,7 +132,14 @@ public class StealthClass : PlayerClass
         className = "Shady Brush";
         classColour = ClassColours.blue;
     }
+    public override void Update(float deltaTime)
+    {
 
+    }
+    public override void FixedUpdate(float fixedDeltaTime)
+    {
+
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
@@ -133,34 +162,43 @@ public class ParryClass : PlayerClass
         className = "Sharp Stone";
         classColour = ClassColours.purple;
     }
+    public bool isParryActive = false;
+    float parryWindowLength = 2.0f;
+    float parryTimer = 0.0f;
 
+    float parryCooldownLength = 2.0f;
+    float parryCooldownTimer = 0.0f;
+    public override void Update(float deltaTime)
+    {
+        if (isParryActive)
+        {
+            parryTimer -= deltaTime;
+            if (parryTimer <= 0.0f)
+            {
+                isParryActive = false;
+                Debug.Log("Parry is over, you can take damage now");
+                parryCooldownTimer = parryCooldownLength;
+            }
+        }
+        else
+        {
+            if (parryCooldownTimer > 0.0f)
+            {
+                parryCooldownTimer -= deltaTime;
+            }
+        }
+    }
+    public override void FixedUpdate(float fixedDeltaTime)
+    {
+
+    }
     public override void UseAbility()
     {
-        Debug.Log("Use Parry Ability");
-        //prevent movement
-        //check if projectile is about to impact with the player
-        //should do a short spherecast in the player's direction to find projectiles
-        Vector3 playerForward = Camera.main.transform.TransformDirection(playerScript.MoveVector);
-        playerForward.y = 0;
-
-        RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-        Debug.DrawLine(playerScript.transform.position, playerScript.transform.position + playerForward, Color.green);
-        //for this test, the ray is 2M long, it should be based on a stat probably
-        //same with the radius
-        //should add mask to only check for enemy projectiles
-        if (Physics.SphereCast(playerScript.transform.position, 1.0f, playerForward, out hitInfo, 2))
+        Debug.Log("Used Parry Ability");
+        if(parryCooldownTimer<= 0.0f)
         {
-            GameObject hitObject = hitInfo.collider.gameObject;
-            if (hitObject != null)
-            {
-                Rigidbody rb = hitObject.GetComponent<Rigidbody>();
-                if(rb != null)
-                {
-                    
-                }
-            }
-            //destroy the original
-            //create a new one with the inverted direction, and boosted damage
+            isParryActive = true;
+            parryTimer = parryWindowLength;
         }
 
     }

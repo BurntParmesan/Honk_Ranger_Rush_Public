@@ -17,6 +17,7 @@
 // +Added player class getter and setter
 
 using ItemInterfaces;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerInstance : IHealth
@@ -59,7 +60,22 @@ public class PlayerInstance : IHealth
     //Damage the player by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
-        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+        if (PlayerClass.IsConvertibleTo<ParryClass>(false))
+        {
+            ParryClass parryClass = PlayerClass as ParryClass;
+            if (parryClass.isParryActive)
+            {
+                //no damage, attack back
+            }
+            else
+            {
+                playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+            }
+        }
+        else
+        {
+            playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+        }
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
