@@ -807,15 +807,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalPosition.x
@@ -910,6 +910,7 @@ MonoBehaviour:
     rotationSpeed: 50
   - layerObject: {fileID: 2109769209}
     rotationSpeed: 25
+  skyboxScale: 1.5
 --- !u!1 &1248991880
 GameObject:
   m_ObjectHideFlags: 0
@@ -1126,6 +1127,7 @@ MonoBehaviour:
   cameraMode: 0
   activeTarget: {fileID: 1076405423}
   targetRotation: {x: 0, y: 25, z: 0}
+  playerOffset: 0.1
   zoomLimits:
     min: -15
     max: -5
@@ -1968,11 +1970,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 14.24
+      value: 0.194
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2055,11 +2057,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.00000096658
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 31.68
+      value: 0.194
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalRotation.w
