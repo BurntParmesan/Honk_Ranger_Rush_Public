@@ -10,6 +10,8 @@ using UnityEngine;
 // +Disabled the player instead of destroying it
 // -Removed what i just did lol ^ but added comments
 
+// Ver 0.0.5: 07/10/2025: Felix Turgeon
+// + Added call to disable player controls,to prevent input events firing to non-existent player
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -25,6 +27,7 @@ public class EndLevelHandler : MonoBehaviour
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         map.ShowMap();
         //Have the player despawn in gamemanager
+        player.GetComponent<PlayerScript>()?.DisableControls();
         Destroy(player);
         
         //CameraControllerII camera = GameObject.Find("Camera Rig").GetComponent<CameraControllerII>();

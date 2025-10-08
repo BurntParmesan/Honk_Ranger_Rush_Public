@@ -109,6 +109,8 @@ using UnityEngine.UI;
 // + Commented Code
 // + Added safety checks for after the scnene changes, the camera reference goes null sometimes
 
+// Ver. 0.0.24: 07/10/2025: Felix Turgeon
+// + Added  call to GameUIController.OnPlayerSpawned() in Init
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -286,7 +288,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
-        //InputUser.onChange += OnControlsChanged;
+        InputUser.onChange += OnControlsChanged;
+        //not sure if best approach, but the ui needs to know that the player spawned -FT
+        playerUI = GameObject.FindFirstObjectByType<GameUIController>();
+        playerUI?.OnPlayerSpawned();
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick

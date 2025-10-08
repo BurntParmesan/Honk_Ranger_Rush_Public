@@ -62,6 +62,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver 0.12 05/10/2025: Félix Turgeon
 //+UI now supports controller based navigation
+//
+//Ver 0.13 07/10/2025: Félix Turgeon
+//+Added a few null checks to prevent errors when switching levels
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -123,7 +126,7 @@ public class GameUIController : MonoBehaviour
     {
         //configuring health bar
         StatusBar.dataSource = gameManager.playerInstance;
-        gameManager.playerInstance.playerScript.playerUI = this;
+        //gameManager.playerInstance.playerScript.playerUI = this;
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
         SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
@@ -196,7 +199,7 @@ public class GameUIController : MonoBehaviour
     }
     void HandleInputChangedEvent(InputUser user, InputUserChange change, InputDevice device)
     {
-        if (device == null) return;
+        if (device == null || user == null) return;
         switch (change)
         {
             case InputUserChange.Added:
@@ -242,7 +245,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    if(controlPath != null)
+                    {
+                        SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
 
 
@@ -252,8 +258,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-
+                    if (controlPath != null)
+                    {
+                        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
 
                 //this action should probably be renamed, but I don't want to do that in this branch - FT
@@ -263,8 +271,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-
+                    if (controlPath != null)
+                    {
+                        ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
             }
         }
