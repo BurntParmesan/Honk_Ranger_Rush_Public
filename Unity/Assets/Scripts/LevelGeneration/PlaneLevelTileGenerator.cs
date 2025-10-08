@@ -96,14 +96,7 @@ public struct SEnviromentArea
     public Vector3 bottomBackRightCorner { get; set; }
 }
 
-public enum EBiome
-{ 
-    Forest,
-    Winter,
-    StJohn,
-    None,
-    MAX
-}
+
 public class PlaneLevelTileGenerator : MonoBehaviour
 {
     [Header("Biome Settings")]
@@ -159,13 +152,11 @@ public class PlaneLevelTileGenerator : MonoBehaviour
                 terrainPathIndex = 1;
                 terrainEnviromentIndex = 0;
                 break;
-            case EBiome.Winter:
+            case EBiome.Tundra:
                 terrainPathIndex = 3;
                 terrainEnviromentIndex = 2;
                 break;
             case EBiome.StJohn:
-                break;
-            case EBiome.None:
                 break;
             case EBiome.MAX:
                 break;

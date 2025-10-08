@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using static UnityEngine.GraphicsBuffer;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -56,6 +58,10 @@ using UnityEngine.SceneManagement;
 //Ver. 0.09 07/10/2025: Daniel Azevedo
 // -Moved GameManager script to a manager folder
 
+//Ver. 0.1 07/10/2025: Filipe Botelho
+// + added a default param for LoadScene to initialize a new map
+// + InitializeNewOverworldMap to create or load a new game map
+// + PickBiomeFromAvailableBiomes to pick from a list of biomes to load
 
 //Enum which tracks the game state
 public enum EGameState
@@ -99,6 +105,10 @@ public class GameManager : MonoBehaviour
     //Temp CurrentPlayerClass
     public PlayerClass PlayerClass { get { return currentPlayerClass; } set { currentPlayerClass = value; } }
     private PlayerClass currentPlayerClass;
+    
+    //for the Overworld Map and the biome to load
+    [SerializeField] public OverworldMapHandler OverworldMapPrefab;
+    List<EBiome> availableBiomeList = new List<EBiome>();
 
     private void Start()
     {
@@ -118,6 +128,17 @@ public class GameManager : MonoBehaviour
         {
             SetGameState(EGameState.GameActive);
         }
+
+        //initialize list with biomes
+        foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
+        {
+            if(biome==EBiome.MAX)
+            {
+                break;
+            }
+            availableBiomeList.Add(biome);
+        }
+        
     }
 
     public void Awake()
@@ -133,9 +154,9 @@ public class GameManager : MonoBehaviour
         }
         DontDestroyOnLoad(this.gameObject);
     }
-
+    
     //Loads the given scene
-    public void LoadScene(SceneEntry sceneToLoad)
+    public void LoadScene(SceneEntry sceneToLoad,bool loadNewMap=false)//Ver. 0.1
     {
         //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
         SceneManager.LoadScene(2);
@@ -143,6 +164,11 @@ public class GameManager : MonoBehaviour
         if (sceneToLoad == sceneMainMenu)
         {
             SetGameState(EGameState.MainMenu);
+        }
+        else if (sceneToLoad == sceneGame && loadNewMap) 
+        {
+            InitializeNewOverworldMap();
+            SetGameState(EGameState.GameInactive);
         }
         else if (sceneToLoad == sceneGame)
         {
@@ -172,6 +198,7 @@ public class GameManager : MonoBehaviour
             case (EGameState.GameActive):
                 if (playerInstance == null)
                     playerInstance = new PlayerInstance();
+
                 playerInstance.Init();
 
                 StartCoroutine(SettingsUpdateCheck());
@@ -262,6 +289,37 @@ public class GameManager : MonoBehaviour
         //gameSettings.HighContrastMode;
 
         gameSettings.settingsChanged = false;
+    }
+    //Ver. 0.1
+    //Initialize or load a New OverworldMap with a biome
+    void InitializeNewOverworldMap()
+    {
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        EBiome chosenBiome = PickBiomeFromAvailableBiomes();
+        if (map != null)
+        {
+            map.LoadNewMap(chosenBiome);
+        }
+        else
+        {
+            map = Instantiate(OverworldMapPrefab);
+            map.Init(chosenBiome);
+        }  
+    }
+    //Ver. 0.1
+    //used to pick from available biomes for map selection
+    EBiome PickBiomeFromAvailableBiomes()
+    {
+        EBiome returnBiome = new EBiome();
+        //TODO this assums that the last level is StJohn
+        if (availableBiomeList.Count == 1)
+        {
+            return EBiome.StJohn;
+        }
+        //randomize overworld map excluding last level
+        returnBiome = (EBiome)UnityEngine.Random.Range(0, availableBiomeList.Count);
+        availableBiomeList.Remove(returnBiome);
+        return returnBiome;
     }
 
     //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame

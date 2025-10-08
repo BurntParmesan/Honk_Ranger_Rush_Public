@@ -1,10 +1,11 @@
+
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "LevelData", menuName = "Scriptable Objects/LevelData")]
+[CreateAssetMenu(fileName = "LevelData", menuName = "Scriptable Objects/Level/LevelData")]
 
 public class LevelData : ScriptableObject
 {
-
+    public EBiome biome;
     public uint minTileCount = 7;
     public uint maxTileCount = 15;
 
