@@ -23,6 +23,12 @@
 // +Changed comment header for IHEALTH implementation to be bigger
 // +Added health checks to Damage() and SetHealth() to call Die() if health is 0 or lower
 // +Wrote Die() function to die properly
+// +Re-added proper null check so that the Custom Editor doesn't break when there is no item equipped
+// +Removed the player id variable as it was for testing only
+// +Removed all references to playerLives
+// +Redid all player health variables, renaming them to statX rather than playerStatX
+// +Added base const and runtime variables for each player stat
+// +Added getters and setters for each stat
 
 using ItemInterfaces;
 using UnityEngine;
@@ -36,21 +42,30 @@ public class PlayerInstance : IHealth
     [SerializeField] public Inventory playerInventory;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableStamina;
+    [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableHealth;
 
     //Player Health and Damage 
-    [SerializeField] private int playerMaxHealth = 100;
-    [SerializeField] private int playerSpeed = 100;
-    [SerializeField] private int playerStamina = 100;
-    [SerializeField] private int playerLives = 0;
-    [SerializeField] private int playerHealth = 0;
-    [SerializeField] private int playerAdditionalDamage = 0;
-    [SerializeField] private int playerAdditionalDefense = 0;
-    [SerializeField] private int playerHealthBuffer = 0;
-    [SerializeField] private int id = 0;
-    
+    [SerializeField] private const int statBaseMaxHealth = 100;                         //Scalar for the player's maximum health at a baseline of 100%
+    [SerializeField] private const int statBaseSpeed = 100;                             //Scalar for the player's base speed at a baseline of 100%
+    [SerializeField] private const int statBaseMaxStamina = 100;                        //Scalar for the player's base stamina at a baseline of 100%
+    [SerializeField] private const int statBaseDamage = 100;                            //Scalar for the player's base damage at a baseline of 100%
+    [SerializeField] private const int statBaseDefense = 100;                           //Scalar for the player's base defense at a baseline of 100%
+    [SerializeField] private const int statBaseExtraDamage = 0;                         //The player's extra damage on top of base damage as a full number
+    [SerializeField] private const int statBaseExtraHealth = 0;                         //The player's extra health on top of base health as a full number
+
+    [SerializeField] public int statMaxHealth { get; set; } = statBaseMaxHealth;        //The player's maximum health at runtime
+    [SerializeField] public int statMaxStamina { get; set; } = statBaseMaxStamina;      //The player's maximum stamina at runtime
+    [SerializeField] public int statStamina { get; set; } = statBaseMaxStamina;         //The player's current stamina in game
+    [SerializeField] public int statHealth { get; private set; } = statBaseMaxHealth;   //The player's current health in game
+    [SerializeField] public int statSpeed { get; set; } = statBaseSpeed;                //The player's speed multiplier in game
+    [SerializeField] public int statDamage { get; set; } = statBaseDamage;              //The player's damage multiplier in game
+    [SerializeField] public int statDefense { get; set; } = statBaseDefense;            //The player's defense multiplier in game
+    [SerializeField] public int statExtraDamage { get; set; } = statBaseExtraDamage;    //The player's extra damage on top of base damage at runtime
+    [SerializeField] public int statExtraHealth { get; set; } = statBaseExtraHealth;    //The player's extra health on top of base health at runtime
+
     private bool shouldRespawn = false;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
-    public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
 
     //Player Class
     public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
@@ -63,10 +78,20 @@ public class PlayerInstance : IHealth
         this.playerInventory = new Inventory();
         this.inventorySlotA = new InventorySlot();
         this.inventorySlotB = new InventorySlot();
+        this.inventorySlotConsumableStamina = new InventorySlot(8);
+        this.inventorySlotConsumableHealth = new InventorySlot(8);
 
-        this.playerLives = 3;
-        this.playerHealth = playerMaxHealth;
         this.shouldRespawn = true;
+
+        this.statMaxHealth = statBaseMaxHealth;
+        this.statMaxStamina = statBaseMaxStamina;
+        this.statStamina = statBaseMaxStamina;
+        this.statHealth = statBaseMaxHealth;
+        this.statSpeed = statBaseSpeed;
+        this.statDamage = statBaseDamage;
+        this.statDefense = statBaseDefense;
+        this.statExtraDamage = statBaseExtraDamage;
+        this.statExtraHealth = statBaseExtraHealth;
     }
 
     //////////////////////////////////////////////////////////
@@ -76,37 +101,37 @@ public class PlayerInstance : IHealth
     //Damage the player by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
-        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+        statHealth = Mathf.Clamp(statHealth - amount, 0, statMaxHealth);
 
-        if (playerHealth <= 0)
+        if (statHealth <= 0)
             Die();
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
     public void Heal(int amount)
     {
-        playerHealth = Mathf.Clamp(playerHealth + amount, 0, playerMaxHealth);
+        statHealth = Mathf.Clamp(statHealth + amount, 0, statMaxHealth);
     }
 
     //Directly set the player's health, clamped between 0 and 10Max Health
     public void SetHealth(int amount)
     {
-        playerHealth = Mathf.Clamp(amount, 0, playerMaxHealth);
+        statHealth = Mathf.Clamp(amount, 0, statMaxHealth);
 
-        if (playerHealth <= 0)
+        if (statHealth <= 0)
             Die();
     }
 
     //Get the player's health
     public int GetHealth()
     {
-        return playerHealth;
+        return statHealth;
     }
 
     //Get the player's max health
     public int GetMaxHealth()
     {
-        return playerMaxHealth;
+        return statMaxHealth;
     }
 
     //////////////////////////////////////////////////////////

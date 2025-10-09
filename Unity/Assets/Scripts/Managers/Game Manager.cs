@@ -102,7 +102,6 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-
         if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
         {
 
@@ -207,8 +206,6 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
-
-
 
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);

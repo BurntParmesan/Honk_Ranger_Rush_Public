@@ -60,7 +60,7 @@ public class GameUIConverters
 
         InventorySlotNameOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.itemInstance.Definition.itemName : "");
+            return (input.isOccupied() ? input.StoredItem.Definition.itemName : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotNameOrDefaultValue);
@@ -69,7 +69,7 @@ public class GameUIConverters
 
         InventorySlotDescOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.itemInstance.Definition.itemDescription : "");
+            return (input.isOccupied() ? input.StoredItem.Definition.itemDescription : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);

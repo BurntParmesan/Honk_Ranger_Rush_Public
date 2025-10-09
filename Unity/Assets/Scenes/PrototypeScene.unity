@@ -562,6 +562,8 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+    itemInstances: []
+    itemType: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
@@ -1421,20 +1423,27 @@ MonoBehaviour:
     inventorySlotA:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
     inventorySlotB:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
-    playerMaxHealth: 100
-    playerSpeed: 100
-    playerStamina: 100
-    playerLives: 0
-    playerHealth: 0
-    playerAdditionalDamage: 0
-    playerAdditionalDefense: 0
-    playerHealthBuffer: 0
-    id: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -1448,7 +1457,7 @@ MonoBehaviour:
     highContrastMode: 0
   playerRespawnLocation: {x: 0, y: 0.51, z: 0}
   temp_alwaysLoadPlayer: 1
-  gameState: 0
+  gameState: 4
   DEBUG_START_ON_PLAY: 1
   DEBUG_DONT_DESTROY_GAME_MANAGER: 1
   sceneMainMenu:
