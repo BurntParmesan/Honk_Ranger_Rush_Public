@@ -281,102 +281,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da45025a626122845a321fa22d048667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentBiome: 0
   distanceBetweenObjects: 1
-  enviromentDataList:
-  - enviromentPrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 5
-    minScale: 1.6
-    maxScale: 3.14
-  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
-    minSpawnNumber: 0
-    maxSpawnNumber: 2
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
-    minSpawnNumber: 2
-    maxSpawnNumber: 4
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 6291137167191515632, guid: 75017f03981759c469b208bff175a007, type: 3}
-    minSpawnNumber: 4
-    maxSpawnNumber: 6
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 518215550059639525, guid: 238105f90f5f3c04fb905b23f6323150, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 10
-    minScale: 1.6
-    maxScale: 2.2
+  tileDataList:
+  - biome: 0
+    tileScriptableObject: {fileID: 11400000, guid: 5b64247e1d5407e4788d711ac1e0564c, type: 2}
+  - biome: 1
+    tileScriptableObject: {fileID: 11400000, guid: cd75de2255a5fb24da4ee2d61d337963, type: 2}
+  - biome: 2
+    tileScriptableObject: {fileID: 11400000, guid: 1374ef20879b5794b864b96c296489ac, type: 2}
   ForceMatchingMainBoundary: 1
-  boundarySplinesList:
-  - boundarySplineContainer: {fileID: 6036377250319157727}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-      mainBoundaryProbabilityWeight: 80
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-      - {fileID: 3566014404151991367, guid: a5a9067b1240d4d489fc757343af4c4f, type: 3}
-      - {fileID: 4507516349708541732, guid: fae1149e5326d2b449c9b936feb65fd9, type: 3}
-    - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-      mainBoundaryProbabilityWeight: 30
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-      - {fileID: 1731640219205745869, guid: 3d65722b16cd7874eaa6a3ef8326b3b8, type: 3}
-  - boundarySplineContainer: {fileID: 4582128062841231702}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-      mainBoundaryProbabilityWeight: 80
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-      - {fileID: 3566014404151991367, guid: a5a9067b1240d4d489fc757343af4c4f, type: 3}
-      - {fileID: 4507516349708541732, guid: fae1149e5326d2b449c9b936feb65fd9, type: 3}
-    - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-      mainBoundaryProbabilityWeight: 30
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-      - {fileID: 1731640219205745869, guid: 3d65722b16cd7874eaa6a3ef8326b3b8, type: 3}
-  - boundarySplineContainer: {fileID: 2300367968919331467}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-      mainBoundaryProbabilityWeight: 80
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-      - {fileID: 3566014404151991367, guid: a5a9067b1240d4d489fc757343af4c4f, type: 3}
-      - {fileID: 4507516349708541732, guid: fae1149e5326d2b449c9b936feb65fd9, type: 3}
-    - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-      mainBoundaryProbabilityWeight: 30
-      interruptProbabilityWeight: 22
-      interruptPrefab:
-      - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-      - {fileID: 1731640219205745869, guid: 3d65722b16cd7874eaa6a3ef8326b3b8, type: 3}
-  - boundarySplineContainer: {fileID: 8548152416220628380}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 480508486944115868, guid: 8ca29c2ac1785c346afc4f77ed2a35a9, type: 3}
-      mainBoundaryProbabilityWeight: 71
-      interruptProbabilityWeight: 0
-      interruptPrefab: []
-    - mainBoundaryPrefab: {fileID: 2596145804250304186, guid: c3716ff9c02c78b4bb375186bae52fc7, type: 3}
-      mainBoundaryProbabilityWeight: 41
-      interruptProbabilityWeight: 0
-      interruptPrefab: []
-  - boundarySplineContainer: {fileID: 2615561128153601906}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 480508486944115868, guid: 8ca29c2ac1785c346afc4f77ed2a35a9, type: 3}
-      mainBoundaryProbabilityWeight: 70
-      interruptProbabilityWeight: 20
-      interruptPrefab:
-      - {fileID: 3566014404151991367, guid: 5a7e4a7b3d672ba45a4c102795cf5c0d, type: 3}
-    - mainBoundaryPrefab: {fileID: 2596145804250304186, guid: c3716ff9c02c78b4bb375186bae52fc7, type: 3}
-      mainBoundaryProbabilityWeight: 32
-      interruptProbabilityWeight: 18
-      interruptPrefab: []
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0

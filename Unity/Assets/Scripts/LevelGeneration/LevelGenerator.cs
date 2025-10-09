@@ -64,6 +64,11 @@ using UnityEngine;
 // Ver. 0.15: 08/10/2025: Filipe Botelho
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 // + moved spawn Enemies logic into it's own function
+//
+// Ver. 0.15: 08/10/2025: Filipe Botelho
+// + added currentBiome var to keep track of currently used biome
+// + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
+//
 
 //public struct LevelParamaters
 //{
@@ -134,9 +139,12 @@ public class LevelGenerator : MonoBehaviour
 
     bool isGenerated = false;
 
-    public void Init(ENodeType nodeType)
+    EBiome currentBiome;
+
+    public void Init(ENodeType nodeType, EBiome biome)
     {
         levelData = SelectLevelDataScriptableObject(nodeType);
+        currentBiome = biome;
         if (levelData != null)
         {
             m_minTileCount = levelData.minTileCount;
@@ -707,7 +715,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], orientation).GetComponent<LevelTile>();
+            LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
             newTile.SetOrientation(orientation);
             if (i == 0)
             {

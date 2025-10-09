@@ -26,8 +26,10 @@ using UnityEngine;
 // 
 // Ver. 0.06: 06/10/2025: Samuel Hogan
 // + fixed ChooseLevelTilePrefab function to set the tile type appropriately
-
-
+//
+// Ver. 0.07: 10/10/2025: Filipe Botelho
+// + added EBiome as a param to ChooseLevelTilePrefabto be passed to PlaneLevelTileGenerator
+//
 public class LevelTileSelector : MonoBehaviour
 {
 
@@ -62,7 +64,7 @@ public class LevelTileSelector : MonoBehaviour
         return levelTile;
     }
 
-    public GameObject ChooseLevelTilePrefab(ETileType tileType, int orientation = 0) // current chooses the only level Tile available at the moment, in future will choose algorythmically
+    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation = 0) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         GameObject levelTilePrefab = null;
         switch (tileType)
@@ -101,7 +103,7 @@ public class LevelTileSelector : MonoBehaviour
         PlaneLevelTileGenerator plbg;
         if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
         {
-            plbg.GenerateLevelTile();
+            plbg.GenerateLevelTile(biome);
         }
 
         levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
