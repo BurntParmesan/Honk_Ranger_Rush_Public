@@ -16,7 +16,7 @@ public enum EEnemyState
 {
     Inactive,
     Active,
-    Engaged
+    Dead
 }
 
 [BlackboardEnum]
