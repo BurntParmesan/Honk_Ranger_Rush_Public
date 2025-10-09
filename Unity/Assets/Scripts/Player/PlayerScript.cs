@@ -104,6 +104,9 @@ using UnityEngine.UI;
 // + Started work on the dash mechanic, added dash variables
 // TODO: we should probably discuss when we're gonna switch over to 0.1.x instead of sticking with 0.0.x. Maybe after the first release? Idk
 
+// Ver 0.0.23: 09/10/2025: Patrick McLaren
+// + Changed dash to instead be an instant teleport instead of adding force to the player.
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -303,6 +306,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // Draw debug stuff
         Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
+        RaycastHit hit;
+        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+        {
+            dashPosition = hit.point;
+        }
+        Debug.DrawLine(transform.position, dashPosition, Color.green);
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -507,22 +517,28 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        // I would complain about how much more time this is taking than I thought and how much time is gonna be required when it comes to port the system over to the new class system...
-        // ...but that would require actually having a working dash in the first place. -Patrick M
-
         // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
         if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
-        // We want the player to sort of "lurch" in the direction we're facing, so player movement will be temporarily disabled.
-        rigidbody.linearVelocity = Vector3.zero;
 
-        // Add the force for the dash.
-        //ApplyVelocity();
-        rigidbody.AddForce(playerForwardVector * dashDistance, ForceMode.Impulse);
+        // Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
+        RaycastHit hit;
+        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        // Cast the raycast, set the point of contact to the dashPosition
+        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+        {
+            dashPosition = hit.point;
+        }
 
-        dashTimer = dashCooldownDuration;
-        Debug.Log("Added dash force");
-        currentDashingTimer = dashDuration;
+        // BUT! Before we can teleport the player, we need to make sure the dash location isn't in the air
+        // Realistically this probably won't be an issue in the final product but hey, better safe than sorry
+        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+        {
+            return;
+        }
+
+        // Teleport the player to the dash position
+        transform.position = dashPosition;
 
         //playerClass.UseAbility();
     }
