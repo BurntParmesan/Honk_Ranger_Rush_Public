@@ -109,6 +109,8 @@ using UnityEngine.UI;
 // + Commented Code
 // + Added safety checks for after the scnene changes, the camera reference goes null sometimes
 
+// Ver. 0.0.24: 09 / 10 / 2025: Filipe Botelho
+// + added context.performed to function OnInteract 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -684,27 +686,30 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        bool hasInteracted = context.ReadValueAsButton();
-        if (hasInteracted && playerInteractionTrigger.ItemPresent())
+        if (context.performed)// Ver. 0.0.24
         {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+            bool hasInteracted = context.ReadValueAsButton();
+            if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
+                //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Debug.LogWarning("Player's inventory is full!");
+                }
 
-            RefreshItemInteraction(true);
-        }
-        //Ver. 0.0.22
-        if (hasInteracted && playerInteractionTrigger.ExitPresent())
-        {
-            playerInteractionTrigger.exitObject.TriggerEndLevel();
+                RefreshItemInteraction(true);
+            }
+            //Ver. 0.0.22
+            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            {
+                playerInteractionTrigger.exitObject.TriggerEndLevel();
+            }
         }
     }
 

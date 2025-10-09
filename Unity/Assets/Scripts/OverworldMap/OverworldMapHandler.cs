@@ -50,6 +50,11 @@ using Random = UnityEngine.Random;
 // 25/10/04: FB
 // ~ Refactor code to use UI toolkit
 //
+// 25/10/09: FB
+// + use SO data based on passed in param biome to generate map
+// + Hooked up Levelgenerator in GenerateNewLevel to generate a level based on the node type
+// ~ fixed line not clearing on new map
+//
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -108,6 +113,7 @@ public class ConnectedNodes
     public Button connectedNode2 { get; set; }
     public CustomLineElement connectingLine { get; set; }
 }
+//Current Biomes, list order matters
 public enum EBiome
 {
     Forest,
@@ -143,6 +149,7 @@ public class OverworldMapHandler : MonoBehaviour
     [Range(0, 10)]
     [SerializeField] int gooseLineMovementDelay = 2;//Delay the goose line from moving after picking a node
     EBiome currentBiome;
+    Color paperImageTint;
     int gooseArmyCurrentFloor = -1;                 //Track what floor the goose line is currently
     bool rangerActive = false;                      //used if the player is currently in a map node
     StyleLength defaultGooseLineWeight;
@@ -157,6 +164,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
         Instance = this;
     }
+    //initialize overworld map
     public void Init(EBiome biome)
     {
         OverworldMapScriptableObject data = SelectOverworldMapScriptableObject(biome);
@@ -167,9 +175,11 @@ public class OverworldMapHandler : MonoBehaviour
         }
         floorData = data.floorData;
         currentBiome = data.biome;
+        paperImageTint = data.imageTint;
         var root = GetComponent<UIDocument>().rootVisualElement;
         mapContainer = root.Q<VisualElement>("MapContainer");
         paperMap = root.Q<VisualElement>("PaperArea");
+        paperMap.style.unityBackgroundImageTintColor = paperImageTint;
         mainScreenArea = root.Q<VisualElement>("MainScreenArea");
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
@@ -189,7 +199,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
         GenerateLineConnecters();
     }
-
+    //Reset and load a new map based on Biome param
     public void LoadNewMap(EBiome biome)
     {
         ResetMap();
@@ -201,6 +211,8 @@ public class OverworldMapHandler : MonoBehaviour
         }
         floorData = data.floorData;
         currentBiome = data.biome;
+        paperImageTint = data.imageTint;
+        paperMap.style.unityBackgroundImageTintColor = paperImageTint;
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;
         //create a VisualElement for each floor
@@ -227,11 +239,13 @@ public class OverworldMapHandler : MonoBehaviour
         }
         return returnData;
     }
+    //called to generate a new level using the current node type set in the OnNodeClickHandler
     public void StartNewLevel()
     {
         GenerateNewLevel(currentNodeType);
         mainScreenArea.RemoveFromClassList("FadeOut");
     }
+    //generate a new level based on the node type param
     void GenerateNewLevel(ENodeType nodeType)
     {
         LevelGenerator levelGen = Instantiate(levelGeneratorPrefab, new Vector3(0, 0, 0), quaternion.identity);
@@ -535,6 +549,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
         //move goosearmy line
         {
+            //TODO
             //if the player clicked on a goosed node delay the army
             //if (nodeType == ENodeType.Goosed)
             //{
@@ -592,15 +607,22 @@ public class OverworldMapHandler : MonoBehaviour
             floorNodesList.Clear();
         if (nodeArea != null)
             nodeArea.Clear();
+        if (connectedNodesList != null && paperMap != null)
+        {
+            foreach (var connectedNodes in connectedNodesList)
+            {
+                paperMap.Add(connectedNodes.connectingLine);
+            }
+        }
         gooseArmyCurrentFloor = -1;
-        gooseLineMovementDelay = defaultGooseLineMovementDelay; //TODO create const
+        gooseLineMovementDelay = defaultGooseLineMovementDelay;
         rangerActive = false;
         if (floorNodesList != null)
-            floorNodesList.Clear(); //floor number and the list of nodes on said floor
+            floorNodesList.Clear();
         if(connectedNodesList != null)
-            connectedNodesList.Clear();               //ref class ConnectedNodes
+            connectedNodesList.Clear();
         if (hasPulseEffectRegistered != null)
-            hasPulseEffectRegistered.Clear();                         //list of nodes that has been given ToggleInClassList("PulseEffect")
+            hasPulseEffectRegistered.Clear();
         if (closedNodes != null)
             closedNodes.Clear();
         if(gooseLine != null)

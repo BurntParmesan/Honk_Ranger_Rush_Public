@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Forest_OverworldMap
   m_EditorClassIdentifier: 
   biome: 0
+  imageTint: {r: 0, g: 0.66666657, b: 0.023809588, a: 1}
   floorData:
   - floorName: Floor0
     numberOfNodesOnThisFloor: 3
@@ -28,31 +29,6 @@ MonoBehaviour:
       nodeProbabilityWeight: 10
     - nodeType: 2
       nodeProbabilityWeight: 30
-  - floorName: Floor2
-    numberOfNodesOnThisFloor: 3
-    nodeTypesForThisFloor:
-    - nodeType: 0
-      nodeProbabilityWeight: 80
-    - nodeType: 1
-      nodeProbabilityWeight: 10
-    - nodeType: 2
-      nodeProbabilityWeight: 30
-  - floorName: Floor3
-    numberOfNodesOnThisFloor: 3
-    nodeTypesForThisFloor:
-    - nodeType: 1
-      nodeProbabilityWeight: 100
-  - floorName: Floor4
-    numberOfNodesOnThisFloor: 4
-    nodeTypesForThisFloor:
-    - nodeType: 1
-      nodeProbabilityWeight: 10
-    - nodeType: 0
-      nodeProbabilityWeight: 80
-    - nodeType: 2
-      nodeProbabilityWeight: 40
-    - nodeType: 6
-      nodeProbabilityWeight: 10
   - floorName: Boss
     numberOfNodesOnThisFloor: 1
     nodeTypesForThisFloor:

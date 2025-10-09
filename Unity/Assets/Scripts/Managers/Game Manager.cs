@@ -63,6 +63,11 @@ using static UnityEngine.GraphicsBuffer;
 // + added a default param for LoadScene to initialize a new map
 // + InitializeNewOverworldMap to create or load a new game map
 // + PickBiomeFromAvailableBiomes to pick from a list of biomes to load
+// + moved spawing player logic from SetGameState into InitializeNewLevel to trigger when scene is done loading
+// + add LoadSceneAsync for future use
+// + overworldMapPrefab for the overworld map
+// + availableBiomeList to keep track of available biomes to pick from when generating a new map
+// + currentBiome keep track of the current biome
 
 //Enum which tracks the game state
 public enum EGameState
@@ -166,7 +171,8 @@ public class GameManager : MonoBehaviour
     {
         //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
         //SceneManager.LoadScene(2);
-        StartCoroutine(LoadSceneAsync(sceneToLoad));
+        SceneManager.LoadScene(sceneToLoad.sceneName);
+        //StartCoroutine(LoadSceneAsync(sceneToLoad));
 
         if (sceneToLoad == sceneMainMenu)
         {
@@ -204,27 +210,7 @@ public class GameManager : MonoBehaviour
                 SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
-                
-                OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-                if (map != null)
-                    map.StartNewLevel();
-                
-                if (playerInstance == null)
-                    playerInstance = new PlayerInstance();
-
-                playerInstance.Init();
-
-                StartCoroutine(SettingsUpdateCheck());
-
-                //get level generator
-                GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
-                if (levelGenerator != null)
-                {
-                    playerRespawnLocation = levelGenerator.transform.position;
-                    playerRespawnLocation.y += 0.5f;//playerPrefab.<BoxCollider>().size.y / 2.0f; 
-                }
-                //set player spawn
-                StartCoroutine(RespawnCheck());
+                SceneManager.sceneLoaded += InitializeNewLevel;
                 break;
         }
 
@@ -247,8 +233,6 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
-
-
 
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
         newPlayer.Init(playerToRespawn);
@@ -303,6 +287,7 @@ public class GameManager : MonoBehaviour
 
         gameSettings.settingsChanged = false;
     }
+    //Ver. 0.1
     IEnumerator LoadSceneAsync(SceneEntry sceneToLoad)
     {
         AsyncOperation loadSceneAsync = SceneManager.LoadSceneAsync(sceneToLoad.sceneName);
@@ -337,15 +322,49 @@ public class GameManager : MonoBehaviour
     EBiome PickBiomeFromAvailableBiomes()
     {
         EBiome returnBiome = new EBiome();
-        //TODO this assums that the last level is StJohn
-        if (availableBiomeList.Count == 1)
+        //If we want to randomize the first couple of map biomes
         {
-            return EBiome.StJohn;
+            ////TODO this assums that the last level is StJohn
+            //if (availableBiomeList.Count == 1)
+            //{
+            //    return EBiome.StJohn;
+            //}
+            ////randomize overworld map excluding last level
+            //returnBiome = (EBiome)UnityEngine.Random.Range(0, availableBiomeList.Count);
         }
-        //randomize overworld map excluding last level
-        returnBiome = (EBiome)UnityEngine.Random.Range(0, availableBiomeList.Count);
-        availableBiomeList.Remove(returnBiome);
+        if (availableBiomeList.Count > 0)
+        {
+            returnBiome = availableBiomeList[0];
+            availableBiomeList.Remove(returnBiome);
+        }
         return returnBiome;
+    }
+    //Ver. 0.1
+    //Initialize or load a New OverworldMap with a biome
+    void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)
+    {
+        SceneManager.sceneLoaded -= InitializeNewLevel;
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        if (map != null)
+            map.StartNewLevel();
+
+        if (playerInstance == null)
+            playerInstance = new PlayerInstance();
+
+        playerInstance.Init();
+
+        StartCoroutine(SettingsUpdateCheck());
+
+        //get level generator
+        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
+        if (levelGenerator != null)
+        {
+            playerRespawnLocation = levelGenerator.transform.position;
+            playerRespawnLocation.y += 0.5f;//playerPrefab.<BoxCollider>().size.y / 2.0f; 
+        }
+        //set player spawn
+        StartCoroutine(RespawnCheck());
+        
     }
     //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator SettingsUpdateCheck()
