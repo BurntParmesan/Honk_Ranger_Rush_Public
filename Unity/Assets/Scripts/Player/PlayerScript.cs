@@ -1,5 +1,6 @@
 using EditorStyles;
 using NUnit.Framework.Constraints;
+using System;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -105,12 +106,19 @@ using UnityEngine.UI;
 // + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
 // + uiPickupPromt to be able to change the text prompt
 
-// Ver. 0.0.23: 07/10/2025: Daniel Azevedo
+// Ver. 0.0.23: 06/10/2025: Félix Turgeon
+// + Added reference to playerscript in creation of PlayerClass
+
+// Ver. 0.0.24: 07/10/2025: Daniel Azevedo
 // + Commented Code
 // + Added safety checks for after the scnene changes, the camera reference goes null sometimes
 
-// Ver. 0.0.24: 07/10/2025: Felix Turgeon
+// Ver. 0.0.25: 07/10/2025: Felix Turgeon
 // + Added  call to GameUIController.OnPlayerSpawned() in Init
+
+// Ver. 0.0.26: 08/10/2025: Felix Turgeon
+// + Added TriggerParryAttack function for the parryClass to call
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -301,6 +309,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
+        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -336,6 +345,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             dashTimer -= Time.fixedDeltaTime;
         }
+        playerClass.FixedUpdate();
+
     }
 
     void UpdateGroundInfo()
@@ -502,7 +513,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        playerClass.UseAbility();
+        if (context.performed)
+        {
+            playerClass.UseAbility();
+        }
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -876,6 +890,37 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         return true;
     }
 
+    public void TriggerParryAttack(int amount)
+    {
+        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
+        //push enemy back a bit
+
+        Vector3 playerForward =ranger.transform.forward;
+        playerForward.y = 0;
+        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
+        Ray r = new Ray(transform.position, playerForward);
+            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+            {
+            if (hit.collider != null)
+            {
+                GameObject hitObject = hit.collider.gameObject;
+                EnemyInstance enemy;
+                try
+                {
+                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
+                    {
+                        Debug.Log("Get Parried Bozo");
+                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+                        enemy.Damage(amount);
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+            }
+        }
+    }
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///

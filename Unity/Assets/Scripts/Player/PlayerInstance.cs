@@ -16,7 +16,13 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added player class getter and setter
 
+// Ver 0.0.3: 08/10/2025: Félix Turgeon
+// +Updated Damage to check if player is parrying
+
+
+
 using ItemInterfaces;
+using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
@@ -76,7 +82,17 @@ public class PlayerInstance : IHealth
     //Damage the player by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
+        if (PlayerClass.IsConvertibleTo<ParryClass>(false))
+        {
+            ParryClass parryClass = PlayerClass as ParryClass;
+            if (parryClass.isParryActive)
+            {
+                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                return;
+            }
+        }
         playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
