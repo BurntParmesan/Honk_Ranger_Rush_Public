@@ -45,6 +45,11 @@ public class WeaponBase : ItemInstance
 
     // If ranged:
     // enum for ammuntiontype model- scriptableobject for mesh?
+    RangedProjectile projectile;
+    GameObject ammoPrefab;
+
+    //Owner
+    GameObject weaponHolder;
 
     // Getters
     public int DamagePerHit { get { return damagePerHit; }  }
@@ -54,6 +59,7 @@ public class WeaponBase : ItemInstance
     public E_WeaponRangeType RangeType { get { return rangeType; } }
     public E_WeaponState State { get { return state; } }
     public string WeaponName { get { return weaponName; } }
+
 
 
     //Constructor
@@ -71,6 +77,18 @@ public class WeaponBase : ItemInstance
         knockBack = weaponDefinition.knockBack;
         rangeType = (E_WeaponRangeType)weaponDefinition.weaponRangeType;
         weaponName = weaponDefinition.weaponName;
+        ammoPrefab = weaponDefinition.ammoPrefab;
+    }
+
+    public void OnFire(GameObject weaponHolder)
+    {
+        if (rangeType == E_WeaponRangeType.RangedProjectiles)
+        {
+            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
+            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            
+        }
     }
 
 }

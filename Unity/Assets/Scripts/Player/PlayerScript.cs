@@ -202,7 +202,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
 
     // Combat Variables //
-
+    bool hasFired = false;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -246,6 +246,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
+
+        attackState = E_AttackState.Idle;
     }
 
     public void Init(PlayerInstance instance)
@@ -457,11 +459,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        //Debug.Log("melee weapon");
+        Debug.Log("melee weapon");
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
+        //controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
             if (playerUI != null)
             {
@@ -781,6 +783,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             if (attackTimer >= usedWeapon.attackDurationSpeed)
             {
                 attackState = E_AttackState.Idle;
+                hasFired = false;
             }
 
             OnAttack(usedWeapon);
@@ -791,7 +794,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
-
+        //Debug.Log("Attack");
         if (activeWeapon.weaponRangeType == 1) //Close Range Melee
         {
             RaycastHit hitInfo = new RaycastHit(); //stores raycast info
@@ -826,6 +829,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
         {
+            if (hasFired == false)
+            {
+                Debug.Log("Fire Ranged");
+                ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
+                WeaponBase rangedWeapon = new WeaponBase(itemParams, activeWeapon);
+                rangedWeapon.OnFire(ranger);
+                hasFired = true;
+            }
             // spawn and shoot projectile from player.fwd
         }
 

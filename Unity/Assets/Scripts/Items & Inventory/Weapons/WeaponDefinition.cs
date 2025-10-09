@@ -23,4 +23,5 @@ public class WeaponDefinition : ItemDefinition
     public float attackDurationSpeed;
     public float knockBack;
     public string weaponName;
+    public GameObject ammoPrefab;
 }

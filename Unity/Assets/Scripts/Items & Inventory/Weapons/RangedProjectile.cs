@@ -18,15 +18,20 @@ public class RangedProjectile : MonoBehaviour
     private float speedPerTick;
     private int damageDealt;
     private float lifespan;     //Time in world before despawning if it doesnt hit
+    
 
-    public GameObject projectileMesh; //Assign projectile mesh according to weapon def
-
+    //public GameObject projectileMesh; //Assign projectile mesh according to weapon def
+    
     //Timer
     float lifeTimer;
 
     // Here's where stuff like rigidbody goes when that exists
 
-    public RangedProjectile(Vector3 direction, float speed, int damageDealt)
+    public RangedProjectile()
+    {
+    }
+
+    public void Init(Vector3 direction, float speed, int damageDealt)
     {
         this.direction = direction;
         this.speedPerTick = speed;
@@ -36,26 +41,22 @@ public class RangedProjectile : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        lifeTimer = 0;
         lifespan = 4;   // hardcode test number, can adjust later
-
+        Destroy(this.gameObject, lifespan);
     }
 
     // Update is called once per frame
     void Update()
     {
-        lifeTimer += Time.deltaTime;
-
-        if (lifeTimer > lifespan) 
-        {
-            DestroyProjectile();
-        }
+        //Vector3 projectilePosition = transform.position;
+        //projectilePosition = projectilePosition + (direction * speedPerTick);
+        transform.Translate(transform.forward * Time.deltaTime * speedPerTick);
     }
 
     void DestroyProjectile()
     {
         //Any cleanup and/or particle effects like explosions go here
-        Destroy(this);
+        Destroy(this.gameObject);
     }
 
     private void OnHitEnemy(int damage)

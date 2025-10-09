@@ -126,7 +126,7 @@ public class LevelGenerator : MonoBehaviour
             int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
             if(errorCode == 0)
             {
-                Debug.Log("Level generated successfully");
+                //Debug.Log("Level generated successfully");
             }
             else if(errorCode == 1)
             {
@@ -300,7 +300,7 @@ public class LevelGenerator : MonoBehaviour
             temp_randomizationIterations++;
         } while (safe == false);
 
-        Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
+        //Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
 
 
 
@@ -698,39 +698,39 @@ public class LevelGenerator : MonoBehaviour
 
         level.BakeNavMesh();
 
-        Debug.Log("Level length: " + m_numberOfTiles);
-        Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
-        Debug.Log("yeah");
-        Debug.Log("yup");
+        //Debug.Log("Level length: " + m_numberOfTiles);
+        //Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+        //Debug.Log("yeah");
+        //Debug.Log("yup");
         for (int i = 0; i < m_numberOfTiles; i++)
         {
-            Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
+            //Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
             switch (path[i])
             {
                 case ETileType.Straight:
                     {
-                        Debug.Log("Type: Straight");
+                        //Debug.Log("Type: Straight");
                         break;
                     }
                 case ETileType.Corner:
                     {
-                        Debug.Log("Type: Corner");
+                        //Debug.Log("Type: Corner");
                         break;
                     }
                 case ETileType.Entrance:
                     {
-                        Debug.Log("Type: Entrance (Straight)");
+                        //Debug.Log("Type: Entrance (Straight)");
                         break;
                     }
                 case ETileType.Exit:
                     {
-                        Debug.Log("Type: Exit (Straight)");
+                        //Debug.Log("Type: Exit (Straight)");
                         break;
                     }
                 default:
                     {
-                        Debug.Log("Other type or error");
+                        //Debug.Log("Other type or error");
                         break;
                     }
             }
@@ -739,27 +739,27 @@ public class LevelGenerator : MonoBehaviour
             {
                 case ETileJointDirection.North:
                     {
-                        Debug.Log("Direction: North (0)");
+                        //Debug.Log("Direction: North (0)");
                         break;
                     }
                 case ETileJointDirection.East:
                     {
-                        Debug.Log("Direction: East (1)");
+                        //Debug.Log("Direction: East (1)");
                         break;
                     }
                 case ETileJointDirection.South:
                     {
-                        Debug.Log("Direction: East (2)");
+                        //Debug.Log("Direction: East (2)");
                         break;
                     }
                 case ETileJointDirection.West:
                     {
-                        Debug.Log("Direction: West (3)");
+                        //Debug.Log("Direction: West (3)");
                         break;
                     }
                 default:
                     {
-                        Debug.Log("DIRECTION ERROR, OH NO, THIS IS BAD, IF YOU SEE THIS, SCREENSHOT ALL PREVIOUS MESSAGES ABOUT THIS LEVEL AND SEND IT TO HOGAN ALONG WITH A SCREENSHOT OF THE LEVEL FROM A TOP VIEW WITH POSITIVE Z IN THE TOP OF THE SCREEN, thanks");
+                        //Debug.Log("DIRECTION ERROR, OH NO, THIS IS BAD, IF YOU SEE THIS, SCREENSHOT ALL PREVIOUS MESSAGES ABOUT THIS LEVEL AND SEND IT TO HOGAN ALONG WITH A SCREENSHOT OF THE LEVEL FROM A TOP VIEW WITH POSITIVE Z IN THE TOP OF THE SCREEN, thanks");
                         break;
                     }
             }
