@@ -309,7 +309,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
-        playerClass.Update(Time.deltaTime);
+        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -345,7 +345,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             dashTimer -= Time.fixedDeltaTime;
         }
-        playerClass.FixedUpdate(Time.fixedDeltaTime);
+        playerClass.FixedUpdate();
 
     }
 

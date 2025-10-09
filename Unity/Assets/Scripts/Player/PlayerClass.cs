@@ -46,8 +46,8 @@ public abstract class PlayerClass
     public abstract void UseAbility();
 
     //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
-    public abstract void Update(float deltaTime);
-    public abstract void FixedUpdate(float fixedDeltaTime);
+    public abstract void Update();
+    public abstract void FixedUpdate();
 }
 
 public class DashClass : PlayerClass
@@ -57,11 +57,11 @@ public class DashClass : PlayerClass
         Init(scriptableClass);
     }
 
-    public override void Update(float deltaTime)
+    public override void Update()
     {
         
     }
-    public override void FixedUpdate(float fixedDeltaTime)
+    public override void FixedUpdate()
     {
 
     }
@@ -77,11 +77,11 @@ public class ShieldClass : PlayerClass
     {
         Init(scriptableClass);
     }
-    public override void Update(float deltaTime)
+    public override void Update()
     {
 
     }
-    public override void FixedUpdate(float fixedDeltaTime)
+    public override void FixedUpdate()
     {
 
     }
@@ -97,11 +97,11 @@ public class StealthClass : PlayerClass
     {
         Init(scriptableClass);
     }
-    public override void Update(float deltaTime)
+    public override void Update()
     {
 
     }
-    public override void FixedUpdate(float fixedDeltaTime)
+    public override void FixedUpdate()
     {
 
     }
@@ -126,11 +126,11 @@ public class ParryClass : PlayerClass
     float parryCooldownLength = 2.0f;
     float parryCooldownTimer = 0.0f;
     public float parryDamageModifier = 0.25f;
-    public override void Update(float deltaTime)
+    public override void Update()
     {
         if (isParryActive)
         {
-            parryTimer -= deltaTime;
+            parryTimer -= Time.deltaTime;
             if (parryTimer <= 0.0f)
             {
                 isParryActive = false;
@@ -144,7 +144,7 @@ public class ParryClass : PlayerClass
             {
                 if (parryCooldownTimer > 0.0f)
                 {
-                    parryCooldownTimer -= deltaTime;
+                    parryCooldownTimer -= Time.deltaTime;
                 }
                 else
                 {
@@ -153,7 +153,7 @@ public class ParryClass : PlayerClass
             }
         }
     }
-    public override void FixedUpdate(float fixedDeltaTime)
+    public override void FixedUpdate()
     {
 
     }
