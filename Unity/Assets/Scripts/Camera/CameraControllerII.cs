@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 // File Created: 25/09/2025
 // Author: Michael Vogl
@@ -15,7 +16,13 @@ using UnityEngine;
 // Ver. 0.03: 30/09/2025: Michael Vogl
 // +Removed ROTATION_INPUT and ZOOM_INPUT
 // +Rejiggled rotation functions to take input from the playerscript
-
+//
+// Ver. 0.04: 06/10/2025: Filipe Botelho
+// + null check for camera in ZoomCamera()
+//
+//
+// Ver. 0.05: 07/10/2025: Michael Vogl
+// + Added a None mode for when we don't want to track anything
 
 public class CameraControllerII : MonoBehaviour
 {
@@ -25,7 +32,8 @@ public class CameraControllerII : MonoBehaviour
         FollowPlayer,
         FollowTarget,
         OverworldMap,
-        DebugFocusObject
+        DebugFocusObject,
+        None,
     }
 
     //A struct to be used as constraints
@@ -43,7 +51,7 @@ public class CameraControllerII : MonoBehaviour
     }
 
     public ECameraControllerMode cameraMode;
-    public Transform activeTarget;
+    public Transform? activeTarget;
     public Vector3 targetRotation;
     private PlayerScript player;
     private Transform previousTarget;
@@ -95,6 +103,10 @@ public class CameraControllerII : MonoBehaviour
 
             case ECameraControllerMode.DebugFocusObject:
                 break;
+
+            case ECameraControllerMode.None:
+                SetTarget(null);
+                break;
         }
 
         if (!activeTarget)
@@ -132,6 +144,10 @@ public class CameraControllerII : MonoBehaviour
 
     public void ZoomCamera(float zoomIncrement = 0)
     {
+        if (myCamera == null)// Ver. 0.04
+        {
+            return;
+        }
         targetZoom += zoomIncrement;
         targetZoom = Mathf.Clamp(targetZoom, zoomLimits.min, zoomLimits.max);
 

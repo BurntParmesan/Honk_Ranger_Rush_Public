@@ -12,7 +12,7 @@ using Unity.Properties;
 // + Creation of script
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "BasicAttack", story: "Attack when [Agent] is within [Distance] of [Player]", category: "Action/Attack", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
+[NodeDescription(name: "BasicAttack", story: "Attack when [Agent] is within [Distance] of [Player]", category: "Action/Combat", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
 public partial class BasicAttackAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;

@@ -470,6 +470,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 962c8287baf999c4c97ab385b128f027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  myPlayerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    playerMaxHealth: 100
+    playerLives: 0
+    playerHealth: 0
+    id: 0
   ranger: {fileID: 5892536296869106643}
   CapsuleCollider: {fileID: 0}
   GroundMoveAccel: 10
@@ -489,7 +503,9 @@ MonoBehaviour:
   heldItem: {fileID: 0}
   uiItemPickupCanvas: {fileID: 5241894699541718382}
   uiItemText: {fileID: 7973102182257423931}
+  uiPickupPromt: {fileID: 4046059997259573764}
   uiItemIcon: {fileID: 8464762158189038369}
+  playerUI: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -796,6 +812,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   myPlayer: {fileID: 0}
   activeObject: {fileID: 0}
+  exitObject: {fileID: 0}
   objectDetectedMaterial: {fileID: 2100000, guid: e953ca18212d1b74db2c016447a97b30, type: 2}
   objectAbsentMaterial: {fileID: 2100000, guid: e562a6dd65018594ab96f6ba8afb2140, type: 2}
 --- !u!1 &5644867167191033803

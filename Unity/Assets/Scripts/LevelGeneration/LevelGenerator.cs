@@ -44,25 +44,73 @@ using UnityEngine;
 // Ver. 0.11: 02/10/2025: Samuel Hogan
 // + added null check to isGenerated test, how isGenerated got here still unclear
 // + replaced all instances of "block" with "tile"
+//
+// Ver. 0.12: 05/10/2025: Samuel Hogan
+// + restructured member variables
+// + renamed GenerateSnakeLevel to GenerateLevel and removed arguments
+// + replaced all use of "length" in GenerateLevel with "m_numberOfTiles"
+// + level length and number of turns are now randomized
+// + changed GenerateLevel from bool to int and created error codes
+// - removed straight level generation
+//
+// Ver. 0.13: 06/10/2025: Samuel Hogan
+// + Implemented scriptable object checking
+//
+// Ver. 0.14: 07/10/2025: Samuel Hogan
+// - Removed LevelParameters struct
+
+
+//public struct LevelParamaters
+//{
+//    public int minTileCount;
+//    public int maxTileCount;
+
+//    public int minBranchCount;
+//    public int maxBranchCount;
+
+//    public int minBranchDepth; // the minimum number of times a branch can subdivide
+//    public int maxBranchDepth; // the maximum number of times a branch can subdivide
+
+//}
 
 public class LevelGenerator : MonoBehaviour
 {
+
+    public LevelData levelData;
+
+
     //LevelTileSelector levelTileSelector;
 
     //public GameObject StraightTilePrefab;
 
-    public int numberOfTiles = 5;
+    public uint m_minTileCount = 7;
+    public uint m_maxTileCount = 15;
 
-    public float tileScale = 1.0f;
+    public uint m_minTurnCount = 0;
+    public uint m_maxTurnCount = 10;
 
-    public bool generateStraightLevelOnStart = false;
-    public bool generateSnakeLevelOnStart = false;
+    public uint m_minBranchCount = 0;
+    public uint m_maxBranchCount = 3;
+
+    public uint m_minBranchDepth = 0;
+    public uint m_maxBranchDepth = 2;
+
+    public uint m_difficulty = 1;
 
 
-    public int temp_SnakeLength = 10;
-    public int temp_SnakeTurns = 4;
+    public int m_numberOfTiles;
+    public int m_numberOfTurns;
 
-    public bool temp_fixedExitTile = true; // if true, turns cannot be greater than OR equal to length
+    public float m_tileScale = 1.0f;
+
+    //public bool generateStraightLevelOnStart = false;
+    public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
+
+
+    //public int temp_SnakeLength = 10;
+    //public int temp_SnakeTurns = 4;
+
+    //public bool temp_fixedExitTile = true; // if true, turns cannot be greater than OR equal to length
 
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
@@ -75,20 +123,60 @@ public class LevelGenerator : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // for now we will generate a level straight away
-        if (generateStraightLevelOnStart)
-        {
-            GenerateStraightLevel(numberOfTiles);
-        }
+        //// for now we will generate a level straight away
+        //if (generateStraightLevelOnStart)
+        //{
+        //    //GenerateStraightLevel(numberOfTiles);
+        //}
 
-        if (generateSnakeLevelOnStart)
+        if (levelData != null)
         {
-            bool temp_succ = GenerateSnakeLevel(temp_SnakeLength, temp_SnakeTurns);
-            if (temp_succ == false)
+            m_minTileCount =    levelData.minTileCount;
+            m_maxTileCount =    levelData.maxTileCount;
+
+            m_minTurnCount =    levelData.minTurnCount;
+            m_maxTurnCount =    levelData.maxTurnCount;
+
+            m_minBranchCount =  levelData.minBranchCount;   
+            m_maxBranchCount =  levelData.maxBranchCount;
+
+            m_minBranchDepth =  levelData.minBranchDepth;
+            m_maxBranchDepth =  levelData.maxBranchDepth;
+        }
+    
+
+
+
+        if (temp_generateSnakeLevelOnStart)
+        {
+            int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
+            if(errorCode == 0)
             {
-                int bp = 5;
-                bp += 4;
+                Debug.Log("Level generated successfully");
             }
+            else if(errorCode == 1)
+            {
+                Debug.Log("Error 1: Illegal parameters when generating level");
+            }
+            else if(errorCode == 2)
+            {
+                Debug.Log("Error 2: Level script component does not exist");
+            }
+            else if(errorCode == 3)
+            {
+                Debug.Log("Error 3: Tile selector component does not exist");
+            }
+            else
+            {
+                Debug.Log("Unkown Error when generating level");
+            }
+            
+            //if (temp_success == false)
+            //{
+            //    int bp = 5;
+            //    bp += 4;
+            //    Debug.Log("level failed to generate");
+            //}
         }
 
     }
@@ -98,7 +186,7 @@ public class LevelGenerator : MonoBehaviour
     {
         if (!isGenerated)
         {
-            Debug.Log("Level Generator");
+            //Debug.Log("Level Generator");
             EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
             if (enemyManager != null)
             {
@@ -108,103 +196,161 @@ public class LevelGenerator : MonoBehaviour
         }
     }
 
-
-    public bool GenerateStraightLevel(int length = 5)
+    public void AdjustParametersByDifficulty()
     {
-        if (length <= 1)
-        {
-            // levels with a length of 1 are invalid at this point
-            return false;
-        }
-
-        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
-        if (TileSelector == null)
-        {
-            // something went wrong, LevelTileSelector does not exist when it should
-            int bp = 5;
-            bp += 3;
-            return false;
-        }
-
-        // create and initialize a new level
-
-        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
-        Level level = levelGO.GetComponent<Level>();
-        if (level == null)
-        {
-            return false;
-        }
-        level.InitializeLevel(length);
-
-
-        // generate entrance tile
-        //GameObject startTileGO = Instantiate(TileSelector.ChooseLevelTilePrefab(ETileType.Straight), Vector3.zero, Quaternion.identity);
-        //levelTileSelector.ChooseLevelTile(ETileType.Straight); // TODO: implement random Tile of type selector
-
-        LevelTile startTile = TileSelector.ChooseLevelTilePrefab(ETileType.Straight).GetComponent<LevelTile>();
-
-        // create the entrance joint (functionality to be implemented)
-        startTile.SetSouthSide(ETileJointType.Entrance);
-
-        level.AddTile((length + 1) / 2, (length + 1) / 2, 0, startTile);
-
-        // generate centre tiles
-        for (int i = 1; i < length - 1; i++)
-        {
-            LevelTile midTile = TileSelector.ChooseLevelTilePrefab(ETileType.Straight).GetComponent<LevelTile>();
-
-            //GameObject levelTile = Instantiate(TileSelector.ChooseLevelTilePrefab(ETileType.Straight), Vector3.zero, Quaternion.identity);
-
-            //LevelTile levelTileMesh = levelTile.GetComponent<LevelTile>();
-
-            level.AddTile((length + 1) / 2, (length + 1) / 2 + i, i, midTile);
-        }
-
-
-        // generate exit tile
-        LevelTile endTile = TileSelector.ChooseLevelTilePrefab(ETileType.Exit).GetComponent<LevelTile>();
-
-        // create the exit joint (functionality to be implemented)
-        endTile.SetNorthSide(ETileJointType.Exit);
-
-        level.AddTile((length + 1) / 2, (length + 1) / 2 + length - 1, length - 1, endTile);
-
-        // catches illegal scales
-        if (tileScale <= 0)
-        {
-            tileScale = 1.0f;
-        }
-
-        // ensure Tiles are in the correct world positions
-        level.PositionTiles(this, tileScale);
-        return true;
+        Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
     }
 
-    public bool GenerateSnakeLevel(int length, int turnCount)
+    //public bool GenerateStraightLevel(int length = 5)
+    //{
+    //    if (length <= 1)
+    //    {
+    //        // levels with a length of 1 are invalid at this point
+    //        return false;
+    //    }
+
+    //    LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+    //    if (TileSelector == null)
+    //    {
+    //        // something went wrong, LevelTileSelector does not exist when it should
+    //        int bp = 5;
+    //        bp += 3;
+    //        return false;
+    //    }
+
+    //    // create and initialize a new level
+
+    //    GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+    //    Level level = levelGO.GetComponent<Level>();
+    //    if (level == null)
+    //    {
+    //        return false;
+    //    }
+    //    level.InitializeLevel(length);
+
+
+    //    // generate entrance tile
+    //    //GameObject startTileGO = Instantiate(TileSelector.ChooseLevelTilePrefab(ETileType.Straight), Vector3.zero, Quaternion.identity);
+    //    //levelTileSelector.ChooseLevelTile(ETileType.Straight); // TODO: implement random Tile of type selector
+
+    //    LevelTile startTile = TileSelector.ChooseLevelTilePrefab(ETileType.Straight).GetComponent<LevelTile>();
+
+    //    // create the entrance joint (functionality to be implemented)
+    //    startTile.SetSouthSide(ETileJointType.Entrance);
+
+    //    level.AddTile((length + 1) / 2, (length + 1) / 2, 0, startTile);
+
+    //    // generate centre tiles
+    //    for (int i = 1; i < length - 1; i++)
+    //    {
+    //        LevelTile midTile = TileSelector.ChooseLevelTilePrefab(ETileType.Straight).GetComponent<LevelTile>();
+
+    //        //GameObject levelTile = Instantiate(TileSelector.ChooseLevelTilePrefab(ETileType.Straight), Vector3.zero, Quaternion.identity);
+
+    //        //LevelTile levelTileMesh = levelTile.GetComponent<LevelTile>();
+
+    //        level.AddTile((length + 1) / 2, (length + 1) / 2 + i, i, midTile);
+    //    }
+
+
+    //    // generate exit tile
+    //    LevelTile endTile = TileSelector.ChooseLevelTilePrefab(ETileType.Exit).GetComponent<LevelTile>();
+
+    //    // create the exit joint (functionality to be implemented)
+    //    endTile.SetNorthSide(ETileJointType.Exit);
+
+    //    level.AddTile((length + 1) / 2, (length + 1) / 2 + length - 1, length - 1, endTile);
+
+    //    // catches illegal scales
+    //    if (tileScale <= 0)
+    //    {
+    //        tileScale = 1.0f;
+    //    }
+
+    //    // ensure Tiles are in the correct world positions
+    //    level.PositionTiles(this, tileScale);
+    //    return true;
+    //}
+
+    public int GenerateLevel(/*int length, int turnCount*/)
     {
-        if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitTile && turnCount >= length)) // ensure no illegal paramaters are in play
+        //if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitTile && turnCount >= length)) // ensure no illegal paramaters are in play
+        //{
+        //    return false;
+        //}
+
+
+        // check that parameters are safe
+
+        if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
+            m_minTileCount <= 1 ||                      // make sure minimum length is at least 2
+            m_minTurnCount > m_maxTurnCount ||          // make sure min and max are in the right order
+            m_maxTurnCount > m_maxTileCount - 2 ||      // make sure there cannot be more turns than there are tiles
+            m_minBranchCount > m_maxBranchCount ||      // make sure min and max are in the right oreder
+            m_maxBranchCount > m_minTileCount - 2 ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
+            m_minBranchDepth > m_maxBranchDepth ||      // make sure min and max are in the right order
+            m_maxBranchDepth > m_minTileCount / 2)      // would result in a level being too wide compared to length
         {
-            return false;
+            return 1;
         }
 
-        int corners = turnCount; // set turn number
-        int straights = length - turnCount; // set straight number
-        if (temp_fixedExitTile) // if the last Tile is fixed as an exit, remove one straight Tile from the "deck"
+        bool safe = true;
+
+        int temp_randomizationIterations = 0;
+
+        //int length = 0;
+        //int turnCount = 0;
+
+        do
         {
-            straights--;
-        }
+            m_numberOfTiles = Random.Range((int)m_minTileCount, (int)m_maxTileCount);
 
-
-        ETileType[] path = new ETileType[length];
-        ETileJointDirection[] criticalPath = new ETileJointDirection[length];
-
-        for (int i = 0; i < length; i++) // determine order of straight and corner Tiles
-        {
-            if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
+            if (m_maxTurnCount > m_numberOfTiles - 2)
             {
-                path[i] = ETileType.Exit;
-                continue;
+                m_numberOfTurns = Random.Range((int)m_minTurnCount, m_numberOfTiles - 2);
             }
+            else
+            {
+                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_maxTurnCount);
+            }
+
+            if (m_numberOfTurns >= m_numberOfTiles - 1)
+            {
+                safe = false;
+            }
+            else
+            {
+                safe = true;
+            }
+
+            temp_randomizationIterations++;
+        } while (safe == false);
+
+        Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
+
+
+
+
+        int corners = m_numberOfTurns; // set turn number
+        int straights = m_numberOfTiles - m_numberOfTurns - 2; // set straight number
+        //if (temp_fixedExitTile) // if the last Tile is fixed as an exit, remove one straight Tile from the "deck"
+        //{
+        //    straights--;
+        //}
+
+
+        ETileType[] path = new ETileType[m_numberOfTiles];
+        ETileJointDirection[] criticalPath = new ETileJointDirection[m_numberOfTiles];
+
+        path[0] = ETileType.Entrance;
+
+        for (int i = 1; i < m_numberOfTiles - 1; i++) // determine order of straight and corner Tiles
+        {
+            //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
+            //{
+            //    path[i] = ETileType.Exit;
+            //    continue;
+            //}
             if (corners == 0)
             {
                 path[i] = ETileType.Straight;
@@ -234,6 +380,8 @@ public class LevelGenerator : MonoBehaviour
             }
         }
 
+        path[m_numberOfTiles - 1] = ETileType.Exit;
+
 
         // generate a path that does not overlap with itself
 
@@ -245,7 +393,7 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         if (level == null)
         {
-            return false;
+            return 2;
         }
 
         bool success = true;
@@ -255,15 +403,15 @@ public class LevelGenerator : MonoBehaviour
             direction = ETileJointDirection.North;
             success = true; // bool must be reset each attempt
 
-            level.InitializeLevel(length);
-            level.CachePosition((length + 1) / 2, (length + 1) / 2); // first position is fixed as center of map
-            Vector2Int nextTile = new Vector2Int((length + 1) / 2, (length + 1) / 2);
+            level.InitializeLevel(m_numberOfTiles);
+            level.CachePosition((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2); // first position is fixed as center of map
+            Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
 
 
-            for (int i = 0; i < length; i++) // attempt to generate a level
+            for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
             {
 
-                if (path[i] == ETileType.Straight || path[i] == ETileType.Exit) // if the current Tile is straight, continue in the same current direction for the next Tile
+                if (path[i] == ETileType.Straight || path[i] == ETileType.Entrance || path[i] == ETileType.Exit) // if the current Tile is straight, continue in the same current direction for the next Tile
                 {
                     switch (direction)
                     {
@@ -412,24 +560,24 @@ public class LevelGenerator : MonoBehaviour
 
         } while (success == false);
 
-        if (temp_fixedExitTile)
-        {
-            path[length - 1] = ETileType.Exit;
-        }
+        //if (temp_fixedExitTile)
+        //{
+        //    path[length - 1] = ETileType.Exit;
+        //}
 
 
         // instantiate Tiles
-        Vector2Int pos = new Vector2Int((length + 1) / 2, (length + 1) / 2); // start position on map
+        Vector2Int pos = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2); // start position on map
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
 
         if (TileSelector == null)
         {
-            return false;
+            return 3;
         }
 
         TileSelector.SetLevel(level);
 
-        for (int i = 0; i < length; i++)
+        for (int i = 0; i < m_numberOfTiles; i++)
         {
             int orientation = 0; // initialize orientation
             ETileJointDirection lastDirection = ETileJointDirection.North; // initialize last direction
@@ -442,7 +590,7 @@ public class LevelGenerator : MonoBehaviour
                 lastDirection = criticalPath[i - 1]; // determine last direction
             }
 
-            if (path[i] == ETileType.Straight || path[i] == ETileType.Exit)
+            if (path[i] == ETileType.Straight || path[i] == ETileType.Entrance || path[i] == ETileType.Exit)
             {
                 orientation = (int)criticalPath[i];
             }
@@ -537,7 +685,7 @@ public class LevelGenerator : MonoBehaviour
                     }
             }
 
-            if (i == length)
+            if (i == m_numberOfTiles)
             {
                 switch (criticalPath[i])
                 {
@@ -566,18 +714,84 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // catches illegal scales
-        if (tileScale <= 0)
+        if (m_tileScale <= 0)
         {
-            tileScale = 1.0f;
+            m_tileScale = 1.0f;
         }
 
         // ensure Tiles are in the correct world positions
-        level.PositionTiles(this, tileScale);
+        level.PositionTiles(this, m_tileScale);
 
         level.BakeNavMesh();
 
+        Debug.Log("Level length: " + m_numberOfTiles);
+        Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+        Debug.Log("yeah");
+        Debug.Log("yup");
+        for (int i = 0; i < m_numberOfTiles; i++)
+        {
+            Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
-        return true;
+            switch (path[i])
+            {
+                case ETileType.Straight:
+                    {
+                        Debug.Log("Type: Straight");
+                        break;
+                    }
+                case ETileType.Corner:
+                    {
+                        Debug.Log("Type: Corner");
+                        break;
+                    }
+                case ETileType.Entrance:
+                    {
+                        Debug.Log("Type: Entrance (Straight)");
+                        break;
+                    }
+                case ETileType.Exit:
+                    {
+                        Debug.Log("Type: Exit (Straight)");
+                        break;
+                    }
+                default:
+                    {
+                        Debug.Log("Other type or error");
+                        break;
+                    }
+            }
+
+            switch(criticalPath[i])
+            {
+                case ETileJointDirection.North:
+                    {
+                        Debug.Log("Direction: North (0)");
+                        break;
+                    }
+                case ETileJointDirection.East:
+                    {
+                        Debug.Log("Direction: East (1)");
+                        break;
+                    }
+                case ETileJointDirection.South:
+                    {
+                        Debug.Log("Direction: East (2)");
+                        break;
+                    }
+                case ETileJointDirection.West:
+                    {
+                        Debug.Log("Direction: West (3)");
+                        break;
+                    }
+                default:
+                    {
+                        Debug.Log("DIRECTION ERROR, OH NO, THIS IS BAD, IF YOU SEE THIS, SCREENSHOT ALL PREVIOUS MESSAGES ABOUT THIS LEVEL AND SEND IT TO HOGAN ALONG WITH A SCREENSHOT OF THE LEVEL FROM A TOP VIEW WITH POSITIVE Z IN THE TOP OF THE SCREEN, thanks");
+                        break;
+                    }
+            }
+
+        }
+            return 0;
     }
 
 }

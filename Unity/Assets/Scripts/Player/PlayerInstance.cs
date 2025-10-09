@@ -16,10 +16,17 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added player class getter and setter
 
+// Ver 0.0.3: 08/10/2025: Félix Turgeon
+// +Updated Damage to check if player is parrying
+
+
+
 using ItemInterfaces;
 using Unity.VisualScripting;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
+[System.Serializable]
 public class PlayerInstance : IHealth
 {
     [SerializeField] public PlayerScript? playerScript;
@@ -32,19 +39,29 @@ public class PlayerInstance : IHealth
     //Player Health and Damage 
     [SerializeField] private int playerMaxHealth = 100;
 
-    private int playerLives;
-    [SerializeField] private int playerHealth;
+    [SerializeField] private int playerLives = 0;
+    [SerializeField] private int playerHealth = 0;
+    [SerializeField] private int id = 0;
     
-    private bool shouldRespawn = true;
+    private bool shouldRespawn = false;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
     public int PlayerLives { get { return playerLives; } set { playerLives = value; } }
 
     //Player Class
     public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
     private PlayerClass playerClass;
+    public PlayerClassScriptableObject ClassScript { get { return classScript; } set { classScript = value; } }
+    private PlayerClassScriptableObject classScript;
 
+
+    //Moved This code to Init()
     //Constructor for this PlayerInstance
-    public PlayerInstance()
+    //public PlayerInstance()
+    //{
+    //    Debug.Log("i've been BIRTHED. i haven't a name");
+    //}
+
+    public void Init()
     {
         this.playerInventory = new Inventory();
         this.inventorySlotA = new InventorySlot();
@@ -53,6 +70,11 @@ public class PlayerInstance : IHealth
         this.playerLives = 3;
         this.playerHealth = playerMaxHealth;
         this.shouldRespawn = true;
+    }
+
+    public void Awake()
+    {
+        Debug.Log("i AM AWAKE");
     }
 
     //IHEALTH Implementation
@@ -65,17 +87,12 @@ public class PlayerInstance : IHealth
             ParryClass parryClass = PlayerClass as ParryClass;
             if (parryClass.isParryActive)
             {
-                //no damage, attack back
-            }
-            else
-            {
-                playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                return;
             }
         }
-        else
-        {
-            playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
-        }
+        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
