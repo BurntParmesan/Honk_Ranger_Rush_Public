@@ -111,6 +111,9 @@ using UnityEngine.UI;
 
 // Ver. 0.0.24: 07/10/2025: Felix Turgeon
 // + Added  call to GameUIController.OnPlayerSpawned() in Init
+
+// Ver. 0.0.25: 08/10/2025: Michael Vogl
+// + Added comment header to divide combat code from other stuff
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -338,6 +341,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
     }
 
+    //////////////////////////////////////////////////////////
+    ///                       Movement                     ///
+    //////////////////////////////////////////////////////////
+
     void UpdateGroundInfo()
     {
         // Sets the ground variables to their default state
@@ -542,8 +549,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void RemapButtonClicked(InputAction actionToRebind)
     {
-
-
         //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
         //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }

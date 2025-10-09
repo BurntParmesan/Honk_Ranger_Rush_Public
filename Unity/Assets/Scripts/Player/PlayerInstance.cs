@@ -16,8 +16,15 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added player class getter and setter
 
+// Ver 0.0.5: 08/10/2025: Michael Vogl
+// -Removed UnityEditor.Experimental.GraphView as it was not in use
+// -Removed commented out code from yesterday's debugging
+// -Removed extraneous Awake() function
+// +Changed comment header for IHEALTH implementation to be bigger
+// +Added health checks to Damage() and SetHealth() to call Die() if health is 0 or lower
+// +Wrote Die() function to die properly
+
 using ItemInterfaces;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 [System.Serializable]
@@ -32,9 +39,13 @@ public class PlayerInstance : IHealth
 
     //Player Health and Damage 
     [SerializeField] private int playerMaxHealth = 100;
-
+    [SerializeField] private int playerSpeed = 100;
+    [SerializeField] private int playerStamina = 100;
     [SerializeField] private int playerLives = 0;
     [SerializeField] private int playerHealth = 0;
+    [SerializeField] private int playerAdditionalDamage = 0;
+    [SerializeField] private int playerAdditionalDefense = 0;
+    [SerializeField] private int playerHealthBuffer = 0;
     [SerializeField] private int id = 0;
     
     private bool shouldRespawn = false;
@@ -47,14 +58,6 @@ public class PlayerInstance : IHealth
     public PlayerClassScriptableObject ClassScript { get { return classScript; } set { classScript = value; } }
     private PlayerClassScriptableObject classScript;
 
-
-    //Moved This code to Init()
-    //Constructor for this PlayerInstance
-    //public PlayerInstance()
-    //{
-    //    Debug.Log("i've been BIRTHED. i haven't a name");
-    //}
-
     public void Init()
     {
         this.playerInventory = new Inventory();
@@ -66,17 +69,17 @@ public class PlayerInstance : IHealth
         this.shouldRespawn = true;
     }
 
-    public void Awake()
-    {
-        Debug.Log("i AM AWAKE");
-    }
-
-    //IHEALTH Implementation
+    //////////////////////////////////////////////////////////
+    ///                IHealth Implementation              ///
+    //////////////////////////////////////////////////////////
 
     //Damage the player by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
         playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
+
+        if (playerHealth <= 0)
+            Die();
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
@@ -89,6 +92,9 @@ public class PlayerInstance : IHealth
     public void SetHealth(int amount)
     {
         playerHealth = Mathf.Clamp(amount, 0, playerMaxHealth);
+
+        if (playerHealth <= 0)
+            Die();
     }
 
     //Get the player's health
@@ -101,5 +107,15 @@ public class PlayerInstance : IHealth
     public int GetMaxHealth()
     {
         return playerMaxHealth;
+    }
+
+    //////////////////////////////////////////////////////////
+    ///               Player-Specific IHEALTH              ///
+    //////////////////////////////////////////////////////////
+
+    public void Die()
+    {
+        Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
+        GameObject.Destroy(playerScript.gameObject);
     }
 }
