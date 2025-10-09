@@ -23,13 +23,24 @@ public class EndLevelHandler : MonoBehaviour
         //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
-        map.ShowMap();
         //Have the player despawn in gamemanager
         Destroy(player);
+        if (map.currentNodeType != ENodeType.Boss)
+        {
+            map.ShowMap();
+            gm.playerInstance.ShouldRespawn = true;
+        }
+        else 
+        {
+            //load new map when boss is defeated
+            gm.LoadScene(gm.sceneGame, true);
+        }
+        
+        
         
         //CameraControllerII camera = GameObject.Find("Camera Rig").GetComponent<CameraControllerII>();
         //camera.SetCameraMode(CameraControllerII.ECameraControllerMode.None);
         //Debug.Log("set to none");
-        gm.playerInstance.ShouldRespawn = true;
+        
     }
 }

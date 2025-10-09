@@ -200,7 +200,7 @@ public class MainMenu_Ui : MonoBehaviour
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        manager.LoadScene(manager.sceneGame);
+        manager.LoadScene(manager.sceneGame,true);
     }
 
     private void QuitGame(ClickEvent evt) //quit button

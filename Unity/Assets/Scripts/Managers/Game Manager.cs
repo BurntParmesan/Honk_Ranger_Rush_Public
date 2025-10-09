@@ -112,6 +112,7 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+
     private void Start()
     {
 
@@ -132,13 +133,16 @@ public class GameManager : MonoBehaviour
         }
 
         //initialize list with biomes
-        foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
+        if(availableBiomeList.Count<=0)
         {
-            if(biome==EBiome.MAX)
+            foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
             {
-                break;
+                if (biome == EBiome.MAX)
+                {
+                    break;
+                }
+                availableBiomeList.Add(biome);
             }
-            availableBiomeList.Add(biome);
         }
         
     }
@@ -158,14 +162,21 @@ public class GameManager : MonoBehaviour
     }
     
     //Loads the given scene
-    public void LoadScene(SceneEntry sceneToLoad)//Ver. 0.1
+    public void LoadScene(SceneEntry sceneToLoad, bool loadNewMap=false)
     {
         //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
-        SceneManager.LoadScene(2);
-        
+        //SceneManager.LoadScene(2);
+        StartCoroutine(LoadSceneAsync(sceneToLoad));
+
         if (sceneToLoad == sceneMainMenu)
         {
             SetGameState(EGameState.MainMenu);
+        }
+        else if (sceneToLoad == sceneGame && loadNewMap)
+        {
+            //Initialize new map and level when scene is ready
+            SceneManager.sceneLoaded += InitializeNewOverworldMap;
+            SetGameState(EGameState.GameInactive);
         }
         else if (sceneToLoad == sceneGame)
         {
@@ -193,14 +204,18 @@ public class GameManager : MonoBehaviour
                 SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
-                SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                
+                OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+                if (map != null)
+                    map.StartNewLevel();
+                
                 if (playerInstance == null)
                     playerInstance = new PlayerInstance();
 
                 playerInstance.Init();
 
                 StartCoroutine(SettingsUpdateCheck());
-                
+
                 //get level generator
                 GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
                 if (levelGenerator != null)
@@ -288,13 +303,25 @@ public class GameManager : MonoBehaviour
 
         gameSettings.settingsChanged = false;
     }
+    IEnumerator LoadSceneAsync(SceneEntry sceneToLoad)
+    {
+        AsyncOperation loadSceneAsync = SceneManager.LoadSceneAsync(sceneToLoad.sceneName);
+        while (!loadSceneAsync.isDone)
+        {
+            //TODO loading screen
+            yield return null;//TODO maybe add a yield return new WaitForSeconds(1); so the loading screen doesn't just flash
+        }
+        Debug.Log(sceneToLoad.sceneName + " Loaded");
+
+    }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewOverworldMap(Scene arg0, LoadSceneMode arg1)
     {
+        SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         currentBiome = PickBiomeFromAvailableBiomes();
-   
+        
         if (map != null)
         {
             map.LoadNewMap(currentBiome);
@@ -320,7 +347,6 @@ public class GameManager : MonoBehaviour
         availableBiomeList.Remove(returnBiome);
         return returnBiome;
     }
-
     //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator SettingsUpdateCheck()
     {

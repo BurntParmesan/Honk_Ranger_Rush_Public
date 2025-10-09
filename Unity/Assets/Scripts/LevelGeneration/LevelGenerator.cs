@@ -63,7 +63,7 @@ using UnityEngine;
 //
 // Ver. 0.15: 08/10/2025: Filipe Botelho
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
-
+// + moved spawn Enemies logic into it's own function
 
 //public struct LevelParamaters
 //{
@@ -78,7 +78,7 @@ using UnityEngine;
 
 //}
 
-//
+//data for the node type and the SO LevelData
 [System.Serializable]
 public struct LevelTypes
 {
@@ -230,18 +230,27 @@ public class LevelGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (!isGenerated)
-        {
-            //Debug.Log("Level Generator");
-            EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
-            if (enemyManager != null)
-            {
-                enemyManager.SpawnEnemies();
-                isGenerated = true;
-            }
-        }
+        //if (!isGenerated)
+        //{
+        //    //Debug.Log("Level Generator");
+        //    EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+        //    if (enemyManager != null)
+        //    {
+        //        enemyManager.SpawnEnemies();
+        //        isGenerated = true;
+        //    }
+        //}
     }
+    void SpawnEnemies()
+    {
 
+        ////TODO spawn enemies bassed on node type and difficulty
+        //EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+        //if (enemyManager != null)
+        //{
+        //    enemyManager.SpawnEnemies(); 
+        //}
+    }
     public void AdjustParametersByDifficulty()
     {
         Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
@@ -837,7 +846,8 @@ public class LevelGenerator : MonoBehaviour
             }
 
         }
-            return 0;
+        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        return 0;
     }
 
 }
