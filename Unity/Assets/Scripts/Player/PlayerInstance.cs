@@ -10,11 +10,14 @@
 // +Wrote constructor for PlayerInstance
 // +Removed libraries that aren't in use
 
-// Ver 0.0.3: 22/09/2025: F�lix Turgeon
+// Ver 0.0.3: 22/09/2025: Félix Turgeon
 // +Made player health and max health serialized for use in ui.
 
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added player class getter and setter
+
+// Ver 0.0.3: 08/10/2025: Félix Turgeon
+// +Updated Damage to check if player is parrying
 
 // Ver 0.0.5: 08/10/2025: Michael Vogl
 // -Removed UnityEditor.Experimental.GraphView as it was not in use
@@ -101,6 +104,16 @@ public class PlayerInstance : IHealth
     //Damage the player by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
+        if (PlayerClass.IsConvertibleTo<ParryClass>(false))
+        {
+            ParryClass parryClass = PlayerClass as ParryClass;
+            if (parryClass.isParryActive)
+            {
+                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                return;
+            }
+        }
+        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
         statHealth = Mathf.Clamp(statHealth - amount, 0, statMaxHealth);
 
         if (statHealth <= 0)

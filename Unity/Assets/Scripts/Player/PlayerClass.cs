@@ -3,6 +3,10 @@
 // A script that has a abstract default class and child classes.
 // Each child class contain its own stats, the class name, and class colour
 
+//Ver. 0.0.1: 06/10/2025: Félix Turgeon
+// + Added update and fixedUpdate functions to playerClass
+// + Began implementation for Parry ability
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -39,8 +43,11 @@ public abstract class PlayerClass
             classColour = scriptableClass.classColour;
         }
     }
-
     public abstract void UseAbility();
+
+    //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
+    public abstract void Update();
+    public abstract void FixedUpdate();
 }
 
 public class DashClass : PlayerClass
@@ -48,6 +55,15 @@ public class DashClass : PlayerClass
     public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
         Init(scriptableClass);
+    }
+
+    public override void Update()
+    {
+        
+    }
+    public override void FixedUpdate()
+    {
+
     }
 
     public override void UseAbility()
@@ -61,6 +77,14 @@ public class ShieldClass : PlayerClass
     {
         Init(scriptableClass);
     }
+    public override void Update()
+    {
+
+    }
+    public override void FixedUpdate()
+    {
+
+    }
     public override void UseAbility()
     {
         Debug.Log("Use Shield Ability" + className);
@@ -72,6 +96,14 @@ public class StealthClass : PlayerClass
     public StealthClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
         Init(scriptableClass);
+    }
+    public override void Update()
+    {
+
+    }
+    public override void FixedUpdate()
+    {
+
     }
     public override void UseAbility()
     {
@@ -86,8 +118,54 @@ public class ParryClass : PlayerClass
     {
         Init(scriptableClass);
     }
+    public bool isParryActive = false;
+    public bool canParry = false;
+    float parryWindowLength = 1.0f;
+    float parryTimer = 0.0f;
+
+    float parryCooldownLength = 2.0f;
+    float parryCooldownTimer = 0.0f;
+    public float parryDamageModifier = 0.25f;
+    public override void Update()
+    {
+        if (isParryActive)
+        {
+            parryTimer -= Time.deltaTime;
+            if (parryTimer <= 0.0f)
+            {
+                isParryActive = false;
+                Debug.Log("Parry is over, you can take damage now");
+                parryCooldownTimer = parryCooldownLength;
+            }
+        }
+        else
+        {
+            if (!canParry)
+            {
+                if (parryCooldownTimer > 0.0f)
+                {
+                    parryCooldownTimer -= Time.deltaTime;
+                }
+                else
+                {
+                    canParry = true;
+                }
+            }
+        }
+    }
+    public override void FixedUpdate()
+    {
+
+    }
     public override void UseAbility()
     {
-        Debug.Log("Use Parry Ability");
+        Debug.Log("Used Parry Ability");
+        if(canParry)
+        {
+            canParry = false;
+            isParryActive = true;
+            parryTimer = parryWindowLength;
+        }
+
     }
 }

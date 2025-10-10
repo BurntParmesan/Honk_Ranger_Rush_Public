@@ -11,18 +11,23 @@ using JetBrains.Annotations;
 //
 // Ver 0.02: 06/10/2025: Thomas Rozon
 // + Added aggression meter
+//
+// Ver 0.03: 09/10/2025: Thomas Rozon
+// + Added home location and modified health variables
 
 public class EnemyInstance : MonoBehaviour, IHealth
 {
-    private int enemyHealth;
-    private int enemyMaxHealth;
+    private static int enemyMaxHealth = 100;
+    private int enemyHealth = enemyMaxHealth;    
     private int aggresionMeter;
     public int AggresionMeter { get { return aggresionMeter; } set { aggresionMeter = value; } }
+    private Vector3 homeLocation;
+    public Vector3 HomeLocation { get { return homeLocation; } }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        homeLocation = transform.position;
     }
 
     // Update is called once per frame
@@ -34,13 +39,13 @@ public class EnemyInstance : MonoBehaviour, IHealth
     //Damage the enemy by the set amount, clamped between 0 and Max Health
     public void Damage(int amount)
     {
-        enemyHealth = Mathf.Clamp(enemyHealth - amount, 0, enemyHealth);
+        enemyHealth = Mathf.Clamp(enemyHealth - amount, 0, enemyMaxHealth);
     }
 
     //Heal the enemy by the set amount, clamped between 0 and Max Health
     public void Heal(int amount)
     {
-        enemyHealth = Mathf.Clamp(enemyHealth + amount, 0, enemyHealth);
+        enemyHealth = Mathf.Clamp(enemyHealth + amount, 0, enemyMaxHealth);
     }
 
     //Directly set the enemy's health, clamped between 0 and 10Max Health

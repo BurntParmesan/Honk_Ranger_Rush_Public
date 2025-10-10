@@ -13,9 +13,7 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added entity stats for player and enemies
 
-using JetBrains.Annotations;
 using UnityEngine;
-using static UnityEditorInternal.ReorderableList;
 
 namespace EditorStyles
 {

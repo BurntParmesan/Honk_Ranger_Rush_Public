@@ -50,22 +50,7 @@ public partial class ChaseTargetAction : Action
 
         navAgent.destination = Target.Value.transform.position;
 
-        if(!navAgent.isOnNavMesh)
-        {
-            Vector3 pos = Agent.Value.transform.position;
-            bool bingus = navAgent.Warp(new Vector3(pos.x, pos.y + 1, pos.z));
-            Debug.Log("Agent not on surface");
-        }
-
-        navAgent.destination = Target.Value.transform.position;
-
         return Status.Success;
-    }
-
-    private float GetDistanceXZ()
-    {
-        Vector3 agentPosition = new Vector3(Agent.Value.transform.position.x, Agent.Value.transform.position.y, Agent.Value.transform.position.z);
-        return Vector3.Distance(agentPosition, Target.Value.transform.position);
     }
 }
 
