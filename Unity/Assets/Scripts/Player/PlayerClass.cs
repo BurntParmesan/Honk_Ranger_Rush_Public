@@ -69,6 +69,8 @@ public class DashClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
+        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+        
     }
 }
 public class ShieldClass : PlayerClass
