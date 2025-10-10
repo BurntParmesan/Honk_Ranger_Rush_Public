@@ -1,3 +1,5 @@
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -58,7 +60,15 @@ using UnityEngine;
 //
 // Ver. 0.14: 07/10/2025: Samuel Hogan
 // - Removed LevelParameters struct
-
+//
+// Ver. 0.15: 08/10/2025: Filipe Botelho
+// + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
+// + moved spawn Enemies logic into it's own function
+//
+// Ver. 0.15: 08/10/2025: Filipe Botelho
+// + added currentBiome var to keep track of currently used biome
+// + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
+//
 
 //public struct LevelParamaters
 //{
@@ -73,11 +83,20 @@ using UnityEngine;
 
 //}
 
+//data for the node type and the SO LevelData
+[System.Serializable]
+public struct LevelTypes
+{
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public LevelData levelData;
+}
+
 public class LevelGenerator : MonoBehaviour
 {
 
-    public LevelData levelData;
+    LevelData levelData;
 
+    public List<LevelTypes> levelTypesList = new List<LevelTypes>();
 
     //LevelTileSelector levelTileSelector;
 
@@ -120,6 +139,39 @@ public class LevelGenerator : MonoBehaviour
 
     bool isGenerated = false;
 
+    EBiome currentBiome;
+
+    public void Init(ENodeType nodeType, EBiome biome)
+    {
+        levelData = SelectLevelDataScriptableObject(nodeType);
+        currentBiome = biome;
+        if (levelData != null)
+        {
+            m_minTileCount = levelData.minTileCount;
+            m_maxTileCount = levelData.maxTileCount;
+
+            m_minTurnCount = levelData.minTurnCount;
+            m_maxTurnCount = levelData.maxTurnCount;
+
+            m_minBranchCount = levelData.minBranchCount;
+            m_maxBranchCount = levelData.maxBranchCount;
+
+            m_minBranchDepth = levelData.minBranchDepth;
+            m_maxBranchDepth = levelData.maxBranchDepth;
+        }
+    }
+
+    LevelData SelectLevelDataScriptableObject(ENodeType nodeType)
+    {
+        foreach (var data in levelTypesList)
+        {
+            if (data.nodeType == nodeType)
+            {
+                return data.levelData;
+            }
+        }
+        return null;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -129,73 +181,82 @@ public class LevelGenerator : MonoBehaviour
         //    //GenerateStraightLevel(numberOfTiles);
         //}
 
-        if (levelData != null)
-        {
-            m_minTileCount =    levelData.minTileCount;
-            m_maxTileCount =    levelData.maxTileCount;
+        //if (levelData != null)
+        //{
+        //    m_minTileCount =    levelData.minTileCount;
+        //    m_maxTileCount =    levelData.maxTileCount;
 
-            m_minTurnCount =    levelData.minTurnCount;
-            m_maxTurnCount =    levelData.maxTurnCount;
+        //    m_minTurnCount =    levelData.minTurnCount;
+        //    m_maxTurnCount =    levelData.maxTurnCount;
 
-            m_minBranchCount =  levelData.minBranchCount;   
-            m_maxBranchCount =  levelData.maxBranchCount;
+        //    m_minBranchCount =  levelData.minBranchCount;   
+        //    m_maxBranchCount =  levelData.maxBranchCount;
 
-            m_minBranchDepth =  levelData.minBranchDepth;
-            m_maxBranchDepth =  levelData.maxBranchDepth;
-        }
+        //    m_minBranchDepth =  levelData.minBranchDepth;
+        //    m_maxBranchDepth =  levelData.maxBranchDepth;
+        //}
     
 
 
 
-        if (temp_generateSnakeLevelOnStart)
-        {
-            int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
-            if(errorCode == 0)
-            {
-                Debug.Log("Level generated successfully");
-            }
-            else if(errorCode == 1)
-            {
-                Debug.Log("Error 1: Illegal parameters when generating level");
-            }
-            else if(errorCode == 2)
-            {
-                Debug.Log("Error 2: Level script component does not exist");
-            }
-            else if(errorCode == 3)
-            {
-                Debug.Log("Error 3: Tile selector component does not exist");
-            }
-            else
-            {
-                Debug.Log("Unkown Error when generating level");
-            }
+        //if (temp_generateSnakeLevelOnStart)
+        //{
+        //    int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
+        //    if(errorCode == 0)
+        //    {
+        //        Debug.Log("Level generated successfully");
+        //    }
+        //    else if(errorCode == 1)
+        //    {
+        //        Debug.Log("Error 1: Illegal parameters when generating level");
+        //    }
+        //    else if(errorCode == 2)
+        //    {
+        //        Debug.Log("Error 2: Level script component does not exist");
+        //    }
+        //    else if(errorCode == 3)
+        //    {
+        //        Debug.Log("Error 3: Tile selector component does not exist");
+        //    }
+        //    else
+        //    {
+        //        Debug.Log("Unkown Error when generating level");
+        //    }
             
-            //if (temp_success == false)
-            //{
-            //    int bp = 5;
-            //    bp += 4;
-            //    Debug.Log("level failed to generate");
-            //}
-        }
+        //    //if (temp_success == false)
+        //    //{
+        //    //    int bp = 5;
+        //    //    bp += 4;
+        //    //    Debug.Log("level failed to generate");
+        //    //}
+        //}
 
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!isGenerated)
+        //if (!isGenerated)
+        //{
+        //    //Debug.Log("Level Generator");
+        //    EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+        //    if (enemyManager != null)
+        //    {
+        //        enemyManager.SpawnEnemies();
+        //        isGenerated = true;
+        //    }
+        //}
+    }
+    void SpawnEnemies()
+    {
+
+        ////TODO spawn enemies bassed on node type and difficulty
+        EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+        if (enemyManager != null)
         {
-            //Debug.Log("Level Generator");
-            EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
-            if (enemyManager != null)
-            {
-                enemyManager.SpawnEnemies();
-                isGenerated = true;
-            }
+            enemyManager.SpawnEnemies();
         }
     }
-
     public void AdjustParametersByDifficulty()
     {
         Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
@@ -652,7 +713,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], orientation).GetComponent<LevelTile>();
+            LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
             newTile.SetOrientation(orientation);
             if (i == 0)
             {
@@ -791,7 +852,8 @@ public class LevelGenerator : MonoBehaviour
             }
 
         }
-            return 0;
+        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        return 0;
     }
 
 }
