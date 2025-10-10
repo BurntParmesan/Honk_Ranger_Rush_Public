@@ -1,5 +1,6 @@
 using EditorStyles;
 using NUnit.Framework.Constraints;
+using System;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -100,11 +101,36 @@ using UnityEngine.UI;
 // Ver. 0.0.21: 06/10/2025: Daniel Azevedo
 // + Added player class getter and setter
 
-// Ver 0.0.22: 06/10/2025: Patrick McLaren
+// Ver. 0.0.22: 06 / 10 / 2025: Filipe Botelho
+// + interaction with exit level object
+// + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
+// + uiPickupPromt to be able to change the text prompt
+
+// Ver. 0.0.23: 06/10/2025: Félix Turgeon
+// + Added reference to playerscript in creation of PlayerClass
+
+// Ver. 0.0.24: 07/10/2025: Daniel Azevedo
+// + Commented Code
+// + Added safety checks for after the scnene changes, the camera reference goes null sometimes
+
+// Ver. 0.0.25: 07/10/2025: Felix Turgeon
+// + Added  call to GameUIController.OnPlayerSpawned() in Init
+
+// Ver. 0.0.26: 08/10/2025: Felix Turgeon
+// + Added TriggerParryAttack function for the parryClass to call
+
+// Ver. 0.0.27: 08/10/2025: Michael Vogl
+// + Added comment header to divide combat code from other stuff
+
+// Ver. 0.0.28: 09/10/2025: Michael Vogl
+// + Re-fixed null check bug in the custom inspector
+// + Added getters and setters for the two consumable input slots
+
+// Ver 0.0.29: 06/10/2025: Patrick McLaren
 // + Started work on the dash mechanic, added dash variables
 // TODO: we should probably discuss when we're gonna switch over to 0.1.x instead of sticking with 0.0.x. Maybe after the first release? Idk
 
-// Ver 0.0.23: 09/10/2025: Patrick McLaren
+// Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -201,11 +227,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //This will be replaced with real UI code by the UI people
     public Canvas uiItemPickupCanvas;
     public Text uiItemText;
+    public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
     public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
     public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
+    public InventorySlot inventorySlotConsumableStamina { get { return myPlayerInstance.inventorySlotConsumableStamina; } set { myPlayerInstance.inventorySlotConsumableStamina = value; } }
+    public InventorySlot inventorySlotConsumableHealth { get { return myPlayerInstance.inventorySlotConsumableHealth; } set { myPlayerInstance.inventorySlotConsumableHealth = value; } }
 
     // Combat Variables //
 
@@ -260,19 +289,24 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void Init(PlayerInstance instance)
     {
-        //DEBUG SETTING PLAYERS CLASS
-        if (playerClass == null)
-            playerClass = new StealthClass();
-
-        //Player class init
-        if (playerClass != null)
-        {
-            playerClass.SetIndividualStats();
-            playerClass.Init();
-        }
-
+        //Get the players instance and share the players script with players instance
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
+
+        //Get the player's class from the playerInstance
+        if (playerClass == null && instance.PlayerClass != null)
+            playerClass = instance.PlayerClass;
+        else if (playerClass == null && instance.PlayerClass == null)
+        {
+            //DEBUG Temporary for PrototypeScene
+            playerClass = new DashClass(null);
+        }
+        ////Player class init
+        //if (playerClass != null)
+        //    playerClass.Init(instance.ClassScript);
+        else
+            Debug.Log("You done fuckd up -.- // playerClass was null");
+
 
         //Initialize Controls
 
@@ -288,6 +322,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         controls.PlayerControls.Enable();
         InputUser.onChange += OnControlsChanged;
+        //not sure if best approach, but the ui needs to know that the player spawned -FT
+        playerUI = GameObject.FindFirstObjectByType<GameUIController>();
+        playerUI?.OnPlayerSpawned();
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -313,11 +350,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             dashPosition = hit.point;
         }
         Debug.DrawLine(transform.position, dashPosition, Color.green);
+        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
+        if (myCameraController == null)
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+
         playerVelocity = rigidbody.linearVelocity;
 
         // Check Ground Info
@@ -353,7 +394,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             rigidbody.isKinematic = false;
         }
+        playerClass.FixedUpdate();
     }
+
+    //////////////////////////////////////////////////////////
+    ///                       Movement                     ///
+    //////////////////////////////////////////////////////////
 
     void UpdateGroundInfo()
     {
@@ -495,7 +541,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
         if (playerUI != null)
         {
@@ -541,6 +586,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         transform.position = dashPosition;
 
         //playerClass.UseAbility();
+        if (context.performed)
+        {
+            playerClass.UseAbility();
+        }
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -580,19 +629,31 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void RemapButtonClicked(InputAction actionToRebind)
     {
-
-
         //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
         //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 
@@ -730,6 +791,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
             RefreshItemInteraction(true);
         }
+        //Ver. 0.0.22
+        if (hasInteracted && playerInteractionTrigger.ExitPresent())
+        {
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
+        }
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -750,6 +816,29 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+
+    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
+     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+    public void RefreshItemInteraction()
+    {
+        if (playerInteractionTrigger.ItemPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+            uiPickupPromt.text = "Press E to Pick Up";
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = "Exit Level";
+            uiPickupPromt.text = "Press E to Exit Level";
+        }
+        else
+        {
+            uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
 
@@ -872,6 +961,37 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         return true;
     }
 
+    public void TriggerParryAttack(int amount)
+    {
+        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
+        //push enemy back a bit
+
+        Vector3 playerForward =ranger.transform.forward;
+        playerForward.y = 0;
+        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
+        Ray r = new Ray(transform.position, playerForward);
+            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+            {
+            if (hit.collider != null)
+            {
+                GameObject hitObject = hit.collider.gameObject;
+                EnemyInstance enemy;
+                try
+                {
+                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
+                    {
+                        Debug.Log("Get Parried Bozo");
+                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+                        enemy.Damage(amount);
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+            }
+        }
+    }
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
@@ -955,7 +1075,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Item Slot A
                 EditorGUILayout.BeginVertical();
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotA.itemInstance != null)
+                if (myPlayerInstance.inventorySlotA.isOccupied())
                 {
                     GUILayout.Label(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemName);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
@@ -971,7 +1091,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 EditorGUILayout.BeginVertical();
 
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotB.itemInstance != null)
+                if (myPlayerInstance.inventorySlotB.isOccupied())
                 {
                     EditorGUILayout.LabelField(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));

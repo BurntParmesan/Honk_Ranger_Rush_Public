@@ -52,23 +52,33 @@ using UnityEngine;
 // + level length and number of turns are now randomized
 // + changed GenerateLevel from bool to int and created error codes
 // - removed straight level generation
+//
+// Ver. 0.13: 06/10/2025: Samuel Hogan
+// + Implemented scriptable object checking
+//
+// Ver. 0.14: 07/10/2025: Samuel Hogan
+// - Removed LevelParameters struct
 
 
-public struct LevelParamaters
-{
-    public int minTileCount;
-    public int maxTileCount;
+//public struct LevelParamaters
+//{
+//    public int minTileCount;
+//    public int maxTileCount;
 
-    public int minBranchCount;
-    public int maxBranchCount;
+//    public int minBranchCount;
+//    public int maxBranchCount;
 
-    public int minBranchDepth; // the minimum number of times a branch can subdivide
-    public int maxBranchDepth; // the maximum number of times a branch can subdivide
+//    public int minBranchDepth; // the minimum number of times a branch can subdivide
+//    public int maxBranchDepth; // the maximum number of times a branch can subdivide
 
-}
+//}
 
 public class LevelGenerator : MonoBehaviour
 {
+
+    public LevelData levelData;
+
+
     //LevelTileSelector levelTileSelector;
 
     //public GameObject StraightTilePrefab;
@@ -118,6 +128,22 @@ public class LevelGenerator : MonoBehaviour
         //{
         //    //GenerateStraightLevel(numberOfTiles);
         //}
+
+        if (levelData != null)
+        {
+            m_minTileCount =    levelData.minTileCount;
+            m_maxTileCount =    levelData.maxTileCount;
+
+            m_minTurnCount =    levelData.minTurnCount;
+            m_maxTurnCount =    levelData.maxTurnCount;
+
+            m_minBranchCount =  levelData.minBranchCount;   
+            m_maxBranchCount =  levelData.maxBranchCount;
+
+            m_minBranchDepth =  levelData.minBranchDepth;
+            m_maxBranchDepth =  levelData.maxBranchDepth;
+        }
+    
 
 
 

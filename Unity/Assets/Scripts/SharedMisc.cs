@@ -13,9 +13,7 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added entity stats for player and enemies
 
-using JetBrains.Annotations;
 using UnityEngine;
-using static UnityEditorInternal.ReorderableList;
 
 namespace EditorStyles
 {
@@ -105,6 +103,7 @@ namespace StatList
         public int healthRegenRate;
         public int staminaRegenRate;
         public int attackSpeed;
+        public int criticalHitChance;
         public int movementSpeed;
         public int defence;
 
@@ -117,6 +116,7 @@ namespace StatList
             healthRegenRate = PlayerDefaultStats.defaultHealthRegenRate;
             staminaRegenRate = PlayerDefaultStats.defaultStaminaRegenRate;
             attackSpeed = PlayerDefaultStats.defaultAttackSpeed;
+            criticalHitChance = PlayerDefaultStats.defaultCriticalHitChance;
             movementSpeed = PlayerDefaultStats.defaultMovementSpeed;
             defence = PlayerDefaultStats.defaultDefence;
         }
@@ -130,6 +130,7 @@ namespace StatList
         public const int defaultHealthRegenRate = 5;
         public const int defaultStaminaRegenRate = 10;
         public const int defaultAttackSpeed = 10;
+        public const int defaultCriticalHitChance = 10;
         public const int defaultMovementSpeed = 10;
         public const int defaultDefence = 10;
     }

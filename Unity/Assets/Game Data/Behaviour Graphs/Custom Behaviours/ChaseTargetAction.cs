@@ -19,6 +19,9 @@ using Unity.AI.Navigation;
 // Ver 0.02: 02/10/2025: Thomas Rozon
 // + Modified script to stop chasing target once it leaves the
 //   chasing range
+//
+// Ver 0.03: 06/10/2025: Thomas Rozon
+// + Checks is player is null before
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Chase Target", story: "[Agent] chases [Target]", category: "Action/Navigation", id: "b3b851a6d94f1928269fa342a0caa313")]
@@ -39,30 +42,15 @@ public partial class ChaseTargetAction : Action
 
     protected override Status OnUpdate()
     {
-        navAgent.destination = Target.Value.transform.position;
-
-        if(!navAgent.isOnNavMesh)
-        {
-            Vector3 pos = Agent.Value.transform.position;
-            bool bingus = navAgent.Warp(new Vector3(pos.x, pos.y + 1, pos.z));
-            Debug.Log("Agent not on surface");
-        }
-
-        navAgent.destination = Target.Value.transform.position;
-
-        if (GetDistanceXZ() > 15)
+        if(Target.Value == null)
         {
             navAgent.isStopped = true;
-            return Status.Success;
+            return Status.Failure;
         }
 
-        return Status.Running;
-    }
+        navAgent.destination = Target.Value.transform.position;
 
-    private float GetDistanceXZ()
-    {
-        Vector3 agentPosition = new Vector3(Agent.Value.transform.position.x, Agent.Value.transform.position.y, Agent.Value.transform.position.z);
-        return Vector3.Distance(agentPosition, Target.Value.transform.position);
+        return Status.Success;
     }
 }
 
