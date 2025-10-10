@@ -1,14 +1,10 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine.Events;
 using System.Linq;
 using System;
 using Unity.VisualScripting;
 using UnityEngine.InputSystem;
-using Unity.Behavior;
 using UnityEngine.InputSystem.Users;
-using UnityEditor.ShaderGraph;
-using UnityEngine.InputSystem.LowLevel;
 using static PlayerScript;
 using static UnityEngine.InputSystem.InputAction;
 
@@ -62,6 +58,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver 0.12 05/10/2025: Félix Turgeon
 //+UI now supports controller based navigation
+//
+//Ver 0.13 07/10/2025: Félix Turgeon
+//+Added a few null checks to prevent errors when switching levels
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -123,7 +122,7 @@ public class GameUIController : MonoBehaviour
     {
         //configuring health bar
         StatusBar.dataSource = gameManager.playerInstance;
-        gameManager.playerInstance.playerScript.playerUI = this;
+        //gameManager.playerInstance.playerScript.playerUI = this;
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
         SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
@@ -196,7 +195,7 @@ public class GameUIController : MonoBehaviour
     }
     void HandleInputChangedEvent(InputUser user, InputUserChange change, InputDevice device)
     {
-        if (device == null) return;
+        if (device == null || user == null) return;
         switch (change)
         {
             case InputUserChange.Added:
@@ -242,7 +241,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    if(controlPath != null)
+                    {
+                        SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
 
 
@@ -252,8 +254,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-
+                    if (controlPath != null)
+                    {
+                        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
 
                 //this action should probably be renamed, but I don't want to do that in this branch - FT
@@ -263,8 +267,10 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-
+                    if (controlPath != null)
+                    {
+                        ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
                 }
             }
         }
@@ -297,7 +303,7 @@ public class GameUIController : MonoBehaviour
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
                     slotItem.dataSource = this;
-                    slotItem.Q("ItemIcon").dataSource = inventorySlot.itemInstance;
+                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem;
                     slot.Q("Background").Add(slotItem);
                     InventoryGrid.Add(slot);
 
@@ -335,7 +341,7 @@ public class GameUIController : MonoBehaviour
         var SlotAContainer = SlotA.Q("ItemContainer");
         SlotAContainer.Clear();
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = gameManager.playerInstance.inventorySlotA.itemInstance;
+        slotAItem.dataSource = gameManager.playerInstance.inventorySlotA.StoredItem;
         SlotAContainer.Add(slotAItem);
         DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
         slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotA, true); });
@@ -344,7 +350,7 @@ public class GameUIController : MonoBehaviour
         var SlotBContainer = SlotB.Q("ItemContainer");
         SlotBContainer.Clear();
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = gameManager.playerInstance.inventorySlotB.itemInstance;
+        slotBItem.dataSource = gameManager.playerInstance.inventorySlotB.StoredItem;
         SlotBContainer.Add(slotBItem);
         DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
         slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotB, true); });
@@ -379,7 +385,7 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+            if (SelectedItem.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
             {
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
@@ -442,7 +448,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.playerInstance.playerInventory.Add(SelectedItem.itemInstance))
+            if (gameManager.playerInstance.playerInventory.Add(SelectedItem.StoredItem))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);
@@ -456,7 +462,7 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+        if (item.isOccupied() && item.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
         {
             var tempStorage = equipmentSlot.StoredItem;
 
@@ -510,7 +516,7 @@ public class GameUIController : MonoBehaviour
                 InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
                 if (FromAbilitySlot)
                 {
-                    if (!B.isOccupied() || (B.isOccupied() && B.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true)))
+                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
                         A.UnequipItem(gameManager);
                         ItemInstance temp = A.StoredItem;

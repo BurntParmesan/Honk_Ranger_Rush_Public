@@ -13,6 +13,9 @@ using UnityEngine;
 // Ver 0.0.3: 07/10/2025: Filipe Botelho
 // + added a check if the node was a boss level to load a new map
 
+// Ver 0.0.4: 07/10/2025: Felix Turgeon
+// + Added call to disable player controls,to prevent input events firing to non-existent player
+
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -27,6 +30,7 @@ public class EndLevelHandler : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
+        player.GetComponent<PlayerScript>()?.DisableControls();
         Destroy(player);
         if (map.currentNodeType != ENodeType.Boss)
         {

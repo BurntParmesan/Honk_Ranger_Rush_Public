@@ -20,9 +20,12 @@ using UnityEngine.Rendering.HighDefinition;
 // Ver. 0.04: 06/10/2025: Filipe Botelho
 // + null check for camera in ZoomCamera()
 //
-//
 // Ver. 0.05: 07/10/2025: Michael Vogl
 // + Added a None mode for when we don't want to track anything
+//
+// Ver. 0.05: 08/10/2025: Michael Vogl
+// + Added a Y offset for the player so that we're not zooming in at their feet
+// + Added offset parameter to TrackTarget
 
 public class CameraControllerII : MonoBehaviour
 {
@@ -52,8 +55,11 @@ public class CameraControllerII : MonoBehaviour
 
     public ECameraControllerMode cameraMode;
     public Transform? activeTarget;
+
     public Vector3 targetRotation;
     private PlayerScript player;
+    public float playerOffset = 0.1f;
+
     private Transform previousTarget;
     private Transform fallbackTarget;
 
@@ -87,6 +93,8 @@ public class CameraControllerII : MonoBehaviour
         RotateCameraX();
         ZoomCamera();
 
+        Vector3 cameraOffset = new Vector3(0,0,0);
+
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -96,6 +104,8 @@ public class CameraControllerII : MonoBehaviour
                     FindPlayer();
                     return;
                 }
+
+                cameraOffset += new Vector3(0, playerOffset, 0);
                 break;
 
             case ECameraControllerMode.FollowTarget:
@@ -112,7 +122,7 @@ public class CameraControllerII : MonoBehaviour
         if (!activeTarget)
             return;
 
-        TrackTarget();
+        TrackTarget(cameraOffset);
     }
 
     //////////////////////////////////////////////////////////
@@ -156,11 +166,11 @@ public class CameraControllerII : MonoBehaviour
         myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
     }
 
-    public void TrackTarget()
+    public void TrackTarget(Vector3 offset = default(Vector3))
     {
         Vector3 targetPosition = activeTarget.position;
 
-        transform.position = Vector3.Slerp(transform.position, targetPosition, Time.fixedDeltaTime * movementSpeed);
+        transform.position = Vector3.Slerp(transform.position + offset, targetPosition, Time.fixedDeltaTime * movementSpeed);
     }
 
     //////////////////////////////////////////////////////////

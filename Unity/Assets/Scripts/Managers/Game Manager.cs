@@ -120,7 +120,6 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-
         if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
         {
 

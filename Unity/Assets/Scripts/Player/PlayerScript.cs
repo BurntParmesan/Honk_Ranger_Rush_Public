@@ -1,5 +1,6 @@
 using EditorStyles;
 using NUnit.Framework.Constraints;
+using System;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -105,12 +106,29 @@ using UnityEngine.UI;
 // + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
 // + uiPickupPromt to be able to change the text prompt
 
-// Ver. 0.0.23: 07/10/2025: Daniel Azevedo
+// Ver. 0.0.23: 06/10/2025: Félix Turgeon
+// + Added reference to playerscript in creation of PlayerClass
+
+// Ver. 0.0.24: 07/10/2025: Daniel Azevedo
 // + Commented Code
 // + Added safety checks for after the scnene changes, the camera reference goes null sometimes
 
-// Ver. 0.0.24: 09 / 10 / 2025: Filipe Botelho
+// Ver. 0.0.25: 07/10/2025: Felix Turgeon
+// + Added  call to GameUIController.OnPlayerSpawned() in Init
+
+// Ver. 0.0.26: 08/10/2025: Felix Turgeon
+// + Added TriggerParryAttack function for the parryClass to call
+
+// Ver. 0.0.27: 08/10/2025: Michael Vogl
+// + Added comment header to divide combat code from other stuff
+
+// Ver. 0.0.28: 09/10/2025: Michael Vogl
+// + Re-fixed null check bug in the custom inspector
+// + Added getters and setters for the two consumable input slots
+
+// Ver. 0.0.29: 09 / 10 / 2025: Filipe Botelho
 // + added context.performed to function OnInteract 
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -206,6 +224,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
     public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
+    public InventorySlot inventorySlotConsumableStamina { get { return myPlayerInstance.inventorySlotConsumableStamina; } set { myPlayerInstance.inventorySlotConsumableStamina = value; } }
+    public InventorySlot inventorySlotConsumableHealth { get { return myPlayerInstance.inventorySlotConsumableHealth; } set { myPlayerInstance.inventorySlotConsumableHealth = value; } }
 
     // Combat Variables //
 
@@ -288,7 +308,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             controls.PlayerControls.SetCallbacks(this);
         }
         controls.PlayerControls.Enable();
-        //InputUser.onChange += OnControlsChanged;
+        InputUser.onChange += OnControlsChanged;
+        //not sure if best approach, but the ui needs to know that the player spawned -FT
+        playerUI = GameObject.FindFirstObjectByType<GameUIController>();
+        playerUI?.OnPlayerSpawned();
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -298,6 +321,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
+        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -333,7 +357,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             dashTimer -= Time.fixedDeltaTime;
         }
+        playerClass.FixedUpdate();
+
     }
+
+    //////////////////////////////////////////////////////////
+    ///                       Movement                     ///
+    //////////////////////////////////////////////////////////
 
     void UpdateGroundInfo()
     {
@@ -499,7 +529,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        playerClass.UseAbility();
+        if (context.performed)
+        {
+            playerClass.UseAbility();
+        }
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -539,8 +572,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void RemapButtonClicked(InputAction actionToRebind)
     {
-
-
         //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
         //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }
@@ -686,7 +717,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (context.performed)// Ver. 0.0.24
+        if (context.performed)// Ver. 0.0.29
         {
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
@@ -876,6 +907,37 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         return true;
     }
 
+    public void TriggerParryAttack(int amount)
+    {
+        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
+        //push enemy back a bit
+
+        Vector3 playerForward =ranger.transform.forward;
+        playerForward.y = 0;
+        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
+        Ray r = new Ray(transform.position, playerForward);
+            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+            {
+            if (hit.collider != null)
+            {
+                GameObject hitObject = hit.collider.gameObject;
+                EnemyInstance enemy;
+                try
+                {
+                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
+                    {
+                        Debug.Log("Get Parried Bozo");
+                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+                        enemy.Damage(amount);
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+            }
+        }
+    }
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
@@ -959,7 +1021,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Item Slot A
                 EditorGUILayout.BeginVertical();
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotA.itemInstance != null)
+                if (myPlayerInstance.inventorySlotA.isOccupied())
                 {
                     GUILayout.Label(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemName);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
@@ -975,7 +1037,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 EditorGUILayout.BeginVertical();
 
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotB.itemInstance != null)
+                if (myPlayerInstance.inventorySlotB.isOccupied())
                 {
                     EditorGUILayout.LabelField(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
