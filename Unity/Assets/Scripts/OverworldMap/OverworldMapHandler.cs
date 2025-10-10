@@ -228,16 +228,14 @@ public class OverworldMapHandler : MonoBehaviour
     }
     OverworldMapScriptableObject SelectOverworldMapScriptableObject(EBiome biome)
     {
-        OverworldMapScriptableObject returnData = new OverworldMapScriptableObject();
         foreach (var data in mapData)
         {
             if (data.biome == biome)
             {
-                returnData = data.mapScriptableObject;
-                break;
+                return data.mapScriptableObject;
             }
         }
-        return returnData;
+        return null;
     }
     //called to generate a new level using the current node type set in the OnNodeClickHandler
     public void StartNewLevel()

@@ -163,16 +163,14 @@ public class LevelGenerator : MonoBehaviour
 
     LevelData SelectLevelDataScriptableObject(ENodeType nodeType)
     {
-        LevelData returnData = new LevelData();
         foreach (var data in levelTypesList)
         {
             if (data.nodeType == nodeType)
             {
-                returnData = data.levelData;
-                break;
+                return data.levelData;
             }
         }
-        return returnData;
+        return null;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -253,11 +251,11 @@ public class LevelGenerator : MonoBehaviour
     {
 
         ////TODO spawn enemies bassed on node type and difficulty
-        //EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
-        //if (enemyManager != null)
-        //{
-        //    enemyManager.SpawnEnemies(); 
-        //}
+        EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+        if (enemyManager != null)
+        {
+            enemyManager.SpawnEnemies();
+        }
     }
     public void AdjustParametersByDifficulty()
     {

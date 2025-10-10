@@ -128,16 +128,14 @@ public class PlaneLevelTileGenerator : MonoBehaviour
     List<GameObject> placedObjectList;
     PlaneLevelTileScriptableObject SelectLevelTileScriptableObject(EBiome biome)
     {
-        PlaneLevelTileScriptableObject returnData = new PlaneLevelTileScriptableObject();
         foreach (var data in tileDataList)
         {
             if (data.biome == biome)
             {
-                returnData = data.tileScriptableObject;
-                break;
+                return data.tileScriptableObject;
             }
         }
-        return returnData;
+        return null;
     }
     public bool GenerateLevelTile(EBiome biome)
     {
