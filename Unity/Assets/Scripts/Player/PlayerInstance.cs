@@ -34,6 +34,7 @@
 // +Added getters and setters for each stat
 
 using ItemInterfaces;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [System.Serializable]
@@ -113,7 +114,6 @@ public class PlayerInstance : IHealth
                 return;
             }
         }
-        playerHealth = Mathf.Clamp(playerHealth - amount, 0, playerMaxHealth);
         statHealth = Mathf.Clamp(statHealth - amount, 0, statMaxHealth);
 
         if (statHealth <= 0)
