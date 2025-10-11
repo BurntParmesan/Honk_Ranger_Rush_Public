@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
+
+// File Created: 25/10/10
+// Author: Filipe Botelho
+// This file will generate a room tile, create a boundary and fill them with eviroment assets.
+
 [System.Serializable]
 public struct SRoomTileData
 {
@@ -19,7 +22,6 @@ public enum ERoomTileCardinal
     South,
     East,
     West,
-    None,
     MAX
 }
 public struct SRoomTileBoundaryData
@@ -29,13 +31,15 @@ public struct SRoomTileBoundaryData
 }
 public class RoomTileGenerator : MonoBehaviour
 {
-
     List<List<SRoomTileBoundaryData>> roomTilesDataList = new List<List<SRoomTileBoundaryData>>();
-    List<List<Plane>> roomTiles2DList = new List<List<Plane>>();
     [SerializeField] public GameObject roomPlanePrefab;
     [Header("Enviroment Settings")]
+    [Range(0, 10)]
+    [SerializeField] float distanceBetweenObjects = 1f;
     [SerializeField] public List<SRoomTileData>roomDataList = new List<SRoomTileData>();
     List<GameObject> placedObjectList = new List<GameObject>();
+    List<SEnviromentArea> envAreaList = new List<SEnviromentArea>();
+    SEnviromentArea envArea;
     [Header("Boundary Settings")]
     [SerializeField] bool ForceMatchingMainBoundary = false;
     List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
@@ -57,10 +61,11 @@ public class RoomTileGenerator : MonoBehaviour
             foreach (var roomTileBoundaryData in tile)
             {
                 GenerateBoundary(roomTileBoundaryData);
+                CreateEnviromentBox(roomTileBoundaryData);
+                GenerateEnviroment(roomTileBoundaryData);
             }
         }
     }
-
     private RoomTileScriptableObject SelectRoomTileScriptableObject(EBiome biome)
     {
         foreach (var data in roomDataList)
@@ -72,7 +77,6 @@ public class RoomTileGenerator : MonoBehaviour
         }
         return null;
     }
-
     private void Start()
     {
         Vector3 startingPOS = new Vector3(0, 0, 0);
@@ -88,39 +92,51 @@ public class RoomTileGenerator : MonoBehaviour
         roomTilesDataList[0].Add(temp);
 
         SRoomTileBoundaryData temp2 = new SRoomTileBoundaryData();
-        //temp2.roomTileBoundaryData = new List<ERoomTileCardinal>();
-        //temp2.boundarySplinesList = new List<SBoundarySplines>();
         temp2.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
         temp2.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
         temp2.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
-        temp2.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
-        //temp2.roomTileBoundaryData.Add(ERoomTileCardinal.South);
-        //temp2.roomTileBoundaryData.Add(ERoomTileCardinal.East);
         roomTilesDataList[0].Add(temp2);
 
+        SRoomTileBoundaryData temp6 = new SRoomTileBoundaryData();
+        temp6.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        temp6.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        temp6.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        roomTilesDataList[0].Add(temp6);
+
+        SRoomTileBoundaryData temp7 = new SRoomTileBoundaryData();
+        temp7.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        temp7.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
+        roomTilesDataList[0].Add(temp7);
+
         SRoomTileBoundaryData temp3 = new SRoomTileBoundaryData();
-        //temp3.roomTileBoundaryData = new List<ERoomTileCardinal>();
-        //temp3.boundarySplinesList = new List<SBoundarySplines>();
         temp3.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
         temp3.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
         temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
         temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
-        //temp3.roomTileBoundaryData.Add(ERoomTileCardinal.North);
-        //temp3.roomTileBoundaryData.Add(ERoomTileCardinal.West);
         roomTilesDataList[1].Add(temp3);
 
         SRoomTileBoundaryData temp4 = new SRoomTileBoundaryData();
-        //temp4.roomTileBoundaryData = new List<ERoomTileCardinal>();
-        //temp4.boundarySplinesList = new List<SBoundarySplines>();
         temp4.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
         temp4.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp4.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
-        //temp4.roomTileBoundaryData.Add(ERoomTileCardinal.East);
+        temp4.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
         roomTilesDataList[1].Add(temp4);
+
+        SRoomTileBoundaryData temp5 = new SRoomTileBoundaryData();
+        temp5.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        temp5.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        roomTilesDataList[1].Add(temp5);
+
+        SRoomTileBoundaryData temp8 = new SRoomTileBoundaryData();
+        temp8.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        temp8.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
+        temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
+        roomTilesDataList[1].Add(temp8);
         //***************************************************//
         Init(EBiome.Forest, startingPOS, roomTilesDataList);
     }
-
     void GenerateRoomTile(Vector3 startingPOS)
     {
         Vector3 size = CalculatePrefabSize(roomPlanePrefab);
@@ -136,7 +152,7 @@ public class RoomTileGenerator : MonoBehaviour
             }
         }
     }
-    void CreateBoundarySpline(SRoomTileBoundaryData data, Vector3 size/*Dictionary<ERoomTileCardinal, ERoomTileBoundaryTypes> data,Vector3 centerPOS, Vector3 size*/)
+    void CreateBoundarySpline(SRoomTileBoundaryData data, Vector3 size)
     {
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
@@ -192,8 +208,6 @@ public class RoomTileGenerator : MonoBehaviour
                         CreateSpline(data, ERoomTileCardinal.West,startPOS, endPOS);
                     }
                     break;
-                case ERoomTileCardinal.None:
-                    break;
                 case ERoomTileCardinal.MAX:
                     break;
                 default:
@@ -201,7 +215,6 @@ public class RoomTileGenerator : MonoBehaviour
             }
         }
     }
-
     void CreateSpline(SRoomTileBoundaryData data, ERoomTileCardinal direction, Vector3 startPOS,Vector3 endPOS)
     {
         SplineContainer container;
@@ -214,7 +227,6 @@ public class RoomTileGenerator : MonoBehaviour
         boundSpline.boundaryData = boundaryDataList;
         data.roomTileBoundaryDictionary[direction] = boundSpline;
     }
-
     void GenerateBoundary(SRoomTileBoundaryData tile)
     {
         SBoundaryData mainBoundary = new SBoundaryData();
@@ -235,8 +247,6 @@ public class RoomTileGenerator : MonoBehaviour
                     break;
                 case ERoomTileCardinal.West:
                     boundaryROT = Quaternion.Euler(0, -90, 0);
-                    break;
-                case ERoomTileCardinal.None:
                     break;
                 case ERoomTileCardinal.MAX:
                     break;
@@ -386,6 +396,126 @@ public class RoomTileGenerator : MonoBehaviour
             }
             splineIndex++;
         }
+    }
+    void CreateEnviromentBox(SRoomTileBoundaryData tile)
+    {
+        Vector3 tileSize = CalculatePrefabSize(tile.tile);
+        float edgeDistanceZ = ((tileSize.z * 0.18f));
+        float edgeDistanceX = ((tileSize.x * 0.18f));
+        foreach (var direction in tile.roomTileBoundaryDictionary.Keys)
+        {
+            
+            Vector3 newSize = new Vector3(2, 2, 2);
+            Vector3 newCenter = new Vector3();
+            
+            switch (direction)
+            {
+                case ERoomTileCardinal.North:
+                    
+                    newCenter.z = edgeDistanceZ;
+                    newSize.x = (tileSize.x * 0.5f);
+                    break;
+                case ERoomTileCardinal.South:
+                    newCenter.z = -(edgeDistanceZ);
+                    newSize.x = (tileSize.x * 0.5f);
+                    break;
+                case ERoomTileCardinal.East:
+                    newCenter.x = (edgeDistanceX);
+                    newSize.z = (tileSize.z * 0.5f);
+                    break;
+                case ERoomTileCardinal.West:
+                    newCenter.x = -(edgeDistanceX);
+                    newSize.z = (tileSize.z * 0.5f);
+                    break;
+                case ERoomTileCardinal.MAX:
+                    break;
+                default:
+                    break;
+            }
+            BoxCollider enviromentBox = tile.tile.AddComponent<BoxCollider>();
+            enviromentBox.isTrigger = true;
+            enviromentBox.size = newSize;
+            enviromentBox.center = newCenter;
+        }
+            
+    }
+    void GenerateEnviroment(SRoomTileBoundaryData tile)
+    {
+        //use box colliders to create an area to spawn the enviroment assests
+        BoxCollider[] boxList = tile.tile.GetComponents<BoxCollider>();
+        foreach (var box in boxList)
+        {
+            Vector3 minPOS = box.center - box.size * 0.5f;
+            Vector3 maxPOS = box.center + box.size * 0.5f;
+
+            envArea.bottomFrontLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
+            envArea.bottomFrontRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, minPOS.z));
+            envArea.bottomBackLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, maxPOS.z));
+            envArea.bottomBackRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, maxPOS.z));
+
+            envAreaList.Add(envArea);
+        }
+        if (enviromentDataList.Count <= 0)
+            return;
+
+        foreach (var envData in enviromentDataList)
+        {
+            GameObject enviromentPrefab = envData.enviromentPrefab;
+            int numbToSpawn = Random.Range(envData.minSpawnNumber, envData.maxSpawnNumber + 1);
+            bool positionIsValid = false;
+            int maxAttempts = 25;
+            for (int i = 0; i < numbToSpawn; i++)
+            {
+                float xPOS = 0, ZPOS = 0;
+                Vector3 worldPos;
+                int attempts = 0;
+
+                //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
+                do
+                {
+                    int pickedList = Random.Range(0, envAreaList.Count);
+                    if (envAreaList.Count > 0)
+                    {
+                        xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
+                        ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
+                    }
+                    else
+                    {
+                        xPOS = Random.Range(0, transform.position.x);
+                        ZPOS = Random.Range(0, transform.position.z);
+                    }
+                    worldPos = new Vector3(xPOS, transform.position.y, ZPOS);
+                    positionIsValid = CheckDistanceBetween(worldPos);
+                    attempts++;
+                } while (!positionIsValid && attempts < maxAttempts);
+
+                placedObjectList.Add(Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform));
+                placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
+                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+
+                //newScale because LevelGenerator is forcing a scale value, this will rescale the object
+                Vector3 newScale = new Vector3
+                            (
+                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+                            );
+                placedObjectList[^1].transform.localScale = newScale;
+            }
+        }
+    }
+    bool CheckDistanceBetween(Vector3 objectToCheckPOS)
+    {
+        bool validPOS = true;
+        foreach (var obj in placedObjectList)
+        {
+            if (Vector3.Distance(objectToCheckPOS, obj.transform.position) < distanceBetweenObjects)
+            {
+                validPOS = false;
+                break;
+            }
+        }
+        return validPOS;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
