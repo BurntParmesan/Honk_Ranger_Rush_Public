@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3374684578260420125}
   - component: {fileID: 4664090955486272291}
   - component: {fileID: 4414439266824771524}
+  - component: {fileID: 2601306748066058863}
   m_Layer: 0
   m_Name: Shield Prefab
   m_TagString: Untagged
@@ -27,13 +28,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2197099023507150487}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.21779, y: -0.956, z: -7.228}
   m_LocalScale: {x: 1, y: 0.06, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3374684578260420125
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -102,9 +103,21 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.0000001, y: 2.0000005, z: 1.0000005}
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940699}
+  m_Size: {x: 3.1385093, y: 2.0000005, z: 2.2833493}
+  m_Center: {x: 0.00838542, y: 1.9545023e-15, z: -0.041148067}
+--- !u!114 &2601306748066058863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2197099023507150487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23ef171b71f9fe348b886c16d94d9d0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

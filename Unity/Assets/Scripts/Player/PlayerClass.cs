@@ -10,6 +10,7 @@
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
+using Unity.Behavior.GraphFramework;
 
 public abstract class PlayerClass
 {
@@ -46,6 +47,7 @@ public abstract class PlayerClass
         }
     }
     public abstract void UseAbility();
+    public abstract void EndAbility();
 
     //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
     public abstract void Update();
@@ -72,6 +74,10 @@ public class DashClass : PlayerClass
     {
         Debug.Log("Use Dash Ability");
     }
+    public override void EndAbility()
+    {
+
+    }
 }
 public class ShieldClass : PlayerClass
 {
@@ -81,27 +87,31 @@ public class ShieldClass : PlayerClass
         shieldPrefab = scriptableClass.shieldPrefab;
     }
 
-
     //Class Specific Things
-    private GameObject shield;
+    private bool holdingShield;
+    private Shield shield;
     private GameObject shieldPrefab;
     public override void Update()
     {
-
+        if (player != null && shield == null)
+        {
+            GameObject shieldObj = Object.Instantiate(shieldPrefab, player.transform.position, Quaternion.identity, player.transform);
+            shield = shieldObj.GetComponent<Shield>();
+        }
     }
     public override void FixedUpdate()
     {
-
+       
     }
     public override void UseAbility()
     {
-        if (shield == null)
-        {
-            shield = Object.Instantiate(shieldPrefab, player.transform.position, Quaternion.identity, player.transform);
-        }
-
-        Debug.Log("Use Shield Ability" + className);
-
+        holdingShield = true;
+        shield.enabled = true;
+    }
+    public override void EndAbility()
+    {
+        holdingShield = false;
+        shield.enabled = false;
     }
 }
 public class StealthClass : PlayerClass
@@ -124,6 +134,10 @@ public class StealthClass : PlayerClass
         Debug.Log("Use Stealth Ability");
 
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
+    }
+    public override void EndAbility()
+    {
+
     }
 }
 public class ParryClass : PlayerClass
@@ -180,6 +194,10 @@ public class ParryClass : PlayerClass
             isParryActive = true;
             parryTimer = parryWindowLength;
         }
+
+    }
+    public override void EndAbility()
+    {
 
     }
 }

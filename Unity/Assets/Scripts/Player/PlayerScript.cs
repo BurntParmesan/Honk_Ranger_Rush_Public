@@ -241,7 +241,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public InventorySlot inventorySlotConsumableHealth { get { return myPlayerInstance.inventorySlotConsumableHealth; } set { myPlayerInstance.inventorySlotConsumableHealth = value; } }
 
     // Combat Variables //
-
+    //TEMP 
+    private int stamina;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -570,7 +571,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void OnAbility(InputAction.CallbackContext context)
     {
         // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
-        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
+        if (dashTimer > 0.0f)
             return;
 
         //// Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
@@ -594,10 +595,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //transform.position = dashPosition;
 
         //playerClass.UseAbility();
-        if (context.performed)
+        if (context.ReadValueAsButton())
         {
             playerClass.UseAbility();
         }
+        else
+        {
+            playerClass.EndAbility();
+        }    
+
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -998,6 +1004,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
         }
     }
+    //TEMP DRAIN STAMINA FUNCTION
+    public void DrainStamina(int amount)
+    {
+        stamina -= amount;
+    }
+
+
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
