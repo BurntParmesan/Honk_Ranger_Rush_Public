@@ -133,8 +133,12 @@ using UnityEngine.UI;
 // Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
-// Ver 0.0.31: 11/10/2025: Patrick McLaren
+// Ver. 0.0.31: 09 / 10 / 2025: Filipe Botelho
+// + added context.performed to function OnInteract 
+
+// Ver 0.0.32: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
+
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -758,27 +762,30 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        bool hasInteracted = context.ReadValueAsButton();
-        if (hasInteracted && playerInteractionTrigger.ItemPresent())
+        if (context.performed)// Ver. 0.0.29
         {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+            bool hasInteracted = context.ReadValueAsButton();
+            if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
+                //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Debug.LogWarning("Player's inventory is full!");
+                }
 
-            RefreshItemInteraction(true);
-        }
-        //Ver. 0.0.22
-        if (hasInteracted && playerInteractionTrigger.ExitPresent())
-        {
-            playerInteractionTrigger.exitObject.TriggerEndLevel();
+                RefreshItemInteraction(true);
+            }
+            //Ver. 0.0.22
+            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            {
+                playerInteractionTrigger.exitObject.TriggerEndLevel();
+            }
         }
     }
 
