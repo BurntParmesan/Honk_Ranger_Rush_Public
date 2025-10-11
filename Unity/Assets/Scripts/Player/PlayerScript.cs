@@ -299,7 +299,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         //Get the player's class from the playerInstance
         if (playerClass == null && instance.PlayerClass != null)
+        {
             playerClass = instance.PlayerClass;
+            playerClass.SetPlayer = this;
+        }
         else if (playerClass == null && instance.PlayerClass == null)
         {
             //DEBUG Temporary for PrototypeScene
@@ -335,9 +338,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     void Update()
     {
         CallHoldableButtonActions();
-        // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
+        //// This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        UpdateAttackState();
+        //UpdateAttackState();
 
         if (playerVelocity != Vector3.zero)
         {
@@ -345,15 +348,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerForwardVector.y = 0;
         }
 
-        // Draw debug stuff
-        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(transform.position, dashPosition, Color.green);
+        //// Draw debug stuff
+        //Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
+        //RaycastHit hit;
+        //Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        //if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+        //{
+        //    dashPosition = hit.point;
+        //}
+        //Debug.DrawLine(transform.position, dashPosition, Color.green);
         playerClass.Update();
     }
 
@@ -564,41 +567,37 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
     }
 
-    public void OnDash(InputAction.CallbackContext context)
+    public void OnAbility(InputAction.CallbackContext context)
     {
         // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
         if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
 
-        // Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        // Cast the raycast, set the point of contact to the dashPosition
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
+        //// Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
+        //RaycastHit hit;
+        //Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        //// Cast the raycast, set the point of contact to the dashPosition
+        //if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+         
+        //{
+        //    dashPosition = hit.point;
+        //}
 
-        // BUT! Before we can teleport the player, we need to make sure the dash location isn't in the air
-        // Realistically this probably won't be an issue in the final product but hey, better safe than sorry
-        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-        {
-            return;
-        }
+        //// BUT! Before we can teleport the player, we need to make sure the dash location isn't in the air
+        //// Realistically this probably won't be an issue in the final product but hey, better safe than sorry
+        //if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+        //{
+        //    return;
+        //}
 
-        // Teleport the player to the dash position
-        transform.position = dashPosition;
+        //// Teleport the player to the dash position
+        //transform.position = dashPosition;
 
         //playerClass.UseAbility();
         if (context.performed)
         {
             playerClass.UseAbility();
         }
-    }
-
-    public void OnShield(InputAction.CallbackContext context)
-    {
-        holdingShield = context.ReadValueAsButton();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)

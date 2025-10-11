@@ -14,15 +14,17 @@ using Unity.VisualScripting;
 public abstract class PlayerClass
 {
     public EntityStats myStats;
-
     public string className;
     public ClassColours classColour;
     public PlayerClassScriptableObject scriptableObject;
+    protected PlayerScript player;
+    public PlayerScript SetPlayer { set { player = value; } }
+
     public PlayerClass(PlayerClassScriptableObject scriptableClass)
     {
         Init(scriptableClass);
-
     }
+
     public void Init(PlayerClassScriptableObject scriptableClass)
     {
         scriptableObject = scriptableClass;
@@ -76,7 +78,13 @@ public class ShieldClass : PlayerClass
     public ShieldClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
         Init(scriptableClass);
+        shieldPrefab = scriptableClass.shieldPrefab;
     }
+
+
+    //Class Specific Things
+    private GameObject shield;
+    private GameObject shieldPrefab;
     public override void Update()
     {
 
@@ -87,6 +95,11 @@ public class ShieldClass : PlayerClass
     }
     public override void UseAbility()
     {
+        if (shield == null)
+        {
+            shield = Object.Instantiate(shieldPrefab, player.transform.position, Quaternion.identity, player.transform);
+        }
+
         Debug.Log("Use Shield Ability" + className);
 
     }
@@ -97,6 +110,7 @@ public class StealthClass : PlayerClass
     {
         Init(scriptableClass);
     }
+
     public override void Update()
     {
 

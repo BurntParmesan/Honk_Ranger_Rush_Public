@@ -43,18 +43,9 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Dash",
+                    "name": "Ability",
                     "type": "Button",
                     "id": "fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "Shield",
-                    "type": "Button",
-                    "id": "3be8e09a-542b-4399-8210-5454b980ded7",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -246,7 +237,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
-                    "action": "Dash",
+                    "action": "Ability",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -257,29 +248,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Controller",
-                    "action": "Dash",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "2c687f2c-cd2d-4194-92c4-15d0b28302b5",
-                    "path": "<Keyboard>/leftShift",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";KeyBoardMouse",
-                    "action": "Shield",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "d013f55b-0eb6-49bc-9e71-fc56fb6cc470",
-                    "path": "<Gamepad>/buttonEast",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Controller",
-                    "action": "Shield",
+                    "action": "Ability",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

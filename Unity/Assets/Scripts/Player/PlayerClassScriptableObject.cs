@@ -18,4 +18,7 @@ public class PlayerClassScriptableObject : ScriptableObject
 
     public string className;
     public ClassColours classColour;
+
+    //Class Specific Things
+    public GameObject shieldPrefab;
 }
