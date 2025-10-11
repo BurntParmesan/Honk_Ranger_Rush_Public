@@ -1434,6 +1434,59 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 587741cf7dbcf8047be0f0fb375713ba, type: 3}
+--- !u!1 &1729752420
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1729752422}
+  - component: {fileID: 1729752421}
+  m_Layer: 0
+  m_Name: RoomTileGen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1729752421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729752420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47cca4770a8c2d448c49c621ba4d8c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roomPlanePrefab: {fileID: 3262132304608807526, guid: 2517941bee68aa347b2701638cae71e9, type: 3}
+  roomDataList:
+  - biome: 0
+    roomScriptableObject: {fileID: 11400000, guid: dc18b4f3d282d5b4aaec5d935fe61d66, type: 2}
+  - biome: 1
+    roomScriptableObject: {fileID: 11400000, guid: 3eeab3b835674ba46b581c66f4a897c3, type: 2}
+  - biome: 2
+    roomScriptableObject: {fileID: 11400000, guid: 09c00b94df002f04485c3886ebb39cec, type: 2}
+  ForceMatchingMainBoundary: 0
+--- !u!4 &1729752422
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729752420}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1772167234
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1892,7 +1945,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1922854568}
   - component: {fileID: 1922854567}
-  - component: {fileID: 1922854569}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -1976,20 +2028,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1922854569
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1922854566}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e47cca4770a8c2d448c49c621ba4d8c6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  roomPlanePrefab: {fileID: 3262132304608807526, guid: 2517941bee68aa347b2701638cae71e9, type: 3}
-  roomDataList: []
 --- !u!4 &1939819143 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9156531408867634864, guid: 04f9a180e7ad5a74c96f2704c4e9b60d, type: 3}
@@ -2345,3 +2383,4 @@ SceneRoots:
   - {fileID: 901648051}
   - {fileID: 356302870}
   - {fileID: 3348239482431302839}
+  - {fileID: 1729752422}
