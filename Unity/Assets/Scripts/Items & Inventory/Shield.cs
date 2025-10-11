@@ -35,7 +35,8 @@ public class Shield : MonoBehaviour
 
         if (other.tag == "Enemy")
         {
-
+            //TODO Prevent enemy from hitting player
+            //TODO Play shield bonk sound
         }
     }
 

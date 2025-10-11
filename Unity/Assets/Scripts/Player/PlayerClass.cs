@@ -91,11 +91,13 @@ public class ShieldClass : PlayerClass
     private bool holdingShield;
     private Shield shield;
     private GameObject shieldPrefab;
+    private Vector3 shieldOffset = new Vector3(0, 0.5f, 0.5f);
     public override void Update()
     {
         if (player != null && shield == null)
         {
-            GameObject shieldObj = Object.Instantiate(shieldPrefab, player.transform.position, Quaternion.identity, player.transform);
+            Vector3 shieldPos = player.transform.position + shieldOffset;
+            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90,0,0)), player.transform.GetChild(0));
             shield = shieldObj.GetComponent<Shield>();
         }
     }
@@ -107,11 +109,13 @@ public class ShieldClass : PlayerClass
     {
         holdingShield = true;
         shield.enabled = true;
+        //TODO Slow player while using shield
     }
     public override void EndAbility()
     {
         holdingShield = false;
         shield.enabled = false;
+        //TODO undo Slow player while using shield
     }
 }
 public class StealthClass : PlayerClass

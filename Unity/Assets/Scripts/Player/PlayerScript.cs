@@ -571,8 +571,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void OnAbility(InputAction.CallbackContext context)
     {
         // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
-        if (dashTimer > 0.0f)
-            return;
+        //if (dashTimer > 0.0f)
+        //    return;
 
         //// Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
         //RaycastHit hit;
