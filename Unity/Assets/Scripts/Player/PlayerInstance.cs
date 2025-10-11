@@ -33,6 +33,9 @@
 // +Added base const and runtime variables for each player stat
 // +Added getters and setters for each stat
 
+// Ver. 0.0.6: 11/10/2025: Felix Turgeon
+// +Updated Damage function to use DamageData struct
+
 using ItemInterfaces;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -103,18 +106,18 @@ public class PlayerInstance : IHealth
     //////////////////////////////////////////////////////////
 
     //Damage the player by the set amount, clamped between 0 and Max Health
-    public void Damage(int amount)
+    public void Damage(DamageData data)
     {
         if (PlayerClass.IsConvertibleTo<ParryClass>(false))
         {
             ParryClass parryClass = PlayerClass as ParryClass;
             if (parryClass.isParryActive)
             {
-                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                //playerScript.TriggerParryAttack((int)(data.damage * parryClass.parryDamageModifier));
                 return;
             }
         }
-        statHealth = Mathf.Clamp(statHealth - amount, 0, statMaxHealth);
+        statHealth = Mathf.Clamp(statHealth - data.damagePerHit, 0, statMaxHealth);
 
         if (statHealth <= 0)
             Die();

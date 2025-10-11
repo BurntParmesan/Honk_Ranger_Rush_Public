@@ -14,7 +14,9 @@ using JetBrains.Annotations;
 //
 // Ver 0.03: 09/10/2025: Thomas Rozon
 // + Added home location and modified health variables
-
+//
+// Ver 0.04: 11/10/2025: Félix Turgeon
+// + Updated Damage function to use new DamageData struct
 public class EnemyInstance : MonoBehaviour, IHealth
 {
     private static int enemyMaxHealth = 100;
@@ -37,9 +39,9 @@ public class EnemyInstance : MonoBehaviour, IHealth
     }
 
     //Damage the enemy by the set amount, clamped between 0 and Max Health
-    public void Damage(int amount)
+    public void Damage(DamageData data)
     {
-        enemyHealth = Mathf.Clamp(enemyHealth - amount, 0, enemyMaxHealth);
+        enemyHealth = Mathf.Clamp(enemyHealth - data.damagePerHit, 0, enemyMaxHealth);
     }
 
     //Heal the enemy by the set amount, clamped between 0 and Max Health
