@@ -22,14 +22,17 @@ using UnityEngine;
 //
 // Ver. 0.05: 07/10/2025: Samuel Hogan
 // + Added CorrectTileType which correctly sets tile types based on their joints
-
+//
+// Ver. 0.06: 12/10/2025: Samuel Hogan
+// + Added GetOpenJoint method for branching level purposes
 
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
     East, // positive X
     South, // negative Z
-    West // negative X
+    West, // negative X
+    ERROR
 }
 public enum ETileJointType : int
 {
@@ -63,10 +66,10 @@ public class LevelTile : MonoBehaviour
 
     public float TileSize = 6;
 
-    TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North };
-    TileSide EastSide = new TileSide { Direction = ETileJointDirection.East };
-    TileSide SouthSide = new TileSide { Direction = ETileJointDirection.South };
-    TileSide WestSide = new TileSide { Direction = ETileJointDirection.West };
+    TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North, JointType = ETileJointType.None };
+    TileSide EastSide = new TileSide { Direction = ETileJointDirection.East, JointType = ETileJointType.None };
+    TileSide SouthSide = new TileSide { Direction = ETileJointDirection.South, JointType = ETileJointType.None };
+    TileSide WestSide = new TileSide { Direction = ETileJointDirection.West, JointType = ETileJointType.None };
 
     bool SpawnsEnemies = true;
     public void SetNorthSide(ETileJointType type)
@@ -333,6 +336,59 @@ public class LevelTile : MonoBehaviour
                 }
         }
 
+    }
+
+    public ETileJointDirection GetOpenJoint(int position)
+    {
+        if(position <= 0)
+        {
+            Debug.Log("Illegal value passed into GetOpenJoin, value is below one, specifically, value is: " + position);
+            return ETileJointDirection.ERROR;
+        }
+        if (position > 2)
+        {
+            Debug.Log("GetOpenJoint was called on a tile and a value of " +  position + " was passed in, typically, a value of 1 or 2 will be passed in.");
+        }
+
+        int openJointIndex = 1;
+        if (NorthSide.JointType == ETileJointType.None)
+        {
+            if (position == openJointIndex)
+            {
+                return ETileJointDirection.North;
+            }
+            openJointIndex++;
+        }
+
+        if (EastSide.JointType == ETileJointType.None)
+        {
+            if(position == openJointIndex)
+            {
+                return ETileJointDirection.East;
+            }
+            openJointIndex++;
+        }
+
+        if(SouthSide.JointType == ETileJointType.None)
+        {
+            if(position == openJointIndex)
+            {
+                return ETileJointDirection.South;
+            }
+            openJointIndex++;
+        }
+
+        if(WestSide.JointType == ETileJointType.None)
+        {
+            if(position == openJointIndex)
+            {
+                return ETileJointDirection.West;
+            }
+            openJointIndex++;
+        }
+
+        Debug.Log("ERROR when getting OpenJoint on tile, number of open joints: " +  openJointIndex + ", position searched for: " + position);
+        return ETileJointDirection.ERROR;
     }
 
 

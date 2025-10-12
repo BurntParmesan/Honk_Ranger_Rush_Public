@@ -312,9 +312,9 @@ public class LevelGenerator : MonoBehaviour
                 continue;
             }
 
-            float turnRand = Random.Range(1, 100);
-
             float cornerOdds = corners * 100.0f / (corners + straights);
+
+            float turnRand = Random.Range(1, 100);
 
             if (turnRand <= cornerOdds)
             {
@@ -600,7 +600,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], orientation).GetComponent<LevelTile>();
+            LevelTile newTile = TileSelector.ChooseLevelTile(path[i], orientation);
             newTile.SetOrientation(orientation);
             if (i == 0) // first tile
             {
@@ -712,11 +712,135 @@ public class LevelGenerator : MonoBehaviour
 
         do
         {
-            for (int i = 0; i < branchPath.Length; i++)
+            branchesGeneratedSuccessfully = true;
+
+            for (int i = 0; i < branchPath.Length; i++) // reset and initialize branch locations
             {
                 branchPath[i] = false;
             }
 
+            int branchableTiles = m_numberOfTiles - 2;
+
+            int maxBranches = (int)Mathf.Clamp(m_maxBranchCount, m_minBranchCount, branchableTiles);
+
+            m_numberOfBranches = (int)Random.Range(m_minBranchCount, maxBranches);
+
+
+            // simulate a deck of cards with total cards equal to branchableTiles, branchTiles equal to number of branches, and the rest as nonBranchTiles
+            int nonBranchTiles = branchableTiles - m_numberOfBranches;
+            int branchTiles = m_numberOfBranches;
+
+            for(int i = 0; i < branchableTiles; i++)
+            {
+                if(nonBranchTiles == 0) // all remainging "cards" are branch tiles, set the tile to have a branch, decrease branch tile count, and continue
+                {
+                    branchPath[i] = true;
+                    branchTiles--;
+                    continue;
+                }
+                if(branchTiles == 0) // all remainging "cards" are non branch tiles, set the tile to have a branch, decrease branch tile count, and continue
+                {
+                    branchPath[i] = false;
+                    nonBranchTiles--;
+                    continue;
+                }
+
+                float branchOdds = branchTiles * 100 / (nonBranchTiles + branchTiles); // "draw" a "card" from the "deck"
+
+                float branchRand = Random.Range(0, 100);
+                
+                if(branchRand <= branchOdds) // is a branch
+                {
+                    branchPath[i] = true;
+                    branchTiles--;
+                }
+                else // is not a branch
+                {
+                    branchPath[i] = false;
+                    nonBranchTiles--;
+                }
+            }
+
+            // branch locations have been decided
+
+            // levelTile.getOpenJoint(int position[first, second, third, or fourth])
+
+            // create branches
+            for(int i = 0; i < branchPath.Length; i++)
+            {
+
+                if (branchPath[i] == true) // generate a branch at the given location
+                {
+                    int sideToCheck = 1;
+                    if(i < branchPath.Length / 2)
+                    {
+                        sideToCheck = 1;
+                    }
+                    else
+                    {
+                        sideToCheck = 2;
+                    }
+                        Vector2Int position = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
+
+                    ETileJointDirection dirToCheck = level.Tiles[i].GetOpenJoint(sideToCheck);
+
+                    ETileJointDirection reverseDirection = ETileJointDirection.ERROR;
+
+                    switch(dirToCheck)
+                    {
+                        case ETileJointDirection.North:
+                            {
+                                position.y += 1;
+                                reverseDirection = ETileJointDirection.South;
+                                break;
+                            }
+                        case ETileJointDirection.East:
+                            {
+                                position.x += 1;
+                                reverseDirection = ETileJointDirection.West;
+                                break;
+                            }
+                        case ETileJointDirection.South:
+                            {
+                                position.y -= 1;
+                                reverseDirection = ETileJointDirection.North;
+                                break;
+                            }
+                        case ETileJointDirection.West:
+                            {
+                                position.x -= 1;
+                                reverseDirection = ETileJointDirection.East;
+                                break;
+                            }
+                        default:
+                            {
+                                branchesGeneratedSuccessfully = false;
+                                break;
+                            }
+                    }
+
+                    if(level.CheckPosition(position.x, position.y) && branchesGeneratedSuccessfully) // if branchesGeneratedSuccessfully is false, don't bother checking the position
+                    {
+
+                        LevelTile newTile = TileSelector.ChooseLevelTilePrefab(ETileType.DeadEnd, (int)dirToCheck).GetComponent<LevelTile>();
+                        newTile.SetOrientation((int)dirToCheck);
+
+                        newTile.SetSide(reverseDirection, ETileJointType.TileToTile);
+
+
+
+                        level.CachePosition(position.x, position.y);
+                        level.Tiles[i].SetSide(reverseDirection, ETileJointType.TileToTile);
+                        level.AddTileToBranch(position.x, position.y, newTile);
+                    }
+
+
+                }
+
+
+
+
+            }
 
 
 
@@ -733,6 +857,12 @@ public class LevelGenerator : MonoBehaviour
         if (m_tileScale <= 0)
         {
             m_tileScale = 1.0f;
+        }
+
+        for (int i = 0; i < path.Length; i++)
+        {
+            level.Tiles[i].CorrectTileType();
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i].GetTileType(), level.Tiles[i].GetOrientation()).GetComponent<LevelTile>();
         }
 
         // ensure Tiles are in the correct world positions
@@ -808,10 +938,7 @@ public class LevelGenerator : MonoBehaviour
 
         }
 
-        for (int i = 0; i < path.Length; i++)
-        {
-            level.Tiles[i].CorrectTileType();
-        }
+
 
 
         return 0;

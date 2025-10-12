@@ -26,6 +26,9 @@ using UnityEngine;
 // 
 // Ver. 0.06: 06/10/2025: Samuel Hogan
 // + fixed ChooseLevelTilePrefab function to set the tile type appropriately
+//
+// Ver. 0.07: 12/10/2025: Samuel Hogan
+// + Added TJuction, Cross, and DeadEnd tile type support to ChooseLevelTilePrefab
 
 
 public class LevelTileSelector : MonoBehaviour
@@ -33,6 +36,9 @@ public class LevelTileSelector : MonoBehaviour
 
     public GameObject TestStraightTile;
     public GameObject TestCornerTile;
+    public GameObject TestTJunctionTile;
+    public GameObject TestCrossTile;
+    public GameObject TestDeadEndTile;
     public GameObject TestEntranceTile;
     public GameObject TestExitTile;
 
@@ -59,6 +65,8 @@ public class LevelTileSelector : MonoBehaviour
 
         levelTile.SetTileType(tileType);
 
+        levelTile.SetOrientation(orientation);
+
         return levelTile;
     }
 
@@ -75,6 +83,21 @@ public class LevelTileSelector : MonoBehaviour
             case ETileType.Corner:
                 {
                     levelTilePrefab = TestCornerTile;
+                    break;
+                }
+            case ETileType.TJunction:
+                {
+                    levelTilePrefab = TestTJunctionTile;
+                    break;
+                }
+            case ETileType.Cross:
+                {
+                    levelTilePrefab = TestCrossTile;
+                    break;
+                }
+            case ETileType.DeadEnd:
+                {
+                    levelTilePrefab = TestDeadEndTile;
                     break;
                 }
             case ETileType.Entrance:

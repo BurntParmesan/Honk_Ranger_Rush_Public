@@ -1,5 +1,7 @@
+using NUnit.Framework;
 using Unity.AI.Navigation;
 using UnityEngine;
+using System.Collections.Generic;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -25,11 +27,21 @@ using UnityEngine;
 //
 // Ver. 0.06: 02/10/2025: Samuel Hogan
 // + replaced all instances of "block" with "tile"
+//
+// Ver 0.07: 12/10/2025: Samuel Hogan
+// + Added BranchTiles List
+// + Added AddTileToBranch method
+
+// TODO: convert Tiles from array to list
 
 
 public class Level : MonoBehaviour
 {
     public LevelTile[] Tiles;
+
+    //public LevelTile[] Branches;
+
+    public List<LevelTile> BranchTiles = new List<LevelTile>();
 
     bool[] TileSpaceCache;
 
@@ -65,6 +77,15 @@ public class Level : MonoBehaviour
         return true;
     }
 
+    public bool AddTileToBranch(int mapXPos, int mapZPos, LevelTile tile)
+    {
+        tile.SetMapXPos(mapXPos + (int)(Tiles.Length / 2));
+        tile.SetMapZPos(mapZPos + (int)(Tiles.Length / 2));
+
+        BranchTiles.Add(tile);
+        return true;
+    }
+
     public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
     {
         float Offset = Tiles[0].TileSize * Tiles.Length * tileScale; // truncating is intentional
@@ -83,6 +104,20 @@ public class Level : MonoBehaviour
             Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
         }
+
+        for(int i = 0; i < BranchTiles.Count; i++)
+        {
+            Vector3 worldPos = Vector3.zero;
+
+            worldPos = origin.transform.position;
+            worldPos.x = worldPos.x + (BranchTiles[i].GetMapXPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+            worldPos.z = worldPos.z + (BranchTiles[i].GetMapZPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+
+            BranchTiles[i].transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+            BranchTiles[i].transform.rotation = Quaternion.Euler(0, BranchTiles[i].GetOrientation() * 90.0f, 0);
+            BranchTiles[i].transform.position = worldPos;
+        }
+
     }
 
     public void BakeNavMesh()
