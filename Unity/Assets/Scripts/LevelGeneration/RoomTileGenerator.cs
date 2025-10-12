@@ -91,6 +91,7 @@ public class RoomTileGenerator : MonoBehaviour
         temp.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
         temp.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
         temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
+        temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
         roomTilesDataList[0].Add(temp);
 
         SRoomTileBoundaryData temp2 = new SRoomTileBoundaryData();
@@ -159,8 +160,6 @@ public class RoomTileGenerator : MonoBehaviour
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
 
-        float smallEdgeDistanceX = ((edgeDistanceX * 0.9f));
-        float smallEdgeDistanceZ = ((edgeDistanceZ * 0.9f));
         List<ERoomTileCardinal> directionList = data.roomTileBoundaryDictionary.Keys.ToList();
         List<BezierKnot> knotList = new List<BezierKnot>();
         if (directionList.Count >= 2)//corner
@@ -175,7 +174,7 @@ public class RoomTileGenerator : MonoBehaviour
                 //example knot[1] x=-1.5,y=0,z=(random(3, 4.5))
                 Vector3 topMidPOS = new Vector3();
                 topMidPOS.x = -(edgeDistanceX * 0.3f);
-                float zVal = Random.Range((edgeDistanceZ * 0.6f), (edgeDistanceZ * 0.9f));
+                float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = zVal;
                 knotList.Add(new BezierKnot(topMidPOS));
 
@@ -187,7 +186,7 @@ public class RoomTileGenerator : MonoBehaviour
 
                 //example knot[3] x=(random(3, 4.5)),y=0,z=-1.5
                 Vector3 sideMidPOS = new Vector3();
-                float xVal = Random.Range((edgeDistanceX * 0.6f), (edgeDistanceX * 0.9f));
+                float xVal = Random.Range((edgeDistanceX * 0.7f), (edgeDistanceX * 0.84f));
                 sideMidPOS.x = xVal;
                 sideMidPOS.z = -(edgeDistanceZ * 0.3f);
                 knotList.Add(new BezierKnot(sideMidPOS));
@@ -196,7 +195,7 @@ public class RoomTileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 knotList.Add(new BezierKnot(endPOS));
-                CreateSpline(data, knotList);
+                CreateSpline(data, knotList, directionList);
             }
             else if (directionList.Contains(ERoomTileCardinal.South) && directionList.Contains(ERoomTileCardinal.East))
             {
@@ -208,7 +207,7 @@ public class RoomTileGenerator : MonoBehaviour
                 //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
                 Vector3 topMidPOS = new Vector3();
                 topMidPOS.x = -(edgeDistanceX * 0.3f);
-                float zVal = Random.Range((edgeDistanceZ * 0.6f), (edgeDistanceZ * 0.9f));
+                float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = -zVal;
                 knotList.Add(new BezierKnot(topMidPOS));
 
@@ -220,7 +219,7 @@ public class RoomTileGenerator : MonoBehaviour
 
                 //knot[3] x=(random(3, 4.5)),y=0,z=1.5
                 Vector3 sideMidPOS = new Vector3();
-                float xVal = Random.Range((edgeDistanceX * 0.6f), (edgeDistanceX * 0.9f));
+                float xVal = Random.Range((edgeDistanceX * 0.7f), (edgeDistanceX * 0.84f));
                 sideMidPOS.x = xVal;
                 sideMidPOS.z = (edgeDistanceZ * 0.3f);
                 knotList.Add(new BezierKnot(sideMidPOS));
@@ -229,9 +228,255 @@ public class RoomTileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 knotList.Add(new BezierKnot(endPOS));
-                CreateSpline(data, knotList);
+                CreateSpline(data, knotList, directionList);
             }
-            
+            else if (directionList.Contains(ERoomTileCardinal.North) && directionList.Contains(ERoomTileCardinal.West))
+            {
+                Vector3 startPOS = new Vector3();
+                startPOS.x = edgeDistanceX;
+                startPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
+
+
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = (edgeDistanceX * 0.3f);
+                float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
+                topMidPOS.z = zVal;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+
+                Vector3 midPOS = new Vector3();
+                midPOS.x = -(edgeDistanceX * 0.5f);
+                midPOS.z = edgeDistanceZ * 0.5f;
+                knotList.Add(new BezierKnot(midPOS));
+
+
+                Vector3 sideMidPOS = new Vector3();
+                float xVal = Random.Range((edgeDistanceX * 0.7f), (edgeDistanceX * 0.84f));
+                sideMidPOS.x = -xVal;
+                sideMidPOS.z = -(edgeDistanceZ * 0.3f);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = -edgeDistanceX;
+                endPOS.z = -edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+                CreateSpline(data, knotList, directionList);
+            }
+            else if (directionList.Contains(ERoomTileCardinal.South) && directionList.Contains(ERoomTileCardinal.West))
+            {
+                Vector3 startPOS = new Vector3();
+                startPOS.x = edgeDistanceX;
+                startPOS.z = -edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
+
+
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = (edgeDistanceX * 0.3f);
+                float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
+                topMidPOS.z = -zVal;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+                Vector3 midPOS = new Vector3();
+                midPOS.x = -(edgeDistanceX * 0.5f);
+                midPOS.z = -(edgeDistanceZ * 0.5f);
+                knotList.Add(new BezierKnot(midPOS));
+
+                Vector3 sideMidPOS = new Vector3();
+                float xVal = Random.Range((edgeDistanceX * 0.7f), (edgeDistanceX * 0.84f));
+                sideMidPOS.x = -xVal;
+                sideMidPOS.z = (edgeDistanceZ * 0.3f);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = -edgeDistanceX;
+                endPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+
+                CreateSpline(data, knotList, directionList);
+            }
+
+        }
+        else if(directionList.Count == 1)
+        {
+            switch (directionList[0])
+            {
+                case ERoomTileCardinal.North:
+                    {
+                        Vector3 startPOS = new Vector3();
+                        startPOS.x = -edgeDistanceX;
+                        startPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(startPOS));
+
+                        //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                        Vector3 topMidPOS = new Vector3();
+                        topMidPOS.x = -(edgeDistanceX * 0.5f);
+                        topMidPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(topMidPOS));
+
+                        //knot[2] x=2.5 z=-2.5
+                        Vector3 midPOS = new Vector3();
+                        midPOS.x = 0;
+                        midPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(midPOS));
+
+                        //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                        Vector3 sideMidPOS = new Vector3();
+                        sideMidPOS.x = (edgeDistanceX * 0.5f);
+                        sideMidPOS.z = (edgeDistanceZ);
+                        knotList.Add(new BezierKnot(sideMidPOS));
+
+                        Vector3 endPOS = new Vector3();
+                        endPOS.x = edgeDistanceX;
+                        endPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(endPOS));
+                            CreateSpline(data, knotList, directionList);
+                    }
+
+                    break;
+                case ERoomTileCardinal.South:
+                    {
+                        Vector3 startPOS = new Vector3();
+                        startPOS.x = -edgeDistanceX;
+                        startPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(startPOS));
+                        //if we don't want a straight line
+                        {
+                        
+                            //{
+                            //    //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                            //    Vector3 topMidPOS = new Vector3();
+                            //    topMidPOS.x = -(edgeDistanceX * 0.5f);
+
+                            //    if (Random.Range(0, 2) == 0)
+                            //    {
+                            //        topMidPOS.z = -(edgeDistanceZ * 0.494f);
+                            //    }
+                            //    else
+                            //    {
+                            //        topMidPOS.z = -(edgeDistanceZ * 0.76f);
+                            //    }
+                            //    knotList.Add(new BezierKnot(topMidPOS));
+
+                            //    //knot[2] x=2.5 z=-2.5
+                            //    Vector3 midPOS = new Vector3();
+                            //    midPOS.x = 0;
+                            //    midPOS.z = -(edgeDistanceZ * 0.5f);
+                            //    knotList.Add(new BezierKnot(midPOS));
+
+                            //    //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                            //    Vector3 sideMidPOS = new Vector3();
+                            //    sideMidPOS.x = (edgeDistanceX * 0.5f);
+                            //    if (Random.Range(0, 2) == 0)
+                            //    {
+                            //        sideMidPOS.z = -(edgeDistanceZ * 0.92f);
+                            //    }
+                            //    else
+                            //    {
+                            //        sideMidPOS.z = -(edgeDistanceZ * 0.564f);
+                            //    }
+                            //    knotList.Add(new BezierKnot(sideMidPOS));
+                            //}
+                      
+                        }
+
+                    
+                        //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                        Vector3 topMidPOS = new Vector3();
+                        topMidPOS.x = -(edgeDistanceX * 0.5f);
+                        topMidPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(topMidPOS));
+
+                        //knot[2] x=2.5 z=-2.5
+                        Vector3 midPOS = new Vector3();
+                        midPOS.x = 0;
+                        midPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(midPOS));
+
+                        //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                        Vector3 sideMidPOS = new Vector3();
+                        sideMidPOS.x = (edgeDistanceX * 0.5f);
+                        sideMidPOS.z = -(edgeDistanceZ);
+                        knotList.Add(new BezierKnot(sideMidPOS));
+                    
+                    
+
+                        Vector3 endPOS = new Vector3();
+                        endPOS.x = edgeDistanceX;
+                        endPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(endPOS));
+                        CreateSpline(data, knotList, directionList);
+                    }
+                    break;
+                case ERoomTileCardinal.East:
+                    {
+                        Vector3 startPOS = new Vector3();
+                        startPOS.x = edgeDistanceX;
+                        startPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(startPOS));
+
+                        //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                        Vector3 topMidPOS = new Vector3();
+                        topMidPOS.x = (edgeDistanceX);
+                        topMidPOS.z = -(edgeDistanceZ * 0.5f); ;
+                        knotList.Add(new BezierKnot(topMidPOS));
+
+                        //knot[2] x=2.5 z=-2.5
+                        Vector3 midPOS = new Vector3();
+                        midPOS.x = edgeDistanceX;
+                        midPOS.z = 0;
+                        knotList.Add(new BezierKnot(midPOS));
+
+                        //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                        Vector3 sideMidPOS = new Vector3();
+                        sideMidPOS.x = (edgeDistanceX );
+                        sideMidPOS.z = (edgeDistanceZ * 0.5f);
+                        knotList.Add(new BezierKnot(sideMidPOS));
+
+                        Vector3 endPOS = new Vector3();
+                        endPOS.x = edgeDistanceX;
+                        endPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(endPOS));
+                        CreateSpline(data, knotList, directionList);
+                    }
+                    break;
+                case ERoomTileCardinal.West:
+                    {
+                        Vector3 startPOS = new Vector3();
+                        startPOS.x = -edgeDistanceX;
+                        startPOS.z = -edgeDistanceZ;
+                        knotList.Add(new BezierKnot(startPOS));
+
+                        //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                        Vector3 topMidPOS = new Vector3();
+                        topMidPOS.x = -(edgeDistanceX);
+                        topMidPOS.z = -(edgeDistanceZ * 0.5f); ;
+                        knotList.Add(new BezierKnot(topMidPOS));
+
+                        //knot[2] x=2.5 z=-2.5
+                        Vector3 midPOS = new Vector3();
+                        midPOS.x = -edgeDistanceX;
+                        midPOS.z = 0;
+                        knotList.Add(new BezierKnot(midPOS));
+
+                        //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                        Vector3 sideMidPOS = new Vector3();
+                        sideMidPOS.x = -(edgeDistanceX);
+                        sideMidPOS.z = (edgeDistanceZ * 0.5f);
+                        knotList.Add(new BezierKnot(sideMidPOS));
+
+                        Vector3 endPOS = new Vector3();
+                        endPOS.x = -edgeDistanceX;
+                        endPOS.z = edgeDistanceZ;
+                        knotList.Add(new BezierKnot(endPOS));
+                        CreateSpline(data, knotList, directionList);
+                    }
+                    break;
+                case ERoomTileCardinal.MAX:
+                    break;
+                default:
+                    break;
+            }
         }
         //else
         //{
@@ -292,7 +537,7 @@ public class RoomTileGenerator : MonoBehaviour
         //}
     }
 
-    void CreateSpline(SRoomTileBoundaryData data,List<BezierKnot> knotList)
+    void CreateSpline(SRoomTileBoundaryData data,List<BezierKnot> knotList,List<ERoomTileCardinal> directionList)
     {
         SplineContainer container;
         container = data.tile.GetComponent<SplineContainer>();
@@ -307,6 +552,11 @@ public class RoomTileGenerator : MonoBehaviour
         SBoundarySplines boundSpline = new SBoundarySplines();
         boundSpline.boundarySplineContainer = container;
         boundSpline.boundaryData = boundaryDataList;
+        foreach (var direction in directionList)
+        {
+            data.roomTileBoundaryDictionary[direction] = boundSpline;
+        }
+        
     }
     void CreateSpline(SRoomTileBoundaryData data, ERoomTileCardinal direction, Vector3 startPOS, Vector3 endPOS)
     {
