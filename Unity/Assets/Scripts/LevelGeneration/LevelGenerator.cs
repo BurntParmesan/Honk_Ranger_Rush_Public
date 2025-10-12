@@ -65,6 +65,9 @@ using UnityEngine;
 // + added error notification for if level randomization iteration occurs 50 or more times along with displaying parameters that caused it
 // + changed check for if tile being checked is the last in the list to detect correctly that it is the last tile, moved check to an
 // else if statement after checking if it is the first in the series
+//
+// Ver. 0.15: 12/10/2025: Samuel Hogan
+// + Added basic branch generation
 
 
 public class LevelGenerator : MonoBehaviour
@@ -668,7 +671,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            level.AddTile(pos.x, pos.y, i, newTile);
+            level.AddTile(pos.x, pos.y,/* i,*/ newTile);
 
             switch (criticalPath[i])
             {
@@ -831,7 +834,7 @@ public class LevelGenerator : MonoBehaviour
 
                         level.CachePosition(position.x, position.y);
                         level.Tiles[i].SetSide(reverseDirection, ETileJointType.TileToTile);
-                        level.AddTileToBranch(position.x, position.y, newTile);
+                        level.AddTile(position.x, position.y, newTile);
                     }
 
 

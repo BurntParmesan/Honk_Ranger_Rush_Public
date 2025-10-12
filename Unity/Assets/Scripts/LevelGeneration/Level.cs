@@ -37,11 +37,13 @@ using System.Collections.Generic;
 
 public class Level : MonoBehaviour
 {
-    public LevelTile[] Tiles;
+    //public LevelTile[] Tiles;
+
+    public List<LevelTile> Tiles/* = new List<LevelTile>()*/;
 
     //public LevelTile[] Branches;
 
-    public List<LevelTile> BranchTiles = new List<LevelTile>();
+    //public List<LevelTile> BranchTiles = new List<LevelTile>();
 
     bool[] TileSpaceCache;
 
@@ -51,44 +53,45 @@ public class Level : MonoBehaviour
 
     public void InitializeLevel(int tileCount)
     {
-        Tiles = new LevelTile[tileCount];
-        TileSpaceCache = new bool[(Tiles.Length + 1) * (Tiles.Length + 1) * 4];
+        //Tiles = new LevelTile[tileCount];
+        Tiles = new List<LevelTile>();
+        TileSpaceCache = new bool[(tileCount + 1) * (tileCount + 1) * 4];
         for (int i = 0; i < TileSpaceCache.Length; i++)
         {
             TileSpaceCache[i] = false;
         }
     }
 
-    public bool AddTile(int mapXPos, int mapZPos, int tileIndex, LevelTile tile)
+    public bool AddTile(int mapXPos, int mapZPos/*, int tileIndex*/, LevelTile tile)
     {
 
-        if (tileIndex > Tiles.Length)
-        {
-            // LEVEL IS FULL
-            return false;
-        }
-        tile.SetMapXPos(mapXPos + (int)(Tiles.Length / 2));
-        tile.SetMapZPos(mapZPos + (int)(Tiles.Length / 2));
+        //if (tileIndex > Tiles.Count)
+        //{
+        //    // LEVEL IS FULL
+        //    return false;
+        //}
+        tile.SetMapXPos(mapXPos + (int)(Tiles.Count / 2));
+        tile.SetMapZPos(mapZPos + (int)(Tiles.Count / 2));
 
 
-        Tiles.SetValue(tile, tileIndex);
+        Tiles.Add(tile);
 
 
         return true;
     }
 
-    public bool AddTileToBranch(int mapXPos, int mapZPos, LevelTile tile)
-    {
-        tile.SetMapXPos(mapXPos + (int)(Tiles.Length / 2));
-        tile.SetMapZPos(mapZPos + (int)(Tiles.Length / 2));
+    //public bool AddTileToBranch(int mapXPos, int mapZPos, LevelTile tile)
+    //{
+    //    tile.SetMapXPos(mapXPos + (int)(Tiles.Count / 2));
+    //    tile.SetMapZPos(mapZPos + (int)(Tiles.Count / 2));
 
-        BranchTiles.Add(tile);
-        return true;
-    }
+    //    BranchTiles.Add(tile);
+    //    return true;
+    //}
 
     public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
     {
-        float Offset = Tiles[0].TileSize * Tiles.Length * tileScale; // truncating is intentional
+        float Offset = Tiles[0].TileSize * Tiles.Count * tileScale; // truncating is intentional
         foreach (var Tile in Tiles)
         {
             //Tile.transform.position = 
@@ -105,18 +108,18 @@ public class Level : MonoBehaviour
             Tile.transform.position = worldPos;
         }
 
-        for(int i = 0; i < BranchTiles.Count; i++)
-        {
-            Vector3 worldPos = Vector3.zero;
+        //for(int i = 0; i < BranchTiles.Count; i++)
+        //{
+        //    Vector3 worldPos = Vector3.zero;
 
-            worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (BranchTiles[i].GetMapXPos() * BranchTiles[i].TileSize * tileScale) - Offset;
-            worldPos.z = worldPos.z + (BranchTiles[i].GetMapZPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+        //    worldPos = origin.transform.position;
+        //    worldPos.x = worldPos.x + (BranchTiles[i].GetMapXPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+        //    worldPos.z = worldPos.z + (BranchTiles[i].GetMapZPos() * BranchTiles[i].TileSize * tileScale) - Offset;
 
-            BranchTiles[i].transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            BranchTiles[i].transform.rotation = Quaternion.Euler(0, BranchTiles[i].GetOrientation() * 90.0f, 0);
-            BranchTiles[i].transform.position = worldPos;
-        }
+        //    BranchTiles[i].transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+        //    BranchTiles[i].transform.rotation = Quaternion.Euler(0, BranchTiles[i].GetOrientation() * 90.0f, 0);
+        //    BranchTiles[i].transform.position = worldPos;
+        //}
 
     }
 
@@ -133,7 +136,7 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        return !TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)];
+        return !TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)];
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
@@ -161,11 +164,11 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
-        if (TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)]) // the location is already occupied, this should never be true
+        if (TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)]) // the location is already occupied, this should never be true
         {
             return false;
         }
-        TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)] = true;
+        TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)] = true;
 
         return true;
     }
