@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -70,10 +71,10 @@ public class LevelTileSelector : MonoBehaviour
         return levelTile;
     }
 
-    public GameObject ChooseLevelTilePrefab(ETileType tileType, int orientation = 0) // current chooses the only level Tile available at the moment, in future will choose algorythmically
+    public GameObject ChooseLevelTilePrefab(LevelTile tile)
     {
         GameObject levelTilePrefab = null;
-        switch (tileType)
+        switch (tile.GetTileType())
         {
             case ETileType.Straight:
                 {
@@ -101,12 +102,12 @@ public class LevelTileSelector : MonoBehaviour
                     break;
                 }
             case ETileType.Entrance:
-                { 
+                {
                     levelTilePrefab = TestEntranceTile;
                     break;
                 }
             case ETileType.Exit:
-                { 
+                {
                     levelTilePrefab = TestExitTile;
                     break;
                 }
@@ -115,11 +116,11 @@ public class LevelTileSelector : MonoBehaviour
         GameObject levelTile = Instantiate(levelTilePrefab, level.transform);
 
         LevelTile LT = levelTile.GetComponent<LevelTile>();
-        if(LT != null)
+        if (LT != null)
         {
-            LT.SetTileType(tileType);
+            LT.SetTile(tile);
         }
-        
+
 
         PlaneLevelTileGenerator plbg;
         if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
@@ -127,8 +128,10 @@ public class LevelTileSelector : MonoBehaviour
             plbg.GenerateLevelTile();
         }
 
-        levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+        levelTile.transform.Rotate(new Vector3(0, 1, 0), tile.GetOrientation() * 90);
 
         return levelTile;
-    }
+    }    
+
+
 }

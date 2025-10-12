@@ -45,7 +45,9 @@ public class Level : MonoBehaviour
 
     //public List<LevelTile> BranchTiles = new List<LevelTile>();
 
-    bool[] TileSpaceCache;
+    bool[,] TileSpaceCache;
+
+    public int TileSpaceCacheRootSize;
 
     //public float tileScale = 1.0f;
 
@@ -55,10 +57,15 @@ public class Level : MonoBehaviour
     {
         //Tiles = new LevelTile[tileCount];
         Tiles = new List<LevelTile>();
-        TileSpaceCache = new bool[(tileCount + 1) * (tileCount + 1) * 4];
-        for (int i = 0; i < TileSpaceCache.Length; i++)
+        TileSpaceCacheRootSize = (tileCount + 1) * 2;
+        TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
+
+        for(int x = 0; x < TileSpaceCacheRootSize; x++)
         {
-            TileSpaceCache[i] = false;
+            for (int y = 0; y < TileSpaceCacheRootSize; y++)
+            {
+                TileSpaceCache[x, y] = false;
+            }
         }
     }
 
@@ -70,8 +77,8 @@ public class Level : MonoBehaviour
         //    // LEVEL IS FULL
         //    return false;
         //}
-        tile.SetMapXPos(mapXPos + (int)(Tiles.Count / 2));
-        tile.SetMapZPos(mapZPos + (int)(Tiles.Count / 2));
+        tile.SetMapXPos(mapXPos + (int)(TileSpaceCacheRootSize / 2));
+        tile.SetMapZPos(mapZPos + (int)(TileSpaceCacheRootSize / 2));
 
 
         Tiles.Add(tile);
@@ -91,7 +98,7 @@ public class Level : MonoBehaviour
 
     public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
     {
-        float Offset = Tiles[0].TileSize * Tiles.Count * tileScale; // truncating is intentional
+        float Offset = Tiles[0].TileSize * TileSpaceCacheRootSize * tileScale; // truncating is intentional
         foreach (var Tile in Tiles)
         {
             //Tile.transform.position = 
@@ -136,7 +143,16 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        return !TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)];
+        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize)
+        {
+            int bp = 5;
+            bp += 74;
+            return false;
+        }
+
+        return !TileSpaceCache[x, y];
+
+        //return !TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)];
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
@@ -164,11 +180,17 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
-        if (TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)]) // the location is already occupied, this should never be true
+        if (TileSpaceCache[x, y])
         {
             return false;
         }
-        TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)] = true;
+        TileSpaceCache[x, y] = true;
+
+        //if (TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)]) // the location is already occupied, this should never be true
+        //{
+        //    return false;
+        //}
+        //TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)] = true;
 
         return true;
     }
