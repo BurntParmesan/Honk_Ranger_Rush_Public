@@ -339,20 +339,20 @@ public class PlaneLevelTileGenerator : MonoBehaviour
                         
                         Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         float yRot = newRot.eulerAngles.y;
-                        if (yRot != 0) //used for corner Tiles
-                        {
-                            Spline spline = boundarySplinesData.boundarySplineContainer.Spline;
+                        //if (yRot != 0) //used for corner Tiles
+                        //{
+                        //    Spline spline = boundarySplinesData.boundarySplineContainer.Spline;
 
-                            newRot = Quaternion.Euler(0, -90, 0);
+                        //    newRot = Quaternion.Euler(0, -90, 0);
                             
-                            if(yRot>300)
-                            {
-                                newRot = Quaternion.Euler(0, 0, 0);
-                            }
+                        //    if(yRot>300)
+                        //    {
+                        //        newRot = Quaternion.Euler(0, 0, 0);
+                        //    }
 
-                            placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, newRot, transform));
-                        }
-                        else
+                        //    placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, newRot, transform));
+                        //}
+                        //else
                         {
                             placedObjectList.Add(Instantiate(mainBoundary.mainBoundaryPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
                         }
@@ -379,12 +379,12 @@ public class PlaneLevelTileGenerator : MonoBehaviour
                         z += interruptBoundaryPrefabSize.x;
                         Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         float yRot = newRot.eulerAngles.y;
-                        if (yRot != 0) //used for corner Tiles
-                        {
-                            newRot = Quaternion.Euler(0, -90, 0);
-                            placedObjectList.Add(Instantiate(interuptPrefab, pos, newRot, transform));
-                        }
-                        else
+                        //if (yRot != 0) //used for corner Tiles
+                        //{
+                        //    newRot = Quaternion.Euler(0, -90, 0);
+                        //    placedObjectList.Add(Instantiate(interuptPrefab, pos, newRot, transform));
+                        //}
+                        //else
                         {
                             placedObjectList.Add(Instantiate(interuptPrefab, pos, Quaternion.Euler(0, 0, 0), transform));
                         }

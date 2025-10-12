@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
@@ -36,7 +37,7 @@ public class RoomTileGenerator : MonoBehaviour
     [Header("Enviroment Settings")]
     [Range(0, 10)]
     [SerializeField] float distanceBetweenObjects = 1f;
-    [SerializeField] public List<SRoomTileData>roomDataList = new List<SRoomTileData>();
+    [SerializeField] public List<SRoomTileData> roomDataList = new List<SRoomTileData>();
     List<GameObject> placedObjectList = new List<GameObject>();
     List<SEnviromentArea> envAreaList = new List<SEnviromentArea>();
     SEnviromentArea envArea;
@@ -54,13 +55,14 @@ public class RoomTileGenerator : MonoBehaviour
         }
         enviromentDataList = data.enviromentData;
         boundaryDataList = data.boundaryData;
-        
+
         GenerateRoomTile(startingPOS);
         foreach (var tile in roomTilesDataList)
         {
             foreach (var roomTileBoundaryData in tile)
             {
-                GenerateBoundary(roomTileBoundaryData);
+                NewGenerateBoundary(roomTileBoundaryData);
+                //GenerateBoundary(roomTileBoundaryData);
                 CreateEnviromentBox(roomTileBoundaryData);
                 GenerateEnviroment(roomTileBoundaryData);
             }
@@ -140,7 +142,7 @@ public class RoomTileGenerator : MonoBehaviour
     void GenerateRoomTile(Vector3 startingPOS)
     {
         Vector3 size = CalculatePrefabSize(roomPlanePrefab);
-        for (int i = 0; i < roomTilesDataList.Count; i++) 
+        for (int i = 0; i < roomTilesDataList.Count; i++)
         {
             Vector3 spawnPOS = startingPOS;
             spawnPOS.z = i * size.z;
@@ -160,73 +162,255 @@ public class RoomTileGenerator : MonoBehaviour
         float smallEdgeDistanceX = ((edgeDistanceX * 0.9f));
         float smallEdgeDistanceZ = ((edgeDistanceZ * 0.9f));
         List<ERoomTileCardinal> directionList = data.roomTileBoundaryDictionary.Keys.ToList();
-        foreach (var direction in directionList)
+        List<BezierKnot> knotList = new List<BezierKnot>();
+        if (directionList.Count >= 2)//corner
         {
-            switch (direction)
+            if (directionList.Contains(ERoomTileCardinal.North) && directionList.Contains(ERoomTileCardinal.East))
             {
-                case ERoomTileCardinal.North:
-                    { 
-                        Vector3 startPOS = new Vector3();
-                        startPOS.x = -edgeDistanceX;
-                        startPOS.z = edgeDistanceZ;
-                        Vector3 endPOS = new Vector3();
-                        endPOS.x = edgeDistanceX;
-                        endPOS.z = edgeDistanceZ;
-                        CreateSpline(data, ERoomTileCardinal.North, startPOS, endPOS);
-                    }
-                    break;
-                case ERoomTileCardinal.South:
-                    {
-                        Vector3 startPOS = new Vector3();
-                        startPOS.x = -edgeDistanceX;
-                        startPOS.z = -edgeDistanceZ;
-                        Vector3 endPOS = new Vector3();
-                        endPOS.x = edgeDistanceX;
-                        endPOS.z = -edgeDistanceZ;
-                        CreateSpline(data, ERoomTileCardinal.South, startPOS, endPOS);
-                    }                    
-                    break;
-                case ERoomTileCardinal.East:
-                    {
-                        Vector3 startPOS = new Vector3();
-                        startPOS.x = edgeDistanceX;
-                        startPOS.z = -edgeDistanceZ;
-                        Vector3 endPOS = new Vector3();
-                        endPOS.x = edgeDistanceX;
-                        endPOS.z = edgeDistanceZ;
-                        CreateSpline(data, ERoomTileCardinal.East, startPOS, endPOS);
-                    }
-                    break;
-                case ERoomTileCardinal.West:
-                    {
-                        Vector3 startPOS = new Vector3();
-                        startPOS.x = -edgeDistanceX;
-                        startPOS.z = -edgeDistanceZ;
-                        Vector3 endPOS = new Vector3();
-                        endPOS.x = -edgeDistanceX;
-                        endPOS.z = edgeDistanceZ;
-                        CreateSpline(data, ERoomTileCardinal.West,startPOS, endPOS);
-                    }
-                    break;
-                case ERoomTileCardinal.MAX:
-                    break;
-                default:
-                    break;
+                Vector3 startPOS = new Vector3();
+                startPOS.x = -edgeDistanceX;
+                startPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
+
+                //example knot[1] x=-1.5,y=0,z=(random(3, 4.5))
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = -(edgeDistanceX * 0.3f);
+                float zVal = Random.Range((edgeDistanceZ * 0.6f), (edgeDistanceZ * 0.9f));
+                topMidPOS.z = zVal;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+                //knot[2] x=2.5 z=2.5
+                Vector3 midPOS = new Vector3();
+                midPOS.x = (edgeDistanceX * 0.5f);
+                midPOS.z = edgeDistanceZ * 0.5f;
+                knotList.Add(new BezierKnot(midPOS));
+
+                //example knot[3] x=(random(3, 4.5)),y=0,z=-1.5
+                Vector3 sideMidPOS = new Vector3();
+                float xVal = Random.Range((edgeDistanceX * 0.6f), (edgeDistanceX * 0.9f));
+                sideMidPOS.x = xVal;
+                sideMidPOS.z = -(edgeDistanceZ * 0.3f);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = edgeDistanceX;
+                endPOS.z = -edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+                CreateSpline(data, knotList);
             }
+            else if (directionList.Contains(ERoomTileCardinal.South) && directionList.Contains(ERoomTileCardinal.East))
+            {
+                Vector3 startPOS = new Vector3();
+                startPOS.x = -edgeDistanceX;
+                startPOS.z = -edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
+
+                //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = -(edgeDistanceX * 0.3f);
+                float zVal = Random.Range((edgeDistanceZ * 0.6f), (edgeDistanceZ * 0.9f));
+                topMidPOS.z = -zVal;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+                //knot[2] x=2.5 z=-2.5
+                Vector3 midPOS = new Vector3();
+                midPOS.x = (edgeDistanceX * 0.5f);
+                midPOS.z = -(edgeDistanceZ * 0.5f);
+                knotList.Add(new BezierKnot(midPOS));
+
+                //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                Vector3 sideMidPOS = new Vector3();
+                float xVal = Random.Range((edgeDistanceX * 0.6f), (edgeDistanceX * 0.9f));
+                sideMidPOS.x = xVal;
+                sideMidPOS.z = (edgeDistanceZ * 0.3f);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = edgeDistanceX;
+                endPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+                CreateSpline(data, knotList);
+            }
+            
         }
+        //else
+        //{
+        //    foreach (var direction in directionList)
+        //    {
+        //        switch (direction)
+        //        {
+        //            case ERoomTileCardinal.North:
+        //                {
+        //                    Vector3 startPOS = new Vector3();
+        //                    startPOS.x = -edgeDistanceX;
+        //                    startPOS.z = edgeDistanceZ;
+        //                    Vector3 endPOS = new Vector3();
+        //                    endPOS.x = edgeDistanceX;
+        //                    endPOS.z = edgeDistanceZ;
+        //                    CreateSpline(data, ERoomTileCardinal.North, startPOS, endPOS);
+        //                }
+        //                break;
+        //            case ERoomTileCardinal.South:
+        //                {
+        //                    Vector3 startPOS = new Vector3();
+        //                    startPOS.x = -edgeDistanceX;
+        //                    startPOS.z = -edgeDistanceZ;
+        //                    Vector3 endPOS = new Vector3();
+        //                    endPOS.x = edgeDistanceX;
+        //                    endPOS.z = -edgeDistanceZ;
+        //                    CreateSpline(data, ERoomTileCardinal.South, startPOS, endPOS);
+        //                }
+        //                break;
+        //            case ERoomTileCardinal.East:
+        //                {
+        //                    Vector3 startPOS = new Vector3();
+        //                    startPOS.x = edgeDistanceX;
+        //                    startPOS.z = -edgeDistanceZ;
+        //                    Vector3 endPOS = new Vector3();
+        //                    endPOS.x = edgeDistanceX;
+        //                    endPOS.z = edgeDistanceZ;
+        //                    CreateSpline(data, ERoomTileCardinal.East, startPOS, endPOS);
+        //                }
+        //                break;
+        //            case ERoomTileCardinal.West:
+        //                {
+        //                    Vector3 startPOS = new Vector3();
+        //                    startPOS.x = -edgeDistanceX;
+        //                    startPOS.z = -edgeDistanceZ;
+        //                    Vector3 endPOS = new Vector3();
+        //                    endPOS.x = -edgeDistanceX;
+        //                    endPOS.z = edgeDistanceZ;
+        //                    CreateSpline(data, ERoomTileCardinal.West, startPOS, endPOS);
+        //                }
+        //                break;
+        //            case ERoomTileCardinal.MAX:
+        //                break;
+        //            default:
+        //                break;
+        //        }
+        //    }
+        //}
     }
-    void CreateSpline(SRoomTileBoundaryData data, ERoomTileCardinal direction, Vector3 startPOS,Vector3 endPOS)
+
+    void CreateSpline(SRoomTileBoundaryData data,List<BezierKnot> knotList)
     {
         SplineContainer container;
         container = data.tile.GetComponent<SplineContainer>();
-        Spline spline = container.AddSpline();
-        spline.Add(new BezierKnot(startPOS));
-        spline.Add(new BezierKnot(endPOS));
+        Spline spline = container.Spline;
+        for (int i = 0; i < knotList.Count(); i++)
+        {
+            spline.SetKnot(i, knotList[i]);
+        }
+
+        spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+  
+        SBoundarySplines boundSpline = new SBoundarySplines();
+        boundSpline.boundarySplineContainer = container;
+        boundSpline.boundaryData = boundaryDataList;
+    }
+    void CreateSpline(SRoomTileBoundaryData data, ERoomTileCardinal direction, Vector3 startPOS, Vector3 endPOS)
+    {
+        SplineContainer container;
+        container = data.tile.GetComponent<SplineContainer>();
+        //Spline spline = container.AddSpline();
+        Spline spline = container.Spline;
+        //spline.Add(new BezierKnot(startPOS));
+
+        //spline.Add(new BezierKnot(endPOS));
+        var firstKnot = spline[0];
+        firstKnot.Position = startPOS;
+        spline.SetKnot(0, firstKnot);
+        var lastKnot = spline[spline.Count - 1];
+        lastKnot.Position = endPOS;
+        spline.SetKnot(spline.Count - 1, lastKnot);
+        var knotList = new SplineRange(0, spline.Count);
+        spline.SetTangentMode(knotList, TangentMode.AutoSmooth);
+
         SBoundarySplines boundSpline = new SBoundarySplines();
         boundSpline.boundarySplineContainer = container;
         boundSpline.boundaryData = boundaryDataList;
         data.roomTileBoundaryDictionary[direction] = boundSpline;
     }
+
+    void NewGenerateBoundary(SRoomTileBoundaryData tile)
+    {
+        SBoundaryData mainBoundary = new SBoundaryData();
+        foreach (var direction in tile.roomTileBoundaryDictionary.Keys)
+        {
+            SBoundarySplines boundarySplinesData = tile.roomTileBoundaryDictionary[direction];
+            mainBoundary = new SBoundaryData();
+            int mainBourdayIndex = 0;
+
+            //logic to pick a main boundary
+            {
+                if (mainBoundary.mainBoundaryPrefab == null || !ForceMatchingMainBoundary)
+                {
+                    int totalMainboundaryWeights = 0;
+                    Dictionary<SBoundaryData, int> boundaryWeight = new Dictionary<SBoundaryData, int>();
+                    foreach (var boudndary in boundarySplinesData.boundaryData)
+                    {
+                        totalMainboundaryWeights += boudndary.mainBoundaryProbabilityWeight;
+                        boundaryWeight.Add(boudndary, totalMainboundaryWeights);
+                    }
+                    int result = Random.Range(0, totalMainboundaryWeights);
+                    foreach (var boudndary in boundaryWeight)
+                    {
+                        if (result <= boudndary.Value)
+                        {
+                            mainBoundary = boudndary.Key;
+                            break;
+                        }
+                        mainBourdayIndex++;
+                    }
+                }
+                else //force boundarys to have the same main prefab
+                {
+                    //check if angled spline
+                    if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z != 0)
+                    {
+                        mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
+                    }
+                    else
+                    {
+                        foreach (var boudndary in boundarySplinesData.boundaryData)
+                        {
+                            if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
+                            {
+                                mainBoundary = boudndary;
+                                break;
+                            }
+                        }
+                    }
+
+                }
+            }
+            //Put the fence
+            {
+                SplineInstantiate splineInstantiateComponent = tile.tile.GetComponent<SplineInstantiate>();
+
+                splineInstantiateComponent.itemsToInstantiate = new SplineInstantiate.InstantiableItem[]
+                {
+                    new SplineInstantiate.InstantiableItem { Prefab = mainBoundary.mainBoundaryPrefab }
+                };
+                // Set spacing method to SpacingDistance
+                Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
+
+                splineInstantiateComponent.InstantiateMethod = (SplineInstantiate.Method)2;
+                float spacing = MathF.Floor(mainBoundaryPrefabSize.x);
+                if (spacing <= 0)
+                {
+                    spacing = 1;
+                }
+                splineInstantiateComponent.MinSpacing = spacing;
+
+                //TODO if 2 knots turn off rotation offset
+            }
+        }
+
+    }
+
+
+    
     void GenerateBoundary(SRoomTileBoundaryData tile)
     {
         SBoundaryData mainBoundary = new SBoundaryData();
