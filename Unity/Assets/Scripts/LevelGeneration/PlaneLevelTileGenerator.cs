@@ -55,10 +55,19 @@ using static Unity.Collections.AllocatorManager;
 // 25/10/03: Filipe B
 // ~ bugfix for 0 interrupt prefabs
 //
+// Ver. 0.1
+// 25/10/09: Filipe B
+// + added SO data for tile generation
+//
 
 //TODO generate path textures
 //TODO switch between biomes textures and assests
-
+[System.Serializable]
+public struct STileData
+{
+    [SerializeField] public EBiome biome;
+    [SerializeField] public PlaneLevelTileScriptableObject tileScriptableObject;
+}
 [System.Serializable]
 public struct SEnviromentData
 {
@@ -96,53 +105,43 @@ public struct SEnviromentArea
     public Vector3 bottomBackRightCorner { get; set; }
 }
 
-public enum EBiome
-{ 
-    Forest,
-    Winter,
-    StJohn,
-    None,
-    MAX
-}
+
 public class PlaneLevelTileGenerator : MonoBehaviour
 {
     [Header("Biome Settings")]
-    [SerializeField] EBiome currentBiome = EBiome.Forest;
+    EBiome currentBiome = EBiome.Forest;
     [Range(0, 10)]
     [SerializeField] float distanceBetweenObjects = 1f;
 
     [Header("Enviroment Settings")]
-    [SerializeField] List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
+    [SerializeField] public List<STileData> tileDataList = new List<STileData>();
+    List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
     List<SEnviromentArea> envAreaList;
     SEnviromentArea envArea;
 
     [Header("Boundary Settings")]
     [SerializeField] bool ForceMatchingMainBoundary = false;
-    [SerializeField] List<SBoundarySplines> boundarySplinesList = new List<SBoundarySplines>();
+    List<SBoundarySplines> boundarySplinesList = new List<SBoundarySplines>();
 
     int terrainPathIndex;
     int terrainEnviromentIndex;
     List<GameObject> placedObjectList;
-    private void Awake()
+    PlaneLevelTileScriptableObject SelectLevelTileScriptableObject(EBiome biome)
     {
-       
+        foreach (var data in tileDataList)
+        {
+            if (data.biome == biome)
+            {
+                return data.tileScriptableObject;
+            }
+        }
+        return null;
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public bool GenerateLevelTile(EBiome biome)
     {
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-    }
-    private void LateUpdate()
-    {
-    }
-    public bool GenerateLevelTile()
-    {
-        SwitchBiome(currentBiome);
-        InitilizeTerrain();
+        currentBiome = biome;
+        //SwitchBiome(currentBiome);
+        InitilizeTerrain(biome);
         
         GeneratePath();
         GenerateBoundary();
@@ -150,30 +149,46 @@ public class PlaneLevelTileGenerator : MonoBehaviour
         ChangeTerrainTexture();
         return true;
     }
-    public void SwitchBiome(EBiome biome)
-    {
-        currentBiome = biome;
-        switch (biome)
-        {
-            case EBiome.Forest:
-                terrainPathIndex = 1;
-                terrainEnviromentIndex = 0;
-                break;
-            case EBiome.Winter:
-                terrainPathIndex = 3;
-                terrainEnviromentIndex = 2;
-                break;
-            case EBiome.StJohn:
-                break;
-            case EBiome.None:
-                break;
-            case EBiome.MAX:
-                break;
-        }
-    }
+    //public void SwitchBiome(EBiome biome)
+    //{
+    //    currentBiome = biome;
+    //    switch (biome)
+    //    {
+    //        case EBiome.Forest:
+    //            terrainPathIndex = 1;
+    //            terrainEnviromentIndex = 0;
+    //            break;
+    //        case EBiome.Tundra:
+    //            terrainPathIndex = 3;
+    //            terrainEnviromentIndex = 2;
+    //            break;
+    //        case EBiome.StJohn:
+    //            break;
+    //        case EBiome.MAX:
+    //            break;
+    //    }
+    //}
 
-    void InitilizeTerrain()
+    void InitilizeTerrain(EBiome biome)
     {
+
+        PlaneLevelTileScriptableObject data = SelectLevelTileScriptableObject(biome);
+        if (data == null)
+        {
+            Debug.Log("PlaneLevelTileGenerator did not find PlaneLevelTileScriptableObject");
+            return;
+        }
+
+        enviromentDataList = data.enviromentData;
+
+        SplineContainer[] splineCont = this.GetComponentsInChildren<SplineContainer>();
+        foreach (var spline in splineCont)
+        {
+            SBoundarySplines boundSpline = new SBoundarySplines();
+            boundSpline.boundarySplineContainer = spline;
+            boundSpline.boundaryData = data.boundaryData;
+            boundarySplinesList.Add(boundSpline);
+        }
         envAreaList = new List<SEnviromentArea>();
         placedObjectList = new List<GameObject>();
         //use box colliders to create an area to spawn the enviroment assests

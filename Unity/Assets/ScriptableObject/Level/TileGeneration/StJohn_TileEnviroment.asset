@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d6721ba59a62c468ff3cf958fb9fc1, type: 3}
+  m_Name: StJohn_TileEnviroment
+  m_EditorClassIdentifier: 
+  enviromentData:
+  - enviromentPrefab: {fileID: 8549766415230067703, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
+    minSpawnNumber: 1
+    maxSpawnNumber: 4
+    minScale: 1.94
+    maxScale: 5.2
+  boundaryData:
+  - mainBoundaryPrefab: {fileID: 3739353150193235473, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
+    mainBoundaryProbabilityWeight: 100
+    interruptProbabilityWeight: 0
+    interruptPrefab: []

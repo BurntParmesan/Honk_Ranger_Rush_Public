@@ -126,6 +126,20 @@ using UnityEngine.UI;
 // + Re-fixed null check bug in the custom inspector
 // + Added getters and setters for the two consumable input slots
 
+// Ver 0.0.29: 06/10/2025: Patrick McLaren
+// + Started work on the dash mechanic, added dash variables
+// TODO: we should probably discuss when we're gonna switch over to 0.1.x instead of sticking with 0.0.x. Maybe after the first release? Idk
+
+// Ver 0.0.30: 09/10/2025: Patrick McLaren
+// + Changed dash to instead be an instant teleport instead of adding force to the player.
+
+// Ver. 0.0.31: 09 / 10 / 2025: Filipe Botelho
+// + added context.performed to function OnInteract 
+
+// Ver 0.0.32: 11/10/2025: Patrick McLaren
+// + Dash is now in PlayerClass.cs instead of here
+
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -197,8 +211,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
+    public float dashDistance = 50.0f;
 
+    public float dashCooldownDuration = 0.75f;
     private float dashTimer;
+    private Vector3 playerForwardVector;
+    public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
+    private float currentDashingTimer = 0.0f;
+    public float dashDuration = 0.5f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -269,6 +289,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
+
+        dashTimer = dashCooldownDuration;
+
+        playerForwardVector = transform.forward;
     }
 
     public void Init(PlayerInstance instance)
@@ -318,6 +342,22 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
+
+        if (playerVelocity != Vector3.zero)
+        {
+            playerForwardVector = playerVelocity.normalized;
+            playerForwardVector.y = 0;
+        }
+
+        // Draw debug stuff
+        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
+        RaycastHit hit;
+        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+        {
+            dashPosition = hit.point;
+        }
+        Debug.DrawLine(transform.position, dashPosition, Color.green);
         playerClass.Update();
     }
 
@@ -354,8 +394,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             dashTimer -= Time.fixedDeltaTime;
         }
+        if (currentDashingTimer > 0.0f)
+        {
+            currentDashingTimer -= Time.fixedDeltaTime;
+        }
+        else if (rigidbody.isKinematic == true)
+        {
+            rigidbody.isKinematic = false;
+        }
         playerClass.FixedUpdate();
-
     }
 
     //////////////////////////////////////////////////////////
@@ -523,12 +570,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
 
-        if (context.performed)
+        if (context.performed && dashTimer <= 0.0f)
         {
             playerClass.UseAbility();
+            dashTimer = dashCooldownDuration;
         }
     }
 
@@ -714,27 +762,30 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        bool hasInteracted = context.ReadValueAsButton();
-        if (hasInteracted && playerInteractionTrigger.ItemPresent())
+        if (context.performed)// Ver. 0.0.29
         {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+            bool hasInteracted = context.ReadValueAsButton();
+            if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
+                //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Debug.LogWarning("Player's inventory is full!");
+                }
 
-            RefreshItemInteraction(true);
-        }
-        //Ver. 0.0.22
-        if (hasInteracted && playerInteractionTrigger.ExitPresent())
-        {
-            playerInteractionTrigger.exitObject.TriggerEndLevel();
+                RefreshItemInteraction(true);
+            }
+            //Ver. 0.0.22
+            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            {
+                playerInteractionTrigger.exitObject.TriggerEndLevel();
+            }
         }
     }
 
