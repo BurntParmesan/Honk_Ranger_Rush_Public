@@ -3,9 +3,19 @@
 // A script that has a abstract default class and child classes.
 // Each child class contain its own stats, the class name, and class colour
 
-//Ver. 0.0.1: 06/10/2025: Félix Turgeon
+//Ver. 0.0.1: 06/10/2025: Fï¿½lix Turgeon
 // + Added update and fixedUpdate functions to playerClass
 // + Began implementation for Parry ability
+
+// Ver 0.0.2: 10/10/2025: Patrick McLaren
+// + Began work on implementing the dash ability in this script
+
+// Ver 0.0.3: 11/10/2025: Patrick McLaren
+// + Continued to port over code from PlayerScript to here
+
+// Ver 0.0.4: 13/10/2025: Michael Vogl
+// + Updated variable names to support the updates made to EntityStats
+// + Tabbed the scriptableClass variables so they're nicely aligned
 
 using UnityEngine;
 using StatList;
@@ -21,23 +31,23 @@ public abstract class PlayerClass
     public PlayerClass(PlayerClassScriptableObject scriptableClass)
     {
         Init(scriptableClass);
-
     }
+
     public void Init(PlayerClassScriptableObject scriptableClass)
     {
         scriptableObject = scriptableClass;
         myStats = new EntityStats();
         if (scriptableClass != null)
         {
-            myStats.health += scriptableClass.healthBoost;
-            myStats.attack += scriptableClass.attackBoost;
-            myStats.stamina += scriptableClass.staminaBoost;
-            myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-            myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-            myStats.attackSpeed += scriptableClass.attackSpeedBoost;
-            myStats.criticalHitChance += scriptableClass.criticalHitChance;
-            myStats.movementSpeed += scriptableClass.movementSpeedBoost;
-            myStats.defence += scriptableClass.defenceBoost;
+            myStats.health                  += scriptableClass.healthBoost;
+            myStats.attackDamage            += scriptableClass.attackBoost;
+            myStats.stamina                 += scriptableClass.staminaBoost;
+            myStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
+            myStats.staminaRegenRate        += scriptableClass.staminaRegenRateBoost;
+            myStats.attackSpeed             += scriptableClass.attackSpeedBoost;
+            myStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
+            myStats.movementSpeed           += scriptableClass.movementSpeedBoost;
+            myStats.defence                 += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
             classColour = scriptableClass.classColour;
@@ -69,6 +79,20 @@ public class DashClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
+        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+        
+        RaycastHit hit;
+        Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * player.dashDistance;
+        if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, player.dashDistance))
+        {
+            dashPosition = hit.point;
+        }
+        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+        {
+            return;
+        }
+        // Teleport the player to the dash position
+        player.transform.position = dashPosition;
     }
 }
 public class ShieldClass : PlayerClass

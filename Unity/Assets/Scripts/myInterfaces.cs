@@ -1,7 +1,6 @@
 // Ver. 0.0.2: 11/10/2025: Felix Turgeon
 // +Updated Damage function to use DamageData struct
 using UnityEngine;
-
 namespace ItemInterfaces
 {
     public interface IHealth
@@ -11,5 +10,4 @@ namespace ItemInterfaces
         void SetHealth(int amount);
         int GetHealth();
     }
-
 }

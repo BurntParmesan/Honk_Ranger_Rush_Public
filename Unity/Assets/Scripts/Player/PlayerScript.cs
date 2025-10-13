@@ -138,6 +138,9 @@ using UnityEngine.UI;
 
 // Ver. 0.0.32: 11/10/2025: Felix Turgeon
 // +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
+// Ver 0.0.32: 11/10/2025: Patrick McLaren
+// + Dash is now in PlayerClass.cs instead of here
+
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -215,6 +218,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float dashCooldownDuration = 0.75f;
     private float dashTimer;
     private Vector3 playerForwardVector;
+    public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
     private float currentDashingTimer = 0.0f;
     public float dashDuration = 0.5f;
 
@@ -570,33 +574,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        // First, check if we're actually pressing the dash button, and that the dash cooldown has finished yet. If not, return.
         if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
 
-        // Next, we create a raycast that points in front of the player, as well as a Vector3 for where the player should end up.
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        // Cast the raycast, set the point of contact to the dashPosition
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-
-        // BUT! Before we can teleport the player, we need to make sure the dash location isn't in the air
-        // Realistically this probably won't be an issue in the final product but hey, better safe than sorry
-        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-        {
-            return;
-        }
-
-        // Teleport the player to the dash position
-        transform.position = dashPosition;
-
-        //playerClass.UseAbility();
-        if (context.performed)
+        if (context.performed && dashTimer <= 0.0f)
         {
             playerClass.UseAbility();
+            dashTimer = dashCooldownDuration;
         }
     }
 
