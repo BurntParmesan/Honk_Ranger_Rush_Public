@@ -30,6 +30,9 @@ using System.Collections.Generic;
 // +Added itemInstances list to support stacks of items
 // +Rewrote all functions to seamlessly support multiple items in a single inventory slot if maxStack > 1
 // +Added protection so that only consumables can be added to slots which support consumables (and thus stacks)
+//
+// Ver. 0.06: 13/10/2025: Felix Turgeon
+// +added stackSize property for UI
 
 //A class which contains a single inventory item
 [System.Serializable]
@@ -41,6 +44,8 @@ public class InventorySlot
     [SerializeField] public List<ItemInstance?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
     [SerializeField] public EItemType itemType;
     public int maxStack = 1;
+    [SerializeField]
+    public int stackSize { get { return itemInstances.Count; } }
 
     //Constructor for an inventory slot
     public InventorySlot(int maxstack = 1)

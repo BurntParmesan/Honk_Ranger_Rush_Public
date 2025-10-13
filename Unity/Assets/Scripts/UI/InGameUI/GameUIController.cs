@@ -61,6 +61,10 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver 0.13 07/10/2025: Félix Turgeon
 //+Added a few null checks to prevent errors when switching levels
+//
+//Ver 0.14 07/10/2025: Félix Turgeon
+//+Added consumables to status bar
+//+moved initialization of some elements to avoid bugs when player respawns
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -73,7 +77,11 @@ public class GameUIController : MonoBehaviour
     private VisualElement HealthBar;
     private VisualElement StaminaBar;
 
+    private VisualElement ConsumableHealth;
+    private VisualElement ConsumableStamina;
+
     //Player Ability slots
+    VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
 
@@ -122,19 +130,13 @@ public class GameUIController : MonoBehaviour
     {
         //configuring health bar
         StatusBar.dataSource = gameManager.playerInstance;
-        //gameManager.playerInstance.playerScript.playerUI = this;
         //configuring abilities
-        var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
-        SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
-        SlotAKeybind = AbilitiesContainer.Q("AbilityAKeybind");
         SlotA.dataSource = gameManager.playerInstance.inventorySlotA;
-
-        SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
-        SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
         SlotB.dataSource = gameManager.playerInstance.inventorySlotB;
 
-        ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
         SetKeyBinds(gameManager.playerInstance.playerScript.CurrentController);
+        ConsumableHealth.dataSource = gameManager.playerInstance.inventorySlotConsumableHealth;
+        ConsumableStamina.dataSource = gameManager.playerInstance.inventorySlotConsumableStamina;
 
     }
 
@@ -147,6 +149,19 @@ public class GameUIController : MonoBehaviour
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
             HealthBar = StatusBar.Q("HealthBar");
             StaminaBar = StatusBar.Q("StaminaBar");
+
+            ConsumableHealth = StatusBar.Q("HealthConsumable");
+            ConsumableStamina = StatusBar.Q("StaminaConsumable");
+
+            //configuring abilities
+            AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
+            SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
+            SlotAKeybind = AbilitiesContainer.Q("AbilityAKeybind");
+
+            SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
+            SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
+
+            ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
 
             //Configuring Top info bar and inventory screen
             var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
@@ -270,6 +285,31 @@ public class GameUIController : MonoBehaviour
                     if (controlPath != null)
                     {
                         ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
+                }
+
+                //consumable keybinds
+                //both are currently set to dash, please rename to the actual ability name later -FT
+                var ConsumableHealthAbilityAction = controls.asset["Dash"];
+                if (ConsumableHealthAbilityAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = ConsumableHealthAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if (controlPath != null)
+                    {
+                        ConsumableHealth.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
+                }
+                var ConsumableStaminaAbilityAction = controls.asset["Dash"];
+                if (ConsumableStaminaAbilityAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = ConsumableStaminaAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if (controlPath != null)
+                    {
+                        ConsumableStamina.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
                     }
                 }
             }
