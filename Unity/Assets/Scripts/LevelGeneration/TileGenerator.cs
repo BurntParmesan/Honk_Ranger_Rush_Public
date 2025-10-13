@@ -22,12 +22,14 @@ using Spline = UnityEngine.Splines.Spline;
 // + CheckDistanceBetweenObjectAndBoundaries()
 // + SpawnUniqueEnviromentObject()
 
+//used to take in the Tile Scriptable Object with the mathing biome
 [System.Serializable]
 public struct STileData
 {
     [SerializeField] public EBiome biome;
     [SerializeField] public TileScriptableObject tileScriptableObject;
 }
+//Cardinal of which side of the tile will have a boundary
 public enum ETileBoundaryCardinal
 { 
     North,
@@ -36,6 +38,7 @@ public enum ETileBoundaryCardinal
     West,
     MAX
 }
+//Boundary prefabs and probability
 [System.Serializable]
 public struct SBoundaryData
 {
@@ -46,16 +49,19 @@ public struct SBoundaryData
     public int interruptProbabilityWeight;
     public List<GameObject> interruptPrefab;
 }
+//Boundary splines
 public struct SBoundarySplines
 {
     public SplineContainer boundarySplineContainer;
     public List<SBoundaryData> boundaryData;
 }
+//Tile with Cardinal diretion and boundary info
 public struct STileBoundaryData
 {
     public GameObject tile;
     public Dictionary<ETileBoundaryCardinal, SBoundarySplines> tileBoundaryDictionary;
 }
+//eviroment data to spawn on the map
 [System.Serializable]
 public struct SEnviromentData
 {
@@ -69,6 +75,7 @@ public struct SEnviromentData
     [Range(0, 10)]
     public float maxScale;
 }
+//unique assests to spawn near the center of the tile
 [System.Serializable]
 public struct SUniqueEnviromentData
 {
@@ -86,7 +93,7 @@ public struct SUniqueEnviromentData
 }
 public class TileGenerator : MonoBehaviour
 {
-    
+    //area where to enviroment assests will spawn
     struct SEnviromentArea
     {
         public Vector3 bottomFrontLeftCorner { get; set; }
@@ -94,11 +101,16 @@ public class TileGenerator : MonoBehaviour
         public Vector3 bottomBackLeftCorner { get; set; }
         public Vector3 bottomBackRightCorner { get; set; }
     }
-   
+
+    [Header("DEBUG TESTING")]
+    [SerializeField] bool DEBUG_GEN_MAP_ONSTART = false;
+    [SerializeField] GameObject DEBUG_RoomPlanePrefab;
+
     [Header("Enviroment Settings")]
     [Range(0, 10)]
     [SerializeField] float distanceBetweenObjects = 2f;
     [SerializeField] public List<STileData> tileDataList = new List<STileData>();
+    
     [Header("Boundary Settings")]
     [SerializeField] bool ForceMatchingMainBoundary = false;
 
@@ -108,6 +120,7 @@ public class TileGenerator : MonoBehaviour
     List<SUniqueEnviromentData> uniqueEnviromentDataList = new List<SUniqueEnviromentData>();
     List<List<STileBoundaryData>> tileBoundaryDataList = new List<List<STileBoundaryData>>();
     ETileBoundaryCardinal tileOpening = ETileBoundaryCardinal.MAX;
+    //init for tiles, for tileInitializationData look at CreateSingleTileBoundary in LevelTile for an exaple how to setup
     public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, bool forceObjectToSpawn = false, GameObject forceObject = null)
     {
         TileScriptableObject data = SelectTileScriptableObject(biome);
@@ -120,7 +133,9 @@ public class TileGenerator : MonoBehaviour
         boundaryDataList = data.boundaryData;
         uniqueEnviromentDataList = data.uniqueEnviromentData;
         tileBoundaryDataList = tileInitializationData;
+
         GenerateTile(startingPOS);
+
         foreach (var tile in tileBoundaryDataList)
         {
             foreach (var tileBoundaryData in tile)
@@ -129,7 +144,6 @@ public class TileGenerator : MonoBehaviour
                 CreateEnviromentBox(tileBoundaryData);
                 GenerateEnviroment(tileBoundaryData);
             }
-
             SpawnUniqueEnviromentObject(forceObjectToSpawn, forceObject);
         }
     }
@@ -185,8 +199,6 @@ public class TileGenerator : MonoBehaviour
         }
         else if (forceObject != null)
         {
-            //Vector3 objectSize = CalculatePrefabSize(forcedObjectToSpawn);
-            //float Xpos = objectSize.x  + transform.position.x;
             Vector3 worldPos = new Vector3(transform.position.x, transform.position.y, transform.position.z);
             placedObjectList.Add(Instantiate(forceObject, worldPos, Quaternion.identity, transform));
             float angle = 0;
@@ -211,7 +223,6 @@ public class TileGenerator : MonoBehaviour
             }
             placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(angle, Vector3.up);
         }
-
     }
 
     TileScriptableObject SelectTileScriptableObject(EBiome biome)
@@ -227,64 +238,68 @@ public class TileGenerator : MonoBehaviour
     }
     private void Start()
     {
-        ////TODO for testing **REMOVE****************************//
-        //Vector3 startingPOS = new Vector3(0, 0, 0);
-        //tileBoundaryDataList.Add(new List<STileBoundaryData>());
-        //tileBoundaryDataList.Add(new List<STileBoundaryData>());
-        //tileBoundaryDataList.Add(new List<STileBoundaryData>());
+        if (DEBUG_GEN_MAP_ONSTART)
+        {
+            //TODO for testing **REMOVE****************************//
+            Vector3 startingPOS = new Vector3(0, 0, 0);
+            tileBoundaryDataList.Add(new List<STileBoundaryData>());
+            tileBoundaryDataList.Add(new List<STileBoundaryData>());
+            tileBoundaryDataList.Add(new List<STileBoundaryData>());
 
-        //STileBoundaryData temp = new STileBoundaryData();
-        //temp.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
-        //temp.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-        //tileBoundaryDataList[0].Add(temp);
+            STileBoundaryData temp = new STileBoundaryData();
+            temp.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+            temp.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+            tileBoundaryDataList[0].Add(temp);
 
-        //STileBoundaryData temp2 = new STileBoundaryData();
-        //temp2.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp2.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp2.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-        //tileBoundaryDataList[0].Add(temp2);
+            STileBoundaryData temp2 = new STileBoundaryData();
+            temp2.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp2.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp2.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+            tileBoundaryDataList[0].Add(temp2);
 
-        //STileBoundaryData temp6 = new STileBoundaryData();
-        //temp6.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp6.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp6.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-        //tileBoundaryDataList[0].Add(temp6);
+            STileBoundaryData temp6 = new STileBoundaryData();
+            temp6.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp6.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp6.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+            tileBoundaryDataList[0].Add(temp6);
 
-        //STileBoundaryData temp7 = new STileBoundaryData();
-        //temp7.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp7.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp7.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-        //temp7.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
-        //tileBoundaryDataList[0].Add(temp7);
+            STileBoundaryData temp7 = new STileBoundaryData();
+            temp7.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp7.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp7.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+            temp7.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[0].Add(temp7);
 
-        //STileBoundaryData temp3 = new STileBoundaryData();
-        //temp3.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp3.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp3.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
-        //temp3.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
-        //tileBoundaryDataList[1].Add(temp3);
+            STileBoundaryData temp3 = new STileBoundaryData();
+            temp3.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp3.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp3.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+            temp3.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            tileBoundaryDataList[1].Add(temp3);
 
-        //STileBoundaryData temp4 = new STileBoundaryData();
-        //temp4.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp4.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp4.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
-        //tileBoundaryDataList[1].Add(temp4);
+            STileBoundaryData temp4 = new STileBoundaryData();
+            temp4.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp4.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp4.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            tileBoundaryDataList[1].Add(temp4);
 
-        //STileBoundaryData temp5 = new STileBoundaryData();
-        //temp5.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp5.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //tileBoundaryDataList[1].Add(temp5);
+            STileBoundaryData temp5 = new STileBoundaryData();
+            temp5.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp5.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            tileBoundaryDataList[1].Add(temp5);
 
-        //STileBoundaryData temp8 = new STileBoundaryData();
-        //temp8.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //temp8.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        //temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
-        //temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
-        //tileBoundaryDataList[1].Add(temp8);
-        ////***************************************************//
-        //Init(EBiome.Forest, startingPOS, tileBoundaryDataList);
+            STileBoundaryData temp8 = new STileBoundaryData();
+            temp8.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp8.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[1].Add(temp8);
+            //***************************************************//
+            Init(EBiome.Forest, startingPOS, tileBoundaryDataList);
+        }
+
     }
     void GenerateTile(Vector3 startingPOS)
     {

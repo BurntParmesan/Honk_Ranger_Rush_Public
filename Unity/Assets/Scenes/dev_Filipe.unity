@@ -1460,18 +1460,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1729752420}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e47cca4770a8c2d448c49c621ba4d8c6, type: 3}
+  m_Script: {fileID: 11500000, guid: e932f571c54da5040bfbf82163c576aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  roomPlanePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
-  distanceBetweenObjects: 1
-  roomDataList:
+  DEBUG_GEN_MAP_ONSTART: 1
+  DEBUG_RoomPlanePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
+  distanceBetweenObjects: 2
+  tileDataList:
   - biome: 0
-    roomScriptableObject: {fileID: 11400000, guid: dc18b4f3d282d5b4aaec5d935fe61d66, type: 2}
-  - biome: 1
-    roomScriptableObject: {fileID: 11400000, guid: 3eeab3b835674ba46b581c66f4a897c3, type: 2}
-  - biome: 2
-    roomScriptableObject: {fileID: 11400000, guid: 09c00b94df002f04485c3886ebb39cec, type: 2}
+    tileScriptableObject: {fileID: 11400000, guid: c0185810a9ce7964da3267ae13b27d24, type: 2}
   ForceMatchingMainBoundary: 0
 --- !u!4 &1729752422
 Transform:
