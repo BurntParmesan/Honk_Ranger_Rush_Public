@@ -1,6 +1,8 @@
 using NUnit.Framework.Internal;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.ConstrainedExecution;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -59,17 +61,13 @@ using static Unity.Collections.AllocatorManager;
 // 25/10/09: Filipe B
 // + added SO data for tile generation
 //
+// Ver. 0.11
+// 25/10/13: Filipe B
+// - PlaneLevelTileGenerator is Obsolete all code has been ported over to TileGenerator
 
-//TODO generate path textures
-//TODO switch between biomes textures and assests
+//keeping this class for reference 
 
-
-
-
-
-
-
-
+[Obsolete("PlaneLevelTileGenerator is deprecated. Use TileGenerator instead.")]
 public class PlaneLevelTileGenerator : MonoBehaviour
 {
     //public struct STileData

@@ -33,16 +33,21 @@ using UnityEngine;
 // Ver. 0.08: 10/10/2025: Filipe Botelho
 // - removed rotation on tile, LevelTile will set the orientation
 // - removed PlaneLevelTileGenerator
-// + RoomTileGenerator will generate all level tiles
+// - removed all other tilePrefabs
+// + TileGenerator will generate all level tiles
+// + LevelExitPrefab used to force spawn exit prefab on last tile
+// + forceObjectToSpawn used if we want to spawn a game object at the center of a tile
+// + objectToSpawn if null nothing will spawn, forceObjectToSpawn = true and objectToSpawn = null will force nothing to spawn
 //
 public class LevelTileSelector : MonoBehaviour
 {
 
-    public GameObject TestStraightTile;
-    public GameObject TestCornerTile;
-    public GameObject TestEntranceTile;
-    public GameObject TestExitTile;
-    public GameObject RoomTile;
+    //public GameObject TestStraightTile;
+    //public GameObject TestCornerTile;
+    //public GameObject TestEntranceTile;
+    //public GameObject TestExitTile;
+    public GameObject RoomTilePrefab;
+    public GameObject LevelExitPrefab;
 
     Level level;
     public void SetLevel (Level level) {  this.level = level; }
@@ -72,27 +77,32 @@ public class LevelTileSelector : MonoBehaviour
 
     public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
+        bool forceObjectToSpawn = false;
         GameObject levelTilePrefab = null;
+        GameObject objectToSpawn = null;
         switch (tileType)
         {
             case ETileType.Straight:
                 {
-                    levelTilePrefab = RoomTile;
+                    levelTilePrefab = RoomTilePrefab;
                     break;
                 }
             case ETileType.Corner:
                 {
-                    levelTilePrefab = RoomTile;
+                    levelTilePrefab = RoomTilePrefab;
                     break;
                 }
             case ETileType.Entrance:
-                { 
-                    levelTilePrefab = RoomTile;
+                {
+                    forceObjectToSpawn = true;
+                    levelTilePrefab = RoomTilePrefab;
                     break;
                 }
             case ETileType.Exit:
-                { 
-                    levelTilePrefab = TestExitTile;
+                {
+                    forceObjectToSpawn = true;
+                    objectToSpawn = LevelExitPrefab;
+                    levelTilePrefab = RoomTilePrefab;
                     break;
                 }
         }
@@ -105,10 +115,10 @@ public class LevelTileSelector : MonoBehaviour
             LT.SetTileType(tileType, orientation);
         }
 
-        RoomTileGenerator rtg;
-        if (levelTile.TryGetComponent<RoomTileGenerator>(out rtg))
+        TileGenerator rtg;
+        if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile, level.transform.position));
+            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile, level.transform.position), forceObjectToSpawn, objectToSpawn);
         }
 
         //PlaneLevelTileGenerator plbg;
