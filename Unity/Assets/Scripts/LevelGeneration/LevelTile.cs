@@ -22,9 +22,8 @@ using UnityEngine;
 // + added Entrance tile type
 //
 // Ver. 0.05: 13/10/2025: Filipe Botelho
-// + added corner in the switch case in SetTileType
+// + added corner,exit,entrance and deadend in the switch case in SetTileType
 // + CreateSingleTileBoundary will create the data needed for generating a tile
-// TODO add exit and entrance to switch
 
 public enum ETileJointDirection : int
 {
@@ -96,7 +95,7 @@ public class LevelTile : MonoBehaviour
 
     int Orientation;
 
-    public void SetTileType(ETileType type, int orientation = 0)
+    public void SetTileType(ETileType type, int orientation)
     {
         this.TileType = type;
 
@@ -154,6 +153,41 @@ public class LevelTile : MonoBehaviour
                     }
                     break;
                 }
+            //exit,entrance and deadend share the same logic
+            case ETileType.Exit:
+            case ETileType.Entrance:
+            case ETileType.DeadEnd:
+                {
+                    if (orientation == 0)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if (orientation == 1)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 2)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if (orientation == 3)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                }
+                break;
             default:
                 {
                     break;

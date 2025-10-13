@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 6945824828135638679}
   - component: {fileID: 5285868054522273825}
   m_Layer: 7
-  m_Name: NewRoomPlane
+  m_Name: NewExitTile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35,7 +35,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 6078368351217247975}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8116029251797832210
@@ -155,95 +156,95 @@ MonoBehaviour:
   - m_EditModeType: 1
     m_Knots:
     - Position:
-        x: 0
+        x: -5
         y: 0
-        z: 0
+        z: 5
       TangentIn:
         x: -0
         y: -0
-        z: -0
+        z: -0.74726164
       TangentOut:
         x: 0
         y: 0
-        z: 0
+        z: 0.74726164
       Rotation:
         value:
           x: 0
-          y: 0
+          y: 0.99083745
           z: 0
-          w: 1
+          w: 0.13505943
+    - Position:
+        x: -3
+        y: 0
+        z: -2.2
+      TangentIn:
+        x: -0
+        y: -0
+        z: -1.6948442
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1.092478
+      Rotation:
+        value:
+          x: 0
+          y: 0.9228868
+          z: 0
+          w: 0.38507143
     - Position:
         x: 0
         y: 0
-        z: 0
+        z: -3
       TangentIn:
         x: -0
         y: -0
-        z: -0
+        z: -1.0014604
       TangentOut:
         x: 0
         y: 0
-        z: 0
+        z: 0.9986671
       Rotation:
         value:
           x: 0
-          y: 0
+          y: 0.710969
           z: 0
-          w: 1
+          w: 0.70322335
     - Position:
-        x: 0
+        x: 3
         y: 0
-        z: 0
+        z: -2.27
       TangentIn:
         x: -0
         y: -0
-        z: -0
+        z: -1.0818104
       TangentOut:
         x: 0
         y: 0
-        z: 0
+        z: 1.6905698
       Rotation:
         value:
           x: 0
-          y: 0
+          y: 0.3895482
           z: 0
-          w: 1
+          w: 0.921006
     - Position:
-        x: 0
+        x: 5
         y: 0
-        z: 0
+        z: 5
       TangentIn:
         x: -0
         y: -0
-        z: -0
+        z: -0.75400865
       TangentOut:
         x: 0
         y: 0
-        z: 0
+        z: 0.75400865
       Rotation:
         value:
           x: 0
-          y: 0
+          y: 0.13382833
           z: 0
-          w: 1
-    - Position:
-        x: 0
-        y: 0
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -0
-      TangentOut:
-        x: 0
-        y: 0
-        z: 0
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
+          w: 0.9910045
     m_MetaData:
     - Mode: 0
       Tension: 0.5
@@ -279,7 +280,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Container: {fileID: 1369750857975127855}
-  m_ItemsToInstantiate: []
+  m_ItemsToInstantiate:
+  - prefab: {fileID: 0}
+    Prefab: {fileID: 5163067840557316068, guid: e53b04c03320dae43834475e88b0a33d, type: 3}
+    probability: 0
+    Probability: 0
   m_Method: 2
   m_Space: 2
   m_Spacing: {x: 1, y: 1}
@@ -330,3 +335,65 @@ MonoBehaviour:
   - biome: 0
     roomScriptableObject: {fileID: 11400000, guid: dc18b4f3d282d5b4aaec5d935fe61d66, type: 2}
   ForceMatchingMainBoundary: 0
+--- !u!1001 &5179480471254441375
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4132823933139470938}
+    m_Modifications:
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_Name
+      value: TempEndLevelBillboard
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+--- !u!4 &6078368351217247975 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+  m_PrefabInstance: {fileID: 5179480471254441375}
+  m_PrefabAsset: {fileID: 0}

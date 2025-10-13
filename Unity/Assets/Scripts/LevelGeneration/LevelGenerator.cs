@@ -65,9 +65,12 @@ using UnityEngine;
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 // + moved spawn Enemies logic into it's own function
 //
-// Ver. 0.15: 08/10/2025: Filipe Botelho
+// Ver. 0.16: 08/10/2025: Filipe Botelho
 // + added currentBiome var to keep track of currently used biome
 // + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
+//
+// Ver. 0.17: 08/10/2025: Filipe Botelho
+// + force the entrance tile to open to the north
 //
 
 //public struct LevelParamaters
@@ -711,7 +714,10 @@ public class LevelGenerator : MonoBehaviour
 
             }
 
-
+            if (i == 0) // Ver. 0.17 force entrace tile to open north
+            {
+                orientation = 2;
+            }
 
             LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
             newTile.SetOrientation(orientation);

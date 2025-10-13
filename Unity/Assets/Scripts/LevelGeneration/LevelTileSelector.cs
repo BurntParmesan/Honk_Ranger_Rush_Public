@@ -61,16 +61,16 @@ public class LevelTileSelector : MonoBehaviour
 
     }
 
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
+    public LevelTile ChooseLevelTile(ETileType tileType, int orientation) // NOT YET IMPLEMENTED
     {
         LevelTile levelTile = new LevelTile();
 
-        levelTile.SetTileType(tileType);
+        levelTile.SetTileType(tileType, orientation);
 
         return levelTile;
     }
 
-    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation = 0) // current chooses the only level Tile available at the moment, in future will choose algorythmically
+    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         GameObject levelTilePrefab = null;
         switch (tileType)
@@ -87,7 +87,7 @@ public class LevelTileSelector : MonoBehaviour
                 }
             case ETileType.Entrance:
                 { 
-                    levelTilePrefab = TestEntranceTile;
+                    levelTilePrefab = RoomTile;
                     break;
                 }
             case ETileType.Exit:
