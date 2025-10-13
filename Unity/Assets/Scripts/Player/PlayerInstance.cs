@@ -90,8 +90,7 @@ public class PlayerInstance : IHealth
                 return;
             }
         }
-        statHealth = Mathf.Clamp(statHealth - data.damagePerHit, 0, statMaxHealth);
-        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health - amount, 0, PlayerClass.myStats.healthMax);
+        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health - data.damagePerHit, 0, PlayerClass.myStats.healthMax);
 
         if (PlayerClass.myStats.health <= 0)
             Die();
