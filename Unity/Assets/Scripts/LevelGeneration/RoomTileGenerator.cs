@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
@@ -11,6 +12,10 @@ using Spline = UnityEngine.Splines.Spline;
 // File Created: 25/10/10
 // Author: Filipe Botelho
 // This file will generate a room tile, create a boundary and fill them with eviroment assets.
+
+// Ver. 0.01
+// 13/10/22: Filipe B
+// + CheckDistanceBetweenObjectAndBoundaries
 
 [System.Serializable]
 public struct SRoomTileData
@@ -26,13 +31,43 @@ public enum ERoomTileCardinal
     West,
     MAX
 }
+[System.Serializable]
+public struct SBoundaryData
+{
+    public GameObject mainBoundaryPrefab;
+    public int mainBoundaryProbabilityWeight;
+    public int interruptProbabilityWeight;
+    public List<GameObject> interruptPrefab;
+}
+public struct SBoundarySplines
+{
+    public SplineContainer boundarySplineContainer;
+    public List<SBoundaryData> boundaryData;
+}
 public struct SRoomTileBoundaryData
 {
     public GameObject tile;
     public Dictionary<ERoomTileCardinal, SBoundarySplines> roomTileBoundaryDictionary;
 }
+[System.Serializable]
+public struct SEnviromentData
+{
+    public GameObject enviromentPrefab;
+    public int minSpawnNumber;
+    public int maxSpawnNumber;
+    public float minScale;
+    public float maxScale;
+}
 public class RoomTileGenerator : MonoBehaviour
 {
+    
+    struct SEnviromentArea
+    {
+        public Vector3 bottomFrontLeftCorner { get; set; }
+        public Vector3 bottomFrontRightCorner { get; set; }
+        public Vector3 bottomBackLeftCorner { get; set; }
+        public Vector3 bottomBackRightCorner { get; set; }
+    }
     List<List<SRoomTileBoundaryData>> roomTilesDataList = new List<List<SRoomTileBoundaryData>>();
     [SerializeField] public GameObject roomPlanePrefab;
     [Header("Enviroment Settings")]
@@ -41,7 +76,7 @@ public class RoomTileGenerator : MonoBehaviour
     [SerializeField] public List<SRoomTileData> roomDataList = new List<SRoomTileData>();
     List<GameObject> placedObjectList = new List<GameObject>();
     List<SEnviromentArea> envAreaList = new List<SEnviromentArea>();
-    SEnviromentArea envArea;
+    
     [Header("Boundary Settings")]
     [SerializeField] bool ForceMatchingMainBoundary = false;
     List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
@@ -63,7 +98,6 @@ public class RoomTileGenerator : MonoBehaviour
             foreach (var roomTileBoundaryData in tile)
             {
                 NewGenerateBoundary(roomTileBoundaryData);
-                //GenerateBoundary(roomTileBoundaryData);
                 CreateEnviromentBox(roomTileBoundaryData);
                 GenerateEnviroment(roomTileBoundaryData);
             }
@@ -82,8 +116,8 @@ public class RoomTileGenerator : MonoBehaviour
     }
     private void Start()
     {
-        //Vector3 startingPOS = new Vector3(0, 0, 0);
         ////TODO for testing **REMOVE****************************//
+        //Vector3 startingPOS = new Vector3(0, 0, 0);
         //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
         //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
         //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
@@ -158,8 +192,6 @@ public class RoomTileGenerator : MonoBehaviour
     }
     void CreateBoundarySpline(SRoomTileBoundaryData data, Vector3 size)
     {
-        //TODO rename vars in function to make it less confusing
-
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
 
@@ -211,8 +243,8 @@ public class RoomTileGenerator : MonoBehaviour
 
                 //example knot[1] 1,0,4
                 Vector3 topMidPOS = new Vector3();
-                topMidPOS.z = (edgeDistanceZ * 0.8f);
                 topMidPOS.x = (edgeDistanceX * 0.2f);
+                topMidPOS.z = (edgeDistanceZ * 0.8f);
                 knotList.Add(new BezierKnot(topMidPOS));
 
                 //knot[2] 2.76,0,0
@@ -222,8 +254,8 @@ public class RoomTileGenerator : MonoBehaviour
 
                 //example knot[3] 1.8,0,-3
                 Vector3 sideMidPOS = new Vector3();
-                sideMidPOS.z = (edgeDistanceZ * 0.36f);
-                sideMidPOS.x = -(edgeDistanceX * 0.6f);
+                sideMidPOS.x = (edgeDistanceX * 0.36f);
+                sideMidPOS.z = -(edgeDistanceZ * 0.6f);
                 knotList.Add(new BezierKnot(sideMidPOS));
 
                 //[4] -5,0,-5
@@ -848,11 +880,11 @@ public class RoomTileGenerator : MonoBehaviour
                 else //force boundarys to have the same main prefab
                 {
                     //check if angled spline
-                    if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z != 0)
-                    {
-                        mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
-                    }
-                    else
+                    //if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z != 0)
+                    //{
+                    //    mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
+                    //}
+                    //else
                     {
                         foreach (var boudndary in boundarySplinesData.boundaryData)
                         {
@@ -865,6 +897,8 @@ public class RoomTileGenerator : MonoBehaviour
                     }
 
                 }
+                
+
             }
             //Put the fence
             {
@@ -884,8 +918,6 @@ public class RoomTileGenerator : MonoBehaviour
                     spacing = 1;
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
-
-                //TODO if 2 knots turn off rotation offset
             }
         }
 
@@ -1104,12 +1136,14 @@ public class RoomTileGenerator : MonoBehaviour
     }
     void GenerateEnviroment(SRoomTileBoundaryData tile)
     {
+
         //use box colliders to create an area to spawn the enviroment assests
         BoxCollider[] boxList = tile.tile.GetComponents<BoxCollider>();
         foreach (var box in boxList)
         {
             Vector3 minPOS = box.center - box.size * 0.5f;
             Vector3 maxPOS = box.center + box.size * 0.5f;
+            SEnviromentArea envArea = new SEnviromentArea();
 
             envArea.bottomFrontLeftCorner = box.transform.TransformPoint(new Vector3(minPOS.x, minPOS.y, minPOS.z));
             envArea.bottomFrontRightCorner = box.transform.TransformPoint(new Vector3(maxPOS.x, minPOS.y, minPOS.z));
@@ -1148,7 +1182,9 @@ public class RoomTileGenerator : MonoBehaviour
                         ZPOS = Random.Range(0, transform.position.z);
                     }
                     worldPos = new Vector3(xPOS, transform.position.y, ZPOS);
-                    positionIsValid = CheckDistanceBetween(worldPos);
+                    positionIsValid = CheckDistanceBetweenObjects(worldPos);
+                    if (positionIsValid)
+                        positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
 
@@ -1167,7 +1203,7 @@ public class RoomTileGenerator : MonoBehaviour
             }
         }
     }
-    bool CheckDistanceBetween(Vector3 objectToCheckPOS)
+    bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
     {
         bool validPOS = true;
         foreach (var obj in placedObjectList)
@@ -1179,6 +1215,30 @@ public class RoomTileGenerator : MonoBehaviour
             }
         }
         return validPOS;
+    }
+    bool CheckDistanceBetweenObjectAndBoundaries(SRoomTileBoundaryData tile, Vector3 objectToCheckPOS)
+    {
+        //check every spline on tile for room to spawn object
+        foreach (var direction in tile.roomTileBoundaryDictionary.Keys)
+        {
+            SBoundarySplines boundarySplinesData = tile.roomTileBoundaryDictionary[direction];
+
+            for (int i = 0; i < boundarySplinesData.boundarySplineContainer.Splines.Count; i++)
+            {
+                for (float posToCheck = 0; posToCheck < 1; posToCheck += 0.01f)
+                {
+                    float3 tangent;
+                    float3 up;
+                    float3 position;
+                    boundarySplinesData.boundarySplineContainer.Evaluate(posToCheck,out position,out tangent, out up);
+                    if (Vector3.Distance(objectToCheckPOS, position) < distanceBetweenObjects)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
