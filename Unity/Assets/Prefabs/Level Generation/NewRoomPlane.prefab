@@ -9,13 +9,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4132823933139470938}
-  - component: {fileID: 5505711376088025410}
   - component: {fileID: 8116029251797832210}
   - component: {fileID: 8127604888553871820}
   - component: {fileID: 8055175516583719645}
   - component: {fileID: -5504953457363802288}
   - component: {fileID: 1369750857975127855}
   - component: {fileID: 6945824828135638679}
+  - component: {fileID: 5285868054522273825}
   m_Layer: 7
   m_Name: NewRoomPlane
   m_TagString: Untagged
@@ -38,27 +38,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5505711376088025410
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3262132304608807526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: da45025a626122845a321fa22d048667, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  distanceBetweenObjects: 1.53
-  tileDataList:
-  - biome: 0
-    tileScriptableObject: {fileID: 11400000, guid: 5b64247e1d5407e4788d711ac1e0564c, type: 2}
-  - biome: 1
-    tileScriptableObject: {fileID: 11400000, guid: cd75de2255a5fb24da4ee2d61d337963, type: 2}
-  - biome: 2
-    tileScriptableObject: {fileID: 11400000, guid: 1374ef20879b5794b864b96c296489ac, type: 2}
-  ForceMatchingMainBoundary: 0
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -333,3 +312,21 @@ MonoBehaviour:
   m_DeprecatedInstances: []
   m_AutoRefresh: 1
   m_Seed: 58886
+--- !u!114 &5285868054522273825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3262132304608807526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47cca4770a8c2d448c49c621ba4d8c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roomPlanePrefab: {fileID: 3262132304608807526}
+  distanceBetweenObjects: 1
+  roomDataList:
+  - biome: 0
+    roomScriptableObject: {fileID: 11400000, guid: dc18b4f3d282d5b4aaec5d935fe61d66, type: 2}
+  ForceMatchingMainBoundary: 0

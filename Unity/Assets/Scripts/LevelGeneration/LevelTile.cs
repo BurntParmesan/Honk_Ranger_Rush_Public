@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -19,7 +20,11 @@ using UnityEngine;
 //
 // Ver. 0.04: 03/10/2025: Samuel Hogan
 // + added Entrance tile type
-
+//
+// Ver. 0.05: 13/10/2025: Filipe Botelho
+// + added corner in the switch case in SetTileType
+// + CreateSingleTileBoundary will create the data needed for generating a tile
+// TODO add exit and entrance to switch
 
 public enum ETileJointDirection : int
 {
@@ -117,6 +122,38 @@ public class LevelTile : MonoBehaviour
                     }
                         break;
                 }
+            case ETileType.Corner:
+                {
+                    if (orientation == 0)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if(orientation == 1)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 2)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 3)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    break;
+                }
             default:
                 {
                     break;
@@ -128,7 +165,6 @@ public class LevelTile : MonoBehaviour
     {
         return this.TileType;
     }
-
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
@@ -172,7 +208,35 @@ public class LevelTile : MonoBehaviour
         }
     }
 
+    public List<List<SRoomTileBoundaryData>> CreateSingleTileBoundary(GameObject roomTile,Vector3 startingPOS)
+    {
+        SRoomTileBoundaryData boundaryData = new SRoomTileBoundaryData();
+        List<List<SRoomTileBoundaryData>> roomTilesDataList = new List<List<SRoomTileBoundaryData>>();
+        roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
+        boundaryData.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //boundaryData.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        boundaryData.tile = roomTile;
+        if (NorthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
+        }
+        if (SouthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        }
+        if (EastSide.JointType == ETileJointType.None)
+        {
+            boundaryData.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
+        }
+        if (WestSide.JointType == ETileJointType.None)
+        {
+            boundaryData.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
+        }
 
+        roomTilesDataList[0].Add(boundaryData);
+
+        return roomTilesDataList;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

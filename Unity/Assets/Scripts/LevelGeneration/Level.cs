@@ -25,7 +25,9 @@ using UnityEngine;
 //
 // Ver. 0.06: 02/10/2025: Samuel Hogan
 // + replaced all instances of "block" with "tile"
-
+//
+// Ver. 0.07: 13/10/2025: Filipe Botelho
+// - removed rotation on tile, LevelTile will haddle Orientation
 
 public class Level : MonoBehaviour
 {
@@ -80,7 +82,7 @@ public class Level : MonoBehaviour
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * Tile.TileSize * tileScale) - Offset;
 
             Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
+            //Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
         }
     }

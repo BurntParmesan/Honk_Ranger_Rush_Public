@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
@@ -55,7 +56,7 @@ public class RoomTileGenerator : MonoBehaviour
         }
         enviromentDataList = data.enviromentData;
         boundaryDataList = data.boundaryData;
-
+        roomTilesDataList = roomTilesInfo;
         GenerateRoomTile(startingPOS);
         foreach (var tile in roomTilesDataList)
         {
@@ -81,64 +82,64 @@ public class RoomTileGenerator : MonoBehaviour
     }
     private void Start()
     {
-        Vector3 startingPOS = new Vector3(0, 0, 0);
-        //TODO for testing **REMOVE****************************//
-        roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
-        roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
-        roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
+        //Vector3 startingPOS = new Vector3(0, 0, 0);
+        ////TODO for testing **REMOVE****************************//
+        //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
+        //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
+        //roomTilesDataList.Add(new List<SRoomTileBoundaryData>());
 
-        SRoomTileBoundaryData temp = new SRoomTileBoundaryData();
-        temp.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
-        temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
-        roomTilesDataList[0].Add(temp);
+        //SRoomTileBoundaryData temp = new SRoomTileBoundaryData();
+        //temp.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
+        //temp.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        //roomTilesDataList[0].Add(temp);
 
-        SRoomTileBoundaryData temp2 = new SRoomTileBoundaryData();
-        temp2.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp2.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp2.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
-        roomTilesDataList[0].Add(temp2);
+        //SRoomTileBoundaryData temp2 = new SRoomTileBoundaryData();
+        //temp2.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp2.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp2.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        //roomTilesDataList[0].Add(temp2);
 
-        SRoomTileBoundaryData temp6 = new SRoomTileBoundaryData();
-        temp6.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp6.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp6.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
-        roomTilesDataList[0].Add(temp6);
+        //SRoomTileBoundaryData temp6 = new SRoomTileBoundaryData();
+        //temp6.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp6.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp6.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        //roomTilesDataList[0].Add(temp6);
 
-        SRoomTileBoundaryData temp7 = new SRoomTileBoundaryData();
-        temp7.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp7.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
-        temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
-        roomTilesDataList[0].Add(temp7);
+        //SRoomTileBoundaryData temp7 = new SRoomTileBoundaryData();
+        //temp7.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp7.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.South, new SBoundarySplines());
+        //temp7.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
+        //roomTilesDataList[0].Add(temp7);
 
-        SRoomTileBoundaryData temp3 = new SRoomTileBoundaryData();
-        temp3.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp3.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
-        temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
-        roomTilesDataList[1].Add(temp3);
+        //SRoomTileBoundaryData temp3 = new SRoomTileBoundaryData();
+        //temp3.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp3.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.West, new SBoundarySplines());
+        //temp3.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
+        //roomTilesDataList[1].Add(temp3);
 
-        SRoomTileBoundaryData temp4 = new SRoomTileBoundaryData();
-        temp4.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp4.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp4.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
-        roomTilesDataList[1].Add(temp4);
+        //SRoomTileBoundaryData temp4 = new SRoomTileBoundaryData();
+        //temp4.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp4.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp4.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
+        //roomTilesDataList[1].Add(temp4);
 
-        SRoomTileBoundaryData temp5 = new SRoomTileBoundaryData();
-        temp5.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp5.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        roomTilesDataList[1].Add(temp5);
+        //SRoomTileBoundaryData temp5 = new SRoomTileBoundaryData();
+        //temp5.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp5.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //roomTilesDataList[1].Add(temp5);
 
-        SRoomTileBoundaryData temp8 = new SRoomTileBoundaryData();
-        temp8.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
-        temp8.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
-        temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
-        temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
-        roomTilesDataList[1].Add(temp8);
-        //***************************************************//
-        Init(EBiome.Forest, startingPOS, roomTilesDataList);
+        //SRoomTileBoundaryData temp8 = new SRoomTileBoundaryData();
+        //temp8.roomTileBoundaryDictionary = new Dictionary<ERoomTileCardinal, SBoundarySplines>();
+        //temp8.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
+        //temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.North, new SBoundarySplines());
+        //temp8.roomTileBoundaryDictionary.Add(ERoomTileCardinal.East, new SBoundarySplines());
+        //roomTilesDataList[1].Add(temp8);
+        ////***************************************************//
+        //Init(EBiome.Forest, startingPOS, roomTilesDataList);
     }
     void GenerateRoomTile(Vector3 startingPOS)
     {
@@ -157,6 +158,8 @@ public class RoomTileGenerator : MonoBehaviour
     }
     void CreateBoundarySpline(SRoomTileBoundaryData data, Vector3 size)
     {
+        //TODO rename vars in function to make it less confusing
+
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
 
@@ -295,7 +298,129 @@ public class RoomTileGenerator : MonoBehaviour
 
                 CreateSpline(data, knotList, directionList);
             }
+            else if (directionList.Contains(ERoomTileCardinal.South) && directionList.Contains(ERoomTileCardinal.North))
+            {
+                //north spline
+                Vector3 startPOS = new Vector3();
+                startPOS.x = -edgeDistanceX;
+                startPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
 
+                //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = -(edgeDistanceX * 0.5f);
+                topMidPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+                //knot[2] x=2.5 z=-2.5
+                Vector3 midPOS = new Vector3();
+                midPOS.x = 0;
+                midPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(midPOS));
+
+                //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                Vector3 sideMidPOS = new Vector3();
+                sideMidPOS.x = (edgeDistanceX * 0.5f);
+                sideMidPOS.z = (edgeDistanceZ);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = edgeDistanceX;
+                endPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+
+                //spline2 south spline
+                List<BezierKnot> knotList2 = new List<BezierKnot>();
+                Vector3 startPOS2 = new Vector3();
+                startPOS2.x = -edgeDistanceX;
+                startPOS2.z = -edgeDistanceZ;
+                knotList2.Add(new BezierKnot(startPOS2));
+
+                Vector3 topMidPOS2 = new Vector3();
+                topMidPOS2.x = -(edgeDistanceX * 0.5f);
+                topMidPOS2.z = -edgeDistanceZ;
+                knotList2.Add(new BezierKnot(topMidPOS2));
+
+                //knot[2] x=2.5 z=-2.5
+                Vector3 midPOS2 = new Vector3();
+                midPOS2.x = 0;
+                midPOS2.z = -edgeDistanceZ;
+                knotList2.Add(new BezierKnot(midPOS2));
+
+                //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                Vector3 sideMidPOS2 = new Vector3();
+                sideMidPOS2.x = (edgeDistanceX * 0.5f);
+                sideMidPOS2.z = -(edgeDistanceZ);
+                knotList2.Add(new BezierKnot(sideMidPOS2));
+
+                Vector3 endPOS2 = new Vector3();
+                endPOS2.x = edgeDistanceX;
+                endPOS2.z = -edgeDistanceZ;
+                knotList2.Add(new BezierKnot(endPOS2));
+
+                CreateSpline(data, knotList, knotList2, directionList);
+            }
+            else if (directionList.Contains(ERoomTileCardinal.East) && directionList.Contains(ERoomTileCardinal.West))
+            {
+                Vector3 startPOS = new Vector3();
+                startPOS.x = edgeDistanceX;
+                startPOS.z = -edgeDistanceZ;
+                knotList.Add(new BezierKnot(startPOS));
+
+                //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                Vector3 topMidPOS = new Vector3();
+                topMidPOS.x = (edgeDistanceX);
+                topMidPOS.z = -(edgeDistanceZ * 0.5f); ;
+                knotList.Add(new BezierKnot(topMidPOS));
+
+                //knot[2] x=2.5 z=-2.5
+                Vector3 midPOS = new Vector3();
+                midPOS.x = edgeDistanceX;
+                midPOS.z = 0;
+                knotList.Add(new BezierKnot(midPOS));
+
+                //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                Vector3 sideMidPOS = new Vector3();
+                sideMidPOS.x = (edgeDistanceX);
+                sideMidPOS.z = (edgeDistanceZ * 0.5f);
+                knotList.Add(new BezierKnot(sideMidPOS));
+
+                Vector3 endPOS = new Vector3();
+                endPOS.x = edgeDistanceX;
+                endPOS.z = edgeDistanceZ;
+                knotList.Add(new BezierKnot(endPOS));
+
+                //spline2 west spline 
+                List<BezierKnot> knotList2 = new List<BezierKnot>();
+                Vector3 startPOS2 = new Vector3();
+                startPOS2.x = -edgeDistanceX;
+                startPOS2.z = -edgeDistanceZ;
+                knotList2.Add(new BezierKnot(startPOS2));
+
+                //knot[1] x=-1.5,y=0,z=(random(-3, -4.5))
+                Vector3 topMidPOS2 = new Vector3();
+                topMidPOS2.x = -(edgeDistanceX);
+                topMidPOS2.z = -(edgeDistanceZ * 0.5f); ;
+                knotList2.Add(new BezierKnot(topMidPOS2));
+
+                //knot[2] x=2.5 z=-2.5
+                Vector3 midPOS2 = new Vector3();
+                midPOS2.x = -edgeDistanceX;
+                midPOS2.z = 0;
+                knotList2.Add(new BezierKnot(midPOS2));
+
+                //knot[3] x=(random(3, 4.5)),y=0,z=1.5
+                Vector3 sideMidPOS2 = new Vector3();
+                sideMidPOS2.x = -(edgeDistanceX);
+                sideMidPOS2.z = (edgeDistanceZ * 0.5f);
+                knotList2.Add(new BezierKnot(sideMidPOS2));
+
+                Vector3 endPOS2 = new Vector3();
+                endPOS2.x = -edgeDistanceX;
+                endPOS2.z = edgeDistanceZ;
+                knotList2.Add(new BezierKnot(endPOS2));
+                CreateSpline(data, knotList, knotList2,directionList);
+            }
         }
         else if(directionList.Count == 1)
         {
@@ -330,7 +455,7 @@ public class RoomTileGenerator : MonoBehaviour
                         endPOS.x = edgeDistanceX;
                         endPOS.z = edgeDistanceZ;
                         knotList.Add(new BezierKnot(endPOS));
-                            CreateSpline(data, knotList, directionList);
+                        CreateSpline(data, knotList, directionList);
                     }
 
                     break;
@@ -558,6 +683,37 @@ public class RoomTileGenerator : MonoBehaviour
         }
         
     }
+
+    void CreateSpline(SRoomTileBoundaryData data, List<BezierKnot> knotListForSpline1, List<BezierKnot> knotListForSpline2, List<ERoomTileCardinal> directionList)
+    {
+        SplineContainer container;
+        container = data.tile.GetComponent<SplineContainer>();
+
+        Spline spline1 = container.Spline;
+        for (int i = 0; i < knotListForSpline1.Count(); i++)
+        {
+            spline1.SetKnot(i, knotListForSpline1[i]);
+        }
+        spline1.SetTangentMode(new SplineRange(0, spline1.Count), TangentMode.AutoSmooth);
+        
+        Spline spline2 = container.AddSpline();
+        for (int i = 0; i < knotListForSpline2.Count(); i++)
+        {
+            spline2.Add(knotListForSpline2[i]);
+            
+        }
+        spline2.SetTangentMode(new SplineRange(0, spline2.Count), TangentMode.AutoSmooth);
+
+        SBoundarySplines boundSpline = new SBoundarySplines();
+        boundSpline.boundarySplineContainer = container;
+        boundSpline.boundaryData = boundaryDataList;
+        foreach (var direction in directionList)
+        {
+            data.roomTileBoundaryDictionary[direction] = boundSpline;
+        }
+
+    }
+
     void CreateSpline(SRoomTileBoundaryData data, ERoomTileCardinal direction, Vector3 startPOS, Vector3 endPOS)
     {
         SplineContainer container;

@@ -30,6 +30,11 @@ using UnityEngine;
 // Ver. 0.07: 10/10/2025: Filipe Botelho
 // + added EBiome as a param to ChooseLevelTilePrefabto be passed to PlaneLevelTileGenerator
 //
+// Ver. 0.08: 10/10/2025: Filipe Botelho
+// - removed rotation on tile, LevelTile will set the orientation
+// - removed PlaneLevelTileGenerator
+// + RoomTileGenerator will generate all level tiles
+//
 public class LevelTileSelector : MonoBehaviour
 {
 
@@ -37,6 +42,7 @@ public class LevelTileSelector : MonoBehaviour
     public GameObject TestCornerTile;
     public GameObject TestEntranceTile;
     public GameObject TestExitTile;
+    public GameObject RoomTile;
 
     Level level;
     public void SetLevel (Level level) {  this.level = level; }
@@ -71,12 +77,12 @@ public class LevelTileSelector : MonoBehaviour
         {
             case ETileType.Straight:
                 {
-                    levelTilePrefab = TestStraightTile;
+                    levelTilePrefab = RoomTile;
                     break;
                 }
             case ETileType.Corner:
                 {
-                    levelTilePrefab = TestCornerTile;
+                    levelTilePrefab = RoomTile;
                     break;
                 }
             case ETileType.Entrance:
@@ -96,17 +102,23 @@ public class LevelTileSelector : MonoBehaviour
         LevelTile LT = levelTile.GetComponent<LevelTile>();
         if(LT != null)
         {
-            LT.SetTileType(tileType);
+            LT.SetTileType(tileType, orientation);
         }
-        
 
-        PlaneLevelTileGenerator plbg;
-        if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
+        RoomTileGenerator rtg;
+        if (levelTile.TryGetComponent<RoomTileGenerator>(out rtg))
         {
-            plbg.GenerateLevelTile(biome);
+            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile, level.transform.position));
         }
 
-        levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+        //PlaneLevelTileGenerator plbg;
+        //if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
+        //{
+        //    plbg.GenerateLevelTile(biome);
+        //}
+
+
+        //levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
 
         return levelTile;
     }
