@@ -61,6 +61,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver 0.13 07/10/2025: Félix Turgeon
 //+Added a few null checks to prevent errors when switching levels
+//
+// Ver. 0.14: 11/10/2025: Felix Turgeon
+// +Updated EquipToItemSlot function to add temporary Init call for WeaponBase, please remove once attack system is moved over to weapons
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -470,6 +473,12 @@ public class GameUIController : MonoBehaviour
             //added remove item back in, to avoid duplication when equiping items - FT
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
+            //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
+            WeaponBase wi = new WeaponBase(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
+            equipmentSlot.StoreItem(wi);
+            equipmentSlot.EquipItem(gameManager);
+            wi.Init(wi.Definition as WeaponDefinition);
+
             if (tempStorage != null)
             {
                 item.StoreItem(tempStorage);

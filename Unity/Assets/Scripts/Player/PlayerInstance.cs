@@ -33,7 +33,10 @@
 // +Added base const and runtime variables for each player stat
 // +Added getters and setters for each stat
 
-// Ver 0.0.7: 13/10/2025: Michael Vogl
+// Ver. 0.0.7: 11/10/2025: Felix Turgeon
+// +Updated Damage function to use DamageData struct
+
+// Ver 0.0.8: 13/10/2025: Michael Vogl
 // +Converted playerClass and classScript to public { get; private set; } 
 // +Added EntityStats support via PlayerClass;
 
@@ -76,17 +79,18 @@ public class PlayerInstance : IHealth
     //////////////////////////////////////////////////////////
 
     //Damage the player by the set amount, clamped between 0 and Max Health
-    public void Damage(int amount)
+    public void Damage(DamageData data)
     {
         if (PlayerClass.IsConvertibleTo<ParryClass>(false))
         {
             ParryClass parryClass = PlayerClass as ParryClass;
             if (parryClass.isParryActive)
             {
-                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                //playerScript.TriggerParryAttack((int)(data.damage * parryClass.parryDamageModifier));
                 return;
             }
         }
+        statHealth = Mathf.Clamp(statHealth - data.damagePerHit, 0, statMaxHealth);
         PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health - amount, 0, PlayerClass.myStats.healthMax);
 
         if (PlayerClass.myStats.health <= 0)
