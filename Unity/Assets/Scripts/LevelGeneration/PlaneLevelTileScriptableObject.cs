@@ -1,6 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
-[CreateAssetMenu(fileName = "[BiomeName]_TileEnviroment", menuName = "Scriptable Objects/Level/Tile Enviroment Data")]
+[Obsolete("PlaneLevelTileGenerator is deprecated. Use TileGenerator instead.")]
 public class PlaneLevelTileScriptableObject : ScriptableObject
 {
     public List<SEnviromentData> enviromentData;

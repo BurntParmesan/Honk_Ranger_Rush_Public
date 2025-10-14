@@ -701,6 +701,8 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+    itemInstances: []
+    itemType: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 0}
@@ -920,6 +922,67 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1296617672517302065, guid: 587741cf7dbcf8047be0f0fb375713ba, type: 3}
   m_PrefabInstance: {fileID: 1145092360}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &637006655
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 634378685122637561, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1067899695999420542, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: DEBUG_GEN_MAP_ONSTART
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2220390680670851014, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
+      propertyPath: m_Name
+      value: TestingBossRoom
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c254de6245c8db048b86594fa7b6c5a6, type: 3}
 --- !u!4 &721213861 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5609830940565004058, guid: 32a50ebb5c4a4c2499347f42f0360894, type: 3}
@@ -1914,15 +1977,27 @@ MonoBehaviour:
     inventorySlotA:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
     inventorySlotB:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -1945,7 +2020,7 @@ MonoBehaviour:
     sceneName: dev_Filipe
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
-  OverworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
+  overworldMapPrefab: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -2316,3 +2391,4 @@ SceneRoots:
   - {fileID: 901648051}
   - {fileID: 356302870}
   - {fileID: 3348239482431302839}
+  - {fileID: 637006655}
