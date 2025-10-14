@@ -59,7 +59,7 @@ using static UnityEngine.GraphicsBuffer;
 //Ver. 0.09 07/10/2025: Daniel Azevedo
 // -Moved GameManager script to a manager folder
 
-//Ver. 0.1 07/10/2025: Filipe Botelho
+//Ver. 0.10 07/10/2025: Filipe Botelho
 // + added a default param for LoadScene to initialize a new map
 // + InitializeNewOverworldMap to create or load a new game map
 // + PickBiomeFromAvailableBiomes to pick from a list of biomes to load
@@ -68,6 +68,9 @@ using static UnityEngine.GraphicsBuffer;
 // + overworldMapPrefab for the overworld map
 // + availableBiomeList to keep track of available biomes to pick from when generating a new map
 // + currentBiome keep track of the current biome
+
+//Ver. 0.11 13/10/2025: Michael Vogl
+// + Added call to update the size of the skybox after the level has been generated
 
 //Enum which tracks the game state
 public enum EGameState
@@ -364,6 +367,9 @@ public class GameManager : MonoBehaviour
         }
         //set player spawn
         StartCoroutine(RespawnCheck());
+
+        //Update the skybox
+        FindAnyObjectByType<SkyboxManager>().Initialize();
         
     }
     //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame
