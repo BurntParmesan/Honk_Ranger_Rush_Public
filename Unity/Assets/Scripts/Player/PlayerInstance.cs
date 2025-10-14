@@ -42,6 +42,7 @@
 
 using ItemInterfaces;
 using Unity.VisualScripting;
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -62,6 +63,9 @@ public class PlayerInstance : IHealth
     //Player Class
     public PlayerClass PlayerClass { get; set; }
     public PlayerClassScriptableObject ClassScript { get; set; }
+
+    //IHealth Variables
+    List<DamageData> activeAttacks;
 
     public void Init()
     {
@@ -121,6 +125,32 @@ public class PlayerInstance : IHealth
     public int GetMaxHealth()
     {
         return PlayerClass.myStats.healthMax;
+    }
+
+    //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
+    public void UpdateDamage()
+    {
+        foreach (DamageData attack in activeAttacks)
+        {
+            if (attack.AttackIntervalTick())
+            {
+                this.Damage(attack);
+            }
+
+            if (attack.AttackDurationTick())
+            {
+                activeAttacks.Remove(attack);
+            }
+        }
+    }
+
+    //Add a new attack to the list of active attacks if it is not already present
+    public void ReceiveAttack(DamageData newAttack)
+    {
+        if (!activeAttacks.Contains(newAttack))
+        {
+            activeAttacks.Add(newAttack);
+        }
     }
 
     //////////////////////////////////////////////////////////

@@ -277,6 +277,8 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+    itemInstances: []
+    itemType: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
@@ -387,15 +389,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: m_LocalPosition.x
@@ -490,6 +492,7 @@ MonoBehaviour:
     rotationSpeed: 50
   - layerObject: {fileID: 1155231761}
     rotationSpeed: 25
+  skyboxScale: 1.5
 --- !u!1001 &965496923
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -983,6 +986,7 @@ MonoBehaviour:
   cameraMode: 0
   activeTarget: {fileID: 0}
   targetRotation: {x: 0, y: 25, z: 0}
+  playerOffset: 0.1
   zoomLimits:
     min: -15
     max: -5

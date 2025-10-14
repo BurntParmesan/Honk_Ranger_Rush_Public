@@ -1,16 +1,23 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEngine;
 using static WeaponBase;
 
 // File created: 11/10/2025:
 // Author: Félix Turgeon
 // Holds information about the damage being inflicted to an entity
+
+// Ver 0.0.2: 14/10/2025: Michael Vogl
+// +Added attackIntervalTimer to track time between hits
+// +Added AttackIntervalTick() to tick the timer
 public struct DamageData
 {
     public GUID attackID;
     public int damagePerHit;
     public float attackIntervalSpeed;
+    private float attackIntervalTimer;
     public float attackDurationSpeed;
+    private float attackDurationTimer;
     public float knockBack;
     public E_WeaponRangeType rangeType;
     public E_WeaponState state;
@@ -37,6 +44,8 @@ public struct DamageData
         interuptsAnimations = origin.weaponDefinition.interuptsAnimations;
         debuffData = new List<DebuffData>();
         attackOrigin = origin;
+        attackIntervalTimer = attackIntervalSpeed;
+        attackDurationTimer = attackDurationSpeed;
     }
 
     //copies data from another DamageData into this one
@@ -55,12 +64,43 @@ public struct DamageData
         interuptsAnimations = original.interuptsAnimations;
         debuffData = original.debuffData;
         attackOrigin = original.attackOrigin;
+        attackIntervalTimer = original.attackIntervalSpeed;
+        attackDurationTimer = original.attackDurationSpeed;
     }
 
     //returns a new DamageData struct, with the same data but a new attackID
     public DamageData CreateCopy()
     {
         return new DamageData(this);
+    }
+
+    //Function to tick the attack interval timer
+    public bool AttackIntervalTick()
+    {
+        attackIntervalTimer -= Time.deltaTime;
+        if (attackIntervalTimer <= 0)
+        {
+            attackIntervalTimer = attackIntervalSpeed;
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    //Function to tick the attack duration timer
+    public bool AttackDurationTick()
+    {
+        attackDurationTimer -= Time.deltaTime;
+        if (attackDurationTimer <= 0)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 }
 

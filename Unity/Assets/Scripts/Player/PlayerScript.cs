@@ -140,8 +140,6 @@ using UnityEngine.UI;
 // +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
 // Ver 0.0.32: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
-
-
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
