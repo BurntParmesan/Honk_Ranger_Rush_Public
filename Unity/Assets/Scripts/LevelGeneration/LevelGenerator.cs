@@ -1,6 +1,8 @@
 using TMPro.EditorUtilities;
 using UnityEngine;
 using System.Collections.Generic;
+using static UnityEngine.UI.GridLayoutGroup;
+using NUnit.Framework;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -69,6 +71,13 @@ using System.Collections.Generic;
 //
 // Ver. 0.15: 12/10/2025: Samuel Hogan
 // + Added basic branch generation
+
+public struct Branch
+{
+    public bool isCriticalPath;
+    public List<bool> turns;
+    public List<LevelTile> tiles;
+}
 
 
 public class LevelGenerator : MonoBehaviour
@@ -213,9 +222,9 @@ public class LevelGenerator : MonoBehaviour
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
             m_minTileCount <= 1 ||                      // make sure minimum length is at least 2
             m_minTurnCount > m_maxTurnCount ||          // make sure min and max are in the right order
-            m_maxTurnCount > m_maxTileCount - 2 ||      // make sure there cannot be more turns than there are tiles
+            m_maxTurnCount > m_maxTileCount /*- 2*/ ||      // make sure there cannot be more turns than there are tiles
             m_minBranchCount > m_maxBranchCount ||      // make sure min and max are in the right oreder
-            m_maxBranchCount > m_minTileCount - 2 ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
+            m_maxBranchCount > m_minTileCount /*- 2*/ ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
             m_minBranchDepth > m_maxBranchDepth ||      // make sure min and max are in the right order
             m_maxBranchDepth > m_minTileCount / 2)      // would result in a level being too wide compared to length
         {
@@ -237,6 +246,14 @@ public class LevelGenerator : MonoBehaviour
 
         //int length = 0;
         //int turnCount = 0;
+
+        List<Branch> branches = new List<Branch>();
+
+        Branch criticalPath = new Branch();
+        criticalPath.isCriticalPath = true;
+        criticalPath.turns = new List<bool>();
+        criticalPath.tiles = new List<LevelTile>();
+
 
         do
         {
@@ -298,52 +315,65 @@ public class LevelGenerator : MonoBehaviour
         Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
 
         int corners = m_numberOfTurns; // set turn number
-        int straights = m_numberOfTiles - m_numberOfTurns - 2; // set straight number
+        int straights = m_numberOfTiles - m_numberOfTurns; // set straight number
 
-        ETileType[] path = new ETileType[m_numberOfTiles];
-        ETileJointDirection[] criticalPath = new ETileJointDirection[m_numberOfTiles];
-
-        path[0] = ETileType.Entrance;
-
-        List<Vector3Int> mainPathTiles = new List<Vector3Int>();
+        ShuffleTurnDeck(ref criticalPath, corners, straights);
 
 
-        // sort corner "cards"
-        for (int i = 1; i < m_numberOfTiles - 1; i++) // determine order of straight and corner Tiles
+        // Add the entrance tile
         {
-            //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
-            //{
-            //    path[i] = ETileType.Exit;
-            //    continue;
-            //}
-            if (corners == 0)
-            {
-                path[i] = ETileType.Straight;
-                straights--;
-                continue;
-            }
-            if (straights == 0)
-            {
-                path[i] = ETileType.Corner;
-                corners--;
-                continue;
-            }
-
-            float cornerOdds = corners * 100.0f / (corners + straights);
-
-            float turnRand = Random.Range(1, 100);
-
-            if (turnRand <= cornerOdds)
-            {
-                path[i] = ETileType.Corner;
-                corners--;
-            }
-            else
-            {
-                path[i] = ETileType.Straight;
-                straights--;
-            }
+            LevelTile entranceTile = new LevelTile();
+            entranceTile.SetOrientation(0);
+            entranceTile.SetNorthSide(ETileJointType.TileToTile);
+            entranceTile.SetSouthSide(ETileJointType.Entrance);
+            criticalPath.tiles.Add(entranceTile);
         }
+
+
+        //ETileType[] path = new ETileType[m_numberOfTiles];
+        //ETileJointDirection[] criticalPath2 = new ETileJointDirection[m_numberOfTiles];
+
+        //path[0] = ETileType.Entrance;
+
+        //List<Vector3Int> mainPathTiles = new List<Vector3Int>();
+
+
+        //// sort corner "cards"
+        //for (int i = 1; i < m_numberOfTiles - 1; i++) // determine order of straight and corner Tiles
+        //{
+        //    //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
+        //    //{
+        //    //    path[i] = ETileType.Exit;
+        //    //    continue;
+        //    //}
+        //    if (corners == 0)
+        //    {
+        //        path[i] = ETileType.Straight;
+        //        straights--;
+        //        continue;
+        //    }
+        //    if (straights == 0)
+        //    {
+        //        path[i] = ETileType.Corner;
+        //        corners--;
+        //        continue;
+        //    }
+
+        //    float cornerOdds = corners * 100.0f / (corners + straights);
+
+        //    float turnRand = Random.Range(1, 100);
+
+        //    if (turnRand <= cornerOdds)
+        //    {
+        //        path[i] = ETileType.Corner;
+        //        corners--;
+        //    }
+        //    else
+        //    {
+        //        path[i] = ETileType.Straight;
+        //        straights--;
+        //    }
+        //}
 
         path[m_numberOfTiles - 1] = ETileType.Exit;
 
@@ -529,7 +559,7 @@ public class LevelGenerator : MonoBehaviour
                             break;
                         }
 
-                        criticalPath[i] = direction; // store the direction
+                        criticalPath2[i] = direction; // store the direction
 
                     }
                     else
@@ -625,12 +655,12 @@ public class LevelGenerator : MonoBehaviour
                                 }
                                 level.CachePosition(nextTile.x, nextTile.y);
                                 direction = dirToCheck;
-                                criticalPath[i] = direction; // store the direction
+                                criticalPath2[i] = direction; // store the direction
                                 posIsFree = true;
                                 // orientationValue = determin from this and previous direction
                                 LevelTile newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis = new LevelTile();
                                 //mainPathTiles.Add(new Vector3Int(nextTile.x, nextTile.y, newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis.CalculateConerOrientation(direction, criticalPath[i-1])));
-                                orientationValue = newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis.CalculateConerOrientation(direction, criticalPath[i - 1]);
+                                orientationValue = newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis.CalculateConerOrientation(direction, criticalPath2[i - 1]);
                                 break;
                             }
                         }
@@ -805,12 +835,12 @@ public class LevelGenerator : MonoBehaviour
             }
             else
             {
-                lastDirection = criticalPath[i - 1]; // determine last direction
+                lastDirection = criticalPath2[i - 1]; // determine last direction
             }
 
             if (path[i] == ETileType.Straight || path[i] == ETileType.Entrance || path[i] == ETileType.Exit)
             {
-                orientation = (int)criticalPath[i];
+                orientation = (int)criticalPath2[i];
             }
             else
             {
@@ -818,7 +848,7 @@ public class LevelGenerator : MonoBehaviour
                 {
                     case ETileJointDirection.North:
                         {
-                            if (criticalPath[i] == ETileJointDirection.East) // bottom right turn
+                            if (criticalPath2[i] == ETileJointDirection.East) // bottom right turn
                             {
                                 orientation = 0;
                             }
@@ -830,7 +860,7 @@ public class LevelGenerator : MonoBehaviour
                         }
                     case ETileJointDirection.East:
                         {
-                            if (criticalPath[i] == ETileJointDirection.North) // top left turn
+                            if (criticalPath2[i] == ETileJointDirection.North) // top left turn
                             {
                                 orientation = 2;
                             }
@@ -842,7 +872,7 @@ public class LevelGenerator : MonoBehaviour
                         }
                     case ETileJointDirection.South:
                         {
-                            if (criticalPath[i] == ETileJointDirection.East) // top right turn
+                            if (criticalPath2[i] == ETileJointDirection.East) // top right turn
                             {
                                 orientation = 3;
                             }
@@ -854,7 +884,7 @@ public class LevelGenerator : MonoBehaviour
                         }
                     case ETileJointDirection.West:
                         {
-                            if (criticalPath[i] == ETileJointDirection.North) // top right turn
+                            if (criticalPath2[i] == ETileJointDirection.North) // top right turn
                             {
                                 orientation = 3;
                             }
@@ -940,7 +970,7 @@ public class LevelGenerator : MonoBehaviour
 
             level.AddTile(pos.x, pos.y,/* i,*/ newTile);
             //mainPathTiles[i].x, mainPathTiles[i].y
-            switch (criticalPath[i])
+            switch (criticalPath2[i])
             {
                 case ETileJointDirection.North:
                     {
@@ -1198,9 +1228,9 @@ public class LevelGenerator : MonoBehaviour
 
             Debug.Log("Position; x:" + level.Tiles[i].GetMapXPos() + ", y:" + level.Tiles[i].GetMapZPos());
 
-            if (i < criticalPath.Length)
+            if (i < criticalPath2.Length)
             {
-                switch (criticalPath[i])
+                switch (criticalPath2[i])
                 {
                     case ETileJointDirection.North:
                         {
@@ -1237,5 +1267,265 @@ public class LevelGenerator : MonoBehaviour
 
         return 0;
     }
+
+
+    void ShuffleTurnDeck(ref Branch branch, int numTurns, int numStraights)
+    {
+        if (branch.turns == null)
+        {
+            branch.turns = new List<bool>();
+        }
+        int total = numTurns + numStraights;
+        for (int i = 0; i < total; i++) // determine order of straight and corner Tiles
+        {
+            //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
+            //{
+            //    path[i] = ETileType.Exit;
+            //    continue;
+            //}
+            if (numTurns == 0)
+            {
+                branch.turns.Add(false);
+                numStraights--;
+                continue;
+            }
+            if (numStraights == 0)
+            {
+                branch.turns.Add(true);
+                numTurns--;
+                continue;
+            }
+            float turnOdds = numTurns * 100.0f / (numTurns + numStraights);
+
+            float turnRand = Random.Range(1, 100);
+
+            if (turnRand <= turnOdds)
+            {
+                branch.turns.Add(true);
+                numTurns--;
+            }
+            else
+            {
+                branch.turns.Add(false);
+                numStraights--;
+            }
+        }
+    }
+
+    public void CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
+    {
+        // int branchOffPosition, Branch parentBranch
+        bool success = false;
+        do // create a level layout that does not overlap with itself
+        {
+            level.Tiles.Clear();
+
+            ETileJointDirection direction = initialDirection;
+            success = true; // bool must be reset each attempt
+
+            level.InitializeLevel(m_numberOfTiles);
+            Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
+            level.CachePosition(nextTile.x, nextTile.y); // first position is fixed as center of map
+            IncrementTile(ref nextTile, direction);
+
+            ETileJointDirection lastDirection = GetReverseDirection(direction);
+
+            LevelTile entranceTile = new LevelTile();
+            entranceTile.SetSide(direction, ETileJointType.TileToTile);
+            entranceTile.SetSide(lastDirection, ETileJointType.Entrance);
+            branch.tiles.Add(entranceTile);
+
+            for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
+            {
+                int orientationValue = 5;
+                bool posIsFree = true;
+
+                if (branch.turns[i] == false) // is a straight tile
+                {
+                    orientationValue = (int)direction;
+                    if (level.CheckPosition(nextTile.x, nextTile.y, direction))
+                    {
+                        level.CachePosition(nextTile.x, nextTile.y);
+                        IncrementTile(ref nextTile, direction);
+                    }
+                    else
+                    {
+                        posIsFree = false;
+                    }
+                }
+                else // is a turning tile
+                {
+                    ETileJointDirection dirToCheck = ETileJointDirection.North; // initialize direction to check
+
+                    bool checkLeftFirst = true;
+                    if (direction == ETileJointDirection.East || direction == ETileJointDirection.West)
+                    {
+                        switch (direction)
+                        {
+                            case ETileJointDirection.East:
+                                {
+                                    float randValue = Random.Range(0.01f, 1.0f);
+                                    checkLeftFirst = randValue <= favourNorth;
+                                    break;
+                                }
+                            case ETileJointDirection.West:
+                                {
+                                    checkLeftFirst = Random.Range(0.01f, 1.0f) > favourNorth;
+                                    break;
+                                }
+                        }
+                    }
+                    else
+                    {
+                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    }
+
+
+                    for (int dir = 0; dir < 1; dir++) // check two directions, randomize which is checked first
+                    {
+
+                        if (
+                                    (direction == ETileJointDirection.East && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                            || (direction == ETileJointDirection.West && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check the north direction
+                            dirToCheck = ETileJointDirection.North;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check east direction
+                            dirToCheck = ETileJointDirection.East;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.East && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.West && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check south direction
+                            dirToCheck = ETileJointDirection.South;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check west direction
+                            dirToCheck = ETileJointDirection.West;
+                        }
+                        else
+                        {
+                            // this should never be run
+                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+
+                        }
+                        if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
+                        {
+                            level.CachePosition(nextTile.x, nextTile.y);
+                            IncrementTile(ref nextTile, dirToCheck);
+                            posIsFree = true;
+                        }
+                        else
+                        {
+                            posIsFree = false;
+                        }
+                    }
+
+
+                    if (posIsFree) // ensure that Tile in front of Tile is safe
+                    {
+                        //level.CachePosition(nextTile.x, nextTile.y); // mark that Tile as occupied
+                        //IncrementTile(ref nextTile, dirToCheck);
+                        direction = dirToCheck;
+                        //posIsFree = true;
+                    }
+                    else // straight line leads to collision, generate path again
+                    {
+                        success = false;
+                        break;
+                    }
+
+
+                    //criticalPath2[i] = direction; // store the direction
+                    //// orientationValue = determin from this and previous direction
+                    //LevelTile newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis = new LevelTile();
+                    ////mainPathTiles.Add(new Vector3Int(nextTile.x, nextTile.y, newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis.CalculateConerOrientation(direction, criticalPath[i-1])));
+                    //orientationValue = newTileUntilIFigureOutAnotherWayToDoThisTODORemoveThis.CalculateConerOrientation(direction, criticalPath2[i - 1]);
+                    //break;
+                }
+
+
+
+
+
+
+
+            }
+
+            IncrementTile(ref nextTile, direction);
+            if(level.CheckPosition(nextTile.x, nextTile.y))
+            {
+                level.CachePosition(nextTile.x, nextTile.y);
+            }
+            else
+            {
+                success = false;
+            }
+        } while (success == false);
+
+    }
+
+
+    void IncrementTile(ref Vector2Int startTile, ETileJointDirection direction)
+    {
+        switch (direction)
+        {
+            case ETileJointDirection.North:
+                {
+                    startTile.y += 1;
+                    break;
+                }
+            case ETileJointDirection.East:
+                {
+                    startTile.x += 1;
+                    break;
+                }
+            case ETileJointDirection.South:
+                {
+                    startTile.y -= 1;
+                    break;
+                }
+            case ETileJointDirection.West:
+                {
+                    startTile.x -= 1;
+                    break;
+                }
+        }
+    }
+
+    public ETileJointDirection GetReverseDirection(ETileJointDirection initialDirection)
+    {
+        switch(initialDirection)
+        {
+            case ETileJointDirection.North:
+                {
+                    return ETileJointDirection.South;
+                }
+            case ETileJointDirection.East:
+                {
+                    return ETileJointDirection.West;
+                }
+            case ETileJointDirection.South:
+                {
+                    return ETileJointDirection.North;
+                }
+            case ETileJointDirection.West:
+                {
+                    return ETileJointDirection.East;
+                }
+        }
+        Assert.IsTrue(false); // I don't know how to do an assert
+        return ETileJointDirection.ERROR;
+    }
+
 
 }
