@@ -139,6 +139,9 @@ using UnityEngine.UI;
 // Ver 0.0.32: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
+// Ver 0.0.33: 14/10/2025: Patrick McLaren
+// + Removed all references to dash and implimented them in PlayerClass.cs
+
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -211,15 +214,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    public float dashDistance = 50.0f;
-
-    public float dashCooldownDuration = 0.75f;
-    private float dashTimer;
     private Vector3 playerForwardVector;
-    public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
-    private float currentDashingTimer = 0.0f;
-    public float dashDuration = 0.5f;
-
+    public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
     private Vector3 moveVector;
     private Vector3 playerVelocity;
     private float centerHeight;
@@ -290,8 +286,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
 
-        dashTimer = dashCooldownDuration;
-
         playerForwardVector = transform.forward;
     }
 
@@ -348,17 +342,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerForwardVector = playerVelocity.normalized;
             playerForwardVector.y = 0;
         }
-
-        // Draw debug stuff
-        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(transform.position, dashPosition, Color.green);
-        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -389,16 +372,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
-
-        if (dashTimer > 0.0f)
-        {
-            dashTimer -= Time.fixedDeltaTime;
-        }
-        if (currentDashingTimer > 0.0f)
-        {
-            currentDashingTimer -= Time.fixedDeltaTime;
-        }
-        else if (rigidbody.isKinematic == true)
+        if (rigidbody.isKinematic == true)
         {
             rigidbody.isKinematic = false;
         }
@@ -570,13 +544,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
+        if (!context.ReadValueAsButton())
             return;
 
-        if (context.performed && dashTimer <= 0.0f)
+        if (context.performed)
         {
             playerClass.UseAbility();
-            dashTimer = dashCooldownDuration;
         }
     }
 
@@ -957,12 +930,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
 
-        Vector3 playerForward =ranger.transform.forward;
+        Vector3 playerForward = ranger.transform.forward;
         playerForward.y = 0;
         Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
         Ray r = new Ray(transform.position, playerForward);
-            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-            {
+        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+        {
             if (hit.collider != null)
             {
                 GameObject hitObject = hit.collider.gameObject;
