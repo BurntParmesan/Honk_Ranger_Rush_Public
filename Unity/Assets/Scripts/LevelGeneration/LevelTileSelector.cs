@@ -39,14 +39,16 @@ using UnityEngine;
 // + LevelExitPrefab used to force spawn exit prefab on last tile
 // + forceObjectToSpawn used if we want to spawn a game object at the center of a tile
 // + objectToSpawn if null nothing will spawn, forceObjectToSpawn = true and objectToSpawn = null will force nothing to spawn
+// + DEBUG_LOAD_TEST_LEVEL used to load test tiles
+// TODO CreateRoom() started but moved to a new task
 //
 public class LevelTileSelector : MonoBehaviour
 {
-
-    //public GameObject TestStraightTile;
-    //public GameObject TestCornerTile;
-    //public GameObject TestEntranceTile;
-    //public GameObject TestExitTile;
+    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
+    public GameObject TestStraightTile;
+    public GameObject TestCornerTile;
+    public GameObject TestEntranceTile;
+    public GameObject TestExitTile;
     public GameObject RoomTilePrefab;
     public GameObject LevelExitPrefab;
 
@@ -85,25 +87,25 @@ public class LevelTileSelector : MonoBehaviour
         {
             case ETileType.Straight:
                 {
-                    levelTilePrefab = RoomTilePrefab;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab: TestStraightTile;
                     break;
                 }
             case ETileType.Corner:
                 {
-                    levelTilePrefab = RoomTilePrefab;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCornerTile;
                     break;
                 }
             case ETileType.Entrance:
                 {
                     forceObjectToSpawn = true;
-                    levelTilePrefab = RoomTilePrefab;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestEntranceTile;
                     break;
                 }
             case ETileType.Exit:
                 {
                     forceObjectToSpawn = true;
                     objectToSpawn = LevelExitPrefab;
-                    levelTilePrefab = RoomTilePrefab;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestExitTile;
                     break;
                 }
         }
@@ -121,7 +123,7 @@ public class LevelTileSelector : MonoBehaviour
         {
             List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
 
-            roomTilesDataList[0].Add(LT.CreateSingleTileBoundary(levelTile));
+            roomTilesDataList[0].Add(LT.CreateTileBoundary(levelTile));
             rtg.Init(biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
         }
 
@@ -131,8 +133,8 @@ public class LevelTileSelector : MonoBehaviour
         //    plbg.GenerateLevelTile(biome);
         //}
 
-
-        //levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+        if(DEBUG_LOAD_TEST_LEVEL)
+            levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
 
         return levelTile;
     }
@@ -198,7 +200,7 @@ public class LevelTileSelector : MonoBehaviour
                         }
                     }
                     
-                    roomTilesDataList[y].Add(LT.CreateSingleTileBoundary(levelTile));
+                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile));
                 }
             }
         }

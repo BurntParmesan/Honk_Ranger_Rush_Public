@@ -28,9 +28,11 @@ using UnityEngine;
 //
 // Ver. 0.07: 13/10/2025: Filipe Botelho
 // - removed rotation on tile, LevelTile will haddle Orientation
-
+// + DEBUG_LOAD_TEST_LEVEL used to load test tiles and rotate them
+//
 public class Level : MonoBehaviour
 {
+    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
     public LevelTile[] Tiles;
 
     bool[] TileSpaceCache;
@@ -82,7 +84,8 @@ public class Level : MonoBehaviour
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * Tile.TileSize * tileScale) - Offset;
 
             Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            //Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
+            if(DEBUG_LOAD_TEST_LEVEL)
+                Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
         }
     }

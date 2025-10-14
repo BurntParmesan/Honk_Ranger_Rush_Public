@@ -23,7 +23,7 @@ using UnityEngine;
 //
 // Ver. 0.05: 13/10/2025: Filipe Botelho
 // + added corner,exit,entrance and deadend in the switch case in SetTileType
-// + CreateSingleTileBoundary will create the data needed for generating a tile
+// + CreateTileBoundary will create the data needed for generating a tile
 
 public enum ETileJointDirection : int
 {
@@ -242,7 +242,7 @@ public class LevelTile : MonoBehaviour
         }
     }
 
-    public STileBoundaryData CreateSingleTileBoundary(GameObject roomTile)
+    public STileBoundaryData CreateTileBoundary(GameObject roomTile)
     {
         STileBoundaryData boundaryData = new STileBoundaryData();
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
@@ -263,34 +263,8 @@ public class LevelTile : MonoBehaviour
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
         }
-
-
         return boundaryData;
     }
-    //public STileBoundaryData CreateRoomTileBoundary(GameObject roomTile)
-    //{
-    //    STileBoundaryData boundaryData = new STileBoundaryData();
-        
-    //    boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-    //    boundaryData.tile = roomTile;
-    //    if (NorthSide.JointType == ETileJointType.None)
-    //    {
-    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
-    //    }
-    //    if (SouthSide.JointType == ETileJointType.None)
-    //    {
-    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-    //    }
-    //    if (EastSide.JointType == ETileJointType.None)
-    //    {
-    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
-    //    }
-    //    if (WestSide.JointType == ETileJointType.None)
-    //    {
-    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
-    //    }
-    //    return boundaryData;
-    //}
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

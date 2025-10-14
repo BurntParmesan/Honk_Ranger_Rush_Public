@@ -72,7 +72,7 @@ using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 //
 // Ver. 0.17: 08/10/2025: Filipe Botelho
 // + force the entrance tile to open to the north
-//
+// TODO GenerateBossLevel() started put switching to diffrent task
 
 //public struct LevelParamaters
 //{
@@ -894,7 +894,6 @@ public class LevelGenerator : MonoBehaviour
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
         return 0;
     }
-
     public int GenerateBossLevel()
     {
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
