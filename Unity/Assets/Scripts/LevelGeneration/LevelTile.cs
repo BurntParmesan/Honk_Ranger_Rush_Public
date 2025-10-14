@@ -242,10 +242,9 @@ public class LevelTile : MonoBehaviour
         }
     }
 
-    public List<List<STileBoundaryData>> CreateSingleTileBoundary(GameObject roomTile)
+    public STileBoundaryData CreateSingleTileBoundary(GameObject roomTile)
     {
         STileBoundaryData boundaryData = new STileBoundaryData();
-        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>>{new()};
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
         boundaryData.tile = roomTile;
         if (NorthSide.JointType == ETileJointType.None)
@@ -265,34 +264,33 @@ public class LevelTile : MonoBehaviour
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
         }
 
-        roomTilesDataList[0].Add(boundaryData);
 
-        return roomTilesDataList;
-    }
-    public STileBoundaryData CreateRoomTileBoundary(GameObject roomTile)
-    {
-        STileBoundaryData boundaryData = new STileBoundaryData();
-        
-        boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        boundaryData.tile = roomTile;
-        if (NorthSide.JointType == ETileJointType.None)
-        {
-            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
-        }
-        if (SouthSide.JointType == ETileJointType.None)
-        {
-            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
-        }
-        if (EastSide.JointType == ETileJointType.None)
-        {
-            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
-        }
-        if (WestSide.JointType == ETileJointType.None)
-        {
-            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
-        }
         return boundaryData;
     }
+    //public STileBoundaryData CreateRoomTileBoundary(GameObject roomTile)
+    //{
+    //    STileBoundaryData boundaryData = new STileBoundaryData();
+        
+    //    boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+    //    boundaryData.tile = roomTile;
+    //    if (NorthSide.JointType == ETileJointType.None)
+    //    {
+    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+    //    }
+    //    if (SouthSide.JointType == ETileJointType.None)
+    //    {
+    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+    //    }
+    //    if (EastSide.JointType == ETileJointType.None)
+    //    {
+    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+    //    }
+    //    if (WestSide.JointType == ETileJointType.None)
+    //    {
+    //        boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+    //    }
+    //    return boundaryData;
+    //}
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

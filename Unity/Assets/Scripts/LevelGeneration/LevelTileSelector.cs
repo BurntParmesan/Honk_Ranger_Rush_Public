@@ -119,7 +119,10 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile), forceObjectToSpawn, objectToSpawn);
+            List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+
+            roomTilesDataList[0].Add(LT.CreateSingleTileBoundary(levelTile));
+            rtg.Init(biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
         }
 
         //PlaneLevelTileGenerator plbg;
@@ -134,7 +137,7 @@ public class LevelTileSelector : MonoBehaviour
         return levelTile;
     }
 
-    public void CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS)
+    public void CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList)
     {
         List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
         GameObject levelTile = Instantiate(RoomTilePrefab, level.transform);
@@ -147,15 +150,55 @@ public class LevelTileSelector : MonoBehaviour
                 LevelTile LT;
                 if (levelTile.TryGetComponent<LevelTile>(out LT))
                 {
+                    //set all sides open at first
+                    LT.SetNorthSide(ETileJointType.TileToTile);
+                    LT.SetSouthSide(ETileJointType.TileToTile);
+                    LT.SetEastSide(ETileJointType.TileToTile);
+                    LT.SetWestSide(ETileJointType.TileToTile);
+
                     if (x == 0)
                     {
                         LT.SetWestSide(ETileJointType.None);
                     }
-                    if (y+1 > roomDimensions.y)
+                    if (y + 1 > roomDimensions.y)
                     {
                         LT.SetNorthSide(ETileJointType.None);
                     }
-                    roomTilesDataList[y].Add(LT.CreateRoomTileBoundary(levelTile));
+                    if (y==0)
+                    {
+                        LT.SetSouthSide(ETileJointType.None);
+                    }
+                    if (x== roomDimensions.x)
+                    {
+                        LT.SetEastSide(ETileJointType.None);
+                    }
+                    foreach (var (POS,cardinal) in openingsList)
+                    {
+                        if (POS.x == x && POS.y == y)
+                        {
+                            switch (cardinal)
+                            {
+                                case ETileBoundaryCardinal.North:
+                                    LT.SetNorthSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.South:
+                                    LT.SetSouthSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.East:
+                                    LT.SetEastSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.West:
+                                    LT.SetWestSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.MAX:
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                    }
+                    
+                    roomTilesDataList[y].Add(LT.CreateSingleTileBoundary(levelTile));
                 }
             }
         }

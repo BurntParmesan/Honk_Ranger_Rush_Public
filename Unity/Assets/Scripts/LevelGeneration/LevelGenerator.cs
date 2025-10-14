@@ -903,7 +903,10 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(m_numberOfTiles);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
-        
+        int x = m_numberOfTiles / 2;
+        int y = m_numberOfTiles / 2;
+        Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
+        //TileSelector.CreateRoom(currentBiome,)
         return 0;
     }
 
