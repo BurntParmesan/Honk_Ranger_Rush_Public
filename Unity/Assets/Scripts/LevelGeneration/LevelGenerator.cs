@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -143,10 +144,12 @@ public class LevelGenerator : MonoBehaviour
     bool isGenerated = false;
 
     EBiome currentBiome;
+    ENodeType currentLevelType;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
         levelData = SelectLevelDataScriptableObject(nodeType);
+        currentLevelType = nodeType;
         currentBiome = biome;
         if (levelData != null)
         {
@@ -335,8 +338,38 @@ public class LevelGenerator : MonoBehaviour
     //    level.PositionTiles(this, tileScale);
     //    return true;
     //}
+    public int GenerateLevel()
+    {
+        switch (currentLevelType)
+        {
+            case ENodeType.NormalCombat:
+                return GenerateNormalCombatLevel();
+            case ENodeType.EliteCombat:
+                return GenerateNormalCombatLevel();//TODO switch to EliteCombat
+            case ENodeType.Rest:
+                return GenerateNormalCombatLevel();//TODO switch to Rest
+            case ENodeType.TimeTrial:
+                break;
+            case ENodeType.Puzzle:
+                break;
+            case ENodeType.Boss:
+                return GenerateNormalCombatLevel();//TODO switch to Boss
+                //return GenerateBossLevel();
+            case ENodeType.Goosed:
+                return GenerateNormalCombatLevel();//TODO switch to Goosed
+            case ENodeType.Closed:
+                break;
+            case ENodeType.Ranger:
+                break;
+            case ENodeType.MAX:
+                break;
+            default:
+                break;
+        }
 
-    public int GenerateLevel(/*int length, int turnCount*/)
+        return 0;
+    }
+    public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
         //if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitTile && turnCount >= length)) // ensure no illegal paramaters are in play
         //{
@@ -859,6 +892,18 @@ public class LevelGenerator : MonoBehaviour
 
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        return 0;
+    }
+
+    public int GenerateBossLevel()
+    {
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(m_numberOfTiles);
+        TileSelector.SetLevel(level);
+        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        
         return 0;
     }
 

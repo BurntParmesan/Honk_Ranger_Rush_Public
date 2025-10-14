@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -118,7 +119,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile, level.transform.position), forceObjectToSpawn, objectToSpawn);
+            rtg.Init(biome, level.transform.position, LT.CreateSingleTileBoundary(levelTile), forceObjectToSpawn, objectToSpawn);
         }
 
         //PlaneLevelTileGenerator plbg;
@@ -131,5 +132,40 @@ public class LevelTileSelector : MonoBehaviour
         //levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
 
         return levelTile;
+    }
+
+    public void CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS)
+    {
+        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+        GameObject levelTile = Instantiate(RoomTilePrefab, level.transform);
+
+       
+        for (int y = 0; y < roomDimensions.y; y++)
+        {
+            for (int x = 0; x < roomDimensions.x; x++)
+            {
+                LevelTile LT;
+                if (levelTile.TryGetComponent<LevelTile>(out LT))
+                {
+                    if (x == 0)
+                    {
+                        LT.SetWestSide(ETileJointType.None);
+                    }
+                    if (y+1 > roomDimensions.y)
+                    {
+                        LT.SetNorthSide(ETileJointType.None);
+                    }
+                    roomTilesDataList[y].Add(LT.CreateRoomTileBoundary(levelTile));
+                }
+            }
+        }
+            
+        
+        TileGenerator rtg;
+        if (levelTile.TryGetComponent<TileGenerator>(out rtg))
+        {
+            rtg.Init(biome, startingPOS, roomTilesDataList, true);
+        }
+
     }
 }

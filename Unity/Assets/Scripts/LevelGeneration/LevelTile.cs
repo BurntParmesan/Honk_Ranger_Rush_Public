@@ -242,13 +242,11 @@ public class LevelTile : MonoBehaviour
         }
     }
 
-    public List<List<STileBoundaryData>> CreateSingleTileBoundary(GameObject roomTile,Vector3 startingPOS)
+    public List<List<STileBoundaryData>> CreateSingleTileBoundary(GameObject roomTile)
     {
         STileBoundaryData boundaryData = new STileBoundaryData();
-        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>>();
-        roomTilesDataList.Add(new List<STileBoundaryData>());
+        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>>{new()};
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
-        //boundaryData.tile = Instantiate(roomPlanePrefab, startingPOS, Quaternion.identity);
         boundaryData.tile = roomTile;
         if (NorthSide.JointType == ETileJointType.None)
         {
@@ -271,7 +269,30 @@ public class LevelTile : MonoBehaviour
 
         return roomTilesDataList;
     }
-
+    public STileBoundaryData CreateRoomTileBoundary(GameObject roomTile)
+    {
+        STileBoundaryData boundaryData = new STileBoundaryData();
+        
+        boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+        boundaryData.tile = roomTile;
+        if (NorthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+        }
+        if (SouthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+        }
+        if (EastSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+        }
+        if (WestSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+        }
+        return boundaryData;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

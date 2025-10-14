@@ -336,6 +336,7 @@ public class GameManager : MonoBehaviour
             returnBiome = availableBiomeList[0];
             availableBiomeList.Remove(returnBiome);
         }
+        //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
     //Ver. 0.1

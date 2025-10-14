@@ -55,6 +55,9 @@ using Random = UnityEngine.Random;
 // + Hooked up Levelgenerator in GenerateNewLevel to generate a level based on the node type
 // ~ fixed line not clearing on new map
 //
+// 25/10/13: FB
+// + Boss icons for the current biome loaded from SO
+//
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -155,6 +158,7 @@ public class OverworldMapHandler : MonoBehaviour
     StyleLength defaultGooseLineWeight;
     int defaultGooseLineMovementDelay = 2;
     public ENodeType currentNodeType = ENodeType.NormalCombat;
+    Sprite currentBossNodeIcon;
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -176,6 +180,7 @@ public class OverworldMapHandler : MonoBehaviour
         floorData = data.floorData;
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
+        currentBossNodeIcon = data.bossNodeIcon;
         var root = GetComponent<UIDocument>().rootVisualElement;
         mapContainer = root.Q<VisualElement>("MapContainer");
         paperMap = root.Q<VisualElement>("PaperArea");
@@ -212,6 +217,7 @@ public class OverworldMapHandler : MonoBehaviour
         floorData = data.floorData;
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
+        currentBossNodeIcon = data.bossNodeIcon;
         paperMap.style.unityBackgroundImageTintColor = paperImageTint;
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;
@@ -350,14 +356,22 @@ public class OverworldMapHandler : MonoBehaviour
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
         button.SetEnabled(false);
         button.name=nodeType.ToString();
-        foreach (var node in nodeData)
+        if (nodeType == ENodeType.Boss)
         {
-            if (node.nodeType == nodeType)
+            button.iconImage = currentBossNodeIcon.texture;
+        }
+        else
+        {
+            foreach (var node in nodeData)
             {
-                button.iconImage = node.nodeIcon.texture;
-                break;
+                if (node.nodeType == nodeType)
+                {
+                    button.iconImage = node.nodeIcon.texture;
+                    break;
+                }
             }
         }
+        
         button.style.backgroundColor = new Color(0, 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
