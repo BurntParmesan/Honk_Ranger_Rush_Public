@@ -133,13 +133,18 @@ using UnityEngine.UI;
 // Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
-// Ver. 0.0.31: 09 / 10 / 2025: Filipe Botelho
+// Ver 0.0.31: 09/10/2025: Filipe Botelho
 // + added context.performed to function OnInteract 
 
-// Ver. 0.0.32: 11/10/2025: Felix Turgeon
+// Ver 0.0.32: 11/10/2025: Felix Turgeon
 // +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
-// Ver 0.0.32: 11/10/2025: Patrick McLaren
+
+// Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
+
+// Ver 0.0.34: 14/10/2025: Michael Vogl
+// + Added support for expanded IHealth implementation, with damageData attack management
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -361,6 +366,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         Debug.DrawLine(transform.position, dashPosition, Color.green);
         playerClass.Update();
+
+        myPlayerInstance.UpdateDamage();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
