@@ -18,6 +18,9 @@ using UnityEngine;
 //
 // Ver 0.04: 11/10/2025: Félix Turgeon
 // + Updated Damage function to use new DamageData struct
+//
+// Ver 0.06: 14/10/2025: Michael Vogl
+// + Added support for expanded IHealth implementation, with damageData attack management
 
 public class EnemyInstance : MonoBehaviour, IHealth
 {
@@ -40,7 +43,7 @@ public class EnemyInstance : MonoBehaviour, IHealth
     // Update is called once per frame
     void Update()
     {
-        
+        this.UpdateDamage();
     }
 
     //Damage the enemy by the set amount, clamped between 0 and Max Health
@@ -70,6 +73,9 @@ public class EnemyInstance : MonoBehaviour, IHealth
     //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
     public void UpdateDamage()
     {
+        if (activeAttacks.Count == 0)
+            return;
+
         foreach (DamageData attack in activeAttacks)
         {
             if (attack.AttackIntervalTick())

@@ -40,6 +40,9 @@
 // +Converted playerClass and classScript to public { get; private set; } 
 // +Added EntityStats support via PlayerClass;
 
+// Ver 0.0.9: 14/10/2025: Michael Vogl
+// +Added support for expanded IHealth implementation, with damageData attack management
+
 using ItemInterfaces;
 using Unity.VisualScripting;
 using System.Collections.Generic;
@@ -130,6 +133,9 @@ public class PlayerInstance : IHealth
     //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
     public void UpdateDamage()
     {
+        if (activeAttacks.Count == 0)
+            return;
+
         foreach (DamageData attack in activeAttacks)
         {
             if (attack.AttackIntervalTick())
