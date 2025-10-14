@@ -156,6 +156,10 @@ public class Level : MonoBehaviour
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
+        if(x < 0 || y < 0 || x > TileSpaceCacheRootSize || y > TileSpaceCacheRootSize)
+        {
+            return false;
+        }
         switch(direction)
         {
             case ETileJointDirection.North:

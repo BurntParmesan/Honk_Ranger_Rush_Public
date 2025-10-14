@@ -259,9 +259,9 @@ public class LevelGenerator : MonoBehaviour
         {
             m_numberOfTiles = Random.Range((int)m_minTileCount, (int)m_maxTileCount);
 
-            if (m_maxTurnCount > m_numberOfTiles - 2)
+            if (m_maxTurnCount > m_numberOfTiles)
             {
-                m_numberOfTurns = Random.Range((int)m_minTurnCount, m_numberOfTiles - 2);
+                m_numberOfTurns = Random.Range((int)m_minTurnCount, m_numberOfTiles);
             }
             else
             {
@@ -269,9 +269,9 @@ public class LevelGenerator : MonoBehaviour
             }
 
 
-            if (m_maxBranchCount > m_numberOfTiles - 2)
+            if (m_maxBranchCount > m_numberOfTiles)
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles - 2);
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles);
             }
             else
             {
@@ -281,7 +281,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            if (m_numberOfTurns > m_numberOfTiles - 2 || m_numberOfBranches > m_numberOfTiles - 2)
+            if (m_numberOfTurns > m_numberOfTiles || m_numberOfBranches > m_numberOfTiles)
             {
                 safe = false;
             }
@@ -320,62 +320,19 @@ public class LevelGenerator : MonoBehaviour
         ShuffleTurnDeck(ref criticalPath, corners, straights);
 
 
-        // Add the entrance tile
-        {
-            LevelTile entranceTile = new LevelTile();
-            entranceTile.SetOrientation(0);
-            entranceTile.SetNorthSide(ETileJointType.TileToTile);
-            entranceTile.SetSouthSide(ETileJointType.Entrance);
-            criticalPath.tiles.Add(entranceTile);
-        }
-
-
-        //ETileType[] path = new ETileType[m_numberOfTiles];
-        //ETileJointDirection[] criticalPath2 = new ETileJointDirection[m_numberOfTiles];
-
-        //path[0] = ETileType.Entrance;
-
-        //List<Vector3Int> mainPathTiles = new List<Vector3Int>();
-
-
-        //// sort corner "cards"
-        //for (int i = 1; i < m_numberOfTiles - 1; i++) // determine order of straight and corner Tiles
+        //// Add the entrance tile // logic moved into CacheCriticalPath function
         //{
-        //    //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
-        //    //{
-        //    //    path[i] = ETileType.Exit;
-        //    //    continue;
-        //    //}
-        //    if (corners == 0)
-        //    {
-        //        path[i] = ETileType.Straight;
-        //        straights--;
-        //        continue;
-        //    }
-        //    if (straights == 0)
-        //    {
-        //        path[i] = ETileType.Corner;
-        //        corners--;
-        //        continue;
-        //    }
-
-        //    float cornerOdds = corners * 100.0f / (corners + straights);
-
-        //    float turnRand = Random.Range(1, 100);
-
-        //    if (turnRand <= cornerOdds)
-        //    {
-        //        path[i] = ETileType.Corner;
-        //        corners--;
-        //    }
-        //    else
-        //    {
-        //        path[i] = ETileType.Straight;
-        //        straights--;
-        //    }
+        //    LevelTile entranceTile = new LevelTile();
+        //    entranceTile.SetOrientation(0);
+        //    entranceTile.SetNorthSide(ETileJointType.TileToTile);
+        //    entranceTile.SetSouthSide(ETileJointType.Entrance);
+        //    criticalPath.tiles.Add(entranceTile);
         //}
 
-        path[m_numberOfTiles - 1] = ETileType.Exit;
+        CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North);
+
+
+
 
 
         // generate a path that does not overlap with itself
@@ -384,7 +341,7 @@ public class LevelGenerator : MonoBehaviour
 
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
 
-
+        /*
         // sort branch "cards"
 
         // Generate branches
@@ -804,7 +761,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-
+        */
 
 
 
@@ -825,8 +782,21 @@ public class LevelGenerator : MonoBehaviour
 
         TileSelector.SetLevel(level);
 
-        for (int i = 0; i < m_numberOfTiles; i++)
+        for (int i = 0; i < criticalPath.tiles.Count; i++)
         {
+            level.AddTile(criticalPath.tiles[i].GetMapXPos(), criticalPath.tiles[i].GetMapZPos(), criticalPath.tiles[i]);
+        }
+
+
+
+        //for (int i = 0; i < m_numberOfTiles; i++)
+        //{
+
+
+
+
+
+        /*
             int orientation = 0; // initialize orientation
             ETileJointDirection lastDirection = ETileJointDirection.North; // initialize last direction
             if (i == 0)
@@ -902,99 +872,100 @@ public class LevelGenerator : MonoBehaviour
 
             LevelTile newTile = TileSelector.ChooseLevelTile(path[i], orientation);
             newTile.SetOrientation(orientation);
-            //if (i == 0) // first tile
-            //{
-            //    newTile.SetSouthSide(ETileJointType.Entrance);
-            //    newTile.SetNorthSide(ETileJointType.TileToTile);
-            //}
-            //else if (i == m_numberOfTiles - 1) // last tile
-            //{
-            //    switch (criticalPath[i])
-            //    {
-            //        case ETileJointDirection.North:
-            //            {
-            //                newTile.SetNorthSide(ETileJointType.Exit);
-            //                newTile.SetSouthSide(ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //        case ETileJointDirection.East:
-            //            {
-            //                newTile.SetEastSide(ETileJointType.Exit);
-            //                newTile.SetWestSide(ETileJointType.TileToTile);
+            */
+        //if (i == 0) // first tile
+        //{
+        //    newTile.SetSouthSide(ETileJointType.Entrance);
+        //    newTile.SetNorthSide(ETileJointType.TileToTile);
+        //}
+        //else if (i == m_numberOfTiles - 1) // last tile
+        //{
+        //    switch (criticalPath[i])
+        //    {
+        //        case ETileJointDirection.North:
+        //            {
+        //                newTile.SetNorthSide(ETileJointType.Exit);
+        //                newTile.SetSouthSide(ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //        case ETileJointDirection.East:
+        //            {
+        //                newTile.SetEastSide(ETileJointType.Exit);
+        //                newTile.SetWestSide(ETileJointType.TileToTile);
 
-            //                break;
-            //            }
-            //        case ETileJointDirection.South:
-            //            {
-            //                newTile.SetSouthSide(ETileJointType.Exit);
-            //                newTile.SetNorthSide(ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //        case ETileJointDirection.West:
-            //            {
-            //                newTile.SetWestSide(ETileJointType.Exit);
-            //                newTile.SetEastSide(ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //    }
-            //}
-            //else // any tile along the way
-            //{
-            //    switch (criticalPath[i - 1])
-            //    {
-            //        case ETileJointDirection.North:
-            //            {
-            //                newTile.SetSide(ETileJointDirection.South, ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //        case ETileJointDirection.East:
-            //            {
-            //                newTile.SetSide(ETileJointDirection.West, ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //        case ETileJointDirection.South:
-            //            {
-            //                newTile.SetSide(ETileJointDirection.North, ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //        case ETileJointDirection.West:
-            //            {
-            //                newTile.SetSide(ETileJointDirection.East, ETileJointType.TileToTile);
-            //                break;
-            //            }
-            //    }
-            //    newTile.SetSide(criticalPath[i], ETileJointType.TileToTile);
-            //}
+        //                break;
+        //            }
+        //        case ETileJointDirection.South:
+        //            {
+        //                newTile.SetSouthSide(ETileJointType.Exit);
+        //                newTile.SetNorthSide(ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //        case ETileJointDirection.West:
+        //            {
+        //                newTile.SetWestSide(ETileJointType.Exit);
+        //                newTile.SetEastSide(ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //    }
+        //}
+        //else // any tile along the way
+        //{
+        //    switch (criticalPath[i - 1])
+        //    {
+        //        case ETileJointDirection.North:
+        //            {
+        //                newTile.SetSide(ETileJointDirection.South, ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //        case ETileJointDirection.East:
+        //            {
+        //                newTile.SetSide(ETileJointDirection.West, ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //        case ETileJointDirection.South:
+        //            {
+        //                newTile.SetSide(ETileJointDirection.North, ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //        case ETileJointDirection.West:
+        //            {
+        //                newTile.SetSide(ETileJointDirection.East, ETileJointType.TileToTile);
+        //                break;
+        //            }
+        //    }
+        //    newTile.SetSide(criticalPath[i], ETileJointType.TileToTile);
+        //}
 
 
 
-            level.AddTile(pos.x, pos.y,/* i,*/ newTile);
-            //mainPathTiles[i].x, mainPathTiles[i].y
-            switch (criticalPath2[i])
-            {
-                case ETileJointDirection.North:
-                    {
-                        pos.y += 1;
-                        break;
-                    }
-                case ETileJointDirection.East:
-                    {
-                        pos.x += 1;
-                        break;
-                    }
-                case ETileJointDirection.South:
-                    {
-                        pos.y -= 1;
-                        break;
-                    }
-                case ETileJointDirection.West:
-                    {
-                        pos.x -= 1;
-                        break;
-                    }
-            }
+        //level.AddTile(pos.x, pos.y,/* i,*/ newTile);
+        ////mainPathTiles[i].x, mainPathTiles[i].y
+        //switch (criticalPath2[i])
+        //{
+        //    case ETileJointDirection.North:
+        //        {
+        //            pos.y += 1;
+        //            break;
+        //        }
+        //    case ETileJointDirection.East:
+        //        {
+        //            pos.x += 1;
+        //            break;
+        //        }
+        //    case ETileJointDirection.South:
+        //        {
+        //            pos.y -= 1;
+        //            break;
+        //        }
+        //    case ETileJointDirection.West:
+        //        {
+        //            pos.x -= 1;
+        //            break;
+        //        }
+        //}
 
-        }
+        //}
 
 
 
@@ -1226,6 +1197,8 @@ public class LevelGenerator : MonoBehaviour
                     }
             }
 
+            /*
+
             Debug.Log("Position; x:" + level.Tiles[i].GetMapXPos() + ", y:" + level.Tiles[i].GetMapZPos());
 
             if (i < criticalPath2.Length)
@@ -1260,8 +1233,8 @@ public class LevelGenerator : MonoBehaviour
                 }
 
             }
+        */
         }
-
 
 
 
@@ -1276,6 +1249,7 @@ public class LevelGenerator : MonoBehaviour
             branch.turns = new List<bool>();
         }
         int total = numTurns + numStraights;
+        //branch.turns.Add(false); // represents the entrance tile
         for (int i = 0; i < total; i++) // determine order of straight and corner Tiles
         {
             //if (temp_fixedExitTile && i == length - 1) // if the exit Tile is fixed, set it as exit Tile at end of loop
@@ -1310,6 +1284,7 @@ public class LevelGenerator : MonoBehaviour
                 numStraights--;
             }
         }
+        //branch.turns.Add(false); // represents the exit tile
     }
 
     public void CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
@@ -1319,6 +1294,7 @@ public class LevelGenerator : MonoBehaviour
         do // create a level layout that does not overlap with itself
         {
             level.Tiles.Clear();
+            branch.tiles.Clear();
 
             ETileJointDirection direction = initialDirection;
             success = true; // bool must be reset each attempt
@@ -1328,21 +1304,25 @@ public class LevelGenerator : MonoBehaviour
             level.CachePosition(nextTile.x, nextTile.y); // first position is fixed as center of map
             IncrementTile(ref nextTile, direction);
 
-            ETileJointDirection lastDirection = GetReverseDirection(direction);
+            ETileJointDirection lastDirection = direction;
 
             LevelTile entranceTile = new LevelTile();
+            entranceTile.SetMapXPos(nextTile.x);
+            entranceTile.SetMapZPos(nextTile.y);
             entranceTile.SetSide(direction, ETileJointType.TileToTile);
             entranceTile.SetSide(lastDirection, ETileJointType.Entrance);
             branch.tiles.Add(entranceTile);
 
             for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
             {
-                int orientationValue = 5;
+                //int orientationValue = 5;
                 bool posIsFree = true;
+
+                lastDirection = direction;
 
                 if (branch.turns[i] == false) // is a straight tile
                 {
-                    orientationValue = (int)direction;
+                    //orientationValue = (int)direction;
                     if (level.CheckPosition(nextTile.x, nextTile.y, direction))
                     {
                         level.CachePosition(nextTile.x, nextTile.y);
@@ -1423,6 +1403,7 @@ public class LevelGenerator : MonoBehaviour
                             level.CachePosition(nextTile.x, nextTile.y);
                             IncrementTile(ref nextTile, dirToCheck);
                             posIsFree = true;
+                            direction = dirToCheck;
                         }
                         else
                         {
@@ -1435,6 +1416,7 @@ public class LevelGenerator : MonoBehaviour
                     {
                         //level.CachePosition(nextTile.x, nextTile.y); // mark that Tile as occupied
                         //IncrementTile(ref nextTile, dirToCheck);
+                        //lastDirection = GetReverseDirection(direction);
                         direction = dirToCheck;
                         //posIsFree = true;
                     }
@@ -1454,17 +1436,38 @@ public class LevelGenerator : MonoBehaviour
                 }
 
 
+                LevelTile newTile = new LevelTile();
 
+                newTile.SetMapXPos(nextTile.x);
+                newTile.SetMapZPos(nextTile.y);
+                //newTile.SetSide(direction, ETileJointType.TileToTile);
 
+                newTile.SetSide(direction, ETileJointType.TileToTile);
+                newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
 
-
+                //if (i != 0)
+                //{
+                //    branch.tiles[i - 1].SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                //}
+                //newTile.SetSide(direction, ETileJointType.TileToTile);
+                //newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                branch.tiles.Add(newTile);
 
             }
 
+            // create the exit tile
             IncrementTile(ref nextTile, direction);
-            if(level.CheckPosition(nextTile.x, nextTile.y))
+            if (level.CheckPosition(nextTile.x, nextTile.y))
             {
                 level.CachePosition(nextTile.x, nextTile.y);
+                LevelTile exitTile = new LevelTile();
+
+                exitTile.SetMapXPos(nextTile.x);
+                exitTile.SetMapZPos(nextTile.y);
+                exitTile.SetSide(direction, ETileJointType.Exit);
+                exitTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                //branch.tiles[m_numberOfTiles - 1].SetSide(direction, ETileJointType.TileToTile);
+                branch.tiles.Add(exitTile);
             }
             else
             {
@@ -1475,7 +1478,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    void IncrementTile(ref Vector2Int startTile, ETileJointDirection direction)
+    public void IncrementTile(ref Vector2Int startTile, ETileJointDirection direction)
     {
         switch (direction)
         {
@@ -1504,25 +1507,35 @@ public class LevelGenerator : MonoBehaviour
 
     public ETileJointDirection GetReverseDirection(ETileJointDirection initialDirection)
     {
-        switch(initialDirection)
+        //switch (initialDirection)
+        //{
+        //    case ETileJointDirection.North:
+        //        {
+        //            return ETileJointDirection.South;
+        //        }
+        //    case ETileJointDirection.East:
+        //        {
+        //            return ETileJointDirection.West;
+        //        }
+        //    case ETileJointDirection.South:
+        //        {
+        //            return ETileJointDirection.North;
+        //        }
+        //    case ETileJointDirection.West:
+        //        {
+        //            return ETileJointDirection.East;
+        //        }
+        //}
+
+
+        int directionValue = (int)initialDirection;
+
+        directionValue += 2;
+        if(directionValue >= 4)
         {
-            case ETileJointDirection.North:
-                {
-                    return ETileJointDirection.South;
-                }
-            case ETileJointDirection.East:
-                {
-                    return ETileJointDirection.West;
-                }
-            case ETileJointDirection.South:
-                {
-                    return ETileJointDirection.North;
-                }
-            case ETileJointDirection.West:
-                {
-                    return ETileJointDirection.East;
-                }
+            directionValue -= 4;
         }
+        return (ETileJointDirection)directionValue;
         Assert.IsTrue(false); // I don't know how to do an assert
         return ETileJointDirection.ERROR;
     }
