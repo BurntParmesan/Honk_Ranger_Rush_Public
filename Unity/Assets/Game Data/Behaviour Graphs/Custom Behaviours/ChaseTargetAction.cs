@@ -22,6 +22,10 @@ using Unity.AI.Navigation;
 //
 // Ver 0.03: 06/10/2025: Thomas Rozon
 // + Checks is player is null before
+//
+// Ver 0.04: 14/10/2025: Thomas Rozon
+// + No longer sets isStopped to false in OnStart. This is now
+// done in a different action
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Chase Target", story: "[Agent] chases [Target]", category: "Action/Navigation", id: "b3b851a6d94f1928269fa342a0caa313")]
@@ -36,7 +40,6 @@ public partial class ChaseTargetAction : Action
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        navAgent.isStopped = false;
         return Status.Running;
     }
 

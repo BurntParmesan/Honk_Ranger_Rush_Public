@@ -19,8 +19,11 @@ using UnityEngine;
 // Ver 0.04: 11/10/2025: Félix Turgeon
 // + Updated Damage function to use new DamageData struct
 //
-// Ver 0.06: 14/10/2025: Michael Vogl
+// Ver 0.05: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
+//
+// Ver 0.06: 14/10/2025: Thomas Rozon
+// + Added 
 
 public class EnemyInstance : MonoBehaviour, IHealth
 {
@@ -30,6 +33,10 @@ public class EnemyInstance : MonoBehaviour, IHealth
     public int AggresionMeter { get { return aggresionMeter; } set { aggresionMeter = value; } }
     private Vector3 homeLocation;
     public Vector3 HomeLocation { get { return homeLocation; } }
+
+    //[SerializeField][HideInInspector] public InventorySlot inventorySlotA;
+
+    public List<InventorySlot> InventorySlots;
 
     //IHealth Variables
     List<DamageData> activeAttacks;
