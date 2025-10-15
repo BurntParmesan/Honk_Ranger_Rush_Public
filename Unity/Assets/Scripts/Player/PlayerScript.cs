@@ -210,6 +210,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     private bool holdingShield;
     private bool holdingFireRanged;
 
+    //Particle effects
+    ParticleSystem particleSystem;
+
     public CameraControllerII myCameraController;
 
     private EGroundState groundState;
@@ -340,6 +343,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         playerUI?.OnPlayerSpawned();
         //FT - state is never set to idle?
         attackState = E_AttackState.Idle;
+        GameObject particles = transform.GetChild(0).GetChild(0).gameObject;
+        particleSystem = particles.GetComponent<ParticleSystem>();
+
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -508,6 +514,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             localVelocity += moveAccel * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
             playerVelocity = localVelocity + GroundVelocity;
+
+            //Debug particle effects
+            particleSystem.Play();
+            Debug.Log("Particles Yay"); 
+        }
+        else
+        {
+            particleSystem.Stop();
+            Debug.Log("Particles STOPPED");
         }
 
         ApplyVelocity();
