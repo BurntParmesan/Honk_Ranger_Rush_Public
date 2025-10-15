@@ -141,6 +141,7 @@ using UnityEngine.UI;
 
 // Ver 0.0.33: 14/10/2025: Patrick McLaren
 // + Removed all references to dash and implimented them in PlayerClass.cs
+// + Fixed bug with PlayerForwardVector sometimes not facing the direction of the player
 
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -339,7 +340,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         if (playerVelocity != Vector3.zero)
         {
-            playerForwardVector = playerVelocity.normalized;
+            playerForwardVector = ranger.transform.forward;
             playerForwardVector.y = 0;
         }
         playerClass.Update();
