@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine.Events;
 using System.Linq;
 using System;
 using Unity.VisualScripting;
-using System.Reflection.Emit;
-using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
+using static PlayerScript;
+using static UnityEngine.InputSystem.InputAction;
 
 // File Created: 12/09/2025
 // Author: Félix Turgeon
@@ -51,7 +52,18 @@ using UnityEngine.EventSystems;
 //
 //Ver. 0.10 30/09/2025: Félix Turgeon
 //+Added calls to rebuild UI in EquipDraggedItem
-
+//
+//ver. 0.11 04/10/2025: Félix Turgeon
+//+UI now displays keybinds for abilities
+//
+//Ver 0.12 05/10/2025: Félix Turgeon
+//+UI now supports controller based navigation
+//
+//Ver 0.13 07/10/2025: Félix Turgeon
+//+Added a few null checks to prevent errors when switching levels
+//
+// Ver. 0.14: 11/10/2025: Felix Turgeon
+// +Updated EquipToItemSlot function to add temporary Init call for WeaponBase, please remove once attack system is moved over to weapons
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -89,6 +101,11 @@ public class GameUIController : MonoBehaviour
     [HideInInspector] public Length inventorySlotSize;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
 
+    //keybind fields
+    private VisualElement SlotAKeybind;
+    private VisualElement SlotBKeybind;
+    private VisualElement ClassAbilityKeybind;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -97,7 +114,8 @@ public class GameUIController : MonoBehaviour
         {
             gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
 
-        }catch(Exception e)
+        }
+        catch (Exception e)
         {
             Debug.LogError("UI Controller could not find game mamager. Details: " + e.Message);
         }
@@ -106,22 +124,27 @@ public class GameUIController : MonoBehaviour
     public void OnPlayerSpawned()
     {
         //configuring health bar
-        StatusBar.dataSource = gameManager.PlayerList[0];
-
+        StatusBar.dataSource = gameManager.playerInstance;
+        //gameManager.playerInstance.playerScript.playerUI = this;
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
         SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
-        SlotA.dataSource = gameManager.PlayerList[0].inventorySlotA;
+        SlotAKeybind = AbilitiesContainer.Q("AbilityAKeybind");
+        SlotA.dataSource = gameManager.playerInstance.inventorySlotA;
 
         SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
-        SlotB.dataSource = gameManager.PlayerList[0].inventorySlotB;
+        SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
+        SlotB.dataSource = gameManager.playerInstance.inventorySlotB;
+
+        ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
+        SetKeyBinds(gameManager.playerInstance.playerScript.CurrentController);
 
     }
 
     //Binds UI elements to game data and events
     void OnEnable()
     {
-        if(TryGetComponent<UIDocument>(out GameUI))
+        if (TryGetComponent<UIDocument>(out GameUI))
         {
             //configuring status bar
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
@@ -148,10 +171,10 @@ public class GameUIController : MonoBehaviour
             UseItemButton.clicked += UseSelectedItem;
 
             EquipSlotAButton = (Button)ItemDescriptionContainer.Q("EquipSlotAButton");
-            EquipSlotAButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotA, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+            EquipSlotAButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.playerInstance.inventorySlotA, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
 
             EquipSlotBButton = (Button)ItemDescriptionContainer.Q("EquipSlotBButton");
-            EquipSlotBButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.allPlayers[0].inventorySlotB, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
+            EquipSlotBButton.clicked += delegate { EquipItemToSlot(SelectedItem, gameManager.playerInstance.inventorySlotB, IsSelectedItemFromEquipmentSlot); ClearSelectedItem(); };
 
             TossItemButton = (Button)ItemDescriptionContainer.Q("TossButton");
             TossItemButton.clicked += TossSelectedItem;
@@ -160,16 +183,105 @@ public class GameUIController : MonoBehaviour
             UnequipItemButton.clicked += UnequipSelectedItem;
 
             GameUI.rootVisualElement.Q("DraggedElementContainer").dataSource = this;
+
+            InputUser.onChange += HandleInputChangedEvent;
+            ClearSelectedItem();
         }
         else
         {
             Debug.LogError("UI Document component could not be found.");
         }
     }
+    private void OnDisable()
+    {
+        InputUser.onChange -= HandleInputChangedEvent;
+    }
+    void HandleInputChangedEvent(InputUser user, InputUserChange change, InputDevice device)
+    {
+        if (device == null || user == null) return;
+        switch (change)
+        {
+            case InputUserChange.Added:
+            case InputUserChange.DeviceRegained:
+            case InputUserChange.ControlsChanged:
+            case InputUserChange.ControlSchemeChanged:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    SetKeyBinds(ControllerType.KeyBoardMouse);
+                }
+                else
+                {
+                    SetKeyBinds(ControllerType.Controller);
+                }
+                break;
+            case InputUserChange.Removed:
+            case InputUserChange.DeviceLost:
+            case InputUserChange.DeviceUnpaired:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    SetKeyBinds(ControllerType.Controller);
+                }
+                else
+                {
+                    SetKeyBinds(ControllerType.KeyBoardMouse);
+                }
+                break;
+        }
 
+    }
+    //sets the UI keybind icons to match the keybind for the provided controller type
+    void SetKeyBinds(ControllerType t)
+    {
+        if (gameManager.playerInstance != null)
+        {
+            if (gameManager.playerInstance?.playerScript?.Controls != null)
+            {
+                var controls = gameManager.playerInstance.playerScript.Controls;
+                var slotAAction = controls.asset["SlotA"];
+                var bindingIndex = slotAAction.GetBindingIndex(InputBinding.MaskByGroup(t.ToString()));
+                if (slotAAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if(controlPath != null)
+                    {
+                        SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
+                }
+
+
+                var slotBAction = controls.asset["SlotB"];
+                if (slotBAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if (controlPath != null)
+                    {
+                        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
+                }
+
+                //this action should probably be renamed, but I don't want to do that in this branch - FT
+                var ClassAbilityAction = controls.asset["Dash"];
+                if (ClassAbilityAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if (controlPath != null)
+                    {
+                        ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                    }
+                }
+            }
+        }
+    }
     //creates the inventory ui grid, and assigns the players inventory to it.
     void BuildInventoryGrid()
     {
+        bool slotFocused = false;
         //get container
         var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid");
         InventoryGrid.Clear();
@@ -177,28 +289,38 @@ public class GameUIController : MonoBehaviour
         for (int i = 0; i < NumInventoryRows; i++)
         {
             //loop inside to fill row
-            for (int j = 0; j < NumInventorySlotsPerRow; j++) {
+            for (int j = 0; j < NumInventorySlotsPerRow; j++)
+            {
                 int gridPos = i * NumInventorySlotsPerRow + j;
                 var slot = InventorySlotUXML.Instantiate().Q("InventorySlot");
+
                 //the slot's data source is set to the controller, but the child of the slot is set to the item
                 //this is a small workaround to get the slots to scale properly based on how many you want per row
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.PlayerList[0].playerInventory.InventorySize > gridPos && gameManager.PlayerList[0].playerInventory.Contents.Count > gridPos)
+                if (gameManager.playerInstance.playerInventory.InventorySize > gridPos && gameManager.playerInstance.playerInventory.Contents.Count > gridPos)
                 {
-                    var inventorySlot = gameManager.PlayerList[0].playerInventory.Contents.ElementAt(gridPos);
+                    var inventorySlot = gameManager.playerInstance.playerInventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
                     slotItem.dataSource = this;
-                    slotItem.Q("ItemIcon").dataSource = inventorySlot.itemInstance;
+                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem;
                     slot.Q("Background").Add(slotItem);
                     InventoryGrid.Add(slot);
 
-                    DragAndDropInventoryManipulator manipulator = new(slotItem,this,false);
+                    DragAndDropInventoryManipulator manipulator = new(slotItem, this, false);
                     slotItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(inventorySlot, false); });
+                    //handling controller input
+                    slot.RegisterCallback<FocusEvent>(delegate { Debug.Log("Slot focused"); SetSelectedItem(inventorySlot, false); });
+                    slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes:"button").Where(x=>x.style.display == DisplayStyle.Flex).First()?.Focus(); });
 
+                    if(IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller && inventorySlot == SelectedItem)
+                    {
+                        slot.Focus();
+                        slotFocused = true;
+                    }
                 }
                 else
                 {
@@ -209,8 +331,12 @@ public class GameUIController : MonoBehaviour
         float sizeRatio = 1.0f / NumInventorySlotsPerRow;
         float sizePct = Mathf.Lerp(0, 100, sizeRatio);
         inventorySlotSize = Length.Percent(sizePct);
+        if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller && !slotFocused)
+        {
+            //focus first slot
+            InventoryGrid.Children().First().Focus();
+        }
     }
-
     //Rebuilds the two ability slots
     void BuildAbilitySlots()
     {
@@ -218,27 +344,25 @@ public class GameUIController : MonoBehaviour
         var SlotAContainer = SlotA.Q("ItemContainer");
         SlotAContainer.Clear();
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = gameManager.PlayerList[0].inventorySlotA.itemInstance;
+        slotAItem.dataSource = gameManager.playerInstance.inventorySlotA.StoredItem;
         SlotAContainer.Add(slotAItem);
-        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this,true);
-        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotA, true);  });
+        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotA, true); });
 
         //Slot B
         var SlotBContainer = SlotB.Q("ItemContainer");
         SlotBContainer.Clear();
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = gameManager.PlayerList[0].inventorySlotB.itemInstance;
+        slotBItem.dataSource = gameManager.playerInstance.inventorySlotB.StoredItem;
         SlotBContainer.Add(slotBItem);
-        DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this,true);
-        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerList[0].inventorySlotB, true); });
-
+        DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.inventorySlotB, true); });
     }
-    
+
     //Opens the inventory if it's closed, and closes it if it's open
-    void ToggleInventory()
+    public void ToggleInventory()
     {
         IsInventoryOpen = !IsInventoryOpen;
-        //GameUI.rootVisualElement.Q("InventoryScreenContainer").visible = IsInventoryOpen;
         //switch between inactive and active position
         if (IsInventoryOpen)
         {
@@ -264,7 +388,7 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+            if (SelectedItem.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
             {
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
@@ -306,7 +430,7 @@ public class GameUIController : MonoBehaviour
     {
         SelectedItem = null;
         IsSelectedItemFromEquipmentSlot = false;
-        ItemDescriptionContainer.Q("ItemName").style.display =DisplayStyle.None;
+        ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.None;
         ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.None;
 
         UseItemButton.style.display = DisplayStyle.None;
@@ -321,17 +445,19 @@ public class GameUIController : MonoBehaviour
         //use the item
         //not implemented yet!
     }
-    
+
     //Unequips the selected item, if there's room in the inventory
     void UnequipSelectedItem()
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.PlayerList[0].playerInventory.Add(SelectedItem.itemInstance))
+            if (gameManager.playerInstance.playerInventory.Add(SelectedItem.StoredItem))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);
                 ClearSelectedItem();
+                BuildInventoryGrid();
+                BuildAbilitySlots();
             }
         }
     }
@@ -339,14 +465,20 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true))
+        if (item.isOccupied() && item.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
         {
             var tempStorage = equipmentSlot.StoredItem;
-           
+
             equipmentSlot.StoreItem(item.StoredItem);
             //added remove item back in, to avoid duplication when equiping items - FT
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
+            //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
+            WeaponBase wi = new WeaponBase(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
+            equipmentSlot.StoreItem(wi);
+            equipmentSlot.EquipItem(gameManager);
+            wi.Init(wi.Definition as WeaponDefinition);
+
             if (tempStorage != null)
             {
                 item.StoreItem(tempStorage);
@@ -356,11 +488,11 @@ public class GameUIController : MonoBehaviour
         BuildAbilitySlots();
 
     }
-    
+
     //removes item from inventory
     void TossSelectedItem()
     {
-        if(SelectedItem != null)
+        if (SelectedItem != null)
         {
             SelectedItem.RemoveItem(true);
             ClearSelectedItem();
@@ -393,7 +525,7 @@ public class GameUIController : MonoBehaviour
                 InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
                 if (FromAbilitySlot)
                 {
-                    if (!B.isOccupied() ||(B.isOccupied() && B.itemInstance.Definition.IsConvertibleTo<WeaponDefinition>(true)))
+                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
                         A.UnequipItem(gameManager);
                         ItemInstance temp = A.StoredItem;
@@ -407,12 +539,12 @@ public class GameUIController : MonoBehaviour
                     A.StoredItem = B.StoredItem;
                     B.StoredItem = temp;
                 }
-                
+
             }
         }
         catch (Exception ex)
         {
-            Debug.LogError("Could not swap dragged item! Details:"+ex.Message);
+            Debug.LogError("Could not swap dragged item! Details:" + ex.Message);
         }
         BuildInventoryGrid();
         BuildAbilitySlots();
@@ -462,5 +594,37 @@ public class GameUIController : MonoBehaviour
     {
 
         AreaInfo = GetComponent<DummyAreaInfo>();
+    }
+    //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
+    public void OnSlotA(CallbackContext context)
+    {
+        if (context.performed)
+        {
+            if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller)
+            {
+                if (gameManager.playerInstance.inventorySlotA.isOccupied())
+                {
+                    SetSelectedItem(gameManager.playerInstance.inventorySlotA, true);
+                    ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus();
+                }
+            }
+        }
+    }
+    //handles slot B being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
+
+    public void OnSlotB(CallbackContext context)
+    {
+        if (context.performed)
+        {
+            if (IsInventoryOpen && gameManager.playerInstance.playerScript.CurrentController == ControllerType.Controller)
+            {
+                if (gameManager.playerInstance.inventorySlotB.isOccupied())
+                {
+                    SetSelectedItem(gameManager.playerInstance.inventorySlotB, true);
+                    ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus();
+                }
+
+            }
+        }
     }
 }

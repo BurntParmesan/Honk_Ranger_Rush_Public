@@ -369,9 +369,10 @@ GameObject:
   m_Component:
   - component: {fileID: 568207401}
   - component: {fileID: 568207400}
+  - component: {fileID: 568207402}
   m_Layer: 0
   m_Name: GameManager
-  m_TagString: Untagged
+  m_TagString: GameController
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -388,18 +389,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 0}
+  playerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      maxStack: 0
+    playerMaxHealth: 100
+    playerLives: 0
+    playerHealth: 0
+    id: 0
+  playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 0
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
   playerRespawnLocation: {x: 0, y: 1, z: 0}
   temp_alwaysLoadPlayer: 0
   gameState: 0
   DEBUG_START_ON_PLAY: 0
+  DEBUG_DONT_DESTROY_GAME_MANAGER: 0
   sceneMainMenu:
-    SceneName: Menu
     sceneName: Menu
   sceneGame:
-    SceneName: PrototypeScene
-    sceneName: PrototypeScene
+    sceneName: Game
   UI: {fileID: 0}
+  optionsUI: {fileID: 0}
+  overworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
 --- !u!4 &568207401
 Transform:
   m_ObjectHideFlags: 0
@@ -415,6 +441,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &568207402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568207399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60aa8ee1a69642b46a4d82144ca06d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectID: 
 --- !u!1 &1246402898
 GameObject:
   m_ObjectHideFlags: 0
@@ -712,6 +751,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   manager: {fileID: 568207400}
+  DashPreset: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
+  ShieldPreset: {fileID: 11400000, guid: 549bcc0ec9ec58f4a832b58e8aea4012, type: 2}
+  StealthPreset: {fileID: 11400000, guid: 1f76684036147d9488f82a713d0ff5d7, type: 2}
+  ParryPreset: {fileID: 11400000, guid: 7bf4c1f8889ea894a9573b730d9c3b87, type: 2}
 --- !u!1 &1958837532
 GameObject:
   m_ObjectHideFlags: 0

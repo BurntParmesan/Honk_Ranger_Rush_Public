@@ -6,79 +6,87 @@ using UnityEngine;
 // This script is responsible for storing the modular blocks in a single level
 // 
 // 
-// Ver 0.01: 12/09/2025: Samuel Hogan
+// Ver. 0.01: 12/09/2025: Samuel Hogan
 // + barebones level architecture
 //
-// Ver 0.02: 18/09/2025: Samuel Hogan
+// Ver. 0.02: 18/09/2025: Samuel Hogan
 // + added PositionBlocks method to move blocks into world space based on their map coordinates
 //
-// Ver 0.03: 19/09/2025: Samuel Hogan
+// Ver. 0.03: 19/09/2025: Samuel Hogan
 // + Added XOffset formula to move blocks to 0 on X axis
 //
-// Ver 0.04: 21/09/2025: Samuel Hogan
+// Ver. 0.04: 21/09/2025: Samuel Hogan
 // + added CheckPosition and CachePosition functions for purposes of not making overlapping paths
 // + added orientation functionality
 //
-// Ver 0.05: 26/09/2025: Samuel Hogan
+// Ver. 0.05: 26/09/2025: Samuel Hogan
 // + Changed level from acting as a standalone script to a script on a GameObject
 // + Added BakeMesh function
-
-
+//
+// Ver. 0.06: 02/10/2025: Samuel Hogan
+// + replaced all instances of "block" with "tile"
+//
+// Ver. 0.07: 13/10/2025: Filipe Botelho
+// - removed rotation on tile, LevelTile will haddle Orientation
+// + DEBUG_LOAD_TEST_LEVEL used to load test tiles and rotate them
+//
 public class Level : MonoBehaviour
 {
-    public LevelBlock[] Blocks;
+    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
+    public LevelTile[] Tiles;
 
-    bool[] BlockSpaceCache;
+    bool[] TileSpaceCache;
 
-    //public float blockScale = 1.0f;
+    //public float tileScale = 1.0f;
 
-    //int blockSize = 6;
+    //int tileSize = 6;
 
-    public void InitializeLevel(int BlockCount)
+    public void InitializeLevel(int tileCount)
     {
-        Blocks = new LevelBlock[BlockCount];
-        BlockSpaceCache = new bool[(Blocks.Length + 1) * (Blocks.Length + 1) * 4];
-        for (int i = 0; i < BlockSpaceCache.Length; i++)
+        Tiles = new LevelTile[tileCount];
+        TileSpaceCache = new bool[(Tiles.Length + 1) * (Tiles.Length + 1) * 4];
+        for (int i = 0; i < TileSpaceCache.Length; i++)
         {
-            BlockSpaceCache[i] = false;
+            TileSpaceCache[i] = false;
         }
     }
 
-    public bool AddBlock(int mapXPos, int mapZPos, int BlockIndex, LevelBlock Block)
+    public bool AddTile(int mapXPos, int mapZPos, int tileIndex, LevelTile tile)
     {
 
-        if (BlockIndex > Blocks.Length)
+        if (tileIndex > Tiles.Length)
         {
             // LEVEL IS FULL
             return false;
         }
-        Block.SetMapXPos(mapXPos + (int)(Blocks.Length / 2));
-        Block.SetMapZPos(mapZPos + (int)(Blocks.Length / 2));
+        tile.SetMapXPos(mapXPos + (int)(Tiles.Length / 2));
+        tile.SetMapZPos(mapZPos + (int)(Tiles.Length / 2));
 
 
-        Blocks.SetValue(Block, BlockIndex);
+        Tiles.SetValue(tile, tileIndex);
 
 
         return true;
     }
 
-    public void PositionBlocks(LevelGenerator origin, float blockScale = 1.0f)
+    public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
     {
-        float Offset = Blocks[0].BlockSize * Blocks.Length * blockScale; // truncating is intentional
-        foreach (var block in Blocks)
+        float Offset = Tiles[0].TileSize * Tiles.Length * tileScale; // truncating is intentional
+        foreach (var Tile in Tiles)
         {
-            //block.transform.position = 
+            //Tile.transform.position = 
 
 
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (block.GetMapXPos() * block.BlockSize * blockScale) - Offset;
-            worldPos.z = worldPos.z + (block.GetMapZPos() * block.BlockSize * blockScale) - Offset;
+            worldPos.x = worldPos.x + (Tile.GetMapXPos() * Tile.TileSize * tileScale) - Offset;
+            worldPos.z = worldPos.z + (Tile.GetMapZPos() * Tile.TileSize * tileScale) - Offset;
 
-            block.transform.localScale = new Vector3(blockScale, blockScale, blockScale);
-            block.transform.rotation = Quaternion.Euler(0, block.GetOrientation() * 90.0f, 0);
-            block.transform.position = worldPos;
+            Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+            if(DEBUG_LOAD_TEST_LEVEL)
+                Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
+            Tile.transform.position = worldPos;
         }
     }
 
@@ -95,25 +103,25 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        return !BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)];
+        return !TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)];
     }
-    public bool CheckPosition(int x, int y, EBlockJointDirection direction)
+    public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
         switch(direction)
         {
-            case EBlockJointDirection.North:
+            case ETileJointDirection.North:
                 {
                     return CheckPosition(x, y + 1);
                 }
-                case EBlockJointDirection.East:
+                case ETileJointDirection.East:
                 { 
                     return CheckPosition(x + 1, y);
                 }
-                case EBlockJointDirection.South:
+                case ETileJointDirection.South:
                 {
                     return CheckPosition(x, y - 1);
                 }
-                case EBlockJointDirection.West:
+                case ETileJointDirection.West:
                 {
                     return CheckPosition(x - 1, y);
                 }
@@ -123,11 +131,11 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
-        if (BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)]) // the location is already occupied, this should never be true
+        if (TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)]) // the location is already occupied, this should never be true
         {
             return false;
         }
-        BlockSpaceCache[(y + (int)(Blocks.Length / 2)) * Blocks.Length + x + (int)(Blocks.Length / 2)] = true;
+        TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)] = true;
 
         return true;
     }

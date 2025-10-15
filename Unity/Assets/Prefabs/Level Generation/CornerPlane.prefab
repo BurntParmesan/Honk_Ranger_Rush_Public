@@ -1,117 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &135037085380260998
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7747440871505829900}
-  - component: {fileID: 3795757296321102641}
-  m_Layer: 0
-  m_Name: SmallCornerSpline
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7747440871505829900
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 135037085380260998}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: 0, z: -4.5}
-  m_LocalScale: {x: 0.49999988, y: 0.5, z: 0.49999988}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4132823933139470938}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3795757296321102641
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 135037085380260998}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots:
-    - Position:
-        x: 0
-        y: 0
-        z: 0
-      TangentIn:
-        x: 0
-        y: 0
-        z: -1.3870411
-      TangentOut:
-        x: 0
-        y: 0
-        z: 1.3870411
-      Rotation:
-        value:
-          x: 0
-          y: 0.92387956
-          z: 0
-          w: -0.38268346
-    - Position:
-        x: -1
-        y: 0
-        z: -1
-      TangentIn:
-        x: 0
-        y: 0
-        z: -1.385437
-      TangentOut:
-        x: 0
-        y: 0
-        z: 1.385437
-      Rotation:
-        value:
-          x: 0
-          y: 0.9238796
-          z: 0
-          w: -0.3826833
-    m_MetaData:
-    - Mode: 2
-      Tension: 0.5
-    - Mode: 2
-      Tension: 0.5
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!1 &582294605531373450
 GameObject:
   m_ObjectHideFlags: 0
@@ -122,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2290861676289232727}
   - component: {fileID: 3544657769120665686}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: LargeCorneSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -138,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 582294605531373450}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 0, z: 4.5}
+  m_LocalPosition: {x: -2.5, y: 0, z: 5}
   m_LocalScale: {x: 0.49999988, y: 0.5, z: 0.49999988}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -179,34 +67,34 @@ MonoBehaviour:
       TangentIn:
         x: -0
         y: -0
-        z: -0.56568545
+        z: -0.70710677
       TangentOut:
         x: 0
         y: 0
-        z: 0.56568545
+        z: 0.70710677
       Rotation:
         value:
-          x: -7.233779e-18
+          x: -7.0725076e-18
           y: 0.92387956
-          z: 2.9963294e-18
+          z: 2.9295286e-18
           w: -0.38268346
     - Position:
-        x: -4
+        x: -5
         y: 0
-        z: -4
+        z: -5
       TangentIn:
         x: -0
         y: -0
-        z: -0.56568545
+        z: -0.70710677
       TangentOut:
         x: 0
         y: 0
-        z: 0.56568545
+        z: 0.70710677
       Rotation:
         value:
-          x: -7.2337805e-18
+          x: -7.072515e-18
           y: 0.92387956
-          z: 2.99633e-18
+          z: 2.9295317e-18
           w: -0.38268346
     m_MetaData:
     - Mode: 0
@@ -241,7 +129,7 @@ GameObject:
   - component: {fileID: 370830727286623607}
   - component: {fileID: -5504953457363802288}
   - component: {fileID: 3872021440847569988}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: CornerPlane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -261,7 +149,6 @@ Transform:
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 7747440871505829900}
   - {fileID: 2358664289128115289}
   - {fileID: 5564681381190072543}
   - {fileID: 2290861676289232727}
@@ -279,82 +166,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da45025a626122845a321fa22d048667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentBiome: 0
   distanceBetweenObjects: 1
-  enviromentDataList:
-  - enviromentPrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 5
-    minScale: 1.6
-    maxScale: 3.14
-  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
-    minSpawnNumber: 0
-    maxSpawnNumber: 2
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
-    minSpawnNumber: 2
-    maxSpawnNumber: 4
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 6291137167191515632, guid: 75017f03981759c469b208bff175a007, type: 3}
-    minSpawnNumber: 4
-    maxSpawnNumber: 6
-    minScale: 1.6
-    maxScale: 2.2
-  - enviromentPrefab: {fileID: 518215550059639525, guid: 238105f90f5f3c04fb905b23f6323150, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 10
-    minScale: 1.6
-    maxScale: 2.2
+  tileDataList:
+  - biome: 0
+    tileScriptableObject: {fileID: 11400000, guid: 5b64247e1d5407e4788d711ac1e0564c, type: 2}
+  - biome: 1
+    tileScriptableObject: {fileID: 11400000, guid: cd75de2255a5fb24da4ee2d61d337963, type: 2}
+  - biome: 2
+    tileScriptableObject: {fileID: 11400000, guid: 1374ef20879b5794b864b96c296489ac, type: 2}
   ForceMatchingMainBoundary: 1
-  boundarySplinesList:
-  - boundarySplineContainer: {fileID: 4011957825594756503}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-      mainBoundaryProbabilityWeight: 74
-      interruptProbabilityWeight: 49
-      interruptPrefab:
-      - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-    - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-      mainBoundaryProbabilityWeight: 28
-      interruptProbabilityWeight: 20
-      interruptPrefab:
-      - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-  - boundarySplineContainer: {fileID: 8464393082140454938}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 5599333437936337464, guid: 82008c8d7eeef2246b5b00dd25f8dad7, type: 3}
-      mainBoundaryProbabilityWeight: 74
-      interruptProbabilityWeight: 26
-      interruptPrefab:
-      - {fileID: 215646390728399370, guid: f188606d00be5d44381536ed3cf2bb78, type: 3}
-    - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
-      mainBoundaryProbabilityWeight: 43
-      interruptProbabilityWeight: 20
-      interruptPrefab:
-      - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
-  - boundarySplineContainer: {fileID: 3795757296321102641}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 2980308663915859677, guid: 6680db9fab2fc494e9277eb047eb8920, type: 3}
-      mainBoundaryProbabilityWeight: 100
-      interruptProbabilityWeight: 0
-      interruptPrefab: []
-    - mainBoundaryPrefab: {fileID: 6608981762897344916, guid: 40310b5448ea8fb459a0336e81a40141, type: 3}
-      mainBoundaryProbabilityWeight: 100
-      interruptProbabilityWeight: 0
-      interruptPrefab: []
-  - boundarySplineContainer: {fileID: 3544657769120665686}
-    boundaryData:
-    - mainBoundaryPrefab: {fileID: 480508486944115868, guid: 8ca29c2ac1785c346afc4f77ed2a35a9, type: 3}
-      mainBoundaryProbabilityWeight: 80
-      interruptProbabilityWeight: 20
-      interruptPrefab:
-      - {fileID: 3566014404151991367, guid: 5a7e4a7b3d672ba45a4c102795cf5c0d, type: 3}
-    - mainBoundaryPrefab: {fileID: 2596145804250304186, guid: c3716ff9c02c78b4bb375186bae52fc7, type: 3}
-      mainBoundaryProbabilityWeight: 20
-      interruptProbabilityWeight: 0
-      interruptPrefab:
-      - {fileID: 6608981762897344916, guid: fe1ea234a77b67b4c99b9bfcd3af72c6, type: 3}
 --- !u!33 &8116029251797832210
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -484,7 +304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f9085b5f23cbc141873a5fba54a599d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  BlockSize: 10
+  TileSize: 10
 --- !u!65 &3872021440847569988
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -516,7 +336,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2358664289128115289}
   - component: {fileID: 4011957825594756503}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: RightSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -532,7 +352,7 @@ Transform:
   m_GameObject: {fileID: 5457425742813031411}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: 0, z: 4.5}
+  m_LocalPosition: {x: 5, y: 0, z: 5}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -628,7 +448,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5564681381190072543}
   - component: {fileID: 8464393082140454938}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: TopSpline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -644,7 +464,7 @@ Transform:
   m_GameObject: {fileID: 6553629087917275588}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.5, y: 0, z: -5}
+  m_LocalPosition: {x: -5, y: 0, z: -5}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []

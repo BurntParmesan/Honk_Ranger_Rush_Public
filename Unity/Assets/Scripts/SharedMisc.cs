@@ -10,6 +10,15 @@
 // +Renamed this script to SharedMisc.cs
 // +Added InstanceTools namespace
 
+// Ver 0.0.4: 06/10/2025: Daniel Azevedo
+// +Added entity stats for player and enemies
+
+// Ver 0.0.5: 13/10/2025: Daniel Azevedo
+// +Renamed entity stats and added additional stats covered in group combat meeting
+// +Added custom arguments to default constructor
+// +Commented the stats so we understand what is and is not a percentage
+
+using ItemInterfaces;
 using UnityEngine;
 
 namespace EditorStyles
@@ -78,5 +87,81 @@ namespace InstanceTools
         {
             return new PlayerInstance();
         }
+    }
+}
+
+namespace StatList
+{
+    public enum ClassColours
+    {
+        red, 
+        green, 
+        blue, 
+        purple,
+    }
+
+    public class EntityStats
+    {
+        //Stats
+        public int attackDamage;                        //The player's damage multiplier in game
+        public int attackExtraDamage;                   //The player's extra damage on top of base damage at runtime
+        public int attackSpeed;                         //Scalar for how fast the player's attacks happen
+        public int attackCriticalHitChance;             //Chance out of 100 the player will score a critical hit
+        public int defence;                             //The player's defense multiplier in game
+        public int health;                              //The player's current health in game
+        public int healthMax;                           //The player's maximum health at runtime
+        public int healthExtra;                         //The player's extra health on top of base health at runtime
+        public int healthRegenRate;                     //How fast the player's health regenerates in game
+        public int movementSpeed;                       //The player's speed multiplier in game
+        public int stamina;                             //The player's current stamina in game
+        public int staminaMax;                          //The player's maximum stamina at runtime
+        public int staminaRegenRate;                    //How fast the player's stamina regernates in game
+
+        //Default constructor
+        public EntityStats(
+            int startAttackDamage                       = PlayerDefaultStats.baseAttackDamage, 
+            int startAttackExtraDamage                  = PlayerDefaultStats.baseAttackExtraDamage, 
+            int startAttackSpeed                        = PlayerDefaultStats.baseAttackSpeed, 
+            int startCriticalHitChance                  = PlayerDefaultStats.baseAttackCritChance,
+            int startDefence                            = PlayerDefaultStats.baseDefence, 
+            int startHealth                             = PlayerDefaultStats.baseHealthMax, 
+            int startHealthMax                          = PlayerDefaultStats.baseHealthMax, 
+            int startHealthExtra                        = PlayerDefaultStats.baseHealthExtra, 
+            int startHealthRegenRate                    = PlayerDefaultStats.baseHealthRegenRate, 
+            int startMovementSpeed                      = PlayerDefaultStats.baseMovementSpeed, 
+            int startStamina                            = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaMax                         = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaRegenRate                   = PlayerDefaultStats.baseStaminaRegenRate
+            )
+        {
+            attackDamage                                = startAttackDamage;
+            attackExtraDamage                           = startAttackExtraDamage;
+            attackSpeed                                 = startAttackSpeed;
+            attackCriticalHitChance                     = startCriticalHitChance;
+            defence                                     = startDefence;
+            health                                      = startHealth;
+            healthMax                                   = startHealthMax;
+            healthExtra                                 = startHealthExtra;
+            healthRegenRate                             = startHealthRegenRate;
+            movementSpeed                               = startMovementSpeed;
+            stamina                                     = startStamina;
+            staminaMax                                  = startStaminaMax;
+            staminaRegenRate                            = startStaminaRegenRate;
+        }
+    }
+
+    public static class PlayerDefaultStats
+    {
+        public const int baseAttackDamage         = 100;//Scalar for the player's base damage at a baseline of 100%
+        public const int baseAttackExtraDamage    = 0  ;//The player's extra damage on top of base damage as a full number
+        public const int baseAttackSpeed          = 100;//Scalar for the player's attack speed at a baseline of 100%
+        public const int baseAttackCritChance     = 30 ;//Chance out of 100% that the player will land a critical hit
+        public const int baseDefence              = 100;//Scalar for the player's base defense at a baseline of 100%
+        public const int baseHealthMax            = 100;//Scalar for the player's maximum health at a baseline of 100%
+        public const int baseHealthExtra          = 0  ;//The player's extra health on top of base health as a full number
+        public const int baseHealthRegenRate      = 100;//Scalar for the speed at which the player's health regenerates at a baseline of 100%
+        public const int baseMovementSpeed        = 100;//Scalar for the player's movement speed at a baseline of 100%
+        public const int baseStaminaMax           = 100;//The player's maximum stamina at runtime
+        public const int baseStaminaRegenRate     = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
     }
 }

@@ -45,13 +45,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numberOfBlocks: 3
-  blockScale: 1
-  generateStraightLevelOnStart: 0
-  generateSnakeLevelOnStart: 1
-  temp_SnakeLength: 10
-  temp_SnakeTurns: 4
-  temp_fixedExitBlock: 1
+  levelTypesList:
+  - nodeType: 0
+    levelData: {fileID: 11400000, guid: 2c98d3e06e4f8ad42a33a579042fc42c, type: 2}
+  - nodeType: 1
+    levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
+  - nodeType: 5
+    levelData: {fileID: 11400000, guid: c70d52be99c34874dbee8173378e357e, type: 2}
+  - nodeType: 2
+    levelData: {fileID: 11400000, guid: 524d1b81617797f41a4c8431a8690387, type: 2}
+  m_minTileCount: 7
+  m_maxTileCount: 15
+  m_minTurnCount: 0
+  m_maxTurnCount: 10
+  m_minBranchCount: 0
+  m_maxBranchCount: 3
+  m_minBranchDepth: 0
+  m_maxBranchDepth: 2
+  m_difficulty: 1
+  m_numberOfTiles: 5
+  m_numberOfTurns: 0
+  m_tileScale: 1
+  temp_generateSnakeLevelOnStart: 1
+  favourNorth: 0.5
   levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
@@ -65,6 +81,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  TestStraightBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
-  TestCornerBlock: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
-  TestExitBlock: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  RoomTilePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
+  LevelExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}

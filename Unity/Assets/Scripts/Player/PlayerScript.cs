@@ -1,5 +1,6 @@
 using EditorStyles;
 using NUnit.Framework.Constraints;
+using System;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -82,11 +83,67 @@ using UnityEngine.UI;
 // + Reordered the init function
 // + Fixed item interaction
 
-// Ver. 0.0.17: 02/10/2025: Aimee Shields
+// Ver 0.0.17: 02/10/2025: Patrick McLaren
+// + Added comments to player movement code
+
+// Ver. 0.0.18: 02/10/2025: Aimee Shields
 // + Added AttackState FSM that transitions between states to execute attacks
 // + Added CheckWeaponParameters to check if the equipped item has weapon properties
 // + Added variables for timing the attack stages
 // + Short range melee now uses raycast to check if there is an enemy in range
+
+//Ver. 0.0.19: 04/10/2025: Felix Turgeon
+// + Updated OnControlsChanged to handle more specific types of input device changes
+
+//Ver. 0.0.20: 05/10/2025: Felix Turgeon
+// + Added calls to UI functions in OnSlotA, OnSlotB, and OnOpenInventory
+
+// Ver. 0.0.21: 06/10/2025: Daniel Azevedo
+// + Added player class getter and setter
+
+// Ver. 0.0.22: 06 / 10 / 2025: Filipe Botelho
+// + interaction with exit level object
+// + overloaded RefreshItemInteraction() so that it can popup the temp interact UI
+// + uiPickupPromt to be able to change the text prompt
+
+// Ver. 0.0.23: 06/10/2025: Félix Turgeon
+// + Added reference to playerscript in creation of PlayerClass
+
+// Ver. 0.0.24: 07/10/2025: Daniel Azevedo
+// + Commented Code
+// + Added safety checks for after the scnene changes, the camera reference goes null sometimes
+
+// Ver. 0.0.25: 07/10/2025: Felix Turgeon
+// + Added  call to GameUIController.OnPlayerSpawned() in Init
+
+// Ver. 0.0.26: 08/10/2025: Felix Turgeon
+// + Added TriggerParryAttack function for the parryClass to call
+
+// Ver. 0.0.27: 08/10/2025: Michael Vogl
+// + Added comment header to divide combat code from other stuff
+
+// Ver. 0.0.28: 09/10/2025: Michael Vogl
+// + Re-fixed null check bug in the custom inspector
+// + Added getters and setters for the two consumable input slots
+
+// Ver 0.0.29: 06/10/2025: Patrick McLaren
+// + Started work on the dash mechanic, added dash variables
+// TODO: we should probably discuss when we're gonna switch over to 0.1.x instead of sticking with 0.0.x. Maybe after the first release? Idk
+
+// Ver 0.0.30: 09/10/2025: Patrick McLaren
+// + Changed dash to instead be an instant teleport instead of adding force to the player.
+
+// Ver 0.0.31: 09/10/2025: Filipe Botelho
+// + added context.performed to function OnInteract 
+
+// Ver 0.0.32: 11/10/2025: Felix Turgeon
+// +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
+
+// Ver 0.0.33: 11/10/2025: Patrick McLaren
+// + Dash is now in PlayerClass.cs instead of here
+
+// Ver 0.0.34: 14/10/2025: Michael Vogl
+// + Added support for expanded IHealth implementation, with damageData attack management
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -94,17 +151,17 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Keep track of what controller type we are using
     public enum ControllerType
     {
-        MouseKeyboard,
+        KeyBoardMouse,
         Controller,
     }
-    
+
     private ControllerType controllerType;
     public ControllerType CurrentController { get { return controllerType; } }
 
     //Controls interface setup
     public HONKInputActions Controls { get { return controls; } }
     private HONKInputActions controls;
-    
+
     // Keep track of what the player is standing on
     enum EGroundState
     {
@@ -117,6 +174,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public PlayerInstance myPlayerInstance;
     public GameObject ranger;
     public CapsuleCollider CapsuleCollider;
+
+    //Player Class
+    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
+    private PlayerClass playerClass;
 
     //For player movement
 
@@ -140,7 +201,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float AirMaxVertSpeed = 50.0f;
 
     private Rigidbody rigidbody;
-    
+
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -155,8 +216,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
+    public float dashDistance = 50.0f;
 
+    public float dashCooldownDuration = 0.75f;
     private float dashTimer;
+    private Vector3 playerForwardVector;
+    public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
+    private float currentDashingTimer = 0.0f;
+    public float dashDuration = 0.5f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -173,11 +240,14 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //This will be replaced with real UI code by the UI people
     public Canvas uiItemPickupCanvas;
     public Text uiItemText;
+    public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
     public Inventory playerInventory { get { return myPlayerInstance.playerInventory; } set { myPlayerInstance.playerInventory = value; } }
     public InventorySlot inventorySlotA { get { return myPlayerInstance.inventorySlotA; } set { myPlayerInstance.inventorySlotA = value; } }
     public InventorySlot inventorySlotB { get { return myPlayerInstance.inventorySlotB; } set { myPlayerInstance.inventorySlotB = value; } }
+    public InventorySlot inventorySlotConsumableStamina { get { return myPlayerInstance.inventorySlotConsumableStamina; } set { myPlayerInstance.inventorySlotConsumableStamina = value; } }
+    public InventorySlot inventorySlotConsumableHealth { get { return myPlayerInstance.inventorySlotConsumableHealth; } set { myPlayerInstance.inventorySlotConsumableHealth = value; } }
 
     // Combat Variables //
 
@@ -202,7 +272,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Getters
     public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
 
-
+    //UI 
+    public GameUIController playerUI;
 
     void Start()
     {
@@ -223,19 +294,36 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
+
+        dashTimer = dashCooldownDuration;
+
+        playerForwardVector = transform.forward;
     }
 
     public void Init(PlayerInstance instance)
     {
+        //Get the players instance and share the players script with players instance
         myPlayerInstance = instance;
         myPlayerInstance.playerScript = this;
 
+        //Get the player's class from the playerInstance
+        if (playerClass == null && instance.PlayerClass != null)
+            playerClass = instance.PlayerClass;
+        else if (playerClass == null && instance.PlayerClass == null)
+        {
+            //DEBUG Temporary for PrototypeScene
+            playerClass = new DashClass(null);
+        }
+        ////Player class init
+        //if (playerClass != null)
+        //    playerClass.Init(instance.ClassScript);
+        else
+            Debug.Log("You done fuckd up -.- // playerClass was null");
+
+
         //Initialize Controls
-        //playerInput = GetComponent<PlayerInput>();
-        //if (playerInput != null)
 
-        //TODO make a UI one that disables this one and enables the UI one? Or have all use the same interface
-
+        //This is for rebinds to make them work through player prefs
         //var rebinds = PlayerPrefs.GetString("rebinds");
         //if (!string.IsNullOrEmpty(rebinds))
         //controls.LoadBindingOverridesFromJson(rebinds);
@@ -247,6 +335,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         controls.PlayerControls.Enable();
         InputUser.onChange += OnControlsChanged;
+        //not sure if best approach, but the ui needs to know that the player spawned -FT
+        playerUI = GameObject.FindFirstObjectByType<GameUIController>();
+        playerUI?.OnPlayerSpawned();
+        //FT - state is never set to idle?
+        attackState = E_AttackState.Idle;
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -254,13 +347,35 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
-        moveVector = new Vector3(MovementInput.x, 0 , MovementInput.y);
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         UpdateAttackState();
+
+        if (playerVelocity != Vector3.zero)
+        {
+            playerForwardVector = playerVelocity.normalized;
+            playerForwardVector.y = 0;
+        }
+
+        // Draw debug stuff
+        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
+        RaycastHit hit;
+        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
+        {
+            dashPosition = hit.point;
+        }
+        Debug.DrawLine(transform.position, dashPosition, Color.green);
+        playerClass.Update();
+
+        myPlayerInstance.UpdateDamage();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
+        if (myCameraController == null)
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+
         playerVelocity = rigidbody.linearVelocity;
 
         // Check Ground Info
@@ -288,14 +403,29 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             dashTimer -= Time.fixedDeltaTime;
         }
+        if (currentDashingTimer > 0.0f)
+        {
+            currentDashingTimer -= Time.fixedDeltaTime;
+        }
+        else if (rigidbody.isKinematic == true)
+        {
+            rigidbody.isKinematic = false;
+        }
+        playerClass.FixedUpdate();
     }
+
+    //////////////////////////////////////////////////////////
+    ///                       Movement                     ///
+    //////////////////////////////////////////////////////////
 
     void UpdateGroundInfo()
     {
+        // Sets the ground variables to their default state
         GroundAngularVelocity = Vector3.zero;
         GroundVelocity = Vector3.zero;
         GroundNormal.Set(0.0f, 0.0f, 1.0f);
 
+        // We start creating a raycast
         centerHeight = transform.position.y;
 
         Vector3 rayStart = transform.position;
@@ -310,6 +440,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         bool validGroundFound = false;
         float minGroundDist = float.MaxValue;
 
+        // Checks if any of the hitInfos[] hit the ground. If it finds out it has, return.
         foreach (RaycastHit hitInfo in hitInfos)
         {
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
@@ -325,6 +456,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
         }
 
+        // If hitInfos[] did NOT say we are on the ground
         if (!validGroundFound)
         {
             if (groundState != EGroundState.Disable)
@@ -337,7 +469,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
             transform.position,
-            CapsuleCollider.height/2,
+            CapsuleCollider.height / 2,
             CheckForGroundRad);
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
@@ -347,12 +479,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             SetGroundState(EGroundState.Ground);
         }
-        
+
     }
     void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity - GroundVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
@@ -384,6 +517,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
+            // We're in the air, no need to check for a ground normal.
             Vector3 moveAccel = CalcMoveAccel(moveVector);
             moveAccel *= AirMoveAccel;
             playerVelocity += moveAccel * Time.fixedDeltaTime;
@@ -424,8 +558,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         // TODO: check if equipped item is weapon
         primaryAttackTriggered = true;
-        controls.PlayerControls.SlotB.ChangeBindingWithPath("<Keyboard>/O");
 
+        if (playerUI != null)
+        {
+            playerUI.OnSlotA(context);
+        }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -434,14 +571,22 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
+        if (playerUI != null)
+        {
+            playerUI.OnSlotB(context);
+        }
     }
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
             return;
 
-        Debug.Log("Dash");
+        if (context.performed && dashTimer <= 0.0f)
+        {
+            playerClass.UseAbility();
+            dashTimer = dashCooldownDuration;
+        }
     }
 
     public void OnShield(InputAction.CallbackContext context)
@@ -461,8 +606,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         if (!context.ReadValueAsButton())
             return;
+        if (context.performed)
+        {
+            if (playerUI != null)
+            {
+                Debug.Log("OpenInventory");
+                playerUI.ToggleInventory();
+            }
+        }
 
-        Debug.Log("OpenInventory");
     }
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
@@ -474,19 +626,31 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void RemapButtonClicked(InputAction actionToRebind)
     {
-
-
         //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
         //controls.PlayerControls.SlotB.ChangeBindingWithPath
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
+        //This is awful sorry
+        if (myCameraController == null)
+        {
+            Debug.Log("Camera was null, not anymore");
+            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        }
+
         myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 
@@ -504,28 +668,61 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             //Debug.Log("ate shit");
             return;
         }
-
+        Debug.Log("Device:" + device + "- change:" + change.ToString());
+        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
+        switch (change)
+        {
+            case InputUserChange.Added:
+            case InputUserChange.DeviceRegained:
+            case InputUserChange.ControlsChanged:
+            case InputUserChange.ControlSchemeChanged:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                else
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                break;
+            case InputUserChange.Removed:
+            case InputUserChange.DeviceLost:
+            case InputUserChange.DeviceUnpaired:
+                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+                {
+                    controllerType = ControllerType.Controller;
+                }
+                else
+                {
+                    controllerType = ControllerType.KeyBoardMouse;
+                }
+                break;
+        }
         //This will start working once the other input devices are removed
-        if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-        {
-            controllerType = ControllerType.MouseKeyboard;
-            //Debug.Log(controllerType + " " + device.name);
-        }
-        else
-        {
-            controllerType = ControllerType.Controller;
-            //Debug.Log(controllerType + " " + device.name);
+        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
+        //{
+        //    controllerType = ControllerType.KeyBoardMouse;
+        //    //Debug.Log(controllerType + " " + device.name);
+        //}
+        //else
+        //{
+        //    controllerType = ControllerType.Controller;
+        //    //Debug.Log(controllerType + " " + device.name);
 
-        }
+        //}
     }
     void RotateRigidbody()
     {
         if (moveVector != Vector3.zero)
         {
+            // Grabs the current camera and finds its y-rotation
             float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
+            // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
             rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime*rotationSpeed);
+            // Then we also adjust the rotation of the ranger object via the moveVector
+            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
             //Vector3 rotation = moveVector;
             //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
@@ -574,22 +771,30 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        bool hasInteracted = context.ReadValueAsButton();
-        if (hasInteracted && playerInteractionTrigger.ItemPresent())
+        if (context.performed)// Ver. 0.0.29
         {
-            //Add the item. If it returns true, it was a success. Otherwise, there was no space
-            if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+            bool hasInteracted = context.ReadValueAsButton();
+            if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.LogWarning("Player's inventory is full!");
-            }
+                //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Debug.LogWarning("Player's inventory is full!");
+                }
 
-            RefreshItemInteraction(true);
+                RefreshItemInteraction(true);
+            }
+            //Ver. 0.0.22
+            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            {
+                playerInteractionTrigger.exitObject.TriggerEndLevel();
+            }
         }
     }
 
@@ -611,6 +816,29 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
         {
             Debug.Log("something very bad has happened");
+        }
+    }
+
+    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
+     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+    public void RefreshItemInteraction()
+    {
+        if (playerInteractionTrigger.ItemPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName;
+            uiPickupPromt.text = "Press E to Pick Up";
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            uiItemPickupCanvas.gameObject.SetActive(true);
+            uiItemText.text = "Exit Level";
+            uiPickupPromt.text = "Press E to Exit Level";
+        }
+        else
+        {
+            uiItemPickupCanvas.gameObject.SetActive(false);
         }
     }
 
@@ -663,59 +891,69 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         else if (attackState == E_AttackState.MidAttack)
         {
-            WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+            if (inventorySlotA.isOccupied())
+            {
+
+            WeaponBase usedWeapon = inventorySlotA.StoredItem as WeaponBase;
+            
             attackTimer += Time.deltaTime;
-            if (attackTimer >= usedWeapon.attackDurationSpeed)
+            if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
             {
                 attackState = E_AttackState.Idle;
             }
 
             OnAttack(usedWeapon);
+            }
+            else
+            {
+                attackState = E_AttackState.Idle;
+            }
+
         }
     }
 
-    public void OnAttack(WeaponDefinition activeWeapon)
+    public void OnAttack(WeaponBase activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
-        
-            if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+
+        if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee) //Close Range Melee
+        {
+            RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+            Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
+            if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
             {
-                RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-                Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
-                if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
+                GameObject hitObject = hitInfo.collider.gameObject;
+                //if collider belongs to enemy, send signal to take damage
+                EnemyInstance enemy;
+                try
                 {
-                    GameObject hitObject = hitInfo.collider.gameObject;
-                    //if collider belongs to enemy, send signal to take damage
-                    EnemyInstance enemy;
-                    try
-                    {
-                        enemy = hitObject.GetComponent<EnemyInstance>();
-                    }
-                    catch
-                    {
-                        return;
-                        //not an enemy! do nada
-                    }
-                    enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
-                    Debug.Log("Enemy Hit");
-                    attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
-                } 
-                else
-                {
-                    Debug.Log("No Enemy in Range");
-                    //Didn't find anything in range, miss
+                    enemy = hitObject.GetComponent<EnemyInstance>();
                 }
+                catch
+                {
+                    return;
+                    //not an enemy! do nada
+                }
+                enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
+                Debug.Log("Enemy Hit");
+                attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
             }
-            else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+            else
             {
-                // generate hit cone from vectors 30deg to either side of fwd
+                Debug.Log("No Enemy in Range");
+                //Didn't find anything in range, miss
             }
-            else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
-            {
-                // spawn and shoot projectile from player.fwd
-            }
-        
+        }
+        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee) //Cone AOE Melee
+        {
+            // generate hit cone from vectors 30deg to either side of fwd
+        }
+        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles) // Ranged Projectiles
+        {
+            // spawn and shoot projectile from player.fwd
+        }
+
     }
 
     public bool CheckWeaponParameters()
@@ -730,9 +968,40 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             return false;
         }
 
-        return true; 
+        return true;
     }
 
+    public void TriggerParryAttack(DamageData data)
+    {
+        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
+        //push enemy back a bit
+
+        Vector3 playerForward =ranger.transform.forward;
+        playerForward.y = 0;
+        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
+        Ray r = new Ray(transform.position, playerForward);
+            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+            {
+            if (hit.collider != null)
+            {
+                GameObject hitObject = hit.collider.gameObject;
+                EnemyInstance enemy;
+                try
+                {
+                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
+                    {
+                        Debug.Log("Get Parried Bozo");
+                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+                        enemy.Damage(data.CreateCopy());
+                    }
+                }
+                catch
+                {
+                    return;
+                }
+            }
+        }
+    }
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
@@ -816,7 +1085,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Item Slot A
                 EditorGUILayout.BeginVertical();
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotA.itemInstance != null)
+                if (myPlayerInstance.inventorySlotA.isOccupied())
                 {
                     GUILayout.Label(myPlayerInstance.inventorySlotA.StoredItem.Definition.itemName);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
@@ -832,7 +1101,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 EditorGUILayout.BeginVertical();
 
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayerInstance.inventorySlotB.itemInstance != null)
+                if (myPlayerInstance.inventorySlotB.isOccupied())
                 {
                     EditorGUILayout.LabelField(myPlayerInstance.inventorySlotB.StoredItem.Definition.itemName, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
