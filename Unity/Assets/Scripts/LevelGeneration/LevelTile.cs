@@ -25,6 +25,9 @@ using UnityEngine;
 //
 // Ver. 0.06: 12/10/2025: Samuel Hogan
 // + Added GetOpenJoint method for branching level purposes
+//
+// Ver. 0.07: 15/10/2025: Samuel Hogan
+// + Added CalculateConerOrientation function
 
 public enum ETileJointDirection : int
 {

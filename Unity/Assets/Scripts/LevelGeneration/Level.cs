@@ -31,6 +31,9 @@ using System.Collections.Generic;
 // Ver 0.07: 12/10/2025: Samuel Hogan
 // + Added BranchTiles List
 // + Added AddTileToBranch method
+//
+// Ver. 0.08: 15/10/2025: Samuel Hogan
+// + Changed Tiles from an array to a list
 
 // TODO: convert Tiles from array to list
 
