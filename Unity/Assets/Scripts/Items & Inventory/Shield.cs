@@ -1,6 +1,17 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
+// File Created: 11/10/2025
+// Author: Daniel Azevedo
+// A script that contains the logic for the player's shield
+
+//Ver. 0.0.1: 11/10/2025: Daniel Azevedo
+// + Created the shield and developed some basic logic for how it will work
+
+//Ver. 0.0.2: 14/10/2025: Daniel Azevedo
+// + Added test implementations to have the shield show up in front of the player
+// + Added a test animation to demonstrate how the shield will move 
+
 public class Shield : MonoBehaviour
 {
     private bool holdingShield = false;
@@ -19,7 +30,6 @@ public class Shield : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
-        
     }
 
     public void Init(PlayerScript playerScript)
@@ -31,10 +41,6 @@ public class Shield : MonoBehaviour
     void Update()
     {
         //DrainStaminaWhileHeld();
-        Transform foo = player.transform.GetChild(0).transform;
-
-        Debug.DrawLine(foo.transform.position, foo.transform.position + foo.transform.forward * 100, Color.azure);
-
     }
 
     private void OnTriggerEnter(Collider other)
@@ -69,4 +75,10 @@ public class Shield : MonoBehaviour
 
         player.DrainStamina(staminaDrainAmount);
     }
+
+    private void DrainStaminaOnHit()
+    {
+        player.DrainStamina(staminaDrainOnHitAmount);
+    }
+
 }

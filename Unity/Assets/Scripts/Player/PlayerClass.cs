@@ -97,6 +97,7 @@ public class ShieldClass : PlayerClass
     {
         if (player != null && shield == null)
         {
+            //TODO put this in Init();
             Vector3 shieldPos = player.transform.position + shieldBack;
             GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90, 0, 0)), player.transform.GetChild(0));
             shield = shieldObj.GetComponent<Shield>();
