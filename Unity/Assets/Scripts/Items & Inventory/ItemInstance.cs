@@ -40,7 +40,8 @@ public class ItemInstance
     public int ItemQuantity { get { return itemQuantity; } }
     public int ItemDurability { get { return itemDurability; } }
     public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
-    
+
+    virtual public void Use() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed

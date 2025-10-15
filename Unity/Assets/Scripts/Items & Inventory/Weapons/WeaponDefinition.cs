@@ -23,11 +23,13 @@ public class WeaponDefinition : ItemDefinition
     public int damagePerHit;
     public float attackIntervalSpeed;
     public float attackDurationSpeed;
+    public float chargeTime = 0;
     public float knockBack;
     public string weaponName;
     public GameObject ammoPrefab;
     public bool canParry;
     public bool canBlock;
     public bool interuptsAnimations;
+    public float switchingDelay = 1.0f; //change to length of switching anim later
 
 }

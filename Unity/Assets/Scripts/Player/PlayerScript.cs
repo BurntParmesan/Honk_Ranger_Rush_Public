@@ -559,7 +559,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         Debug.Log("melee weapon");
 
         // TODO: check if equipped item is weapon
-        primaryAttackTriggered = true;
+        inventorySlotA.StoredItem.Use();
 
         if (playerUI != null)
         {

@@ -1,3 +1,5 @@
+using ItemInterfaces;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 
@@ -33,7 +35,7 @@ public class WeaponInstance : ItemInstance
         Charging = 1,
         Attacking = 2,
         Resting = 3,    // Equipped but not attacking   
-        Unequipped = 4  
+        Switching = 4  
     }
 
     E_WeaponState state;
@@ -51,7 +53,9 @@ public class WeaponInstance : ItemInstance
     GameObject weaponHolder;
 
     //Timing Data
-
+    float chargeTimeLength;
+    float chargeTimer;
+    float switchTimer;
 
     public DamageData DamageData { get { return damageData; } }
 
@@ -66,6 +70,8 @@ public class WeaponInstance : ItemInstance
         weaponDefinition = definition;
         damageData = new DamageData(this);
         ammoPrefab = weaponDefinition.ammoPrefab;
+        switchTimer = 0;
+        chargeTimer = 0;
     }
 
     public void Update()
@@ -76,50 +82,112 @@ public class WeaponInstance : ItemInstance
 
             if (attackTriggered) 
             {
-                attackTriggered = false;
-                state = E_WeaponState.Charging;
+                SetState(E_WeaponState.Charging);
             }
 
         }
         else if (state == E_WeaponState.Charging)
         {
-            //TODO: ADD VARS FOR CHARGED WEAPONS HERE
-            state = E_WeaponState.Attacking;
+            //Skip straight to attack for noncharging weapons
+            if (chargeTimeLength == 0)
+            {
+                SetState(E_WeaponState.Attacking);
+            }
+
+            chargeTimer += Time.deltaTime;
+            if (chargeTimer >= chargeTimeLength)
+            {
+                chargeTimer = 0;
+                SetState(E_WeaponState.Attacking);
+            }
         }
         else if (state == E_WeaponState.Attacking)
         {
             if (DamageData.rangeType == E_WeaponRangeType.Jab)
             {
-                OnJab();
+                OnJab(weaponHolder);
             }
             else if (DamageData.rangeType == E_WeaponRangeType.Swing)
             {
-                OnSwing();
+                OnSwing(weaponHolder);
             }
             else if (DamageData.rangeType == E_WeaponRangeType.Ranged)
             {
                 OnFire(weaponHolder);
             }
         }
-        else if (state == E_WeaponState.Unequipped)
+        else if (state == E_WeaponState.Switching)
         {
-            // Do Nothing
+            switchTimer += Time.deltaTime;
+            if(switchTimer >= weaponDefinition.switchingDelay)
+            {
+                SetState(E_WeaponState.Attacking);
+            }
         }
     }
 
 
+    // Put anything that needs to proc ONCE when the state changes here
+    public void SetState(E_WeaponState newState)
+    {
 
+        if(newState == E_WeaponState.Charging)
+        {
+            attackTriggered = false;
+            chargeTimer = 0;
+            //TODO: charging animation
+        }
+        else if (newState == E_WeaponState.Attacking)
+        {
+            //TODO: trigger attack animation
+        }
+        else if (newState == E_WeaponState.Resting)
+        {
+            //TODO: disable attack anim
+        }
+        else if (newState == E_WeaponState.Switching)
+        {
+            switchTimer = 0;
+        }
 
+    }
+
+    public override void Use()
+    {
+        attackTriggered = true;
+    }
 
     //Function for swing melee
-    public void OnSwing()
+    public void OnSwing(GameObject weaponHolder)
     {
 
     }
 
     //Function for jab melee
-    public void OnJab()
+    public void OnJab(GameObject weaponHolder)
     {
+        Vector3 holderForward = weaponHolder.transform.forward;
+        holderForward.y = 0;
+        RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+        Debug.DrawLine(weaponHolder.transform.position, weaponHolder.transform.position + holderForward, Color.red);
+        if (Physics.Raycast(weaponHolder.transform.position, holderForward, out hitInfo, 2))
+        {
+            GameObject hitObject = hitInfo.collider.gameObject;
+            IHealth targetHealth;
+            try
+            {
+                //getcomponent ihealth from hitobject
+                targetHealth = hitObject.GetComponent<IHealth>();
+                //enemy = hitObject.GetComponent<EnemyInstance>();
+            }
+            catch
+            {
+                return;
+                //not an enemy! do nada
+            }
+            targetHealth.Damage(damageData.CreateCopy()); // add any player damage buffs here!
+            Debug.Log("Enemy Hit");
+        }
 
     }
 
