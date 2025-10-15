@@ -57,13 +57,17 @@ public class Shield : MonoBehaviour
 
     public void Enable()
     {
-        animator.Play("EquipShield");
+        //animator.Play("EquipShield");
+        animator.SetBool("equipped", true);
+        Debug.Log("ShieldEnable");
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + playerModel.forward.z * 0.5f);
     }
     public void Disable()
     {
-        animator.Play("DequipShield");
+        //animator.Play("DequipShield");
+        animator.SetBool("equipped", false);
+        Debug.Log("ShieldDisable");
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + -playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + -playerModel.forward.z * 0.5f);
     }
