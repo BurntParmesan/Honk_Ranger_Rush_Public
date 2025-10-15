@@ -8,11 +8,11 @@ using UnityEngine;
 // Ver. 0.01: 22/09/2025: Aimee Shields
 // +Weapon initializes itself using provided information from the weapon definition
 // +Properties are accessible by the player for combat use
-//
-// Ver. 0.02: 11/10/2025: Felix Turgeon
+// Ver. 0.02: 06/10/2025: Aimee Shields
+// +Added framework functionality for ranged weapon types//
+// Ver. 0.03: 11/10/2025: Felix Turgeon
 // +Updated to use new DamageData Struct
-// -Commented out original weapon properties, as they're all in DamageData. Though I want to discuss this with the group before fully deleting
-[System.Serializable]
+// -Commented out original weapon properties, as they're all in DamageData. Though I want to discuss this with the group before fully deleting[System.Serializable]
 public class WeaponBase : ItemInstance
 {
     // Range Type, can add more if needed
@@ -44,7 +44,13 @@ public class WeaponBase : ItemInstance
     //private string weaponName;
 
     DamageData damageData;
+    // If ranged:
+	// enum for ammuntiontype model- scriptableobject for mesh?
+    RangedProjectile projectile;
+    GameObject ammoPrefab;
 
+    //Owner
+    GameObject weaponHolder;
     // Getters
     //public int DamagePerHit { get { return damagePerHit; }  }
     //public float AttackIntervalSpeed { get { return attackIntervalSpeed; } }
@@ -55,6 +61,7 @@ public class WeaponBase : ItemInstance
     //public string WeaponName { get { return weaponName; } }
 
     public DamageData DamageData { get { return damageData; } }
+
 
     //Constructor
     public WeaponBase(ItemDefinition itemDefinition, WeaponDefinition weaponDefinition) : base(itemDefinition)
@@ -73,6 +80,18 @@ public class WeaponBase : ItemInstance
         //weaponName = weaponDefinition.weaponName;
 
         damageData = new DamageData(this);
+        ammoPrefab = weaponDefinition.ammoPrefab;
+    }
+
+    public void OnFire(GameObject weaponHolder)
+    {
+        if (rangeType == E_WeaponRangeType.RangedProjectiles)
+        {
+            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
+            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            
+        }
     }
 
 }
