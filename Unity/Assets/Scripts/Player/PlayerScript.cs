@@ -342,6 +342,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerForwardVector = playerVelocity.normalized;
             playerForwardVector.y = 0;
         }
+        playerClass.Update();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
