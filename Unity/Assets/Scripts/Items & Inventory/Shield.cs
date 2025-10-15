@@ -15,7 +15,7 @@ using UnityEngine.Rendering;
 public class Shield : MonoBehaviour
 {
     private bool holdingShield = false;
-    private float staminaDrainAmount = 5;
+    private float staminaDrainAmount = 0.05f;
     private float staminaDrainOnHitAmount = 10;
 
     private Rigidbody rb;
@@ -37,7 +37,13 @@ public class Shield : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //DrainStaminaWhileHeld();
+        if (player.Stamina <= 0)
+            Disable();
+
+        if (holdingShield)
+            DrainStaminaWhileHeld();
+
+
     }
 
     private void OnTriggerEnter(Collider other)
@@ -54,15 +60,20 @@ public class Shield : MonoBehaviour
 
     public void Enable()
     {
-        animator.SetBool("equipped", true);
-        Debug.Log("ShieldEnable");
+        if (player.Stamina > 0)
+        {
+            animator.SetBool("equipped", true);
+            player.SlowPlayer(0.3f);
+            holdingShield = true;
+        }
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + playerModel.forward.z * 0.5f);
     }
     public void Disable()
     {
         animator.SetBool("equipped", false);
-        Debug.Log("ShieldDisable");
+        player.SlowPlayer();
+        holdingShield = false;
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + -playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + -playerModel.forward.z * 0.5f);
     }

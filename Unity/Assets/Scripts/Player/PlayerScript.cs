@@ -242,7 +242,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     // Combat Variables //
     //TEMP 
-    private float stamina;
+    public float Stamina { get { return stamina; } set { stamina = value; } }
+    private float stamina = 100.0f;
+    private float speedPercentage = 1.0f;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -498,7 +500,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             }
 
             moveAccel *= GroundMoveAccel;
-            localVelocity += moveAccel * Time.fixedDeltaTime;
+            localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
             playerVelocity = localVelocity + GroundVelocity;
         }
@@ -581,7 +583,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
         //// Cast the raycast, set the point of contact to the dashPosition
         //if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-         
+
         //{
         //    dashPosition = hit.point;
         //}
@@ -604,7 +606,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
         {
             playerClass.EndAbility();
-        }    
+        }
 
     }
 
@@ -980,12 +982,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
 
-        Vector3 playerForward =ranger.transform.forward;
+        Vector3 playerForward = ranger.transform.forward;
         playerForward.y = 0;
         Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
         Ray r = new Ray(transform.position, playerForward);
-            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-            {
+        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+        {
             if (hit.collider != null)
             {
                 GameObject hitObject = hit.collider.gameObject;
@@ -1010,6 +1012,17 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void DrainStamina(float amount)
     {
         stamina -= amount;
+
+        if (stamina <= 0)
+        {
+            Debug.Log("Stamina ran out");
+            //stamina = 100.0f;
+        }
+    }
+
+    public void SlowPlayer(float slowAmount = 1.0f)
+    {
+        speedPercentage = slowAmount;
     }
 
 
