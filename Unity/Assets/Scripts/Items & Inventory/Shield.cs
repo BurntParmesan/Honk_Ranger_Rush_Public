@@ -13,10 +13,13 @@ public class Shield : MonoBehaviour
     private Rigidbody rb;
     private MeshRenderer mr;
     private PlayerScript player;
+    private Animator animator;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        animator = GetComponent<Animator>();
+        
     }
 
     public void Init(PlayerScript playerScript)
@@ -44,17 +47,17 @@ public class Shield : MonoBehaviour
             //TODO Prevent enemy from hitting player
             //TODO Play shield bonk sound
         }
-
-
     }
 
     public void Enable()
     {
+        animator.Play("EquipShield");
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + playerModel.forward.z * 0.5f);
     }
     public void Disable()
     {
+        animator.Play("DequipShield");
         //Transform playerModel = player.transform.GetChild(0).transform;
         //transform.position = new Vector3(player.transform.position.x + -playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + -playerModel.forward.z * 0.5f);
     }
