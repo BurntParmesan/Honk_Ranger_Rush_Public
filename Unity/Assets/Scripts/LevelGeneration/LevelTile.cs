@@ -27,12 +27,12 @@ using UnityEngine;
 // Ver. 0.06: 12/10/2025: Samuel Hogan
 // + Added GetOpenJoint method for branching level purposes
 //
-// Ver. 0.07: 15/10/2025: Samuel Hogan
-// + Added CalculateConerOrientation function
-//
-// Ver. 0.05: 13/10/2025: Filipe Botelho
+// Ver. 0.07: 13/10/2025: Filipe Botelho
 // + added corner,exit,entrance and deadend in the switch case in SetTileType
 // + CreateTileBoundary will create the data needed for generating a tile
+//
+// Ver. 0.08: 15/10/2025: Samuel Hogan
+// + Added CalculateConerOrientation function
 
 public enum ETileJointDirection : int
 {
@@ -104,6 +104,8 @@ public class LevelTile : MonoBehaviour
     int MapZPos;
 
     int Orientation;
+
+    public EBiome biome = EBiome.Forest;
 
     private int JointID;
 

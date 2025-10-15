@@ -2,9 +2,7 @@ using TMPro.EditorUtilities;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
-using System.Collections.Generic;
 using static UnityEngine.UI.GridLayoutGroup;
-using NUnit.Framework;
 using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 // File created: 12/09/2025
@@ -66,30 +64,31 @@ using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 // Ver. 0.14: 07/10/2025: Samuel Hogan
 // - Removed LevelParameters struct
 //
-// Ver. 0.14: 07/10/2025: Samuel Hogan
+// Ver. 0.15: 07/10/2025: Samuel Hogan
 // + began new repo branch
 // + added error notification for if level randomization iteration occurs 50 or more times along with displaying parameters that caused it
 // + changed check for if tile being checked is the last in the list to detect correctly that it is the last tile, moved check to an
 // else if statement after checking if it is the first in the series
 //
-// Ver. 0.15: 12/10/2025: Samuel Hogan
+// Ver. 0.16: 08/10/2025: Filipe Botelho
+// + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
+// + moved spawn Enemies logic into it's own function
+//
+// Ver. 0.17: 08/10/2025: Filipe Botelho
+// + added currentBiome var to keep track of currently used biome
+// + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
+//
+// Ver. 0.18: 08/10/2025: Filipe Botelho
+// + force the entrance tile to open to the north
+//
+// Ver. 0.19: 12/10/2025: Samuel Hogan
 // + Added basic branch generation *NOTE: IT WAS NOT COMPLETED*
 //
-// Ver 0.16: 15/10/2025
+// Ver 0.20: 15/10/2025: Samuel Hogan
 // + Fixed and restructured Level Generation, now uses multiple funcitons
 // + Implemented straight line branches generating from critical path
 // - removed vast swathes of commented out code
 //
-// Ver. 0.15: 08/10/2025: Filipe Botelho
-// + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
-// + moved spawn Enemies logic into it's own function
-//
-// Ver. 0.16: 08/10/2025: Filipe Botelho
-// + added currentBiome var to keep track of currently used biome
-// + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
-//
-// Ver. 0.17: 08/10/2025: Filipe Botelho
-// + force the entrance tile to open to the north
 // TODO GenerateBossLevel() started put switching to diffrent task
 
 public struct Branch
@@ -203,41 +202,41 @@ public class LevelGenerator : MonoBehaviour
         //    m_minBranchDepth =  levelData.minBranchDepth;
         //    m_maxBranchDepth =  levelData.maxBranchDepth;
         //}
-    
 
 
 
-        //if (temp_generateSnakeLevelOnStart)
-        //{
-        //    int errorCode = GenerateLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
-        //    if(errorCode == 0)
-        //    {
-        //        Debug.Log("Level generated successfully");
-        //    }
-        //    else if(errorCode == 1)
-        //    {
-        //        Debug.Log("Error 1: Illegal parameters when generating level");
-        //    }
-        //    else if(errorCode == 2)
-        //    {
-        //        Debug.Log("Error 2: Level script component does not exist");
-        //    }
-        //    else if(errorCode == 3)
-        //    {
-        //        Debug.Log("Error 3: Tile selector component does not exist");
-        //    }
-        //    else
-        //    {
-        //        Debug.Log("Unkown Error when generating level");
-        //    }
-            
-        //    //if (temp_success == false)
-        //    //{
-        //    //    int bp = 5;
-        //    //    bp += 4;
-        //    //    Debug.Log("level failed to generate");
-        //    //}
-        //}
+
+        if (temp_generateSnakeLevelOnStart)
+        {
+            int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
+            if (errorCode == 0)
+            {
+                Debug.Log("Level generated successfully");
+            }
+            else if (errorCode == 1)
+            {
+                Debug.Log("Error 1: Illegal parameters when generating level");
+            }
+            else if (errorCode == 2)
+            {
+                Debug.Log("Error 2: Level script component does not exist");
+            }
+            else if (errorCode == 3)
+            {
+                Debug.Log("Error 3: Tile selector component does not exist");
+            }
+            else
+            {
+                Debug.Log("Unkown Error when generating level");
+            }
+
+            //if (temp_success == false)
+            //{
+            //    int bp = 5;
+            //    bp += 4;
+            //    Debug.Log("level failed to generate");
+            //}
+        }
 
     }
 
@@ -270,6 +269,37 @@ public class LevelGenerator : MonoBehaviour
         Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
     }
 
+    public int GenerateLevel()
+    {
+        switch (currentLevelType)
+        {
+            case ENodeType.NormalCombat:
+                return GenerateNormalCombatLevel();
+            case ENodeType.EliteCombat:
+                return GenerateNormalCombatLevel();//TODO switch to EliteCombat
+            case ENodeType.Rest:
+                return GenerateNormalCombatLevel();//TODO switch to Rest
+            case ENodeType.TimeTrial:
+                break;
+            case ENodeType.Puzzle:
+                break;
+            case ENodeType.Boss:
+                return GenerateNormalCombatLevel();//TODO switch to Boss
+                                                   //return GenerateBossLevel();
+            case ENodeType.Goosed:
+                return GenerateNormalCombatLevel();//TODO switch to Goosed
+            case ENodeType.Closed:
+                break;
+            case ENodeType.Ranger:
+                break;
+            case ENodeType.MAX:
+                break;
+            default:
+                break;
+        }
+
+        return 0;
+    }
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
@@ -327,9 +357,9 @@ public class LevelGenerator : MonoBehaviour
             }
 
 
-            if (m_maxBranchCount > m_numberOfTiles)
+            if (m_maxBranchCount > m_numberOfTiles * 2)
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles);
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles * 2);
             }
             else
             {
@@ -339,7 +369,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-            if (m_numberOfTurns > m_numberOfTiles || m_numberOfBranches > m_numberOfTiles)
+            if (m_numberOfTurns > m_numberOfTiles || m_numberOfBranches > m_numberOfTiles * 2)
             {
                 safe = false;
             }
@@ -386,7 +416,7 @@ public class LevelGenerator : MonoBehaviour
 
         // generate branches
 
-        ShuffleBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles - m_numberOfBranches, false);
+        ShuffleBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles * 2 - m_numberOfBranches, false);
 
 
         for (int i = 0; i < criticalPath.branchPositions.Count; i++)
@@ -417,8 +447,6 @@ public class LevelGenerator : MonoBehaviour
 
 
         // generate a path that does not overlap with itself
-
-        ETileJointDirection direction = ETileJointDirection.North; // start in the north direction because player "enters" from south
 
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
 
@@ -459,7 +487,7 @@ public class LevelGenerator : MonoBehaviour
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
-            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
+            level.Tiles[i] = TileSelector.ChooseLevelTestTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
         // ensure Tiles are in the correct world positions
@@ -520,6 +548,7 @@ public class LevelGenerator : MonoBehaviour
             }
 
         }
+        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
 
         return 0;
     }
@@ -537,10 +566,17 @@ public class LevelGenerator : MonoBehaviour
         {
             branch.branchPositions = new List<bool>();
         }
+
+        if(isTurns == false)
+        {
+            int bp = 0;
+            bp++;
+        }
+
         int total = numTrues + numFalses;
         if (isTurns == false)
         {
-            total *= 2;
+            //total *= 2;
         }
         //branch.turns.Add(false); // represents the entrance tile
         for (int i = 0; i < total; i++) // determine order of straight and corner Tiles
@@ -841,8 +877,6 @@ public class LevelGenerator : MonoBehaviour
             directionValue -= 4;
         }
         return (ETileJointDirection)directionValue;
-        Assert.IsTrue(false); // I don't know how to do an assert
-        return ETileJointDirection.ERROR;
     }
 
 
@@ -897,8 +931,6 @@ public class LevelGenerator : MonoBehaviour
 
         }
 
-        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
-        return 0;
     }
     public int GenerateBossLevel()
     {

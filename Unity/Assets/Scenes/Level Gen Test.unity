@@ -601,6 +601,8 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+    itemInstances: []
+    itemType: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 0}
@@ -1187,7 +1189,7 @@ PrefabInstance:
     - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: TestExitTile
       value: 
-      objectReference: {fileID: 8534726948956261341, guid: 4b6e63bde54905349990b89b7bfed8fc, type: 3}
+      objectReference: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
     - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: TestExitBlock
       value: 
@@ -1226,19 +1228,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxTileCount
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
-      propertyPath: m_maxTurnCount
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_maxTurnCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minTileCount
-      value: 7
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minTurnCount
-      value: 4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeTurns
@@ -1246,7 +1248,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxBranchCount
-      value: 3
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxBranchDepth
@@ -1254,7 +1256,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minBranchCount
-      value: 3
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeLength
@@ -2020,15 +2022,27 @@ MonoBehaviour:
     inventorySlotA:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
     inventorySlotB:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -2051,6 +2065,7 @@ MonoBehaviour:
     sceneName: 
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
+  overworldMapPrefab: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0

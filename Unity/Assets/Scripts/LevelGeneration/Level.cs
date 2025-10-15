@@ -28,21 +28,19 @@ using System.Collections.Generic;
 // Ver. 0.06: 02/10/2025: Samuel Hogan
 // + replaced all instances of "block" with "tile"
 //
-// Ver 0.07: 12/10/2025: Samuel Hogan
+// Ver. 0.07: 12/10/2025: Samuel Hogan
 // + Added BranchTiles List
 // + Added AddTileToBranch method
 //
-// Ver. 0.08: 15/10/2025: Samuel Hogan
-// + Changed Tiles from an array to a list
-
-// TODO: convert Tiles from array to list
-
-
-//
-// Ver. 0.07: 13/10/2025: Filipe Botelho
+// Ver. 0.08: 13/10/2025: Filipe Botelho
 // - removed rotation on tile, LevelTile will haddle Orientation
 // + DEBUG_LOAD_TEST_LEVEL used to load test tiles and rotate them
 //
+// Ver. 0.09: 15/10/2025: Samuel Hogan
+// + Changed Tiles from an array to a list
+
+
+
 public class Level : MonoBehaviour
 {
     //public LevelTile[] Tiles;
@@ -153,7 +151,7 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize)
+        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
         {
             int bp = 5;
             bp += 74;
