@@ -84,6 +84,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] public PlayerInstance? playerInstance = null;
     [SerializeField] public GameObject playerPrefab;
 
+    //Instance
+    public static GameManager instance;
+
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
@@ -162,6 +165,10 @@ public class GameManager : MonoBehaviour
                 return;
             }
         }
+
+        if (instance == null)
+            instance = this;
+
         DontDestroyOnLoad(this.gameObject);
     }
     

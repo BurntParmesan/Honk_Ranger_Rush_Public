@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class Shield : MonoBehaviour
 {
@@ -6,6 +7,8 @@ public class Shield : MonoBehaviour
     private int staminaDrainAmount = 5;
     private int staminaDrainOnHitAmount = 10;
 
+    private Vector3 shieldOffset = new Vector3(0, 0.5f, 0.5f);
+    private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
 
     private Rigidbody rb;
     private MeshRenderer mr;
@@ -14,10 +17,9 @@ public class Shield : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        enabled = false;
     }
 
-    void Init(PlayerScript playerScript)
+    public void Init(PlayerScript playerScript)
     {
         player = playerScript;
     }
@@ -26,6 +28,10 @@ public class Shield : MonoBehaviour
     void Update()
     {
         //DrainStaminaWhileHeld();
+        Transform foo = player.transform.GetChild(0).transform;
+
+        Debug.DrawLine(foo.transform.position, foo.transform.position + foo.transform.forward * 100, Color.azure);
+
     }
 
     private void OnTriggerEnter(Collider other)
@@ -38,17 +44,19 @@ public class Shield : MonoBehaviour
             //TODO Prevent enemy from hitting player
             //TODO Play shield bonk sound
         }
+
+
     }
 
-    private void OnEnable()
+    public void Enable()
     {
-        if (mr == null)
-            mr = GetComponent<MeshRenderer>();
-        mr.enabled = true;
+        //Transform playerModel = player.transform.GetChild(0).transform;
+        //transform.position = new Vector3(player.transform.position.x + playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + playerModel.forward.z * 0.5f);
     }
-    private void OnDisable()
+    public void Disable()
     {
-        mr.enabled = false;
+        //Transform playerModel = player.transform.GetChild(0).transform;
+        //transform.position = new Vector3(player.transform.position.x + -playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + -playerModel.forward.z * 0.5f);
     }
 
     private void DrainStaminaWhileHeld()

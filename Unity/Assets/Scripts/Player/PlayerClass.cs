@@ -63,7 +63,7 @@ public class DashClass : PlayerClass
 
     public override void Update()
     {
-        
+
     }
     public override void FixedUpdate()
     {
@@ -92,29 +92,34 @@ public class ShieldClass : PlayerClass
     private Shield shield;
     private GameObject shieldPrefab;
     private Vector3 shieldOffset = new Vector3(0, 0.5f, 0.5f);
+    private Vector3 shieldBack = new Vector3(0, 0.5f, -0.5f);
     public override void Update()
     {
         if (player != null && shield == null)
         {
-            Vector3 shieldPos = player.transform.position + shieldOffset;
-            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90,0,0)), player.transform.GetChild(0));
+            Vector3 shieldPos = player.transform.position + shieldBack;
+            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90, 0, 0)), player.transform.GetChild(0));
             shield = shieldObj.GetComponent<Shield>();
+            if (shield != null)
+            {
+                shield.Init(player);
+            }
         }
     }
     public override void FixedUpdate()
     {
-       
+
     }
     public override void UseAbility()
     {
         holdingShield = true;
-        shield.enabled = true;
+        shield.Enable();
         //TODO Slow player while using shield
     }
     public override void EndAbility()
     {
         holdingShield = false;
-        shield.enabled = false;
+        shield.Disable();
         //TODO undo Slow player while using shield
     }
 }
@@ -192,7 +197,7 @@ public class ParryClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Used Parry Ability");
-        if(canParry)
+        if (canParry)
         {
             canParry = false;
             isParryActive = true;
