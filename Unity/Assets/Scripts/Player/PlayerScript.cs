@@ -343,7 +343,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         playerUI?.OnPlayerSpawned();
         //FT - state is never set to idle?
         attackState = E_AttackState.Idle;
-        GameObject particles = transform.GetChild(0).GetChild(0).gameObject;
+        GameObject particles = transform.GetChild(1).gameObject;
         particleSystem = particles.GetComponent<ParticleSystem>();
 
     }
@@ -516,12 +516,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerVelocity = localVelocity + GroundVelocity;
 
             //Debug particle effects
-            particleSystem.Play();
             Debug.Log("Particles Yay"); 
         }
         else
         {
-            particleSystem.Stop();
             Debug.Log("Particles STOPPED");
         }
 
@@ -569,6 +567,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
+        particleSystem.Play();
+
+
         //Debug.Log("melee weapon");
 
         // TODO: check if equipped item is weapon
@@ -583,6 +584,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void OnSlotB(InputAction.CallbackContext context)
     {
         //Debug.Log("ranged weapon");
+
+        particleSystem.Stop();
+
 
         secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
