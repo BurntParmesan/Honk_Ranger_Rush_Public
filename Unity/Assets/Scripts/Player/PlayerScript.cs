@@ -139,6 +139,8 @@ using UnityEngine.UI;
 // Ver 0.0.32: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
+// Ver 0.0.33: 14/10/2025: Felix Turgeon
+// + Added functions for the health and stamina consumables input actions
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -980,6 +982,38 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 {
                     return;
                 }
+            }
+        }
+    }
+
+    public void OnUseHealthConsumable(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            Debug.Log("Attempted to use health consumable");
+            if (inventorySlotConsumableHealth?.stackSize > 0)
+            {
+                //do smth here
+            }
+            else
+            {
+                Debug.Log("But player has none");
+            }
+        }
+    }
+
+    public void OnUseStaminaConsumable(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            Debug.Log("Attempted to use stamina consumable");
+            if (inventorySlotConsumableStamina?.stackSize > 0)
+            {
+                //do smth here
+            }
+            else
+            {
+                Debug.Log("But player has none");
             }
         }
     }

@@ -190,6 +190,24 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""UseHealthConsumable"",
+                    ""type"": ""Button"",
+                    ""id"": ""747474ca-6f66-400d-bbb4-e12e90890a22"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""UseStaminaConsumable"",
+                    ""type"": ""Button"",
+                    ""id"": ""525c870f-0972-4778-aff1-1d32c321d3ff"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -533,6 +551,50 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""CameraZoom"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6999bd96-203a-436f-b96c-7088f16d7adf"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""UseHealthConsumable"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""47accb6f-bd7d-4213-845c-6f9e9d866c87"",
+                    ""path"": ""<Gamepad>/dpad/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""UseHealthConsumable"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""72f4317b-4f84-4338-a47f-c371d1dd44ef"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""UseStaminaConsumable"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""7da23120-3dde-4442-848a-5bb7ea68b1c4"",
+                    ""path"": ""<Gamepad>/dpad/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""UseStaminaConsumable"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -580,6 +642,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_OpenMenu = m_PlayerControls.FindAction("OpenMenu", throwIfNotFound: true);
         m_PlayerControls_CameraZoom = m_PlayerControls.FindAction("CameraZoom", throwIfNotFound: true);
         m_PlayerControls_CameraRotate = m_PlayerControls.FindAction("CameraRotate", throwIfNotFound: true);
+        m_PlayerControls_UseHealthConsumable = m_PlayerControls.FindAction("UseHealthConsumable", throwIfNotFound: true);
+        m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -671,6 +735,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_OpenMenu;
     private readonly InputAction m_PlayerControls_CameraZoom;
     private readonly InputAction m_PlayerControls_CameraRotate;
+    private readonly InputAction m_PlayerControls_UseHealthConsumable;
+    private readonly InputAction m_PlayerControls_UseStaminaConsumable;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -726,6 +792,14 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "PlayerControls/CameraRotate".
         /// </summary>
         public InputAction @CameraRotate => m_Wrapper.m_PlayerControls_CameraRotate;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/UseHealthConsumable".
+        /// </summary>
+        public InputAction @UseHealthConsumable => m_Wrapper.m_PlayerControls_UseHealthConsumable;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/UseStaminaConsumable".
+        /// </summary>
+        public InputAction @UseStaminaConsumable => m_Wrapper.m_PlayerControls_UseStaminaConsumable;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -785,6 +859,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @CameraRotate.started += instance.OnCameraRotate;
             @CameraRotate.performed += instance.OnCameraRotate;
             @CameraRotate.canceled += instance.OnCameraRotate;
+            @UseHealthConsumable.started += instance.OnUseHealthConsumable;
+            @UseHealthConsumable.performed += instance.OnUseHealthConsumable;
+            @UseHealthConsumable.canceled += instance.OnUseHealthConsumable;
+            @UseStaminaConsumable.started += instance.OnUseStaminaConsumable;
+            @UseStaminaConsumable.performed += instance.OnUseStaminaConsumable;
+            @UseStaminaConsumable.canceled += instance.OnUseStaminaConsumable;
         }
 
         /// <summary>
@@ -829,6 +909,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @CameraRotate.started -= instance.OnCameraRotate;
             @CameraRotate.performed -= instance.OnCameraRotate;
             @CameraRotate.canceled -= instance.OnCameraRotate;
+            @UseHealthConsumable.started -= instance.OnUseHealthConsumable;
+            @UseHealthConsumable.performed -= instance.OnUseHealthConsumable;
+            @UseHealthConsumable.canceled -= instance.OnUseHealthConsumable;
+            @UseStaminaConsumable.started -= instance.OnUseStaminaConsumable;
+            @UseStaminaConsumable.performed -= instance.OnUseStaminaConsumable;
+            @UseStaminaConsumable.canceled -= instance.OnUseStaminaConsumable;
         }
 
         /// <summary>
@@ -972,5 +1058,19 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCameraRotate(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "UseHealthConsumable" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnUseHealthConsumable(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "UseStaminaConsumable" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnUseStaminaConsumable(InputAction.CallbackContext context);
     }
 }

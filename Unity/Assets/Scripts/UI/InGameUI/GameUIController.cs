@@ -65,6 +65,9 @@ using static UnityEngine.InputSystem.InputAction;
 //Ver 0.14 07/10/2025: Félix Turgeon
 //+Added consumables to status bar
 //+moved initialization of some elements to avoid bugs when player respawns
+//
+//Ver 0.15 14/10/2025: Félix Turgeon
+//+updated consumable keybinds to new inputactions
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -290,7 +293,7 @@ public class GameUIController : MonoBehaviour
 
                 //consumable keybinds
                 //both are currently set to dash, please rename to the actual ability name later -FT
-                var ConsumableHealthAbilityAction = controls.asset["Dash"];
+                var ConsumableHealthAbilityAction = controls.asset["UseHealthConsumable"];
                 if (ConsumableHealthAbilityAction != null)
                 {
                     string deviceLayout = "";
@@ -301,7 +304,7 @@ public class GameUIController : MonoBehaviour
                         ConsumableHealth.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
                     }
                 }
-                var ConsumableStaminaAbilityAction = controls.asset["Dash"];
+                var ConsumableStaminaAbilityAction = controls.asset["UseStaminaConsumable"];
                 if (ConsumableStaminaAbilityAction != null)
                 {
                     string deviceLayout = "";
