@@ -896,7 +896,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             if (inventorySlotA.isOccupied())
             {
 
-            WeaponBase usedWeapon = inventorySlotA.StoredItem as WeaponBase;
+                WeaponInstance usedWeapon = inventorySlotA.StoredItem as WeaponInstance;
             
             attackTimer += Time.deltaTime;
             if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
@@ -915,12 +915,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
     }
 
-    public void OnAttack(WeaponBase activeWeapon)
+    public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
         //Debug.Log("Attack");
-        if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee) //Close Range Melee
+        if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
         {
             RaycastHit hitInfo = new RaycastHit(); //stores raycast info
             Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
@@ -948,18 +948,18 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Didn't find anything in range, miss
             }
         }
-        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee) //Cone AOE Melee
+        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
         {
             // generate hit cone from vectors 30deg to either side of fwd
         }
-        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles) // Ranged Projectiles
+        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
         {
             if (hasFired == false)
             {
                 Debug.Log("Fire Ranged");
                 ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
-                WeaponBase rangedWeapon = new WeaponBase(itemParams, activeWeapon);
-                rangedWeapon.OnFire(ranger);
+                //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
+                activeWeapon.OnFire(ranger);
                 hasFired = true;
             }
             // spawn and shoot projectile from player.fwd

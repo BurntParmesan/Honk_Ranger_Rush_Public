@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using static WeaponBase;
+using static WeaponInstance;
 
 // File created: 11/10/2025:
 // Author: Félix Turgeon
@@ -26,9 +26,9 @@ public struct DamageData
     public bool canBlock;
     public bool interuptsAnimations;
     public List<DebuffData> debuffData;
-    public WeaponBase attackOrigin;
+    public WeaponInstance attackOrigin;
 
-    public DamageData(WeaponBase origin)
+    public DamageData(WeaponInstance origin)
     {
         attackID = GUID.Generate();
         damagePerHit = origin.weaponDefinition.damagePerHit;

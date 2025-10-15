@@ -474,7 +474,7 @@ public class GameUIController : MonoBehaviour
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
             //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
-            WeaponBase wi = new WeaponBase(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
+            WeaponInstance wi = new WeaponInstance(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
             equipmentSlot.StoreItem(wi);
             equipmentSlot.EquipItem(gameManager);
             wi.Init(wi.Definition as WeaponDefinition);
