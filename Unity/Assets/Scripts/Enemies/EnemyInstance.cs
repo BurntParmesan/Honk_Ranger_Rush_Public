@@ -23,7 +23,7 @@ using UnityEngine;
 // + Added support for expanded IHealth implementation, with damageData attack management
 //
 // Ver 0.06: 14/10/2025: Thomas Rozon
-// + Added 
+// + Added list of Inventory Slots to add weapons to
 
 public class EnemyInstance : MonoBehaviour, IHealth
 {
@@ -33,8 +33,6 @@ public class EnemyInstance : MonoBehaviour, IHealth
     public int AggresionMeter { get { return aggresionMeter; } set { aggresionMeter = value; } }
     private Vector3 homeLocation;
     public Vector3 HomeLocation { get { return homeLocation; } }
-
-    //[SerializeField][HideInInspector] public InventorySlot inventorySlotA;
 
     public List<InventorySlot> InventorySlots;
 
