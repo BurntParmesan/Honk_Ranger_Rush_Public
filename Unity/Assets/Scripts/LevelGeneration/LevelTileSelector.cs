@@ -141,13 +141,13 @@ public class LevelTileSelector : MonoBehaviour
 
     public void CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList)
     {
-        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+        //List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+        List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>>((int)roomDimensions.y){ new()};
         GameObject levelTile = Instantiate(RoomTilePrefab, level.transform);
 
-       
-        for (int y = 0; y < roomDimensions.y; y++)
+        for (int y = 0; y <= roomDimensions.y; y++)
         {
-            for (int x = 0; x < roomDimensions.x; x++)
+            for (int x = 0; x <= roomDimensions.x; x++)
             {
                 LevelTile LT;
                 if (levelTile.TryGetComponent<LevelTile>(out LT))

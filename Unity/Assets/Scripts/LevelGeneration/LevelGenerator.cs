@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 // File created: 12/09/2025
@@ -94,6 +95,12 @@ public struct LevelTypes
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public LevelData levelData;
 }
+[System.Serializable]
+public struct SBossRoomData
+{
+    [SerializeField] public EBiome BiomeBoss;
+    [SerializeField] public BossRoomScriptableObject bossRoomScriptableObject;
+}
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -101,7 +108,7 @@ public class LevelGenerator : MonoBehaviour
     LevelData levelData;
 
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
-
+    [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
 
     //public GameObject StraightTilePrefab;
@@ -343,6 +350,7 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
+                return GenerateBossLevel();
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
@@ -892,21 +900,62 @@ public class LevelGenerator : MonoBehaviour
 
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        
         return 0;
     }
     public int GenerateBossLevel()
     {
+        BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
+        if (bossRoomData == null)
+            return 1;
+        Vector2 roomDimensions = bossRoomData.roomDimensions;
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
-        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(m_numberOfTiles);
+        level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
-        int x = m_numberOfTiles / 2;
-        int y = m_numberOfTiles / 2;
-        Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
-        //TileSelector.CreateRoom(currentBiome,)
+        entranceTile.transform.localScale = new Vector3(1,1,1);
+
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x + tileSize.x;
+        float y = entranceTile.transform.position.z + (tileSize.z* roomDimensions.x/2);
+
+        Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+
+        openingsList.Add(new Vector2(3, 0), ETileBoundaryCardinal.South);
+
+        TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,y), openingsList);
         return 0;
     }
 
+    BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
+    {
+        foreach (var data in bossRoomList)
+        {
+            if (data.BiomeBoss == biome)
+            {
+                return data.bossRoomScriptableObject;
+            }
+        }
+        return null;
+    }
+
+    Vector3 CalculatePrefabSize(GameObject objectToCalc)
+    {
+        Vector3 size = new Vector3();
+        GameObject tempGO = Instantiate(objectToCalc, transform.position, objectToCalc.transform.rotation, transform);
+        Vector3 newScale = new Vector3
+            (
+                (1 / transform.localScale.x) * tempGO.transform.localScale.x,
+                (1 / transform.localScale.y) * tempGO.transform.localScale.y,
+                (1 / transform.localScale.z) * tempGO.transform.localScale.z
+            );
+
+        tempGO.transform.localScale = newScale;
+        Renderer prefabRenderer = tempGO.GetComponentInChildren<Renderer>();
+        size = prefabRenderer.bounds.size;
+        Destroy(tempGO);
+        return size;
+    }
 }
