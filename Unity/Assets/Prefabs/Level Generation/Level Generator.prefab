@@ -45,7 +45,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  levelData: {fileID: 0}
+  levelTypesList:
+  - nodeType: 0
+    levelData: {fileID: 11400000, guid: 2c98d3e06e4f8ad42a33a579042fc42c, type: 2}
+  - nodeType: 1
+    levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
+  - nodeType: 5
+    levelData: {fileID: 11400000, guid: c70d52be99c34874dbee8173378e357e, type: 2}
+  - nodeType: 2
+    levelData: {fileID: 11400000, guid: 524d1b81617797f41a4c8431a8690387, type: 2}
   m_minTileCount: 7
   m_maxTileCount: 15
   m_minTurnCount: 0
@@ -81,3 +89,5 @@ MonoBehaviour:
   TestDeadEndTile: {fileID: 8534726948956261341, guid: 4b6e63bde54905349990b89b7bfed8fc, type: 3}
   TestEntranceTile: {fileID: 3262132304608807526, guid: edfa1017eb41d0b4eb1981879fa431fb, type: 3}
   TestExitTile: {fileID: 3262132304608807526, guid: 53d96139a66091949b133292fc321b48, type: 3}
+  RoomTilePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
+  LevelExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}

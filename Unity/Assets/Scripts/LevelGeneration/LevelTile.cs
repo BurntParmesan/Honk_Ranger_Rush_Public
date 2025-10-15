@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -28,6 +29,10 @@ using UnityEngine;
 //
 // Ver. 0.07: 15/10/2025: Samuel Hogan
 // + Added CalculateConerOrientation function
+//
+// Ver. 0.05: 13/10/2025: Filipe Botelho
+// + added corner,exit,entrance and deadend in the switch case in SetTileType
+// + CreateTileBoundary will create the data needed for generating a tile
 
 public enum ETileJointDirection : int
 {
@@ -234,7 +239,6 @@ public class LevelTile : MonoBehaviour
     {
         return this.TileType;
     }
-
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
@@ -548,6 +552,29 @@ public class LevelTile : MonoBehaviour
         return returnValue;
     }
 
+    public STileBoundaryData CreateTileBoundary(GameObject roomTile)
+    {
+        STileBoundaryData boundaryData = new STileBoundaryData();
+        boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+        boundaryData.tile = roomTile;
+        if (NorthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+        }
+        if (SouthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+        }
+        if (EastSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+        }
+        if (WestSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+        }
+        return boundaryData;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

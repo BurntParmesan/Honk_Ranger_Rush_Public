@@ -17,5 +17,14 @@ public class ItemDefinition : ScriptableObject
     public string itemName;
     public string itemDescription;
     public Sprite itemIcon;
+    public EItemType itemType = EItemType.Standard;
     public GameObject itemPrefab;
+}
+
+[System.Serializable]
+public enum EItemType
+{
+    None, 
+    Standard,
+    Consumable
 }

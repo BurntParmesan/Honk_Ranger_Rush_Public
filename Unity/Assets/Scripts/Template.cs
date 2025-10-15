@@ -27,9 +27,6 @@ public class Template
     // Text
     private string wordsStorage;
 
-
-
-
     // Preface functions with a quick description of what they do. 
     // Use white space to divide sections for readability.
     public void DoTask()

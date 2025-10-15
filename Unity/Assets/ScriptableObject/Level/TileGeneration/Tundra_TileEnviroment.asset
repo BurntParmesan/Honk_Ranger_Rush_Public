@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aef02531dfbebdf4ab2791b7992213dc, type: 3}
+  m_Name: Tundra_TileEnviroment
+  m_EditorClassIdentifier: 
+  enviromentData:
+  - enviromentPrefab: {fileID: 5110400162468073152, guid: 04b7be82e48bd67429a900f1e9a30da2, type: 3}
+    minSpawnNumber: 1
+    maxSpawnNumber: 3
+    minScale: 2.38
+    maxScale: 4.98
+  boundaryData:
+  - mainBoundaryPrefab: {fileID: 5110400162468073152, guid: 04b7be82e48bd67429a900f1e9a30da2, type: 3}
+    mainBoundaryProbabilityWeight: 0
+    interruptProbabilityWeight: 0
+    interruptPrefab: []
+  uniqueEnviromentData: []

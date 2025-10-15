@@ -18,6 +18,10 @@ using UnityEngine.UIElements;
 //
 // 18/09/2025: Michael Vogl
 // +Changed the loaded scene to PrototypeScene
+//
+// 01/10/2025: Filipe Botelho
+// + added a extra param to manager.LoadScene(manager.sceneGame,true) to load a new map
+//
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -196,7 +200,7 @@ public class MainMenu_Ui : MonoBehaviour
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        manager.LoadScene(manager.sceneGame);
+        manager.LoadScene(manager.sceneGame,true);
     }
 
     private void QuitGame(ClickEvent evt) //quit button

@@ -1,9 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.AppUI.UI;
+using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using static TreeEditor.TreeEditorHelper;
 using Button = UnityEngine.UIElements.Button;
+using Random = UnityEngine.Random;
 
 // File Created: 25/09/13
 // Author: Filipe Botelho
@@ -45,6 +50,14 @@ using Button = UnityEngine.UIElements.Button;
 // 25/10/04: FB
 // ~ Refactor code to use UI toolkit
 //
+// 25/10/09: FB
+// + use SO data based on passed in param biome to generate map
+// + Hooked up Levelgenerator in GenerateNewLevel to generate a level based on the node type
+// ~ fixed line not clearing on new map
+//
+// 25/10/13: FB
+// + Boss icons for the current biome loaded from SO
+//
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -65,13 +78,21 @@ public struct SFloor
     [SerializeField] public List<SMapNode> nodeTypesForThisFloor;
 }
 // SNodeData
-// used to match the node type with the node icon
+// used to match the node type with the node icon 
+//TODO switch to ScriptableObject
 [System.Serializable]
 public struct SNodeData
 {
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public Sprite nodeIcon;
 }
+[System.Serializable]
+public struct SMapData
+{
+    [SerializeField] public EBiome biome;
+    [SerializeField] public OverworldMapScriptableObject mapScriptableObject;
+}
+
 // ENodeType
 // all current types of nodes
 public enum ENodeType
@@ -85,7 +106,6 @@ public enum ENodeType
     Goosed,
     Closed ,
     Ranger ,
-    None,
     MAX
 }
 // ConnectedNodes
@@ -96,7 +116,14 @@ public class ConnectedNodes
     public Button connectedNode2 { get; set; }
     public CustomLineElement connectingLine { get; set; }
 }
-
+//Current Biomes, list order matters
+public enum EBiome
+{
+    Forest,
+    Tundra,
+    StJohn,
+    MAX
+}
 public class OverworldMapHandler : MonoBehaviour
 {
     //used as a singleton
@@ -108,22 +135,30 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement nodeArea;         //the area where the nodes and lines will spawn
     VisualElement gooseLine;        //the goose line that moves acros the map
     Button playerLocationNode;      //Track the players current node
+    [SerializeField] public LevelGenerator levelGeneratorPrefab;
+    [Header("Biome Settings")]
+    [SerializeField] public List<SMapData> mapData = new List<SMapData>();
     //Setup Data
-    [Header("Floors Settings")]
-    public List<SFloor> floorData = new List<SFloor>();     //ref SFloor
     [Header("Nodes Settings")]
-    public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
+    [SerializeField] public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
     //Containers
+    List<SFloor> floorData = new List<SFloor>();     //ref SFloor
     Dictionary<int, List<Button>> floorNodesList = new Dictionary<int, List<Button>>(); //floor number and the list of nodes on said floor
     List<ConnectedNodes> connectedNodesList = new List<ConnectedNodes>();               //ref class ConnectedNodes
     List<Button> hasPulseEffectRegistered = new List<Button>();                         //list of nodes that has been given ToggleInClassList("PulseEffect")
     List<Button> closedNodes = new List<Button>();                                      //list of nodes that has been closed
     //Var
-    int gooseArmyCurrentFloor = -1;                 //Track what floor the goose line is currently
     [Header("Goose Line Settings")]
     [Range(0, 10)]
     [SerializeField] int gooseLineMovementDelay = 2;//Delay the goose line from moving after picking a node
+    EBiome currentBiome;
+    Color paperImageTint;
+    int gooseArmyCurrentFloor = -1;                 //Track what floor the goose line is currently
     bool rangerActive = false;                      //used if the player is currently in a map node
+    StyleLength defaultGooseLineWeight;
+    int defaultGooseLineMovementDelay = 2;
+    public ENodeType currentNodeType = ENodeType.NormalCombat;
+    Sprite currentBossNodeIcon;
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -133,18 +168,31 @@ public class OverworldMapHandler : MonoBehaviour
         }
         Instance = this;
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    //initialize overworld map
+    public void Init(EBiome biome)
     {
+        OverworldMapScriptableObject data = SelectOverworldMapScriptableObject(biome);
+        if (data == null)
+        {
+            Debug.Log("OverworldMapHandler did not find OverworldMapScriptableObject");
+            return;
+        }
+        floorData = data.floorData;
+        currentBiome = data.biome;
+        paperImageTint = data.imageTint;
+        currentBossNodeIcon = data.bossNodeIcon;
         var root = GetComponent<UIDocument>().rootVisualElement;
         mapContainer = root.Q<VisualElement>("MapContainer");
         paperMap = root.Q<VisualElement>("PaperArea");
+        paperMap.style.unityBackgroundImageTintColor = paperImageTint;
         mainScreenArea = root.Q<VisualElement>("MainScreenArea");
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
+        defaultGooseLineWeight = gooseLine.style.width;
+        defaultGooseLineMovementDelay = gooseLineMovementDelay;
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
-        StartCoroutine(LevelStart());
+        currentNodeType = ENodeType.NormalCombat;
         //create a VisualElement for each floor
         GenerateFloorAreas();
         //Create the map nodes for each floor
@@ -154,7 +202,64 @@ public class OverworldMapHandler : MonoBehaviour
         {
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
-        GenerateLineConnecters(); 
+        GenerateLineConnecters();
+    }
+    //Reset and load a new map based on Biome param
+    public void LoadNewMap(EBiome biome)
+    {
+        ResetMap();
+        OverworldMapScriptableObject data = SelectOverworldMapScriptableObject(biome);
+        if (data == null)
+        {
+            Debug.Log("OverworldMapHandler did not find OverworldMapScriptableObject");
+            return;
+        }
+        floorData = data.floorData;
+        currentBiome = data.biome;
+        paperImageTint = data.imageTint;
+        currentBossNodeIcon = data.bossNodeIcon;
+        paperMap.style.unityBackgroundImageTintColor = paperImageTint;
+        mainScreenArea.AddToClassList("FadeOut");
+        currentNodeType = ENodeType.NormalCombat;
+        //create a VisualElement for each floor
+        GenerateFloorAreas();
+        //Create the map nodes for each floor
+        GenerateMapNodes();
+        //Ajust node Positions once the UI elements are in place
+        foreach (VisualElement floor in nodeArea.GetChildren<VisualElement>(false))
+        {
+            floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
+        }
+        GenerateLineConnecters();
+    }
+    OverworldMapScriptableObject SelectOverworldMapScriptableObject(EBiome biome)
+    {
+        foreach (var data in mapData)
+        {
+            if (data.biome == biome)
+            {
+                return data.mapScriptableObject;
+            }
+        }
+        return null;
+    }
+    //called to generate a new level using the current node type set in the OnNodeClickHandler
+    public void StartNewLevel()
+    {
+        GenerateNewLevel(currentNodeType);
+        mainScreenArea.RemoveFromClassList("FadeOut");
+    }
+    //generate a new level based on the node type param
+    void GenerateNewLevel(ENodeType nodeType)
+    {
+        LevelGenerator levelGen = Instantiate(levelGeneratorPrefab, new Vector3(0, 0, 0), quaternion.identity);
+        if (levelGen == null)
+        {
+            return;
+        }
+        //TODO levelGen.m_difficulty  = (Node type + floor number)
+        levelGen.Init(nodeType,currentBiome);
+        levelGen.GenerateLevel();
     }
     public void ToggleMap(ClickEvent clickEvent)
     {
@@ -213,7 +318,7 @@ public class OverworldMapHandler : MonoBehaviour
                 //Find node type to use based on Probability Weight
                 int totalNodeWeights = 0;
                 Dictionary<SMapNode, int> nodeWeight = new Dictionary<SMapNode, int>();
-                ENodeType nodeTypeToUse = ENodeType.None;
+                ENodeType nodeTypeToUse = ENodeType.MAX;
                 foreach (var n in floor.nodeTypesForThisFloor)
                 {
                     totalNodeWeights += n.nodeProbabilityWeight;
@@ -251,14 +356,22 @@ public class OverworldMapHandler : MonoBehaviour
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
         button.SetEnabled(false);
         button.name=nodeType.ToString();
-        foreach (var node in nodeData)
+        if (nodeType == ENodeType.Boss)
         {
-            if (node.nodeType == nodeType)
+            button.iconImage = currentBossNodeIcon.texture;
+        }
+        else
+        {
+            foreach (var node in nodeData)
             {
-                button.iconImage = node.nodeIcon.texture;
-                break;
+                if (node.nodeType == nodeType)
+                {
+                    button.iconImage = node.nodeIcon.texture;
+                    break;
+                }
             }
         }
+        
         button.style.backgroundColor = new Color(0, 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
@@ -317,6 +430,7 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
         //always connect second last floor to last floor (boss)
+        if(!(floorNodesList.Count-2<0))
         foreach (var node in floorNodesList[floorNodesList.Count - 2])
         {
             CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
@@ -410,6 +524,7 @@ public class OverworldMapHandler : MonoBehaviour
     void OnNodeClickHandler(Button node,ENodeType nodeType)
     {
         closedNodes.Add(node);
+        currentNodeType = nodeType;
         //close previous location
         if (rangerActive)
         {
@@ -446,6 +561,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
         //move goosearmy line
         {
+            //TODO
             //if the player clicked on a goosed node delay the army
             //if (nodeType == ENodeType.Goosed)
             //{
@@ -496,6 +612,36 @@ public class OverworldMapHandler : MonoBehaviour
             }
         } 
     }
+    //reset map to default
+    void ResetMap() 
+    {
+        if(floorNodesList!=null)
+            floorNodesList.Clear();
+        if (nodeArea != null)
+            nodeArea.Clear();
+        if (connectedNodesList != null && paperMap != null)
+        {
+            foreach (var connectedNodes in connectedNodesList)
+            {
+                paperMap.Add(connectedNodes.connectingLine);
+            }
+        }
+        gooseArmyCurrentFloor = -1;
+        gooseLineMovementDelay = defaultGooseLineMovementDelay;
+        rangerActive = false;
+        if (floorNodesList != null)
+            floorNodesList.Clear();
+        if(connectedNodesList != null)
+            connectedNodesList.Clear();
+        if (hasPulseEffectRegistered != null)
+            hasPulseEffectRegistered.Clear();
+        if (closedNodes != null)
+            closedNodes.Clear();
+        if(gooseLine != null)
+            gooseLine.style.width = defaultGooseLineWeight;
+        currentNodeType = ENodeType.NormalCombat;
+    }
+
     //used to create a draw line effect leading to the boss
     IEnumerator PopInLineEffect()
     {
@@ -518,47 +664,12 @@ public class OverworldMapHandler : MonoBehaviour
     {
         mainScreenArea.AddToClassList("FadeOut");
         float animTime = 1.5f;
-        foreach (var item in paperMap.resolvedStyle.transitionDuration)
+        foreach (var time in paperMap.resolvedStyle.transitionDuration)
         {
-            animTime = item.value;
-        };
-
+            animTime = time.value;
+        }
         yield return new WaitForSeconds(animTime);
         GameManager gm= GameObject.FindFirstObjectByType<GameManager>();
-        switch (nodeType)
-        {
-            case ENodeType.NormalCombat:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.EliteCombat:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Goosed:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Boss:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.TimeTrial:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Rest:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            case ENodeType.Puzzle:
-                gm.LoadScene(gm.sceneGame);
-                break;
-            default:
-                gm.LoadScene(gm.sceneGame);
-                break;
-        }
-       
-        StartCoroutine(LevelStart());
-    }
-    //create fade in effect on level load
-    IEnumerator LevelStart()
-    {
-        yield return new WaitForSeconds(0.2f);
-        mainScreenArea.RemoveFromClassList("FadeOut");
+        gm.LoadScene(gm.sceneGame); 
     }
 }
