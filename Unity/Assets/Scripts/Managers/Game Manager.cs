@@ -241,8 +241,8 @@ public class GameManager : MonoBehaviour
         }
 
         PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
-        newPlayer.Init(playerToRespawn);
         player = newPlayer;
+        newPlayer.Init(playerToRespawn);
 
         //UI.OnPlayerSpawned();
         //TODO Make this call init and move OnEnabled Stuff to init

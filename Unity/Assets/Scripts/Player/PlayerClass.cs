@@ -23,10 +23,10 @@ public abstract class PlayerClass
 
     public PlayerClass(PlayerClassScriptableObject scriptableClass)
     {
-        Init(scriptableClass);
+        InitStats(scriptableClass);
     }
 
-    public void Init(PlayerClassScriptableObject scriptableClass)
+    public void InitStats(PlayerClassScriptableObject scriptableClass)
     {
         scriptableObject = scriptableClass;
         myStats = new EntityStats();
@@ -46,6 +46,7 @@ public abstract class PlayerClass
             classColour = scriptableClass.classColour;
         }
     }
+    public abstract void Init();
     public abstract void UseAbility();
     public abstract void EndAbility();
 
@@ -58,7 +59,7 @@ public class DashClass : PlayerClass
 {
     public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        Init(scriptableClass);
+        InitStats(scriptableClass);
     }
 
     public override void Update()
@@ -78,12 +79,16 @@ public class DashClass : PlayerClass
     {
 
     }
+
+    public override void Init()
+    {
+    }
 }
 public class ShieldClass : PlayerClass
 {
     public ShieldClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        Init(scriptableClass);
+        InitStats(scriptableClass);
         shieldPrefab = scriptableClass.shieldPrefab;
     }
 
@@ -95,17 +100,7 @@ public class ShieldClass : PlayerClass
     private Vector3 shieldBack = new Vector3(0, 0.5f, -0.5f);
     public override void Update()
     {
-        if (player != null && shield == null)
-        {
-            //TODO put this in Init();
-            Vector3 shieldPos = player.transform.position + shieldBack;
-            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90, 0, 0)), player.transform.GetChild(0));
-            shield = shieldObj.GetComponent<Shield>();
-            if (shield != null)
-            {
-                shield.Init(player);
-            }
-        }
+      
     }
     public override void FixedUpdate()
     {
@@ -123,12 +118,27 @@ public class ShieldClass : PlayerClass
         shield.Disable();
         //TODO undo Slow player while using shield
     }
+
+    public override void Init()
+    {
+        player = GameManager.instance.GetPlayer;
+        if (player != null && shield == null)
+        {
+            Vector3 shieldPos = player.transform.position + shieldBack;
+            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(90, 0, 0)), player.transform.GetChild(0));
+            shield = shieldObj.GetComponent<Shield>();
+            if (shield != null)
+            {
+                shield.Init(player);
+            }
+        }
+    }
 }
 public class StealthClass : PlayerClass
 {
     public StealthClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        Init(scriptableClass);
+        InitStats(scriptableClass);
     }
 
     public override void Update()
@@ -149,12 +159,16 @@ public class StealthClass : PlayerClass
     {
 
     }
+
+    public override void Init()
+    {
+    }
 }
 public class ParryClass : PlayerClass
 {
     public ParryClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
-        Init(scriptableClass);
+        InitStats(scriptableClass);
     }
     public bool isParryActive = false;
     public bool canParry = false;
@@ -209,5 +223,9 @@ public class ParryClass : PlayerClass
     public override void EndAbility()
     {
 
+    }
+
+    public override void Init()
+    {
     }
 }

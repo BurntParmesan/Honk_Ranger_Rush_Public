@@ -15,8 +15,8 @@ using UnityEngine.Rendering;
 public class Shield : MonoBehaviour
 {
     private bool holdingShield = false;
-    private int staminaDrainAmount = 5;
-    private int staminaDrainOnHitAmount = 10;
+    private float staminaDrainAmount = 5;
+    private float staminaDrainOnHitAmount = 10;
 
     private Vector3 shieldOffset = new Vector3(0, 0.5f, 0.5f);
     private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);

@@ -242,7 +242,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     // Combat Variables //
     //TEMP 
-    private int stamina;
+    private float stamina;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -303,11 +303,13 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             playerClass = instance.PlayerClass;
             playerClass.SetPlayer = this;
+            playerClass.Init();
         }
         else if (playerClass == null && instance.PlayerClass == null)
         {
             //DEBUG Temporary for PrototypeScene
             playerClass = new DashClass(null);
+            Debug.Log("PlayerClass was null - auto set to dash class");
         }
         ////Player class init
         //if (playerClass != null)
@@ -1005,7 +1007,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
     }
     //TEMP DRAIN STAMINA FUNCTION
-    public void DrainStamina(int amount)
+    public void DrainStamina(float amount)
     {
         stamina -= amount;
     }
