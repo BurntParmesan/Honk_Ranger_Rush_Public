@@ -71,6 +71,22 @@ public class InventorySlot
         itemInstances = new List<ItemInstance?>();
     }
 
+    //Return the stored item or the bottom-most item in the stack of consumables
+    public ItemInstance? GetItem()
+    {
+        if (!isOccupied())
+            return null;
+
+        if (maxStack == 1)
+        {
+            return itemInstance;
+        }
+        else
+        {
+            return itemInstances[0];
+        }
+    }
+
     //Do we have room in this inventory slot? 
     //->There are two null checks in the try and catch becuase the Custom Editor needs a different kind of null check since it's not doing it at runtime
     //->We have to check the whole list if there is a stack of items
@@ -98,9 +114,9 @@ public class InventorySlot
         //If this is a stack of things, we need to check if all the slots are full
         else
         {
-            if (itemInstances.Count < maxStack)
-                return false;
-            return true;
+            if (itemInstances.Count > 0)
+                return true;
+            return false;
         }
     }
 

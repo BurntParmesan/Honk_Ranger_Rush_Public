@@ -1,6 +1,8 @@
 using EditorStyles;
+using ItemInterfaces;
 using NUnit.Framework.Constraints;
 using System;
+using System.Linq;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -769,6 +771,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
+                if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType== EItemType.Standard || PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.None) { 
                 //Add the item. If it returns true, it was a success. Otherwise, there was no space
                 if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                 {
@@ -782,6 +785,42 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 }
 
                 RefreshItemInteraction(true);
+                }
+                else if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.Consumable)
+                {
+                    ConsumableDefinition cd = PlayerInteractionTrigger.activeObject.MyInstance.Definition as ConsumableDefinition;
+                    if (cd != null)
+                    {
+                        if(cd.consumableType == ConsumableInstance.E_ConsumableType.Health)
+                        {
+                            //ConsumableInstance ci = (ConsumableInstance) PlayerInteractionTrigger.activeObject.MyInstance;
+
+                            ItemInstance instance = PlayerInteractionTrigger.activeObject.MyInstance.Data();
+                            ConsumableInstance ci = new ConsumableInstance(cd);
+
+                            inventorySlotConsumableHealth.StoreItem(ci);
+                            Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Health Consumables");
+                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                            RefreshItemInteraction(true);
+                        }
+                        else if (cd.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
+                        {
+                            ConsumableInstance ci = PlayerInteractionTrigger.activeObject.MyInstance as ConsumableInstance;
+
+                            inventorySlotConsumableStamina.StoreItem(ci);
+                            Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Stamina Consumables");
+                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                            RefreshItemInteraction(true);
+                        }
+                        else
+                        {
+                            Debug.LogWarning("Consumable picked up, but PlayerScript doesn't know how to handle it.");
+                        }
+                    }
+                }
+
             }
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
@@ -993,7 +1032,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             Debug.Log("Attempted to use health consumable");
             if (inventorySlotConsumableHealth?.stackSize > 0)
             {
-                //do smth here
+                ItemInstance item = inventorySlotConsumableHealth.GetItem();
+                ConsumableInstance con = new ConsumableInstance(item.Definition as ConsumableDefinition);
+
+                Debug.Log(item);
+                Debug.Log(con);
+                //ConsumableInstance con = inventorySlotConsumableHealth.StoredItems[0] as ConsumableInstance;
+                //this don't work
+                con.Use(GetComponents<MonoBehaviour>().OfType<IHealth>()?.First());
+                inventorySlotConsumableHealth.RemoveItem(false);
             }
             else
             {
@@ -1009,7 +1056,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             Debug.Log("Attempted to use stamina consumable");
             if (inventorySlotConsumableStamina?.stackSize > 0)
             {
-                //do smth here
+                ConsumableInstance con = inventorySlotConsumableStamina.StoredItems[0] as ConsumableInstance;
+                
+                con.Use(GetComponents<MonoBehaviour>().OfType<IHealth>()?.First());
+                inventorySlotConsumableStamina.RemoveItem(false);
             }
             else
             {

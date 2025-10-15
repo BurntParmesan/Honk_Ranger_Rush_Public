@@ -25,6 +25,7 @@ public enum E_ItemType
 {
     unknown     = 0,
     weapon      = 1,
+    consumable = 2
     //  can add other types later! 
 }
 
