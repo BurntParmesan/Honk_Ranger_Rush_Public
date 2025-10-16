@@ -41,7 +41,8 @@ public class ItemInstance
     public int ItemQuantity { get { return itemQuantity; } }
     public int ItemDurability { get { return itemDurability; } }
     public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
-    
+    public GameObject Owner;
+    virtual public void Use(object target = null) { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed
@@ -55,6 +56,26 @@ public class ItemInstance
     {
         Init(definition);
     }
+    public void SetOwner(GameObject owner)
+    {
+        Owner = owner;
+    }
+
+    public object? GetOwner()
+    {
+        if (Owner.GetComponent<PlayerScript>())
+        {
+            return Owner.GetComponent<PlayerScript>().myPlayerInstance;
+        }
+        else if (Owner.GetComponent<EnemyInstance>())
+        {
+            return Owner.GetComponent<EnemyInstance>();
+        }
+        else
+        {
+            return null;
+        }
+    }
 
     public ItemInstance Data()
     {
@@ -63,7 +84,8 @@ public class ItemInstance
             myDefinition = this.myDefinition,
             itemQuantity = this.itemQuantity,
             itemDurability = this.itemDurability,
-            itemType = (E_ItemType)this.itemType
+            itemType = (E_ItemType)this.itemType,
+            Owner = this.Owner
         };
     }
 }

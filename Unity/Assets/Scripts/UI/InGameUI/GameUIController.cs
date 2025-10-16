@@ -66,8 +66,15 @@ using static UnityEngine.InputSystem.InputAction;
 //+Added consumables to status bar
 //+moved initialization of some elements to avoid bugs when player respawns
 //
-//Ver 0.15 14/10/2025: Félix Turgeon
+// Ver. 0.15: 11/10/2025: Felix Turgeon
+// +Updated EquipToItemSlot function to add temporary Init call for WeaponBase, please remove once attack system is moved over to weapons
+//
+//Ver 0.16 14/10/2025: Félix Turgeon
 //+updated consumable keybinds to new inputactions
+//
+//Ver 0.17 16/10/2025: Félix Turgeon
+//+fixed typo in in a debug log message
+
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -125,7 +132,7 @@ public class GameUIController : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError("UI Controller could not find game mamager. Details: " + e.Message);
+            Debug.LogError("UI Controller could not find game manager. Details: " + e.Message);
         }
     }
 
@@ -513,6 +520,12 @@ public class GameUIController : MonoBehaviour
             //added remove item back in, to avoid duplication when equiping items - FT
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
+            //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
+            WeaponInstance wi = new WeaponInstance(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
+            equipmentSlot.StoreItem(wi);
+            equipmentSlot.EquipItem(gameManager);
+            wi.Init(wi.Definition as WeaponDefinition);
+
             if (tempStorage != null)
             {
                 item.StoreItem(tempStorage);

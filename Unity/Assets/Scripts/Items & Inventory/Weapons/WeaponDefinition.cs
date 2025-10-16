@@ -8,6 +8,8 @@ using UnityEngine;
 //
 // Ver. 0.01: 22/09/2025: Aimee Shields
 // 
+// Ver. 0.02: 11/10/2025: Felix Turgeon
+// +Added properties for parry, block, and if it interrupts animations
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Scriptable Objects/WeaponDefinition")]
 public class WeaponDefinition : ItemDefinition
@@ -21,6 +23,13 @@ public class WeaponDefinition : ItemDefinition
     public int damagePerHit;
     public float attackIntervalSpeed;
     public float attackDurationSpeed;
+    public float chargeTime = 0;
     public float knockBack;
     public string weaponName;
+    public GameObject ammoPrefab;
+    public bool canParry;
+    public bool canBlock;
+    public bool interuptsAnimations;
+    public float switchingDelay = 1.0f; //change to length of switching anim later
+
 }

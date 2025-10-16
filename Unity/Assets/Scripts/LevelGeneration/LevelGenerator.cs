@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -65,10 +66,13 @@ using UnityEngine;
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 // + moved spawn Enemies logic into it's own function
 //
-// Ver. 0.15: 08/10/2025: Filipe Botelho
+// Ver. 0.16: 08/10/2025: Filipe Botelho
 // + added currentBiome var to keep track of currently used biome
 // + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
 //
+// Ver. 0.17: 08/10/2025: Filipe Botelho
+// + force the entrance tile to open to the north
+// TODO GenerateBossLevel() started put switching to diffrent task
 
 //public struct LevelParamaters
 //{
@@ -140,10 +144,12 @@ public class LevelGenerator : MonoBehaviour
     bool isGenerated = false;
 
     EBiome currentBiome;
+    ENodeType currentLevelType;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
         levelData = SelectLevelDataScriptableObject(nodeType);
+        currentLevelType = nodeType;
         currentBiome = biome;
         if (levelData != null)
         {
@@ -332,8 +338,38 @@ public class LevelGenerator : MonoBehaviour
     //    level.PositionTiles(this, tileScale);
     //    return true;
     //}
+    public int GenerateLevel()
+    {
+        switch (currentLevelType)
+        {
+            case ENodeType.NormalCombat:
+                return GenerateNormalCombatLevel();
+            case ENodeType.EliteCombat:
+                return GenerateNormalCombatLevel();//TODO switch to EliteCombat
+            case ENodeType.Rest:
+                return GenerateNormalCombatLevel();//TODO switch to Rest
+            case ENodeType.TimeTrial:
+                break;
+            case ENodeType.Puzzle:
+                break;
+            case ENodeType.Boss:
+                return GenerateNormalCombatLevel();//TODO switch to Boss
+                //return GenerateBossLevel();
+            case ENodeType.Goosed:
+                return GenerateNormalCombatLevel();//TODO switch to Goosed
+            case ENodeType.Closed:
+                break;
+            case ENodeType.Ranger:
+                break;
+            case ENodeType.MAX:
+                break;
+            default:
+                break;
+        }
 
-    public int GenerateLevel(/*int length, int turnCount*/)
+        return 0;
+    }
+    public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
         //if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitTile && turnCount >= length)) // ensure no illegal paramaters are in play
         //{
@@ -387,7 +423,7 @@ public class LevelGenerator : MonoBehaviour
             temp_randomizationIterations++;
         } while (safe == false);
 
-        Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
+        //Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
 
 
 
@@ -711,7 +747,10 @@ public class LevelGenerator : MonoBehaviour
 
             }
 
-
+            if (i == 0) // Ver. 0.17 force entrace tile to open north
+            {
+                orientation = 2;
+            }
 
             LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
             newTile.SetOrientation(orientation);
@@ -785,39 +824,39 @@ public class LevelGenerator : MonoBehaviour
 
         level.BakeNavMesh();
 
-        Debug.Log("Level length: " + m_numberOfTiles);
-        Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
-        Debug.Log("yeah");
-        Debug.Log("yup");
+        //Debug.Log("Level length: " + m_numberOfTiles);
+        //Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+        //Debug.Log("yeah");
+        //Debug.Log("yup");
         for (int i = 0; i < m_numberOfTiles; i++)
         {
-            Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
+            //Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
             switch (path[i])
             {
                 case ETileType.Straight:
                     {
-                        Debug.Log("Type: Straight");
+                        //Debug.Log("Type: Straight");
                         break;
                     }
                 case ETileType.Corner:
                     {
-                        Debug.Log("Type: Corner");
+                        //Debug.Log("Type: Corner");
                         break;
                     }
                 case ETileType.Entrance:
                     {
-                        Debug.Log("Type: Entrance (Straight)");
+                        //Debug.Log("Type: Entrance (Straight)");
                         break;
                     }
                 case ETileType.Exit:
                     {
-                        Debug.Log("Type: Exit (Straight)");
+                        //Debug.Log("Type: Exit (Straight)");
                         break;
                     }
                 default:
                     {
-                        Debug.Log("Other type or error");
+                        //Debug.Log("Other type or error");
                         break;
                     }
             }
@@ -826,33 +865,47 @@ public class LevelGenerator : MonoBehaviour
             {
                 case ETileJointDirection.North:
                     {
-                        Debug.Log("Direction: North (0)");
+                        //Debug.Log("Direction: North (0)");
                         break;
                     }
                 case ETileJointDirection.East:
                     {
-                        Debug.Log("Direction: East (1)");
+                        //Debug.Log("Direction: East (1)");
                         break;
                     }
                 case ETileJointDirection.South:
                     {
-                        Debug.Log("Direction: East (2)");
+                        //Debug.Log("Direction: East (2)");
                         break;
                     }
                 case ETileJointDirection.West:
                     {
-                        Debug.Log("Direction: West (3)");
+                        //Debug.Log("Direction: West (3)");
                         break;
                     }
                 default:
                     {
-                        Debug.Log("DIRECTION ERROR, OH NO, THIS IS BAD, IF YOU SEE THIS, SCREENSHOT ALL PREVIOUS MESSAGES ABOUT THIS LEVEL AND SEND IT TO HOGAN ALONG WITH A SCREENSHOT OF THE LEVEL FROM A TOP VIEW WITH POSITIVE Z IN THE TOP OF THE SCREEN, thanks");
+                        //Debug.Log("DIRECTION ERROR, OH NO, THIS IS BAD, IF YOU SEE THIS, SCREENSHOT ALL PREVIOUS MESSAGES ABOUT THIS LEVEL AND SEND IT TO HOGAN ALONG WITH A SCREENSHOT OF THE LEVEL FROM A TOP VIEW WITH POSITIVE Z IN THE TOP OF THE SCREEN, thanks");
                         break;
                     }
             }
 
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        return 0;
+    }
+    public int GenerateBossLevel()
+    {
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(m_numberOfTiles);
+        TileSelector.SetLevel(level);
+        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        int x = m_numberOfTiles / 2;
+        int y = m_numberOfTiles / 2;
+        Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
+        //TileSelector.CreateRoom(currentBiome,)
         return 0;
     }
 

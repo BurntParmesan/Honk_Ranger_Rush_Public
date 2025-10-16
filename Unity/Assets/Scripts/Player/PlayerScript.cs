@@ -135,13 +135,19 @@ using UnityEngine.UI;
 // Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
-// Ver. 0.0.31: 09 / 10 / 2025: Filipe Botelho
+// Ver 0.0.32: 09/10/2025: Filipe Botelho
 // + added context.performed to function OnInteract 
 
-// Ver 0.0.32: 11/10/2025: Patrick McLaren
+// Ver 0.0.33: 11/10/2025: Felix Turgeon
+// +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
+
+// Ver 0.0.34: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
-// Ver 0.0.33: 14/10/2025: Felix Turgeon
+// Ver 0.0.35: 14/10/2025: Michael Vogl
+// + Added support for expanded IHealth implementation, with damageData attack management
+
+// Ver 0.0.36: 14/10/2025: Felix Turgeon
 // + Added functions for the health and stamina consumables input actions
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -249,7 +255,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public InventorySlot inventorySlotConsumableHealth { get { return myPlayerInstance.inventorySlotConsumableHealth; } set { myPlayerInstance.inventorySlotConsumableHealth = value; } }
 
     // Combat Variables //
-
+    bool hasFired = false;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -294,6 +300,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
 
+        attackState = E_AttackState.Idle;
+
         dashTimer = dashCooldownDuration;
 
         playerForwardVector = transform.forward;
@@ -337,6 +345,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //not sure if best approach, but the ui needs to know that the player spawned -FT
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        //FT - state is never set to idle?
+        attackState = E_AttackState.Idle;
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -363,6 +373,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         Debug.DrawLine(transform.position, dashPosition, Color.green);
         playerClass.Update();
+
+        myPlayerInstance.UpdateDamage();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -549,10 +561,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        //Debug.Log("melee weapon");
+        Debug.Log("melee weapon");
 
         // TODO: check if equipped item is weapon
-        primaryAttackTriggered = true;
+        inventorySlotA.StoredItem.Use();
 
         if (playerUI != null)
         {
@@ -771,8 +783,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType== EItemType.Standard || PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.None) { 
-                //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType== EItemType.Standard || PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.None) {
+                    //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                    playerInteractionTrigger.ActiveObject.MyInstance.SetOwner(this.GameObject());
                 if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemName + " added to player's inventory");
@@ -781,7 +794,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 }
                 else
                 {
-                    Debug.LogWarning("Player's inventory is full!");
+                        playerInteractionTrigger.ActiveObject.MyInstance.SetOwner(null);
+
+                        Debug.LogWarning("Player's inventory is full!");
                 }
 
                 RefreshItemInteraction(true);
@@ -797,7 +812,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
                             ItemInstance instance = PlayerInteractionTrigger.activeObject.MyInstance.Data();
                             ConsumableInstance ci = new ConsumableInstance(cd);
-
+                            ci.SetOwner(this.GameObject());
                             inventorySlotConsumableHealth.StoreItem(ci);
                             Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Health Consumables");
                             Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
@@ -807,7 +822,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                         else if (cd.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                         {
                             ConsumableInstance ci = PlayerInteractionTrigger.activeObject.MyInstance as ConsumableInstance;
-
+                            ci.SetOwner(this.GameObject());
                             inventorySlotConsumableStamina.StoreItem(ci);
                             Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Stamina Consumables");
                             Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
@@ -923,23 +938,34 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         else if (attackState == E_AttackState.MidAttack)
         {
-            WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+            if (inventorySlotA.isOccupied())
+            {
+
+                WeaponInstance usedWeapon = inventorySlotA.StoredItem as WeaponInstance;
+            
             attackTimer += Time.deltaTime;
-            if (attackTimer >= usedWeapon.attackDurationSpeed)
+            if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
+            {
+                attackState = E_AttackState.Idle;
+                hasFired = false;
+            }
+
+            OnAttack(usedWeapon);
+            }
+            else
             {
                 attackState = E_AttackState.Idle;
             }
 
-            OnAttack(usedWeapon);
         }
     }
 
-    public void OnAttack(WeaponDefinition activeWeapon)
+    public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
-
-        if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+        //Debug.Log("Attack");
+        if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
         {
             RaycastHit hitInfo = new RaycastHit(); //stores raycast info
             Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
@@ -957,7 +983,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                     return;
                     //not an enemy! do nada
                 }
-                enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
+                enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
                 Debug.Log("Enemy Hit");
                 attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
             }
@@ -967,12 +993,20 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Didn't find anything in range, miss
             }
         }
-        else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
         {
             // generate hit cone from vectors 30deg to either side of fwd
         }
-        else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
+        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
         {
+            if (hasFired == false)
+            {
+                Debug.Log("Fire Ranged");
+                ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
+                //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
+                activeWeapon.OnFire(ranger);
+                hasFired = true;
+            }
             // spawn and shoot projectile from player.fwd
         }
 
@@ -993,7 +1027,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         return true;
     }
 
-    public void TriggerParryAttack(int amount)
+    public void TriggerParryAttack(DamageData data)
     {
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
@@ -1014,7 +1048,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                     {
                         Debug.Log("Get Parried Bozo");
                         hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.Damage(amount);
+                        enemy.Damage(data.CreateCopy());
                     }
                 }
                 catch
@@ -1034,12 +1068,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             {
                 ItemInstance item = inventorySlotConsumableHealth.GetItem();
                 ConsumableInstance con = new ConsumableInstance(item.Definition as ConsumableDefinition);
-
+                con.SetOwner(this.gameObject);
                 Debug.Log(item);
                 Debug.Log(con);
-                //ConsumableInstance con = inventorySlotConsumableHealth.StoredItems[0] as ConsumableInstance;
-                //this don't work
-                con.Use(GetComponents<MonoBehaviour>().OfType<IHealth>()?.First());
+                con.Use(con.GetOwner());
                 inventorySlotConsumableHealth.RemoveItem(false);
             }
             else
@@ -1058,7 +1090,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             {
                 ConsumableInstance con = inventorySlotConsumableStamina.StoredItems[0] as ConsumableInstance;
                 
-                con.Use(GetComponents<MonoBehaviour>().OfType<IHealth>()?.First());
+                con.Use();
                 inventorySlotConsumableStamina.RemoveItem(false);
             }
             else

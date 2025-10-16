@@ -7,5 +7,6 @@ public class OverworldMapScriptableObject : ScriptableObject
     public EBiome biome;
     [ColorUsage(true, true)]
     public Color imageTint;
+    public Sprite bossNodeIcon;
     public List<SFloor> floorData;
 }
