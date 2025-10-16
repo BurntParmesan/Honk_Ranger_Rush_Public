@@ -1218,6 +1218,10 @@ PrefabInstance:
       propertyPath: TestStraightBlock
       value: 
       objectReference: {fileID: 3262132304608807526, guid: 4313476069c6f074da2ddcc0cae13e91, type: 3}
+    - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: DEBUG_LOAD_TEST_LEVEL
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: blockScale
       value: 2
@@ -1228,7 +1232,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: favourNorth
-      value: 0.5
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_tileScale
@@ -1240,15 +1244,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxTurnCount
-      value: 10
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minTileCount
-      value: 10
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minTurnCount
-      value: 10
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeTurns
@@ -1256,7 +1260,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxBranchCount
-      value: 20
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_maxBranchDepth
@@ -1264,7 +1268,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_minBranchCount
-      value: 20
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_SnakeLength

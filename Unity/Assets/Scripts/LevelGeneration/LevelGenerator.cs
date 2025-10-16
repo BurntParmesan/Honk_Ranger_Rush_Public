@@ -525,7 +525,7 @@ public class LevelGenerator : MonoBehaviour
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
-            level.Tiles[i] = TileSelector.ChooseLevelTestTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
         // ensure Tiles are in the correct world positions
