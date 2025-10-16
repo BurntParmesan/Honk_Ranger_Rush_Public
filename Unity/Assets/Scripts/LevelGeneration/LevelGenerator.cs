@@ -73,7 +73,10 @@ using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 //
 // Ver. 0.17: 08/10/2025: Filipe Botelho
 // + force the entrance tile to open to the north
-// TODO GenerateBossLevel() started put switching to diffrent task
+//
+// Ver. 0.18: 15/10/2025: Filipe Botelho
+// + GenerateBossLevel, SelectBossRoomDataScriptableObject,spawnBoss,CalculatePrefabSize all added to generate the boss level
+//
 
 //public struct LevelParamaters
 //{
@@ -350,7 +353,7 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-                return GenerateBossLevel();
+                
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
@@ -361,8 +364,7 @@ public class LevelGenerator : MonoBehaviour
             case ENodeType.Puzzle:
                 break;
             case ENodeType.Boss:
-                return GenerateNormalCombatLevel();//TODO switch to Boss
-                //return GenerateBossLevel();
+                return GenerateBossLevel();
             case ENodeType.Goosed:
                 return GenerateNormalCombatLevel();//TODO switch to Goosed
             case ENodeType.Closed:
@@ -909,6 +911,8 @@ public class LevelGenerator : MonoBehaviour
         if (bossRoomData == null)
             return 1;
         Vector2 roomDimensions = bossRoomData.roomDimensions;
+        GameObject bossPrefab = bossRoomData.bossPrefab;
+        int numberOfTiles = (int)roomDimensions.x * (int)roomDimensions.y + 1;
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
@@ -918,14 +922,16 @@ public class LevelGenerator : MonoBehaviour
         entranceTile.transform.localScale = new Vector3(1,1,1);
 
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
-        float x = entranceTile.transform.position.x + tileSize.x;
-        float y = entranceTile.transform.position.z + (tileSize.z* roomDimensions.x/2);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));
+        float z = entranceTile.transform.position.z + tileSize.z;
 
         Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
 
-        openingsList.Add(new Vector2(3, 0), ETileBoundaryCardinal.South);
+        openingsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.South);
 
-        TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,y), openingsList);
+        List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
+        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;
+        spawnBoss(bossPrefab,bossPOS);
         return 0;
     }
 
@@ -939,6 +945,13 @@ public class LevelGenerator : MonoBehaviour
             }
         }
         return null;
+    }
+    void spawnBoss(GameObject bossToSpawn,Vector3 spawnPOS)
+    {
+        spawnPOS.y += 5;
+        
+        GameObject boss = Instantiate(bossToSpawn, spawnPOS, Quaternion.identity);
+        boss.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
     }
 
     Vector3 CalculatePrefabSize(GameObject objectToCalc)

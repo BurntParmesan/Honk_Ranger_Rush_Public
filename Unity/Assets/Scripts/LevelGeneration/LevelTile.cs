@@ -24,6 +24,7 @@ using UnityEngine;
 // Ver. 0.05: 13/10/2025: Filipe Botelho
 // + added corner,exit,entrance and deadend in the switch case in SetTileType
 // + CreateTileBoundary will create the data needed for generating a tile
+// + added boundaryData.tileScale = tileScale; to CreateTileBoundary
 
 public enum ETileJointDirection : int
 {
@@ -241,12 +242,16 @@ public class LevelTile : MonoBehaviour
                 }
         }
     }
-
     public STileBoundaryData CreateTileBoundary(GameObject roomTile)
+    {
+        return CreateTileBoundary(roomTile, new Vector3(1,1,1));
+    }
+    public STileBoundaryData CreateTileBoundary(GameObject roomTile, Vector3 tileScale)
     {
         STileBoundaryData boundaryData = new STileBoundaryData();
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
         boundaryData.tile = roomTile;
+        boundaryData.tileScale = tileScale;
         if (NorthSide.JointType == ETileJointType.None)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());

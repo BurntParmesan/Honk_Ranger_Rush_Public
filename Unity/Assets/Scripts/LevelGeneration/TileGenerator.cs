@@ -22,6 +22,15 @@ using Spline = UnityEngine.Splines.Spline;
 // + CheckDistanceBetweenObjectAndBoundaries()
 // + SpawnUniqueEnviromentObject()
 
+// Ver. 0.01
+// 25/10/13: Filipe B
+// + TransformTile() set tile scale and pos after generating
+// + fixed issue of parenting enviroment object to the correct tile
+// + fixed issue of enviroment box list not being cleared for each tile
+//
+
+//TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
+
 //used to take in the Tile Scriptable Object with the mathing biome
 [System.Serializable]
 public struct STileData
@@ -59,6 +68,7 @@ public struct SBoundarySplines
 public struct STileBoundaryData
 {
     public GameObject tile;
+    public Vector3 tileScale;
     public Dictionary<ETileBoundaryCardinal, SBoundarySplines> tileBoundaryDictionary;
 }
 //eviroment data to spawn on the map
@@ -133,11 +143,12 @@ public class TileGenerator : MonoBehaviour
         boundaryDataList = data.boundaryData;
         uniqueEnviromentDataList = data.uniqueEnviromentData;
         tileBoundaryDataList = tileInitializationData;
-
-        GenerateTile(startingPOS);
+        
+        GenerateTile(/*startingPOS*/);
 
         foreach (var tile in tileBoundaryDataList)
         {
+            placedObjectList.Clear();
             foreach (var tileBoundaryData in tile)
             {
                 NewGenerateBoundary(tileBoundaryData);
@@ -146,8 +157,34 @@ public class TileGenerator : MonoBehaviour
             }
             SpawnUniqueEnviromentObject(forceObjectToSpawn, forceObject);
         }
-    }
 
+        TransformTile(startingPOS);
+
+    }
+    void TransformTile(Vector3 startingPOS)
+    {
+        //scale
+        foreach (var tile in tileBoundaryDataList)
+        {
+            foreach (var tileBoundaryData in tile)
+            {
+                tileBoundaryData.tile.transform.localScale = tileBoundaryData.tileScale;
+            }
+        }
+        //pos
+        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
+        for (int i = 0; i < tileBoundaryDataList.Count; i++)
+        {
+            Vector3 spawnPOS = startingPOS;
+            spawnPOS.z += i * size.z;
+            foreach (var tile in tileBoundaryDataList[i])
+            {
+                tile.tile.transform.position = spawnPOS;
+                spawnPOS.x += size.x;
+            }
+        }
+    }
+    
     void SpawnUniqueEnviromentObject(bool forcedObjectToSpawn = false, GameObject forceObject = null)
     {
         if (!forcedObjectToSpawn && uniqueEnviromentDataList.Count>0)
@@ -242,9 +279,8 @@ public class TileGenerator : MonoBehaviour
         {
             //TODO for testing **REMOVE****************************//
             Vector3 startingPOS = new Vector3(0, 0, 0);
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
+
+            tileBoundaryDataList = Enumerable.Range(0, 5).Select(i => new List<STileBoundaryData>()).ToList();
 
             STileBoundaryData temp = new STileBoundaryData();
             temp.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
@@ -296,28 +332,47 @@ public class TileGenerator : MonoBehaviour
             temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
             temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
             tileBoundaryDataList[1].Add(temp8);
+
+            STileBoundaryData temp9 = new STileBoundaryData();
+            temp9.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp9.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp9.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp9.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[2].Add(temp9);
+            STileBoundaryData temp10 = new STileBoundaryData();
+            temp10.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp10.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp10.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp10.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[3].Add(temp10);
+            STileBoundaryData temp11 = new STileBoundaryData();
+            temp11.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp11.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp11.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp11.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
             //***************************************************//
             Init(EBiome.Forest, startingPOS, tileBoundaryDataList);
         }
 
     }
-    void GenerateTile(Vector3 startingPOS)
+    void GenerateTile(/*Vector3 startingPOS*/)
     {
-        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
+        //Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         for (int i = 0; i < tileBoundaryDataList.Count; i++)
         {
-            Vector3 spawnPOS = startingPOS;
-            spawnPOS.z = i * size.z;
+            //Vector3 spawnPOS = startingPOS;
+            //spawnPOS.z = i * size.z;
             foreach (var tile in tileBoundaryDataList[i])
             {
-                tile.tile.transform.position = spawnPOS;
-                CreateBoundarySpline(tile, size);
-                spawnPOS.x += size.x;
+                //tile.tile.transform.position = spawnPOS;
+                CreateBoundarySpline(tile/*, size*/);
+                //spawnPOS.x += size.x;
             }
         }
     }
-    void CreateBoundarySpline(STileBoundaryData data, Vector3 size)
+    void CreateBoundarySpline(STileBoundaryData data/*, Vector3 size*/)
     {
+        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
 
@@ -1234,6 +1289,7 @@ public class TileGenerator : MonoBehaviour
     }
     void CreateEnviromentBox(STileBoundaryData tile)
     {
+        
         Vector3 tileSize = CalculatePrefabSize(tile.tile);
         float edgeDistanceZ = ((tileSize.z * 0.18f));
         float edgeDistanceX = ((tileSize.x * 0.18f));
@@ -1292,7 +1348,7 @@ public class TileGenerator : MonoBehaviour
 
             envAreaList.Add(envArea);
         }
-        if (enviromentDataList.Count <= 0)
+        if (enviromentDataList.Count <= 0 || boxList.Length<=0)
             return;
 
         foreach (var envData in enviromentDataList)
@@ -1327,8 +1383,9 @@ public class TileGenerator : MonoBehaviour
                         positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
-
-                placedObjectList.Add(Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform));
+                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform);
+                envObject.transform.SetParent(tile.tile.transform);
+                placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
 
