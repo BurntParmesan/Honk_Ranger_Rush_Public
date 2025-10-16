@@ -224,7 +224,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public float dashCooldownDuration = 0.75f;
     private float dashTimer;
     private Vector3 playerForwardVector;
-    public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
+    public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
     private float currentDashingTimer = 0.0f;
     public float dashDuration = 0.5f;
 
@@ -345,6 +345,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         attackState = E_AttackState.Idle;
         GameObject particles = transform.GetChild(1).gameObject;
         particleSystem = particles.GetComponent<ParticleSystem>();
+        particleSystem.Stop();
 
     }
 
@@ -365,7 +366,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         // Draw debug stuff
         Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
         RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
+        Vector3 dashPosition = transform.position + playerForwardVector * dashDistance;
         if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
         {
             dashPosition = hit.point;
@@ -516,11 +517,19 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerVelocity = localVelocity + GroundVelocity;
 
             //Debug particle effects
-            Debug.Log("Particles Yay"); 
+            if (particleSystem.isStopped)
+            {
+                particleSystem.Play();
+                Debug.Log("Particles Yay");
+            }
         }
         else
         {
-            Debug.Log("Particles STOPPED");
+            if (particleSystem.isPlaying)
+            {
+                particleSystem.Stop();
+                Debug.Log("Particles STOPPED");
+            }
         }
 
         ApplyVelocity();
@@ -913,15 +922,15 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             if (inventorySlotA.isOccupied())
             {
 
-            WeaponBase usedWeapon = inventorySlotA.StoredItem as WeaponBase;
-            
-            attackTimer += Time.deltaTime;
-            if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
-            {
-                attackState = E_AttackState.Idle;
-            }
+                WeaponBase usedWeapon = inventorySlotA.StoredItem as WeaponBase;
 
-            OnAttack(usedWeapon);
+                attackTimer += Time.deltaTime;
+                if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
+                {
+                    attackState = E_AttackState.Idle;
+                }
+
+                OnAttack(usedWeapon);
             }
             else
             {
@@ -995,12 +1004,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
 
-        Vector3 playerForward =ranger.transform.forward;
+        Vector3 playerForward = ranger.transform.forward;
         playerForward.y = 0;
         Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
         Ray r = new Ray(transform.position, playerForward);
-            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-            {
+        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+        {
             if (hit.collider != null)
             {
                 GameObject hitObject = hit.collider.gameObject;
