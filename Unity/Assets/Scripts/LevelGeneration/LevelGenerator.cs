@@ -912,29 +912,34 @@ public class LevelGenerator : MonoBehaviour
             return 1;
         Vector2 roomDimensions = bossRoomData.roomDimensions;
         GameObject bossPrefab = bossRoomData.bossPrefab;
-        int numberOfTiles = (int)roomDimensions.x * (int)roomDimensions.y + 1;
+
+        //used to create the entrance tile
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
-        entranceTile.transform.localScale = new Vector3(1,1,1);
+        entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
 
+        //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));
         float z = entranceTile.transform.position.z + tileSize.z;
 
+        //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
-
         openingsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.South);
 
+        //create room
         List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
+
+        //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;
         spawnBoss(bossPrefab,bossPOS);
+
         return 0;
     }
-
     BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
     {
         foreach (var data in bossRoomList)
@@ -953,7 +958,6 @@ public class LevelGenerator : MonoBehaviour
         GameObject boss = Instantiate(bossToSpawn, spawnPOS, Quaternion.identity);
         boss.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
     }
-
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
         Vector3 size = new Vector3();
