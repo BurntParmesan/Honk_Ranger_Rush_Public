@@ -109,7 +109,7 @@ public class LevelGenerator : MonoBehaviour
 {
 
     LevelData levelData;
-
+    [SerializeField] GameObject TempRestRoomSign;
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
@@ -353,12 +353,12 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-                
+                return GenerateRestLevel();
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
             case ENodeType.Rest:
-                return GenerateNormalCombatLevel();//TODO switch to Rest
+                return GenerateRestLevel();//TODO switch to Rest
             case ENodeType.TimeTrial:
                 break;
             case ENodeType.Puzzle:
@@ -957,6 +957,38 @@ public class LevelGenerator : MonoBehaviour
         
         GameObject boss = Instantiate(bossToSpawn, spawnPOS, Quaternion.identity);
         boss.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+    }
+    int GenerateRestLevel()
+    {
+        Vector2 entranceRoomDimensions = new Vector2(3,2);
+
+        //used to create the entrance tile
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
+        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
+
+        //calculate tile size and starting position
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(entranceRoomDimensions.x / 2));
+        float z = entranceTile.transform.position.z + tileSize.z;
+
+        //list used to tell CreateRoom where the room should have an opening
+        Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        openingsList.Add(new Vector2(1, 0), ETileBoundaryCardinal.South);
+        openingsList.Add(new Vector2(0, 1), ETileBoundaryCardinal.West);
+        openingsList.Add(new Vector2(2, 1), ETileBoundaryCardinal.East);
+
+        //create room
+        List<GameObject> tileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), openingsList, new Vector3(m_tileScale, m_tileScale, m_tileScale));
+        Vector3 signPOS = tileList[4].transform.position;
+        GameObject sign = Instantiate(TempRestRoomSign, signPOS, Quaternion.identity);
+    
+
+        return 0;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
