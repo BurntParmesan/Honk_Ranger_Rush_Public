@@ -86,18 +86,19 @@ using Unity.VisualScripting;
 // Ver. 0.19: 12/10/2025: Samuel Hogan
 // + Added basic branch generation *NOTE: IT WAS NOT COMPLETED*
 //
-// Ver. 0.20: 15/10/2025: Samuel Hogan
+// Ver. 0.20: 15/10/2025: Filipe Botelho
+// + GenerateBossLevel, SelectBossRoomDataScriptableObject,spawnBoss,CalculatePrefabSize all added to generate the boss level
+//
+// Ver. 0.21: 15/10/2025: Samuel Hogan
 // + Fixed and restructured Level Generation, now uses multiple funcitons
 // + Implemented straight line branches generating from critical path
 // - removed vast swathes of commented out code
 //
-// Ver. 0.21: 16/10/2025: Samuel Hogan
+// Ver. 0.22: 16/10/2025: Samuel Hogan
 // + minor bug fixes
 // + corrected logic for arguments send to levelTile.GetOpenJoint function when choosing branch locations
 // TODO GenerateBossLevel() started put switching to diffrent task
 //
-// Ver. 0.18: 15/10/2025: Filipe Botelho
-// + GenerateBossLevel, SelectBossRoomDataScriptableObject,spawnBoss,CalculatePrefabSize all added to generate the boss level
 //
 
 public struct Branch

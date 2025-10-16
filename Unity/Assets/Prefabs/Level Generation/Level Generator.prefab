@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  levelData: {fileID: 0}
   levelTypesList:
   - nodeType: 0
     levelData: {fileID: 11400000, guid: 2c98d3e06e4f8ad42a33a579042fc42c, type: 2}
@@ -63,6 +64,8 @@ MonoBehaviour:
   m_maxTurnCount: 10
   m_minBranchCount: 0
   m_maxBranchCount: 3
+  m_minBranchLength: 2
+  m_maxBranchLength: 5
   m_minBranchDepth: 0
   m_maxBranchDepth: 2
   m_difficulty: 1
@@ -70,7 +73,7 @@ MonoBehaviour:
   m_numberOfTurns: 0
   m_numberOfBranches: 0
   m_tileScale: 1
-  temp_generateSnakeLevelOnStart: 1
+  temp_generateSnakeLevelOnStart: 0
   favourNorth: 0.5
   levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
 --- !u!114 &-4560493246688507911
@@ -85,12 +88,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  TestStraightTile: {fileID: 3262132304608807526, guid: 4313476069c6f074da2ddcc0cae13e91, type: 3}
-  TestCornerTile: {fileID: 3262132304608807526, guid: 78749bee3501da949a433d89a0608982, type: 3}
+  DEBUG_LOAD_TEST_LEVEL: 0
+  TestStraightTile: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
+  TestCornerTile: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
   TestTJunctionTile: {fileID: 654011613718907151, guid: a1222e3c29b65504982d19b037eae36b, type: 3}
   TestCrossTile: {fileID: 276868825442679444, guid: e934497c31ef0ed488071e087221dfba, type: 3}
-  TestDeadEndTile: {fileID: 8534726948956261341, guid: 4b6e63bde54905349990b89b7bfed8fc, type: 3}
-  TestEntranceTile: {fileID: 3262132304608807526, guid: edfa1017eb41d0b4eb1981879fa431fb, type: 3}
-  TestExitTile: {fileID: 3262132304608807526, guid: 53d96139a66091949b133292fc321b48, type: 3}
+  TestDeadEndTile: {fileID: 527815386466472354, guid: 8c47c1ea71768954a9ccaac4d4a456d4, type: 3}
+  TestEntranceTile: {fileID: 6327965108428241773, guid: 4399cbcd47303784699b606a494d6e83, type: 3}
+  TestExitTile: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
   RoomTilePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
   LevelExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
