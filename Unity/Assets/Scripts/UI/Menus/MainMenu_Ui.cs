@@ -101,6 +101,7 @@ public class MainMenu_Ui : MonoBehaviour
         AddAnimations();
     }
     //https://www.youtube.com/watch?v=uT6xzj6CWIc
+    //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
     private void AddAnimations()
     {
         //Play button animations
