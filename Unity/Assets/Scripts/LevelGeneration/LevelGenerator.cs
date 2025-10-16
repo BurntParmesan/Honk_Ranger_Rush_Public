@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.UI.GridLayoutGroup;
 using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
+using Unity.VisualScripting;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -84,11 +85,14 @@ using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 // Ver. 0.19: 12/10/2025: Samuel Hogan
 // + Added basic branch generation *NOTE: IT WAS NOT COMPLETED*
 //
-// Ver 0.20: 15/10/2025: Samuel Hogan
+// Ver. 0.20: 15/10/2025: Samuel Hogan
 // + Fixed and restructured Level Generation, now uses multiple funcitons
 // + Implemented straight line branches generating from critical path
 // - removed vast swathes of commented out code
 //
+// Ver. 0.21: 16/10/2025: Samuel Hogan
+// + minor bug fixes
+// + corrected logic for arguments send to levelTile.GetOpenJoint function when choosing branch locations
 // TODO GenerateBossLevel() started put switching to diffrent task
 
 public struct Branch
@@ -311,9 +315,9 @@ public class LevelGenerator : MonoBehaviour
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
             m_minTileCount <= 1 ||                      // make sure minimum length is at least 2
             m_minTurnCount > m_maxTurnCount ||          // make sure min and max are in the right order
-            m_maxTurnCount > m_maxTileCount  ||      // make sure there cannot be more turns than there are tiles
+            m_maxTurnCount > m_maxTileCount ||      // make sure there cannot be more turns than there are tiles
             m_minBranchCount > m_maxBranchCount ||      // make sure min and max are in the right oreder
-            m_maxBranchCount > m_minTileCount  ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
+            m_maxBranchCount > m_minTileCount * 2 ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
             m_minBranchDepth > m_maxBranchDepth ||      // make sure min and max are in the right order
             m_maxBranchDepth > m_minTileCount / 2 ||      // would result in a level being too wide compared to length
             m_minBranchLength > m_maxBranchLength)      // make sure that branch length min and max are in the correct order
@@ -429,16 +433,35 @@ public class LevelGenerator : MonoBehaviour
                 newBranch.branchPositions = new List<bool>();
                 newBranch.tiles = new List<LevelTile>();
                 ETileJointDirection branchDirection;
-                if(i < criticalPath.branchPositions.Count / 2)
+                int tileIndex = i;
+                if (i < criticalPath.branchPositions.Count / 2)
                 {
-                    branchDirection = criticalPath.tiles[i + 1].GetOpenJoint(1);
+                    branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
                 }
                 else
                 {
-                    branchDirection = criticalPath.tiles[i + 1].GetOpenJoint(2);
+                    // second side generation
+                    tileIndex -= (criticalPath.branchPositions.Count / 2);
+                    if (criticalPath.branchPositions[tileIndex] == true) // checks if the other side has already generated a branch
+                    {
+                        // if the other side has already been used, get the first open joint, it will be the last one available
+                        branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
+                    }
+                    else
+                    {
+                        branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(2);
+                    }
+
                 }
-                    CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, i + 1);
-                branches.Add(newBranch);
+                if (CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1))
+                {
+                    branches.Add(newBranch);
+                }
+                else
+                {
+                    // set the branch that was being looked at to false
+                    criticalPath.branchPositions[i] = false;
+                }
             }
         }
 
@@ -470,9 +493,9 @@ public class LevelGenerator : MonoBehaviour
 
         TileSelector.SetLevel(level);
 
-        for(int outer = 0; outer < branches.Count; outer++)
+        for (int outer = 0; outer < branches.Count; outer++)
         {
-            for(int inner = 0; inner < branches[outer].tiles.Count; inner++)
+            for (int inner = 0; inner < branches[outer].tiles.Count; inner++)
             {
                 level.AddTile(branches[outer].tiles[inner].GetMapXPos(), branches[outer].tiles[inner].GetMapZPos(), branches[outer].tiles[inner]);
             }
@@ -567,7 +590,7 @@ public class LevelGenerator : MonoBehaviour
             branch.branchPositions = new List<bool>();
         }
 
-        if(isTurns == false)
+        if (isTurns == false)
         {
             int bp = 0;
             bp++;
@@ -657,9 +680,9 @@ public class LevelGenerator : MonoBehaviour
             success = true; // bool must be reset each attempt
 
             level.InitializeLevel(m_numberOfTiles);
-            Vector2Int nextTile = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
+            Vector2Int nextTile = /*new*/ Vector2Int.zero;// ((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2);
             level.CachePosition(nextTile.x, nextTile.y); // first position is fixed as center of map
-            IncrementTile(ref nextTile, direction);
+            //IncrementTile(ref nextTile, direction);
 
             ETileJointDirection lastDirection = direction;
 
@@ -880,8 +903,9 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    public void CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
+    public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
     {
+
         int numberOfTiles = (int)Random.Range(m_minBranchCount, m_maxBranchCount);
 
         ETileJointDirection lastDirection;
@@ -889,6 +913,7 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int nextTile = new Vector2Int(parentBranch.tiles[originTileIndex].GetMapXPos(), parentBranch.tiles[originTileIndex].GetMapZPos());
 
         IncrementTile(ref nextTile, direction);
+
         if (level.CheckPosition(nextTile.x, nextTile.y))
         {
             level.CachePosition(nextTile.x, nextTile.y);
@@ -925,11 +950,20 @@ public class LevelGenerator : MonoBehaviour
                 }
                 else
                 {
-                    break;
+                    return true;
                 }
             }
+            return true;
 
         }
+        else
+        {
+            // set this branch location on parent branch to be false, as it failed to generate
+
+            int bp = 0;
+            bp++;
+        }
+        return false;
 
     }
     public int GenerateBossLevel()

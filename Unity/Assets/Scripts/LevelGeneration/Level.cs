@@ -105,7 +105,7 @@ public class Level : MonoBehaviour
 
     public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
     {
-        float Offset = Tiles[0].TileSize * TileSpaceCacheRootSize * tileScale; // truncating is intentional
+        float Offset = Tiles[0].TileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
         foreach (var Tile in Tiles)
         {
             //Tile.transform.position = 
@@ -151,6 +151,8 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
+        x += TileSpaceCacheRootSize / 2;
+        y += TileSpaceCacheRootSize / 2;
         if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
         {
             int bp = 5;
@@ -192,6 +194,8 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
+        x += TileSpaceCacheRootSize / 2;
+        y += TileSpaceCacheRootSize / 2;
         if (TileSpaceCache[x, y])
         {
             return false;
