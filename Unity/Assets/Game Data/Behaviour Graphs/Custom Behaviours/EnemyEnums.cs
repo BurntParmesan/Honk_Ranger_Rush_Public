@@ -25,5 +25,6 @@ public enum EEnemyAggressionState
     Passive,
     Alert,
     Pursuing,
+    Attacking
 }
 
