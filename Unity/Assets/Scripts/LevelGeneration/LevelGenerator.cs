@@ -1,11 +1,12 @@
-using TMPro.EditorUtilities;
 using NUnit.Framework;
 using System.Collections.Generic;
+using TMPro.EditorUtilities;
+using Unity.VisualScripting;
 using UnityEngine;
-using static UnityEngine.UI.GridLayoutGroup;
+using static TreeEditor.TreeEditorHelper;
 using static UnityEditor.PlayerSettings;
 using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
-using Unity.VisualScripting;
+using static UnityEngine.UI.GridLayoutGroup;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -97,10 +98,16 @@ using Unity.VisualScripting;
 // Ver. 0.22: 16/10/2025: Samuel Hogan
 // + minor bug fixes
 // + corrected logic for arguments send to levelTile.GetOpenJoint function when choosing branch locations
-// TODO GenerateBossLevel() started put switching to diffrent task
 //
+// Ver. 0.23: 16/10/2025: Filipe Botelho
+// + removed public from memeber variables to ensure we are using the SO data
+// + added m_minBranchLength = levelData.minBranchLength m_maxBranchLength = levelData.maxBranchLength
+// + added init to on start for temp_generateSnakeLevelOnStart
+// + added current biome to tile
+// + moved IncrementTile after the tile is added to the list to fix the position of the exit tile
+// + added && success to add the exit tile
+// + fixed the create boss room to just pass the tile to ChooseLevelTilePrefab
 //
-
 public struct Branch
 {
     public bool isCriticalPath;
@@ -137,27 +144,27 @@ public class LevelGenerator : MonoBehaviour
 
     //public GameObject StraightTilePrefab;
 
-    public uint m_minTileCount = 7;
-    public uint m_maxTileCount = 15;
+    uint m_minTileCount;
+    uint m_maxTileCount;
 
-    public uint m_minTurnCount = 0;
-    public uint m_maxTurnCount = 10;
+    uint m_minTurnCount;
+    uint m_maxTurnCount;
 
-    public uint m_minBranchCount = 0;
-    public uint m_maxBranchCount = 3;
+    uint m_minBranchCount;
+    uint m_maxBranchCount;
 
-    public uint m_minBranchLength = 2;
-    public uint m_maxBranchLength = 5;
+    uint m_minBranchLength;
+    uint m_maxBranchLength;
 
-    public uint m_minBranchDepth = 0;
-    public uint m_maxBranchDepth = 2;
+    uint m_minBranchDepth;
+    uint m_maxBranchDepth;
 
-    public uint m_difficulty = 1;
+    uint m_difficulty;
 
 
-    public int m_numberOfTiles;
-    public int m_numberOfTurns;
-    public int m_numberOfBranches;
+    int m_numberOfTiles;
+    int m_numberOfTurns;
+    int m_numberOfBranches;
 
     public float m_tileScale = 1.0f;
 
@@ -190,6 +197,9 @@ public class LevelGenerator : MonoBehaviour
 
             m_minBranchDepth = levelData.minBranchDepth;
             m_maxBranchDepth = levelData.maxBranchDepth;
+
+            m_minBranchLength = levelData.minBranchLength;
+            m_maxBranchLength = levelData.maxBranchLength;
         }
     }
 
@@ -228,6 +238,7 @@ public class LevelGenerator : MonoBehaviour
 
         if (temp_generateSnakeLevelOnStart)
         {
+            Init(ENodeType.NormalCombat, EBiome.Forest);
             int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
             if (errorCode == 0)
             {
@@ -294,7 +305,6 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-                
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
@@ -522,13 +532,14 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = 1.0f;
         }
-
+        
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
+            level.Tiles[i].biome = currentBiome;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
-
+        
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale);
 
@@ -733,7 +744,7 @@ public class LevelGenerator : MonoBehaviour
                     if (level.CheckPosition(nextTile.x, nextTile.y, direction))
                     {
                         level.CachePosition(nextTile.x, nextTile.y);
-                        IncrementTile(ref nextTile, direction);
+                        //IncrementTile(ref nextTile, direction);
                     }
                     else
                     {
@@ -808,7 +819,7 @@ public class LevelGenerator : MonoBehaviour
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
                         {
                             level.CachePosition(nextTile.x, nextTile.y);
-                            IncrementTile(ref nextTile, dirToCheck);
+                            //IncrementTile(ref nextTile, dirToCheck);
                             posIsFree = true;
                             direction = dirToCheck;
                         }
@@ -829,16 +840,17 @@ public class LevelGenerator : MonoBehaviour
                         break;
                     }
                 }
-
+                
                 newTile.SetSide(direction, ETileJointType.TileToTile);
                 newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
                 branch.tiles.Add(newTile);
-
+                IncrementTile(ref nextTile, direction);
 
             }
 
+            //IncrementTile(ref nextTile, direction);
             // create the exit tile
-            if (level.CheckPosition(nextTile.x, nextTile.y))
+            if (level.CheckPosition(nextTile.x, nextTile.y) && success)
             {
                 level.CachePosition(nextTile.x, nextTile.y);
                 LevelTile exitTile = new LevelTile();
@@ -853,7 +865,7 @@ public class LevelGenerator : MonoBehaviour
             {
                 success = false;
             }
-        } while (success == false);
+        } while (success == false);//TODO have a limited attempts
 
     }
 
@@ -996,9 +1008,12 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
-        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        LevelTile entranceTile = new LevelTile();
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile.biome = currentBiome;
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
-
+        
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));

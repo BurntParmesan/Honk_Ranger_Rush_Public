@@ -14,6 +14,9 @@ public class LevelData : ScriptableObject
     public uint minBranchCount = 0;
     public uint maxBranchCount = 3;
 
+    public uint minBranchLength = 2;
+    public uint maxBranchLength = 5;
+
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
 

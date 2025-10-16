@@ -12,12 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ee63afe16fba1f4e8ae264504963704, type: 3}
   m_Name: NormalCombat_LevelData
   m_EditorClassIdentifier: 
-  biome: 0
   minTileCount: 7
   maxTileCount: 15
-  minTurnCount: 0
+  minTurnCount: 1
   maxTurnCount: 10
-  minBranchCount: 0
+  minBranchCount: 1
   maxBranchCount: 3
+  minBranchLength: 2
+  maxBranchLength: 5
   minBranchDepth: 0
   maxBranchDepth: 2

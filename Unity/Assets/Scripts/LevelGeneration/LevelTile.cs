@@ -34,7 +34,11 @@ using UnityEngine;
 //
 // Ver. 0.08: 15/10/2025: Samuel Hogan
 // + Added CalculateConerOrientation function
-
+//
+// Ver. 0.09: 15/10/2025: Filipe Botelho
+// + added get set to biome variable
+// + added more condition checks for CreateTileBoundary
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -73,7 +77,7 @@ public struct TileSide
 public class LevelTile : MonoBehaviour
 {
 
-    public float TileSize = 6;
+    public float TileSize = 10;
 
     TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North, JointType = ETileJointType.None };
     TileSide EastSide = new TileSide { Direction = ETileJointDirection.East, JointType = ETileJointType.None };
@@ -106,7 +110,7 @@ public class LevelTile : MonoBehaviour
 
     int Orientation;
 
-    public EBiome biome = EBiome.Forest;
+    public EBiome biome { get; set; }
 
     private int JointID;
 
@@ -496,7 +500,6 @@ public class LevelTile : MonoBehaviour
     public void SetTile(LevelTile tile)
     {
         TileSize = tile.TileSize;
-
         NorthSide = tile.NorthSide;
         EastSide = tile.EastSide;
         SouthSide = tile.SouthSide;
@@ -564,19 +567,19 @@ public class LevelTile : MonoBehaviour
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
         boundaryData.tile = roomTile;
         boundaryData.tileScale = tileScale;
-        if (NorthSide.JointType == ETileJointType.None)
+        if (NorthSide.JointType == ETileJointType.None || NorthSide.JointType == ETileJointType.Entrance || NorthSide.JointType == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
         }
-        if (SouthSide.JointType == ETileJointType.None)
+        if (SouthSide.JointType == ETileJointType.None || SouthSide.JointType == ETileJointType.Entrance || SouthSide.JointType == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
         }
-        if (EastSide.JointType == ETileJointType.None)
+        if (EastSide.JointType == ETileJointType.None || EastSide.JointType == ETileJointType.Entrance || EastSide.JointType == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
         }
-        if (WestSide.JointType == ETileJointType.None)
+        if (WestSide.JointType == ETileJointType.None || WestSide.JointType == ETileJointType.Entrance || WestSide.JointType == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
         }

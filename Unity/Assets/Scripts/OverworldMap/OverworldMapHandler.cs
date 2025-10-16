@@ -259,7 +259,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
         //TODO levelGen.m_difficulty  = (Node type + floor number)
         levelGen.Init(nodeType,currentBiome);
-        levelGen.GenerateNormalCombatLevel();
+        levelGen.GenerateLevel();
     }
     public void ToggleMap(ClickEvent clickEvent)
     {
