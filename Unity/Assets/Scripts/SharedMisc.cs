@@ -18,7 +18,12 @@
 // +Added custom arguments to default constructor
 // +Commented the stats so we understand what is and is not a percentage
 
-using ItemInterfaces;
+// Ver 0.0.6: 16/09/2025: Michael
+// +Refactored UpdateDamageData() function and moved it into EntityStats
+// +Forced IStats implementations to include an EntityStats
+// +Added DamageData to EntityStats class
+
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EditorStyles
@@ -103,19 +108,22 @@ namespace StatList
     public class EntityStats
     {
         //Stats
-        public int attackDamage;                        //The player's damage multiplier in game
-        public int attackExtraDamage;                   //The player's extra damage on top of base damage at runtime
-        public int attackSpeed;                         //Scalar for how fast the player's attacks happen
-        public int attackCriticalHitChance;             //Chance out of 100 the player will score a critical hit
-        public int defence;                             //The player's defense multiplier in game
-        public int health;                              //The player's current health in game
-        public int healthMax;                           //The player's maximum health at runtime
-        public int healthExtra;                         //The player's extra health on top of base health at runtime
-        public int healthRegenRate;                     //How fast the player's health regenerates in game
-        public int movementSpeed;                       //The player's speed multiplier in game
-        public int stamina;                             //The player's current stamina in game
-        public int staminaMax;                          //The player's maximum stamina at runtime
-        public int staminaRegenRate;                    //How fast the player's stamina regernates in game
+        public int attackDamage { get; set;}                                                                    //The player's damage multiplier in game
+        public int attackExtraDamage { get; set;}                                                               //The player's extra damage on top of base damage at runtime
+        public int attackSpeed { get; set;}                                                                     //Scalar for how fast the player's attacks happen
+        public int attackCriticalHitChance { get; set;}                                                         //Chance out of 100 the player will score a critical hit
+        public int defence { get; set;}                                                                         //The player's defense multiplier in game
+        public int health { get { return health; } set { health = Mathf.Clamp(value, 0, this.healthMax); } }    //The player's current health in game
+        public int healthMax { get; set;}                                                                       //The player's maximum health at runtime
+        public int healthExtra { get; set;}                                                                     //The player's extra health on top of base health at runtime
+        public int healthRegenRate { get; set;}                                                                 //How fast the player's health regenerates in game
+        public int movementSpeed { get; set;}                                                                   //The player's speed multiplier in game
+        public int stamina { get; set;}                                                                         //The player's current stamina in game
+        public int staminaMax { get; set;}                                                                      //The player's maximum stamina at runtime
+        public int staminaRegenRate { get; set;}                                                                //How fast the player's stamina regernates in game
+
+        //Other variables for entities to keep track of
+        public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
 
         //Default constructor
         public EntityStats(
@@ -147,6 +155,29 @@ namespace StatList
             stamina                                     = startStamina;
             staminaMax                                  = startStaminaMax;
             staminaRegenRate                            = startStaminaRegenRate;
+
+            activeAttacks = new List<DamageData>();
+        }
+
+        //Updates the damage data. Called by owner on Update()
+        public void UpdateDamageData()
+        {
+            //Don't bother if we've got no active attacks
+            if (activeAttacks == null || activeAttacks.Count == 0)
+                return;
+
+            foreach (DamageData attack in activeAttacks)
+            {
+                if (attack.AttackIntervalTick())
+                {
+                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
+                }
+
+                if (attack.AttackDurationTick())
+                {
+                    activeAttacks.Remove(attack);
+                }
+            }
         }
     }
 
