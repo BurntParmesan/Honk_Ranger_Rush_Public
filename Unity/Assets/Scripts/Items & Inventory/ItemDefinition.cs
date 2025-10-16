@@ -17,14 +17,21 @@ public class ItemDefinition : ScriptableObject
     public string itemName;
     public string itemDescription;
     public Sprite itemIcon;
-    public EItemType itemType = EItemType.Standard;
+    public EStackType itemType = EStackType.Standard;
     public GameObject itemPrefab;
 }
 
 [System.Serializable]
-public enum EItemType
+public enum EStackType
 {
     None, 
-    Standard,
+    Stackable,
+    Unstackable 
+}
+
+public enum EItemType 
+{ 
+    None, 
+    Weapon, 
     Consumable
 }

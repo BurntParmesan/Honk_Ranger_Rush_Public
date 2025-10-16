@@ -62,8 +62,8 @@ public class CameraController : MonoBehaviour
 
         //rotateAroundTarget = input.actions["RotateAroundTarget"];
         //rotateAroundTarget.AddCompositeBinding("OneModifier")
-        //    .With("Binding", "<Mouse>/delta")
-        //    .With("Modifier", "<Mouse>/rightButton");
+        //.With("Binding", "<Mouse>/delta")
+        //.With("Modifier", "<Mouse>/rightButton");
 
         // Establish starting position of Camera
         //Vector3 startingPosition = targetPosition;

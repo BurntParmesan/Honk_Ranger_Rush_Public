@@ -133,21 +133,28 @@ public class PlayerInstance : IHealth
     //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
     public void UpdateDamage()
     {
-        if (activeAttacks.Count == 0)
+        if (activeAttacks == null)
+        {
+            return;
+        }
+
+        else if (activeAttacks.Count == 0)
+        {
             return;
 
-        foreach (DamageData attack in activeAttacks)
-        {
-            if (attack.AttackIntervalTick())
-            {
-                this.Damage(attack);
-            }
-
-            if (attack.AttackDurationTick())
-            {
-                activeAttacks.Remove(attack);
-            }
         }
+        foreach (DamageData attack in activeAttacks)
+            {
+                if (attack.AttackIntervalTick())
+                {
+                    this.Damage(attack);
+                }
+
+                if (attack.AttackDurationTick())
+                {
+                    activeAttacks.Remove(attack);
+                }
+            }
     }
 
     //Add a new attack to the list of active attacks if it is not already present

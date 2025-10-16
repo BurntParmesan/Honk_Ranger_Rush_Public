@@ -35,11 +35,12 @@ using System.Collections.Generic;
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] private ItemInstance? itemInstance = null;
-    [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
-    [SerializeField] public ItemInstance? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
-    [SerializeField] public List<ItemInstance?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
+    [SerializeField] private object? itemInstance = null;
+    [SerializeField] private List<object?> itemInstances = new List<object?>();
+    [SerializeField] public object? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
+    [SerializeField] public List<object?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
     [SerializeField] public EItemType itemType;
+    [SerializeField] public EStackType stackType;
     public int maxStack = 1;
 
     //Constructor for an inventory slot
@@ -50,8 +51,9 @@ public class InventorySlot
         maxStack = maxstack;
 
         //If we can stack more than one item, this is a consumable slot
-        if (maxStack > 1)   { itemType = EItemType.Consumable;  }
-        else                { itemType = EItemType.Standard;    }
+        if (maxStack > 1)   { stackType = EStackType.Stackable;  }
+        else                { stackType = EStackType.Unstackable;    }
+        
     }
 
     //Initialize the inventory slot
@@ -63,7 +65,7 @@ public class InventorySlot
             itemInstance = null;
         }
         //If we can put multiple things in this inventory slot, we'll use a list of itemInstances. There is no initialization
-        itemInstances = new List<ItemInstance?>();
+        itemInstances = new List<object?>();
     }
 
     //Do we have room in this inventory slot? 
@@ -76,7 +78,8 @@ public class InventorySlot
         {
             try
             {
-                if (itemInstance.Definition == null)
+                ItemInstance instance = itemInstance as ItemInstance;
+                if (instance.Definition == null)
                     return false;
                 else
                     return true;
@@ -105,6 +108,7 @@ public class InventorySlot
         if (maxStack == 1)
         {
             itemInstance = newItem.Data();
+            
         }
 
         else if (maxStack > 1)
@@ -121,7 +125,9 @@ public class InventorySlot
 
         //Attach the item to the player's hand, instantiate it
         GameObject playerHand = gameManager.playerInstance.playerScript.playerHand.gameObject;
-        GameObject equippedItem = GameObject.Instantiate(itemInstance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
+
+        ItemInstance instance = itemInstance as ItemInstance;
+        GameObject equippedItem = GameObject.Instantiate(instance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());

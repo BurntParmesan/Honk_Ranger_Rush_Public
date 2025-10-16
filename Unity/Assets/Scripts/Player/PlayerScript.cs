@@ -176,8 +176,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public CapsuleCollider CapsuleCollider;
 
     //Player Class
-    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
-    private PlayerClass playerClass;
+    //public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
+    //private PlayerClass playerClass;
 
     //For player movement
 
@@ -251,6 +251,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     // Combat Variables //
     bool hasFired = false;
+    WeaponInstance ActiveWeapon;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -309,18 +310,18 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         myPlayerInstance.playerScript = this;
 
         //Get the player's class from the playerInstance
-        if (playerClass == null && instance.PlayerClass != null)
-            playerClass = instance.PlayerClass;
-        else if (playerClass == null && instance.PlayerClass == null)
-        {
-            //DEBUG Temporary for PrototypeScene
-            playerClass = new DashClass(null);
-        }
+        //if (instance.playerClass == null && instance.PlayerClass != null)
+        //    playerClass = instance.PlayerClass;
+        //else if (playerClass == null && instance.PlayerClass == null)
+        //{
+        //    //DEBUG Temporary for PrototypeScene
+        //    playerClass = new DashClass(null);
+        //}
         ////Player class init
         //if (playerClass != null)
         //    playerClass.Init(instance.ClassScript);
-        else
-            Debug.Log("You done fuckd up -.- // playerClass was null");
+        //else
+            //Debug.Log("You done fuckd up -.- // playerClass was null");
 
 
         //Initialize Controls
@@ -367,9 +368,23 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             dashPosition = hit.point;
         }
         Debug.DrawLine(transform.position, dashPosition, Color.green);
-        playerClass.Update();
-
+        myPlayerInstance.PlayerClass.Update();
         myPlayerInstance.UpdateDamage();
+
+        // Call weapon update for equipped weapons
+        //if (inventorySlotA.StoredItem is WeaponInstance)
+        //{
+        //    inventorySlotA.StoredItem.UpdateItem();
+        //}        
+        try
+        {
+            WeaponInstance weaponInstance = new WeaponInstance(inventorySlotA.StoredItem.Definition, inventorySlotA.StoredItem.Definition as WeaponDefinition);
+            weaponInstance.Use();
+        }
+        catch
+        {
+            inventorySlotA.StoredItem.Use();
+        }
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -413,7 +428,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         {
             rigidbody.isKinematic = false;
         }
-        playerClass.FixedUpdate();
+        myPlayerInstance.PlayerClass.FixedUpdate();
     }
 
     //////////////////////////////////////////////////////////
@@ -556,10 +571,18 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("melee weapon");
-
-        // TODO: check if equipped item is weapon
-        inventorySlotA.StoredItem.Use();
+        //Debug.Log("melee weapon");
+        ItemInstance instance = inventorySlotA.StoredItem as ItemInstance;
+        try
+        {
+            WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
+            weaponInstance.Use();
+        }
+        catch
+        {
+            //ItemInstance instance = inventorySlotA.StoredItem as ItemInstance;
+            instance.Use();
+        }
 
         if (playerUI != null)
         {
@@ -586,7 +609,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         if (context.performed && dashTimer <= 0.0f)
         {
-            playerClass.UseAbility();
+            myPlayerInstance.PlayerClass.UseAbility();
             dashTimer = dashCooldownDuration;
         }
     }
@@ -850,120 +873,120 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     void UpdateAttackState()
     {
-        // Combat FSM 
-        if (attackState == E_AttackState.Idle)
-        {
-            //if checkweapon
-            //if primaryAttackTrigger
-            if (primaryAttackTriggered)
-            {
-                Debug.Log("PrimaryAttackTriggered");
-                primaryAttackTriggered = false;
-                if (weaponAlreadyDrawn)
-                {
-                    attackState = E_AttackState.MidAttack;
-                }
-                else
-                {
-                    attackState = E_AttackState.DrawingWeapon;
-                }
-            }
-            else if (secondaryAttackTriggered)
-            {
-                secondaryAttackTriggered = false;
-                if (weaponAlreadyDrawn)
-                {
-                    attackState = E_AttackState.MidAttack;
-                }
-                else
-                {
-                    attackState = E_AttackState.DrawingWeapon;
-                }
-            }
-        }
-        else if (attackState == E_AttackState.DrawingWeapon)
-        {
-            drawWeaponTimer += Time.deltaTime;
-            if (drawWeaponTimer >= drawWeaponSpeed)
-            {
-                drawWeaponTimer = 0;
-                attackState = E_AttackState.MidAttack;
-            }
+        //Combat FSM
+        //if (attackState == E_AttackState.Idle)
+        //{
+        //    if checkweapon
+        //    if primaryAttackTrigger
+        //    if (primaryAttackTriggered)
+        //            {
+        //                Debug.Log("PrimaryAttackTriggered");
+        //                primaryAttackTriggered = false;
+        //                if (weaponAlreadyDrawn)
+        //                {
+        //                    attackState = E_AttackState.MidAttack;
+        //                }
+        //                else
+        //                {
+        //                    attackState = E_AttackState.DrawingWeapon;
+        //                }
+        //            }
+        //            else if (secondaryAttackTriggered)
+        //            {
+        //                secondaryAttackTriggered = false;
+        //                if (weaponAlreadyDrawn)
+        //                {
+        //                    attackState = E_AttackState.MidAttack;
+        //                }
+        //                else
+        //                {
+        //                    attackState = E_AttackState.DrawingWeapon;
+        //                }
+        //            }
+        //}
+        //else if (attackState == E_AttackState.DrawingWeapon)
+        //{
+        //    drawWeaponTimer += Time.deltaTime;
+        //    if (drawWeaponTimer >= drawWeaponSpeed)
+        //    {
+        //        drawWeaponTimer = 0;
+        //        attackState = E_AttackState.MidAttack;
+        //    }
 
-        }
-        else if (attackState == E_AttackState.MidAttack)
-        {
-            if (inventorySlotA.isOccupied())
-            {
+        //}
+        //else if (attackState == E_AttackState.MidAttack)
+        //{
+        //    if (inventorySlotA.isOccupied())
+        //    {
 
-                WeaponInstance usedWeapon = inventorySlotA.StoredItem as WeaponInstance;
-            
-            attackTimer += Time.deltaTime;
-            if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
-            {
-                attackState = E_AttackState.Idle;
-                hasFired = false;
-            }
+        //        WeaponInstance usedWeapon = inventorySlotA.StoredItem as WeaponInstance;
 
-            OnAttack(usedWeapon);
-            }
-            else
-            {
-                attackState = E_AttackState.Idle;
-            }
+        //        attackTimer += Time.deltaTime;
+        //        if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
+        //        {
+        //            attackState = E_AttackState.Idle;
+        //            hasFired = false;
+        //        }
 
-        }
+        //        OnAttack(usedWeapon);
+        //    }
+        //    else
+        //    {
+        //        attackState = E_AttackState.Idle;
+        //    }
+
+        //}
     }
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
-        playerForward.y = 0;
+        //playerForward.y = 0;
         //Debug.Log("Attack");
-        if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
-        {
-            RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-            Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
-            if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
-            {
-                GameObject hitObject = hitInfo.collider.gameObject;
-                //if collider belongs to enemy, send signal to take damage
-                EnemyInstance enemy;
-                try
-                {
-                    enemy = hitObject.GetComponent<EnemyInstance>();
-                }
-                catch
-                {
-                    return;
-                    //not an enemy! do nada
-                }
-                enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
-                Debug.Log("Enemy Hit");
-                attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
-            }
-            else
-            {
-                Debug.Log("No Enemy in Range");
-                //Didn't find anything in range, miss
-            }
-        }
-        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
-        {
-            // generate hit cone from vectors 30deg to either side of fwd
-        }
-        else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
-        {
-            if (hasFired == false)
-            {
-                Debug.Log("Fire Ranged");
-                ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
-                //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
-                activeWeapon.OnFire(ranger);
-                hasFired = true;
-            }
-            // spawn and shoot projectile from player.fwd
-        }
+        //if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
+        //{
+        //    RaycastHit hitInfo = new RaycastHit(); //stores raycast info
+        //    Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
+        //    if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
+        //    {
+        //        GameObject hitObject = hitInfo.collider.gameObject;
+        //        //if collider belongs to enemy, send signal to take damage
+        //        EnemyInstance enemy;
+        //        try
+        //        {
+        //            enemy = hitObject.GetComponent<EnemyInstance>();
+        //        }
+        //        catch
+        //        {
+        //            return;
+        //            //not an enemy! do nada
+        //        }
+        //        enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
+        //        Debug.Log("Enemy Hit");
+        //        attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
+        //    }
+        //    else
+        //    {
+        //        Debug.Log("No Enemy in Range");
+        //        //Didn't find anything in range, miss
+        //    }
+        //}
+        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
+        //{
+        //    // generate hit cone from vectors 30deg to either side of fwd
+        //}
+        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
+        //{
+        //    if (hasFired == false)
+        //    {
+        //        Debug.Log("Fire Ranged");
+        //        ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
+        //        //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
+        //        activeWeapon.OnFire(ranger);
+        //        hasFired = true;
+        //    }
+        //    // spawn and shoot projectile from player.fwd
+        //}
 
     }
 
@@ -971,6 +994,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     {
         try
         {
+            //WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
             WeaponDefinition attackThing = inventorySlotA.StoredItem.Definition as WeaponDefinition;
         }
         catch

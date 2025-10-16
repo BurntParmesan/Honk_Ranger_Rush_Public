@@ -72,14 +72,16 @@ public class WeaponInstance : ItemInstance
         ammoPrefab = weaponDefinition.ammoPrefab;
         switchTimer = 0;
         chargeTimer = 0;
+        state = E_WeaponState.Resting;
     }
 
-    public void Update()
+    override public void UpdateItem()
     {
+        Debug.Log("Update");
         if (state == E_WeaponState.Resting)
         {
             //TODO: need to have event that player can call to set attacktrigger to true
-
+            //Debug.Log("Rest");
             if (attackTriggered) 
             {
                 SetState(E_WeaponState.Charging);
@@ -133,20 +135,24 @@ public class WeaponInstance : ItemInstance
 
         if(newState == E_WeaponState.Charging)
         {
+            Debug.Log("Setstate Charging");
             attackTriggered = false;
             chargeTimer = 0;
             //TODO: charging animation
         }
         else if (newState == E_WeaponState.Attacking)
         {
+            Debug.Log("Setstate Attacking");
             //TODO: trigger attack animation
         }
         else if (newState == E_WeaponState.Resting)
         {
+            Debug.Log("Setstate Resting");
             //TODO: disable attack anim
         }
         else if (newState == E_WeaponState.Switching)
         {
+            Debug.Log("Setstate Switching");
             switchTimer = 0;
         }
 
@@ -154,6 +160,7 @@ public class WeaponInstance : ItemInstance
 
     public override void Use()
     {
+        Debug.Log("Use()");
         attackTriggered = true;
     }
 
@@ -174,19 +181,15 @@ public class WeaponInstance : ItemInstance
         {
             GameObject hitObject = hitInfo.collider.gameObject;
             IHealth targetHealth;
-            try
+            if (hitObject.TryGetComponent<IHealth>(out targetHealth))
             {
-                //getcomponent ihealth from hitobject
-                targetHealth = hitObject.GetComponent<IHealth>();
-                //enemy = hitObject.GetComponent<EnemyInstance>();
-            }
-            catch
-            {
-                return;
-                //not an enemy! do nada
-            }
-            targetHealth.Damage(damageData.CreateCopy()); // add any player damage buffs here!
-            Debug.Log("Enemy Hit");
+                targetHealth.Damage(damageData.CreateCopy()); // add any player damage buffs here!
+                Debug.Log("Enemy Hit");
+            }  
+        }
+        else
+        {
+            Debug.Log("No Enemy in Range");
         }
 
     }

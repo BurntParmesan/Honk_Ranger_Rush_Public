@@ -41,7 +41,8 @@ public class ItemInstance
     public int ItemDurability { get { return itemDurability; } }
     public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
 
-    virtual public void Use() { }
+    virtual public void Use() { Debug.Log("Use Abstract"); }
+    virtual public void UpdateItem() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed
@@ -55,6 +56,7 @@ public class ItemInstance
     {
         Init(definition);
     }
+
 
     public ItemInstance Data()
     {
