@@ -100,7 +100,7 @@ public class MainMenu_Ui : MonoBehaviour
         //Initializing Animations
         AddAnimations();
     }
-
+    //https://www.youtube.com/watch?v=uT6xzj6CWIc
     private void AddAnimations()
     {
         //Play button animations
