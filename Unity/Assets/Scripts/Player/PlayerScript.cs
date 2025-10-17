@@ -323,6 +323,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
             Debug.Log("You done fuckd up -.- // playerClass was null");
 
+        GameObject connector = GameObject.FindAnyObjectByType<VFXConnector>().gameObject;
+        connect = connector.GetComponent<VFXConnector>();
+        connect.Init(this);
 
         //Initialize Controls
 
@@ -419,8 +422,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             rigidbody.isKinematic = false;
         }
         playerClass.FixedUpdate();
+        connect.UpdatePos(this);
     }
-
+    VFXConnector connect;
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -516,21 +520,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
             playerVelocity = localVelocity + GroundVelocity;
 
-            //Debug particle effects
-            if (particleSystem.isStopped)
-            {
-                particleSystem.Play();
-                Debug.Log("Particles Yay");
-            }
+
         }
-        else
-        {
-            if (particleSystem.isPlaying)
-            {
-                particleSystem.Stop();
-                Debug.Log("Particles STOPPED");
-            }
-        }
+
 
         ApplyVelocity();
     }
