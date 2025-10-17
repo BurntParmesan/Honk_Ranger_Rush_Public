@@ -5,7 +5,7 @@ using System;
 using Unity.VisualScripting;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
-using static PlayerScript;
+using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
 
 // File Created: 12/09/2025
@@ -212,7 +212,7 @@ public class GameUIController : MonoBehaviour
             case InputUserChange.ControlSchemeChanged:
                 if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
                 {
-                    SetKeyBinds(ControllerType.KeyBoardMouse);
+                    SetKeyBinds(ControllerType.KeyboardMouse);
                 }
                 else
                 {
@@ -228,7 +228,7 @@ public class GameUIController : MonoBehaviour
                 }
                 else
                 {
-                    SetKeyBinds(ControllerType.KeyBoardMouse);
+                    SetKeyBinds(ControllerType.KeyboardMouse);
                 }
                 break;
         }
@@ -420,7 +420,7 @@ public class GameUIController : MonoBehaviour
                 EquipSlotBButton.style.display = DisplayStyle.None;
             }
             TossItemButton.style.display = DisplayStyle.Flex;
-            ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.Flex;
+            ItemDescriptionContainer.Q("name").style.display = DisplayStyle.Flex;
             ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.Flex;
             IsSelectedItemFromEquipmentSlot = FromEquipmentSlot;
         }
@@ -435,7 +435,7 @@ public class GameUIController : MonoBehaviour
     {
         SelectedItem = null;
         IsSelectedItemFromEquipmentSlot = false;
-        ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.None;
+        ItemDescriptionContainer.Q("name").style.display = DisplayStyle.None;
         ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.None;
 
         UseItemButton.style.display = DisplayStyle.None;

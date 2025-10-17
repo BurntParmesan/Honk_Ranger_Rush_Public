@@ -175,24 +175,24 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void Class1Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new DashClass(DashPreset);
+        manager.playerInstance.playerClass = new DashClass(DashPreset);
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ShieldClass(ShieldPreset);
+        manager.playerInstance.playerClass = new ShieldClass(ShieldPreset);
 
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new StealthClass(StealthPreset);
+        manager.playerInstance.playerClass = new StealthClass(StealthPreset);
 
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ParryClass(ParryPreset);
+        manager.playerInstance.playerClass = new ParryClass(ParryPreset);
 
         SceneTransition();
     }

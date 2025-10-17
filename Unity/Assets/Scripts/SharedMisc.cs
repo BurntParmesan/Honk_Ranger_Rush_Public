@@ -23,6 +23,9 @@
 // +Forced IStats implementations to include an EntityStats
 // +Added DamageData to EntityStats class
 
+// Ver 0.0.7: 17/09/2025: Michael
+// +Added enum for Item Types so that it can be accessed and expanded from anywhere
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -105,6 +108,7 @@ namespace StatList
         purple,
     }
 
+    [System.Serializable]
     public class EntityStats
     {
         //Stats
@@ -194,5 +198,18 @@ namespace StatList
         public const int baseMovementSpeed        = 100;//Scalar for the player's movement speed at a baseline of 100%
         public const int baseStaminaMax           = 100;//The player's maximum stamina at runtime
         public const int baseStaminaRegenRate     = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+    }
+}
+
+//Namespace for item types
+namespace ItemsGeneric
+{
+    [System.Serializable]
+    public enum EItemType
+    {
+        None, 
+        Generic,
+        Weapon,
+        Consumable
     }
 }

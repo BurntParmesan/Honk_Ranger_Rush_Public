@@ -40,9 +40,9 @@ public class ItemSpawner : MonoBehaviour
     }
 
     //Spawns an item using the name of an item from this spawner's internal list
-    public void Spawn(string itemName, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
     {
-        ItemDefinition item = GetItemByName(itemName);
+        ItemDefinition item = GetItemByName(name);
         if (item != null)
         {
             for (int i = 0; i < quantity; i++)
@@ -96,7 +96,7 @@ public class ItemSpawner : MonoBehaviour
     {
         foreach (ItemDefinition item in items)
         {
-            if (item.itemName == name) return item;
+            if (item.name == name) return item;
         }
         
         return null;

@@ -7,16 +7,18 @@
 
 using PrimordialInterfaces;
 using StatList;
+using UnityEngine;
 
 //A basic entity in the game which has properties everyone can enjoy
 public class HonkEntity : IStats, IHealth
 {
     ///                 IStats Implementation              ///
-    private EntityStats entityStats;
+    protected EntityStats entityStats;
     virtual public EntityStats EntityStats()                { return entityStats;                           }
 
     ///                 IHealth Implementation             ///
     virtual public void SetHealth(int amount)               { entityStats.health = amount;                  }
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
+    virtual public void Die()                               {                                               }   
 }
