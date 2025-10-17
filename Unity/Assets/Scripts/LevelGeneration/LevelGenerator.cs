@@ -110,7 +110,8 @@ public class LevelGenerator : MonoBehaviour
 
     LevelData levelData;
     [SerializeField] GameObject TempRestRoomSign;
-    [SerializeField] GameObject TempRestRoomSmokeWall;
+    [SerializeField] GameObject TempRestRoomBrigedTile;
+
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
@@ -973,7 +974,7 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
-        entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
+        entranceTile.transform.localScale = tileScale;
 
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
@@ -993,17 +994,19 @@ public class LevelGenerator : MonoBehaviour
 
         Vector3 smoke1pos = entranceRoomTileList[entranceRoomTileList.Count-1].transform.position;
         smoke1pos.x += tileSize.x/2;
-        GameObject smoke1 = Instantiate(TempRestRoomSmokeWall, smoke1pos, Quaternion.identity);
+        GameObject smoke1 = Instantiate(TempRestRoomBrigedTile, smoke1pos, Quaternion.identity);
         smoke1.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+        smoke1.transform.localScale = tileScale;
         OneWayBoxCollider owbc;
-        smoke1.TryGetComponent<OneWayBoxCollider>(out owbc);
+        owbc = smoke1.GetComponentInChildren<OneWayBoxCollider>();
         owbc.entryDirection.x = 1;
 
         Vector3 smoke2pos = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position;
         smoke2pos.x -= tileSize.x / 2;
-        GameObject smoke2 = Instantiate(TempRestRoomSmokeWall, smoke2pos, Quaternion.identity);
-        smoke2.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
-        smoke2.TryGetComponent<OneWayBoxCollider>(out owbc);
+        GameObject smoke2 = Instantiate(TempRestRoomBrigedTile, smoke2pos, Quaternion.identity);
+        smoke2.transform.rotation = Quaternion.AngleAxis(-90, Vector3.up);
+        smoke2.transform.localScale = tileScale;
+        owbc = smoke2.GetComponentInChildren<OneWayBoxCollider>();
         owbc.entryDirection.x = -1;
 
         //create path to items

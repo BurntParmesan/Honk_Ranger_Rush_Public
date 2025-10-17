@@ -14,6 +14,7 @@ public class OneWayBoxCollider : MonoBehaviour
 
     new BoxCollider collider = null;
     BoxCollider collisionCheckTrigger = null;
+    bool canPassThrew = true;
     public Vector3 PassthroughDirection => localDirection ? transform.TransformDirection(entryDirection.normalized) : entryDirection.normalized;
     void Awake()
     {
@@ -50,13 +51,19 @@ public class OneWayBoxCollider : MonoBehaviour
                 if (penetrationDepth < penetrationDepthThreshold)
                 {
                     Physics.IgnoreCollision(collider, other, false);
+                    canPassThrew = false;
                 }
             }
             else
             {
                 Physics.IgnoreCollision(collider, other, true);
+                canPassThrew = true;
             }
         }
+    }
+    public bool CanPassThrew()
+    {
+        return canPassThrew;
     }
     void OnDrawGizmosSelected()
     {
