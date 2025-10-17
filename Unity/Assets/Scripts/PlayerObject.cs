@@ -814,7 +814,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             uiItemPickupCanvas.gameObject.SetActive(true);
             uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.icon;
         }
         else
         {
@@ -831,7 +831,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             uiItemPickupCanvas.gameObject.SetActive(true);
             uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.Definition.name;
             uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.Definition.icon;
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
@@ -900,7 +900,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //        WeaponInstance usedWeapon = playerInstance.playerInventory.slotA.StoredItem as WeaponInstance;
 
         //        attackTimer += Time.deltaTime;
-        //        if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
+        //        if (attackTimer >= usedWeapon.DamageData.attackDuration)
         //        {
         //            attackState = E_AttackState.Idle;
         //            hasFired = false;
@@ -1020,7 +1020,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
     [CustomEditor(typeof(PlayerObject))]
-    public class PlayerScriptInspector : Editor
+    public class PlayerObjectInspector : Editor
     {
         private SerializedProperty serializedPlayerInventory;
         private void OnEnable()
@@ -1071,7 +1071,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                     EditorGUILayout.LabelField(label);
 
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.itemIcon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.Definition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {

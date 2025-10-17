@@ -8,7 +8,7 @@
 using StatList;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Item", order = 1)]
+[CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Honk Definition")]
 public class HonkDefinition : ScriptableObject
 {
     public string name;

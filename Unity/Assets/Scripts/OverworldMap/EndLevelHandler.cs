@@ -30,12 +30,12 @@ public class EndLevelHandler : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
-        player.GetComponent<PlayerScript>()?.DisableControls();
+        player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();
-            gm.playerInstance.ShouldRespawn = true;
+            gm.playerInstance.shouldRespawn = true;
         }
         else 
         {

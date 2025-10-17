@@ -44,7 +44,7 @@ public class InventorySlot
     [SerializeField] public ItemInstance? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
     [SerializeField] public List<object?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
     [SerializeField] public EItemType itemType;
-    [SerializeField] public EStackType stackType;
+    [SerializeField] public bool isStackable;
     public int maxStack = 1;
 
     //Constructor for an inventory slot
@@ -55,8 +55,8 @@ public class InventorySlot
         maxStack = maxstack;
 
         //If we can stack more than one item, this is a consumable slot
-        if (maxStack > 1)   { stackType = EStackType.Stackable;  }
-        else                { stackType = EStackType.Unstackable;    }
+        if (maxStack > 1)   { isStackable = true;  }
+        else                { isStackable = false;    }
         
     }
 
@@ -128,10 +128,10 @@ public class InventorySlot
             return;
 
         //Attach the item to the player's hand, instantiate it
-        GameObject playerHand = gameManager.playerInstance.playerScript.playerHand.gameObject;
+        GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
 
         ItemInstance instance = itemInstance as ItemInstance;
-        GameObject equippedItem = GameObject.Instantiate(instance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
+        GameObject equippedItem = GameObject.Instantiate(instance.Definition.prefab, playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
@@ -145,7 +145,7 @@ public class InventorySlot
         if (maxStack > 1)
             return;
 
-        foreach (Transform child in gameManager.playerInstance.playerScript.playerHand.transform)
+        foreach (Transform child in gameManager.playerInstance.playerObject.playerHand.transform)
         {
             GameObject.Destroy(child);
         }
@@ -170,7 +170,7 @@ public class InventorySlot
             {
                 //Instantiate the object
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.itemPrefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 
                 //Try to throw the object
                 try

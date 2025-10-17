@@ -13,8 +13,10 @@
 // +ItemDefinition now inherits from HonkDefinition
 // +Moved EItemType to SharedMisc because enums cannot be expanded via inheritance
 using ItemsGeneric;
+using UnityEngine;
 
 [System.Serializable]
+[CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item Definition", order = 2)]
 public class ItemDefinition : HonkDefinition
 {
     public string itemDescription       = "Nada!";

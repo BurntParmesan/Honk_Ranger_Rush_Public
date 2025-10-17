@@ -183,7 +183,7 @@ public class WeaponInstance : ItemInstance
             IHealth targetHealth;
             if (hitObject.TryGetComponent<IHealth>(out targetHealth))
             {
-                targetHealth.Damage(damageData.CreateCopy()); // add any player damage buffs here!
+                targetHealth.ReceiveAttack(damageData.CreateCopy()); // add any player damage buffs here!
                 Debug.Log("Enemy Hit");
             }  
         }
@@ -198,9 +198,9 @@ public class WeaponInstance : ItemInstance
     {
         if (DamageData.rangeType == E_WeaponRangeType.Ranged)
         {
-            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDuration, damagePerHit);
             GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
-            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDurationSpeed, DamageData.damagePerHit);
+            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDuration, DamageData.damagePerHit);
             
         }
     }

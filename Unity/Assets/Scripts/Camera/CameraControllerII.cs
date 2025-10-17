@@ -15,7 +15,7 @@ using UnityEngine.Rendering.HighDefinition;
 //
 // Ver. 0.03: 30/09/2025: Michael Vogl
 // +Removed ROTATION_INPUT and ZOOM_INPUT
-// +Rejiggled rotation functions to take input from the playerscript
+// +Rejiggled rotation functions to take input from the PlayerObject
 //
 // Ver. 0.04: 06/10/2025: Filipe Botelho
 // + null check for camera in ZoomCamera()
@@ -57,7 +57,7 @@ public class CameraControllerII : MonoBehaviour
     public Transform? activeTarget;
 
     public Vector3 targetRotation;
-    private PlayerScript player;
+    private PlayerObject player;
     public float playerOffset = 0.1f;
 
     private Transform previousTarget;
@@ -220,7 +220,7 @@ public class CameraControllerII : MonoBehaviour
     {
         try
         {
-            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerScript>();
+            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
             SetTarget(player.transform);
             return true;
         }
