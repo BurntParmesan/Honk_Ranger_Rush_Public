@@ -936,7 +936,7 @@ public class LevelGenerator : MonoBehaviour
         List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
 
         //find center point of room and spawn boss
-        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;
+        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         spawnBoss(bossPrefab,bossPOS);
 
         return 0;
@@ -962,6 +962,9 @@ public class LevelGenerator : MonoBehaviour
     int GenerateRestLevel()
     {
         Vector2 entranceRoomDimensions = new Vector2(3,2);
+        Vector2 pathDimensions = new Vector2(3, 1);
+        Vector2 rewardRoomDimentions = new Vector2(2, 3);
+        Vector3 tileScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
 
         //used to create the entrance tile
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
@@ -978,17 +981,17 @@ public class LevelGenerator : MonoBehaviour
         float z = entranceTile.transform.position.z + tileSize.z;
 
         //list used to tell CreateRoom where the room should have an opening
-        Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
-        openingsList.Add(new Vector2(1, 0), ETileBoundaryCardinal.South);
-        openingsList.Add(new Vector2(0, 1), ETileBoundaryCardinal.West);
-        openingsList.Add(new Vector2(2, 1), ETileBoundaryCardinal.East);
+        Dictionary<Vector2, ETileBoundaryCardinal> entranceOpeningsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        entranceOpeningsList.Add(new Vector2(1, 0), ETileBoundaryCardinal.South);
+        entranceOpeningsList.Add(new Vector2(0, 1), ETileBoundaryCardinal.West);
+        entranceOpeningsList.Add(new Vector2(2, 1), ETileBoundaryCardinal.East);
 
         //create room
-        List<GameObject> tileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), openingsList, new Vector3(m_tileScale, m_tileScale, m_tileScale));
-        Vector3 signPOS = tileList[4].transform.position;
+        List<GameObject> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, tileScale);
+        Vector3 signPOS = entranceRoomTileList[4].transform.position;
         GameObject sign = Instantiate(TempRestRoomSign, signPOS, Quaternion.identity);
 
-        Vector3 smoke1pos = tileList[tileList.Count-1].transform.position;
+        Vector3 smoke1pos = entranceRoomTileList[entranceRoomTileList.Count-1].transform.position;
         smoke1pos.x += tileSize.x/2;
         GameObject smoke1 = Instantiate(TempRestRoomSmokeWall, smoke1pos, Quaternion.identity);
         smoke1.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
@@ -996,13 +999,52 @@ public class LevelGenerator : MonoBehaviour
         smoke1.TryGetComponent<OneWayBoxCollider>(out owbc);
         owbc.entryDirection.x = 1;
 
-        Vector3 smoke2pos = tileList[(int)entranceRoomDimensions.x].transform.position;
+        Vector3 smoke2pos = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position;
         smoke2pos.x -= tileSize.x / 2;
         GameObject smoke2 = Instantiate(TempRestRoomSmokeWall, smoke2pos, Quaternion.identity);
         smoke2.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
-        
         smoke2.TryGetComponent<OneWayBoxCollider>(out owbc);
         owbc.entryDirection.x = -1;
+
+        //create path to items
+        //list used to tell CreateRoom where the room should have an opening
+        Dictionary<Vector2, ETileBoundaryCardinal> itemPathOpeningsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        itemPathOpeningsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.East);
+        itemPathOpeningsList.Add(new Vector2(0, 0), ETileBoundaryCardinal.West);
+
+        float xItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x-(tileSize.x* pathDimensions.x);
+        float zItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
+
+        List<GameObject> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, tileScale);
+
+        //create item room
+        Dictionary<Vector2, ETileBoundaryCardinal> itemRoomOpeningsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        itemRoomOpeningsList.Add(new Vector2(1, 1), ETileBoundaryCardinal.East);
+
+        float xItemRoom = itemPathTileList[0].transform.position.x - (tileSize.x * rewardRoomDimentions.x);
+        float zItemRoom = itemPathTileList[0].transform.position.z- tileSize.x;
+        List<GameObject> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, tileScale);
+
+        //create path to healing
+        //list used to tell CreateRoom where the room should have an opening
+        Dictionary<Vector2, ETileBoundaryCardinal> healingPathOpeningsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        healingPathOpeningsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.East);
+        healingPathOpeningsList.Add(new Vector2(0, 0), ETileBoundaryCardinal.West);
+
+        float xHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x + (tileSize.x * pathDimensions.x);
+        float zHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
+
+        List<GameObject> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, tileScale);
+
+        //create Healing room
+        Dictionary<Vector2, ETileBoundaryCardinal> healingRoomOpeningsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        healingRoomOpeningsList.Add(new Vector2(0, 1), ETileBoundaryCardinal.West);
+
+        float xHealingRoom = healingTileList[^1].transform.position.x + tileSize.x;
+        float zHealingRoom = healingTileList[^1].transform.position.z - tileSize.x;
+        List<GameObject> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, tileScale);
+
+
         return 0;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
