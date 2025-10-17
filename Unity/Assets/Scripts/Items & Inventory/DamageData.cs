@@ -10,6 +10,9 @@ using static WeaponInstance;
 // Ver 0.0.2: 14/10/2025: Michael Vogl
 // +Added attackIntervalTimer to track time between hits
 // +Added AttackIntervalTick() to tick the timer
+
+// Ver 0.0.3: 17/10/2025: Aimee Shields
+// +Fixed duration and cooldown names for clarity
 public struct DamageData
 {
     public GUID attackID;
@@ -32,8 +35,8 @@ public struct DamageData
     {
         attackID = GUID.Generate();
         damagePerHit = origin.weaponDefinition.damagePerHit;
-        attackIntervalSpeed = origin.weaponDefinition.attackIntervalSpeed;
-        attackDurationSpeed = origin.weaponDefinition.attackDurationSpeed;
+        attackIntervalSpeed = origin.weaponDefinition.cooldown;
+        attackDurationSpeed = origin.weaponDefinition.duration;
         knockBack = origin.weaponDefinition.knockBack;
         rangeType = (E_WeaponRangeType)origin.weaponDefinition.weaponRangeType;
         //state? why do we need the state again? Keeping it in for now, since it's part of the doc, but it'll need to be populated once all the combat stuff is moved over to the weapon class

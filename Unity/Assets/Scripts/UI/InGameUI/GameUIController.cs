@@ -64,6 +64,11 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver. 0.14: 11/10/2025: Felix Turgeon
 // +Updated EquipToItemSlot function to add temporary Init call for WeaponBase, please remove once attack system is moved over to weapons
+//
+// Ver. 0.15: 17/10/2025: Aimee Shields
+// +Added call in EquipWeapons to set the primary or secondary equipped weapon in the playerScript
+
+
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -478,6 +483,17 @@ public class GameUIController : MonoBehaviour
             equipmentSlot.StoreItem(wi);
             equipmentSlot.EquipItem(gameManager);
             wi.Init(wi.Definition as WeaponDefinition);
+
+
+            if (equipmentSlot == gameManager.playerInstance.playerScript.inventorySlotA)
+            {
+                gameManager.playerInstance.playerScript.SetPrimaryWeapon(wi);              
+            }
+            else if (equipmentSlot == gameManager.playerInstance.playerScript.inventorySlotB)
+            {
+                gameManager.playerInstance.playerScript.SetSecondaryWeapon(wi);
+            }
+
 
             if (tempStorage != null)
             {

@@ -165,8 +165,10 @@ public class InventorySlot
             if (dropItem)
             {
                 //Instantiate the object
+                ItemInstance item = itemInstance as ItemInstance;
+
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.itemPrefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(item.Definition.itemPrefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 
                 //Try to throw the object
                 try

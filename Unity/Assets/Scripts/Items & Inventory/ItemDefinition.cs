@@ -17,7 +17,7 @@ public class ItemDefinition : ScriptableObject
     public string itemName;
     public string itemDescription;
     public Sprite itemIcon;
-    public EStackType itemType = EStackType.Standard;
+    public EStackType itemType = EStackType.Unstackable;
     public GameObject itemPrefab;
 }
 
