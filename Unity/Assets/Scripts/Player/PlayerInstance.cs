@@ -43,7 +43,7 @@
 // Ver 0.0.9: 14/10/2025: Michael Vogl
 // +Added support for expanded IHealth implementation, with damageData attack management
 
-using ItemInterfaces;
+using PrimordialInterfaces;
 using Unity.VisualScripting;
 using System.Collections.Generic;
 using UnityEngine;
