@@ -102,7 +102,7 @@ public class EnemyInstance : MonoBehaviour, IHealth
                     activeAttacks.Remove(attack);
                 }
             }
-        }
+        
     }
 
     //Add a new attack to the list of active attacks if it is not already present
