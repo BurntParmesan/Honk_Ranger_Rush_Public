@@ -110,6 +110,7 @@ public class LevelGenerator : MonoBehaviour
 
     LevelData levelData;
     [SerializeField] GameObject TempRestRoomSign;
+    [SerializeField] GameObject TempRestRoomSmokeWall;
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
@@ -986,8 +987,22 @@ public class LevelGenerator : MonoBehaviour
         List<GameObject> tileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), openingsList, new Vector3(m_tileScale, m_tileScale, m_tileScale));
         Vector3 signPOS = tileList[4].transform.position;
         GameObject sign = Instantiate(TempRestRoomSign, signPOS, Quaternion.identity);
-    
 
+        Vector3 smoke1pos = tileList[tileList.Count-1].transform.position;
+        smoke1pos.x += tileSize.x/2;
+        GameObject smoke1 = Instantiate(TempRestRoomSmokeWall, smoke1pos, Quaternion.identity);
+        smoke1.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+        OneWayBoxCollider owbc;
+        smoke1.TryGetComponent<OneWayBoxCollider>(out owbc);
+        owbc.entryDirection.x = 1;
+
+        Vector3 smoke2pos = tileList[(int)entranceRoomDimensions.x].transform.position;
+        smoke2pos.x -= tileSize.x / 2;
+        GameObject smoke2 = Instantiate(TempRestRoomSmokeWall, smoke2pos, Quaternion.identity);
+        smoke2.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+        
+        smoke2.TryGetComponent<OneWayBoxCollider>(out owbc);
+        owbc.entryDirection.x = -1;
         return 0;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
