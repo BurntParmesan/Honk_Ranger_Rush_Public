@@ -143,16 +143,17 @@ public class PlayerInstance : IHealth
             return;
         }            
 
-        foreach (DamageData attack in activeAttacks)
-        {
-            if (attack.AttackIntervalTick())
+            foreach (DamageData attack in activeAttacks)
             {
-                this.Damage(attack);
-            }
+                if (attack.AttackIntervalTick())
+                {
+                    this.Damage(attack);
+                }
 
-            if (attack.AttackDurationTick())
-            {
-                activeAttacks.Remove(attack);
+                if (attack.AttackDurationTick())
+                {
+                    activeAttacks.Remove(attack);
+                }
             }
         }
     }

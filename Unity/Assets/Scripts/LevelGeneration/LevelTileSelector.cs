@@ -45,11 +45,22 @@ using UnityEngine;
 // Ver. 0.09: 10/10/2025: Filipe Botelho
 // + CreateRoom function used to create rooms by roomDimensions
 //
+// Ver. 0.10: 12/10/2025: Samuel Hogan
+// + Added TJuction, Cross, and DeadEnd tile type support to ChooseLevelTilePrefab
+//
+// Ver. 0.11: 16/10/2025: Filipe Botelho
+// - removed overloaded ChooseLevelTilePrefab
+//
+
+
 public class LevelTileSelector : MonoBehaviour
 {
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
     public GameObject TestStraightTile;
     public GameObject TestCornerTile;
+    public GameObject TestTJunctionTile;
+    public GameObject TestCrossTile;
+    public GameObject TestDeadEndTile;
     public GameObject TestEntranceTile;
     public GameObject TestExitTile;
     public GameObject RoomTilePrefab;
@@ -72,30 +83,46 @@ public class LevelTileSelector : MonoBehaviour
 
     }
 
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation) // NOT YET IMPLEMENTED
+    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
     {
         LevelTile levelTile = new LevelTile();
 
-        levelTile.SetTileType(tileType, orientation);
+        levelTile.SetTileType(tileType);
+
+        levelTile.SetOrientation(orientation);
 
         return levelTile;
     }
-
-    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation) // current chooses the only level Tile available at the moment, in future will choose algorythmically
+    public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         bool forceObjectToSpawn = false;
         GameObject levelTilePrefab = null;
         GameObject objectToSpawn = null;
-        switch (tileType)
+        switch (tile.GetTileType())
         {
             case ETileType.Straight:
                 {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab: TestStraightTile;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestStraightTile;
                     break;
                 }
             case ETileType.Corner:
                 {
                     levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCornerTile;
+                    break;
+                }
+            case ETileType.TJunction:
+                {
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestTJunctionTile;
+                    break;
+                }
+            case ETileType.Cross:
+                {
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCrossTile;
+                    break;
+                }
+            case ETileType.DeadEnd:
+                {
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestDeadEndTile;
                     break;
                 }
             case ETileType.Entrance:
@@ -116,9 +143,9 @@ public class LevelTileSelector : MonoBehaviour
         GameObject levelTile = Instantiate(levelTilePrefab, level.transform);
 
         LevelTile LT = levelTile.GetComponent<LevelTile>();
-        if(LT != null)
-        {
-            LT.SetTileType(tileType, orientation);
+        if (LT != null)
+        { 
+            LT.SetTile(tile);
         }
 
         TileGenerator rtg;
@@ -127,14 +154,15 @@ public class LevelTileSelector : MonoBehaviour
             List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
 
             roomTilesDataList[0].Add(LT.CreateTileBoundary(levelTile));
-            rtg.Init(biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
+            rtg.Init(tile.biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
         }
 
-        if(DEBUG_LOAD_TEST_LEVEL)
-            levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+        if (DEBUG_LOAD_TEST_LEVEL)
+            levelTile.transform.Rotate(new Vector3(0, 1, 0), tile.GetOrientation() * 90);
 
         return levelTile;
     }
+
     public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList, Vector3 tileScale)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
