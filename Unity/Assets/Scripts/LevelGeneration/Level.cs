@@ -64,7 +64,7 @@ public class Level : MonoBehaviour
     {
         //Tiles = new LevelTile[tileCount];
         Tiles = new List<LevelTile>();
-        TileSpaceCacheRootSize = (tileCount + 1) * 2;
+        TileSpaceCacheRootSize = (tileCount + 2) * 2;
         TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
 
         for(int x = 0; x < TileSpaceCacheRootSize; x++)

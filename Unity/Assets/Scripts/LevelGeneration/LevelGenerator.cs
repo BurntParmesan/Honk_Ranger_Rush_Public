@@ -267,7 +267,11 @@ public class LevelGenerator : MonoBehaviour
             }
             else if (errorCode == 4)
             {
-                Debug.Log("Too many iterations attempting to randomize level parameters");
+                Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
+            }
+            else if(errorCode == 5)
+            {
+                Debug.Log("Error 5: Failed to cache critical path");
             }
             else
             {
@@ -387,26 +391,26 @@ public class LevelGenerator : MonoBehaviour
 
         do
         {
-            m_numberOfTiles = Random.Range((int)m_minTileCount, (int)m_maxTileCount);
+            m_numberOfTiles = Random.Range((int)m_minTileCount, (int)m_maxTileCount + 1);
 
 
             if (m_maxTurnCount > m_numberOfTiles)
             {
-                m_numberOfTurns = Random.Range((int)m_minTurnCount, m_numberOfTiles);
+                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_numberOfTiles + 1);
             }
             else
             {
-                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_maxTurnCount);
+                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_maxTurnCount + 1);
             }
 
 
             if (m_maxBranchCount > m_numberOfTiles * 2)
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, m_numberOfTiles * 2);
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)(m_numberOfTiles + 1) * 2);
             }
             else
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)m_maxBranchCount);
+                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)m_maxBranchCount + 1);
             }
 
 
@@ -685,7 +689,7 @@ public class LevelGenerator : MonoBehaviour
             }
             float turnOdds = numTrues * 100.0f / (numTrues + numFalses);
 
-            float turnRand = Random.Range(1, 100);
+            float turnRand = Random.Range(1.0f, 100.0f);
 
             if (turnRand <= turnOdds)
             {
@@ -763,7 +767,7 @@ public class LevelGenerator : MonoBehaviour
                 if (branch.turns[i] == false) // is a straight tile
                 {
                     //orientationValue = (int)direction;
-                    if (level.CheckPosition(nextTile.x, nextTile.y, direction))
+                    if (level.CheckPosition(nextTile.x, nextTile.y/*, direction*/))
                     {
                         level.CachePosition(nextTile.x, nextTile.y);
                         //IncrementTile(ref nextTile, direction);
@@ -784,13 +788,13 @@ public class LevelGenerator : MonoBehaviour
                         {
                             case ETileJointDirection.East:
                                 {
-                                    float randValue = Random.Range(0.01f, 1.0f);
+                                    float randValue = Random.Range(0.0f, 1.0f);
                                     checkLeftFirst = randValue <= favourNorth;
                                     break;
                                 }
                             case ETileJointDirection.West:
                                 {
-                                    checkLeftFirst = Random.Range(0.01f, 1.0f) > favourNorth;
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth;
                                     break;
                                 }
                         }
@@ -888,6 +892,11 @@ public class LevelGenerator : MonoBehaviour
                 success = false;
             }
             numOfAttempts++;
+            if(numOfAttempts == 49)
+            {
+                int bp = 0;
+                bp++;
+            }
             if(numOfAttempts >= 50)
             {
                 return false;
@@ -961,7 +970,7 @@ public class LevelGenerator : MonoBehaviour
     public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
     {
 
-        int numberOfTiles = (int)Random.Range(m_minBranchLength, m_maxBranchLength);
+        int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
 
         ETileJointDirection lastDirection;
 
