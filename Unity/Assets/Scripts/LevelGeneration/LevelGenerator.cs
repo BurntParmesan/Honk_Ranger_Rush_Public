@@ -108,6 +108,9 @@ using static UnityEngine.UI.GridLayoutGroup;
 // + added && success to add the exit tile
 // + fixed the create boss room to just pass the tile to ChooseLevelTilePrefab
 //
+// Ver 0.24: 17/10/2025: Samuel Hogan
+// + Added safety catches in case of infinite loop
+// + Changed CacheCriticalPath() function from a void to a bool
 public struct Branch
 {
     public bool isCriticalPath;
@@ -156,15 +159,18 @@ public class LevelGenerator : MonoBehaviour
     uint m_minBranchLength;
     uint m_maxBranchLength;
 
+    uint m_minBranchTurnCount;
+    uint m_maxBranchTurnCount;
+
     uint m_minBranchDepth;
     uint m_maxBranchDepth;
 
     uint m_difficulty;
 
 
-    int m_numberOfTiles;
-    int m_numberOfTurns;
-    int m_numberOfBranches;
+    public int m_numberOfTiles;
+    public int m_numberOfTurns;
+    public int m_numberOfBranches;
 
     public float m_tileScale = 1.0f;
 
@@ -194,6 +200,9 @@ public class LevelGenerator : MonoBehaviour
 
             m_minBranchCount = levelData.minBranchCount;
             m_maxBranchCount = levelData.maxBranchCount;
+
+            m_minBranchTurnCount = levelData.minBranchTurnCount;
+            m_maxBranchTurnCount = levelData.maxBranchTurnCount;
 
             m_minBranchDepth = levelData.minBranchDepth;
             m_maxBranchDepth = levelData.maxBranchDepth;
@@ -255,6 +264,10 @@ public class LevelGenerator : MonoBehaviour
             else if (errorCode == 3)
             {
                 Debug.Log("Error 3: Tile selector component does not exist");
+            }
+            else if (errorCode == 4)
+            {
+                Debug.Log("Too many iterations attempting to randomize level parameters");
             }
             else
             {
@@ -426,6 +439,7 @@ public class LevelGenerator : MonoBehaviour
                 Debug.Log("difficulty: " + m_difficulty);
                 Debug.Log("======================================================================================================================================================");
                 Debug.Log("");
+                return 4;
             }
 
         } while (safe == false);
@@ -440,9 +454,16 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North);
+        if(CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
+        {
 
-        branches.Add(criticalPath);
+        }
+        else
+        {
+            return 5;
+        }
+
+            branches.Add(criticalPath);
 
         // generate branches
 
@@ -694,10 +715,11 @@ public class LevelGenerator : MonoBehaviour
         //branch.turns.Add(false); // represents the exit tile
     }
 
-    public void CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
+    public bool CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
     {
         // int branchOffPosition, Branch parentBranch
         bool success = false;
+        int numOfAttempts = 0;
         do // create a level layout that does not overlap with itself
         {
             level.Tiles.Clear();
@@ -865,8 +887,13 @@ public class LevelGenerator : MonoBehaviour
             {
                 success = false;
             }
+            numOfAttempts++;
+            if(numOfAttempts >= 50)
+            {
+                return false;
+            }
         } while (success == false);//TODO have a limited attempts
-
+        return true;
     }
 
 
@@ -934,7 +961,7 @@ public class LevelGenerator : MonoBehaviour
     public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
     {
 
-        int numberOfTiles = (int)Random.Range(m_minBranchCount, m_maxBranchCount);
+        int numberOfTiles = (int)Random.Range(m_minBranchLength, m_maxBranchLength);
 
         ETileJointDirection lastDirection;
 
