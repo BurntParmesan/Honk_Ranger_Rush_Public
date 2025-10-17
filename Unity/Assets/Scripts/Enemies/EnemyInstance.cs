@@ -84,10 +84,11 @@ public class EnemyInstance : MonoBehaviour, IHealth
         {
             return;
         }
-        else
+
+        if (activeAttacks.Count == 0)
         {
-            if (activeAttacks.Count == 0)
-                return;
+            return;
+        }
 
             foreach (DamageData attack in activeAttacks)
             {
