@@ -1,5 +1,12 @@
+// File Created: 10/16/2025
+// Author: Michael Vogl
+// A script for an object in the game world which an instance inhabits
+
+// Ver 0.0.1: 10/16/2025: Michael Vogl
+// +Base imlpementation after refactor
+// +Migrated damage updating to this class
+
 using UnityEngine;
-using System;
 
 public class HonkObject : MonoBehaviour
 {

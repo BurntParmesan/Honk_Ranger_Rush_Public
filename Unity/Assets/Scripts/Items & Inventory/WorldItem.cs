@@ -71,7 +71,7 @@ public class WorldItemEditor : Editor
             {
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Item Details", EditorStyles.editorStyles.bold);
-                EditorGUILayout.LabelField("Name: ", myWorldItem.defaultDefinition.itemName);
+                EditorGUILayout.LabelField("Name: ", myWorldItem.defaultDefinition.name);
             }
             else
             {

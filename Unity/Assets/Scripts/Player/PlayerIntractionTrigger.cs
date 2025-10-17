@@ -14,12 +14,15 @@
 // Ver. 0.03: 06/10/2025: Filipe Botelho
 // +exitObject and ExitPresent() used to interact with the exit level object
 //
+// Ver. 0.04: 17/10/2025: 
+// +Changed PlayerScript to playerObject
+
 
 using UnityEngine;
 
 public class PlayerInteractionTrigger : MonoBehaviour
 {
-    [HideInInspector] public PlayerScript myPlayer;
+    [HideInInspector] public PlayerObject myPlayer;
     [HideInInspector] public WorldItem activeObject;
     [HideInInspector] public EndLevelHandler exitObject;
 

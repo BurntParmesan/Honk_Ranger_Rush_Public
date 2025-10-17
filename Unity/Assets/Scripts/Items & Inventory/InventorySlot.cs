@@ -1,6 +1,3 @@
-using UnityEngine;
-using System.Collections.Generic;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A struct which stores inventory item data
@@ -30,14 +27,21 @@ using System.Collections.Generic;
 // +Added itemInstances list to support stacks of items
 // +Rewrote all functions to seamlessly support multiple items in a single inventory slot if maxStack > 1
 // +Added protection so that only consumables can be added to slots which support consumables (and thus stacks)
+//
+// Ver. 0.06: 17/10/2025: Michael Vogl
+// +Added item type to set whether this slot supports items or consumables
 
 //A class which contains a single inventory item
+using UnityEngine;
+using System.Collections.Generic;
+using ItemsGeneric;
+
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] private object? itemInstance = null;
+    [SerializeField] private ItemInstance? itemInstance = null;
     [SerializeField] private List<object?> itemInstances = new List<object?>();
-    [SerializeField] public object? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
+    [SerializeField] public ItemInstance? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
     [SerializeField] public List<object?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
     [SerializeField] public EItemType itemType;
     [SerializeField] public EStackType stackType;
