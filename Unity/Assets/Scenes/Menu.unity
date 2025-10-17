@@ -394,15 +394,27 @@ MonoBehaviour:
     inventorySlotA:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
     inventorySlotB:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
