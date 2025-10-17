@@ -12,7 +12,7 @@ using static WeaponInstance;
 // +Added AttackIntervalTick() to tick the timer
 
 // Ver 0.0.3: 17/10/2025: Aimee Shields
-// +Fixed duration and cooldown names for clarity
+// 
 public struct DamageData
 {
     public GUID attackID;
