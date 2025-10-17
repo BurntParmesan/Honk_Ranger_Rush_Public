@@ -85,6 +85,7 @@ public enum EGameState
 public class GameManager : MonoBehaviour
 {
     [SerializeField] public PlayerInstance? playerInstance = null;
+    [SerializeField] public PlayerDefinition playerDefinition;
     [SerializeField] public GameObject playerPrefab;
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
@@ -108,8 +109,8 @@ public class GameManager : MonoBehaviour
     public Options_Ui optionsUI;
 
     //PlayerController
-    private PlayerScript player;
-    public PlayerScript GetPlayer { get { return player; } }
+    private PlayerObject player;
+    public PlayerObject GetPlayer { get { return player; } }
 
     //Temp CurrentPlayerClass
     public PlayerClass PlayerClass { get { return currentPlayerClass; } set { currentPlayerClass = value; } }
@@ -236,7 +237,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        PlayerScript newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerScript>();
+        PlayerObject newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
         newPlayer.Init(playerToRespawn);
         player = newPlayer;
 
@@ -246,14 +247,14 @@ public class GameManager : MonoBehaviour
             optionsUI.enabled = true;
 
         //DEBUG SEE IF THIS CUASES PROBELSM
-        playerToRespawn.ShouldRespawn = true;
+        playerToRespawn.shouldRespawn = true;
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator RespawnCheck()
     {
         yield return new WaitForSeconds(1);
-        if (playerInstance.ShouldRespawn)
+        if (playerInstance.shouldRespawn)
         {
             RespawnPlayer(playerInstance);
         }
@@ -354,7 +355,7 @@ public class GameManager : MonoBehaviour
         if (playerInstance == null)
             playerInstance = new PlayerInstance();
 
-        playerInstance.Init();
+        playerInstance.Init(playerDefinition);
 
         StartCoroutine(SettingsUpdateCheck());
 

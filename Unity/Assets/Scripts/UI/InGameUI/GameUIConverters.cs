@@ -25,7 +25,7 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent((input.GetHealth() / input.GetMaxHealth())*100.0f));
+            return (StyleLength)(Length.Percent((input.GetHealth() / input.playerClass.myStats.healthMax)*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
@@ -60,7 +60,7 @@ public class GameUIConverters
 
         InventorySlotNameOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.Definition.itemName : "");
+            return (input.isOccupied() ? input.StoredItem.myDefinition.name : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotNameOrDefaultValue);
@@ -69,7 +69,7 @@ public class GameUIConverters
 
         InventorySlotDescOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.Definition.itemDescription : "");
+            return (input.isOccupied() ? input.StoredItem.myDefinition.itemDescription : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);

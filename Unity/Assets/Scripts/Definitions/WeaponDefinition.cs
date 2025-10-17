@@ -21,8 +21,8 @@ public class WeaponDefinition : ItemDefinition
     //3 = Ranged
     public int weaponRangeType;   
     public int damagePerHit;
-    public float attackIntervalSpeed;
-    public float attackDurationSpeed;
+    public float attackIntervalLength;
+    public float attackDuration;
     public float chargeTime = 0;
     public float knockBack;
     public string weaponName;

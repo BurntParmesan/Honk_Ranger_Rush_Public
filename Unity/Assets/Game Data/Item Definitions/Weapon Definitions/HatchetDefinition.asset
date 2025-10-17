@@ -17,13 +17,16 @@ MonoBehaviour:
   itemDescription: It's an Axe
   itemIcon: {fileID: 21300000, guid: c4fc3e37e05e68e4aa9224e837a55326, type: 3}
   itemType: 1
-  itemPrefab: {fileID: 3739353150193235473, guid: 84a20a2c6e7072f479080170f3d57c60, type: 3}
+  itemPrefab: {fileID: 8614881349901966877, guid: 531846171c781c74e97ade8078649899, type: 3}
   weaponRangeType: 1
   damagePerHit: 10
   attackIntervalSpeed: 1
   attackDurationSpeed: 1
+  chargeTime: 0
   knockBack: 1
   weaponName: Hatchet
-  canParry: 0
-  canBlock: 0
+  ammoPrefab: {fileID: 0}
+  canParry: 1
+  canBlock: 1
   interuptsAnimations: 0
+  switchingDelay: 1

@@ -43,7 +43,68 @@
 // Ver 0.0.9: 14/10/2025: Michael Vogl
 // +Added support for expanded IHealth implementation, with damageData attack management
 
-using ItemInterfaces;
+// Ver 0.1.0: 17/10/2025: Michael Vogl
+// +Rewrote PlayerInstance to use the newly refactored and rewritten inheritance structure
+// +PlayerInstance now inherits from HonkInstance
+// +Wrote PlayerInventory struct to neatly package inventory slots
+// +playerInventory is now a Get Set
+// +Migrated shouldRespawn to the base Instance class
+// +IHealth implementation is now taken care of by the base HonkEntity class
+// +Shrunk names of slots to be less redndant and verbose
+
+using UnityEngine;
+
+[System.Serializable]
+public class PlayerInstance : HonkInstance
+{
+    public PlayerInventory playerInventory;
+    public PlayerClass playerClass;
+    public PlayerClassScriptableObject classScript;
+    public PlayerObject? playerObject;
+
+    public bool shouldRespawn { get; set; } = false;
+
+    [System.Serializable]
+    public struct PlayerInventory
+    {
+        public Inventory inventory;
+        public InventorySlot slotA;
+        public InventorySlot slotB;
+        public InventorySlot slotStamina;
+        public InventorySlot slotHealth;
+    }
+
+    //Called to initialize the Player Instance
+    public void Init(PlayerDefinition myDefinition)
+    {
+        shouldRespawn = true;
+
+        //Initialize the inventory
+        this.playerInventory.inventory = new Inventory();
+        this.playerInventory.slotA = new InventorySlot();
+        this.playerInventory.slotB = new InventorySlot();
+        this.playerInventory.slotStamina = new InventorySlot(8);
+        this.playerInventory.slotHealth = new InventorySlot(8);
+
+        //Initialize the base class
+        base.entityStats = myDefinition.defaultStats;
+    }
+
+    //Override the Die method in base class
+    public override void Die()
+    {
+        base.Die();
+
+        if (playerObject)
+        {
+            Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
+            GameObject.Destroy(playerObject.gameObject);
+        }
+    }
+}
+
+/*
+using PrimordialInterfaces;
 using Unity.VisualScripting;
 using System.Collections.Generic;
 using UnityEngine;
@@ -134,21 +195,28 @@ public class PlayerInstance : IHealth
     //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
     public void UpdateDamage()
     {
-        if (activeAttacks.Count == 0)
+        if (activeAttacks == null)
+        {
+            return;
+        }
+
+        else if (activeAttacks.Count == 0)
+        {
             return;
 
-        foreach (DamageData attack in activeAttacks)
-        {
-            if (attack.AttackIntervalTick())
-            {
-                this.Damage(attack);
-            }
-
-            if (attack.AttackDurationTick())
-            {
-                activeAttacks.Remove(attack);
-            }
         }
+        foreach (DamageData attack in activeAttacks)
+            {
+                if (attack.AttackIntervalTick())
+                {
+                    this.Damage(attack);
+                }
+
+                if (attack.AttackDurationTick())
+                {
+                    activeAttacks.Remove(attack);
+                }
+            }
     }
 
     //Add a new attack to the list of active attacks if it is not already present
@@ -170,3 +238,4 @@ public class PlayerInstance : IHealth
         GameObject.Destroy(playerScript.gameObject);
     }
 }
+*/

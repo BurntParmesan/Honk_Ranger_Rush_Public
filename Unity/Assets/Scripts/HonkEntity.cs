@@ -1,0 +1,24 @@
+// File Created: 10/16/2025
+// Author: Michael Vogl
+// A script representing a generic, most basic entity in the game. Think of this as the most basic makings of anythiing that exists in the Honk universe
+
+// Ver 0.0.1: 10/16/2025: Michael Vogl
+// +Wrote HonkEntity class implementing IHealth and new IStats interfaces
+
+using PrimordialInterfaces;
+using StatList;
+using UnityEngine;
+
+//A basic entity in the game which has properties everyone can enjoy
+public class HonkEntity : IStats, IHealth
+{
+    ///                 IStats Implementation              ///
+    protected EntityStats entityStats;
+    virtual public EntityStats EntityStats()                { return entityStats;                           }
+
+    ///                 IHealth Implementation             ///
+    virtual public void SetHealth(int amount)               { entityStats.health = amount;                  }
+    virtual public int GetHealth()                          { return entityStats.health;                    }
+    virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
+    virtual public void Die()                               {                                               }   
+}

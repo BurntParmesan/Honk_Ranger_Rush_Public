@@ -1,4 +1,4 @@
-using ItemInterfaces;
+using PrimordialInterfaces;
 using JetBrains.Annotations;
 using System.Collections.Generic;
 using UnityEngine;
@@ -45,7 +45,7 @@ public class EnemyInstance : MonoBehaviour, IHealth
     // Update is called once per frame
     void Update()
     {
-        this.UpdateDamage();
+        //this.UpdateDamage();
     }
 
     //Damage the enemy by the set amount, clamped between 0 and Max Health

@@ -1,12 +1,13 @@
+using ItemsGeneric;
+using PrimordialInterfaces;
 using UnityEngine;
-using System;
-using Unity.VisualScripting;
-using ItemInterfaces;
 
 // File Created: 15/10/2025
 // Author: Felix Turgeon
 // Item instance subclass with functionality unique to consumables 
 
+// Ver 0.0.2: 17/10/2025: Felix Turgeon
+// +Reworked to fit new Item system
 
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
@@ -33,7 +34,7 @@ public class ConsumableInstance : ItemInstance
     public void Init(ConsumableDefinition consumableDefinition)
     {
         base.Init(consumableDefinition);
-        ItemType = E_ItemType.consumable;
+        itemType = EItemType.Consumable;
         this.consumableDefinition = consumableDefinition;
     }
 
@@ -50,7 +51,7 @@ public class ConsumableInstance : ItemInstance
 
                 if (target is IHealth)
                 {
-                    ((IHealth)target).Heal(consumableDefinition.consumableValue);
+                    ((IHealth)target).SetHealth(((IHealth)target).GetHealth()+ consumableDefinition.consumableValue);
                     Debug.Log("Get healed " + target.GetType().Name);
                 }
                 else

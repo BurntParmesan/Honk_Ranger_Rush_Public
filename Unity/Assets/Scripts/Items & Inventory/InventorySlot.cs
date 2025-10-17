@@ -1,6 +1,3 @@
-using UnityEngine;
-using System.Collections.Generic;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A struct which stores inventory item data
@@ -33,8 +30,15 @@ using System.Collections.Generic;
 //
 // Ver. 0.06: 13/10/2025: Felix Turgeon
 // +added stackSize property for UI
+//
+// Ver. 0.07: 17/10/2025: Michael Vogl
+// +Added item type to set whether this slot supports items or consumables
 
 //A class which contains a single inventory item
+using UnityEngine;
+using System.Collections.Generic;
+using ItemsGeneric;
+
 [System.Serializable]
 public class InventorySlot
 {
@@ -43,6 +47,7 @@ public class InventorySlot
     [SerializeField] public ItemInstance? StoredItem { get { return itemInstance; } set { itemInstance = value; } }
     [SerializeField] public List<ItemInstance?> StoredItems { get { return itemInstances; } set { itemInstances = value; } }
     [SerializeField] public EItemType itemType;
+    [SerializeField] public bool isStackable;
     public int maxStack = 1;
     [SerializeField]
     public int stackSize { get { return itemInstances.Count; } }
@@ -55,8 +60,9 @@ public class InventorySlot
         maxStack = maxstack;
 
         //If we can stack more than one item, this is a consumable slot
-        if (maxStack > 1)   { itemType = EItemType.Consumable;  }
-        else                { itemType = EItemType.Standard;    }
+        if (maxStack > 1)   { isStackable = true;  }
+        else                { isStackable = false;    }
+        
     }
 
     //Initialize the inventory slot
@@ -97,7 +103,8 @@ public class InventorySlot
         {
             try
             {
-                if (itemInstance.Definition == null)
+                ItemInstance instance = itemInstance as ItemInstance;
+                if (instance.myDefinition == null)
                     return false;
                 else
                     return true;
@@ -126,6 +133,7 @@ public class InventorySlot
         if (maxStack == 1)
         {
             itemInstance = newItem.Data();
+            
         }
 
         else if (maxStack > 1)
@@ -141,8 +149,10 @@ public class InventorySlot
             return;
 
         //Attach the item to the player's hand, instantiate it
-        GameObject playerHand = gameManager.playerInstance.playerScript.playerHand.gameObject;
-        GameObject equippedItem = GameObject.Instantiate(itemInstance.Definition.itemPrefab, playerHand.transform.position, playerHand.transform.rotation);
+        GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
+
+        ItemInstance instance = itemInstance as ItemInstance;
+        GameObject equippedItem = GameObject.Instantiate(instance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
@@ -156,7 +166,7 @@ public class InventorySlot
         if (maxStack > 1)
             return;
 
-        foreach (Transform child in gameManager.playerInstance.playerScript.playerHand.transform)
+        foreach (Transform child in gameManager.playerInstance.playerObject.playerHand.transform)
         {
             GameObject.Destroy(child);
         }
@@ -181,7 +191,7 @@ public class InventorySlot
             {
                 //Instantiate the object
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.itemPrefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 
                 //Try to throw the object
                 try

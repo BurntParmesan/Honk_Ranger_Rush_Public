@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A script representing an item which exists in the world
@@ -19,30 +17,28 @@ using UnityEngine;
 // +Added Data() function to perform a deep copy of ItemInstance data
 
 // Ver. 0.05: 29/09/2025: Aimee Shields
-// +Added E_ItemType to distinguish between derived classes
+// +Added EItemType to distinguish between derived classes
+// Ver. 0.06: 17/10/2025: Michael Vogl
+// +Migrated EItemType to SharedMisc.
+// +Removed itemQuantity
+// +Changed itemDurability and itemType to { get; set; }
 
-public enum E_ItemType
-{
-    unknown     = 0,
-    weapon      = 1,
-    consumable = 2
-    //  can add other types later! 
-}
 
+using UnityEngine;
+using ItemsGeneric;
+using static PlayerObject;
 [System.Serializable]
 public class ItemInstance
 {
     [SerializeField]
-    private ItemDefinition myDefinition;
-    private int itemQuantity;
-    private int itemDurability;
-    private E_ItemType itemType;
-    public ItemDefinition Definition { get { return myDefinition; } }
-    public int ItemQuantity { get { return itemQuantity; } }
-    public int ItemDurability { get { return itemDurability; } }
-    public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
+    public ItemDefinition myDefinition { get; set; }
+    public int itemDurability { get; protected set; }
+    public EItemType itemType { get; protected set; }
     public GameObject Owner;
     virtual public void Use(object target = null) { }
+
+    virtual public void Use() { Debug.Log("Use Abstract"); }
+    virtual public void UpdateItem() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed
@@ -60,12 +56,12 @@ public class ItemInstance
     {
         Owner = owner;
     }
-
+    //this might be reworkable who knows
     public object? GetOwner()
     {
-        if (Owner.GetComponent<PlayerScript>())
+        if (Owner.GetComponent<PlayerObject>())
         {
-            return Owner.GetComponent<PlayerScript>().myPlayerInstance;
+            return Owner.GetComponent<PlayerObject>().playerInstance;
         }
         else if (Owner.GetComponent<EnemyInstance>())
         {
@@ -82,10 +78,9 @@ public class ItemInstance
         return new ItemInstance(this.myDefinition)
         {
             myDefinition = this.myDefinition,
-            itemQuantity = this.itemQuantity,
             itemDurability = this.itemDurability,
-            itemType = (E_ItemType)this.itemType,
-            Owner = this.Owner
+            itemType = (EItemType)this.itemType
+            //Owner = this.Owner
         };
     }
 }

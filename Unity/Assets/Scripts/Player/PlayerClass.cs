@@ -11,7 +11,7 @@
 // + Began work on implementing the dash ability in this script
 
 // Ver 0.0.3: 11/10/2025: Patrick McLaren
-// + Continued to port over code from PlayerScript to here
+// + Continued to port over code from PlayerObject to here
 
 // Ver 0.0.4: 13/10/2025: Michael Vogl
 // + Updated variable names to support the updates made to EntityStats
@@ -79,7 +79,7 @@ public class DashClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
-        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+        PlayerObject player = GameObject.FindFirstObjectByType<PlayerObject>();
         
         RaycastHit hit;
         Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * player.dashDistance;

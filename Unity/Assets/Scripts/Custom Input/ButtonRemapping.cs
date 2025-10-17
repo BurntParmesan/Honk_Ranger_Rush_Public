@@ -45,7 +45,7 @@ public class ButtonRemapping : MonoBehaviour
         optionsUi = GetComponent<Options_Ui>();
         gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         inputActions = optionsUi.inputActions;
-        controls = gameManager.GetPlayer.Controls;
+        controls = gameManager.GetPlayer.controls;
         //Debug.Log(slotBAction.bindings[0].effectivePath);
         SetupActionList();
     }
