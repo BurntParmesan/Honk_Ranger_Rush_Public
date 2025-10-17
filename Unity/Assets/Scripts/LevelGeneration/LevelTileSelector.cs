@@ -1,4 +1,6 @@
 
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -30,13 +32,28 @@ using UnityEngine;
 // Ver. 0.07: 10/10/2025: Filipe Botelho
 // + added EBiome as a param to ChooseLevelTilePrefabto be passed to PlaneLevelTileGenerator
 //
+// Ver. 0.08: 10/10/2025: Filipe Botelho
+// - removed rotation on tile, LevelTile will set the orientation
+// - removed PlaneLevelTileGenerator
+// - removed all other tilePrefabs
+// + TileGenerator will generate all level tiles
+// + LevelExitPrefab used to force spawn exit prefab on last tile
+// + forceObjectToSpawn used if we want to spawn a game object at the center of a tile
+// + objectToSpawn if null nothing will spawn, forceObjectToSpawn = true and objectToSpawn = null will force nothing to spawn
+// + DEBUG_LOAD_TEST_LEVEL used to load test tiles
+//
+// Ver. 0.09: 10/10/2025: Filipe Botelho
+// + CreateRoom function used to create rooms by roomDimensions
+//
 public class LevelTileSelector : MonoBehaviour
 {
-
+    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
     public GameObject TestStraightTile;
     public GameObject TestCornerTile;
     public GameObject TestEntranceTile;
     public GameObject TestExitTile;
+    public GameObject RoomTilePrefab;
+    public GameObject LevelExitPrefab;
 
     Level level;
     public void SetLevel (Level level) {  this.level = level; }
@@ -55,38 +72,43 @@ public class LevelTileSelector : MonoBehaviour
 
     }
 
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
+    public LevelTile ChooseLevelTile(ETileType tileType, int orientation) // NOT YET IMPLEMENTED
     {
         LevelTile levelTile = new LevelTile();
 
-        levelTile.SetTileType(tileType);
+        levelTile.SetTileType(tileType, orientation);
 
         return levelTile;
     }
 
-    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation = 0) // current chooses the only level Tile available at the moment, in future will choose algorythmically
+    public GameObject ChooseLevelTilePrefab(ETileType tileType, EBiome biome,int orientation) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
+        bool forceObjectToSpawn = false;
         GameObject levelTilePrefab = null;
+        GameObject objectToSpawn = null;
         switch (tileType)
         {
             case ETileType.Straight:
                 {
-                    levelTilePrefab = TestStraightTile;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab: TestStraightTile;
                     break;
                 }
             case ETileType.Corner:
                 {
-                    levelTilePrefab = TestCornerTile;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCornerTile;
                     break;
                 }
             case ETileType.Entrance:
-                { 
-                    levelTilePrefab = TestEntranceTile;
+                {
+                    forceObjectToSpawn = true;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestEntranceTile;
                     break;
                 }
             case ETileType.Exit:
-                { 
-                    levelTilePrefab = TestExitTile;
+                {
+                    forceObjectToSpawn = true;
+                    objectToSpawn = LevelExitPrefab;
+                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestExitTile;
                     break;
                 }
         }
@@ -96,18 +118,104 @@ public class LevelTileSelector : MonoBehaviour
         LevelTile LT = levelTile.GetComponent<LevelTile>();
         if(LT != null)
         {
-            LT.SetTileType(tileType);
+            LT.SetTileType(tileType, orientation);
         }
-        
 
-        PlaneLevelTileGenerator plbg;
-        if (levelTile.TryGetComponent<PlaneLevelTileGenerator>(out plbg))
+        TileGenerator rtg;
+        if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            plbg.GenerateLevelTile(biome);
+            List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+
+            roomTilesDataList[0].Add(LT.CreateTileBoundary(levelTile));
+            rtg.Init(biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
         }
 
-        levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
+        if(DEBUG_LOAD_TEST_LEVEL)
+            levelTile.transform.Rotate(new Vector3(0, 1, 0), orientation * 90);
 
         return levelTile;
+    }
+    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList, Vector3 tileScale)
+    {
+        List<List<STileBoundaryData>> roomTilesDataList;
+        roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
+        GameObject levelTile = null;
+
+        for (int y = 0; y < roomDimensions.y; y++)
+        {
+            for (int x = 0; x < roomDimensions.x; x++)
+            {
+                levelTile = Instantiate(RoomTilePrefab, level.transform);
+                
+                LevelTile LT;
+                if (levelTile.TryGetComponent<LevelTile>(out LT))
+                {
+                    //set all sides open at first
+                    LT.SetNorthSide(ETileJointType.TileToTile);
+                    LT.SetSouthSide(ETileJointType.TileToTile);
+                    LT.SetEastSide(ETileJointType.TileToTile);
+                    LT.SetWestSide(ETileJointType.TileToTile);
+                   
+                    if (x == 0) //left side
+                    {
+                        LT.SetWestSide(ETileJointType.None);
+                    }
+                    if (y + 2 > roomDimensions.y)//top side
+                    {
+                        LT.SetNorthSide(ETileJointType.None);
+                    }
+                    if (y==0)//buttom side
+                    {
+                        LT.SetSouthSide(ETileJointType.None);
+                    }
+                    if (x== roomDimensions.x-1)//right side
+                    {
+                        LT.SetEastSide(ETileJointType.None);
+                    }
+                    foreach (var (POS,cardinal) in openingsList)//find all openings and remove boundary
+                    {
+                        if (POS.x == x && POS.y == y)
+                        {
+                            switch (cardinal)
+                            {
+                                case ETileBoundaryCardinal.North:
+                                    LT.SetNorthSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.South:
+                                    LT.SetSouthSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.East:
+                                    LT.SetEastSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.West:
+                                    LT.SetWestSide(ETileJointType.TileToTile);
+                                    break;
+                                case ETileBoundaryCardinal.MAX:
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                    }
+                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile,tileScale));
+                }
+            }
+        }
+        //create and position tiles
+        TileGenerator rtg;
+        if (levelTile.TryGetComponent<TileGenerator>(out rtg))
+        {
+            rtg.Init(biome, startingPOS, roomTilesDataList, true);
+        }
+        //create return list of tiles
+        List<GameObject> tilesList = new List<GameObject>();
+        foreach (var row  in roomTilesDataList)
+        {
+            foreach (var tile in row)
+            {
+                tilesList.Add(tile.tile);
+            }
+        }
+        return tilesList;
     }
 }

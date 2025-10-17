@@ -13,11 +13,16 @@
 // Ver 0.0.3: 11/10/2025: Patrick McLaren
 // + Continued to port over code from PlayerScript to here
 
-// Ver 0.0.4: 14/10/2025: Patrick McLaren
+// Ver 0.0.4: 13/10/2025: Michael Vogl
+// + Updated variable names to support the updates made to EntityStats
+// + Tabbed the scriptableClass variables so they're nicely aligned
+
+// Ver 0.0.5: 14/10/2025: Patrick McLaren
 // + Continued work on dash- added dash variables over here
 
-// Ver 0.0.5: 15/10/2025: Patrick McLaren
+// Ver 0.0.6: 15/10/2025: Patrick McLaren
 // + Continued work on dash- fixed bug relating to dash timer
+
 
 using UnityEngine;
 using StatList;
@@ -33,23 +38,23 @@ public abstract class PlayerClass
     public PlayerClass(PlayerClassScriptableObject scriptableClass)
     {
         Init(scriptableClass);
-
     }
+
     public void Init(PlayerClassScriptableObject scriptableClass)
     {
         scriptableObject = scriptableClass;
         myStats = new EntityStats();
         if (scriptableClass != null)
         {
-            myStats.health += scriptableClass.healthBoost;
-            myStats.attack += scriptableClass.attackBoost;
-            myStats.stamina += scriptableClass.staminaBoost;
-            myStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-            myStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-            myStats.attackSpeed += scriptableClass.attackSpeedBoost;
-            myStats.criticalHitChance += scriptableClass.criticalHitChance;
-            myStats.movementSpeed += scriptableClass.movementSpeedBoost;
-            myStats.defence += scriptableClass.defenceBoost;
+            myStats.health                  += scriptableClass.healthBoost;
+            myStats.attackDamage            += scriptableClass.attackBoost;
+            myStats.stamina                 += scriptableClass.staminaBoost;
+            myStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
+            myStats.staminaRegenRate        += scriptableClass.staminaRegenRateBoost;
+            myStats.attackSpeed             += scriptableClass.attackSpeedBoost;
+            myStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
+            myStats.movementSpeed           += scriptableClass.movementSpeedBoost;
+            myStats.defence                 += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
             classColour = scriptableClass.classColour;

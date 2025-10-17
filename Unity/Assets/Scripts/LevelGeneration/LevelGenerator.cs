@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
+using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -65,9 +67,15 @@ using UnityEngine;
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 // + moved spawn Enemies logic into it's own function
 //
-// Ver. 0.15: 08/10/2025: Filipe Botelho
+// Ver. 0.16: 08/10/2025: Filipe Botelho
 // + added currentBiome var to keep track of currently used biome
 // + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
+//
+// Ver. 0.17: 08/10/2025: Filipe Botelho
+// + force the entrance tile to open to the north
+//
+// Ver. 0.18: 15/10/2025: Filipe Botelho
+// + GenerateBossLevel, SelectBossRoomDataScriptableObject,spawnBoss,CalculatePrefabSize all added to generate the boss level
 //
 
 //public struct LevelParamaters
@@ -90,6 +98,12 @@ public struct LevelTypes
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public LevelData levelData;
 }
+[System.Serializable]
+public struct SBossRoomData
+{
+    [SerializeField] public EBiome BiomeBoss;
+    [SerializeField] public BossRoomScriptableObject bossRoomScriptableObject;
+}
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -97,7 +111,7 @@ public class LevelGenerator : MonoBehaviour
     LevelData levelData;
 
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
-
+    [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
 
     //public GameObject StraightTilePrefab;
@@ -140,10 +154,12 @@ public class LevelGenerator : MonoBehaviour
     bool isGenerated = false;
 
     EBiome currentBiome;
+    ENodeType currentLevelType;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
         levelData = SelectLevelDataScriptableObject(nodeType);
+        currentLevelType = nodeType;
         currentBiome = biome;
         if (levelData != null)
         {
@@ -332,8 +348,38 @@ public class LevelGenerator : MonoBehaviour
     //    level.PositionTiles(this, tileScale);
     //    return true;
     //}
+    public int GenerateLevel()
+    {
+        switch (currentLevelType)
+        {
+            case ENodeType.NormalCombat:
+                
+                return GenerateNormalCombatLevel();
+            case ENodeType.EliteCombat:
+                return GenerateNormalCombatLevel();//TODO switch to EliteCombat
+            case ENodeType.Rest:
+                return GenerateNormalCombatLevel();//TODO switch to Rest
+            case ENodeType.TimeTrial:
+                break;
+            case ENodeType.Puzzle:
+                break;
+            case ENodeType.Boss:
+                return GenerateBossLevel();
+            case ENodeType.Goosed:
+                return GenerateNormalCombatLevel();//TODO switch to Goosed
+            case ENodeType.Closed:
+                break;
+            case ENodeType.Ranger:
+                break;
+            case ENodeType.MAX:
+                break;
+            default:
+                break;
+        }
 
-    public int GenerateLevel(/*int length, int turnCount*/)
+        return 0;
+    }
+    public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
         //if (turnCount > length || length <= 1 || turnCount < 0 || (temp_fixedExitTile && turnCount >= length)) // ensure no illegal paramaters are in play
         //{
@@ -711,7 +757,10 @@ public class LevelGenerator : MonoBehaviour
 
             }
 
-
+            if (i == 0) // Ver. 0.17 force entrace tile to open north
+            {
+                orientation = 2;
+            }
 
             LevelTile newTile = TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
             newTile.SetOrientation(orientation);
@@ -853,7 +902,77 @@ public class LevelGenerator : MonoBehaviour
 
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+        
         return 0;
     }
+    public int GenerateBossLevel()
+    {
+        BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
+        if (bossRoomData == null)
+            return 1;
+        Vector2 roomDimensions = bossRoomData.roomDimensions;
+        GameObject bossPrefab = bossRoomData.bossPrefab;
 
+        //used to create the entrance tile
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
+        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
+
+        //calculate tile size and starting position
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));
+        float z = entranceTile.transform.position.z + tileSize.z;
+
+        //list used to tell CreateRoom where the room should have an opening
+        Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
+        openingsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.South);
+
+        //create room
+        List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
+
+        //find center point of room and spawn boss
+        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;
+        spawnBoss(bossPrefab,bossPOS);
+
+        return 0;
+    }
+    BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
+    {
+        foreach (var data in bossRoomList)
+        {
+            if (data.BiomeBoss == biome)
+            {
+                return data.bossRoomScriptableObject;
+            }
+        }
+        return null;
+    }
+    void spawnBoss(GameObject bossToSpawn,Vector3 spawnPOS)
+    {
+        spawnPOS.y += 5;
+        
+        GameObject boss = Instantiate(bossToSpawn, spawnPOS, Quaternion.identity);
+        boss.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+    }
+    Vector3 CalculatePrefabSize(GameObject objectToCalc)
+    {
+        Vector3 size = new Vector3();
+        GameObject tempGO = Instantiate(objectToCalc, transform.position, objectToCalc.transform.rotation, transform);
+        Vector3 newScale = new Vector3
+            (
+                (1 / transform.localScale.x) * tempGO.transform.localScale.x,
+                (1 / transform.localScale.y) * tempGO.transform.localScale.y,
+                (1 / transform.localScale.z) * tempGO.transform.localScale.z
+            );
+
+        tempGO.transform.localScale = newScale;
+        Renderer prefabRenderer = tempGO.GetComponentInChildren<Renderer>();
+        size = prefabRenderer.bounds.size;
+        Destroy(tempGO);
+        return size;
+    }
 }

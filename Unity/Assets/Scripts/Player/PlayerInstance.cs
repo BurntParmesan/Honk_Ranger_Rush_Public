@@ -16,10 +16,10 @@
 // Ver 0.0.4: 06/10/2025: Daniel Azevedo
 // +Added player class getter and setter
 
-// Ver 0.0.3: 08/10/2025: Félix Turgeon
+// Ver 0.0.5: 08/10/2025: Félix Turgeon
 // +Updated Damage to check if player is parrying
 
-// Ver 0.0.5: 08/10/2025: Michael Vogl
+// Ver 0.0.6: 08/10/2025: Michael Vogl
 // -Removed UnityEditor.Experimental.GraphView as it was not in use
 // -Removed commented out code from yesterday's debugging
 // -Removed extraneous Awake() function
@@ -33,8 +33,19 @@
 // +Added base const and runtime variables for each player stat
 // +Added getters and setters for each stat
 
+// Ver. 0.0.7: 11/10/2025: Felix Turgeon
+// +Updated Damage function to use DamageData struct
+
+// Ver 0.0.8: 13/10/2025: Michael Vogl
+// +Converted playerClass and classScript to public { get; private set; } 
+// +Added EntityStats support via PlayerClass;
+
+// Ver 0.0.9: 14/10/2025: Michael Vogl
+// +Added support for expanded IHealth implementation, with damageData attack management
+
 using ItemInterfaces;
 using Unity.VisualScripting;
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -49,33 +60,15 @@ public class PlayerInstance : IHealth
     [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableStamina;
     [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableHealth;
 
-    //Player Health and Damage 
-    [SerializeField] private const int statBaseMaxHealth = 100;                         //Scalar for the player's maximum health at a baseline of 100%
-    [SerializeField] private const int statBaseSpeed = 100;                             //Scalar for the player's base speed at a baseline of 100%
-    [SerializeField] private const int statBaseMaxStamina = 100;                        //Scalar for the player's base stamina at a baseline of 100%
-    [SerializeField] private const int statBaseDamage = 100;                            //Scalar for the player's base damage at a baseline of 100%
-    [SerializeField] private const int statBaseDefense = 100;                           //Scalar for the player's base defense at a baseline of 100%
-    [SerializeField] private const int statBaseExtraDamage = 0;                         //The player's extra damage on top of base damage as a full number
-    [SerializeField] private const int statBaseExtraHealth = 0;                         //The player's extra health on top of base health as a full number
-
-    [SerializeField] public int statMaxHealth { get; set; } = statBaseMaxHealth;        //The player's maximum health at runtime
-    [SerializeField] public int statMaxStamina { get; set; } = statBaseMaxStamina;      //The player's maximum stamina at runtime
-    [SerializeField] public int statStamina { get; set; } = statBaseMaxStamina;         //The player's current stamina in game
-    [SerializeField] public int statHealth { get; private set; } = statBaseMaxHealth;   //The player's current health in game
-    [SerializeField] public int statSpeed { get; set; } = statBaseSpeed;                //The player's speed multiplier in game
-    [SerializeField] public int statDamage { get; set; } = statBaseDamage;              //The player's damage multiplier in game
-    [SerializeField] public int statDefense { get; set; } = statBaseDefense;            //The player's defense multiplier in game
-    [SerializeField] public int statExtraDamage { get; set; } = statBaseExtraDamage;    //The player's extra damage on top of base damage at runtime
-    [SerializeField] public int statExtraHealth { get; set; } = statBaseExtraHealth;    //The player's extra health on top of base health at runtime
-
     private bool shouldRespawn = false;
     public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
 
     //Player Class
-    public PlayerClass PlayerClass { get { return playerClass; } set { playerClass = value; } }
-    private PlayerClass playerClass;
-    public PlayerClassScriptableObject ClassScript { get { return classScript; } set { classScript = value; } }
-    private PlayerClassScriptableObject classScript;
+    public PlayerClass PlayerClass { get; set; }
+    public PlayerClassScriptableObject ClassScript { get; set; }
+
+    //IHealth Variables
+    List<DamageData> activeAttacks;
 
     public void Init()
     {
@@ -86,16 +79,6 @@ public class PlayerInstance : IHealth
         this.inventorySlotConsumableHealth = new InventorySlot(8);
 
         this.shouldRespawn = true;
-
-        this.statMaxHealth = statBaseMaxHealth;
-        this.statMaxStamina = statBaseMaxStamina;
-        this.statStamina = statBaseMaxStamina;
-        this.statHealth = statBaseMaxHealth;
-        this.statSpeed = statBaseSpeed;
-        this.statDamage = statBaseDamage;
-        this.statDefense = statBaseDefense;
-        this.statExtraDamage = statBaseExtraDamage;
-        this.statExtraHealth = statBaseExtraHealth;
     }
 
     //////////////////////////////////////////////////////////
@@ -103,48 +86,77 @@ public class PlayerInstance : IHealth
     //////////////////////////////////////////////////////////
 
     //Damage the player by the set amount, clamped between 0 and Max Health
-    public void Damage(int amount)
+    public void Damage(DamageData data)
     {
         if (PlayerClass.IsConvertibleTo<ParryClass>(false))
         {
             ParryClass parryClass = PlayerClass as ParryClass;
             if (parryClass.isParryActive)
             {
-                playerScript.TriggerParryAttack((int)(amount * parryClass.parryDamageModifier));
+                //playerScript.TriggerParryAttack((int)(data.damage * parryClass.parryDamageModifier));
                 return;
             }
         }
-        statHealth = Mathf.Clamp(statHealth - amount, 0, statMaxHealth);
+        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health - data.damagePerHit, 0, PlayerClass.myStats.healthMax);
 
-        if (statHealth <= 0)
+        if (PlayerClass.myStats.health <= 0)
             Die();
     }
 
     //Heal the player by the set amount, clamped between 0 and Max Health
     public void Heal(int amount)
     {
-        statHealth = Mathf.Clamp(statHealth + amount, 0, statMaxHealth);
+        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health + amount, 0, PlayerClass.myStats.healthMax);
     }
 
     //Directly set the player's health, clamped between 0 and 10Max Health
     public void SetHealth(int amount)
     {
-        statHealth = Mathf.Clamp(amount, 0, statMaxHealth);
+        PlayerClass.myStats.health = Mathf.Clamp(amount, 0, PlayerClass.myStats.healthMax);
 
-        if (statHealth <= 0)
+        if (PlayerClass.myStats.health <= 0)
             Die();
     }
 
     //Get the player's health
     public int GetHealth()
     {
-        return statHealth;
+        return PlayerClass.myStats.health;
     }
 
     //Get the player's max health
     public int GetMaxHealth()
     {
-        return statMaxHealth;
+        return PlayerClass.myStats.healthMax;
+    }
+
+    //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
+    public void UpdateDamage()
+    {
+        if (activeAttacks.Count == 0)
+            return;
+
+        foreach (DamageData attack in activeAttacks)
+        {
+            if (attack.AttackIntervalTick())
+            {
+                this.Damage(attack);
+            }
+
+            if (attack.AttackDurationTick())
+            {
+                activeAttacks.Remove(attack);
+            }
+        }
+    }
+
+    //Add a new attack to the list of active attacks if it is not already present
+    public void ReceiveAttack(DamageData newAttack)
+    {
+        if (!activeAttacks.Contains(newAttack))
+        {
+            activeAttacks.Add(newAttack);
+        }
     }
 
     //////////////////////////////////////////////////////////

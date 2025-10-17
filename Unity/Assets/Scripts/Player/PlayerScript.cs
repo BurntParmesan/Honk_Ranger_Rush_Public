@@ -133,15 +133,21 @@ using UnityEngine.UI;
 // Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
-// Ver. 0.0.31: 09 / 10 / 2025: Filipe Botelho
+// Ver 0.0.31: 09/10/2025: Filipe Botelho
 // + added context.performed to function OnInteract 
 
-// Ver 0.0.32: 11/10/2025: Patrick McLaren
+// Ver 0.0.32: 11/10/2025: Felix Turgeon
+// +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
+
+// Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
-// Ver 0.0.33: 14/10/2025: Patrick McLaren
+// Ver 0.0.34: 14/10/2025: Patrick McLaren
 // + Removed all references to dash and implimented them in PlayerClass.cs
 // + Fixed bug with PlayerForwardVector sometimes not facing the direction of the player
+
+// Ver 0.0.35: 14/10/2025: Michael Vogl
+// + Added support for expanded IHealth implementation, with damageData attack management
 
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -328,6 +334,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //not sure if best approach, but the ui needs to know that the player spawned -FT
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        //FT - state is never set to idle?
+        attackState = E_AttackState.Idle;
     }
 
     // NOTE: Do not add "private" to update functions, seems to make them not run at all. -Patrick
@@ -344,6 +352,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             playerForwardVector.y = 0;
         }
         playerClass.Update();
+
+        myPlayerInstance.UpdateDamage();
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -857,23 +867,33 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         }
         else if (attackState == E_AttackState.MidAttack)
         {
-            WeaponDefinition usedWeapon = inventorySlotA.StoredItem.Definition as WeaponDefinition;
+            if (inventorySlotA.isOccupied())
+            {
+
+            WeaponBase usedWeapon = inventorySlotA.StoredItem as WeaponBase;
+            
             attackTimer += Time.deltaTime;
-            if (attackTimer >= usedWeapon.attackDurationSpeed)
+            if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
             {
                 attackState = E_AttackState.Idle;
             }
 
             OnAttack(usedWeapon);
+            }
+            else
+            {
+                attackState = E_AttackState.Idle;
+            }
+
         }
     }
 
-    public void OnAttack(WeaponDefinition activeWeapon)
+    public void OnAttack(WeaponBase activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
         playerForward.y = 0;
 
-        if (activeWeapon.weaponRangeType == 1) //Close Range Melee
+        if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.CloseRangeMelee) //Close Range Melee
         {
             RaycastHit hitInfo = new RaycastHit(); //stores raycast info
             Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
@@ -891,7 +911,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                     return;
                     //not an enemy! do nada
                 }
-                enemy.Damage(activeWeapon.damagePerHit); // add any player damage buffs here!
+                enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
                 Debug.Log("Enemy Hit");
                 attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
             }
@@ -901,11 +921,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 //Didn't find anything in range, miss
             }
         }
-        else if (activeWeapon.weaponRangeType == 2) //Cone AOE Melee
+        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.ConeAOEMelee) //Cone AOE Melee
         {
             // generate hit cone from vectors 30deg to either side of fwd
         }
-        else if (activeWeapon.weaponRangeType == 3) // Ranged Projectiles
+        else if (activeWeapon.DamageData.rangeType == WeaponBase.E_WeaponRangeType.RangedProjectiles) // Ranged Projectiles
         {
             // spawn and shoot projectile from player.fwd
         }
@@ -927,7 +947,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         return true;
     }
 
-    public void TriggerParryAttack(int amount)
+    public void TriggerParryAttack(DamageData data)
     {
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
@@ -948,7 +968,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                     {
                         Debug.Log("Get Parried Bozo");
                         hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.Damage(amount);
+                        enemy.Damage(data.CreateCopy());
                     }
                 }
                 catch

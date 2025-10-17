@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -19,7 +20,11 @@ using UnityEngine;
 //
 // Ver. 0.04: 03/10/2025: Samuel Hogan
 // + added Entrance tile type
-
+//
+// Ver. 0.05: 13/10/2025: Filipe Botelho
+// + added corner,exit,entrance and deadend in the switch case in SetTileType
+// + CreateTileBoundary will create the data needed for generating a tile
+// + added boundaryData.tileScale = tileScale; to CreateTileBoundary
 
 public enum ETileJointDirection : int
 {
@@ -91,7 +96,7 @@ public class LevelTile : MonoBehaviour
 
     int Orientation;
 
-    public void SetTileType(ETileType type, int orientation = 0)
+    public void SetTileType(ETileType type, int orientation)
     {
         this.TileType = type;
 
@@ -117,6 +122,73 @@ public class LevelTile : MonoBehaviour
                     }
                         break;
                 }
+            case ETileType.Corner:
+                {
+                    if (orientation == 0)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if(orientation == 1)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 2)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 3)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    break;
+                }
+            //exit,entrance and deadend share the same logic
+            case ETileType.Exit:
+            case ETileType.Entrance:
+            case ETileType.DeadEnd:
+                {
+                    if (orientation == 0)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.TileToTile;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if (orientation == 1)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.TileToTile;
+                    }
+                    else if (orientation == 2)
+                    {
+                        NorthSide.JointType = ETileJointType.TileToTile;
+                        EastSide.JointType = ETileJointType.None;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                    else if (orientation == 3)
+                    {
+                        NorthSide.JointType = ETileJointType.None;
+                        EastSide.JointType = ETileJointType.TileToTile;
+                        SouthSide.JointType = ETileJointType.None;
+                        WestSide.JointType = ETileJointType.None;
+                    }
+                }
+                break;
             default:
                 {
                     break;
@@ -128,7 +200,6 @@ public class LevelTile : MonoBehaviour
     {
         return this.TileType;
     }
-
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
@@ -171,9 +242,34 @@ public class LevelTile : MonoBehaviour
                 }
         }
     }
-
-
-
+    public STileBoundaryData CreateTileBoundary(GameObject roomTile)
+    {
+        return CreateTileBoundary(roomTile, new Vector3(1,1,1));
+    }
+    public STileBoundaryData CreateTileBoundary(GameObject roomTile, Vector3 tileScale)
+    {
+        STileBoundaryData boundaryData = new STileBoundaryData();
+        boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+        boundaryData.tile = roomTile;
+        boundaryData.tileScale = tileScale;
+        if (NorthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+        }
+        if (SouthSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
+        }
+        if (EastSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+        }
+        if (WestSide.JointType == ETileJointType.None)
+        {
+            boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
+        }
+        return boundaryData;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
