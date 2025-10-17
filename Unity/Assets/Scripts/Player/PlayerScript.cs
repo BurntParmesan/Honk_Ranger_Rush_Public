@@ -145,6 +145,10 @@ using UnityEngine.UI;
 // Ver 0.0.34: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
+// Ver 0.0.35: 17/10/2025: Patrick McLaren
+// - Removed all references to dash in here and moved to PlayerClass
+// + Fixed bug where PlayerForwardVector would sometimes not be the player's forward vector (usually changed after colliding with enemy)
+
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
     //INPUT
@@ -216,14 +220,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    public float dashDistance = 50.0f;
 
-    public float dashCooldownDuration = 0.75f;
-    private float dashTimer;
     private Vector3 playerForwardVector;
     public Vector3 PlayerForwardVector { get { return playerForwardVector;}}
-    private float currentDashingTimer = 0.0f;
-    public float dashDuration = 0.5f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -295,8 +294,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Find the player's hand
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
 
-        dashTimer = dashCooldownDuration;
-
         playerForwardVector = transform.forward;
     }
 
@@ -352,19 +349,9 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
         if (playerVelocity != Vector3.zero)
         {
-            playerForwardVector = playerVelocity.normalized;
-            playerForwardVector.y = 0;
+            playerForwardVector = ranger.transform.forward;
         }
 
-        // Draw debug stuff
-        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(transform.position, dashPosition, Color.green);
         playerClass.Update();
 
         myPlayerInstance.UpdateDamage();
@@ -398,16 +385,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
         //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
         // Handle interaction
-
-        if (dashTimer > 0.0f)
-        {
-            dashTimer -= Time.fixedDeltaTime;
-        }
-        if (currentDashingTimer > 0.0f)
-        {
-            currentDashingTimer -= Time.fixedDeltaTime;
-        }
-        else if (rigidbody.isKinematic == true)
+        if (rigidbody.isKinematic == true)
         {
             rigidbody.isKinematic = false;
         }
@@ -579,13 +557,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
+        if (!context.ReadValueAsButton())
             return;
 
-        if (context.performed && dashTimer <= 0.0f)
+        if (context.performed)
         {
             playerClass.UseAbility();
-            dashTimer = dashCooldownDuration;
         }
     }
 

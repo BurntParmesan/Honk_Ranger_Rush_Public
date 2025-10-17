@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4802370127654666807}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: BoundaryBrokenFence
   m_TagString: Boundary
   m_Icon: {fileID: 0}
@@ -83,6 +83,14 @@ PrefabInstance:
     - target: {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
       propertyPath: m_Name
       value: Broken fence
+      objectReference: {fileID: 0}
+    - target: {fileID: 4389246366012428671, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4712022711226542502, guid: dc7156baeceae75479437f58a4bcfd28, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

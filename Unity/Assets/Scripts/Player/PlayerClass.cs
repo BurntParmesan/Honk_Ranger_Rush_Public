@@ -17,6 +17,10 @@
 // + Updated variable names to support the updates made to EntityStats
 // + Tabbed the scriptableClass variables so they're nicely aligned
 
+// Ver 0.0.5: 17/10/2025: Patrick McLaren
+// + Moved all dash logic to PlayerClass
+// + Added "obstruct" layer for objects the player cannot pass through while dashing
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -62,9 +66,16 @@ public abstract class PlayerClass
 
 public class DashClass : PlayerClass
 {
+    public float dashTimerDuration = 1.0f;
+    private float dashTimer;
+
+    public float dashDistance = 6.0f;
+    LayerMask obstructMask;
     public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
         Init(scriptableClass);
+        dashTimer = 0.0f;
+        obstructMask = LayerMask.GetMask("Obstruct");
     }
 
     public override void Update()
@@ -73,26 +84,32 @@ public class DashClass : PlayerClass
     }
     public override void FixedUpdate()
     {
-
+        if (dashTimer > 0.0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
     }
 
     public override void UseAbility()
     {
-        Debug.Log("Use Dash Ability");
-        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
-        
-        RaycastHit hit;
-        Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * player.dashDistance;
-        if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, player.dashDistance))
+        if (dashTimer <= 0.0f)
         {
-            dashPosition = hit.point;
+            Debug.Log("Use Dash Ability");
+            PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+
+            RaycastHit hit;
+            Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * dashDistance;
+            if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, obstructMask))
+            {
+                dashPosition = hit.point;
+            }
+            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+            {
+                return;
+            }
+            // Teleport the player to the dash position
+            player.transform.position = dashPosition;
         }
-        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-        {
-            return;
-        }
-        // Teleport the player to the dash position
-        player.transform.position = dashPosition;
     }
 }
 public class ShieldClass : PlayerClass
