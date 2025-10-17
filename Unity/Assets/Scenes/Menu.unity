@@ -394,15 +394,27 @@ MonoBehaviour:
     inventorySlotA:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
     inventorySlotB:
       itemInstance:
         myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
       maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0
@@ -426,6 +438,7 @@ MonoBehaviour:
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
+  LoadingScreenPrefab: {fileID: 8238254684220074970, guid: e243eae67f6a5cc498b3e202ca0e33a5, type: 3}
 --- !u!4 &568207401
 Transform:
   m_ObjectHideFlags: 0

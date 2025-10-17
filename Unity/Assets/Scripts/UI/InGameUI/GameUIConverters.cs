@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using UnityEditor;
 using UnityEngine.UIElements;
+using UnityEngine;
 // File Created: 13/09/2025
 // Author: Félix Turgeon
 // Handles Conversions between data types for the in game UI
@@ -30,7 +32,15 @@ public class GameUIConverters
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
 
+        var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
 
+        // Add converters to the converter group
+        LoadingScreenAsyncOperationGroup.AddConverter((ref UnityEngine.AsyncOperation input) =>
+        {
+            return (StyleLength)Length.Percent(input.progress * 100.0f);
+        });
+
+        ConverterGroups.RegisterConverterGroup(LoadingScreenAsyncOperationGroup);
         // Create a converter group
         //var AbilityGroup = new ConverterGroup("IsAbilityReady");
 
