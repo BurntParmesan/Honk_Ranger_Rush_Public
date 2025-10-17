@@ -62,6 +62,8 @@ public class PlayerInstance : HonkInstance
     public PlayerClassScriptableObject classScript;
     public PlayerObject? playerObject;
 
+    public bool shouldRespawn { get; set; } = false;
+
     [System.Serializable]
     public struct PlayerInventory
     {
@@ -75,6 +77,8 @@ public class PlayerInstance : HonkInstance
     //Called to initialize the Player Instance
     public void Init(PlayerDefinition myDefinition)
     {
+        shouldRespawn = true;
+
         //Initialize the inventory
         this.playerInventory.inventory = new Inventory();
         this.playerInventory.slotA = new InventorySlot();
@@ -83,7 +87,6 @@ public class PlayerInstance : HonkInstance
         this.playerInventory.slotHealth = new InventorySlot(8);
 
         //Initialize the base class
-        base.shouldRespawn = true;
         base.entityStats = myDefinition.defaultStats;
     }
 

@@ -1,5 +1,4 @@
 using PrimordialInterfaces;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 
@@ -18,6 +17,11 @@ using UnityEngine;
 // +Updated to use new DamageData Struct
 // -Commented out original weapon properties, as they're all in DamageData. Though I want to discuss this with the group before fully deleting[System.Serializable]
 
+// Ver. 0.04: 17/10/2025: Michael Vogl
+// +Initialize base.itemType in the Init() function
+// +WeaponDefinition now returns base.myDefinition cast to a WeaponDefinition so that there is no redundant scriptableobject
+// +Init() now calls base.Init() as well
+// +Removed unused includes
 public class WeaponInstance : ItemInstance
 {
     // Range Type, can add more if needed
@@ -43,7 +47,7 @@ public class WeaponInstance : ItemInstance
 
     // Weapon definition parameters
     [SerializeField]
-    public WeaponDefinition weaponDefinition;
+    public WeaponDefinition weaponDefinition { get { return base.myDefinition as WeaponDefinition; } }
     DamageData damageData;
 
     RangedProjectile projectile;
@@ -67,12 +71,15 @@ public class WeaponInstance : ItemInstance
 
     public void Init(WeaponDefinition definition)
     {
-        weaponDefinition = definition;
+        base.Init(definition);
+
         damageData = new DamageData(this);
         ammoPrefab = weaponDefinition.ammoPrefab;
         switchTimer = 0;
         chargeTimer = 0;
         state = E_WeaponState.Resting;
+
+        base.itemType = ItemsGeneric.EItemType.Weapon;
     }
 
     override public void UpdateItem()
@@ -132,7 +139,6 @@ public class WeaponInstance : ItemInstance
     // Put anything that needs to proc ONCE when the state changes here
     public void SetState(E_WeaponState newState)
     {
-
         if(newState == E_WeaponState.Charging)
         {
             Debug.Log("Setstate Charging");
@@ -155,7 +161,6 @@ public class WeaponInstance : ItemInstance
             Debug.Log("Setstate Switching");
             switchTimer = 0;
         }
-
     }
 
     public override void Use()
