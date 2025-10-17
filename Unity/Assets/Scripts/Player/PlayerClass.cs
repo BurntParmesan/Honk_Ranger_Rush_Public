@@ -21,6 +21,7 @@
 // + Moved all dash logic to PlayerClass
 // + Added "obstruct" layer for objects the player cannot pass through while dashing
 
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -77,10 +78,11 @@ public class DashClass : PlayerClass
         dashTimer = 0.0f;
         obstructMask = LayerMask.GetMask("Obstruct");
     }
+    
 
     public override void Update()
     {
-        
+
     }
     public override void FixedUpdate()
     {

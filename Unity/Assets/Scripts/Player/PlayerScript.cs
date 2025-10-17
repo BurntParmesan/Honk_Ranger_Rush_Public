@@ -142,7 +142,11 @@ using UnityEngine.UI;
 // Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
-// Ver 0.0.34: 14/10/2025: Michael Vogl
+// Ver 0.0.34: 14/10/2025: Patrick McLaren
+// + Removed all references to dash and implimented them in PlayerClass.cs
+// + Fixed bug with PlayerForwardVector sometimes not facing the direction of the player
+
+// Ver 0.0.35: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
 // Ver 0.0.35: 17/10/2025: Patrick McLaren
@@ -953,12 +957,12 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
 
-        Vector3 playerForward =ranger.transform.forward;
+        Vector3 playerForward = ranger.transform.forward;
         playerForward.y = 0;
         Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
         Ray r = new Ray(transform.position, playerForward);
-            foreach(RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-            {
+        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
+        {
             if (hit.collider != null)
             {
                 GameObject hitObject = hit.collider.gameObject;
