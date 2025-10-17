@@ -77,7 +77,7 @@ public class DashClass : PlayerClass
     public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
     {
         Init(scriptableClass);
-        dashIgnoreMask = ~LayerMask.GetMask("Enemy");
+        dashIgnoreMask = LayerMask.GetMask("Obstruct");
     }
     
 
