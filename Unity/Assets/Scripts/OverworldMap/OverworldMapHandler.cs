@@ -1,12 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using Unity.AppUI.UI;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
-using static TreeEditor.TreeEditorHelper;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 
