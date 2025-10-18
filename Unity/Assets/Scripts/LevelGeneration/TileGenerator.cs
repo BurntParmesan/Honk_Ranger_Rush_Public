@@ -1049,7 +1049,6 @@ public class TileGenerator : MonoBehaviour
             SBoundarySplines boundarySplinesData = tile.tileBoundaryDictionary[direction];
             mainBoundary = new SBoundaryData();
             int mainBourdayIndex = 0;
-
             //logic to pick a main boundary
             {
                 if (mainBoundary.mainBoundaryPrefab == null || !ForceMatchingMainBoundary)
@@ -1074,38 +1073,24 @@ public class TileGenerator : MonoBehaviour
                 }
                 else //force boundarys to have the same main prefab
                 {
-                    //check if angled spline
-                    //if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z != 0)
-                    //{
-                    //    mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
-                    //}
-                    //else
+                    foreach (var boudndary in boundarySplinesData.boundaryData)
                     {
-                        foreach (var boudndary in boundarySplinesData.boundaryData)
+                        if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
                         {
-                            if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
-                            {
-                                mainBoundary = boudndary;
-                                break;
-                            }
+                            mainBoundary = boudndary;
+                            break;
                         }
                     }
-
                 }
-                
-
             }
             //Put the fence
             {
                 SplineInstantiate splineInstantiateComponent = tile.tile.GetComponent<SplineInstantiate>();
-
                 splineInstantiateComponent.itemsToInstantiate = new SplineInstantiate.InstantiableItem[]
                 {
                     new SplineInstantiate.InstantiableItem { Prefab = mainBoundary.mainBoundaryPrefab }
                 };
-                // Set spacing method to SpacingDistance
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
-
                 splineInstantiateComponent.InstantiateMethod = (SplineInstantiate.Method)2;
                 float spacing = MathF.Floor(mainBoundaryPrefabSize.x);
                 if (spacing <= 0)
@@ -1115,7 +1100,6 @@ public class TileGenerator : MonoBehaviour
                 splineInstantiateComponent.MinSpacing = spacing;
             }
         }
-
     }
     void GenerateBoundary(STileBoundaryData tile)
     {
@@ -1289,20 +1273,16 @@ public class TileGenerator : MonoBehaviour
     }
     void CreateEnviromentBox(STileBoundaryData tile)
     {
-        
         Vector3 tileSize = CalculatePrefabSize(tile.tile);
         float edgeDistanceZ = ((tileSize.z * 0.18f));
         float edgeDistanceX = ((tileSize.x * 0.18f));
         foreach (var direction in tile.tileBoundaryDictionary.Keys)
-        {
-            
+        {  
             Vector3 newSize = new Vector3(2, 2, 2);
-            Vector3 newCenter = new Vector3();
-            
+            Vector3 newCenter = new Vector3();   
             switch (direction)
             {
                 case ETileBoundaryCardinal.North:
-                    
                     newCenter.z = edgeDistanceZ;
                     newSize.x = (tileSize.x * 0.5f);
                     break;
@@ -1327,8 +1307,7 @@ public class TileGenerator : MonoBehaviour
             enviromentBox.isTrigger = true;
             enviromentBox.size = newSize;
             enviromentBox.center = newCenter;
-        }
-            
+        }         
     }
     void GenerateEnviroment(STileBoundaryData tile)
     {
@@ -1362,7 +1341,6 @@ public class TileGenerator : MonoBehaviour
                 float xPOS = 0, ZPOS = 0;
                 Vector3 worldPos;
                 int attempts = 0;
-
                 //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
                 do
                 {
@@ -1388,7 +1366,6 @@ public class TileGenerator : MonoBehaviour
                 placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-
                 //newScale because LevelGenerator is forcing a scale value, this will rescale the object
                 Vector3 newScale = new Vector3
                             (
@@ -1447,7 +1424,6 @@ public class TileGenerator : MonoBehaviour
                 (1 / transform.localScale.y) * tempGO.transform.localScale.y,
                 (1 / transform.localScale.z) * tempGO.transform.localScale.z
             );
-
         tempGO.transform.localScale = newScale;
         Renderer prefabRenderer = tempGO.GetComponentInChildren<Renderer>();
         size = prefabRenderer.bounds.size;

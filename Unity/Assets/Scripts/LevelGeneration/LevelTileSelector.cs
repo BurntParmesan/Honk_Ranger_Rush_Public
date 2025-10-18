@@ -45,6 +45,10 @@ using UnityEngine;
 // Ver. 0.09: 10/10/2025: Filipe Botelho
 // + CreateRoom function used to create rooms by roomDimensions
 //
+// Ver. 0.10: 10/10/2025: Filipe Botelho
+// + UpdateOpeningList function used to create a rooms tile to tile opening
+//
+
 public class LevelTileSelector : MonoBehaviour
 {
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
@@ -135,7 +139,7 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList, Vector3 tileScale)
+    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
@@ -172,29 +176,32 @@ public class LevelTileSelector : MonoBehaviour
                     {
                         LT.SetEastSide(ETileJointType.None);
                     }
-                    foreach (var (POS,cardinal) in openingsList)//find all openings and remove boundary
+                    foreach (var (POS,cardinalList) in openingsList)//find all openings and remove boundary
                     {
                         if (POS.x == x && POS.y == y)
                         {
-                            switch (cardinal)
+                            foreach (var cardinal in cardinalList)
                             {
-                                case ETileBoundaryCardinal.North:
-                                    LT.SetNorthSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.South:
-                                    LT.SetSouthSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.East:
-                                    LT.SetEastSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.West:
-                                    LT.SetWestSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.MAX:
-                                    break;
-                                default:
-                                    break;
-                            }
+                                switch (cardinal)
+                                {
+                                    case ETileBoundaryCardinal.North:
+                                        LT.SetNorthSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.South:
+                                        LT.SetSouthSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.East:
+                                        LT.SetEastSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.West:
+                                        LT.SetWestSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.MAX:
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            } 
                         }
                     }
                     roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile,tileScale));
@@ -217,5 +224,23 @@ public class LevelTileSelector : MonoBehaviour
             }
         }
         return tilesList;
+    }
+
+    public void UpdateOpeningList(ref Dictionary<Vector2, List<ETileBoundaryCardinal>> dictionaryToAddTO, Vector2 tileIndexfrom2DList, ETileBoundaryCardinal cardinalToOpen)
+    {
+        if (dictionaryToAddTO == null)
+        {
+            return;
+        }
+
+        //if key exists add to list of cardinals
+        if (dictionaryToAddTO.ContainsKey(tileIndexfrom2DList))
+        {
+            dictionaryToAddTO[tileIndexfrom2DList].Add(cardinalToOpen);
+        }
+        else //if key does not exists create key and create list cardinals
+        {
+            dictionaryToAddTO.Add(new Vector2(tileIndexfrom2DList.x,tileIndexfrom2DList.y), new List<ETileBoundaryCardinal>() { cardinalToOpen });
+        }
     }
 }
