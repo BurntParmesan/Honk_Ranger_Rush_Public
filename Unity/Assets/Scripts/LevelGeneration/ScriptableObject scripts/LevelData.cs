@@ -1,3 +1,13 @@
+// File Created: 05/10/2025
+// Author: Samuel Hogna
+// Stores the parameter data for level genreation
+//
+// Ver. 0.01: 08/10/2025: Filipe B
+// + Hooked up levelGenerator to use ScriptableObject
+//
+// Ver. 0.02: 17/10/2025: Samuel Hogan
+// + added min and max BranchTurnCount variables
+
 
 using UnityEngine;
 
@@ -14,7 +24,12 @@ public class LevelData : ScriptableObject
     public uint minBranchCount = 0;
     public uint maxBranchCount = 3;
 
+    public uint minBranchLength = 2;
+    public uint maxBranchLength = 5;
+
+    public uint minBranchTurnCount = 0;
+    public uint maxBranchTurnCount = 2;
+
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
-
 }

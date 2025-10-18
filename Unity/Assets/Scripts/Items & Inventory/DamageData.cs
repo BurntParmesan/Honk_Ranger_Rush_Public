@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using static WeaponBase;
+using System;
 
 // File created: 11/10/2025:
 // Author: Félix Turgeon
@@ -12,7 +13,7 @@ using static WeaponBase;
 // +Added AttackIntervalTick() to tick the timer
 public struct DamageData
 {
-    public GUID attackID;
+    public System.Guid attackID;
     public int damagePerHit;
     public float attackIntervalSpeed;
     private float attackIntervalTimer;
@@ -30,7 +31,7 @@ public struct DamageData
 
     public DamageData(WeaponBase origin)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = origin.weaponDefinition.damagePerHit;
         attackIntervalSpeed = origin.weaponDefinition.attackIntervalSpeed;
         attackDurationSpeed = origin.weaponDefinition.attackDurationSpeed;
@@ -51,7 +52,7 @@ public struct DamageData
     //copies data from another DamageData into this one
     DamageData(DamageData original)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = original.damagePerHit;
         attackIntervalSpeed = original.attackIntervalSpeed;
         attackDurationSpeed = original.attackDurationSpeed;

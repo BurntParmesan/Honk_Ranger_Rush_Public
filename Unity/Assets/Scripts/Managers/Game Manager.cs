@@ -72,6 +72,11 @@ using static UnityEngine.GraphicsBuffer;
 //Ver. 0.11 13/10/2025: Michael Vogl
 // + Added call to update the size of the skybox after the level has been generated
 
+//Ver. 0.12 17/10/2025: Felix Turgeon
+// + Added loading screen between scene transitions
+// + Updated scene loading logic to support new loading screen
+// + Full transparency, there's two 1 second waits, just so the loading screen can actually render
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -120,9 +125,16 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
-
+    public GameObject LoadingScreenPrefab;
+    private GameObject LoadingScreen;
     private void Start()
     {
+        //creating the loading screen if it doesn't exist
+        if(LoadingScreen == null)
+        {
+            LoadingScreen = GameObject.Instantiate(LoadingScreenPrefab);
+            DontDestroyOnLoad(LoadingScreen);
+        }
         if (!DEBUG_DONT_DESTROY_GAME_MANAGER)
         {
 
@@ -171,11 +183,15 @@ public class GameManager : MonoBehaviour
     //Loads the given scene
     public void LoadScene(SceneEntry sceneToLoad, bool loadNewMap=false)
     {
-        //SceneManager.LoadScene(sceneToLoad.Scene().buildIndex);
-        //SceneManager.LoadScene(2);
-        SceneManager.LoadScene(sceneToLoad.sceneName);
-        //StartCoroutine(LoadSceneAsync(sceneToLoad));
-
+        Debug.Log("LoadScene Called");
+        LoadingScreen.SetActive(true);
+        Coroutine loadingRoutine =  StartCoroutine(LoadSceneAsync(sceneToLoad,loadNewMap));
+    }
+    private IEnumerator LoadSceneAsync(SceneEntry sceneToLoad, bool loadNewMap = false)
+    {
+        Debug.Log("LoadSceneAsync Called");
+        yield return new WaitForSeconds(1);
+        //settin up state things and sceneLoaded events 
         if (sceneToLoad == sceneMainMenu)
         {
             SetGameState(EGameState.MainMenu);
@@ -194,8 +210,41 @@ public class GameManager : MonoBehaviour
         {
 
         }
+
+        //setting up async load operation
+        AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.sceneName);
+        LoadingScreenController loadingScreen;
+        //assigning async operation to the loading screen progress bar
+        if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
+        {
+            loadingScreen.SetLoadingOperation(loadingOperation);
+        }
+        //preventing the scene from starting yet
+        loadingOperation.allowSceneActivation = false;
+
+        //with allowSceneActivation off, the progress won't go past 90%, but everything is p much loaded at that point
+        while (!loadingOperation.isDone)
+        {
+            if (loadingOperation.progress >= 0.9f)
+            {
+        Debug.Log("loadingOperation past 90%");
+                //past 90%, can show scene now
+                loadingOperation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+        yield return new WaitForSeconds(1);
+
+        OnSceneLoaded();
     }
 
+    public void OnSceneLoaded()
+    {
+        Debug.Log("OnSceneLoadedCalled");
+        //perform actions here to clean up loading screen
+        LoadingScreen.SetActive(false);
+        
+    }
     //Function which sets the game state 
     public void SetGameState(EGameState newState)
     {

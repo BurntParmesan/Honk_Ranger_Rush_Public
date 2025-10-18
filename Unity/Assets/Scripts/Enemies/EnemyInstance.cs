@@ -24,11 +24,13 @@ using UnityEngine;
 //
 // Ver 0.06: 14/10/2025: Thomas Rozon
 // + Added list of Inventory Slots to add weapons to
-
+//
+// Ver 0.07: 17/10/2025: Samuel Hogan
+// + Added activeAttacks null check to UpdateDamage
 public class EnemyInstance : MonoBehaviour, IHealth
 {
     private static int enemyMaxHealth = 100;
-    private int enemyHealth = enemyMaxHealth;    
+    private int enemyHealth = enemyMaxHealth;
     private int aggresionMeter;
     public int AggresionMeter { get { return aggresionMeter; } set { aggresionMeter = value; } }
     private Vector3 homeLocation;
@@ -78,21 +80,29 @@ public class EnemyInstance : MonoBehaviour, IHealth
     //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
     public void UpdateDamage()
     {
-        if (activeAttacks.Count == 0)
-            return;
-
-        foreach (DamageData attack in activeAttacks)
+        if (activeAttacks == null)
         {
-            if (attack.AttackIntervalTick())
-            {
-                this.Damage(attack);
-            }
-
-            if (attack.AttackDurationTick())
-            {
-                activeAttacks.Remove(attack);
-            }
+            return;
         }
+
+        if (activeAttacks.Count == 0)
+        {
+            return;
+        }
+
+            foreach (DamageData attack in activeAttacks)
+            {
+                if (attack.AttackIntervalTick())
+                {
+                    this.Damage(attack);
+                }
+
+                if (attack.AttackDurationTick())
+                {
+                    activeAttacks.Remove(attack);
+                }
+            }
+        
     }
 
     //Add a new attack to the list of active attacks if it is not already present
