@@ -1048,7 +1048,10 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
-        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        LevelTile entranceTile = new LevelTile();
+        entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
 
         //calculate tile size and starting position
@@ -1101,7 +1104,10 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
-        LevelTile entranceTile = TileSelector.ChooseLevelTilePrefab(ETileType.Entrance, currentBiome, 2).GetComponent<LevelTile>();
+        LevelTile entranceTile = new LevelTile();
+        entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.transform.localScale = tileScale;
 
         //calculate tile size and starting position
