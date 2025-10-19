@@ -110,7 +110,9 @@ using UnityEngine;
 //
 // Ver. 0.25: 18/10/2025: Filipe Botelho
 // + GenerateRestLevel will generate the restroom
+// + Instantiate terrain depending on the level
 //
+//TODO boss terrain
 public struct Branch
 {
     public bool isCriticalPath;
@@ -144,6 +146,8 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] GameObject TempRestRoomSign;
     [SerializeField] GameObject TempRestRoomBrigedTile;
     [SerializeField] GameObject TempExitPrefab;
+    [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
+    [SerializeField] GameObject RestLevelTerrainPrefab;
 
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
@@ -326,22 +330,21 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-                return GenerateRestLevel();
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
             case ENodeType.Rest:
                 return GenerateRestLevel();
             case ENodeType.TimeTrial:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to TimeTrial
             case ENodeType.Puzzle:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to Puzzle
             case ENodeType.Boss:
                 return GenerateBossLevel();
             case ENodeType.Goosed:
                 return GenerateNormalCombatLevel();//TODO switch to Goosed
             case ENodeType.Closed:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to Closed
             case ENodeType.Ranger:
                 break;
             case ENodeType.MAX:
@@ -355,8 +358,9 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-
-
+        Vector3 terrainSize = ProceduralLevelsTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Instantiate(ProceduralLevelsTerrainPrefab, terrainPOS, Quaternion.identity);
 
         // check that parameters are safe
 
@@ -1093,6 +1097,9 @@ public class LevelGenerator : MonoBehaviour
     }
     int GenerateRestLevel()
     {
+        Vector3 terrainSize = RestLevelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Instantiate(RestLevelTerrainPrefab, terrainPOS, Quaternion.identity);
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3,2);
         Vector2 pathDimensions = new Vector2(3, 1);
