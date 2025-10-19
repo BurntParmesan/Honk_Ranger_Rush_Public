@@ -326,6 +326,7 @@ public class LevelGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
+                return GenerateRestLevel();
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
