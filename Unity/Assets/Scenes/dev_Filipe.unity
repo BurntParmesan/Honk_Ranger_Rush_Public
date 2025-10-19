@@ -2021,6 +2021,7 @@ MonoBehaviour:
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
   overworldMapPrefab: {fileID: 0}
+  LoadingScreenPrefab: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -2379,6 +2380,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
+--- !u!1001 &8623443754765708556
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -11.6669
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.00499
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 10.09615
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2204959052939083457, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3948293960033935608, guid: d63b18d0e6a20934398807054f761557, type: 3}
+      propertyPath: m_Name
+      value: Waterfall
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d63b18d0e6a20934398807054f761557, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2392,3 +2450,4 @@ SceneRoots:
   - {fileID: 356302870}
   - {fileID: 3348239482431302839}
   - {fileID: 637006655}
+  - {fileID: 8623443754765708556}

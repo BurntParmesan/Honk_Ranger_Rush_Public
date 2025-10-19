@@ -14,11 +14,17 @@ public partial class CheckDistanceAdjustedCondition : Condition
 
     public override bool IsTrue()
     {
-        if (Agent.Value.transform == null || Target.Value.transform == null)
+        try
+        {
+            if (Agent.Value.transform == null || Target.Value.transform == null || Target.Value == null || Agent.Value == null)
+            {
+                return false;
+            }
+        }
+        catch (Exception e)
         {
             return false;
         }
-
         Collider agentCollider = Agent.Value.GetComponent<Collider>();
         Collider targetCollider = Target.Value.GetComponent<Collider>();
 

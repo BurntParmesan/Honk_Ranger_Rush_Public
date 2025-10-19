@@ -1,3 +1,6 @@
+using NUnit.Framework;
+using System.Linq;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -104,6 +107,12 @@ using UnityEngine;
 // Ver 0.24: 17/10/2025: Samuel Hogan
 // + Added safety catches in case of infinite loop
 // + Changed CacheCriticalPath() function from a void to a bool
+//
+// Ver. 0.25: 18/10/2025: Filipe Botelho
+// + GenerateRestLevel will generate the restroom
+// + Instantiate terrain depending on the level
+//
+//TODO boss terrain
 public struct Branch
 {
     public bool isCriticalPath;
@@ -133,6 +142,12 @@ public class LevelGenerator : MonoBehaviour
 {
 
     public LevelData levelData;
+    //TODO make a struct with all important prefabs like exit sigh etc
+    [SerializeField] GameObject TempRestRoomSign;
+    [SerializeField] GameObject TempRestRoomBrigedTile;
+    [SerializeField] GameObject TempExitPrefab;
+    [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
+    [SerializeField] GameObject RestLevelTerrainPrefab;
 
     public List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
@@ -319,17 +334,17 @@ public class LevelGenerator : MonoBehaviour
             case ENodeType.EliteCombat:
                 return GenerateNormalCombatLevel();//TODO switch to EliteCombat
             case ENodeType.Rest:
-                return GenerateNormalCombatLevel();//TODO switch to Rest
+                return GenerateRestLevel();
             case ENodeType.TimeTrial:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to TimeTrial
             case ENodeType.Puzzle:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to Puzzle
             case ENodeType.Boss:
                 return GenerateBossLevel();
             case ENodeType.Goosed:
                 return GenerateNormalCombatLevel();//TODO switch to Goosed
             case ENodeType.Closed:
-                break;
+                return GenerateNormalCombatLevel();//TODO switch to Closed
             case ENodeType.Ranger:
                 break;
             case ENodeType.MAX:
@@ -343,8 +358,9 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-
-
+        Vector3 terrainSize = ProceduralLevelsTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Instantiate(ProceduralLevelsTerrainPrefab, terrainPOS, Quaternion.identity);
 
         // check that parameters are safe
 
@@ -1038,25 +1054,26 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = new LevelTile();
-        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.transform.localScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
-        
+
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));
         float z = entranceTile.transform.position.z + tileSize.z;
 
+
         //list used to tell CreateRoom where the room should have an opening
-        Dictionary<Vector2, ETileBoundaryCardinal> openingsList = new Dictionary<Vector2, ETileBoundaryCardinal>();
-        openingsList.Add(new Vector2(2, 0), ETileBoundaryCardinal.South);
+        Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+        TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
 
         //create room
         List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
 
         //find center point of room and spawn boss
-        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;
+        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         spawnBoss(bossPrefab,bossPOS);
 
         return 0;
@@ -1076,8 +1093,120 @@ public class LevelGenerator : MonoBehaviour
     {
         spawnPOS.y += 5;
         
-        GameObject boss = Instantiate(bossToSpawn, spawnPOS, Quaternion.identity);
-        boss.transform.rotation = Quaternion.AngleAxis(90, Vector3.up);
+        GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
+    }
+    int GenerateRestLevel()
+    {
+        Vector3 terrainSize = RestLevelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Instantiate(RestLevelTerrainPrefab, terrainPOS, Quaternion.identity);
+        //TODO create a bridge prefab for each biome
+        Vector2 entranceRoomDimensions = new Vector2(3,2);
+        Vector2 pathDimensions = new Vector2(3, 1);
+        Vector2 rewardRoomDimentions = new Vector2(2, 3);
+        Vector3 tileScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
+
+        //used to create the entrance tile
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
+        LevelTile entranceTile = new LevelTile();
+        entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
+        entranceTile.transform.localScale = tileScale;
+
+        //calculate tile size and starting position
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(entranceRoomDimensions.x / 2));
+        float z = entranceTile.transform.position.z + tileSize.z;
+
+        //list used to tell CreateRoom where the room should have an opening
+        Dictionary<Vector2, List<ETileBoundaryCardinal>> entranceOpeningsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+        TileSelector.UpdateOpeningList(ref entranceOpeningsList, new Vector2(1, 0), ETileBoundaryCardinal.South);
+        TileSelector.UpdateOpeningList(ref entranceOpeningsList, new Vector2(0, 1), ETileBoundaryCardinal.West);
+        TileSelector.UpdateOpeningList(ref entranceOpeningsList, new Vector2(2, 1), ETileBoundaryCardinal.East);
+
+        //create room
+        List<GameObject> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, tileScale);
+        Vector3 signPOS = entranceRoomTileList[1].transform.position;
+        GameObject signObj = Instantiate(TempRestRoomSign, signPOS, Quaternion.identity);
+
+        //items
+        {
+            //list used to tell CreateRoom where the room should have an opening
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> itemPathOpeningsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref itemPathOpeningsList, new Vector2(2, 0), ETileBoundaryCardinal.East);
+            TileSelector.UpdateOpeningList(ref itemPathOpeningsList, new Vector2(2, 0), ETileBoundaryCardinal.North);
+            TileSelector.UpdateOpeningList(ref itemPathOpeningsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
+            TileSelector.UpdateOpeningList(ref itemPathOpeningsList, new Vector2(0, 0), ETileBoundaryCardinal.West);
+
+            float xItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x - (tileSize.x * pathDimensions.x);
+            float zItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
+
+            List<GameObject> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, tileScale);
+            
+            //bridge
+            Vector3 bridgePOS = itemPathTileList[^1].transform.position;
+            //bridgePOS.x -= tileSize.x / 2;
+            GameObject bridgeObj = Instantiate(TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
+            bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+            OneWayBoxCollider owbc;
+            owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
+            owbc.entryDirection.x = -1;
+
+            //create item room
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> itemRoomOpeningsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            itemRoomOpeningsList.Add(new Vector2(1, 1), new List<ETileBoundaryCardinal>() { ETileBoundaryCardinal.East });
+
+            float xItemRoom = itemPathTileList[0].transform.position.x - (tileSize.x * rewardRoomDimentions.x);
+            float zItemRoom = itemPathTileList[0].transform.position.z - tileSize.x;
+            List<GameObject> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, tileScale);
+
+            //healing room exit
+            Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
+            GameObject itemExit = Instantiate(TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+        }
+
+        //healing
+        {
+            //list used to tell CreateRoom where the room should have an opening
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> healingPathOpeningsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref healingPathOpeningsList, new Vector2(2, 0), ETileBoundaryCardinal.East);
+            TileSelector.UpdateOpeningList(ref healingPathOpeningsList, new Vector2(0, 0), ETileBoundaryCardinal.West);
+            TileSelector.UpdateOpeningList(ref healingPathOpeningsList, new Vector2(0, 0), ETileBoundaryCardinal.North);
+            TileSelector.UpdateOpeningList(ref healingPathOpeningsList, new Vector2(0, 0), ETileBoundaryCardinal.South);
+
+            float xHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x + (tileSize.x * pathDimensions.x);
+            float zHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
+
+            List<GameObject> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, tileScale);
+            
+            //Bridge
+            Vector3 bridgePOS = healingTileList[0].transform.position;
+
+            GameObject bridgeObj = Instantiate(TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
+            bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f); ;
+            OneWayBoxCollider owbc;
+            owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
+            owbc.entryDirection.x = 1;
+
+            //create Healing room
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> healingRoomOpeningsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref healingRoomOpeningsList, new Vector2(0, 1), ETileBoundaryCardinal.West);
+
+            float xHealingRoom = healingTileList[^1].transform.position.x + tileSize.x;
+            float zHealingRoom = healingTileList[^1].transform.position.z - tileSize.x;
+
+            List<GameObject> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, tileScale);
+
+            //healing room exit
+            Vector3 pos =new Vector3(healingRoomTileList[3].transform.position.x,0, healingRoomTileList[3].transform.position.z);
+            GameObject healingExit = Instantiate(TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+        }
+        return 0;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
