@@ -147,6 +147,11 @@
 // -Removed public Inventory getters and setters from the patchwork solution
 // -Removed/merged useless and redundant comments
 // +Added TODO's
+// 
+// Ver 0.0.2: 20/10/2025: Aimee Shields
+// +Stripped out outdated combat logic
+// +Simplified use item function trigger
+// +Added call to update equipped items 
 
 using UnityEditor;
 using UnityEngine;
@@ -201,7 +206,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float AirMaxHorizSpeed = 20.0f;
     public float AirMaxVertSpeed = 50.0f;
 
-    private Rigidbody rigidbody;
+    private Rigidbody playerRigidbody;
+    
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
@@ -250,31 +256,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
-    ///                 Variables - Combat              ///
-    //Combat State Tracking
-    bool hasFired = false;
-    WeaponInstance ActiveWeapon;
-
-    //FSM Variables
-    private E_AttackState attackState;
-    private float drawWeaponSpeed;
-    private float drawWeaponTimer;
-    private float attackTimer;
-    private bool weaponAlreadyDrawn = false;
-    private bool primaryAttackTriggered = false;
-    private bool secondaryAttackTriggered = false;
-
-    //Getters
-    public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
-
-    //Attack State FSM Enum 
-    public enum E_AttackState
-    {
-        Unknown = 0,
-        DrawingWeapon = 1,
-        MidAttack = 2,
-        Idle = 3
-    }
 
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
@@ -289,7 +270,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void Start()
     {
         //GetComponents in the world
-        rigidbody = GetComponent<Rigidbody>();
+        playerRigidbody = GetComponent<Rigidbody>();
         CapsuleCollider = GetComponent<CapsuleCollider>();
         myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
@@ -298,7 +279,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Initialize everything
         playerInstance.inventory.Init();
         PlayerInteractionTrigger.myPlayer = this;
-        attackState = E_AttackState.Idle;
         dashTimer = dashCooldownDuration;
         playerForwardVector = transform.forward;
     }
@@ -321,21 +301,31 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
-        attackState = E_AttackState.Idle;
     }
 
     ///////////////////////////////////////////////////////
     ///             Update (Two Different Kinds)        ///
     ///////////////////////////////////////////////////////
 
-    void Update()
+    public override void Update()
     {
+        base.Update();
+
+        if (playerInstance.primaryEquipped != null)
+        {
+            playerInstance.primaryEquipped.UpdateItem();
+        }
+        if (playerInstance.secondaryEquipped != null)
+        {
+            playerInstance.secondaryEquipped.UpdateItem();
+        }
+
+
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         //TODO: Resolve the comment above.
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        UpdateAttackState();
-
+        
         if (playerVelocity != Vector3.zero)
         {
             playerForwardVector = playerVelocity.normalized;
@@ -371,7 +361,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
 
-        playerVelocity = rigidbody.linearVelocity;
+        playerVelocity = GetComponent<Rigidbody>().linearVelocity;
 
         // Check Ground Info
         UpdateGroundInfo();
@@ -402,9 +392,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             currentDashingTimer -= Time.fixedDeltaTime;
         }
-        else if (rigidbody.isKinematic == true)
+        else if (GetComponent<Rigidbody>().isKinematic == true)
         {
-            rigidbody.isKinematic = false;
+            GetComponent<Rigidbody>().isKinematic = false;
         }
         playerInstance.playerClass.FixedUpdate();
     }
@@ -550,16 +540,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem() as ItemInstance;
-        try
+        if (playerInstance.primaryEquipped != null)
         {
-            WeaponInstance weaponInstance = new WeaponInstance(instance.myDefinition as WeaponDefinition, instance.myDefinition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-            //ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem as ItemInstance;
-            instance.Use();
+            playerInstance.primaryEquipped.Use();
         }
 
         if (playerUI != null)
@@ -572,7 +555,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         //Debug.Log("ranged weapon");
 
-        secondaryAttackTriggered = true;
+        if (playerInstance.secondaryEquipped != null)
+        {
+            playerInstance.secondaryEquipped.Use();
+        }
+
         holdingFireRanged = context.ReadValueAsButton();
         if (playerUI != null)
         {
@@ -723,7 +710,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
             // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            GetComponent<Rigidbody>().transform.rotation = Quaternion.Slerp(GetComponent<Rigidbody>().transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
             // Then we also adjust the rotation of the ranger object via the moveVector
             ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
@@ -735,8 +722,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     void ApplyVelocity()
     {
-        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
-        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        Vector3 velocityDiff = playerVelocity - GetComponent<Rigidbody>().linearVelocity;
+        GetComponent<Rigidbody>().AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 
@@ -849,16 +836,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    void UpdateAttackState()
-    {
-
-    }
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
-
-
     }
 
     public bool CheckWeaponParameters()
