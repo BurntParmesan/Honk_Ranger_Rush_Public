@@ -70,9 +70,10 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver. 0.15: 20/10/2025: Aimee Shields
 // +Fixed refactor errors and set primary/secondary equipped item in PlayerInstance.
-
-
-
+//
+// Ver. 0.16: 20/10/2025: Michael Vogl
+// +Rewrote item swapping code to support the rewritten StoreItem() and StoredItem() function
+// +Swapped all instances of StoredItem with StoredItem()
 
 public class GameUIController : MonoBehaviour
 {
@@ -316,7 +317,7 @@ public class GameUIController : MonoBehaviour
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
                     slotItem.dataSource = this;
-                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem;
+                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem();
                     slot.Q("Background").Add(slotItem);
                     InventoryGrid.Add(slot);
 
@@ -354,7 +355,7 @@ public class GameUIController : MonoBehaviour
         var SlotAContainer = SlotA.Q("ItemContainer");
         SlotAContainer.Clear();
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = gameManager.playerInstance.playerInventory.slotA.StoredItem;
+        slotAItem.dataSource = gameManager.playerInstance.playerInventory.slotA.StoredItem();
         SlotAContainer.Add(slotAItem);
         DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
         slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.playerInventory.slotA, true); });
@@ -363,7 +364,7 @@ public class GameUIController : MonoBehaviour
         var SlotBContainer = SlotB.Q("ItemContainer");
         SlotBContainer.Clear();
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = gameManager.playerInstance.playerInventory.slotB.StoredItem;
+        slotBItem.dataSource = gameManager.playerInstance.playerInventory.slotB.StoredItem();
         SlotBContainer.Add(slotBItem);
         DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
         slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.playerInventory.slotB, true); });
@@ -398,7 +399,7 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+            if (SelectedItem.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
             {
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
@@ -461,7 +462,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.playerInstance.inventory.Add(SelectedItem.StoredItem))
+            if (gameManager.playerInstance.inventory.Add(SelectedItem.StoredItem()))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);
@@ -475,17 +476,17 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+        if (item.isOccupied() && item.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
         {
-            var tempStorage = equipmentSlot.StoredItem;
+            var tempStorage = equipmentSlot.StoredItem();
 
-            equipmentSlot.StoreItem(item.StoredItem);
+            equipmentSlot.StoreItem(item.StoredItem());
             //added remove item back in, to avoid duplication when equiping items - FT
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
             //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
 
-            ItemInstance wi = new ItemInstance(equipmentSlot.StoredItem.myDefinition);
+            ItemInstance wi = new ItemInstance(equipmentSlot.StoredItem().myDefinition);
             equipmentSlot.StoreItem(wi);
             equipmentSlot.EquipItem(gameManager);
             wi.Init(wi.myDefinition);
@@ -547,19 +548,26 @@ public class GameUIController : MonoBehaviour
                 InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
                 if (FromAbilitySlot)
                 {
-                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
+                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
                         A.UnequipItem(gameManager);
-                        ItemInstance temp = A.StoredItem;
-                        A.StoredItem = B.StoredItem;
-                        B.StoredItem = temp;
+                        ItemInstance temp = A.StoredItem();
+
+                        A.RemoveItem();
+                        A.StoreItem(B.StoredItem());
+
+                        B.RemoveItem();
+                        B.StoreItem(temp);
                     }
                 }
                 else
                 {
-                    ItemInstance temp = A.StoredItem;
-                    A.StoredItem = B.StoredItem;
-                    B.StoredItem = temp;
+                    ItemInstance temp = A.StoredItem();
+                    A.RemoveItem();
+                    A.StoreItem(B.StoredItem());
+
+                    B.RemoveItem();
+                    B.StoreItem(temp);
                 }
 
             }

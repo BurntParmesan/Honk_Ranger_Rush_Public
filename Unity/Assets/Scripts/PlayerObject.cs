@@ -356,12 +356,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         // Call weapon update for equipped weapons
         try
         {
-            WeaponInstance weaponInstance = new WeaponInstance(playerInstance.playerInventory.slotA.StoredItem.myDefinition, playerInstance.playerInventory.slotA.StoredItem.myDefinition as WeaponDefinition);
+            WeaponInstance weaponInstance = new WeaponInstance(playerInstance.playerInventory.slotA.StoredItem().myDefinition, playerInstance.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition);
             weaponInstance.Use();
         }
         catch
         {
-            playerInstance.playerInventory.slotA.StoredItem.Use();
+            playerInstance.playerInventory.slotA.StoredItem().Use();
         }
     }
 
@@ -550,7 +550,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem as ItemInstance;
+        ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem() as ItemInstance;
         try
         {
             WeaponInstance weaponInstance = new WeaponInstance(instance.myDefinition as WeaponDefinition, instance.myDefinition as WeaponDefinition);
@@ -866,7 +866,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         try
         {
             //WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
-            WeaponDefinition attackThing = playerInstance.playerInventory.slotA.StoredItem.myDefinition as WeaponDefinition;
+            WeaponDefinition attackThing = playerInstance.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition;
         }
         catch
         {
@@ -975,9 +975,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
                 for (int x = 0; x < myPlayer.playerInstance.inventory.Contents.Count; x++)
                 {
-                    if (myPlayer.playerInstance.inventory.Contents[x].StoredItem != null)
+                    if (myPlayer.playerInstance.inventory.Contents[x].StoredItem() != null)
                     {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.playerInstance.inventory.Contents[x].StoredItem.myDefinition.name);
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.playerInstance.inventory.Contents[x].StoredItem().myDefinition.name);
                     }
                     else
                     {
@@ -993,9 +993,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayer.playerInstance.playerInventory.slotA.isOccupied())
                 {
-                    GUILayout.Label(myPlayer.playerInstance.playerInventory.slotA.StoredItem.myDefinition.name);
+                    GUILayout.Label(myPlayer.playerInstance.playerInventory.slotA.StoredItem().myDefinition.name);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotA.StoredItem.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotA.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -1009,9 +1009,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayer.playerInstance.playerInventory.slotB.isOccupied())
                 {
-                    EditorGUILayout.LabelField(myPlayer.playerInstance.playerInventory.slotB.StoredItem.myDefinition.name, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayer.playerInstance.playerInventory.slotB.StoredItem().myDefinition.name, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotB.StoredItem.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotB.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
