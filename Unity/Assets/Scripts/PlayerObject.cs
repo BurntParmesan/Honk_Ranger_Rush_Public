@@ -134,11 +134,11 @@
 // Ver 0.0.34: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
-// File Created: 17/17/2025
+// File Created: 17/10/2025
 // Author: Michael Vogl
 // A script for an object in the game world which an instance inhabits. Code migrated from PlayerScript after refactor
 
-// Ver 0.0.1: 10/17/2025: Michael Vogl
+// Ver 0.1.0: 17/10/2025: Michael Vogl
 // +Base imlpementation after refactor
 // +PlayerObject now inherits from HonkObject
 // +Fixed capitalization of KeyboardMouse
@@ -147,6 +147,10 @@
 // -Removed public Inventory getters and setters from the patchwork solution
 // -Removed/merged useless and redundant comments
 // +Added TODO's
+
+// Ver 0.1.1: 20/10/2025: Michael Vogl
+// +Modified Update to override the base class' update
+// +Changed Enemy.Damage to Enemy.ReceiveAttack
 
 using UnityEditor;
 using UnityEngine;
@@ -328,8 +332,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Update (Two Different Kinds)        ///
     ///////////////////////////////////////////////////////
 
-    void Update()
+    override public void Update()
     {
+        base.Update();
+
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         //TODO: Resolve the comment above.
@@ -898,7 +904,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                     {
                         Debug.Log("Get Parried Bozo");
                         hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.Damage(data.CreateCopy());
+                        enemy.ReceiveAttack(data.CreateCopy());
                     }
                 }
                 catch

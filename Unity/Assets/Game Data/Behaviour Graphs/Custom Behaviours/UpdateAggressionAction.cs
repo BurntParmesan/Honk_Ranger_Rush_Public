@@ -13,7 +13,7 @@ public partial class UpdateAggressionAction : Action
 
     protected override Status OnStart()
     {
-        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggresionMeter;
+        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggressionMeter;
 
         return Status.Success;
     }

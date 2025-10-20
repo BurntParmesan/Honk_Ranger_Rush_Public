@@ -5,6 +5,9 @@
 // Ver 0.0.1: 10/16/2025: Michael Vogl
 // +Wrote HonkEntity class implementing IHealth and new IStats interfaces
 
+// Ver 0.0.1: 10/20/2025: Michael Vogl
+// +Added Start() which initializes EntityStats
+
 using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
@@ -20,6 +23,6 @@ public class HonkEntity : IStats, IHealth
     virtual public void SetHealth(int amount)               { entityStats.health = amount;                  }
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
-    virtual public void Die()                               {                                               }   
-
+    virtual public void Die()                               {                                               }
+    virtual public void Start()                             { entityStats = new EntityStats();              }
 }

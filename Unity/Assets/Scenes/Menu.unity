@@ -390,19 +390,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerInstance:
-    playerScript: {fileID: 0}
-    inventorySlotA:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      maxStack: 0
-    inventorySlotB:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
+    playerInventory:
+      slotA:
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotB:
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotStamina:
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotHealth:
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+    classScript: {fileID: 0}
+    playerObject: {fileID: 0}
+  playerDefinition: {fileID: 11400000, guid: 40a3cf6f17ca1a34aa5d2119ce9856e3, type: 2}
   playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
   gameSettings:
     settingsChanged: 0

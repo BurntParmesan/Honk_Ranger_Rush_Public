@@ -29,14 +29,14 @@ public partial class IncreaseAggressionAction : Action
     {
         if (instance != null)
         {
-            if (instance.AggresionMeter + Value.Value < 1000)
+            if (instance.AggressionMeter + Value.Value < 1000)
             {
-                instance.AggresionMeter += Value.Value;
+                instance.AggressionMeter += Value.Value;
             }
 
             else
             {
-                instance.AggresionMeter = 1000;
+                instance.AggressionMeter = 1000;
             }
 
             //Debug.Log(instance.AggresionMeter);

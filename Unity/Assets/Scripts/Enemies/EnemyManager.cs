@@ -123,7 +123,7 @@ public class EnemyManager : MonoBehaviour
     {
         foreach(GameObject enemy in enemies)
         {
-            enemy.GetComponent<EnemyInstance>().AggresionMeter = 0;
+            enemy.GetComponent<EnemyInstance>().AggressionMeter = 0;
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }

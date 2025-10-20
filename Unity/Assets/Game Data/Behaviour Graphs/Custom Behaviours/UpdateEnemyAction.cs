@@ -24,7 +24,7 @@ public partial class UpdateEnemyAction : Action
 
     protected override Status OnStart()
     {
-        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggresionMeter;
+        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggressionMeter;
         Health.Value = Agent.Value.GetComponent<EnemyInstance>().GetHealth();
         HomeLocation.Value = Agent.Value.GetComponent<EnemyInstance>().HomeLocation;
 
