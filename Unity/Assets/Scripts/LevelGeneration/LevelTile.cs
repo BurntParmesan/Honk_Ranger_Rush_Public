@@ -39,6 +39,9 @@ using UnityEngine;
 // + added get set to biome variable
 // + added more condition checks for CreateTileBoundary
 //
+// Ver. 0.10: 20/10/2025: Samuel Hogan
+// + Added TileToRoom, RoomToRoom, and RoomToTile TileJointTypes
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -52,7 +55,10 @@ public enum ETileJointType : int
     None = 0,
     TileToTile,
     Entrance,
-    Exit
+    Exit,
+    TileToRoom,
+    RoomToRoom,
+    RoomToTile
 }
 
 public enum ETileType : int
@@ -63,7 +69,8 @@ public enum ETileType : int
     Cross,
     DeadEnd,
     Entrance,
-    Exit
+    Exit,
+    Room
 }
 
 public struct TileSide

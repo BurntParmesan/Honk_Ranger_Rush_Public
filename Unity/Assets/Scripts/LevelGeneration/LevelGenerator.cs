@@ -112,6 +112,9 @@ using UnityEngine;
 // + GenerateRestLevel will generate the restroom
 // + Instantiate terrain depending on the level
 //
+// Ver. 0.26: 20/10/2025: Samuel Hogan
+// + Fixed bug where corners did not cache themselves properly
+//
 //TODO boss terrain
 public struct Branch
 {
@@ -277,7 +280,7 @@ public class LevelGenerator : MonoBehaviour
             {
                 Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
             }
-            else if(errorCode == 5)
+            else if (errorCode == 5)
             {
                 Debug.Log("Error 5: Failed to cache critical path");
             }
@@ -467,7 +470,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        if(CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
+        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
         {
 
         }
@@ -476,7 +479,7 @@ public class LevelGenerator : MonoBehaviour
             return 5;
         }
 
-            branches.Add(criticalPath);
+        branches.Add(criticalPath);
 
         // generate branches
 
@@ -566,14 +569,14 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = 1.0f;
         }
-        
+
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
-        
+
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale);
 
@@ -733,6 +736,9 @@ public class LevelGenerator : MonoBehaviour
         // int branchOffPosition, Branch parentBranch
         bool success = false;
         int numOfAttempts = 0;
+
+        bool emergencyStraightNorth = false; // if too many iteration attempts occur, make path always go north when possible
+
         do // create a level layout that does not overlap with itself
         {
             level.Tiles.Clear();
@@ -798,15 +804,16 @@ public class LevelGenerator : MonoBehaviour
                             case ETileJointDirection.East:
                                 {
                                     float randValue = Random.Range(0.0f, 1.0f);
-                                    checkLeftFirst = randValue <= favourNorth;
+                                    checkLeftFirst = randValue <= ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                             case ETileJointDirection.West:
                                 {
-                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth;
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                         }
+
                     }
                     else
                     {
@@ -875,7 +882,7 @@ public class LevelGenerator : MonoBehaviour
                         break;
                     }
                 }
-                
+
                 newTile.SetSide(direction, ETileJointType.TileToTile);
                 newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
                 branch.tiles.Add(newTile);
@@ -901,16 +908,17 @@ public class LevelGenerator : MonoBehaviour
                 success = false;
             }
             numOfAttempts++;
-            if(numOfAttempts == 49)
+            if (numOfAttempts == 49)
             {
+                emergencyStraightNorth = true;
                 int bp = 0;
                 bp++;
             }
-            if(numOfAttempts >= 50)
+            if (numOfAttempts >= 55)
             {
                 return false;
             }
-        } while (success == false);//TODO have a limited attempts
+        } while (success == false);
         return true;
     }
 
@@ -1061,7 +1069,7 @@ public class LevelGenerator : MonoBehaviour
 
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
-        float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x/2));
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + tileSize.z;
 
 
@@ -1070,11 +1078,11 @@ public class LevelGenerator : MonoBehaviour
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
 
         //create room
-        List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,new Vector3(m_tileScale, m_tileScale, m_tileScale));
+        List<GameObject> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, new Vector3(m_tileScale, m_tileScale, m_tileScale));
 
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        spawnBoss(bossPrefab,bossPOS);
+        spawnBoss(bossPrefab, bossPOS);
 
         return 0;
     }
@@ -1089,10 +1097,10 @@ public class LevelGenerator : MonoBehaviour
         }
         return null;
     }
-    void spawnBoss(GameObject bossToSpawn,Vector3 spawnPOS)
+    void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
     {
         spawnPOS.y += 5;
-        
+
         GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
     }
     int GenerateRestLevel()
@@ -1101,7 +1109,7 @@ public class LevelGenerator : MonoBehaviour
         Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
         Instantiate(RestLevelTerrainPrefab, terrainPOS, Quaternion.identity);
         //TODO create a bridge prefab for each biome
-        Vector2 entranceRoomDimensions = new Vector2(3,2);
+        Vector2 entranceRoomDimensions = new Vector2(3, 2);
         Vector2 pathDimensions = new Vector2(3, 1);
         Vector2 rewardRoomDimentions = new Vector2(2, 3);
         Vector3 tileScale = new Vector3(m_tileScale, m_tileScale, m_tileScale);
@@ -1147,7 +1155,7 @@ public class LevelGenerator : MonoBehaviour
             float zItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
             List<GameObject> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, tileScale);
-            
+
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
             //bridgePOS.x -= tileSize.x / 2;
@@ -1183,7 +1191,7 @@ public class LevelGenerator : MonoBehaviour
             float zHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
             List<GameObject> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, tileScale);
-            
+
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
 
@@ -1203,7 +1211,7 @@ public class LevelGenerator : MonoBehaviour
             List<GameObject> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, tileScale);
 
             //healing room exit
-            Vector3 pos =new Vector3(healingRoomTileList[3].transform.position.x,0, healingRoomTileList[3].transform.position.z);
+            Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
             GameObject healingExit = Instantiate(TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
         return 0;
