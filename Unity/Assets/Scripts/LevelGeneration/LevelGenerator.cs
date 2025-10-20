@@ -576,6 +576,7 @@ public class LevelGenerator : MonoBehaviour
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale);
         CreateWindStreamTrailForCriticalPath(level,criticalPath);
+        CreateCriticalPathRoad(level, criticalPath);
         level.BakeNavMesh();
 
         Debug.Log("Level length: " + m_numberOfTiles);
@@ -1294,11 +1295,11 @@ public class LevelGenerator : MonoBehaviour
         }
 
         //create box colider at the exit to remove the trail. needed because it will leave a trail from the exit to the start point
-        BoxCollider ForceFadeBoxCollider = this.AddComponent<BoxCollider>();
+        BoxCollider ForceFadeBoxCollider = GetComponent<BoxCollider>();
         ForceFadeBoxCollider.isTrigger = true;
-        Vector3 tileSize = CalculatePrefabSize(criticalPathTiles[criticalPathTiles.Count - 1].gameObject);
+        Vector3 tileSize = CalculatePrefabSize(criticalPathTiles[^1].gameObject);
         ForceFadeBoxCollider.size = new Vector3(tileSize.x, tileSize.x, tileSize.z);
-        ForceFadeBoxCollider.center = criticalPathTiles[criticalPathTiles.Count - 1].transform.position;
+        ForceFadeBoxCollider.center = criticalPathTiles[^1].transform.position;
         
 
     }
@@ -1307,6 +1308,21 @@ public class LevelGenerator : MonoBehaviour
         //get critical path tiles
         List<LevelTile> criticalPathTiles = new List<LevelTile>();
         criticalPathTiles.AddRange(level.Tiles.Take(criticalPath.tiles.Count));
+        SplineContainer splineCont = gameObject.AddComponent<SplineContainer>();
+        Spline spline = splineCont.Spline;
+        foreach (var tile in criticalPathTiles)
+        {
+            Vector3 knotPOS = new Vector3();
+            knotPOS = tile.transform.position;
+            knotPOS.y += 0.2f;
+            spline.Add(new BezierKnot(knotPOS));
+        }
+        spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+        SplineExtrude splineExtrude = GetComponent<SplineExtrude>();
+        splineExtrude.Container = splineCont;
+        splineExtrude.Capped = true;
+        splineExtrude.enabled = false;
+        splineExtrude.enabled = true;//refresh the extrude with the new spline container
     }
     void OnTriggerEnter(Collider other)
     {
