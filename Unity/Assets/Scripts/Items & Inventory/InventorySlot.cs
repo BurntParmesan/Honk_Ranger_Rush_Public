@@ -12,7 +12,7 @@
 //
 // Ver. 0.03: 18/09/2025: Michael Vogl
 // +Wrote Inventory class
-// +Added two remove functions—one to remove by index and another to remove by reference
+// +Added two remove functionsï¿½one to remove by index and another to remove by reference
 // +Added an Add function to add an item to the first free slot
 // +Converted InventorySlot to a class
 //
@@ -83,6 +83,7 @@ public class InventorySlot
             try
             {
                 if (itemInstance.myDefinition == null)
+
                     return false;
                 else
                     return true;
@@ -143,6 +144,7 @@ public class InventorySlot
         GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
 
         GameObject equippedItem = GameObject.Instantiate(itemInstance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
+
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
@@ -180,6 +182,8 @@ public class InventorySlot
             if (dropItem)
             {
                 //Instantiate the object
+                ItemInstance item = itemInstance as ItemInstance;
+
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
                 GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 

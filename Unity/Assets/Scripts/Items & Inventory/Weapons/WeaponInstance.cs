@@ -9,14 +9,17 @@ using UnityEngine;
 // Ver. 0.01: 22/09/2025: Aimee Shields
 // +Weapon initializes itself using provided information from the weapon definition
 // +Properties are accessible by the player for combat use
-
+//
 // Ver. 0.02: 06/10/2025: Aimee Shields
 // +Added framework functionality for ranged weapon types//
-
+//
 // Ver. 0.03: 11/10/2025: Felix Turgeon
 // +Updated to use new DamageData Struct
 // -Commented out original weapon properties, as they're all in DamageData. Though I want to discuss this with the group before fully deleting[System.Serializable]
-
+//
+// Ver. 0.04: 17/10/2025: Aimee Shields
+// +Added attack timer to execute attack for appropriate duration.
+// 
 // Ver. 0.04: 17/10/2025: Michael Vogl
 // +Initialize base.itemType in the Init() function
 // +WeaponDefinition now returns base.myDefinition cast to a WeaponDefinition so that there is no redundant scriptableobject
@@ -60,6 +63,7 @@ public class WeaponInstance : ItemInstance
     float chargeTimeLength;
     float chargeTimer;
     float switchTimer;
+    float attackTimer;
 
     public DamageData DamageData { get { return damageData; } }
 
@@ -149,6 +153,7 @@ public class WeaponInstance : ItemInstance
         else if (newState == E_WeaponState.Attacking)
         {
             Debug.Log("Setstate Attacking");
+            attackTimer = 0;
             //TODO: trigger attack animation
         }
         else if (newState == E_WeaponState.Resting)
@@ -172,17 +177,19 @@ public class WeaponInstance : ItemInstance
     //Function for swing melee
     public void OnSwing(GameObject weaponHolder)
     {
-
+        if (isAttackDone()) { return; }
     }
 
     //Function for jab melee
     public void OnJab(GameObject weaponHolder)
     {
+        if (isAttackDone()) { return; }
+
         Vector3 holderForward = weaponHolder.transform.forward;
         holderForward.y = 0;
         RaycastHit hitInfo = new RaycastHit(); //stores raycast info
         Debug.DrawLine(weaponHolder.transform.position, weaponHolder.transform.position + holderForward, Color.red);
-        if (Physics.Raycast(weaponHolder.transform.position, holderForward, out hitInfo, 2))
+        if (Physics.Raycast(weaponHolder.transform.position, holderForward, out hitInfo, weaponDefinition.rangeLength))
         {
             GameObject hitObject = hitInfo.collider.gameObject;
             IHealth targetHealth;
@@ -201,12 +208,28 @@ public class WeaponInstance : ItemInstance
 
     public void OnFire(GameObject weaponHolder)
     {
+        if (isAttackDone()) {   return; }
+
         if (DamageData.rangeType == E_WeaponRangeType.Ranged)
         {
             //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDuration, damagePerHit);
             GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
             firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDuration, DamageData.damagePerHit);
-            
+        }
+    }
+
+    public bool isAttackDone()
+    {
+        attackTimer += Time.deltaTime;
+
+        if (attackTimer >= weaponDefinition.duration)
+        {
+            SetState(E_WeaponState.Resting);
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 

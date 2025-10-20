@@ -52,6 +52,11 @@
 // +IHealth implementation is now taken care of by the base HonkEntity class
 // +Shrunk names of slots to be less redndant and verbose
 
+// Ver 0.2.0: 20/10/2025: Aimee Shields
+// +Made inventory generic to all instances
+// +Added references to actively equipped weapons that
+// can be set when one is equipped.
+
 using UnityEngine;
 
 [System.Serializable]
@@ -62,12 +67,14 @@ public class PlayerInstance : HonkInstance
     public PlayerClassScriptableObject classScript;
     public PlayerObject? playerObject;
 
+    public ItemInstance primaryEquipped;
+    public ItemInstance secondaryEquipped;
+
     public bool shouldRespawn { get; set; } = false;
 
     [System.Serializable]
     public struct PlayerInventory
     {
-        public Inventory inventory;
         public InventorySlot slotA;
         public InventorySlot slotB;
         public InventorySlot slotStamina;
@@ -78,16 +85,20 @@ public class PlayerInstance : HonkInstance
     public void Init(PlayerDefinition myDefinition)
     {
         shouldRespawn = true;
+        InitInventory();
 
+        //Initialize the base class
+        base.entityStats = myDefinition.defaultStats;
+    }
+
+    public override void InitInventory()
+    {
         //Initialize the inventory
-        this.playerInventory.inventory = new Inventory();
+        base.inventory = new Inventory();
         this.playerInventory.slotA = new InventorySlot();
         this.playerInventory.slotB = new InventorySlot();
         this.playerInventory.slotStamina = new InventorySlot(8);
         this.playerInventory.slotHealth = new InventorySlot(8);
-
-        //Initialize the base class
-        base.entityStats = myDefinition.defaultStats;
     }
 
     //Override the Die method in base class
@@ -100,5 +111,14 @@ public class PlayerInstance : HonkInstance
             Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
             GameObject.Destroy(playerObject.gameObject);
         }
+    }
+
+    public void SetPrimaryEquipped(ItemInstance primary)
+    {
+        primaryEquipped = primary;
+    }
+    public void SetSecondaryEquipped(ItemInstance secondary)
+    {
+        secondaryEquipped = secondary;
     }
 }

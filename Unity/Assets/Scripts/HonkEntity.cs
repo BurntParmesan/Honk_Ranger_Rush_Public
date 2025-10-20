@@ -21,4 +21,5 @@ public class HonkEntity : IStats, IHealth
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
     virtual public void Die()                               {                                               }   
+
 }
