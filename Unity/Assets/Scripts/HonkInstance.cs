@@ -10,5 +10,4 @@ public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
     public HonkObject? honkObject               { get; set; } = null;
-    public bool shouldRespawn                   { get; set; } = false;
 }

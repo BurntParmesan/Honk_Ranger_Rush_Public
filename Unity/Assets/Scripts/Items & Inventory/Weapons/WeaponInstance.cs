@@ -1,5 +1,4 @@
 using PrimordialInterfaces;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 
@@ -21,6 +20,11 @@ using UnityEngine;
 // Ver. 0.04: 17/10/2025: Aimee Shields
 // +Added attack timer to execute attack for appropriate duration.
 // 
+// Ver. 0.04: 17/10/2025: Michael Vogl
+// +Initialize base.itemType in the Init() function
+// +WeaponDefinition now returns base.myDefinition cast to a WeaponDefinition so that there is no redundant scriptableobject
+// +Init() now calls base.Init() as well
+// +Removed unused includes
 public class WeaponInstance : ItemInstance
 {
     // Range Type, can add more if needed
@@ -46,7 +50,7 @@ public class WeaponInstance : ItemInstance
 
     // Weapon definition parameters
     [SerializeField]
-    public WeaponDefinition weaponDefinition;
+    public WeaponDefinition weaponDefinition { get { return base.myDefinition as WeaponDefinition; } }
     DamageData damageData;
 
     RangedProjectile projectile;
@@ -71,12 +75,15 @@ public class WeaponInstance : ItemInstance
 
     public void Init(WeaponDefinition definition)
     {
-        weaponDefinition = definition;
+        base.Init(definition);
+
         damageData = new DamageData(this);
         ammoPrefab = weaponDefinition.ammoPrefab;
         switchTimer = 0;
         chargeTimer = 0;
         state = E_WeaponState.Resting;
+
+        base.itemType = ItemsGeneric.EItemType.Weapon;
     }
 
     override public void UpdateItem()
@@ -159,7 +166,6 @@ public class WeaponInstance : ItemInstance
             Debug.Log("Setstate Switching");
             switchTimer = 0;
         }
-
     }
 
     public override void Use()
@@ -189,7 +195,7 @@ public class WeaponInstance : ItemInstance
             IHealth targetHealth;
             if (hitObject.TryGetComponent<IHealth>(out targetHealth))
             {
-                targetHealth.Damage(damageData.CreateCopy()); // add any player damage buffs here!
+                targetHealth.ReceiveAttack(damageData.CreateCopy()); // add any player damage buffs here!
                 Debug.Log("Enemy Hit");
             }  
         }
@@ -206,9 +212,9 @@ public class WeaponInstance : ItemInstance
 
         if (DamageData.rangeType == E_WeaponRangeType.Ranged)
         {
-            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDurationSpeed, damagePerHit);
+            //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDuration, damagePerHit);
             GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
-            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDurationSpeed, DamageData.damagePerHit);         
+            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDuration, DamageData.damagePerHit);
         }
     }
 

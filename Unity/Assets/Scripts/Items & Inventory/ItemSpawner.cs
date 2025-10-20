@@ -83,7 +83,7 @@ public class ItemSpawner : MonoBehaviour
         if (itemRotation == default(Quaternion))
             itemRotation = transform.rotation;
 
-        WorldItem spawnedItem = Instantiate(newItem.Definition.itemPrefab, itemPosition, itemRotation).GetComponent<WorldItem>();
+        WorldItem spawnedItem = Instantiate(newItem.Definition.prefab, itemPosition, itemRotation).GetComponent<WorldItem>();
         spawnedItem.Init(newItem);
     }
 

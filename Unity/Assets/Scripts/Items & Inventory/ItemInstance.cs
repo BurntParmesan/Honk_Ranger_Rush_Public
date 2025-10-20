@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A script representing an item which exists in the world
@@ -19,27 +17,23 @@ using UnityEngine;
 // +Added Data() function to perform a deep copy of ItemInstance data
 
 // Ver. 0.05: 29/09/2025: Aimee Shields
-// +Added E_ItemType to distinguish between derived classes
+// +Added EItemType to distinguish between derived classes
 
-public enum E_ItemType
-{
-    unknown     = 0,
-    weapon      = 1,
-    //  can add other types later! 
-}
+// Ver. 0.06: 17/10/2025: Michael Vogl
+// +Migrated EItemType to SharedMisc.
+// +Removed itemQuantity
+// +Changed itemDurability and itemType to { get; set; }
+
+using UnityEngine;
+using ItemsGeneric;
 
 [System.Serializable]
 public class ItemInstance
 {
     [SerializeField]
-    private ItemDefinition myDefinition;
-    private int itemQuantity;
-    private int itemDurability;
-    private E_ItemType itemType;
-    public ItemDefinition Definition { get { return myDefinition; } }
-    public int ItemQuantity { get { return itemQuantity; } }
-    public int ItemDurability { get { return itemDurability; } }
-    public E_ItemType ItemType { get { return itemType; } set { itemType = value; } }
+    public ItemDefinition myDefinition { get; set; }
+    public int itemDurability { get; protected set; }
+    public EItemType itemType { get; protected set; }
 
     virtual public void Use() { Debug.Log("Use Abstract"); }
     virtual public void UpdateItem() { }
@@ -57,15 +51,13 @@ public class ItemInstance
         Init(definition);
     }
 
-
     public ItemInstance Data()
     {
         return new ItemInstance(this.myDefinition)
         {
             myDefinition = this.myDefinition,
-            itemQuantity = this.itemQuantity,
             itemDurability = this.itemDurability,
-            itemType = (E_ItemType)this.itemType
+            itemType = (EItemType)this.itemType
         };
     }
 }

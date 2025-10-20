@@ -17,17 +17,24 @@ public struct DamageData
 {
     public GUID attackID;
     public int damagePerHit;
-    public float attackIntervalSpeed;
-    private float attackIntervalTimer;
-    public float attackDurationSpeed;
-    private float attackDurationTimer;
+    //The delay between attack hits
+    public float attackIntervalLength;  
+
+    //The total amount of time this attack is alive
+    public float attackDuration;
+
+    //Attack parameters
     public float knockBack;
     public E_WeaponRangeType rangeType;
-    public E_WeaponState state;
     public string weaponName;
     public bool canParry;
     public bool canBlock;
     public bool interuptsAnimations;
+
+    //Runtime variables
+    private float attackIntervalTimer;
+    private float attackDurationTimer;
+    public E_WeaponState state;
     public List<DebuffData> debuffData;
     public WeaponInstance attackOrigin;
 
@@ -35,9 +42,9 @@ public struct DamageData
     {
         attackID = GUID.Generate();
         damagePerHit = origin.weaponDefinition.damagePerHit;
-        attackIntervalSpeed = origin.weaponDefinition.cooldown;
-        attackDurationSpeed = origin.weaponDefinition.duration;
-        knockBack = origin.weaponDefinition.knockBack;
+        attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
+        attackDuration = origin.weaponDefinition.attackDuration;        attackIntervalSpeed = origin.weaponDefinition.cooldown;
+        attackDurationSpeed = origin.weaponDefinition.duration;        knockBack = origin.weaponDefinition.knockBack;
         rangeType = (E_WeaponRangeType)origin.weaponDefinition.weaponRangeType;
         //state? why do we need the state again? Keeping it in for now, since it's part of the doc, but it'll need to be populated once all the combat stuff is moved over to the weapon class
         state = E_WeaponState.unknown;
@@ -47,8 +54,8 @@ public struct DamageData
         interuptsAnimations = origin.weaponDefinition.interuptsAnimations;
         debuffData = new List<DebuffData>();
         attackOrigin = origin;
-        attackIntervalTimer = attackIntervalSpeed;
-        attackDurationTimer = attackDurationSpeed;
+        attackIntervalTimer = attackIntervalLength;
+        attackDurationTimer = attackDuration;
     }
 
     //copies data from another DamageData into this one
@@ -56,8 +63,8 @@ public struct DamageData
     {
         attackID = GUID.Generate();
         damagePerHit = original.damagePerHit;
-        attackIntervalSpeed = original.attackIntervalSpeed;
-        attackDurationSpeed = original.attackDurationSpeed;
+        attackIntervalLength = original.attackIntervalLength;
+        attackDuration = original.attackDuration;
         knockBack = original.knockBack;
         rangeType = original.rangeType;
         state = original.state;
@@ -67,8 +74,8 @@ public struct DamageData
         interuptsAnimations = original.interuptsAnimations;
         debuffData = original.debuffData;
         attackOrigin = original.attackOrigin;
-        attackIntervalTimer = original.attackIntervalSpeed;
-        attackDurationTimer = original.attackDurationSpeed;
+        attackIntervalTimer = original.attackIntervalLength;
+        attackDurationTimer = original.attackDuration;
     }
 
     //returns a new DamageData struct, with the same data but a new attackID
@@ -83,7 +90,7 @@ public struct DamageData
         attackIntervalTimer -= Time.deltaTime;
         if (attackIntervalTimer <= 0)
         {
-            attackIntervalTimer = attackIntervalSpeed;
+            attackIntervalTimer = attackIntervalLength;
             return true;
         }
         else

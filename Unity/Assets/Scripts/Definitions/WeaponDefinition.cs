@@ -26,9 +26,10 @@ public class WeaponDefinition : ItemDefinition
     public int weaponRangeType;
     public float rangeLength;
     public int damagePerHit;
+    public float attackIntervalLength;
+    public float attackDuration;
     public float cooldown; //How long the cooldown between attacks is
-    public float duration; //How long it takes the attack to execute when triggered
-    public float chargeTime = 0;
+    public float duration; //How long it takes the attack to execute when triggered    public float chargeTime = 0;
     public float knockBack;
     public string weaponName;
     public GameObject ammoPrefab;
