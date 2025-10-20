@@ -10,6 +10,11 @@ using UnityEngine.UIElements;
 using UnityEngine.Splines;
 using Unity.VisualScripting;
 using UnityEditor.PackageManager.UI;
+using UnityEngine.Rendering.PostProcessing;
+using Spline = UnityEngine.Splines.Spline;
+using Unity.VisualScripting.Antlr3.Runtime;
+using UnityEditor.SceneManagement;
+using RangeAttribute = UnityEngine.RangeAttribute;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -128,40 +133,41 @@ public struct Branch
     public List<LevelTile> tiles;
 }
 
-
-
-
-//data for the node type and the SO LevelData
-[System.Serializable]
-public struct LevelTypes
-{
-    [SerializeField] public ENodeType nodeType;
-    [SerializeField] public LevelData levelData;
-}
-[System.Serializable]
-public struct SBossRoomData
-{
-    [SerializeField] public EBiome BiomeBoss;
-    [SerializeField] public BossRoomScriptableObject bossRoomScriptableObject;
-}
-
 public class LevelGenerator : MonoBehaviour
 {
-
+    //data for the node type and the SO LevelData
+    [System.Serializable]
+    struct LevelTypes
+    {
+        public ENodeType nodeType;
+        public LevelData levelData;
+    }
+    [System.Serializable]
+    struct SBossRoomData
+    {
+        public EBiome BiomeBoss;
+        public BossRoomScriptableObject bossRoomScriptableObject;
+    }
+    struct SWindStreamData
+    {
+        public GameObject windStreamPrefab;
+        public float speed;
+        public SplineAnimate splineAnimate;
+    }
     public LevelData levelData;
     //TODO make a struct with all important prefabs like exit sigh etc
     [SerializeField] GameObject TempRestRoomSign;
     [SerializeField] GameObject TempRestRoomBrigedTile;
     [SerializeField] GameObject TempExitPrefab;
-    [SerializeField] List<GameObject> TempWindStreamPrefabList;
+    //TODO add Terrain to SO
     [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
     [SerializeField] GameObject RestLevelTerrainPrefab;
 
-    public List<LevelTypes> levelTypesList = new List<LevelTypes>();
+    [SerializeField] GameObject windStreamPrefab;
+    [SerializeField] List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
-    //LevelTileSelector levelTileSelector;
 
-    //public GameObject StraightTilePrefab;
+    
 
     uint m_minTileCount;
     uint m_maxTileCount;
@@ -301,23 +307,6 @@ public class LevelGenerator : MonoBehaviour
             //    Debug.Log("level failed to generate");
             //}
         }
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        //if (!isGenerated)
-        //{
-        //    //Debug.Log("Level Generator");
-        //    EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
-        //    if (enemyManager != null)
-        //    {
-        //        enemyManager.SpawnEnemies();
-        //        isGenerated = true;
-        //    }
-        //}
-
 
     }
     void SpawnEnemies()
@@ -1221,51 +1210,123 @@ public class LevelGenerator : MonoBehaviour
 
     void CreateWindStreamTrailForCriticalPath(Level level,Branch criticalPath)
     {
+        //get critical path tiles
         List<LevelTile> criticalPathTiles = new List<LevelTile>();
         criticalPathTiles.AddRange(level.Tiles.Take(criticalPath.tiles.Count));
-        GameObject chosenWind = TempWindStreamPrefabList[Random.Range(0, TempWindStreamPrefabList.Count)];
-        GameObject windObj = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
-        GameObject windObj2 = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
-        GameObject windObj3 = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
-        SplineContainer splineContainer = GetComponent<SplineContainer>();
-        Spline spline = splineContainer.Splines[0];
-        Spline spline2 = splineContainer.Splines[1];
-        Spline spline3 = splineContainer.Splines[2];
+        List<SWindStreamData> windStreamList = new List<SWindStreamData>();
+        for (int iWind=0; iWind < criticalPathTiles.Count; iWind++)
+        {
+            SWindStreamData windStreamData = new SWindStreamData();
+            windStreamData.windStreamPrefab = windStreamPrefab;
+            windStreamData.speed = Random.Range(2f, 4f); ;
+            windStreamList.Add(windStreamData);
+        }
+        //create spline and knots along the cirtical path
+        //create 3 spline containers with 1 spline each
+        List<SplineContainer> splineContainerList = new List<SplineContainer>();
+        List<Spline> windSpline = new List<Spline>();
+        for (int sc = 0; sc < criticalPathTiles.Count; sc++)
+        {
+            splineContainerList.Add(gameObject.AddComponent<SplineContainer>());
+        }
+        //randomize knot position
+        int tileCount = 0;
+        int counter = 0;
         foreach (var tile in criticalPathTiles)
         {
-            Vector3 windPos = new Vector3();
-            windPos.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
-            windPos.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
-            windPos.y = Random.Range(2, 4);
-            spline.Add(new BezierKnot(windPos));
-            Vector3 windPos2 = new Vector3();
-            windPos2.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
-            windPos2.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
-            windPos2.y = Random.Range(2, 4);
-            spline2.Add(new BezierKnot(windPos2));
-            Vector3 windPos3 = new Vector3();
-            windPos3.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
-            windPos3.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
-            windPos3.y = Random.Range(2, 4);
-            spline3.Add(new BezierKnot(windPos3));
+
+            //skips every other tile to have a more spread spline along the path
+            foreach (var splineContainer in splineContainerList)
+            {
+                foreach (var spline in splineContainer.Splines)
+                {
+                    Vector3 windPos = new Vector3();
+                    windPos.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
+                    windPos.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
+                    windPos.y = Random.Range(2, 4);
+                    spline.Add(new BezierKnot(windPos));
+                }
+                
+                if (tileCount == counter)
+                {
+                    counter = 0;
+                    break;
+                }
+                counter++;
+            }
+            tileCount++;
         }
+        //smooth the curve of the spline
+        foreach (SplineContainer splineCont in splineContainerList)
+        {
+            foreach (Spline spline in splineCont.Splines)
+            {
+                spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+            }  
+        }
+
+        //create wind objects and add it to a splineContainer
+        GameObject windObj = new GameObject();
+        int i = 0;
+        for (int w = 0; w < windStreamList.Count; w++)
+        {
+            SplineContainer splineContianerToUse = splineContainerList[i];
+            Vector3 knotPOS = splineContianerToUse.EvaluatePosition(0, 0);
+            SWindStreamData sw = windStreamList[w];
+            windObj = Instantiate(windStreamList[w].windStreamPrefab, knotPOS, Quaternion.identity);
+            windObj.transform.SetParent(this.transform);
+            SplineAnimate splineAnim = new SplineAnimate();
+            splineAnim = windObj.GetComponent<SplineAnimate>();
+            
+            sw.splineAnimate = splineAnim;
+            sw.splineAnimate.Container = splineContianerToUse;
+            sw.splineAnimate.MaxSpeed =sw.speed;
+            sw.splineAnimate.Play();
+            windStreamList[w] = sw;
+            if (i < splineContainerList.Count - 1)
+            {
+                i++;
+            }
+            else
+            {
+                i = 0;
+            }
+        }
+
+        //create box colider at the exit to remove the trail. needed because it will leave a trail from the exit to the start point
+        BoxCollider ForceFadeBoxCollider = this.AddComponent<BoxCollider>();
+        ForceFadeBoxCollider.isTrigger = true;
+        Vector3 tileSize = CalculatePrefabSize(criticalPathTiles[criticalPathTiles.Count - 1].gameObject);
+        ForceFadeBoxCollider.size = new Vector3(tileSize.x, tileSize.x, tileSize.z);
+        ForceFadeBoxCollider.center = criticalPathTiles[criticalPathTiles.Count - 1].transform.position;
         
-        spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
-        spline2.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
-        spline3.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
-        SplineAnimate sa = windObj.GetComponent<SplineAnimate>();
-        sa.Container = splineContainer;
-        sa.MaxSpeed = 4.0f;
-        sa.Play();
-        SplineAnimate sa2 = windObj2.GetComponent<SplineAnimate>();
-        sa2.Container = splineContainer;
-        sa2.MaxSpeed = 5.0f;
-        sa2.Play();
-        SplineAnimate sa3 = windObj3.GetComponent<SplineAnimate>();
-        sa3.Container = splineContainer;
-        sa3.MaxSpeed = 6.0f;
-        sa3.Play();
+
     }
+    void CreateCriticalPathRoad(Level level, Branch criticalPath)
+    {
+        //get critical path tiles
+        List<LevelTile> criticalPathTiles = new List<LevelTile>();
+        criticalPathTiles.AddRange(level.Tiles.Take(criticalPath.tiles.Count));
+    }
+    void OnTriggerEnter(Collider other)
+    {
+        //turn off windstream trail
+        TrailRenderer trailRenderer;
+        if (other.gameObject.TryGetComponent<TrailRenderer>(out trailRenderer))
+        {
+            trailRenderer.emitting = false;
+        }
+    }
+    void OnTriggerStay(Collider other)
+    {
+        //turn off windstream trail
+        TrailRenderer trailRenderer;
+        if (other.gameObject.TryGetComponent<TrailRenderer>(out trailRenderer))
+        {
+            trailRenderer.emitting = false;
+        }
+    }
+    
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
         Vector3 size = new Vector3();

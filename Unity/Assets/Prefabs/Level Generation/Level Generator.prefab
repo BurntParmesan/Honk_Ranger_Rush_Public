@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 4681102777267117240}
   - component: {fileID: 2428464777229861820}
   - component: {fileID: -4560493246688507911}
-  - component: {fileID: 3196137369019907029}
   m_Layer: 0
   m_Name: Level Generator
   m_TagString: LevelGenerator
@@ -50,10 +49,9 @@ MonoBehaviour:
   TempRestRoomSign: {fileID: 2904162309822590806, guid: db5b63f0464140b4f92ee8f7cf469418, type: 3}
   TempRestRoomBrigedTile: {fileID: 3781142210735849910, guid: 578e9ed9e3028f04dbeb9fe56e75147f, type: 3}
   TempExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
-  TempWindStreamPrefabList:
-  - {fileID: 4963991587990197426, guid: 43db1b3e8bbcfd0428e02899143508f2, type: 3}
   ProceduralLevelsTerrainPrefab: {fileID: 7329991971507595647, guid: 4cbb8e277ac6cfb48bfff9c8af075267, type: 3}
   RestLevelTerrainPrefab: {fileID: 1318866046202195417, guid: 05f6c4a5ff10eec4ab75aefec57fc79e, type: 3}
+  windStreamPrefab: {fileID: 4963991587990197426, guid: 43db1b3e8bbcfd0428e02899143508f2, type: 3}
   levelTypesList:
   - nodeType: 0
     levelData: {fileID: 11400000, guid: 2c98d3e06e4f8ad42a33a579042fc42c, type: 2}
@@ -95,43 +93,3 @@ MonoBehaviour:
   TestExitTile: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
   RoomTilePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
   LevelExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
---- !u!114 &3196137369019907029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8218774814388862732}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []

@@ -1,9 +1,9 @@
 using System.Collections;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Splines;
-using UnityEngine.UIElements;
-
+// File Created: 25/10/20
+// Author: Filipe Botelho
+// This file will make the wind stream fade in and out and random intervals
 [RequireComponent(typeof(TrailRenderer))]
 [RequireComponent(typeof(SplineAnimate))]
 public class WindStreamFadeEffect : MonoBehaviour
@@ -21,13 +21,8 @@ public class WindStreamFadeEffect : MonoBehaviour
     {
         while (true)
         {
-            fadeDuration = Random.Range(2, 4);
+            fadeDuration = Random.Range(4f, 6f);
             windTrail.emitting = !windTrail.emitting;
-            var knot = splineAnimate.Container.Spline.Knots.Last();
-            Vector3 knotPosition = splineAnimate.Container.transform.TransformPoint(knot.Position);
-            if (Vector3.Distance(knotPosition, transform.position) < 10f)
-                windTrail.emitting = false;
-            
             yield return new WaitForSeconds(fadeDuration);
         } 
     }
