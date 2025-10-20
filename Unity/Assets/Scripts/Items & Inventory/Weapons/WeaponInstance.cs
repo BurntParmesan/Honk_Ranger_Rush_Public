@@ -54,10 +54,9 @@ public class WeaponInstance : ItemInstance
     DamageData damageData;
 
     RangedProjectile projectile;
-    GameObject ammoPrefab;
 
     //Owner
-    GameObject weaponHolder;
+    public HonkInstance weaponHolder;
 
     //Timing Data
     float chargeTimeLength;
@@ -78,7 +77,6 @@ public class WeaponInstance : ItemInstance
         base.Init(definition);
 
         damageData = new DamageData(this);
-        ammoPrefab = weaponDefinition.ammoPrefab;
         switchTimer = 0;
         chargeTimer = 0;
         state = E_WeaponState.Resting;
@@ -174,22 +172,29 @@ public class WeaponInstance : ItemInstance
         attackTriggered = true;
     }
 
+    public void AssignWeaponHolder(HonkInstance honkInstance)
+    {
+        weaponHolder = honkInstance;
+    }
+
     //Function for swing melee
-    public void OnSwing(GameObject weaponHolder)
+    public void OnSwing(HonkInstance weaponHolder)
     {
         if (isAttackDone()) { return; }
     }
 
     //Function for jab melee
-    public void OnJab(GameObject weaponHolder)
+    public void OnJab(HonkInstance weaponHolder)
     {
         if (isAttackDone()) { return; }
 
-        Vector3 holderForward = weaponHolder.transform.forward;
+        Vector3 holderForward = weaponHolder.honkObject.transform.forward;
+        Vector3 holderPosition = weaponHolder.honkObject.transform.position;
+
         holderForward.y = 0;
         RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-        Debug.DrawLine(weaponHolder.transform.position, weaponHolder.transform.position + holderForward, Color.red);
-        if (Physics.Raycast(weaponHolder.transform.position, holderForward, out hitInfo, weaponDefinition.rangeLength))
+        Debug.DrawLine(holderPosition, holderPosition + holderForward, Color.red);
+        if (Physics.Raycast(holderPosition, holderForward, out hitInfo, weaponDefinition.rangeLength))
         {
             GameObject hitObject = hitInfo.collider.gameObject;
             IHealth targetHealth;
@@ -206,15 +211,17 @@ public class WeaponInstance : ItemInstance
 
     }
 
-    public void OnFire(GameObject weaponHolder)
+    public void OnFire(HonkInstance weaponHolder)
     {
         if (isAttackDone()) {   return; }
 
         if (DamageData.rangeType == E_WeaponRangeType.Ranged)
         {
+            Vector3 holderForward = weaponHolder.honkObject.transform.forward;
+            Vector3 holderPosition = weaponHolder.honkObject.transform.position;
             //RangedProjectile firedProjectile = new RangedProjectile(weaponHolder.transform.forward, attackDuration, damagePerHit);
-            GameObject firedProjectile = GameObject.Instantiate(ammoPrefab, weaponHolder.transform.position, weaponHolder.transform.rotation);
-            firedProjectile.GetComponent<RangedProjectile>().Init(weaponHolder.transform.forward, DamageData.attackDuration, DamageData.damagePerHit);
+            GameObject firedProjectile = GameObject.Instantiate(weaponDefinition.ammoPrefab, holderPosition, weaponHolder.honkObject.transform.rotation);
+            firedProjectile.GetComponent<RangedProjectile>().Init(this);
         }
     }
 
@@ -225,6 +232,7 @@ public class WeaponInstance : ItemInstance
         if (attackTimer >= weaponDefinition.duration)
         {
             SetState(E_WeaponState.Resting);
+            attackTimer = 0;    
             return true;
         }
         else
