@@ -3,6 +3,13 @@ using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
+using Random = UnityEngine.Random;
+using static UnityEngine.UI.Image;
+using UnityEngine.UIElements;
+using UnityEngine.Splines;
+using Unity.VisualScripting;
+using UnityEditor.PackageManager.UI;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -146,6 +153,7 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] GameObject TempRestRoomSign;
     [SerializeField] GameObject TempRestRoomBrigedTile;
     [SerializeField] GameObject TempExitPrefab;
+    [SerializeField] List<GameObject> TempWindStreamPrefabList;
     [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
     [SerializeField] GameObject RestLevelTerrainPrefab;
 
@@ -309,6 +317,8 @@ public class LevelGenerator : MonoBehaviour
         //        isGenerated = true;
         //    }
         //}
+
+
     }
     void SpawnEnemies()
     {
@@ -573,10 +583,10 @@ public class LevelGenerator : MonoBehaviour
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
-        
+
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale);
-
+        CreateWindStreamTrailForCriticalPath(level,criticalPath);
         level.BakeNavMesh();
 
         Debug.Log("Level length: " + m_numberOfTiles);
@@ -910,7 +920,7 @@ public class LevelGenerator : MonoBehaviour
             {
                 return false;
             }
-        } while (success == false);//TODO have a limited attempts
+        } while (success == false);
         return true;
     }
 
@@ -1207,6 +1217,54 @@ public class LevelGenerator : MonoBehaviour
             GameObject healingExit = Instantiate(TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
         return 0;
+    }
+
+    void CreateWindStreamTrailForCriticalPath(Level level,Branch criticalPath)
+    {
+        List<LevelTile> criticalPathTiles = new List<LevelTile>();
+        criticalPathTiles.AddRange(level.Tiles.Take(criticalPath.tiles.Count));
+        GameObject chosenWind = TempWindStreamPrefabList[Random.Range(0, TempWindStreamPrefabList.Count)];
+        GameObject windObj = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
+        GameObject windObj2 = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
+        GameObject windObj3 = Instantiate(chosenWind, this.transform.position, Quaternion.identity);
+        SplineContainer splineContainer = GetComponent<SplineContainer>();
+        Spline spline = splineContainer.Splines[0];
+        Spline spline2 = splineContainer.Splines[1];
+        Spline spline3 = splineContainer.Splines[2];
+        foreach (var tile in criticalPathTiles)
+        {
+            Vector3 windPos = new Vector3();
+            windPos.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
+            windPos.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
+            windPos.y = Random.Range(2, 4);
+            spline.Add(new BezierKnot(windPos));
+            Vector3 windPos2 = new Vector3();
+            windPos2.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
+            windPos2.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
+            windPos2.y = Random.Range(2, 4);
+            spline2.Add(new BezierKnot(windPos2));
+            Vector3 windPos3 = new Vector3();
+            windPos3.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
+            windPos3.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
+            windPos3.y = Random.Range(2, 4);
+            spline3.Add(new BezierKnot(windPos3));
+        }
+        
+        spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+        spline2.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+        spline3.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
+        SplineAnimate sa = windObj.GetComponent<SplineAnimate>();
+        sa.Container = splineContainer;
+        sa.MaxSpeed = 4.0f;
+        sa.Play();
+        SplineAnimate sa2 = windObj2.GetComponent<SplineAnimate>();
+        sa2.Container = splineContainer;
+        sa2.MaxSpeed = 5.0f;
+        sa2.Play();
+        SplineAnimate sa3 = windObj3.GetComponent<SplineAnimate>();
+        sa3.Container = splineContainer;
+        sa3.MaxSpeed = 6.0f;
+        sa3.Play();
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
