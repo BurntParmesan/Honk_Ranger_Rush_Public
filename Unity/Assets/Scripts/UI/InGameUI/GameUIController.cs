@@ -67,6 +67,11 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver. 0.15: 17/10/2025: Aimee Shields
 // +Added call in EquipWeapons to set the primary or secondary equipped weapon in the playerScript
+//
+// Ver. 0.15: 20/10/2025: Aimee Shields
+// +Fixed refactor errors and set primary/secondary equipped item in PlayerInstance.
+
+
 
 
 public class GameUIController : MonoBehaviour
@@ -304,9 +309,9 @@ public class GameUIController : MonoBehaviour
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.playerInstance.playerInventory.inventory.InventorySize > gridPos && gameManager.playerInstance.playerInventory.inventory.Contents.Count > gridPos)
+                if (gameManager.playerInstance.inventory.InventorySize > gridPos && gameManager.playerInstance.inventory.Contents.Count > gridPos)
                 {
-                    var inventorySlot = gameManager.playerInstance.playerInventory.inventory.Contents.ElementAt(gridPos);
+                    var inventorySlot = gameManager.playerInstance.inventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
@@ -393,7 +398,7 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
+            if (SelectedItem.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
             {
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
@@ -456,7 +461,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.playerInstance.playerInventory.inventory.Add(SelectedItem.StoredItem))
+            if (gameManager.playerInstance.inventory.Add(SelectedItem.StoredItem))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);
@@ -470,7 +475,7 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true))
+        if (item.isOccupied() && item.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
         {
             var tempStorage = equipmentSlot.StoredItem;
 
@@ -479,19 +484,20 @@ public class GameUIController : MonoBehaviour
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
             //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
-            WeaponInstance wi = new WeaponInstance(equipmentSlot.StoredItem.Definition, equipmentSlot.StoredItem.Definition as WeaponDefinition);
+
+            ItemInstance wi = new ItemInstance(equipmentSlot.StoredItem.myDefinition);
             equipmentSlot.StoreItem(wi);
             equipmentSlot.EquipItem(gameManager);
-            wi.Init(wi.Definition as WeaponDefinition);
+            wi.Init(wi.myDefinition);
 
 
-            if (equipmentSlot == gameManager.playerInstance.playerScript.inventorySlotA)
+            if (equipmentSlot == gameManager.playerInstance.playerInventory.slotA)
             {
-                gameManager.playerInstance.playerScript.SetPrimaryWeapon(wi);              
+                gameManager.playerInstance.SetPrimaryEquipped(wi);              
             }
-            else if (equipmentSlot == gameManager.playerInstance.playerScript.inventorySlotB)
+            else if (equipmentSlot == gameManager.playerInstance.playerInventory.slotB)
             {
-                gameManager.playerInstance.playerScript.SetSecondaryWeapon(wi);
+                gameManager.playerInstance.SetSecondaryEquipped(wi);
             }
 
 
@@ -541,7 +547,7 @@ public class GameUIController : MonoBehaviour
                 InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
                 if (FromAbilitySlot)
                 {
-                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.Definition.IsConvertibleTo<WeaponDefinition>(true)))
+                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
                         A.UnequipItem(gameManager);
                         ItemInstance temp = A.StoredItem;

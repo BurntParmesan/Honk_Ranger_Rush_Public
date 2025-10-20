@@ -12,7 +12,10 @@ using static WeaponInstance;
 // +Added AttackIntervalTick() to tick the timer
 
 // Ver 0.0.3: 17/10/2025: Aimee Shields
-// 
+// +Fixed merge errors and removed references to attack cooldown
+// +Removed references to weapon state- if it's sending this,
+// the state will always be 'attacking'
+
 public struct DamageData
 {
     public GUID attackID;
@@ -34,7 +37,6 @@ public struct DamageData
     //Runtime variables
     private float attackIntervalTimer;
     private float attackDurationTimer;
-    public E_WeaponState state;
     public List<DebuffData> debuffData;
     public WeaponInstance attackOrigin;
 
@@ -43,11 +45,9 @@ public struct DamageData
         attackID = GUID.Generate();
         damagePerHit = origin.weaponDefinition.damagePerHit;
         attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
-        attackDuration = origin.weaponDefinition.attackDuration;        attackIntervalSpeed = origin.weaponDefinition.cooldown;
-        attackDurationSpeed = origin.weaponDefinition.duration;        knockBack = origin.weaponDefinition.knockBack;
+        attackDuration = origin.weaponDefinition.attackDuration;            
+        knockBack = origin.weaponDefinition.knockBack;
         rangeType = (E_WeaponRangeType)origin.weaponDefinition.weaponRangeType;
-        //state? why do we need the state again? Keeping it in for now, since it's part of the doc, but it'll need to be populated once all the combat stuff is moved over to the weapon class
-        state = E_WeaponState.unknown;
         weaponName = origin.weaponDefinition.weaponName;
         canParry = origin.weaponDefinition.canParry;
         canBlock = origin.weaponDefinition.canBlock;
@@ -67,7 +67,6 @@ public struct DamageData
         attackDuration = original.attackDuration;
         knockBack = original.knockBack;
         rangeType = original.rangeType;
-        state = original.state;
         weaponName = original.weaponName;
         canParry = original.canParry;
         canBlock = original.canBlock;

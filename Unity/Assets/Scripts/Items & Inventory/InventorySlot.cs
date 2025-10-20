@@ -82,8 +82,8 @@ public class InventorySlot
         {
             try
             {
-                ItemInstance instance = itemInstance as ItemInstance;
-                if (instance.Definition == null)
+                ItemInstance instance = itemInstance;
+                if (instance.myDefinition == null)
                     return false;
                 else
                     return true;
@@ -131,7 +131,7 @@ public class InventorySlot
         GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
 
         ItemInstance instance = itemInstance as ItemInstance;
-        GameObject equippedItem = GameObject.Instantiate(instance.Definition.prefab, playerHand.transform.position, playerHand.transform.rotation);
+        GameObject equippedItem = GameObject.Instantiate(instance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
@@ -172,7 +172,7 @@ public class InventorySlot
                 ItemInstance item = itemInstance as ItemInstance;
 
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-GameObject droppedObject = GameObject.Instantiate(itemInstance.Definition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 
                 //Try to throw the object
                 try
