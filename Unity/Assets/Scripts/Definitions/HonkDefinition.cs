@@ -14,5 +14,5 @@ public class HonkDefinition : ScriptableObject
     public string name;
     public Sprite icon;
     public GameObject prefab;
-    public EntityStats defaultStats;
+    public EntityStats? defaultStats;
 }
