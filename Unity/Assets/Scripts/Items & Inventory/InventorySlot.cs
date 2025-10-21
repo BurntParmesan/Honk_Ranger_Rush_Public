@@ -36,6 +36,9 @@
 // +Added default constructor for an inventory slot so that it's size can be changed on creation
 // +Changed everything back from objects to ItemInstances
 
+// Ver 0.0.08: 21/10/2025: Felix Turgeon
+// +added stack size property, was introduced before but I think I killed it in a merge oopsies
+
 //A class which contains a single inventory item
 using UnityEngine;
 using System.Collections.Generic;
@@ -49,7 +52,8 @@ public class InventorySlot
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
     public int maxStack = 1;
-
+    [SerializeField]
+    public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
     public InventorySlot(int maxstack = 1)
     {

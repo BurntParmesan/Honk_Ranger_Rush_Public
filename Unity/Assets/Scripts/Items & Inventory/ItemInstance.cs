@@ -23,6 +23,10 @@
 // +Removed itemQuantity
 // +Changed itemDurability and itemType to { get; set; }
 
+// Ver 0.0.6: 21/10/2025: Felix Turgeon
+// -Removed GetOwner, as it's no longer needed and was only used by me
+// +Made Data virtual to be overridden by the consumable class
+
 
 using UnityEngine;
 using ItemsGeneric;
@@ -35,7 +39,7 @@ public class ItemInstance
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
     public GameObject Owner;
-    virtual public void Use(object target = null) { }
+    virtual public void Use(GameObject target = null) { }
 
     virtual public void Use() { Debug.Log("Use Abstract"); }
     virtual public void UpdateItem() { }
@@ -56,24 +60,8 @@ public class ItemInstance
     {
         Owner = owner;
     }
-    //this might be reworkable who knows
-    public object? GetOwner()
-    {
-        if (Owner.GetComponent<PlayerObject>())
-        {
-            return Owner.GetComponent<PlayerObject>().playerInstance;
-        }
-        else if (Owner.GetComponent<EnemyInstance>())
-        {
-            return Owner.GetComponent<EnemyInstance>();
-        }
-        else
-        {
-            return null;
-        }
-    }
 
-    public ItemInstance Data()
+    virtual public ItemInstance Data()
     {
         return new ItemInstance(this.myDefinition)
         {

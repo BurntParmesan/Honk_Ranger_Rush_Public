@@ -157,6 +157,12 @@
 // +Modified Update to override the base class' update
 // +Changed Enemy.Damage to Enemy.ReceiveAttack
 
+// Ver 0.1.2: 10/21/2025: Felix Turgeon
+// wow, finally 0.1
+// +Updated Pickup item logic to work with consumable items
+// +Update health consumable use logic to work with rework
+// +Added two changes into Init() to prevent crashing and issues, search for 0.1.2 to see them, not sure if they should be permanent or not
+
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -292,7 +298,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Connect this PlayerObject to the PlayerInstance and vice versa
         playerInstance = instance;
         playerInstance.playerObject = this;
-
+        //0.1.2: is this allowed? game was crashing as the entity was null but being updated -FT
+        honkEntity = instance;
         //Initialize Controls
         if (controls == null)
         {
@@ -305,6 +312,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        // 0.1.2: could not move at all as ground state was set to Disable when spawned.
+        groundState = EGroundState.Ground;
     }
 
     ///////////////////////////////////////////////////////
@@ -355,7 +364,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
         catch
         {
-            playerInstance.playerInventory.slotA.StoredItem().Use();
+            playerInstance.playerInventory.slotA.StoredItem()?.Use();
         }
     }
 
@@ -770,19 +779,43 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                if (playerInstance.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                if (playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.itemType != ItemsGeneric.EItemType.Consumable)
                 {
-                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
-                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    //Add the item. If it returns true, it was a success. Otherwise, there was no space
+                    if (playerInstance.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                    {
+                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("Player's inventory is full!");
+                    }
                 }
                 else
                 {
-                    Debug.LogWarning("Player's inventory is full!");
-                }
-
-                RefreshItemInteraction(true);
+                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition as ConsumableDefinition;
+                    //item is consumable...
+                    if (conDef != null)
+                    {
+                        if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
+                        {
+                            playerInstance.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
+                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                        }
+                        else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
+                        {
+                            playerInstance.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                        }
+                    }
+                    }
+                
+                    RefreshItemInteraction(true);
+                
             }
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
@@ -901,10 +934,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("Attempted to use health consumable");
             if (playerInstance.playerInventory.slotHealth?.stackSize > 0)
             {
-                ConsumableInstance item = playerInstance.playerInventory.slotHealth?.GetItem() as ConsumableInstance;
-                //ConsumableInstance con = new ConsumableInstance(item.Definition as ConsumableDefinition);
+                //ConsumableInstance item = (ConsumableInstance) playerInstance.playerInventory.slotHealth?.StoredItem();
+                ConsumableInstance item = playerInstance.playerInventory.slotHealth?.StoredItem() as ConsumableInstance;
                 item.SetOwner(this.gameObject);
-                item.Use(item.GetOwner());
+                item.Use(item.Owner);
                 playerInstance.playerInventory.slotHealth?.RemoveItem(false);
             }
             else
@@ -921,9 +954,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("Attempted to use stamina consumable");
             if (playerInstance.playerInventory.slotStamina?.stackSize > 0)
             {
-                ConsumableInstance con = playerInstance.playerInventory.slotStamina?.StoredItems[0] as ConsumableInstance;
+                ConsumableInstance con = (ConsumableInstance) playerInstance.playerInventory.slotStamina?.StoredItem();
 
-                con.Use();
+                con.Use(); 
                 playerInstance.playerInventory.slotStamina?.RemoveItem(false);
             }
             else

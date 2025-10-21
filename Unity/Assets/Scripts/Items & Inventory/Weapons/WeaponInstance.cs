@@ -25,11 +25,14 @@ using UnityEngine;
 // +WeaponDefinition now returns base.myDefinition cast to a WeaponDefinition so that there is no redundant scriptableobject
 // +Init() now calls base.Init() as well
 // +Removed unused includes
+//
+// Ver 0.05: 21/10/2025: Felix Turgeon
+// +changed Use() to take a gameobject instead of an object
 public class WeaponInstance : ItemInstance
 {
     // Range Type, can add more if needed
     public enum E_WeaponRangeType
-    { 
+    {
         unknown = 0,
         Jab = 1, // ie. brass knuckles, knives. direct hits. high risk high reward
         Swing = 2, // hatchets, swords, street signs. knockback and range is nice but not as powerful
@@ -37,12 +40,12 @@ public class WeaponInstance : ItemInstance
     }
 
     public enum E_WeaponState
-    { 
+    {
         unknown = 0,
         Charging = 1,
         Attacking = 2,
         Resting = 3,    // Equipped but not attacking   
-        Switching = 4  
+        Switching = 4
     }
 
     E_WeaponState state;
@@ -91,7 +94,7 @@ public class WeaponInstance : ItemInstance
         {
             //TODO: need to have event that player can call to set attacktrigger to true
             //Debug.Log("Rest");
-            if (attackTriggered) 
+            if (attackTriggered)
             {
                 SetState(E_WeaponState.Charging);
             }
@@ -130,7 +133,7 @@ public class WeaponInstance : ItemInstance
         else if (state == E_WeaponState.Switching)
         {
             switchTimer += Time.deltaTime;
-            if(switchTimer >= weaponDefinition.switchingDelay)
+            if (switchTimer >= weaponDefinition.switchingDelay)
             {
                 SetState(E_WeaponState.Attacking);
             }
@@ -141,7 +144,7 @@ public class WeaponInstance : ItemInstance
     // Put anything that needs to proc ONCE when the state changes here
     public void SetState(E_WeaponState newState)
     {
-        if(newState == E_WeaponState.Charging)
+        if (newState == E_WeaponState.Charging)
         {
             Debug.Log("Setstate Charging");
             attackTriggered = false;
@@ -166,7 +169,7 @@ public class WeaponInstance : ItemInstance
         }
     }
 
-    public override void Use(object target = null)
+    public override void Use(GameObject target = null)
     {
         Debug.Log("Use()");
         attackTriggered = true;
@@ -202,7 +205,7 @@ public class WeaponInstance : ItemInstance
             {
                 targetHealth.ReceiveAttack(damageData.CreateCopy()); // add any player damage buffs here!
                 Debug.Log("Enemy Hit");
-            }  
+            }
         }
         else
         {
@@ -213,7 +216,7 @@ public class WeaponInstance : ItemInstance
 
     public void OnFire(HonkInstance weaponHolder)
     {
-        if (isAttackDone()) {   return; }
+        if (isAttackDone()) { return; }
 
         if (DamageData.rangeType == E_WeaponRangeType.Ranged)
         {
@@ -232,7 +235,7 @@ public class WeaponInstance : ItemInstance
         if (attackTimer >= weaponDefinition.duration)
         {
             SetState(E_WeaponState.Resting);
-            attackTimer = 0;    
+            attackTimer = 0;
             return true;
         }
         else

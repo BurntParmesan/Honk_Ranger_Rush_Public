@@ -276,9 +276,10 @@ MonoBehaviour:
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
-      myDefinition: {fileID: 0}
+      Owner: {fileID: 0}
     itemInstances: []
     itemType: 0
+    isStackable: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
@@ -373,6 +374,10 @@ PrefabInstance:
     - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: m_Name
       value: EnemyManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 8288990371375852331, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

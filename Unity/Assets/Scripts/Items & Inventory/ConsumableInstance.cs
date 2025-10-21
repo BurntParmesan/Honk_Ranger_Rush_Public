@@ -9,6 +9,10 @@ using UnityEngine;
 // Ver 0.0.2: 17/10/2025: Felix Turgeon
 // +Reworked to fit new Item system
 
+// Ver 0.0.3: 21/10/2025: Felix Turgeon
+// +Reworked again! now has Data function
+// +Updated use function to fit rework
+
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
 {
@@ -38,32 +42,37 @@ public class ConsumableInstance : ItemInstance
         this.consumableDefinition = consumableDefinition;
     }
 
-    public override void Use(object target = null)
+    public override void Use(GameObject target = null)
     {
-        if (target == null)
-            return;
-
+        //targets owner if no target is provided
+        GameObject internalTarget = target;
+        if (internalTarget == null)
+        {
+            if( Owner == null)
+            {
+                Debug.LogWarning("No target or owner!! who am I supposed to use this on!!!");
+                return;
+            }
+            else
+            {
+                internalTarget = Owner;
+            }
+          
+        }
         switch (consumableDefinition.consumableType)
         {
             case E_ConsumableType.Health:
-                //target.Heal(consumableDefinition.consumableValue);
-                //GetComponents<MonoBehaviour>().OfType<IHealth>()?.First()
-
-                if (target is IHealth)
+                HonkObject obj = internalTarget.GetComponent<HonkObject>();
+                if (obj != null)
                 {
-                    ((IHealth)target).SetHealth(((IHealth)target).GetHealth()+ consumableDefinition.consumableValue);
-                    Debug.Log("Get healed " + target.GetType().Name);
+                    obj.honkEntity.SetHealth(obj.honkEntity.GetHealth() + consumableDefinition.consumableValue);
+                    Debug.Log("Get healed " + obj.GetType().Name);
                 }
                 else
                 {
-                    Debug.Log("Not an IHealth thing!!!" +  target.GetType());
+                    Debug.Log("Not a HonkObject thing!!!" + internalTarget.GetType());
                 }
-
-                    //IHealth healthVar = Owner.GetComponents<MonoBehaviour>().OfType<IHealth>()?.First();
-                    //Owner.
-                    //    healthVar.Heal(consumableDefinition.consumableValue);
-                    //
-                    break;
+                break;
             case E_ConsumableType.Stamina:
                 Debug.LogWarning("Stamina consumable used, but ConsumableInstance hasn't been configured for that yet!");
 
@@ -73,5 +82,9 @@ public class ConsumableInstance : ItemInstance
                 break;
 
         }
+    }
+        public override ItemInstance Data()
+    {
+        return new ConsumableInstance(this.consumableDefinition);
     }
 }

@@ -29,6 +29,9 @@
 // Ver 0.0.8: 17/09/2025: Michael
 // +Moved setter with Mathf.Clamp for health into it's own function called by the setter
 
+// Ver 0.0.9: 21/10/2025: Felix Turgeon
+// +moved health to become a private property, and added Health as a public property to fix recursive get causing a crash
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -119,8 +122,10 @@ namespace StatList
         public int attackExtraDamage { get; set;}                                                               //The player's extra damage on top of base damage at runtime
         public int attackSpeed { get; set;}                                                                     //Scalar for how fast the player's attacks happen
         public int attackCriticalHitChance { get; set;}                                                         //Chance out of 100 the player will score a critical hit
-        public int defence { get; set;}                                                                         //The player's defense multiplier in game
-        public int health { get { return health; } set { SetHealth((int)value); } }                             //The player's current health in game
+        public int defence { get; set; }                                                                         //The player's defense multiplier in game
+        //Added private health to fix recusrive get issue - FT
+        private int health { get; set;}                                                                         //The player's defense multiplier in game
+        public int Health { get { return health; } set { SetHealth((int)value); } }                             //The player's current health in game
         public int healthMax { get; set;}                                                                       //The player's maximum health at runtime
         public int healthExtra { get; set;}                                                                     //The player's extra health on top of base health at runtime
         public int healthRegenRate { get; set;}                                                                 //How fast the player's health regenerates in game
@@ -154,7 +159,7 @@ namespace StatList
             attackSpeed                                 = startAttackSpeed;
             attackCriticalHitChance                     = startCriticalHitChance;
             defence                                     = startDefence;
-            health                                      = startHealth;
+            Health                                      = startHealth;
             healthMax                                   = startHealthMax;
             healthExtra                                 = startHealthExtra;
             healthRegenRate                             = startHealthRegenRate;
@@ -183,7 +188,7 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
-                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
+                    this.Health = Mathf.Clamp(this.Health - attack.damagePerHit, 0, this.healthMax);
                 }
 
                 if (attack.AttackDurationTick())

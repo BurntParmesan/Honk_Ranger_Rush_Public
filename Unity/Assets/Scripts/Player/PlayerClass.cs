@@ -17,6 +17,8 @@
 // + Updated variable names to support the updates made to EntityStats
 // + Tabbed the scriptableClass variables so they're nicely aligned
 
+// Ver 0.0.5: 10/21/2025: Felix Turgeon
+// +Changed references from health to Health, as health is now private
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -39,7 +41,7 @@ public abstract class PlayerClass
         myStats = new EntityStats();
         if (scriptableClass != null)
         {
-            myStats.health                  += scriptableClass.healthBoost;
+            myStats.Health                  += scriptableClass.healthBoost;
             myStats.attackDamage            += scriptableClass.attackBoost;
             myStats.stamina                 += scriptableClass.staminaBoost;
             myStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
