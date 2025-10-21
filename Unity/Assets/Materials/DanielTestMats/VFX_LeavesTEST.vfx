@@ -360,8 +360,8 @@ MonoBehaviour:
     serializedVersion: 2
     x: -2046
     y: 325
-    width: 2489
-    height: 3167
+    width: 2488
+    height: 3139
 --- !u!114 &114350483966674978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4246,10 +4246,8 @@ MonoBehaviour:
     expanded: 1
     supecollapsed: 0
   - m_Id: 2
-    linkedSlots:
-    - outputSlot: {fileID: 114350483966675218}
-      inputSlot: {fileID: 114350483966676030}
-    position: {x: -371.33334, y: 2210}
+    linkedSlots: []
+    position: {x: -362, y: 2203}
     expandedSlots:
     - {fileID: 114350483966675216}
     - {fileID: 114350483966675217}
@@ -4366,7 +4364,6 @@ MonoBehaviour:
   m_LinkedSlots:
   - {fileID: 114350483966675098}
   - {fileID: 114350483966675409}
-  - {fileID: 114350483966676030}
 --- !u!114 &114350483966675219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11831,12 +11828,13 @@ MonoBehaviour:
   - {fileID: 114350483966675913}
   - {fileID: 114350483966675914}
   - {fileID: 114350483966675915}
+  - {fileID: 114350483966676062}
   m_OutputSlots: []
   m_Disabled: 0
   m_ActivationSlot: {fileID: 114350483966675916}
   behavior: 1
   mode: 0
-  radiusMode: 0
+  radiusMode: 2
   collisionAttributes: 0
   roughSurface: 0
   writeRoughNormal: 1
@@ -12018,7 +12016,7 @@ MonoBehaviour:
   m_Nodes:
   - m_Id: 0
     linkedSlots: []
-    position: {x: -241.33333, y: 2427.3335}
+    position: {x: -323, y: 2052}
     expandedSlots:
     - {fileID: 114350483966675933}
     expanded: 1
@@ -12492,7 +12490,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEditor.VFX.TSphere, Unity.VisualEffectGraph.Editor,
           Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"transform":{"position":{"x":0.0,"y":0.0,"z":0.0},"angles":{"x":0.0,"y":0.0,"z":0.0},"scale":{"x":1.0,"y":1.0,"z":1.0}},"radius":0.20999999344348908}'
+      m_SerializableObject: '{"transform":{"position":{"x":0.0,"y":0.0,"z":0.0},"angles":{"x":0.0,"y":0.0,"z":0.0},"scale":{"x":1.0,"y":2.0,"z":1.0}},"radius":0.27000001072883608}'
     m_Space: 0
   m_Property:
     name: sphere
@@ -12573,7 +12571,7 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
   m_Direction: 0
   m_LinkedSlots:
-  - {fileID: 114350483966675218}
+  - {fileID: 114350483966676058}
 --- !u!114 &114350483966676031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13015,8 +13013,10 @@ MonoBehaviour:
   m_Tooltip: 
   m_Nodes:
   - m_Id: 0
-    linkedSlots: []
-    position: {x: -209.33333, y: 2154}
+    linkedSlots:
+    - outputSlot: {fileID: 114350483966676058}
+      inputSlot: {fileID: 114350483966676030}
+    position: {x: -185, y: 2372}
     expandedSlots: []
     expanded: 1
     supecollapsed: 0
@@ -13056,7 +13056,8 @@ MonoBehaviour:
       m_SerializableType: UnityEngine.Vector3, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
   m_Direction: 1
-  m_LinkedSlots: []
+  m_LinkedSlots:
+  - {fileID: 114350483966676030}
 --- !u!114 &114350483966676059
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13155,4 +13156,38 @@ MonoBehaviour:
       m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
         PublicKeyToken=b77a5c561934e089
   m_Direction: 1
+  m_LinkedSlots: []
+--- !u!114 &114350483966676062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f780aa281814f9842a7c076d436932e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 114350483966676062}
+  m_MasterData:
+    m_Owner: {fileID: 114350483966675903}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 0.1
+    m_Space: -1
+  m_Property:
+    name: radius
+    m_serializedType:
+      m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
   m_LinkedSlots: []
