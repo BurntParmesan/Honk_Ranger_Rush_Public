@@ -10,6 +10,9 @@ using Unity.Properties;
 //
 // Ver 0.01: 06/10/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 20/10/2025: Michael Vogl
+// + Corrected spelling of Aggression so that this script works with the refactor
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "DecreaseAggression", story: "Descrease Aggression by [value]", category: "Action/Combat", id: "4c4274896d7c2aa02daf9e65793d23ee")]
@@ -29,14 +32,14 @@ public partial class DecreaseAggressionAction : Action
     {
         if (instance != null)
         {
-            if (instance.AggresionMeter + Value.Value > 0)
+            if (instance.AggressionMeter + Value.Value > 0)
             {
-                instance.AggresionMeter -= Value.Value;
+                instance.AggressionMeter -= Value.Value;
             }
 
             else
             {
-                instance.AggresionMeter = 0;
+                instance.AggressionMeter = 0;
             }
 
             return Status.Success;

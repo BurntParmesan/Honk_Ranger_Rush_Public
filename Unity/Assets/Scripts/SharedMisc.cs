@@ -26,6 +26,9 @@
 // Ver 0.0.7: 17/09/2025: Michael
 // +Added enum for Item Types so that it can be accessed and expanded from anywhere
 
+// Ver 0.0.8: 17/09/2025: Michael
+// +Moved setter with Mathf.Clamp for health into it's own function called by the setter
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -117,8 +120,7 @@ namespace StatList
         public int attackSpeed { get; set;}                                                                     //Scalar for how fast the player's attacks happen
         public int attackCriticalHitChance { get; set;}                                                         //Chance out of 100 the player will score a critical hit
         public int defence { get; set;}                                                                         //The player's defense multiplier in game
-        private int Health { get; set;}
-        public int health { get { return Health; } set { Health = Mathf.Clamp(value, 0, this.healthMax); } }    //The player's current health in game
+        public int health { get { return health; } set { SetHealth((int)value); } }                             //The player's current health in game
         public int healthMax { get; set;}                                                                       //The player's maximum health at runtime
         public int healthExtra { get; set;}                                                                     //The player's extra health on top of base health at runtime
         public int healthRegenRate { get; set;}                                                                 //How fast the player's health regenerates in game
@@ -162,6 +164,12 @@ namespace StatList
             staminaRegenRate                            = startStaminaRegenRate;
 
             activeAttacks = new List<DamageData>();
+        }
+
+        //Sets the health, clamped to min and max values
+        void SetHealth(int value)
+        {
+            health = Mathf.Clamp(value, 0, 100);
         }
 
         //Updates the damage data. Called by owner on Update()

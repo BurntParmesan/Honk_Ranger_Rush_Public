@@ -9,29 +9,29 @@ using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
 
 // File Created: 12/09/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles events to and from the GameUI UI Document.
 //
-// Ver. 0.01: 13/09/2025: Félix Turgeon
+// Ver. 0.01: 13/09/2025: Fï¿½lix Turgeon
 // +Added support for abilities, using a temporary DummyAbility class
 //
-// Ver. 0.02: 13/09/2025: Félix Turgeon
+// Ver. 0.02: 13/09/2025: Fï¿½lix Turgeon
 // +Added support for Area info, using a temporary DummyArea class
 // +Slightly reworked abilities to support more bindings
 //
-// Ver. 0.03: 14/09/2025: Félix Turgeon
+// Ver. 0.03: 14/09/2025: Fï¿½lix Turgeon
 // +Added Inventory, Using a new DummyPlayer class
 // +Reworked abilities to use DummyPlayer
 // +Updated parts of code to better match provided template
 //
-// Ver. 0.04: 18/09/2025: Félix Turgeon
+// Ver. 0.04: 18/09/2025: Fï¿½lix Turgeon
 // +Reworked inventory to support actual data
 //
-// Ver. 0.05: 19/09/2025: Félix Turgeon
+// Ver. 0.05: 19/09/2025: Fï¿½lix Turgeon
 // +Reworked player status to work with new design
 // +removed old logic for abilities as new design is in, just needs to he hooked up to weapon classes
 //
-// Ver. 0.06: 22/09/2025: Félix Turgeon
+// Ver. 0.06: 22/09/2025: Fï¿½lix Turgeon
 // +Connected weapon ui to player slots A and B
 // +Added ability to equip items, needs to be restricted to only weapons
 // +Connected health bar directly to player health
@@ -40,40 +40,49 @@ using static UnityEngine.InputSystem.InputAction;
 // +Added "true" as an argument to RemoveItem() when an item is dropped so that it respawns into the world
 // +Changed "RemoveItem()" to "EquipItem()" in the use item function
 //
-// Ver. 0.08 27/09/2025: Félix Turgeon
+// Ver. 0.08 27/09/2025: Fï¿½lix Turgeon
 // +Reworked ui logic to fit new format
 // +Added function to equip items
 // +Added RemoveItem(), to fix duplication issue
 // +Restricted equipping to weapons only.
 //
-//Ver. 0.09 28/09/2025: Félix Turgeon
+//Ver. 0.09 28/09/2025: Fï¿½lix Turgeon
 //+Added proper support for equipping and unequipping weapons
 //+Added drag and drop support for inventory items
 //
-//Ver. 0.10 30/09/2025: Félix Turgeon
+//Ver. 0.10 30/09/2025: Fï¿½lix Turgeon
 //+Added calls to rebuild UI in EquipDraggedItem
 //
-//ver. 0.11 04/10/2025: Félix Turgeon
+//ver. 0.11 04/10/2025: Fï¿½lix Turgeon
 //+UI now displays keybinds for abilities
 //
-//Ver 0.12 05/10/2025: Félix Turgeon
+//Ver 0.12 05/10/2025: Fï¿½lix Turgeon
 //+UI now supports controller based navigation
 //
-//Ver 0.13 07/10/2025: Félix Turgeon
+//Ver 0.13 07/10/2025: Fï¿½lix Turgeon
 //+Added a few null checks to prevent errors when switching levels
 //
-//Ver 0.14 07/10/2025: Félix Turgeon
+//Ver 0.14 07/10/2025: Fï¿½lix Turgeon
 //+Added consumables to status bar
 //+moved initialization of some elements to avoid bugs when player respawns
 //
 // Ver. 0.15: 11/10/2025: Felix Turgeon
 // +Updated EquipToItemSlot function to add temporary Init call for WeaponBase, please remove once attack system is moved over to weapons
 //
-//Ver 0.16 14/10/2025: Félix Turgeon
+//Ver 0.16 14/10/2025: Fï¿½lix Turgeon
 //+updated consumable keybinds to new inputactions
 //
-//Ver 0.17 16/10/2025: Félix Turgeon
+//Ver 0.17 16/10/2025: Fï¿½lix Turgeon
 //+fixed typo in in a debug log message
+// Ver. 0.15: 17/10/2025: Aimee Shields
+// +Added call in EquipWeapons to set the primary or secondary equipped weapon in the playerScript
+//
+// Ver. 0.18: 20/10/2025: Aimee Shields
+// +Fixed refactor errors and set primary/secondary equipped item in PlayerInstance.
+//
+// Ver. 0.19: 20/10/2025: Michael Vogl
+// +Rewrote item swapping code to support the rewritten StoreItem() and StoredItem() function
+// +Swapped all instances of StoredItem with StoredItem()
 
 public class GameUIController : MonoBehaviour
 {
@@ -347,14 +356,14 @@ public class GameUIController : MonoBehaviour
                 //you can't assign them a size at creation, but you can bind that size to a variable, for some reason
                 //-Felix Turgeon
                 slot.dataSource = this;
-                if (gameManager.playerInstance.playerInventory.inventory.InventorySize > gridPos && gameManager.playerInstance.playerInventory.inventory.Contents.Count > gridPos)
+                if (gameManager.playerInstance.inventory.InventorySize > gridPos && gameManager.playerInstance.inventory.Contents.Count > gridPos)
                 {
-                    var inventorySlot = gameManager.playerInstance.playerInventory.inventory.Contents.ElementAt(gridPos);
+                    var inventorySlot = gameManager.playerInstance.inventory.Contents.ElementAt(gridPos);
                     slot.Q("Background").dataSource = inventorySlot;
 
                     var slotItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
                     slotItem.dataSource = this;
-                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem;
+                    slotItem.Q("ItemIcon").dataSource = inventorySlot.StoredItem();
                     slot.Q("Background").Add(slotItem);
                     InventoryGrid.Add(slot);
 
@@ -392,7 +401,7 @@ public class GameUIController : MonoBehaviour
         var SlotAContainer = SlotA.Q("ItemContainer");
         SlotAContainer.Clear();
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = gameManager.playerInstance.playerInventory.slotA.StoredItem;
+        slotAItem.dataSource = gameManager.playerInstance.playerInventory.slotA.StoredItem();
         SlotAContainer.Add(slotAItem);
         DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
         slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.playerInventory.slotA, true); });
@@ -401,7 +410,7 @@ public class GameUIController : MonoBehaviour
         var SlotBContainer = SlotB.Q("ItemContainer");
         SlotBContainer.Clear();
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = gameManager.playerInstance.playerInventory.slotB.StoredItem;
+        slotBItem.dataSource = gameManager.playerInstance.playerInventory.slotB.StoredItem();
         SlotBContainer.Add(slotBItem);
         DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
         slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.playerInstance.playerInventory.slotB, true); });
@@ -436,7 +445,7 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+            if (SelectedItem.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
             {
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
@@ -499,7 +508,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null && SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
         {
-            if (gameManager.playerInstance.playerInventory.inventory.Add(SelectedItem.StoredItem))
+            if (gameManager.playerInstance.inventory.Add(SelectedItem.StoredItem()))
             {
                 SelectedItem.UnequipItem(gameManager);
                 SelectedItem.RemoveItem(false);
@@ -513,19 +522,31 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+        if (item.isOccupied() && item.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
         {
-            var tempStorage = equipmentSlot.StoredItem;
+            var tempStorage = equipmentSlot.StoredItem();
 
-            equipmentSlot.StoreItem(item.StoredItem);
+            equipmentSlot.StoreItem(item.StoredItem());
             //added remove item back in, to avoid duplication when equiping items - FT
             item.RemoveItem(false);
             equipmentSlot.EquipItem(gameManager);
             //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
-            WeaponInstance wi = new WeaponInstance(equipmentSlot.StoredItem.myDefinition, equipmentSlot.StoredItem.myDefinition as WeaponDefinition);
+
+            ItemInstance wi = new ItemInstance(equipmentSlot.StoredItem().myDefinition);
             equipmentSlot.StoreItem(wi);
             equipmentSlot.EquipItem(gameManager);
-            wi.Init(wi.myDefinition as WeaponDefinition);
+            wi.Init(wi.myDefinition);
+
+
+            if (equipmentSlot == gameManager.playerInstance.playerInventory.slotA)
+            {
+                gameManager.playerInstance.SetPrimaryEquipped(wi);              
+            }
+            else if (equipmentSlot == gameManager.playerInstance.playerInventory.slotB)
+            {
+                gameManager.playerInstance.SetSecondaryEquipped(wi);
+            }
+
 
             if (tempStorage != null)
             {
@@ -573,19 +594,26 @@ public class GameUIController : MonoBehaviour
                 InventorySlot B = (InventorySlot)SlotB.Q("Background").dataSource;
                 if (FromAbilitySlot)
                 {
-                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem.myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
+                    if (!B.isOccupied() || (B.isOccupied() && B.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
                         A.UnequipItem(gameManager);
-                        ItemInstance temp = A.StoredItem;
-                        A.StoredItem = B.StoredItem;
-                        B.StoredItem = temp;
+                        ItemInstance temp = A.StoredItem();
+
+                        A.RemoveItem();
+                        A.StoreItem(B.StoredItem());
+
+                        B.RemoveItem();
+                        B.StoreItem(temp);
                     }
                 }
                 else
                 {
-                    ItemInstance temp = A.StoredItem;
-                    A.StoredItem = B.StoredItem;
-                    B.StoredItem = temp;
+                    ItemInstance temp = A.StoredItem();
+                    A.RemoveItem();
+                    A.StoreItem(B.StoredItem());
+
+                    B.RemoveItem();
+                    B.StoreItem(temp);
                 }
 
             }

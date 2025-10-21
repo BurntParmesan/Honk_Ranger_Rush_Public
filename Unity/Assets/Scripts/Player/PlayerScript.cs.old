@@ -1,8 +1,6 @@
 using EditorStyles;
-using ItemInterfaces;
 using NUnit.Framework.Constraints;
 using System;
-using System.Linq;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -135,20 +133,21 @@ using UnityEngine.UI;
 // Ver 0.0.30: 09/10/2025: Patrick McLaren
 // + Changed dash to instead be an instant teleport instead of adding force to the player.
 
-// Ver 0.0.32: 09/10/2025: Filipe Botelho
+// Ver 0.0.31: 09/10/2025: Filipe Botelho
 // + added context.performed to function OnInteract 
 
-// Ver 0.0.33: 11/10/2025: Felix Turgeon
+// Ver 0.0.32: 11/10/2025: Felix Turgeon
 // +Updated UpdateAttackState, OnAttack, and TriggerParryAttack functions to use DamageData struct
 
-// Ver 0.0.34: 11/10/2025: Patrick McLaren
+// Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in PlayerClass.cs instead of here
 
-// Ver 0.0.35: 14/10/2025: Michael Vogl
+// Ver 0.0.34: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
-// Ver 0.0.36: 14/10/2025: Felix Turgeon
-// + Added functions for the health and stamina consumables input actions
+// Ver 0.0.35: 17/10/2025: Aimee Shields
+// + Removed outdated combat functions
+// + Added Functions to store and update equipped weapons
 
 public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -256,7 +255,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
 
     // Combat Variables //
     bool hasFired = false;
-    WeaponInstance ActiveWeapon;
+    ItemInstance PrimaryEquipped;
+    ItemInstance SecondaryEquipped;
 
     // Attack State FSM Enum 
     public enum E_AttackState
@@ -356,7 +356,18 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        UpdateAttackState();
+
+        // Ver 0.0.35: Updates the attack states of the currently equipped weapons.
+        if (PrimaryEquipped != null) 
+        {
+            PrimaryEquipped.UpdateItem();
+        }
+        if (SecondaryEquipped != null) 
+        {
+            SecondaryEquipped.UpdateItem();
+        }
+
+
 
         if (playerVelocity != Vector3.zero)
         {
@@ -380,15 +391,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         //{
         //    inventorySlotA.StoredItem.UpdateItem();
         //}        
-        try
-        {
-            WeaponInstance weaponInstance = new WeaponInstance(inventorySlotA.StoredItem.Definition, inventorySlotA.StoredItem.Definition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-            inventorySlotA.StoredItem.Use();
-        }
+        
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -576,17 +579,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             return;
 
         //Debug.Log("melee weapon");
-        ItemInstance instance = inventorySlotA.StoredItem as ItemInstance;
-        try
-        {
-            WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-            //ItemInstance instance = inventorySlotA.StoredItem as ItemInstance;
-            instance.Use();
-        }
+        PrimaryEquipped.Use();
 
         if (playerUI != null)
         {
@@ -597,9 +590,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void OnSlotB(InputAction.CallbackContext context)
     {
         //Debug.Log("ranged weapon");
-
-        secondaryAttackTriggered = true;
         holdingFireRanged = context.ReadValueAsButton();
+
+        SecondaryEquipped.Use();
+
         if (playerUI != null)
         {
             playerUI.OnSlotB(context);
@@ -805,9 +799,7 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-                if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType== EItemType.Standard || PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.None) {
-                    //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    playerInteractionTrigger.ActiveObject.MyInstance.SetOwner(this.GameObject());
+                //Add the item. If it returns true, it was a success. Otherwise, there was no space
                 if (playerInventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.Definition.name + " added to player's inventory");
@@ -816,48 +808,10 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 }
                 else
                 {
-                        playerInteractionTrigger.ActiveObject.MyInstance.SetOwner(null);
-
-                        Debug.LogWarning("Player's inventory is full!");
+                    Debug.LogWarning("Player's inventory is full!");
                 }
 
                 RefreshItemInteraction(true);
-                }
-                else if(PlayerInteractionTrigger.activeObject.MyInstance.Definition.itemType == EItemType.Consumable)
-                {
-                    ConsumableDefinition cd = PlayerInteractionTrigger.activeObject.MyInstance.Definition as ConsumableDefinition;
-                    if (cd != null)
-                    {
-                        if(cd.consumableType == ConsumableInstance.E_ConsumableType.Health)
-                        {
-                            //ConsumableInstance ci = (ConsumableInstance) PlayerInteractionTrigger.activeObject.MyInstance;
-
-                            ItemInstance instance = PlayerInteractionTrigger.activeObject.MyInstance.Data();
-                            ConsumableInstance ci = new ConsumableInstance(cd);
-                            ci.SetOwner(this.GameObject());
-                            inventorySlotConsumableHealth.StoreItem(ci);
-                            Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Health Consumables");
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                            RefreshItemInteraction(true);
-                        }
-                        else if (cd.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
-                        {
-                            ConsumableInstance ci = PlayerInteractionTrigger.activeObject.MyInstance as ConsumableInstance;
-                            ci.SetOwner(this.GameObject());
-                            inventorySlotConsumableStamina.StoreItem(ci);
-                            Debug.Log("Consumable Item " + ci.Definition.itemName + " added to player's Stamina Consumables");
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                            RefreshItemInteraction(true);
-                        }
-                        else
-                        {
-                            Debug.LogWarning("Consumable picked up, but PlayerScript doesn't know how to handle it.");
-                        }
-                    }
-                }
-
             }
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
@@ -915,140 +869,18 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    void UpdateAttackState()
+    // Ver 0.0.35: These are called by inventory interaction when a weapon is set
+    // in a slot to track the state of the equipped weapon.
+
+    public void SetPrimaryWeapon(ItemInstance equippedItem)
     {
-        //Combat FSM
-        //if (attackState == E_AttackState.Idle)
-        //{
-        //    if checkweapon
-        //    if primaryAttackTrigger
-        //    if (primaryAttackTriggered)
-        //            {
-        //                Debug.Log("PrimaryAttackTriggered");
-        //                primaryAttackTriggered = false;
-        //                if (weaponAlreadyDrawn)
-        //                {
-        //                    attackState = E_AttackState.MidAttack;
-        //                }
-        //                else
-        //                {
-        //                    attackState = E_AttackState.DrawingWeapon;
-        //                }
-        //            }
-        //            else if (secondaryAttackTriggered)
-        //            {
-        //                secondaryAttackTriggered = false;
-        //                if (weaponAlreadyDrawn)
-        //                {
-        //                    attackState = E_AttackState.MidAttack;
-        //                }
-        //                else
-        //                {
-        //                    attackState = E_AttackState.DrawingWeapon;
-        //                }
-        //            }
-        //}
-        //else if (attackState == E_AttackState.DrawingWeapon)
-        //{
-        //    drawWeaponTimer += Time.deltaTime;
-        //    if (drawWeaponTimer >= drawWeaponSpeed)
-        //    {
-        //        drawWeaponTimer = 0;
-        //        attackState = E_AttackState.MidAttack;
-        //    }
-
-        //}
-        //else if (attackState == E_AttackState.MidAttack)
-        //{
-        //    if (inventorySlotA.isOccupied())
-        //    {
-
-        //        WeaponInstance usedWeapon = inventorySlotA.StoredItem as WeaponInstance;
-
-        //        attackTimer += Time.deltaTime;
-        //        if (attackTimer >= usedWeapon.DamageData.attackDurationSpeed)
-        //        {
-        //            attackState = E_AttackState.Idle;
-        //            hasFired = false;
-        //        }
-
-        //        OnAttack(usedWeapon);
-        //    }
-        //    else
-        //    {
-        //        attackState = E_AttackState.Idle;
-        //    }
-
-        //}
+        PrimaryEquipped = equippedItem;
+    }
+    public void SetSecondaryWeapon(ItemInstance equippedItem)
+    {
+        SecondaryEquipped = equippedItem;
     }
 
-    public void OnAttack(WeaponInstance activeWeapon)
-    {
-        Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
-        //playerForward.y = 0;
-        //Debug.Log("Attack");
-        //if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
-        //{
-        //    RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-        //    Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
-        //    if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
-        //    {
-        //        GameObject hitObject = hitInfo.collider.gameObject;
-        //        //if collider belongs to enemy, send signal to take damage
-        //        EnemyInstance enemy;
-        //        try
-        //        {
-        //            enemy = hitObject.GetComponent<EnemyInstance>();
-        //        }
-        //        catch
-        //        {
-        //            return;
-        //            //not an enemy! do nada
-        //        }
-        //        enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
-        //        Debug.Log("Enemy Hit");
-        //        attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
-        //    }
-        //    else
-        //    {
-        //        Debug.Log("No Enemy in Range");
-        //        //Didn't find anything in range, miss
-        //    }
-        //}
-        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
-        //{
-        //    // generate hit cone from vectors 30deg to either side of fwd
-        //}
-        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
-        //{
-        //    if (hasFired == false)
-        //    {
-        //        Debug.Log("Fire Ranged");
-        //        ItemDefinition itemParams = inventorySlotA.StoredItem.Definition;
-        //        //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
-        //        activeWeapon.OnFire(ranger);
-        //        hasFired = true;
-        //    }
-        //    // spawn and shoot projectile from player.fwd
-        //}
-
-    }
-
-    public bool CheckWeaponParameters()
-    {
-        try
-        {
-            //WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
-            WeaponDefinition attackThing = inventorySlotA.StoredItem.Definition as WeaponDefinition;
-        }
-        catch
-        {
-            Debug.Log("Weapon Param Invalid");
-            return false;
-        }
-
-        return true;
-    }
 
     public void TriggerParryAttack(DamageData data)
     {
@@ -1078,47 +910,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 {
                     return;
                 }
-            }
-        }
-    }
-
-    public void OnUseHealthConsumable(InputAction.CallbackContext context)
-    {
-        if (context.performed)
-        {
-            Debug.Log("Attempted to use health consumable");
-            if (inventorySlotConsumableHealth?.stackSize > 0)
-            {
-                ItemInstance item = inventorySlotConsumableHealth.GetItem();
-                ConsumableInstance con = new ConsumableInstance(item.Definition as ConsumableDefinition);
-                con.SetOwner(this.gameObject);
-                Debug.Log(item);
-                Debug.Log(con);
-                con.Use(con.GetOwner());
-                inventorySlotConsumableHealth.RemoveItem(false);
-            }
-            else
-            {
-                Debug.Log("But player has none");
-            }
-        }
-    }
-
-    public void OnUseStaminaConsumable(InputAction.CallbackContext context)
-    {
-        if (context.performed)
-        {
-            Debug.Log("Attempted to use stamina consumable");
-            if (inventorySlotConsumableStamina?.stackSize > 0)
-            {
-                ConsumableInstance con = inventorySlotConsumableStamina.StoredItems[0] as ConsumableInstance;
-                
-                con.Use();
-                inventorySlotConsumableStamina.RemoveItem(false);
-            }
-            else
-            {
-                Debug.Log("But player has none");
             }
         }
     }

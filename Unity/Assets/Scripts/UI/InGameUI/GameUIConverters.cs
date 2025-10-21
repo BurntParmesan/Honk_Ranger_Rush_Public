@@ -1,13 +1,13 @@
 using UnityEditor;
 using UnityEngine.UIElements;
 // File Created: 13/09/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles Conversions between data types for the in game UI
 //
-// Ver. 0.01: 18/09/2025: Félix Turgeon
+// Ver. 0.01: 18/09/2025: Fï¿½lix Turgeon
 // +Added additional conversions to handle empty inventory slots
 //
-// Ver. 0.02: 22/09/2025: Félix Turgeon
+// Ver. 0.02: 22/09/2025: Fï¿½lix Turgeon
 // +Added conversion for health bar, needs support for maximum health
 // -Disabled most converters as they're no longer compatible
 public class GameUIConverters
@@ -60,7 +60,7 @@ public class GameUIConverters
 
         InventorySlotNameOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.myDefinition.name : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.name : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotNameOrDefaultValue);
@@ -69,7 +69,7 @@ public class GameUIConverters
 
         InventorySlotDescOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.myDefinition.itemDescription : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.itemDescription : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);

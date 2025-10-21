@@ -134,11 +134,11 @@
 // Ver 0.0.34: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
-// File Created: 17/17/2025
+// File Created: 17/10/2025
 // Author: Michael Vogl
 // A script for an object in the game world which an instance inhabits. Code migrated from PlayerScript after refactor
 
-// Ver 0.0.1: 10/17/2025: Michael Vogl
+// Ver 0.1.0: 17/10/2025: Michael Vogl
 // +Base imlpementation after refactor
 // +PlayerObject now inherits from HonkObject
 // +Fixed capitalization of KeyboardMouse
@@ -147,6 +147,15 @@
 // -Removed public Inventory getters and setters from the patchwork solution
 // -Removed/merged useless and redundant comments
 // +Added TODO's
+// 
+// Ver 0.0.2: 20/10/2025: Aimee Shields
+// +Stripped out outdated combat logic
+// +Simplified use item function trigger
+// +Added call to update equipped items 
+
+// Ver 0.1.1: 20/10/2025: Michael Vogl
+// +Modified Update to override the base class' update
+// +Changed Enemy.Damage to Enemy.ReceiveAttack
 
 using UnityEditor;
 using UnityEngine;
@@ -201,7 +210,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float AirMaxHorizSpeed = 20.0f;
     public float AirMaxVertSpeed = 50.0f;
 
-    private Rigidbody rigidbody;
+    private Rigidbody playerRigidbody;
+    
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
@@ -250,31 +260,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
 
-    ///                 Variables - Combat              ///
-    //Combat State Tracking
-    bool hasFired = false;
-    WeaponInstance ActiveWeapon;
-
-    //FSM Variables
-    private E_AttackState attackState;
-    private float drawWeaponSpeed;
-    private float drawWeaponTimer;
-    private float attackTimer;
-    private bool weaponAlreadyDrawn = false;
-    private bool primaryAttackTriggered = false;
-    private bool secondaryAttackTriggered = false;
-
-    //Getters
-    public E_AttackState AttackState { get { return attackState; } private set { attackState = value; } }
-
-    //Attack State FSM Enum 
-    public enum E_AttackState
-    {
-        Unknown = 0,
-        DrawingWeapon = 1,
-        MidAttack = 2,
-        Idle = 3
-    }
 
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
@@ -289,16 +274,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void Start()
     {
         //GetComponents in the world
-        rigidbody = GetComponent<Rigidbody>();
+        playerRigidbody = GetComponent<Rigidbody>();
         CapsuleCollider = GetComponent<CapsuleCollider>();
         myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
 
         //Initialize everything
-        playerInstance.playerInventory.inventory.Init();
+        playerInstance.inventory.Init();
         PlayerInteractionTrigger.myPlayer = this;
-        attackState = E_AttackState.Idle;
         dashTimer = dashCooldownDuration;
         playerForwardVector = transform.forward;
     }
@@ -321,21 +305,31 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
-        attackState = E_AttackState.Idle;
     }
 
     ///////////////////////////////////////////////////////
     ///             Update (Two Different Kinds)        ///
     ///////////////////////////////////////////////////////
 
-    void Update()
+    public override void Update()
     {
+        base.Update();
+
+        if (playerInstance.primaryEquipped != null)
+        {
+            playerInstance.primaryEquipped.UpdateItem();
+        }
+        if (playerInstance.secondaryEquipped != null)
+        {
+            playerInstance.secondaryEquipped.UpdateItem();
+        }
+
+
         CallHoldableButtonActions();
         // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         //TODO: Resolve the comment above.
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        UpdateAttackState();
-
+        
         if (playerVelocity != Vector3.zero)
         {
             playerForwardVector = playerVelocity.normalized;
@@ -356,12 +350,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         // Call weapon update for equipped weapons
         try
         {
-            WeaponInstance weaponInstance = new WeaponInstance(playerInstance.playerInventory.slotA.StoredItem.myDefinition, playerInstance.playerInventory.slotA.StoredItem.myDefinition as WeaponDefinition);
+            WeaponInstance weaponInstance = new WeaponInstance(playerInstance.playerInventory.slotA.StoredItem().myDefinition, playerInstance.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition);
             weaponInstance.Use();
         }
         catch
         {
-            playerInstance.playerInventory.slotA.StoredItem.Use();
+            playerInstance.playerInventory.slotA.StoredItem().Use();
         }
     }
 
@@ -371,7 +365,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
 
-        playerVelocity = rigidbody.linearVelocity;
+        playerVelocity = GetComponent<Rigidbody>().linearVelocity;
 
         // Check Ground Info
         UpdateGroundInfo();
@@ -402,9 +396,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             currentDashingTimer -= Time.fixedDeltaTime;
         }
-        else if (rigidbody.isKinematic == true)
+        else if (GetComponent<Rigidbody>().isKinematic == true)
         {
-            rigidbody.isKinematic = false;
+            GetComponent<Rigidbody>().isKinematic = false;
         }
         playerInstance.playerClass.FixedUpdate();
     }
@@ -550,16 +544,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem as ItemInstance;
-        try
+        if (playerInstance.primaryEquipped != null)
         {
-            WeaponInstance weaponInstance = new WeaponInstance(instance.myDefinition as WeaponDefinition, instance.myDefinition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-            //ItemInstance instance = playerInstance.playerInventory.slotA.StoredItem as ItemInstance;
-            instance.Use();
+            playerInstance.primaryEquipped.Use();
         }
 
         if (playerUI != null)
@@ -572,7 +559,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         //Debug.Log("ranged weapon");
 
-        secondaryAttackTriggered = true;
+        if (playerInstance.secondaryEquipped != null)
+        {
+            playerInstance.secondaryEquipped.Use();
+        }
+
         holdingFireRanged = context.ReadValueAsButton();
         if (playerUI != null)
         {
@@ -723,7 +714,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
             // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            rigidbody.transform.rotation = Quaternion.Slerp(rigidbody.transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            GetComponent<Rigidbody>().transform.rotation = Quaternion.Slerp(GetComponent<Rigidbody>().transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
             // Then we also adjust the rotation of the ranger object via the moveVector
             ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
@@ -735,8 +726,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     void ApplyVelocity()
     {
-        Vector3 velocityDiff = playerVelocity - rigidbody.linearVelocity;
-        rigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        Vector3 velocityDiff = playerVelocity - GetComponent<Rigidbody>().linearVelocity;
+        GetComponent<Rigidbody>().AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 
@@ -780,7 +771,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
                 //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                if (playerInstance.playerInventory.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                if (playerInstance.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
                     Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
@@ -849,123 +840,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-    void UpdateAttackState()
-    {
-        //Combat FSM
-        //if (attackState == E_AttackState.Idle)
-        //{
-        //    if checkweapon
-        //    if primaryAttackTrigger
-        //    if (primaryAttackTriggered)
-        //            {
-        //                Debug.Log("PrimaryAttackTriggered");
-        //                primaryAttackTriggered = false;
-        //                if (weaponAlreadyDrawn)
-        //                {
-        //                    attackState = E_AttackState.MidAttack;
-        //                }
-        //                else
-        //                {
-        //                    attackState = E_AttackState.DrawingWeapon;
-        //                }
-        //            }
-        //            else if (secondaryAttackTriggered)
-        //            {
-        //                secondaryAttackTriggered = false;
-        //                if (weaponAlreadyDrawn)
-        //                {
-        //                    attackState = E_AttackState.MidAttack;
-        //                }
-        //                else
-        //                {
-        //                    attackState = E_AttackState.DrawingWeapon;
-        //                }
-        //            }
-        //}
-        //else if (attackState == E_AttackState.DrawingWeapon)
-        //{
-        //    drawWeaponTimer += Time.deltaTime;
-        //    if (drawWeaponTimer >= drawWeaponSpeed)
-        //    {
-        //        drawWeaponTimer = 0;
-        //        attackState = E_AttackState.MidAttack;
-        //    }
-
-        //}
-        //else if (attackState == E_AttackState.MidAttack)
-        //{
-        //    if (playerInstance.playerInventory.slotA.isOccupied())
-        //    {
-
-        //        WeaponInstance usedWeapon = playerInstance.playerInventory.slotA.StoredItem as WeaponInstance;
-
-        //        attackTimer += Time.deltaTime;
-        //        if (attackTimer >= usedWeapon.DamageData.attackDuration)
-        //        {
-        //            attackState = E_AttackState.Idle;
-        //            hasFired = false;
-        //        }
-
-        //        OnAttack(usedWeapon);
-        //    }
-        //    else
-        //    {
-        //        attackState = E_AttackState.Idle;
-        //    }
-
-        //}
-    }
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
-        //playerForward.y = 0;
-        //Debug.Log("Attack");
-        //if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Jab) //Close Range Melee
-        //{
-        //    RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-        //    Debug.DrawLine(transform.position, transform.position + playerForward, Color.red);
-        //    if (Physics.Raycast(transform.position, playerForward, out hitInfo, 2))
-        //    {
-        //        GameObject hitObject = hitInfo.collider.gameObject;
-        //        //if collider belongs to enemy, send signal to take damage
-        //        EnemyInstance enemy;
-        //        try
-        //        {
-        //            enemy = hitObject.GetComponent<EnemyInstance>();
-        //        }
-        //        catch
-        //        {
-        //            return;
-        //            //not an enemy! do nada
-        //        }
-        //        enemy.Damage(activeWeapon.DamageData.CreateCopy()); // add any player damage buffs here!
-        //        Debug.Log("Enemy Hit");
-        //        attackState = E_AttackState.Idle; //  TEMP: prevents one enemy from getting hit every tick they're in range
-        //    }
-        //    else
-        //    {
-        //        Debug.Log("No Enemy in Range");
-        //        //Didn't find anything in range, miss
-        //    }
-        //}
-        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Swing) //Cone AOE Melee
-        //{
-        //    // generate hit cone from vectors 30deg to either side of fwd
-        //}
-        //else if (activeWeapon.DamageData.rangeType == WeaponInstance.E_WeaponRangeType.Ranged) // Ranged Projectiles
-        //{
-        //    if (hasFired == false)
-        //    {
-        //        Debug.Log("Fire Ranged");
-        //        ItemDefinition itemParams = playerInstance.playerInventory.slotA.StoredItem.Definition;
-        //        //WeaponInstance rangedWeapon = new WeaponInstance(itemParams, activeWeapon);
-        //        activeWeapon.OnFire(ranger);
-        //        hasFired = true;
-        //    }
-        //    // spawn and shoot projectile from player.fwd
-        //}
-
     }
 
     public bool CheckWeaponParameters()
@@ -973,7 +851,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         try
         {
             //WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
-            WeaponDefinition attackThing = playerInstance.playerInventory.slotA.StoredItem.myDefinition as WeaponDefinition;
+            WeaponDefinition attackThing = playerInstance.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition;
         }
         catch
         {
@@ -1005,7 +883,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                     {
                         Debug.Log("Get Parried Bozo");
                         hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.Damage(data.CreateCopy());
+                        enemy.ReceiveAttack(data.CreateCopy());
                     }
                 }
                 catch
@@ -1119,11 +997,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
                 EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
 
-                for (int x = 0; x < myPlayer.playerInstance.playerInventory.inventory.Contents.Count; x++)
+                for (int x = 0; x < myPlayer.playerInstance.inventory.Contents.Count; x++)
                 {
-                    if (myPlayer.playerInstance.playerInventory.inventory.Contents[x].StoredItem != null)
+                    if (myPlayer.playerInstance.inventory.Contents[x].StoredItem() != null)
                     {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.playerInstance.playerInventory.inventory.Contents[x].StoredItem.myDefinition.name);
+                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.playerInstance.inventory.Contents[x].StoredItem().myDefinition.name);
                     }
                     else
                     {
@@ -1139,9 +1017,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayer.playerInstance.playerInventory.slotA.isOccupied())
                 {
-                    GUILayout.Label(myPlayer.playerInstance.playerInventory.slotA.StoredItem.myDefinition.name);
+                    GUILayout.Label(myPlayer.playerInstance.playerInventory.slotA.StoredItem().myDefinition.name);
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotA.StoredItem.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotA.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {
@@ -1155,9 +1033,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
                 if (myPlayer.playerInstance.playerInventory.slotB.isOccupied())
                 {
-                    EditorGUILayout.LabelField(myPlayer.playerInstance.playerInventory.slotB.StoredItem.myDefinition.name, GUILayout.Width(200));
+                    EditorGUILayout.LabelField(myPlayer.playerInstance.playerInventory.slotB.StoredItem().myDefinition.name, GUILayout.Width(200));
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotB.StoredItem.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.playerInstance.playerInventory.slotB.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {

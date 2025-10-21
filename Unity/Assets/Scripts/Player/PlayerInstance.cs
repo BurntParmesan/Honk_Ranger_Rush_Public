@@ -52,6 +52,11 @@
 // +IHealth implementation is now taken care of by the base HonkEntity class
 // +Shrunk names of slots to be less redndant and verbose
 
+// Ver 0.2.0: 20/10/2025: Aimee Shields
+// +Made inventory generic to all instances
+// +Added references to actively equipped weapons that
+// can be set when one is equipped.
+
 using UnityEngine;
 
 [System.Serializable]
@@ -62,12 +67,14 @@ public class PlayerInstance : HonkInstance
     public PlayerClassScriptableObject classScript;
     public PlayerObject? playerObject;
 
+    public ItemInstance primaryEquipped;
+    public ItemInstance secondaryEquipped;
+
     public bool shouldRespawn { get; set; } = false;
 
     [System.Serializable]
     public struct PlayerInventory
     {
-        public Inventory inventory;
         public InventorySlot slotA;
         public InventorySlot slotB;
         public InventorySlot slotStamina;
@@ -78,16 +85,20 @@ public class PlayerInstance : HonkInstance
     public void Init(PlayerDefinition myDefinition)
     {
         shouldRespawn = true;
+        InitInventory();
 
+        //Initialize the base class
+        base.entityStats = myDefinition.defaultStats;
+    }
+
+    public override void InitInventory()
+    {
         //Initialize the inventory
-        this.playerInventory.inventory = new Inventory();
+        base.inventory = new Inventory();
         this.playerInventory.slotA = new InventorySlot();
         this.playerInventory.slotB = new InventorySlot();
         this.playerInventory.slotStamina = new InventorySlot(8);
         this.playerInventory.slotHealth = new InventorySlot(8);
-
-        //Initialize the base class
-        base.entityStats = myDefinition.defaultStats;
     }
 
     //Override the Die method in base class
@@ -101,141 +112,13 @@ public class PlayerInstance : HonkInstance
             GameObject.Destroy(playerObject.gameObject);
         }
     }
-}
 
-/*
-using PrimordialInterfaces;
-using Unity.VisualScripting;
-using System.Collections.Generic;
-using UnityEngine;
-
-[System.Serializable]
-public class PlayerInstance : IHealth
-{
-    [SerializeField] public PlayerScript? playerScript;
-
-    //Item Storage
-    [SerializeField] public Inventory playerInventory;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotA;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotB;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableStamina;
-    [SerializeField][HideInInspector] public InventorySlot inventorySlotConsumableHealth;
-
-    private bool shouldRespawn = false;
-    public bool ShouldRespawn { get { return shouldRespawn; } set { shouldRespawn = value; } }
-
-    //Player Class
-    public PlayerClass PlayerClass { get; set; }
-    public PlayerClassScriptableObject ClassScript { get; set; }
-
-    //IHealth Variables
-    List<DamageData> activeAttacks;
-
-    public void Init()
+    public void SetPrimaryEquipped(ItemInstance primary)
     {
-        this.playerInventory = new Inventory();
-        this.inventorySlotA = new InventorySlot();
-        this.inventorySlotB = new InventorySlot();
-        this.inventorySlotConsumableStamina = new InventorySlot(8);
-        this.inventorySlotConsumableHealth = new InventorySlot(8);
-
-        this.shouldRespawn = true;
-        activeAttacks = new List<DamageData>();
+        primaryEquipped = primary;
     }
-
-    //////////////////////////////////////////////////////////
-    ///                IHealth Implementation              ///
-    //////////////////////////////////////////////////////////
-
-    //Damage the player by the set amount, clamped between 0 and Max Health
-    public void Damage(DamageData data)
+    public void SetSecondaryEquipped(ItemInstance secondary)
     {
-        if (PlayerClass.IsConvertibleTo<ParryClass>(false))
-        {
-            ParryClass parryClass = PlayerClass as ParryClass;
-            if (parryClass.isParryActive)
-            {
-                //playerScript.TriggerParryAttack((int)(data.damage * parryClass.parryDamageModifier));
-                return;
-            }
-        }
-        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health - data.damagePerHit, 0, PlayerClass.myStats.healthMax);
-
-        if (PlayerClass.myStats.health <= 0)
-            Die();
-    }
-
-    //Heal the player by the set amount, clamped between 0 and Max Health
-    public void Heal(int amount)
-    {
-        PlayerClass.myStats.health = Mathf.Clamp(PlayerClass.myStats.health + amount, 0, PlayerClass.myStats.healthMax);
-    }
-
-    //Directly set the player's health, clamped between 0 and 10Max Health
-    public void SetHealth(int amount)
-    {
-        PlayerClass.myStats.health = Mathf.Clamp(amount, 0, PlayerClass.myStats.healthMax);
-
-        if (PlayerClass.myStats.health <= 0)
-            Die();
-    }
-
-    //Get the player's health
-    public int GetHealth()
-    {
-        return PlayerClass.myStats.health;
-    }
-
-    //Get the player's max health
-    public int GetMaxHealth()
-    {
-        return PlayerClass.myStats.healthMax;
-    }
-
-    //Update all active attacks, dealing damage if their interval has passed, and removing them if their duration has passed
-    public void UpdateDamage()
-    {
-        if (activeAttacks == null)
-        {
-            return;
-        }
-
-        else if (activeAttacks.Count == 0)
-        {
-            return;
-
-        }
-        foreach (DamageData attack in activeAttacks)
-            {
-                if (attack.AttackIntervalTick())
-                {
-                    this.Damage(attack);
-                }
-
-                if (attack.AttackDurationTick())
-                {
-                    activeAttacks.Remove(attack);
-                }
-            }
-    }
-
-    //Add a new attack to the list of active attacks if it is not already present
-    public void ReceiveAttack(DamageData newAttack)
-    {
-        if (!activeAttacks.Contains(newAttack))
-        {
-            activeAttacks.Add(newAttack);
-        }
-    }
-
-    //////////////////////////////////////////////////////////
-    ///               Player-Specific IHEALTH              ///
-    //////////////////////////////////////////////////////////
-
-    public void Die()
-    {
-        Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
-        GameObject.Destroy(playerScript.gameObject);
+        secondaryEquipped = secondary;
     }
 }
-*/

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using System.Collections;
 
 // File Created: 06/10/2025
 // Author: Aimee Shields
@@ -9,19 +10,26 @@ using UnityEngine.Rendering;
 // until it collides with an obstacle or despawns.
 //
 // Ver. 0.01: 06/10/2025: Aimee Shields
-// +
+// + Initial version, sets up direction and speed of projectile
+// + Projectile despawns after amt of time
+
+// Ver. 0.02: 20/10/2025: Aimee Shields
+// + Projectile now inherits damagedata from weapon
+
+
 
 public class RangedProjectile : MonoBehaviour
 {
     // Variables
+    WeaponInstance weaponInstance;
     private Vector3 direction;  //Travel direction, overridden if we implement homing projectiles as buff
     private float speedPerTick;
-    private int damageDealt;
     private float lifespan;     //Time in world before despawning if it doesnt hit
-    
 
-    //public GameObject projectileMesh; //Assign projectile mesh according to weapon def
-    
+    DamageData damageData;
+    public DamageData DamageData { get { return damageData; } }
+
+
     //Timer
     float lifeTimer;
 
@@ -31,17 +39,17 @@ public class RangedProjectile : MonoBehaviour
     {
     }
 
-    public void Init(Vector3 direction, float speed, int damageDealt)
+    public void Init(WeaponInstance weapon)
     {
-        this.direction = direction;
-        this.speedPerTick = speed;
-        this.damageDealt = damageDealt;
+        damageData = new DamageData(weapon);
+        this.direction = weapon.weaponHolder.honkObject.transform.forward; // TODO: fix when aim becomes decoupled from faced direction
+        this.speedPerTick = weapon.weaponDefinition.rangeLength; // projectiles travel range length per tick
+        this.lifespan = 5; 
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        lifespan = 4;   // hardcode test number, can adjust later
         Destroy(this.gameObject, lifespan);
     }
 
@@ -59,11 +67,12 @@ public class RangedProjectile : MonoBehaviour
         Destroy(this.gameObject);
     }
 
-    private void OnHitEnemy(int damage)
+    public void OnCollisionEnter(UnityEngine.Collision other)
     {
         //send damage stats to hit enemy
         //destroy projectile
         //can be conditional if piercing bullets buff implemented
+
         DestroyProjectile();
     }
 
