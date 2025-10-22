@@ -1,3 +1,4 @@
+using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -28,7 +29,7 @@ public struct DamageData
 
     //Attack parameters
     public float knockBack;
-    public E_WeaponRangeType rangeType;
+    public EWeaponRangeType rangeType;
     public string weaponName;
     public bool canParry;
     public bool canBlock;
@@ -47,8 +48,8 @@ public struct DamageData
         attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
         attackDuration = origin.weaponDefinition.attackDuration;            
         knockBack = origin.weaponDefinition.knockBack;
-        rangeType = (E_WeaponRangeType)origin.weaponDefinition.weaponRangeType;
-        weaponName = origin.weaponDefinition.weaponName;
+        rangeType = (EWeaponRangeType)origin.weaponDefinition.weaponRangeType;
+        weaponName = origin.weaponDefinition.name;
         canParry = origin.weaponDefinition.canParry;
         canBlock = origin.weaponDefinition.canBlock;
         interuptsAnimations = origin.weaponDefinition.interuptsAnimations;

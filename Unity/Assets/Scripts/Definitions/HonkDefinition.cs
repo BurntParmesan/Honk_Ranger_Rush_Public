@@ -8,10 +8,13 @@
 // Ver 0.0.2: 20/10/2025: Aimee Shields
 // +changed name to entityName to avoid inherit error
 
+// Ver. 0.0.3: 22/10/2025: Michael Vogl
+// + Unified menuName with other scriptable objects
+
 using StatList;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Honk Definition")]
+[CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
 public class HonkDefinition : ScriptableObject
 {
     public string entityName;

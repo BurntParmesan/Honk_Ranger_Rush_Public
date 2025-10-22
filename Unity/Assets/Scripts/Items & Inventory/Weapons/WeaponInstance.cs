@@ -1,6 +1,6 @@
 using PrimordialInterfaces;
+using ItemsGeneric;
 using UnityEngine;
-
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -25,18 +25,16 @@ using UnityEngine;
 // +WeaponDefinition now returns base.myDefinition cast to a WeaponDefinition so that there is no redundant scriptableobject
 // +Init() now calls base.Init() as well
 // +Removed unused includes
+// 
+// Ver. 0.05: 22/10/2025: Michael Vogl
+// +Added ItemsGeneric namespace
+// +Migrated E_WeaponRangeType to SharedMisc.cs
+// +Changed E_WeaponRangeType to EWeaponRangeType
+// +Added call to SetState to actually change the state
+// +Changed E_WeaponState to EWeaponState
 public class WeaponInstance : ItemInstance
 {
-    // Range Type, can add more if needed
-    public enum E_WeaponRangeType
-    { 
-        unknown = 0,
-        Jab = 1, // ie. brass knuckles, knives. direct hits. high risk high reward
-        Swing = 2, // hatchets, swords, street signs. knockback and range is nice but not as powerful
-        Ranged = 3, //guns, bows, rocks. ejecting anything from your inventory temporarily gives it this property.
-    }
-
-    public enum E_WeaponState
+    public enum EWeaponState
     { 
         unknown = 0,
         Charging = 1,
@@ -45,7 +43,7 @@ public class WeaponInstance : ItemInstance
         Switching = 4  
     }
 
-    E_WeaponState state;
+    EWeaponState state;
     bool attackTriggered = false;
 
     // Weapon definition parameters
@@ -79,7 +77,7 @@ public class WeaponInstance : ItemInstance
         damageData = new DamageData(this);
         switchTimer = 0;
         chargeTimer = 0;
-        state = E_WeaponState.Resting;
+        state = EWeaponState.Resting;
 
         base.itemType = ItemsGeneric.EItemType.Weapon;
     }
@@ -87,83 +85,84 @@ public class WeaponInstance : ItemInstance
     override public void UpdateItem()
     {
         Debug.Log("Update");
-        if (state == E_WeaponState.Resting)
+        if (state == EWeaponState.Resting)
         {
             //TODO: need to have event that player can call to set attacktrigger to true
             //Debug.Log("Rest");
             if (attackTriggered) 
             {
-                SetState(E_WeaponState.Charging);
+                SetState(EWeaponState.Charging);
             }
 
         }
-        else if (state == E_WeaponState.Charging)
+        else if (state == EWeaponState.Charging)
         {
             //Skip straight to attack for noncharging weapons
             if (chargeTimeLength == 0)
             {
-                SetState(E_WeaponState.Attacking);
+                SetState(EWeaponState.Attacking);
             }
 
             chargeTimer += Time.deltaTime;
             if (chargeTimer >= chargeTimeLength)
             {
                 chargeTimer = 0;
-                SetState(E_WeaponState.Attacking);
+                SetState(EWeaponState.Attacking);
             }
         }
-        else if (state == E_WeaponState.Attacking)
+        else if (state == EWeaponState.Attacking)
         {
-            if (DamageData.rangeType == E_WeaponRangeType.Jab)
+            if (DamageData.rangeType == EWeaponRangeType.Jab)
             {
                 OnJab(weaponHolder);
             }
-            else if (DamageData.rangeType == E_WeaponRangeType.Swing)
+            else if (DamageData.rangeType == EWeaponRangeType.Swing)
             {
                 OnSwing(weaponHolder);
             }
-            else if (DamageData.rangeType == E_WeaponRangeType.Ranged)
+            else if (DamageData.rangeType == EWeaponRangeType.Ranged)
             {
                 OnFire(weaponHolder);
             }
         }
-        else if (state == E_WeaponState.Switching)
+        else if (state == EWeaponState.Switching)
         {
             switchTimer += Time.deltaTime;
             if(switchTimer >= weaponDefinition.switchingDelay)
             {
-                SetState(E_WeaponState.Attacking);
+                SetState(EWeaponState.Attacking);
             }
         }
     }
 
 
     // Put anything that needs to proc ONCE when the state changes here
-    public void SetState(E_WeaponState newState)
+    public void SetState(EWeaponState newState)
     {
-        if(newState == E_WeaponState.Charging)
+        if(newState == EWeaponState.Charging)
         {
             Debug.Log("Setstate Charging");
             attackTriggered = false;
             chargeTimer = 0;
             //TODO: charging animation
         }
-        else if (newState == E_WeaponState.Attacking)
+        else if (newState == EWeaponState.Attacking)
         {
             Debug.Log("Setstate Attacking");
             attackTimer = 0;
             //TODO: trigger attack animation
         }
-        else if (newState == E_WeaponState.Resting)
+        else if (newState == EWeaponState.Resting)
         {
             Debug.Log("Setstate Resting");
             //TODO: disable attack anim
         }
-        else if (newState == E_WeaponState.Switching)
+        else if (newState == EWeaponState.Switching)
         {
             Debug.Log("Setstate Switching");
             switchTimer = 0;
         }
+        state = newState;
     }
 
     public override void Use()
@@ -208,14 +207,13 @@ public class WeaponInstance : ItemInstance
         {
             Debug.Log("No Enemy in Range");
         }
-
     }
 
     public void OnFire(HonkInstance weaponHolder)
     {
         if (isAttackDone()) {   return; }
 
-        if (DamageData.rangeType == E_WeaponRangeType.Ranged)
+        if (DamageData.rangeType == EWeaponRangeType.Ranged)
         {
             Vector3 holderForward = weaponHolder.honkObject.transform.forward;
             Vector3 holderPosition = weaponHolder.honkObject.transform.position;
@@ -231,7 +229,7 @@ public class WeaponInstance : ItemInstance
 
         if (attackTimer >= weaponDefinition.duration)
         {
-            SetState(E_WeaponState.Resting);
+            SetState(EWeaponState.Resting);
             attackTimer = 0;    
             return true;
         }
@@ -240,5 +238,4 @@ public class WeaponInstance : ItemInstance
             return false;
         }
     }
-
 }

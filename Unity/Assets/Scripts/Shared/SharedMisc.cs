@@ -32,6 +32,10 @@
 // Ver 0.0.9: 17/09/2025: Michael
 // +Fixed Stack Overflow by making private variables for the getter/setter. It was recursively calling it's own getter to get it's getter
 
+// Ver 0.0.10: 22/09/2025: Michael
+// +Migrated E_WeaponRangeType from WeaponInstance to SharedMisc.cs
+// +Removed the underscore in EWeaponRangeType
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -204,7 +208,6 @@ namespace StatList
             }
         }
     }
-
     public static class PlayerDefaultStats
     {
         public const int baseAttackDamage         = 100;//Scalar for the player's base damage at a baseline of 100%
@@ -231,5 +234,15 @@ namespace ItemsGeneric
         Generic,
         Weapon,
         Consumable
+    }
+
+    // Range Type, can add more if needed
+    [System.Serializable]
+    public enum EWeaponRangeType
+    {
+        Unknown     = 0,
+        Jab         = 1,    //ie. brass knuckles, knives. direct hits. high risk high reward
+        Swing       = 2,    //hatchets, swords, street signs. knockback and range is nice but not as powerful
+        Ranged      = 3,    //guns, bows, rocks. ejecting anything from your inventory temporarily gives it this property.
     }
 }

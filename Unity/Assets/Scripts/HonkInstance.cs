@@ -11,14 +11,17 @@
 //
 // Ver 0.0.2: 20/10/2025
 // +Added inventory as a generic instance trait so enemies can hold stuff
+//
+// Ver 0.0.3: 22/10/2025
+// +Added myDefinition to mirror the way ItemInstance works
 
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
     public HonkObject? honkObject               { get; set; } = null;
+    public HonkDefinition myDefinition;
 
     // Inventory
     public Inventory inventory;
     public virtual void InitInventory() { }
-
 }

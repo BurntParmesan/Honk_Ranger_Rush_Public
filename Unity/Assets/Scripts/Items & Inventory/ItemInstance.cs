@@ -24,6 +24,9 @@
 // +Removed itemQuantity
 // +Changed itemDurability and itemType to { get; set; }
 
+// Ver. 0.07: 22/10/2025: Michael Vogl
+// +EItemType is now initialized in Init()
+
 using UnityEngine;
 using ItemsGeneric;
 
@@ -43,6 +46,7 @@ public class ItemInstance
     public void Init(ItemDefinition definition)
     {
         myDefinition = definition;
+        itemType = EItemType.Generic;
     }
 
     //Constructor for an ItemInstance

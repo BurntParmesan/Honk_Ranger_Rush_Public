@@ -24,6 +24,9 @@ using UnityEngine;
 // Ver. 0.05: 13/10/2025: Filipe Botelho
 // + added corner,exit,entrance and deadend in the switch case in SetTileType
 // + CreateTileBoundary will create the data needed for generating a tile
+//
+// Ver. 0.06: 22/10/2025: Michael Vogl
+// Removed Update() and Start() since they were unused
 
 public enum ETileJointDirection : int
 {
@@ -264,16 +267,5 @@ public class LevelTile : MonoBehaviour
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
         }
         return boundaryData;
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
     }
 }

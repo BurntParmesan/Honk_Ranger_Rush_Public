@@ -72,6 +72,9 @@ using static UnityEngine.GraphicsBuffer;
 //Ver. 0.11 13/10/2025: Michael Vogl
 // + Added call to update the size of the skybox after the level has been generated
 
+//Ver. 0.12 22/10/2025: Michael Vogl
+// + Removed PlayerPrefab and replaced it with HonkInstance.myDefinition.prefab
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -86,7 +89,6 @@ public class GameManager : MonoBehaviour
 {
     [SerializeField] public PlayerInstance? playerInstance = null;
     [SerializeField] public PlayerDefinition playerDefinition;
-    [SerializeField] public GameObject playerPrefab;
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
@@ -120,7 +122,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
-
 
     private void Start()
     {
@@ -232,12 +233,10 @@ public class GameManager : MonoBehaviour
     //Respawns the player and assigns it a player instance
     public void RespawnPlayer(PlayerInstance playerToRespawn)
     {
-        if (playerPrefab == null)//Ver. 0.08
-        {
+        if (playerToRespawn.myDefinition.prefab == null)
             return;
-        }
 
-        PlayerObject newPlayer = Instantiate(playerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
+        PlayerObject newPlayer = Instantiate(playerToRespawn.myDefinition.prefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
         newPlayer.Init(playerToRespawn);
         player = newPlayer;
 

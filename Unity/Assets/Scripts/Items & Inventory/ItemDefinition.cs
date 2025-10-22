@@ -7,20 +7,23 @@
 
 // Ver. 0.02: 12/09/2025: Michael Vogl
 // +Item Definitions can now be added via the Asset Menu in the editor
+
 // Ver. 0.03: 17/10/2025: Michael Vogl
 // +Refactored item defintion to support new inheritance structure
 // +ItemDefinition now inherits from HonkDefinition
 // +Moved EItemType to SharedMisc because enums cannot be expanded via inheritance
+
+// Ver. 0.04: 22/10/2025: Michael Vogl
+// +Unified menuName with other scriptable objects
 using ItemsGeneric;
+using NUnit.Framework;
 using UnityEngine;
 
-
-
 [System.Serializable]
-[CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item Definition", order = 2)]
+[CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item Definitions/Item", order = 1)]
 public class ItemDefinition : HonkDefinition
 {
     public string itemDescription       = "Nada!";
     public bool isStackable             = false;
-    public EItemType itemType           = EItemType.None;
+    public virtual EItemType itemType   => EItemType.Generic;
 }
