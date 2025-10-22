@@ -171,7 +171,7 @@ namespace StatList
             attackSpeed                                 = startAttackSpeed;
             attackCriticalHitChance                     = startCriticalHitChance;
             defence                                     = startDefence;
-            Health                                      = startHealth;
+            health                                      = startHealth;
             healthMax                                   = startHealthMax;
             healthExtra                                 = startHealthExtra;
             healthRegenRate                             = startHealthRegenRate;
@@ -194,7 +194,7 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
-                    this.Health = Mathf.Clamp(this.Health - attack.damagePerHit, 0, this.healthMax);
+                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
                 }
 
                 if (attack.AttackDurationTick())

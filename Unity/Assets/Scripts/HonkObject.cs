@@ -6,6 +6,9 @@
 // +Base imlpementation after refactor
 // +Migrated damage updating to this class
 
+// Ver 0.0.2: 10/22/2025: Felix Turgeon
+// +added null check to honkEntity EntityStats update
+
 using UnityEngine;
 
 public class HonkObject : MonoBehaviour
@@ -16,6 +19,6 @@ public class HonkObject : MonoBehaviour
     //Updates in standard deltaTime
     virtual public void Update()
     {
-        honkEntity.EntityStats().UpdateDamageData();
+        honkEntity?.EntityStats().UpdateDamageData();
     }
 }

@@ -83,6 +83,9 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver. 0.19: 20/10/2025: Michael Vogl
 // +Rewrote item swapping code to support the rewritten StoreItem() and StoredItem() function
 // +Swapped all instances of StoredItem with StoredItem()
+//
+//Ver 0.20: 22/10.2025: Felix Turgeon
+// + Minor change to item swapping logic to avoid calling StoreItem() when you have nothing to store
 
 public class GameUIController : MonoBehaviour
 {
@@ -276,7 +279,7 @@ public class GameUIController : MonoBehaviour
                     string deviceLayout = "";
                     string controlPath = "";
                     var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if(controlPath != null)
+                    if (controlPath != null)
                     {
                         SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
                     }
@@ -371,9 +374,9 @@ public class GameUIController : MonoBehaviour
                     slotItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(inventorySlot, false); });
                     //handling controller input
                     slot.RegisterCallback<FocusEvent>(delegate { Debug.Log("Slot focused"); SetSelectedItem(inventorySlot, false); });
-                    slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes:"button").Where(x=>x.style.display == DisplayStyle.Flex).First()?.Focus(); });
+                    slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus(); });
 
-                    if(IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
+                    if (IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
                     {
                         slot.Focus();
                         slotFocused = true;
@@ -540,7 +543,7 @@ public class GameUIController : MonoBehaviour
 
             if (equipmentSlot == gameManager.playerInstance.playerInventory.slotA)
             {
-                gameManager.playerInstance.SetPrimaryEquipped(wi);              
+                gameManager.playerInstance.SetPrimaryEquipped(wi);
             }
             else if (equipmentSlot == gameManager.playerInstance.playerInventory.slotB)
             {
@@ -600,9 +603,11 @@ public class GameUIController : MonoBehaviour
                         ItemInstance temp = A.StoredItem();
 
                         A.RemoveItem();
-                        A.StoreItem(B.StoredItem());
-
-                        B.RemoveItem();
+                        if (B.StoredItem() != null)
+                        {
+                            A.StoreItem(B.StoredItem());
+                            B.RemoveItem();
+                        }
                         B.StoreItem(temp);
                     }
                 }
@@ -610,9 +615,12 @@ public class GameUIController : MonoBehaviour
                 {
                     ItemInstance temp = A.StoredItem();
                     A.RemoveItem();
-                    A.StoreItem(B.StoredItem());
+                    if (B.StoredItem() != null)
+                    {
+                        A.StoreItem(B.StoredItem());
+                        B.RemoveItem();
+                    }
 
-                    B.RemoveItem();
                     B.StoreItem(temp);
                 }
 

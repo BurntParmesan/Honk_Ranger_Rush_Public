@@ -299,6 +299,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerInstance = instance;
         playerInstance.honkObject = this;
 
+        // 0.1.2: HonkEntity Update throwing errors as no instance was set
+        honkEntity = instance;
         //Initialize Controls
         if (controls == null)
         {

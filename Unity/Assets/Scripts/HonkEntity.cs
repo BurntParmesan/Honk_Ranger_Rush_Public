@@ -11,6 +11,8 @@
 // Ver 0.0.2: 10/21/2025: Felix Turgeon
 // +Changed references from health to Health, as health is now private
 
+// Ver 0.0.3: 10/22/2025: Felix Turgeon
+// -Undid previous change, as it was fixed in parent branch
 using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
@@ -23,8 +25,8 @@ public class HonkEntity : IStats, IHealth
     virtual public EntityStats EntityStats()                { return entityStats;                           }
 
     ///                 IHealth Implementation             ///
-    virtual public void SetHealth(int amount)               { entityStats.Health = amount;                  }
-    virtual public int GetHealth()                          { return entityStats.Health;                    }
+    virtual public void SetHealth(int amount)               { entityStats.health = amount;                  }
+    virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
     virtual public void Die()                               {                                               }
     virtual public void Start()                             { entityStats = new EntityStats();              }
