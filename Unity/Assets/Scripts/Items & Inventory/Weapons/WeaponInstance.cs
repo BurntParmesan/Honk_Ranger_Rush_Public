@@ -151,6 +151,8 @@ public class WeaponInstance : ItemInstance
             Debug.Log("Setstate Attacking");
             attackTimer = 0;
             //TODO: trigger attack animation
+            
+
         }
         else if (newState == EWeaponState.Resting)
         {
