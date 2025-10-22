@@ -297,9 +297,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         //Connect this PlayerObject to the PlayerInstance and vice versa
         playerInstance = instance;
-        playerInstance.playerObject = this;
-        //0.1.2: is this allowed? game was crashing as the entity was null but being updated -FT
-        honkEntity = instance;
+        playerInstance.honkObject = this;
+
         //Initialize Controls
         if (controls == null)
         {

@@ -19,7 +19,7 @@ using UnityEngine;
 public class HonkEntity : IStats, IHealth
 {
     ///                 IStats Implementation              ///
-    protected EntityStats entityStats;
+    public EntityStats entityStats;
     virtual public EntityStats EntityStats()                { return entityStats;                           }
 
     ///                 IHealth Implementation             ///

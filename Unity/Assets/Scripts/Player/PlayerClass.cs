@@ -17,39 +17,43 @@
 // + Updated variable names to support the updates made to EntityStats
 // + Tabbed the scriptableClass variables so they're nicely aligned
 
-// Ver 0.0.5: 10/21/2025: Felix Turgeon
-// +Changed references from health to Health, as health is now private
+// Ver 0.0.5: 20/10/2025: Michael Vogl
+// + Added reference to Player and removed GetComponent() in DashAbility
+// + Fixed casting and references in the dash class
+// + Added playerInstance initialization to constructors
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
 
 public abstract class PlayerClass
 {
-    public EntityStats myStats;
+    public PlayerInstance player;
 
     public string className;
     public ClassColours classColour;
     public PlayerClassScriptableObject scriptableObject;
-    public PlayerClass(PlayerClassScriptableObject scriptableClass)
+    public PlayerClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
     {
-        Init(scriptableClass);
+        Init(scriptableClass, myPlayer);
     }
 
-    public void Init(PlayerClassScriptableObject scriptableClass)
+    public void Init(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
     {
         scriptableObject = scriptableClass;
-        myStats = new EntityStats();
+        player = myPlayer;
+
         if (scriptableClass != null)
         {
-            myStats.Health                  += scriptableClass.healthBoost;
-            myStats.attackDamage            += scriptableClass.attackBoost;
-            myStats.stamina                 += scriptableClass.staminaBoost;
-            myStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
-            myStats.staminaRegenRate        += scriptableClass.staminaRegenRateBoost;
-            myStats.attackSpeed             += scriptableClass.attackSpeedBoost;
-            myStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
-            myStats.movementSpeed           += scriptableClass.movementSpeedBoost;
-            myStats.defence                 += scriptableClass.defenceBoost;
+            player.entityStats.health                  += scriptableClass.healthBoost;
+            player.entityStats.attackDamage            += scriptableClass.attackBoost;
+            player.entityStats.stamina                 += scriptableClass.staminaBoost;
+            player.entityStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
+            player.entityStats.staminaRegenRate        += scriptableClass.staminaRegenRateBoost;
+            player.entityStats.attackSpeed             += scriptableClass.attackSpeedBoost;
+            player.entityStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
+            player.entityStats.movementSpeed           += scriptableClass.movementSpeedBoost;
+            player.entityStats.defence                 += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
             classColour = scriptableClass.classColour;
@@ -64,9 +68,9 @@ public abstract class PlayerClass
 
 public class DashClass : PlayerClass
 {
-    public DashClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
-        Init(scriptableClass);
+        Init(scriptableClass, myPlayer);
     }
 
     public override void Update()
@@ -81,11 +85,10 @@ public class DashClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
-        PlayerObject player = GameObject.FindFirstObjectByType<PlayerObject>();
         
         RaycastHit hit;
-        Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * player.dashDistance;
-        if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, player.dashDistance))
+        Vector3 dashPosition = player.honkObject.transform.position + player.playerObject.PlayerForwardVector * player.playerObject.dashDistance;
+        if (Physics.Raycast(player.honkObject.transform.position, player.playerObject.PlayerForwardVector, out hit, player.playerObject.dashDistance))
         {
             dashPosition = hit.point;
         }
@@ -94,14 +97,14 @@ public class DashClass : PlayerClass
             return;
         }
         // Teleport the player to the dash position
-        player.transform.position = dashPosition;
+        player.honkObject.transform.position = dashPosition;
     }
 }
 public class ShieldClass : PlayerClass
 {
-    public ShieldClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
-        Init(scriptableClass);
+        Init(scriptableClass, myPlayer);
     }
     public override void Update()
     {
@@ -119,9 +122,9 @@ public class ShieldClass : PlayerClass
 }
 public class StealthClass : PlayerClass
 {
-    public StealthClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    public StealthClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
-        Init(scriptableClass);
+        Init(scriptableClass, myPlayer);
     }
     public override void Update()
     {
@@ -140,9 +143,9 @@ public class StealthClass : PlayerClass
 }
 public class ParryClass : PlayerClass
 {
-    public ParryClass(PlayerClassScriptableObject scriptableClass) : base(scriptableClass)
+    public ParryClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
-        Init(scriptableClass);
+        Init(scriptableClass, myPlayer);
     }
     public bool isParryActive = false;
     public bool canParry = false;
@@ -192,6 +195,5 @@ public class ParryClass : PlayerClass
             isParryActive = true;
             parryTimer = parryWindowLength;
         }
-
     }
 }
