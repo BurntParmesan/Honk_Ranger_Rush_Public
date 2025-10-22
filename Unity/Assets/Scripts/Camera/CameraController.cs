@@ -26,8 +26,11 @@ using UnityEngine.Rendering.HighDefinition;
 // Ver. 0.05: 08/10/2025: Michael Vogl
 // + Added a Y offset for the player so that we're not zooming in at their feet
 // + Added offset parameter to TrackTarget
+//
+// Ver. 0.06: 22/10/2025: Michael Vogl
+// + Renamed this script from CameraControllerII to CameraController after removing the old one
 
-public class CameraControllerII : MonoBehaviour
+public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
     public enum ECameraControllerMode

@@ -8,13 +8,20 @@
 // Ver 0.0.1: 10/20/2025: Michael Vogl
 // +Added Start() which initializes EntityStats
 
+// Ver 0.0.1: 10/22/2025: Michael Vogl
+// +HonkEntity now inherits from HonkCore
+// +Added isIndestructible bool which can be overridden
+
+using ItemsGeneric;
 using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
 
 //A basic entity in the game which has properties everyone can enjoy
-public class HonkEntity : IStats, IHealth
+public class HonkEntity : HonkCore, IStats, IHealth
 {
+    public virtual bool isIndestructible => false;
+
     ///                 IStats Implementation              ///
     public EntityStats entityStats;
     virtual public EntityStats EntityStats()                { return entityStats;                           }

@@ -24,6 +24,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
 {
+    //Base class overrides
     public override EItemType itemType => EItemType.Weapon;
 
     public EWeaponRangeType weaponRangeType;

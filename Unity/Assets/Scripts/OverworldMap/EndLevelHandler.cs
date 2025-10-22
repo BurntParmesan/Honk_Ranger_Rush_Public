@@ -45,8 +45,8 @@ public class EndLevelHandler : MonoBehaviour
         
         
         
-        //CameraControllerII camera = GameObject.Find("Camera Rig").GetComponent<CameraControllerII>();
-        //camera.SetCameraMode(CameraControllerII.ECameraControllerMode.None);
+        //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
+        //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
         //Debug.Log("set to none");
         
     }

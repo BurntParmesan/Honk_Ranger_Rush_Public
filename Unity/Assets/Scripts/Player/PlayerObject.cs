@@ -265,7 +265,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public GameUIController playerUI;
 
     ///                 Variables - Camera              ///
-    public CameraControllerII myCameraController;
+    public CameraController myCameraController;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -276,7 +276,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //GetComponents in the world
         playerRigidbody = GetComponent<Rigidbody>();
         CapsuleCollider = GetComponent<CapsuleCollider>();
-        myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+        myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
 
@@ -363,7 +363,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void FixedUpdate()
     {
         if (myCameraController == null)
-            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
 
         playerVelocity = GetComponent<Rigidbody>().linearVelocity;
 
@@ -630,7 +630,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
-            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
         myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
@@ -642,7 +642,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
-            myCameraController = GameObject.FindFirstObjectByType<CameraControllerII>();
+            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
         myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);

@@ -111,7 +111,7 @@ public class PlayerInstance : HonkInstance
 
         if (honkObject)
         {
-            Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
+            Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
         }
     }

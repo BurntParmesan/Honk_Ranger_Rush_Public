@@ -26,15 +26,23 @@
 
 // Ver. 0.07: 22/10/2025: Michael Vogl
 // +EItemType is now initialized in Init()
+// +ItemInstance now inherits from HonkCore
+// +Removed myDefinition
+// +Added override for myDefinition, which will return myDefinition casted as an ItemDefinition automatically
 
 using UnityEngine;
 using ItemsGeneric;
 
 [System.Serializable]
-public class ItemInstance
+public class ItemInstance : HonkCore
 {
-    [SerializeField]
-    public ItemDefinition myDefinition { get; set; }
+    //Override myDefinition in HonkCore. When this object's myDefinition is returned, it'll be casted to an ItemDefinition automatically
+    public new ItemDefinition myDefinition
+    {
+        get => (ItemDefinition)base.myDefinition;
+        set => base.myDefinition = value;
+    }
+
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
 
@@ -57,7 +65,7 @@ public class ItemInstance
 
     public ItemInstance Data()
     {
-        return new ItemInstance(this.myDefinition)
+        return new ItemInstance(this.myDefinition as ItemDefinition)
         {
             myDefinition = this.myDefinition,
             itemDurability = this.itemDurability,

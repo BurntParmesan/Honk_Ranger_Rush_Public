@@ -34,6 +34,12 @@ using UnityEngine;
 // +Changed E_WeaponState to EWeaponState
 public class WeaponInstance : ItemInstance
 {
+    public new WeaponDefinition myDefinition
+    {
+        get => (WeaponDefinition)base.myDefinition;
+        set => base.myDefinition = value;
+    }
+
     public enum EWeaponState
     { 
         unknown = 0,
