@@ -23,10 +23,12 @@
 // +Removed itemQuantity
 // +Changed itemDurability and itemType to { get; set; }
 
-// Ver 0.0.6: 21/10/2025: Felix Turgeon
+// Ver 0.0.7: 21/10/2025: Felix Turgeon
 // -Removed GetOwner, as it's no longer needed and was only used by me
 // +Made Data virtual to be overridden by the consumable class
 
+// Ver. 0.0.8: 22/10/2025: Michael Vogl
+// +EItemType is now initialized in Init()
 
 using UnityEngine;
 using ItemsGeneric;
@@ -49,6 +51,7 @@ public class ItemInstance
     public void Init(ItemDefinition definition)
     {
         myDefinition = definition;
+        itemType = EItemType.Generic;
     }
 
     //Constructor for an ItemInstance

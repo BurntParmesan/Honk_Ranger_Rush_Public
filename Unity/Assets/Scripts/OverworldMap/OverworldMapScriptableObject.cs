@@ -1,7 +1,10 @@
+// Ver. 0.0.2: 10/22/2025: Michael Vogl
+// +Unified menuName with all other Scriptable Objects
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-[CreateAssetMenu(fileName = "[BiomeName]_OverworldMap", menuName = "Scriptable Objects/Level/Overworld Map Data")]
+[CreateAssetMenu(fileName = "[BiomeName]_OverworldMap", menuName = "Game Data/Level Generation/Overworld Map Data")]
 public class OverworldMapScriptableObject : ScriptableObject
 {
     public EBiome biome;

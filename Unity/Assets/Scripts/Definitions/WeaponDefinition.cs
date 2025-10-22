@@ -1,3 +1,4 @@
+using ItemsGeneric;
 using UnityEngine;
 
 // File Created: 22/09/2025
@@ -14,29 +15,30 @@ using UnityEngine;
 // Ver. 0.03: 17/10/2025: Aimee Shields
 // +Fixed xooldown and duration names for clarity
 // +Added property for weapon range length
+//
+// Ver. 0.04: 22/10/2025: Michael Vogl
+// +Changed weaponRangeType to the enum EWeaponRangeType
+// +Removed WeaponName and replaced all references to it with WeaponDefinition.name, as it already inherits that property
+// +Unified menuName with other scriptable objects
 
-[CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Scriptable Objects/WeaponDefinition")]
+[CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
 {
-    //range type enum correspondance
-    //0 = unknown
-    //1 = CloseRangeMelee,
-    //2 = ConeAOEMelee,
-    //3 = Ranged
-    public int weaponRangeType;
+    public override EItemType itemType => EItemType.Weapon;
+
+    public EWeaponRangeType weaponRangeType;
     public float rangeLength;
     public int damagePerHit;
     public float attackIntervalLength;
     public float attackDuration;
     public float cooldown; //How long the cooldown between attacks is
     public float duration; //How long it takes the attack to execute when triggered    public float chargeTime = 0;
+    public float switchingDelay = 1.0f; //change to length of switching anim later
     public float knockBack;
-    public string weaponName;
-    public GameObject ammoPrefab;
+
     public bool canParry;
     public bool canBlock;
     public bool interuptsAnimations;
-    public float switchingDelay = 1.0f; //change to length of switching anim later
-    
 
+    public GameObject ammoPrefab;
 }

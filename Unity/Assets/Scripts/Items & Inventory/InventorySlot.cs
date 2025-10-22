@@ -35,6 +35,11 @@
 // +Removed the StoredItem and StoredItems getters, replacing it with StoredItem(), which automatically retrieves the item from a list or individually
 // +Added default constructor for an inventory slot so that it's size can be changed on creation
 // +Changed everything back from objects to ItemInstances
+//
+// Ver. 0.08: 22/10/2025: Michael Vogl
+// +Reviewed code and removed old, stray and redundant lines
+// +InventorySize is now clamped between 1 and 16
+// +Added extra safety check to see if an item is a consumable
 
 // Ver 0.0.08: 21/10/2025: Felix Turgeon
 // +added stack size property, was introduced before but I think I killed it in a merge oopsies
@@ -131,7 +136,6 @@ public class InventorySlot
             itemInstance = newItem.Data();
             
         }
-
         else if (maxStack > 1)
         {
             itemInstances.Add(newItem.Data());
@@ -141,12 +145,11 @@ public class InventorySlot
     public void EquipItem(GameManager gameManager)
     {
         //Cannot equip consumables
-        if (maxStack > 1)
+        if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
         //Attach the item to the player's hand, instantiate it
         GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
-
         GameObject equippedItem = GameObject.Instantiate(itemInstance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
 
         equippedItem.transform.SetParent(playerHand.transform);
@@ -159,7 +162,7 @@ public class InventorySlot
     public void UnequipItem(GameManager gameManager)
     {
         //Cannot equip consumables
-        if (maxStack > 1)
+        if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
         foreach (Transform child in gameManager.playerInstance.playerObject.playerHand.transform)
@@ -185,9 +188,6 @@ public class InventorySlot
         {
             if (dropItem)
             {
-                //Instantiate the object
-                ItemInstance item = itemInstance as ItemInstance;
-
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
                 GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
 
@@ -223,7 +223,7 @@ public class Inventory
     //Default constructor for an inventory slot
     public Inventory(int inventorysize = 8)
     {
-        inventorySize = inventorysize;
+        inventorySize = Mathf.Clamp(inventorysize, 1, 16);
     }
 
     //Initializes the inventory slots
