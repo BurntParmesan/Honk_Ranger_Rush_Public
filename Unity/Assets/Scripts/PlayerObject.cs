@@ -291,7 +291,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         //Connect this PlayerObject to the PlayerInstance and vice versa
         playerInstance = instance;
-        playerInstance.playerObject = this;
+        playerInstance.honkObject = this;
 
         //Initialize Controls
         if (controls == null)

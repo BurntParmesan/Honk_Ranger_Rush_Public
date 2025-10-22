@@ -52,10 +52,13 @@
 // +IHealth implementation is now taken care of by the base HonkEntity class
 // +Shrunk names of slots to be less redndant and verbose
 
-// Ver 0.2.0: 20/10/2025: Aimee Shields
+// Ver 0.1.1: 20/10/2025: Aimee Shields
 // +Made inventory generic to all instances
 // +Added references to actively equipped weapons that
 // can be set when one is equipped.
+
+// Ver 0.1.2: 17/10/2025: Michael Vogl
+// +Removed PlayerObject? and replaced references to it with honkObject
 
 using UnityEngine;
 
@@ -65,12 +68,12 @@ public class PlayerInstance : HonkInstance
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassScriptableObject classScript;
-    public PlayerObject? playerObject;
 
     public ItemInstance primaryEquipped;
     public ItemInstance secondaryEquipped;
 
     public bool shouldRespawn { get; set; } = false;
+    public PlayerObject playerObject { get { return (PlayerObject)honkObject; } }
 
     [System.Serializable]
     public struct PlayerInventory
@@ -106,10 +109,10 @@ public class PlayerInstance : HonkInstance
     {
         base.Die();
 
-        if (playerObject)
+        if (honkObject)
         {
             Camera.main.GetComponent<CameraControllerII>().SetCameraMode(CameraControllerII.ECameraControllerMode.None);
-            GameObject.Destroy(playerObject.gameObject);
+            GameObject.Destroy(honkObject.gameObject);
         }
     }
 

@@ -29,6 +29,9 @@
 // Ver 0.0.8: 17/09/2025: Michael
 // +Moved setter with Mathf.Clamp for health into it's own function called by the setter
 
+// Ver 0.0.9: 17/09/2025: Michael
+// +Fixed Stack Overflow by making private variables for the getter/setter. It was recursively calling it's own getter to get it's getter
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -114,20 +117,34 @@ namespace StatList
     [System.Serializable]
     public class EntityStats
     {
+        private int _attackDamage;
+        private int _attackExtraDamage;
+        private int _attackSpeed;
+        private int _attackCriticalHitChance;
+        private int _defence;
+        private int _health;
+        private int _healthMax;
+        private int _healthExtra;
+        private int _healthRegenRate;
+        private int _movementSpeed;
+        private int _stamina;
+        private int _staminaMax;
+        private int _staminaRegenRate;
+
         //Stats
-        public int attackDamage { get; set;}                                                                    //The player's damage multiplier in game
-        public int attackExtraDamage { get; set;}                                                               //The player's extra damage on top of base damage at runtime
-        public int attackSpeed { get; set;}                                                                     //Scalar for how fast the player's attacks happen
-        public int attackCriticalHitChance { get; set;}                                                         //Chance out of 100 the player will score a critical hit
-        public int defence { get; set;}                                                                         //The player's defense multiplier in game
-        public int health { get { return health; } set { SetHealth((int)value); } }                             //The player's current health in game
-        public int healthMax { get; set;}                                                                       //The player's maximum health at runtime
-        public int healthExtra { get; set;}                                                                     //The player's extra health on top of base health at runtime
-        public int healthRegenRate { get; set;}                                                                 //How fast the player's health regenerates in game
-        public int movementSpeed { get; set;}                                                                   //The player's speed multiplier in game
-        public int stamina { get; set;}                                                                         //The player's current stamina in game
-        public int staminaMax { get; set;}                                                                      //The player's maximum stamina at runtime
-        public int staminaRegenRate { get; set;}                                                                //How fast the player's stamina regernates in game
+        public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                        //The player's damage multiplier in game
+        public int attackExtraDamage        { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }              //The player's extra damage on top of base damage at runtime
+        public int attackSpeed              { get { return _attackSpeed; } set { _attackSpeed = value; } }                          //Scalar for how fast the player's attacks happen
+        public int attackCriticalHitChance  { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }  //Chance out of 100 the player will score a critical hit
+        public int defence                  { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
+        public int health                   { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
+        public int healthMax                { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
+        public int healthExtra              { get { return _healthExtra; } set { _healthExtra = value; } }                          //The player's extra health on top of base health at runtime
+        public int healthRegenRate          { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                  //How fast the player's health regenerates in game
+        public int movementSpeed            { get { return _movementSpeed; } set { _movementSpeed = value; } }                      //The player's speed multiplier in game
+        public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                  //The player's current stamina in game
+        public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                            //The player's maximum stamina at runtime
+        public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                //How fast the player's stamina regernates in game
 
         //Other variables for entities to keep track of
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
@@ -164,12 +181,6 @@ namespace StatList
             staminaRegenRate                            = startStaminaRegenRate;
 
             activeAttacks = new List<DamageData>();
-        }
-
-        //Sets the health, clamped to min and max values
-        void SetHealth(int value)
-        {
-            health = Mathf.Clamp(value, 0, 100);
         }
 
         //Updates the damage data. Called by owner on Update()
