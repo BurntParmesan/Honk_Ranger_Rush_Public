@@ -10,14 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: HatchetDefinition
+  m_Name: Axe
   m_EditorClassIdentifier: 
-  entityName: Hatchet
+  entityName: Axe
   icon: {fileID: 21300000, guid: c4fc3e37e05e68e4aa9224e837a55326, type: 3}
-  prefab: {fileID: 8614881349901966877, guid: 531846171c781c74e97ade8078649899, type: 3}
-  itemDescription: It's an Axe
+  prefab: {fileID: 8614881349901966877, guid: 9b28d90b052e566448bd92771958182f, type: 3}
+  itemDescription: It's an Axe...not a hatchet
   isStackable: 0
-  itemType: 2
   weaponRangeType: 1
   rangeLength: 0
   damagePerHit: 10
@@ -25,10 +24,9 @@ MonoBehaviour:
   attackDuration: 0
   cooldown: 0
   duration: 0
+  switchingDelay: 1
   knockBack: 1
-  weaponName: Hatchet
-  ammoPrefab: {fileID: 0}
   canParry: 1
   canBlock: 1
   interuptsAnimations: 0
-  switchingDelay: 1
+  ammoPrefab: {fileID: 0}

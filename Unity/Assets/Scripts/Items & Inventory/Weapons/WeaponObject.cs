@@ -1,21 +1,19 @@
+using InstanceTools;
 using UnityEditor;
 using UnityEngine;
 
 public class WeaponObject : ItemObject
 {
-    WeaponInstance weaponInstance;
+    //Override base class stuff
+    public new WeaponInstance honkEntity
+    {
+        get => (WeaponInstance)base.honkEntity;
+        set => base.honkEntity = value;
+    }
 
     public override void Start()
     {
         base.Start();
-
-        weaponInstance.myDefinition = (WeaponDefinition)AssetDatabase.LoadAssetAtPath("Game Data/Item Definitions/Weapon Definitions/HatchetDefinition.asset", typeof(WeaponDefinition));
-    }
-
-    public WeaponObject(ItemInstance mySoul) : base(mySoul)
-    {
-        base.Init(mySoul);
-        weaponInstance = (WeaponInstance)mySoul;
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -27,8 +25,40 @@ public class WeaponObject : ItemObject
         {
             if (otherEntity.honkEntity is PlayerInstance)
             {
-                weaponInstance.OnHitTarget(otherEntity.honkEntity);
+                honkEntity.OnHitTarget(otherEntity.honkEntity);
             }
         }
     }
 }
+
+
+#if UNITY_EDITOR
+[CustomEditor(typeof(WeaponObject))]
+public class WeaponObjectEditor : ItemObjectEditor
+{
+    SerializedProperty honkEntityProp;
+
+    protected virtual void OnEnable()
+    {
+        honkEntityProp = serializedObject.FindProperty("_honkEntity");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+
+        base.OnInspectorGUI();
+
+        WeaponObject myObj = (WeaponObject)target;
+
+        if (!EditorApplication.isPlaying)
+        {
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Weapon Configuration", EditorStyles.editorStyles.bold);
+
+            EditorGUILayout.HelpBox("When dropped into the world, this item will initialize using the defined WeaponDefinition.", MessageType.Info);
+        }
+        serializedObject.ApplyModifiedProperties();
+    }
+}
+#endif

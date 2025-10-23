@@ -95,11 +95,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5771633594641822246}
-  - component: {fileID: 4681983988689795605}
   - component: {fileID: 3115648301132562726}
   - component: {fileID: 2878325744954609403}
+  - component: {fileID: 5556436862819578288}
+  - component: {fileID: 568386255385264114}
   m_Layer: 0
-  m_Name: WeaponTarget
+  m_Name: Weapon_Axe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121,19 +122,6 @@ Transform:
   - {fileID: 4966529577244547468}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4681983988689795605
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8614881349901966877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0035a050b156c8c4998d2ad943abff3a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  defaultDefinition: {fileID: 11400000, guid: a71e28db842d6ba4d95e415cbcb4316d, type: 2}
 --- !u!54 &3115648301132562726
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -182,3 +170,39 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4497013, y: 2.7800765, z: 0.8167412}
   m_Center: {x: -0.25, y: 0.58, z: -0.67}
+--- !u!95 &5556436862819578288
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8614881349901966877}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ae74f3d99874be242a8cc2115b1bdddc, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &568386255385264114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8614881349901966877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732fc1f7a819a834b90ea2104a1eeda0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 11400000, guid: a71e28db842d6ba4d95e415cbcb4316d, type: 2}
+  myAnimator: {fileID: 5556436862819578288}
