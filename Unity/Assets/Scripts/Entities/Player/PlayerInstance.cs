@@ -63,33 +63,50 @@
 // Ver 0.1.3: 22/10/2025: Michael Vogl
 // +Added atomatic casting from honkObject and myDefinition to Player-specific classes
 
+// Ver 0.1.4: 23/10/2025: Michael Vogl
+// +Removed Init()
+// +Refactored PlayerInstance to mirror EnemyInstance with proper overrides 
+
 using UnityEngine;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance
 {
+    ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassScriptableObject classScript;
 
+    ///         Player Additional Hand Data             ///
     public ItemInstance primaryEquipped;
     public ItemInstance secondaryEquipped;
 
+    ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = false;
 
-    //Base class overrides to convert generic classes to player-specific
-    public new PlayerObject honkObject
-    {
-        get => (PlayerObject)base.honkObject;
-        set => base.honkObject = value;
-    }
-
+    ///                 Base Class Overrides            ///
+    //Automatically cast myDefinition as a PlayerDefinition
     public new PlayerDefinition myDefinition
     {
         get => (PlayerDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
 
+    //Automatically cast honkObject as a PlayerObject
+    public new PlayerObject honkObject
+    {
+        get => (PlayerObject)base.honkObject;
+        set => base.honkObject = value;
+    }
+
+    //Override constructor
+    public PlayerInstance(PlayerDefinition newDefinition) : base(newDefinition)
+    {
+        shouldRespawn = true;
+        InitInventory();
+    }
+
+    //Initialize the inventory
     [System.Serializable]
     public struct PlayerInventory
     {
@@ -97,16 +114,6 @@ public class PlayerInstance : HonkInstance
         public InventorySlot slotB;
         public InventorySlot slotStamina;
         public InventorySlot slotHealth;
-    }
-
-    //Called to initialize the Player Instance
-    public void Init(PlayerDefinition myDefinition)
-    {
-        shouldRespawn = true;
-        InitInventory();
-
-        //Initialize the base class
-        base.entityStats = myDefinition.defaultStats;
     }
 
     public override void InitInventory()
@@ -131,6 +138,7 @@ public class PlayerInstance : HonkInstance
         }
     }
 
+    ///                 Item/Hand Functions             ///
     public void SetPrimaryEquipped(ItemInstance primary)
     {
         primaryEquipped = primary;

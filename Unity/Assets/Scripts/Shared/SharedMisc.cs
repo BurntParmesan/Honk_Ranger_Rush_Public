@@ -36,6 +36,10 @@
 // +Migrated E_WeaponRangeType from WeaponInstance to SharedMisc.cs
 // +Removed the underscore in EWeaponRangeType
 
+// Ver 0.0.11: 23/09/2025: Michael
+// +Added CreateEnemyInstance function to SharedTools
+// +Updated all SharedTools instance creators to require a definition
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -101,9 +105,14 @@ namespace InstanceTools
             return new ItemInstance(itemDefinition);
         }
 
-        public static PlayerInstance CreatePlayerInstance()
+        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition)
         {
-            return new PlayerInstance();
+            return new PlayerInstance(playerDefinition);
+        }
+
+        public static EnemyInstance CreateEnemyInstance(EnemyDefinition enemyDefinition)
+        {
+            return new EnemyInstance(enemyDefinition);
         }
     }
 }

@@ -11,7 +11,7 @@
 // Ver 0.03: 09/10/2025: Thomas Rozon
 // + Added home location and modified health variables
 //
-// Ver 0.04: 11/10/2025: Félix Turgeon
+// Ver 0.04: 11/10/2025: Fï¿½lix Turgeon
 // + Updated Damage function to use new DamageData struct
 //
 // Ver 0.06: 14/10/2025: Michael Vogl
@@ -29,28 +29,38 @@
 // Ver 0.02: 22/10/2025: Michael Vogl
 // + Added HonkObject constructor override
 // + Added override for honkEntity in base class
+//
+// Ver 0.03: 23/10/2025: Michael Vogl
+// + Removed Constructors and replaced them with Init()
+// + Removed silly null check and replaced it wish a smaller, more sane one
+// + Migrated initialization functions from Start() to Init()
+
+using InstanceTools;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class EnemyObject : HonkObject
 {
     ///                 Base Class Overrides            ///
+    //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
     {
         get => (EnemyInstance)base.honkEntity;
         set => base.honkEntity = value;
     }
 
-    public EnemyObject(EnemyInstance mySoul) : base(mySoul)
+    public void Init(EnemyInstance mySoul)
     {
-        honkEntity = new EnemyInstance();
+        base.Init(mySoul);
+
         honkEntity.honkObject = this;
+        honkEntity.HomeLocation = transform.position;
     }
 
     ///                 Unity Functions                 ///
     void Start()
     {
-        honkEntity = new EnemyInstance();
-        honkEntity.honkObject = this;
-        honkEntity.HomeLocation = transform.position;
+        if (honkEntity == null)
+            Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
     }
 }

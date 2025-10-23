@@ -1,3 +1,5 @@
+#nullable enable
+using InstanceTools;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -74,6 +76,10 @@ using static UnityEngine.GraphicsBuffer;
 
 //Ver. 0.12 22/10/2025: Michael Vogl
 // + Removed PlayerPrefab and replaced it with HonkInstance.myDefinition.prefab
+
+//Ver. 0.13 23/10/2025: Michael Vogl
+// + Replaced "new PlayerInstance()" with SharedTools.CreatePlayerInstance(playerdDefinition)
+// + Enabled #nullable for this script
 
 //Enum which tracks the game state
 public enum EGameState
@@ -351,9 +357,7 @@ public class GameManager : MonoBehaviour
             map.StartNewLevel();
 
         if (playerInstance == null)
-            playerInstance = new PlayerInstance();
-
-        playerInstance.Init(playerDefinition);
+            playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
 
         StartCoroutine(SettingsUpdateCheck());
 

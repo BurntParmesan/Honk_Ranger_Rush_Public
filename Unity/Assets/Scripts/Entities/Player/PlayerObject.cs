@@ -170,6 +170,7 @@
 // Ver 0.1.4: 23/10/2025: Michael Vogl
 // 0.1.x because there was a major revision!
 // +Removed extraneous code
+// +Added comments to clarify automatic casting
 
 using UnityEditor;
 using UnityEngine;
@@ -180,13 +181,12 @@ using EditorStyles;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
+    //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
     {
         get => (PlayerInstance)base.honkEntity;
         set => base.honkEntity = value;
     }
-
-    public PlayerObject(PlayerInstance mySoul) : base(mySoul) { }
 
     ///                 Variables - Input               ///
 
@@ -292,6 +292,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void Init(PlayerInstance instance)
     {
+        base.Init(instance);
+
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
         honkEntity.honkObject = this;
