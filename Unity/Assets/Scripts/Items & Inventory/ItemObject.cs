@@ -1,11 +1,27 @@
+// File Created: 22/09/2025
+// Author: Michael Vogl
+// Reimplementation of WorldItem
+//
+// Ver. 0.01: 22/09/2025: Michael Vogl
+// +Basic implementation of an ItemObject, migrating the code from WorldItem
+//
+// Ver. 0.02: 23/09/2025: Michael Vogl
+// +Added myAnimator to support item animations
+
 using InstanceTools;
+using NUnit.Framework;
+using PrimordialInterfaces;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Animations;
+using System.Collections.Generic;
 
 public class ItemObject : HonkObject
 {
-    ItemInstance _honkEntity;
+    public Animator myAnimator;
 
+    //Override base class stuff
+    ItemInstance _honkEntity;
     public new ItemInstance honkEntity
     {
         get => (ItemInstance)_honkEntity;
@@ -23,6 +39,7 @@ public class ItemObject : HonkObject
     //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object
     public override void Start()
     {
+        //Initialize honk entity
         if (honkEntity == null)
             Init(SharedTools.CreateItemInstance(honkEntity.myDefinition));
     }

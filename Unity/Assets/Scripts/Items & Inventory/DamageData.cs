@@ -17,6 +17,7 @@ using static WeaponInstance;
 // +Removed references to weapon state- if it's sending this,
 // the state will always be 'attacking'
 
+
 public struct DamageData
 {
     public GUID attackID;

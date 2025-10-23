@@ -1,6 +1,9 @@
-using PrimordialInterfaces;
 using ItemsGeneric;
+using PrimordialInterfaces;
+using System.Security.Cryptography;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -35,6 +38,9 @@ using UnityEngine;
 // +Changed E_WeaponRangeType to EWeaponRangeType
 // +Added call to SetState to actually change the state
 // +Changed E_WeaponState to EWeaponState
+//
+// Ver. 0.07: 23/10/2025: Michael Vogl
+// +Wrote imlpementation of damage animation
 public class WeaponInstance : ItemInstance
 {
     public new WeaponDefinition myDefinition
@@ -59,6 +65,7 @@ public class WeaponInstance : ItemInstance
     [SerializeField]
     public WeaponDefinition weaponDefinition { get { return base.myDefinition as WeaponDefinition; } }
     DamageData damageData;
+    DamageData currentAttackData;
 
     RangedProjectile projectile;
 
@@ -72,6 +79,13 @@ public class WeaponInstance : ItemInstance
     float attackTimer;
 
     public DamageData DamageData { get { return damageData; } }
+
+    //Movement data for animating the weapon forward
+    Transform startTransform;
+    Transform endTransform;
+    AnimationCurve jabAnimationCurve;
+    public AnimationClip animationAttack;
+    public AnimationClip animationIdle;
 
     //Constructor
     public WeaponInstance(ItemDefinition itemDefinition, WeaponDefinition weaponDefinition) : base(itemDefinition)
@@ -88,7 +102,12 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         state = EWeaponState.Resting;
 
+        jabAnimationCurve = AnimationCurve.EaseInOut(0, 0, myDefinition.duration, 0);
+        jabAnimationCurve.AddKey(myDefinition.duration / 2, myDefinition.rangeLength);
+
         base.itemType = ItemsGeneric.EItemType.Weapon;
+
+        animationAttack.SetCurve("AxeWEapon", typeof(Transform), "Position.x", jabAnimationCurve);
     }
 
     override public void UpdateItem()
@@ -96,13 +115,11 @@ public class WeaponInstance : ItemInstance
         Debug.Log("Update");
         if (state == EWeaponState.Resting)
         {
-            //TODO: need to have event that player can call to set attacktrigger to true
             //Debug.Log("Rest");
             if (attackTriggered)
             {
                 SetState(EWeaponState.Charging);
             }
-
         }
         else if (state == EWeaponState.Charging)
         {
@@ -154,22 +171,53 @@ public class WeaponInstance : ItemInstance
             attackTriggered = false;
             chargeTimer = 0;
             //TODO: charging animation
+            honkObject.myAnimator.SetBool("charging", true);
+
         }
         else if (newState == EWeaponState.Attacking)
         {
             Debug.Log("Setstate Attacking");
+            currentAttackData = damageData.CreateCopy();
+            if (honkObject)
+            {
+                //deciding where the attack needs to end up before it starts
+                Vector3 aimVector = weaponHolder.honkObject.transform.forward;
+
+                if (myDefinition.weaponRangeType == EWeaponRangeType.Swing)
+                {
+                    // start 30deg rotated left, end 30deg rotated right
+                    startTransform = honkObject.transform;
+                    endTransform = startTransform;
+                    startTransform.RotateAround(weaponHolder.honkObject.transform.position, Vector3.up, 30);
+                    endTransform.RotateAround(weaponHolder.honkObject.transform.position, Vector3.up, -30);
+                    //end transform 
+                }
+                else if (myDefinition.weaponRangeType == EWeaponRangeType.Jab)
+                {
+                    startTransform = honkObject.transform;
+                    endTransform = startTransform;
+                    endTransform.position += aimVector * myDefinition.rangeLength;
+                }
+
+
+
+            }
             attackTimer = 0;
             //TODO: trigger attack animation
+            honkObject.myAnimator.SetBool("charging", false);
+            honkObject.myAnimator.SetTrigger("attacking");
         }
         else if (newState == EWeaponState.Resting)
         {
-            Debug.Log("Setstate Resting");
+            Debug.Log("Setstate Resting"); 
             //TODO: disable attack anim
+            //TODO: Reset position to
         }
         else if (newState == EWeaponState.Switching)
         {
             Debug.Log("Setstate Switching");
             switchTimer = 0;
+            honkObject.myAnimator.SetTrigger("switching");
         }
         state = newState;
     }
@@ -189,6 +237,17 @@ public class WeaponInstance : ItemInstance
     public void OnSwing(HonkInstance weaponHolder)
     {
         if (isAttackDone()) { return; }
+
+        //lerp position and rotation around holder position
+        //start in front of player rotated ~30deg left, swing to 30deg right over
+        //course of attack.
+        Quaternion currentRotation = honkObject.transform.rotation;
+        currentRotation = Quaternion.Lerp(startTransform.rotation, endTransform.rotation, Time.deltaTime/myDefinition.duration);
+        honkObject.transform.rotation = currentRotation;
+
+        Vector3 currentPosition = honkObject.transform.position;
+        currentPosition = Vector3.Lerp(startTransform.position, endTransform.position, Time.deltaTime/myDefinition.duration);
+        honkObject.transform.position = currentPosition;
     }
 
     //Function for jab melee
@@ -196,25 +255,29 @@ public class WeaponInstance : ItemInstance
     {
         if (isAttackDone()) { return; }
 
-        Vector3 holderForward = weaponHolder.honkObject.transform.forward;
-        Vector3 holderPosition = weaponHolder.honkObject.transform.position;
+        // Collider based attack implementation
+        // collider itself takes care of damage w onhit, this just 
+        // moves the weapon forward.
 
-        holderForward.y = 0;
-        RaycastHit hitInfo = new RaycastHit(); //stores raycast info
-        Debug.DrawLine(holderPosition, holderPosition + holderForward, Color.red);
-        if (Physics.Raycast(holderPosition, holderForward, out hitInfo, weaponDefinition.rangeLength))
+        if (honkObject)
         {
-            GameObject hitObject = hitInfo.collider.gameObject;
-            IHealth targetHealth;
-            if (hitObject.TryGetComponent<IHealth>(out targetHealth))
+            Vector3 weaponPosition = honkObject.transform.position;
+            //Quaternion weaponRotation = honkObject.transform.rotation;
+            Vector3 aimVector = weaponHolder.honkObject.transform.forward;
+
+            jabAnimationCurve.Evaluate(attackTimer);
+            
+            // If in first half of attack, move forward
+            if (attackTimer < (myDefinition.duration * 0.5))
             {
-                targetHealth.ReceiveAttack(damageData.CreateCopy()); // add any player damage buffs here!
-                Debug.Log("Enemy Hit");
+                weaponPosition = Vector3.Lerp(startTransform.position, endTransform.position, Time.deltaTime / ( myDefinition.duration * 0.5f ));
+                honkObject.transform.position = weaponPosition;
             }
-        }
-        else
-        {
-            Debug.Log("No Enemy in Range");
+            else
+            {
+                weaponPosition = Vector3.Lerp(startTransform.position, endTransform.position, Time.deltaTime / (myDefinition.duration * 0.5f));
+                honkObject.transform.position = weaponPosition;
+            }
         }
     }
 
@@ -247,4 +310,12 @@ public class WeaponInstance : ItemInstance
             return false;
         }
     }
+
+    public void OnHitTarget(HonkEntity hitTarget)
+    {
+        if (state == EWeaponState.Attacking)
+        {
+            hitTarget.ReceiveAttack(currentAttackData);
+        }
+    } 
 }

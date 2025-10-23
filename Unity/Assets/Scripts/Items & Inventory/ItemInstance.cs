@@ -63,7 +63,10 @@ public class ItemInstance : HonkCore
 
     virtual public void Use(GameObject? target = null) { }
 
-    virtual public void Use() { Debug.Log("Use Abstract"); }
+    virtual public void Use() 
+    { 
+        Debug.Log("Use Abstract");
+    }
     virtual public void UpdateItem() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
