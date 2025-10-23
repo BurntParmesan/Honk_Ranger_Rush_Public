@@ -87,8 +87,8 @@ public class DashClass : PlayerClass
         Debug.Log("Use Dash Ability");
         
         RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.playerObject.PlayerForwardVector * player.playerObject.dashDistance;
-        if (Physics.Raycast(player.honkObject.transform.position, player.playerObject.PlayerForwardVector, out hit, player.playerObject.dashDistance))
+        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * player.honkObject.dashDistance;
+        if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.PlayerForwardVector, out hit, player.honkObject.dashDistance))
         {
             dashPosition = hit.point;
         }

@@ -136,7 +136,7 @@ public class GameUIController : MonoBehaviour
     {
         //configuring health bar
         StatusBar.dataSource = gameManager.playerInstance;
-        //gameManager.playerInstance.playerObject.playerUI = this;
+        //gameManager.playerInstance.honkObject.playerUI = this;
         //configuring abilities
         var AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
         SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
@@ -148,7 +148,7 @@ public class GameUIController : MonoBehaviour
         SlotB.dataSource = gameManager.playerInstance.playerInventory.slotB;
 
         ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
-        SetKeyBinds(gameManager.playerInstance.playerObject.controllerType);
+        SetKeyBinds(gameManager.playerInstance.honkObject.controllerType);
 
     }
 
@@ -245,9 +245,9 @@ public class GameUIController : MonoBehaviour
     {
         if (gameManager.playerInstance != null)
         {
-            if (gameManager.playerInstance?.playerObject?.controls != null)
+            if (gameManager.playerInstance?.honkObject?.controls != null)
             {
-                var controls = gameManager.playerInstance.playerObject.controls;
+                var controls = gameManager.playerInstance.honkObject.controls;
                 var slotAAction = controls.asset["SlotA"];
                 var bindingIndex = slotAAction.GetBindingIndex(InputBinding.MaskByGroup(t.ToString()));
                 if (slotAAction != null)
@@ -327,7 +327,7 @@ public class GameUIController : MonoBehaviour
                     slot.RegisterCallback<FocusEvent>(delegate { Debug.Log("Slot focused"); SetSelectedItem(inventorySlot, false); });
                     slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes:"button").Where(x=>x.style.display == DisplayStyle.Flex).First()?.Focus(); });
 
-                    if(IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
+                    if(IsInventoryOpen && gameManager.playerInstance.honkObject.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
                     {
                         slot.Focus();
                         slotFocused = true;
@@ -342,7 +342,7 @@ public class GameUIController : MonoBehaviour
         float sizeRatio = 1.0f / NumInventorySlotsPerRow;
         float sizePct = Mathf.Lerp(0, 100, sizeRatio);
         inventorySlotSize = Length.Percent(sizePct);
-        if (IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller && !slotFocused)
+        if (IsInventoryOpen && gameManager.playerInstance.honkObject.controllerType == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
             InventoryGrid.Children().First().Focus();
@@ -630,7 +630,7 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller)
+            if (IsInventoryOpen && gameManager.playerInstance.honkObject.controllerType == ControllerType.Controller)
             {
                 if (gameManager.playerInstance.playerInventory.slotA.isOccupied())
                 {
@@ -646,7 +646,7 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && gameManager.playerInstance.playerObject.controllerType == ControllerType.Controller)
+            if (IsInventoryOpen && gameManager.playerInstance.honkObject.controllerType == ControllerType.Controller)
             {
                 if (gameManager.playerInstance.playerInventory.slotB.isOccupied())
                 {

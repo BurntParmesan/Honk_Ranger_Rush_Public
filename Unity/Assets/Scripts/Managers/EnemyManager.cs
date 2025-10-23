@@ -28,15 +28,18 @@ using UnityEngine.AI;
 //
 // Ver 0.07: 07/10/2025: Thomas Rozon
 // + Fixed the issue of enemies spanwing on entry and exit tiles
+//
+// Ver 0.08: 22/10/2025: Michael Vogl
+// + Replaced enemy prefabs with enemy definitions
 
 public class EnemyManager : MonoBehaviour
 {
     //public List<GameObject> spawnPositions = new List<GameObject>();
 
     public int dangerValue;
-    public GameObject rabbitPrefab;
-    public GameObject porcupinePrefab;
-    public GameObject bearPrefab;
+    public EnemyDefinition rabbitDefinition;
+    public EnemyDefinition porcupineDefinition;
+    public EnemyDefinition bearDefinition;
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
@@ -88,17 +91,17 @@ public class EnemyManager : MonoBehaviour
 
                 if (temp % 3 == 0)
                 {
-                    tempGO = Instantiate(rabbitPrefab, tile.transform);
+                    tempGO = Instantiate(rabbitDefinition.prefab, tile.transform);
                 }
 
                 else if (temp % 3 == 1)
                 {
-                    tempGO = Instantiate(porcupinePrefab, tile.transform);
+                    tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
                 }
 
                 else if (temp % 3 == 2)
                 {
-                    tempGO = Instantiate(bearPrefab, tile.transform);
+                    tempGO = Instantiate(bearDefinition.prefab, tile.transform);
                 }
 
                 enemies.Add(tempGO);

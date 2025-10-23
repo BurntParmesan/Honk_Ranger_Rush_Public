@@ -21,16 +21,28 @@
 // Author: Michael
 // A script for an enemy in the game world which an instance inhabits. Code migrated from EnemyInstance after refactor
 //
-// Ver 0.01: 17/09/2025: Thomas Rozon
-// + Creation and implementation of script
+// Ver 0.01: 20/10/2025: Michael Vogl
+// + Migrated code from EnemyInstance after refactor
+//
+// Ver 0.02: 22/10/2025: Michael Vogl
+// + Added HonkObject constructor override
+// + Added override for honkEntity in base class
 using UnityEngine;
 
-public class EnemyObject : MonoBehaviour
+public class EnemyObject : HonkObject
 {
-    public EnemyInstance enemyInstance { get; set; }
+    ///                 Base Class Overrides            ///
+    public new EnemyInstance honkEntity
+    {
+        get => (EnemyInstance)base.honkEntity;
+        set => base.honkEntity = value;
+    }
 
+    public EnemyObject(EnemyInstance mySoul) : base(mySoul) {}
+
+    ///                 Unity Functions                 ///
     void Start()
     {
-        enemyInstance.HomeLocation = transform.position;
+        honkEntity.HomeLocation = transform.position;
     }
 }

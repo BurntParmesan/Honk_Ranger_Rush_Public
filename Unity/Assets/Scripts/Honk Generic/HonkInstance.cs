@@ -14,12 +14,14 @@
 //
 // Ver 0.0.3: 22/10/2025
 // +Added myDefinition to mirror the way ItemInstance works
+//
+// Ver 0.0.4: 22/10/2025
+// +Removed myDefinition and migrated it to HonkCore
 
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
     public HonkObject? honkObject               { get; set; } = null;
-    public HonkDefinition myDefinition;
 
     // Inventory
     public Inventory inventory;

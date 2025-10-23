@@ -43,6 +43,7 @@ public class ItemInstance : HonkCore
         set => base.myDefinition = value;
     }
 
+    public ItemObject? honkObject { get; set; } = null;
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
 

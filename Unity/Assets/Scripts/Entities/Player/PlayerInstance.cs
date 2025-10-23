@@ -60,6 +60,9 @@
 // Ver 0.1.2: 17/10/2025: Michael Vogl
 // +Removed PlayerObject? and replaced references to it with honkObject
 
+// Ver 0.1.3: 22/10/2025: Michael Vogl
+// +Added atomatic casting from honkObject and myDefinition to Player-specific classes
+
 using UnityEngine;
 
 [System.Serializable]
@@ -73,7 +76,19 @@ public class PlayerInstance : HonkInstance
     public ItemInstance secondaryEquipped;
 
     public bool shouldRespawn { get; set; } = false;
-    public PlayerObject playerObject { get { return (PlayerObject)honkObject; } }
+
+    //Base class overrides to convert generic classes to player-specific
+    public new PlayerObject honkObject
+    {
+        get => (PlayerObject)base.honkObject;
+        set => base.honkObject = value;
+    }
+
+    public new PlayerDefinition myDefinition
+    {
+        get => (PlayerDefinition)base.myDefinition;
+        set => base.myDefinition = value;
+    }
 
     [System.Serializable]
     public struct PlayerInventory
