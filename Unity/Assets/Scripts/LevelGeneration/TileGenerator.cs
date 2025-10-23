@@ -29,6 +29,8 @@ using Spline = UnityEngine.Splines.Spline;
 // + fixed issue of enviroment box list not being cleared for each tile
 //
 
+//TODO swap box colliders with a box with no mesh for enviroment
+//TODO use calculate prefab size less often, make memeber var
 //TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
 
 //used to take in the Tile Scriptable Object with the mathing biome
