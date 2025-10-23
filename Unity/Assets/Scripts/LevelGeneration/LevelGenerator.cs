@@ -210,7 +210,8 @@ public class LevelGenerator : MonoBehaviour
     public float m_tileScale = 1.0f;
 
     public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
-
+    [SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
+    [SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
     public GameObject levelPrefab;
@@ -306,7 +307,7 @@ public class LevelGenerator : MonoBehaviour
             {
                 Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
             }
-            else if(errorCode == 5)
+            else if (errorCode == 5)
             {
                 Debug.Log("Error 5: Failed to cache critical path");
             }
@@ -321,6 +322,16 @@ public class LevelGenerator : MonoBehaviour
             //    bp += 4;
             //    Debug.Log("level failed to generate");
             //}
+        }
+        else if (temp_generateRestRoomOnStart)
+        {
+            Init(ENodeType.Rest, EBiome.Forest);
+            GenerateLevel();
+        }
+        else if (temp_generateBossRoomOnStart)
+        {
+            Init(ENodeType.Boss, EBiome.Forest);
+            GenerateLevel();
         }
 
     }
@@ -373,7 +384,7 @@ public class LevelGenerator : MonoBehaviour
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
         Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
         Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
 
         // check that parameters are safe
@@ -1118,7 +1129,7 @@ public class LevelGenerator : MonoBehaviour
     int GenerateRestLevel()
     {
         Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
         Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3,2);
