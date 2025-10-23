@@ -18,27 +18,44 @@
 
 // Ver. 0.05: 29/09/2025: Aimee Shields
 // +Added EItemType to distinguish between derived classes
-
 // Ver. 0.06: 17/10/2025: Michael Vogl
 // +Migrated EItemType to SharedMisc.
 // +Removed itemQuantity
 // +Changed itemDurability and itemType to { get; set; }
 
-// Ver. 0.07: 22/10/2025: Michael Vogl
+// Ver 0.0.7: 21/10/2025: Felix Turgeon
+// -Removed GetOwner, as it's no longer needed and was only used by me
+// +Made Data virtual to be overridden by the consumable class
+
+// Ver. 0.0.8: 22/10/2025: Michael Vogl
 // +EItemType is now initialized in Init()
+// +ItemInstance now inherits from HonkCore
+// +Removed myDefinition
+// +Added override for myDefinition, which will return myDefinition casted as an ItemDefinition automatically
 
 using UnityEngine;
 using ItemsGeneric;
-
+using static PlayerObject;
 [System.Serializable]
-public class ItemInstance
+public class ItemInstance : HonkCore
 {
-    [SerializeField]
-    public ItemDefinition myDefinition { get; set; }
+    //Override myDefinition in HonkCore. When this object's myDefinition is returned, it'll be casted to an ItemDefinition automatically
+    public new ItemDefinition myDefinition
+    {
+        get => (ItemDefinition)base.myDefinition;
+        set => base.myDefinition = value;
+    }
+
+    public ItemObject? honkObject { get; set; } = null;
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
+    public GameObject Owner;
+    virtual public void Use(GameObject target = null) { }
 
-    virtual public void Use() { Debug.Log("Use Abstract"); }
+    virtual public void Use() 
+    { 
+        Debug.Log("Use Abstract");
+    }
     virtual public void UpdateItem() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
@@ -54,14 +71,19 @@ public class ItemInstance
     {
         Init(definition);
     }
-
-    public ItemInstance Data()
+    public void SetOwner(GameObject owner)
     {
-        return new ItemInstance(this.myDefinition)
+        Owner = owner;
+    }
+
+    virtual public ItemInstance Data()
+    {
+        return new ItemInstance(this.myDefinition as ItemDefinition)
         {
             myDefinition = this.myDefinition,
             itemDurability = this.itemDurability,
             itemType = (EItemType)this.itemType
+            //Owner = this.Owner
         };
     }
 }

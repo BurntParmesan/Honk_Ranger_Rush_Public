@@ -41,6 +41,9 @@
 // +InventorySize is now clamped between 1 and 16
 // +Added extra safety check to see if an item is a consumable
 
+// Ver 0.0.08: 21/10/2025: Felix Turgeon
+// +added stack size property, was introduced before but I think I killed it in a merge oopsies
+
 //A class which contains a single inventory item
 using UnityEngine;
 using System.Collections.Generic;
@@ -54,7 +57,8 @@ public class InventorySlot
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
     public int maxStack = 1;
-
+    [SerializeField]
+    public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
     public InventorySlot(int maxstack = 1)
     {
@@ -145,7 +149,7 @@ public class InventorySlot
             return;
 
         //Attach the item to the player's hand, instantiate it
-        GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
+        GameObject playerHand = gameManager.playerInstance.honkObject.playerHand.gameObject;
         GameObject equippedItem = GameObject.Instantiate(itemInstance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
 
         equippedItem.transform.SetParent(playerHand.transform);
@@ -161,7 +165,7 @@ public class InventorySlot
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
-        foreach (Transform child in gameManager.playerInstance.playerObject.playerHand.transform)
+        foreach (Transform child in gameManager.playerInstance.honkObject.playerHand.transform)
         {
             GameObject.Destroy(child);
         }

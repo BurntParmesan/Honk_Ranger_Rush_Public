@@ -24,7 +24,7 @@ public partial class DecreaseAggressionAction : Action
 
     protected override Status OnStart()
     {
-        instance = Agent.Value.GetComponent<EnemyInstance>();
+        instance = Agent.Value.GetComponent<EnemyObject>().honkEntity;
         return Status.Running;
     }
 

@@ -3,7 +3,7 @@
         <ui:VisualElement name="ItemIcon" data-source-type="ItemInstance, Assembly-CSharp" style="flex-grow: 1; position: relative; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; align-self: stretch; align-items: stretch; justify-content: flex-start; align-content: stretch; background-position-y: center 0; background-position-x: center 0; -unity-font-style: normal; scale: 1 1; width: 100%; height: 100%;">
             <ui:Button name="ItemSelectorButton" focusable="false" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; align-self: stretch; justify-content: flex-start; align-content: stretch; flex-grow: 1; display: none; visibility: hidden; opacity: 0; width: 100%; height: 100%;" />
             <Bindings>
-                <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.itemIcon" binding-mode="ToTarget" />
+                <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
             </Bindings>
         </ui:VisualElement>
     </ui:VisualElement>
