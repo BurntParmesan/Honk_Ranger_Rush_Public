@@ -149,7 +149,7 @@ public class InventorySlot
             return;
 
         //Attach the item to the player's hand, instantiate it
-        GameObject playerHand = gameManager.playerInstance.playerObject.playerHand.gameObject;
+        GameObject playerHand = gameManager.playerInstance.honkObject.playerHand.gameObject;
         GameObject equippedItem = GameObject.Instantiate(itemInstance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
 
         equippedItem.transform.SetParent(playerHand.transform);
@@ -165,7 +165,7 @@ public class InventorySlot
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
-        foreach (Transform child in gameManager.playerInstance.playerObject.playerHand.transform)
+        foreach (Transform child in gameManager.playerInstance.honkObject.playerHand.transform)
         {
             GameObject.Destroy(child);
         }

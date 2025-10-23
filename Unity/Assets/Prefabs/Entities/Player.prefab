@@ -428,12 +428,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5307121189375404861}
-  - component: {fileID: 6720626412478260975}
   - component: {fileID: 2589923761912292400}
   - component: {fileID: 9127211736483641107}
   - component: {fileID: 6504903252060140031}
   - component: {fileID: 47972736854895380}
   - component: {fileID: 4810814388125089962}
+  - component: {fileID: -6280441915514133314}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -458,43 +458,6 @@ Transform:
   - {fileID: 1045896121955732524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6720626412478260975
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5210014877443932760}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a02d61ff2a1cc54ab0d7c50748001a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ranger: {fileID: 5892536296869106643}
-  CapsuleCollider: {fileID: 0}
-  GroundMoveAccel: 10
-  GroundMaxSpeed: 10
-  GroundStopEaseSpeed: 10
-  CheckForGroundRad: 0.5
-  MinAllowedSurfaceAngle: 20
-  GroundResOverlap: 0.05
-  GroundCheckStartOffsetY: 0.5
-  AirMoveAccel: 30
-  AirMaxHorizSpeed: 20
-  AirMaxVertSpeed: 50
-  movementSpeed: 10
-  rotationSpeed: 10
-  dashDistance: 50
-  dashCooldownDuration: 0.75
-  dashDuration: 0.5
-  playerHand: {fileID: 4399293232181317872}
-  heldItem: {fileID: 0}
-  uiItemPickupCanvas: {fileID: 5241894699541718382}
-  uiItemText: {fileID: 7973102182257423931}
-  uiPickupPromt: {fileID: 4046059997259573764}
-  uiItemIcon: {fileID: 8464762158189038369}
-  playerUI: {fileID: 0}
-  myCameraController: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -602,7 +565,7 @@ MonoBehaviour:
   m_ActionEvents:
   - m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 6720626412478260975}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: PlayerScript, Assembly-CSharp
         m_MethodName: OnMove
         m_Mode: 0
@@ -676,6 +639,43 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &-6280441915514133314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5210014877443932760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a02d61ff2a1cc54ab0d7c50748001a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ranger: {fileID: 5892536296869106643}
+  CapsuleCollider: {fileID: 4810814388125089962}
+  GroundMoveAccel: 0.39
+  GroundMaxSpeed: 1.11
+  GroundStopEaseSpeed: 2.85
+  CheckForGroundRad: 2.46
+  MinAllowedSurfaceAngle: 3.03
+  GroundResOverlap: 3.37
+  GroundCheckStartOffsetY: 2.43
+  AirMoveAccel: 5.08
+  AirMaxHorizSpeed: 3.96
+  AirMaxVertSpeed: 2.98
+  movementSpeed: 1
+  rotationSpeed: 1
+  dashDistance: 1.65
+  dashCooldownDuration: 3.14
+  dashDuration: 4.12
+  playerHand: {fileID: 4399293232181317872}
+  heldItem: {fileID: 0}
+  uiItemPickupCanvas: {fileID: 5241894699541718382}
+  uiItemText: {fileID: 7973102182257423931}
+  uiPickupPromt: {fileID: 4046059997259573764}
+  uiItemIcon: {fileID: 8464762158189038369}
+  playerUI: {fileID: 0}
+  myCameraController: {fileID: 0}
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0
