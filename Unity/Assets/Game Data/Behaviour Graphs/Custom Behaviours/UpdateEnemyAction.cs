@@ -11,6 +11,9 @@ using Unity.VisualScripting;
 //
 // Ver 0.01: 09/10/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 22/10/2025: Michael Vogl
+// + Replaced references to EnemyInstance with EnemyObject.honkEntity
 
 
 [Serializable, GeneratePropertyBag]
@@ -24,9 +27,9 @@ public partial class UpdateEnemyAction : Action
 
     protected override Status OnStart()
     {
-        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggressionMeter;
-        Health.Value = Agent.Value.GetComponent<EnemyInstance>().GetHealth();
-        HomeLocation.Value = Agent.Value.GetComponent<EnemyInstance>().HomeLocation;
+        AggressionMeter.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.AggressionMeter;
+        Health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
+        HomeLocation.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.HomeLocation;
 
         return Status.Success;
     }

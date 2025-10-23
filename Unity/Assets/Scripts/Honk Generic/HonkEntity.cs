@@ -13,6 +13,9 @@
 
 // Ver 0.0.3: 10/22/2025: Felix Turgeon
 // -Undid previous change, as it was fixed in parent branch
+
+// Ver 0.0.4: 10/23/2025: Michael Vogl
+// -Initialized entity stats with a new EntityStats()
 using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
@@ -23,7 +26,7 @@ public class HonkEntity : HonkCore, IStats, IHealth
     public virtual bool isIndestructible => false;
 
     ///                 IStats Implementation              ///
-    public EntityStats entityStats;
+    public EntityStats entityStats                          = new EntityStats();
     virtual public EntityStats EntityStats()                { return entityStats;                           }
 
     ///                 IHealth Implementation             ///

@@ -29,6 +29,6 @@ public class HonkObject : MonoBehaviour
     //Updates in standard deltaTime
     virtual public void Update()
     {
-        honkEntity?.EntityStats().UpdateDamageData();
+        honkEntity.EntityStats().UpdateDamageData();
     }
 }

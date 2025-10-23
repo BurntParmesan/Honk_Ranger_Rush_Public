@@ -1,3 +1,6 @@
+// Ver 0.02: 22/10/2025: Michael Vogl
+// +Replaced EnemyInstance with EnemyObject.honkEntity
+
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -13,7 +16,7 @@ public partial class UpdateAggressionAction : Action
 
     protected override Status OnStart()
     {
-        AggressionMeter.Value = Agent.Value.GetComponent<EnemyInstance>().AggressionMeter;
+        AggressionMeter.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.AggressionMeter;
 
         return Status.Success;
     }

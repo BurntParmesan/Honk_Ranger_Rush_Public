@@ -166,6 +166,10 @@
 // +Updated Pickup item logic to work with consumable items
 // +Update health consumable use logic to work with rework
 // +Added two changes into Init() to prevent crashing and issues, search for 0.1.2 to see them, not sure if they should be permanent or not
+//
+// Ver 0.1.4: 23/10/2025: Michael Vogl
+// 0.1.x because there was a major revision!
+// +Removed extraneous code
 
 using UnityEditor;
 using UnityEngine;
@@ -173,7 +177,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.UI;
 using EditorStyles;
-
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
@@ -264,7 +267,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Item Interaction        ///
 
     //Item Interaction
-    private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
     public Transform playerHand;
@@ -484,7 +486,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             SetGroundState(EGroundState.Ground);
         }
-
     }
     void MoveRigidbodyOnGround()
     {
@@ -624,8 +625,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 playerUI.ToggleInventory();
             }
         }
-
     }
+
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
         if (!context.ReadValueAsButton())

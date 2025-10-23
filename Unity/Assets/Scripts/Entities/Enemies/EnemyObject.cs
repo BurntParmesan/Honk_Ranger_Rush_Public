@@ -20,6 +20,8 @@
 // File created: 20/09/2025:
 // Author: Michael
 // A script for an enemy in the game world which an instance inhabits. Code migrated from EnemyInstance after refactor
+// When an EnemyObject is instantiated into the world, it'll create it's own instance. We have no need for enemies to respawn and have persistent data so it's done lazily
+// Enemy logic is primarily handled within the behavior tree
 //
 // Ver 0.01: 20/10/2025: Michael Vogl
 // + Migrated code from EnemyInstance after refactor
@@ -38,11 +40,17 @@ public class EnemyObject : HonkObject
         set => base.honkEntity = value;
     }
 
-    public EnemyObject(EnemyInstance mySoul) : base(mySoul) {}
+    public EnemyObject(EnemyInstance mySoul) : base(mySoul)
+    {
+        honkEntity = new EnemyInstance();
+        honkEntity.honkObject = this;
+    }
 
     ///                 Unity Functions                 ///
     void Start()
     {
+        honkEntity = new EnemyInstance();
+        honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
     }
 }
