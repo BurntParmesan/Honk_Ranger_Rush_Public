@@ -329,13 +329,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Update();
 
-        if (playerInstance.primaryEquipped != null)
+        if (honkEntity.primaryEquipped != null)
         {
-            playerInstance.primaryEquipped.UpdateItem();
+            honkEntity.primaryEquipped.UpdateItem();
         }
-        if (playerInstance.secondaryEquipped != null)
+        if (honkEntity.secondaryEquipped != null)
         {
-            playerInstance.secondaryEquipped.UpdateItem();
+            honkEntity.secondaryEquipped.UpdateItem();
         }
 
         CallHoldableButtonActions();
@@ -369,7 +369,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
         catch
         {
-			playerInstance.playerInventory.slotA.StoredItem()?.Use();
+			honkEntity.playerInventory.slotA.StoredItem()?.Use();
         }
         */
     }
@@ -789,7 +789,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
            	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                 {
                     //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    if (playerInstance.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
                     {
                         Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
@@ -808,13 +808,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                     {
                         if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
                         {
-                            playerInstance.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
+                            honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
                             Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                             playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                         }
                         else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                         {
-                            playerInstance.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                            honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
                             Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                             playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                         }
@@ -939,13 +939,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (context.performed)
         {
             Debug.Log("Attempted to use health consumable");
-            if (playerInstance.playerInventory.slotHealth?.stackSize > 0)
+            if (honkEntity.playerInventory.slotHealth?.stackSize > 0)
             {
-                //ConsumableInstance item = (ConsumableInstance) playerInstance.playerInventory.slotHealth?.StoredItem();
-                ConsumableInstance item = playerInstance.playerInventory.slotHealth?.StoredItem() as ConsumableInstance;
+                //ConsumableInstance item = (ConsumableInstance) honkEntity.playerInventory.slotHealth?.StoredItem();
+                ConsumableInstance item = honkEntity.playerInventory.slotHealth?.StoredItem() as ConsumableInstance;
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
-                playerInstance.playerInventory.slotHealth?.RemoveItem(false);
+                honkEntity.playerInventory.slotHealth?.RemoveItem(false);
             }
             else
             {
@@ -959,12 +959,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (context.performed)
         {
             Debug.Log("Attempted to use stamina consumable");
-            if (playerInstance.playerInventory.slotStamina?.stackSize > 0)
+            if (honkEntity.playerInventory.slotStamina?.stackSize > 0)
             {
-                ConsumableInstance con = (ConsumableInstance) playerInstance.playerInventory.slotStamina?.StoredItem();
+                ConsumableInstance con = (ConsumableInstance) honkEntity.playerInventory.slotStamina?.StoredItem();
 
                 con.Use(); 
-                playerInstance.playerInventory.slotStamina?.RemoveItem(false);
+                honkEntity.playerInventory.slotStamina?.RemoveItem(false);
             }
             else
             {

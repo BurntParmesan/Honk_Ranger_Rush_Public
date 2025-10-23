@@ -9,7 +9,8 @@
 // Ver 0.0.2: 10/22/2025: Felix Turgeon
 // +added null check to honkEntity EntityStats update
 // Ver 0.0.3: 10/22/2025: Michael Vogl
-// +Added second constructor for converting a HonkCore to a HonkEntityusing UnityEngine;
+// +Added second constructor for converting a HonkCore to a HonkEntity
+using UnityEngine;
 
 public class HonkObject : MonoBehaviour
 {

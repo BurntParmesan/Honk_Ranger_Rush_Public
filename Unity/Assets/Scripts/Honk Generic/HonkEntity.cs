@@ -12,7 +12,8 @@
 // +Changed references from health to Health, as health is now private
 
 // Ver 0.0.3: 10/22/2025: Felix Turgeon
-// -Undid previous change, as it was fixed in parent branchusing PrimordialInterfaces;
+// -Undid previous change, as it was fixed in parent branch
+using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
 
