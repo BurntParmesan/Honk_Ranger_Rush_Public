@@ -178,6 +178,7 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
     [SerializeField] List<LevelTypes> levelTypesList = new List<LevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
+    [SerializeField] TerrainGenerator m_terrainGenerator;
 
     uint m_minTileCount;
     uint m_maxTileCount;
@@ -383,10 +384,11 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-        Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
-        Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
-
+        //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
+        //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+        
+        m_terrainGenerator.Init(currentBiome, currentLevelType);
         // check that parameters are safe
 
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
@@ -1128,9 +1130,11 @@ public class LevelGenerator : MonoBehaviour
     }
     int GenerateRestLevel()
     {
-        Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
-        Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+        //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
+        //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+        m_terrainGenerator.Init(currentBiome, currentLevelType);
+
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3,2);
         Vector2 pathDimensions = new Vector2(3, 1);
