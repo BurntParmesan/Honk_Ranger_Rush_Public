@@ -32,6 +32,11 @@ public class VFXConnector : MonoBehaviour
         {
             VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
             visEffect.SetVector3("PlayerPosition", player.transform.position);
+
+            Rigidbody rb = player.gameObject.GetComponent<Rigidbody>();
+
+            if (rb.linearVelocity.sqrMagnitude > 0)
+            visEffect.SetVector3("PlayerVelocity", rb.linearVelocity);
         }
     }
 

@@ -210,9 +210,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     private bool holdingShield;
     private bool holdingFireRanged;
 
-    //Particle effects
-    ParticleSystem particleSystem;
-
     public CameraControllerII myCameraController;
 
     private EGroundState groundState;
@@ -346,9 +343,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         playerUI?.OnPlayerSpawned();
         //FT - state is never set to idle?
         attackState = E_AttackState.Idle;
-        GameObject particles = transform.GetChild(1).gameObject;
-        particleSystem = particles.GetComponent<ParticleSystem>();
-        particleSystem.Stop();
 
     }
 
@@ -568,7 +562,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         if (!context.ReadValueAsButton())
             return;
 
-        particleSystem.Play();
 
 
         //Debug.Log("melee weapon");
@@ -585,8 +578,6 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public void OnSlotB(InputAction.CallbackContext context)
     {
         //Debug.Log("ranged weapon");
-
-        particleSystem.Stop();
 
 
         secondaryAttackTriggered = true;
