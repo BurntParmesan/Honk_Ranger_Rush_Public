@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
+  m_Name: StickSwordDefinition
+  m_EditorClassIdentifier: 
+  entityName: Stick Sword
+  icon: {fileID: 21300000, guid: c4fc3e37e05e68e4aa9224e837a55326, type: 3}
+  prefab: {fileID: 8614881349901966877, guid: 531846171c781c74e97ade8078649899, type: 3}
+  itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
+    powerful, but fast and has a wide range.
+  isStackable: 0
+  weaponRangeType: 2
+  rangeLength: 1
+  damagePerHit: 8
+  attackIntervalLength: 0
+  attackDuration: 0.5
+  cooldown: 0.5
+  duration: 0.5
+  switchingDelay: 0.8
+  knockBack: 1
+  canParry: 1
+  canBlock: 1
+  interuptsAnimations: 0
+  ammoPrefab: {fileID: 0}

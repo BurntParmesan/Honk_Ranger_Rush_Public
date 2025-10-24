@@ -562,8 +562,10 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+      Owner: {fileID: 0}
     itemInstances: []
     itemType: 0
+    isStackable: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
@@ -1496,32 +1498,48 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerInstance:
-    playerScript: {fileID: 0}
-    inventorySlotA:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotB:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotConsumableStamina:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotConsumableHealth:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-  playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+    myDefinition: {fileID: 0}
+    playerInventory:
+      slotA:
+        itemInstance:
+          myDefinition: {fileID: 0}
+          Owner: {fileID: 0}
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotB:
+        itemInstance:
+          myDefinition: {fileID: 0}
+          Owner: {fileID: 0}
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotStamina:
+        itemInstance:
+          myDefinition: {fileID: 0}
+          Owner: {fileID: 0}
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+      slotHealth:
+        itemInstance:
+          myDefinition: {fileID: 0}
+          Owner: {fileID: 0}
+        itemInstances: []
+        itemType: 0
+        isStackable: 0
+        maxStack: 0
+    classScript: {fileID: 0}
+    primaryEquipped:
+      myDefinition: {fileID: 0}
+      Owner: {fileID: 0}
+    secondaryEquipped:
+      myDefinition: {fileID: 0}
+      Owner: {fileID: 0}
+  playerDefinition: {fileID: 0}
   gameSettings:
     settingsChanged: 0
     displayResolution: {x: 0, y: 0}
@@ -1543,6 +1561,7 @@ MonoBehaviour:
     sceneName: PrototypeScene
   UI: {fileID: 408553530}
   optionsUI: {fileID: 0}
+  overworldMapPrefab: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -1862,6 +1881,63 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
   m_PrefabInstance: {fileID: 2109769207}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4674053539280544489
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2840926355350963113, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_Name
+      value: StickSword
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.083
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.000000021855694
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.00000008742278
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -1.9106855e-15
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3181564281435789587, guid: 06453e1febc092847bef755714864da3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 06453e1febc092847bef755714864da3, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1879,3 +1955,4 @@ SceneRoots:
   - {fileID: 1410452079}
   - {fileID: 1312191128}
   - {fileID: 1153028549}
+  - {fileID: 4674053539280544489}
