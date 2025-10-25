@@ -6,6 +6,6 @@ public class TerrainScriptableObject : ScriptableObject
 {
     public List<SEnviromentData> enviromentData;
     public List<SUniqueEnviromentData> uniqueEnviromentData;
-    public List<TerrainLayer> terrainLayersData;
+    public List<STerrainLayerData> terrainLayersData;
     //TODO number of lakes/rivers
 }
