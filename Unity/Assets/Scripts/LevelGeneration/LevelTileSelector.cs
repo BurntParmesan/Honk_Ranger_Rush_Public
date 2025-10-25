@@ -53,6 +53,8 @@ using UnityEngine;
 // Ver. 0.12: 18/10/2025: Filipe Botelho
 // + created UpdateOpeningList to make it easier to create a list of openings for room creation
 //
+// Ver. 0.13: 20/10/2025: Samuel Hogan
+// - Removed ChooseLevelTile function as it is no longer used
 
 public class LevelTileSelector : MonoBehaviour
 {
@@ -84,16 +86,16 @@ public class LevelTileSelector : MonoBehaviour
 
     }
 
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
-    {
-        LevelTile levelTile = new LevelTile();
+    //public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
+    //{
+    //    LevelTile levelTile = new LevelTile();
 
-        levelTile.SetTileType(tileType);
+    //    levelTile.SetTileType(tileType);
 
-        levelTile.SetOrientation(orientation);
+    //    levelTile.SetOrientation(orientation);
 
-        return levelTile;
-    }
+    //    return levelTile;
+    //}
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         bool forceObjectToSpawn = false;
