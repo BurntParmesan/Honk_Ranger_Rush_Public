@@ -101,15 +101,13 @@ public class DashClass : PlayerClass
         }
         Debug.Log("Dash Timer: " + dashTimer);
 
-        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
-
         RaycastHit hit;
-        Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * dashDistance;
-        if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
+        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * dashDistance;
+        if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
         {
             dashPosition = hit.point;
         }
-        Debug.DrawLine(player.transform.position, dashPosition, Color.red);
+        Debug.DrawLine(player.honkObject.transform.position, dashPosition, Color.red);
     }
 
     public override void UseAbility()
@@ -122,10 +120,8 @@ public class DashClass : PlayerClass
         {
             if (dashTimer <= 0.0f)
             {
-                PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+                PlayerObject player = GameObject.FindFirstObjectByType<PlayerObject>();
 
-                RaycastHit hit;
-                Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * dashDistance;
                 if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
                 {
                     dashPosition = hit.point;

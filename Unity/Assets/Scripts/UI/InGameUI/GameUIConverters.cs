@@ -2,7 +2,6 @@ using System.ComponentModel;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine;
 // File Created: 13/09/2025
 // Author: F�lix Turgeon
 // Handles Conversions between data types for the in game UI
@@ -13,6 +12,9 @@ using UnityEngine;
 // Ver. 0.02: 22/09/2025: F�lix Turgeon
 // +Added conversion for health bar, needs support for maximum health
 // -Disabled most converters as they're no longer compatible
+//
+// Ver. 0.03: 26/10/2025: Michael Vogl
+// +Replaced GetHealth and GetMaxHealth with entityStats.whatever
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -28,7 +30,7 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent(((float)input.GetHealth() / (float)input.GetMaxHealth())*100.0f));
+            return (StyleLength)(Length.Percent(((float)input.entityStats.health / (float)input.entityStats.healthMax)*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);

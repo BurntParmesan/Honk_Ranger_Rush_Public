@@ -116,6 +116,7 @@ public enum EGameState
     None,
     Other,
     MainMenu,
+    GameMapGeneration,
     GameInactive,
     GameActive
 }
@@ -144,8 +145,12 @@ public class GameManager : MonoBehaviour
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
-    
+
+    public GameObject LoadingScreenPrefab;
+    private GameObject LoadingScreen;
+
     //for the Overworld Map and the biome to load
+
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
@@ -204,40 +209,47 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
+                SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SetGameState(EGameState.GameInactive);
                 break;
             case (HonkScene.EHonkScene.Nowhere): 
                 break;
         }
     }
-    
+
     //Loads the given scene
-    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap=false)
+    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
     {
-        SceneManager.LoadScene(sceneToLoad.Index);
+        Debug.Log("LoadScene Called");
+        LoadingScreen.SetActive(true);
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
+    }
+
+    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false)
+    {
+
+        Debug.Log("LoadSceneAsync Called");
+        yield return new WaitForSeconds(1);
+
+
+        //settin' up state things and sceneLoaded events 
 
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
-            Debug.Log("LoadScene Called");
-            LoadingScreen.SetActive(true);
-            Coroutine loadingRoutine =  StartCoroutine(LoadSceneAsync(sceneToLoad,loadNewMap));
         {
             SetGameState(EGameState.MainMenu);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
+            SceneManager.sceneLoaded += InitializeNewOverworldMap;
             SetGameState(EGameState.GameInactive);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive);
         }
-        else
-        {
-
-        }
 
         //setting up async load operation
-        AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.sceneName);
+        AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         LoadingScreenController loadingScreen;
         //assigning async operation to the loading screen progress bar
         if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
@@ -294,7 +306,7 @@ public class GameManager : MonoBehaviour
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
-                SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
                 SetGameState(EGameState.GameActive);
                 break;
@@ -407,7 +419,7 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         currentBiome = PickBiomeFromAvailableBiomes();
-        
+
         if (map != null)
         {
             map.LoadNewMap(currentBiome);
@@ -416,7 +428,7 @@ public class GameManager : MonoBehaviour
         {
             map = Instantiate(overworldMapPrefab);
             map.Init(currentBiome);
-        }  
+        }
     }
     //Ver. 0.1
     //used to pick from available biomes for map selection
@@ -441,9 +453,9 @@ public class GameManager : MonoBehaviour
         //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
+
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-
     void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)
     {
         SceneManager.sceneLoaded -= InitializeNewLevel;
