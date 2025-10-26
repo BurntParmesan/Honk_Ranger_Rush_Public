@@ -22,6 +22,9 @@
 // + Fixed casting and references in the dash class
 // + Added playerInstance initialization to constructors
 
+// Ver 0.0.6: 26/10/2025: Michael Vogl
+// + Switched classColor to classType
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -31,7 +34,7 @@ public abstract class PlayerClass
     public PlayerInstance player;
 
     public string className;
-    public ClassColours classColour;
+    public PlayerClassType classType;
     public PlayerClassScriptableObject scriptableObject;
     public PlayerClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
     {
@@ -56,7 +59,7 @@ public abstract class PlayerClass
             player.entityStats.defence                 += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
-            classColour = scriptableClass.classColour;
+            classType = scriptableClass.classType;
         }
     }
     public abstract void UseAbility();

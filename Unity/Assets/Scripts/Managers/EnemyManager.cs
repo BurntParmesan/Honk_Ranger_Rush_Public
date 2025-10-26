@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using static InstanceTools.SharedTools;
 
 // File created: 23/09/2025:
 // Author: Thomas Rozon
@@ -31,6 +32,9 @@ using UnityEngine.AI;
 //
 // Ver 0.08: 22/10/2025: Michael Vogl
 // + Replaced enemy prefabs with enemy definitions
+//
+// Ver 0.08: 24/10/2025: Michael Vogl
+// + Enemies are now properly initialized using their definitions and SharedTools.CreateEnemyInstance
 
 public class EnemyManager : MonoBehaviour
 {
@@ -92,16 +96,19 @@ public class EnemyManager : MonoBehaviour
                 if (temp % 3 == 0)
                 {
                     tempGO = Instantiate(rabbitDefinition.prefab, tile.transform);
+                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(rabbitDefinition));
                 }
 
                 else if (temp % 3 == 1)
                 {
                     tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
+                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(porcupineDefinition));
                 }
 
                 else if (temp % 3 == 2)
                 {
                     tempGO = Instantiate(bearDefinition.prefab, tile.transform);
+                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(bearDefinition));
                 }
 
                 enemies.Add(tempGO);

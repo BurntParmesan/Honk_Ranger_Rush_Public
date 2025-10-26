@@ -1,3 +1,4 @@
+using HonkSceneTools;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,6 +59,8 @@ using Random = UnityEngine.Random;
 // 25/10/13: FB
 // + Boss icons for the current biome loaded from SO
 //
+// 25/10/24: Michael Vogl
+// + Replaced old scene management interface with HonkScenes
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -670,6 +673,6 @@ public class OverworldMapHandler : MonoBehaviour
         }
         yield return new WaitForSeconds(animTime);
         GameManager gm= GameObject.FindFirstObjectByType<GameManager>();
-        gm.LoadScene(gm.sceneGame); 
+        gm.LoadScene(HonkScenes.Game); 
     }
 }

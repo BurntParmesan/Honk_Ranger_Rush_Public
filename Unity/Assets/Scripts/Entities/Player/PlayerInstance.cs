@@ -67,7 +67,11 @@
 // +Removed Init()
 // +Refactored PlayerInstance to mirror EnemyInstance with proper overrides 
 
+// Ver 0.1.5: 26/10/2025: Michael Vogl
+// +Wrote code to initialize player class based on scriptable object
+
 using UnityEngine;
+using System;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance
@@ -82,7 +86,7 @@ public class PlayerInstance : HonkInstance
     public ItemInstance secondaryEquipped;
 
     ///         Player Additional Health Data           ///
-    public bool shouldRespawn { get; set; } = false;
+    public bool shouldRespawn { get; set; } = true;
 
     ///                 Base Class Overrides            ///
     //Automatically cast myDefinition as a PlayerDefinition
@@ -99,10 +103,11 @@ public class PlayerInstance : HonkInstance
         set => base.honkObject = value;
     }
 
-    //Override constructor
-    public PlayerInstance(PlayerDefinition newDefinition) : base(newDefinition)
+    //Override constructor & initialize class
+    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
     {
         shouldRespawn = true;
+        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
         InitInventory();
     }
 

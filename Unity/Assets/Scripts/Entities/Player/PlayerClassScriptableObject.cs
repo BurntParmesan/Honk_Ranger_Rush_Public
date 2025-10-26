@@ -9,12 +9,21 @@
 // + Unified menuName with other scriptable objects
 // + Added the changelog and header above based on Git History
 
+// Ver. 0.0.3: 10/22/2025: Michael Vogl
+// + Replaced classColour with unified classType
+// + Reordered variables and added inspector headers
+
 using StatList;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Player Data/Class")]
 public class PlayerClassScriptableObject : ScriptableObject
 {
+    [Header("Class Configuration")]
+    public string className;
+    public PlayerClassType classType;
+
+    [Header("Stat Boosts")]
     public int healthBoost;
     public int attackBoost;
     public int staminaBoost;
@@ -24,7 +33,4 @@ public class PlayerClassScriptableObject : ScriptableObject
     public int criticalHitChance;
     public int movementSpeedBoost;
     public int defenceBoost;
-
-    public string className;
-    public ClassColours classColour;
 }

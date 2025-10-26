@@ -19,6 +19,7 @@
 
 #nullable enable
 using InstanceTools;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 
@@ -48,7 +49,10 @@ public class HonkObject : MonoBehaviour
     public virtual void Start()
     {
         if (honkEntity == null)
+        {
+            Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
             Init(new HonkInstance(_InitDefinition));
+        }
     }
 
     //Updates in standard deltaTime
@@ -66,7 +70,7 @@ public class HonkObjectEditor : Editor
     {
         serializedObject.Update();
 
-        HonkObject myObj = (HonkObject)target;
+        HonkObject myHonkObject = (HonkObject)target;
         SerializedProperty honkEntityProp = serializedObject.FindProperty("_InitDefinition");
 
         DrawDefaultInspector();
@@ -83,11 +87,11 @@ public class HonkObjectEditor : Editor
 
             EditorGUILayout.PropertyField(honkEntityProp, new GUIContent("Honk Definition"));
 
-            if (myObj._InitDefinition != null)
+            if (myHonkObject._InitDefinition != null)
             {
                 EditorGUILayout.Space(4);
                 EditorGUILayout.LabelField("Definition Preview", EditorStyles.editorStyles.bold);
-                EditorGUILayout.LabelField("Name:", myObj._InitDefinition.entityName);
+                EditorGUILayout.LabelField("Name:", myHonkObject._InitDefinition.entityName);
             }
             else
             {
@@ -96,7 +100,7 @@ public class HonkObjectEditor : Editor
 
             if (GUI.changed)
             {
-                EditorUtility.SetDirty(myObj);
+                EditorUtility.SetDirty(myHonkObject);
             }
         }
         serializedObject.ApplyModifiedProperties();

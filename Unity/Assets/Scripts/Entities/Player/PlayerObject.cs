@@ -171,6 +171,9 @@
 // 0.1.x because there was a major revision!
 // +Removed extraneous code
 // +Added comments to clarify automatic casting
+//
+// Ver 0.1.5: 24/10/2025: Michael Vogl
+// +Replaced WorldItem with ItemObject
 
 using UnityEditor;
 using UnityEngine;
@@ -270,7 +273,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
     public Transform playerHand;
-    public WorldItem heldItem;
+    public ItemObject heldItem;
 
     //Temporary UI Stuff for Item Interaction
     //TODO: Replace this with a real UI
@@ -789,12 +792,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-           	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+           	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
                 {
                     //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
                     {
-                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
+                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }
@@ -805,7 +808,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 }
                 else
                 {
-                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition as ConsumableDefinition;
+                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
                     //item is consumable...
                     if (conDef != null)
                     {
@@ -847,8 +850,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         else if (playerInteractionTrigger.ItemPresent())
         {
             uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon;
+            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
         }
         else
         {
@@ -863,9 +866,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (playerInteractionTrigger.ItemPresent())
         {
             uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
+            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
             uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
@@ -1027,11 +1030,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
                 if (myPlayer.PlayerInteractionTrigger.ItemPresent())
                 {
-                    label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
+                    label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
                     EditorGUILayout.LabelField(label);
 
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {

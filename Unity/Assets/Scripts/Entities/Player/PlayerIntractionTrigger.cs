@@ -14,8 +14,11 @@
 // Ver. 0.03: 06/10/2025: Filipe Botelho
 // +exitObject and ExitPresent() used to interact with the exit level object
 //
-// Ver. 0.04: 17/10/2025: 
+// Ver. 0.04: 17/10/2025: Michael Vogl 
 // +Changed PlayerScript to playerObject
+//
+// Ver. 0.05: 24/10/2025: Michael Vogl
+// +Changed WorldItem to ItemObject
 
 
 using UnityEngine;
@@ -23,21 +26,21 @@ using UnityEngine;
 public class PlayerInteractionTrigger : MonoBehaviour
 {
     [HideInInspector] public PlayerObject myPlayer;
-    [HideInInspector] public WorldItem activeObject;
+    [HideInInspector] public ItemObject activeObject;
     [HideInInspector] public EndLevelHandler exitObject;
 
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
     [SerializeField] Material objectAbsentMaterial;
 
-    public WorldItem ActiveObject { get { return activeObject; } }
+    public ItemObject ActiveObject { get { return activeObject; } }
 
     //If the object enters the trigger, set it as the active object
     public void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<WorldItem>())
+        if (other.GetComponent<ItemObject>())
         { 
-            activeObject = other.GetComponent<WorldItem>();
+            activeObject = other.GetComponent<ItemObject>();
             UpdateActiveObject();
 
             gameObject.GetComponent<MeshRenderer>().material = objectDetectedMaterial;

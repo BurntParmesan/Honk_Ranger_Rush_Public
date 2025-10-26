@@ -34,10 +34,11 @@
 // + Removed Constructors and replaced them with Init()
 // + Removed silly null check and replaced it wish a smaller, more sane one
 // + Migrated initialization functions from Start() to Init()
+//
+// Ver 0.04: 24/10/2025: Michael Vogl
+// + Start now overrides properly
 
 using InstanceTools;
-using Unity.VisualScripting;
-using UnityEngine;
 
 public class EnemyObject : HonkObject
 {
@@ -58,7 +59,7 @@ public class EnemyObject : HonkObject
     }
 
     ///                 Unity Functions                 ///
-    void Start()
+    public override void Start()
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));

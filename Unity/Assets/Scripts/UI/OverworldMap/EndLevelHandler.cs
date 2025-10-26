@@ -1,4 +1,5 @@
 using UnityEngine;
+using HonkSceneTools;
 
 // File Created: 25/10/06
 // Author: Filipe Botelho
@@ -15,6 +16,9 @@ using UnityEngine;
 
 // Ver 0.0.4: 07/10/2025: Felix Turgeon
 // + Added call to disable player controls,to prevent input events firing to non-existent player
+
+// Ver 0.0.5: 24/10/2025: Michael Vogl
+// + Replaced old scene management interface with HonkScenes
 
 public class EndLevelHandler : MonoBehaviour
 {
@@ -35,19 +39,16 @@ public class EndLevelHandler : MonoBehaviour
         if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();
-            gm.playerInstance.shouldRespawn = true;
+            gm.PlayerInstance.shouldRespawn = true;
         }
         else 
         {
             //load new map when boss is defeated
-            gm.LoadScene(gm.sceneGame, true);
+            gm.LoadScene(HonkScenes.Menu, true);
         }
-        
-        
         
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
         //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
         //Debug.Log("set to none");
-        
     }
 }
