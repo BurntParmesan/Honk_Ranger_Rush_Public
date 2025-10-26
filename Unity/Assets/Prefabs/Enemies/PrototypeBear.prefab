@@ -75,10 +75,10 @@ PrefabInstance:
       addedObject: {fileID: 1105591252359586275}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 366446467877432005}
+      addedObject: {fileID: 6713221601505810345}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6713221601505810345}
+      addedObject: {fileID: 2511439814366871187}
   m_SourcePrefab: {fileID: 100100000, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
 --- !u!1 &5110400162468073152 stripped
 GameObject:
@@ -161,24 +161,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4102452, y: 1.3397979, z: 2.7134905}
   m_Center: {x: -0.000000029802322, y: 0.2716558, z: 0.1955846}
---- !u!114 &366446467877432005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5110400162468073152}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c8a4bb8d31ddfc4b9a4a15587e5aa95, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  InventorySlots:
-  - itemInstance:
-      myDefinition: {fileID: 11400000, guid: a71e28db842d6ba4d95e415cbcb4316d, type: 2}
-    itemInstances: []
-    itemType: 0
-    maxStack: 0
 --- !u!195 &6713221601505810345
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -201,3 +183,16 @@ NavMeshAgent:
   m_BaseOffset: 0.29
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &2511439814366871187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5110400162468073152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14553580487750f4bb1a1bdc368c1e77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 0}

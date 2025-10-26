@@ -1,17 +1,20 @@
 using System.ComponentModel;
 using UnityEditor;
-using UnityEngine.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 // File Created: 13/09/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles Conversions between data types for the in game UI
 //
-// Ver. 0.01: 18/09/2025: Félix Turgeon
+// Ver. 0.01: 18/09/2025: Fï¿½lix Turgeon
 // +Added additional conversions to handle empty inventory slots
 //
-// Ver. 0.02: 22/09/2025: Félix Turgeon
+// Ver. 0.02: 22/09/2025: Fï¿½lix Turgeon
 // +Added conversion for health bar, needs support for maximum health
 // -Disabled most converters as they're no longer compatible
+//
+// Ver. 0.03: 26/10/2025: Michael Vogl
+// +Replaced GetHealth and GetMaxHealth with entityStats.whatever
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -27,7 +30,7 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent(((float)input.GetHealth() / (float)input.GetMaxHealth())*100.0f));
+            return (StyleLength)(Length.Percent(((float)input.entityStats.health / (float)input.entityStats.healthMax)*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
@@ -70,7 +73,7 @@ public class GameUIConverters
 
         InventorySlotNameOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.Definition.itemName : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.entityName : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotNameOrDefaultValue);
@@ -79,7 +82,7 @@ public class GameUIConverters
 
         InventorySlotDescOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.StoredItem.Definition.itemDescription : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.itemDescription : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);

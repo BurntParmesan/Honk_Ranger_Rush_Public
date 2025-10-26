@@ -467,25 +467,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5210014877443932760}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 962c8287baf999c4c97ab385b128f027, type: 3}
+  m_Script: {fileID: 11500000, guid: 2a02d61ff2a1cc54ab0d7c50748001a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  myPlayerInstance:
-    playerScript: {fileID: 0}
-    inventorySlotA:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      maxStack: 0
-    inventorySlotB:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      maxStack: 0
-    playerMaxHealth: 100
-    playerLives: 0
-    playerHealth: 0
-    id: 0
   ranger: {fileID: 5892536296869106643}
-  CapsuleCollider: {fileID: 0}
+  CapsuleCollider: {fileID: 4634109878642411895}
   GroundMoveAccel: 10
   GroundMaxSpeed: 10
   GroundStopEaseSpeed: 10
@@ -496,19 +482,19 @@ MonoBehaviour:
   AirMoveAccel: 30
   AirMaxHorizSpeed: 20
   AirMaxVertSpeed: 50
-  myCameraController: {fileID: 0}
   movementSpeed: 6
   rotationSpeed: 10
   dashDistance: 5
   dashCooldownDuration: 2
   dashDuration: 0.5
-  playerHand: {fileID: 0}
+  playerHand: {fileID: 4399293232181317872}
   heldItem: {fileID: 0}
   uiItemPickupCanvas: {fileID: 5241894699541718382}
   uiItemText: {fileID: 7973102182257423931}
   uiPickupPromt: {fileID: 4046059997259573764}
   uiItemIcon: {fileID: 8464762158189038369}
   playerUI: {fileID: 0}
+  myCameraController: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0

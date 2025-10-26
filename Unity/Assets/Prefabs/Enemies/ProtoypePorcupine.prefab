@@ -75,10 +75,10 @@ PrefabInstance:
       addedObject: {fileID: 235632548320074110}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1829151416960507786}
+      addedObject: {fileID: 2994131336990712613}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2994131336990712613}
+      addedObject: {fileID: 7311762074698504797}
   m_SourcePrefab: {fileID: 100100000, guid: b87385834dd450c4babde906f151be20, type: 3}
 --- !u!1 &7381177234535820692 stripped
 GameObject:
@@ -161,19 +161,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6391404, y: 0.6053635, z: 1.1179173}
   m_Center: {x: -0.0025748909, y: 0.22501995, z: -0.025995165}
---- !u!114 &1829151416960507786
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7381177234535820692}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c8a4bb8d31ddfc4b9a4a15587e5aa95, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  InventorySlots: []
 --- !u!195 &2994131336990712613
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -196,3 +183,16 @@ NavMeshAgent:
   m_BaseOffset: -0.05
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &7311762074698504797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7381177234535820692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14553580487750f4bb1a1bdc368c1e77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 0}
