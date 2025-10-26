@@ -76,18 +76,23 @@ using HonkSceneTools;
 //Ver. 0.11 13/10/2025: Michael Vogl
 // + Added call to update the size of the skybox after the level has been generated
 
-//Ver. 0.12 22/10/2025: Michael Vogl
+//Ver. 0.12 17/10/2025: Felix Turgeon
+// + Added loading screen between scene transitions
+// + Updated scene loading logic to support new loading screen
+// + Full transparency, there's two 1 second waits, just so the loading screen can actually render
+
+//Ver. 0.13 22/10/2025: Michael Vogl
 // + Removed PlayerPrefab and replaced it with HonkInstance.myDefinition.prefab
 
-//Ver. 0.13 23/10/2025: Michael Vogl
+//Ver. 0.14 23/10/2025: Michael Vogl
 // + Replaced "new PlayerInstance()" with SharedTools.CreatePlayerInstance(playerdDefinition)
 // + Enabled #nullable for this script
 
-//Ver. 0.14 24/10/2025: Michael Vogl
+//Ver. 0.15 24/10/2025: Michael Vogl
 // + Rewrote the scene loader
 // + Removed custom inspector with borked scene loader
 
-//Ver. 0.15 26/10/2025: Michael Vogl
+//Ver. 0.16 26/10/2025: Michael Vogl
 // + Removed debug code for the Game scene, which no longer exists
 // + Removed variables and code with no references
 // + Removed "player" variable as it was redundant
@@ -156,6 +161,13 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
+        //Create the loading screen if it doesn't exist
+        if(LoadingScreen == null)
+        {
+            LoadingScreen = GameObject.Instantiate(LoadingScreenPrefab);
+            DontDestroyOnLoad(LoadingScreen);
+        }
+
         //Initialize list with biomes
         if (availableBiomeList.Count<=0)
         {
@@ -205,6 +217,9 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(sceneToLoad.Index);
 
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
+            Debug.Log("LoadScene Called");
+            LoadingScreen.SetActive(true);
+            Coroutine loadingRoutine =  StartCoroutine(LoadSceneAsync(sceneToLoad,loadNewMap));
         {
             SetGameState(EGameState.MainMenu);
         }
@@ -220,8 +235,41 @@ public class GameManager : MonoBehaviour
         {
 
         }
+
+        //setting up async load operation
+        AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.sceneName);
+        LoadingScreenController loadingScreen;
+        //assigning async operation to the loading screen progress bar
+        if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
+        {
+            loadingScreen.SetLoadingOperation(loadingOperation);
+        }
+        //preventing the scene from starting yet
+        loadingOperation.allowSceneActivation = false;
+
+        //with allowSceneActivation off, the progress won't go past 90%, but everything is p much loaded at that point
+        while (!loadingOperation.isDone)
+        {
+            if (loadingOperation.progress >= 0.9f)
+            {
+        Debug.Log("loadingOperation past 90%");
+                //past 90%, can show scene now
+                loadingOperation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+        yield return new WaitForSeconds(1);
+
+        OnSceneLoaded();
     }
 
+    public void OnSceneLoaded()
+    {
+        Debug.Log("OnSceneLoadedCalled");
+        //perform actions here to clean up loading screen
+        LoadingScreen.SetActive(false);
+        
+    }
     //Function which sets the game state 
     public void SetGameState(EGameState newState)
     {

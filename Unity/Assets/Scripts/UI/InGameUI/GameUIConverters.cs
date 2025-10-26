@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine;
 // File Created: 13/09/2025
 // Author: F�lix Turgeon
 // Handles Conversions between data types for the in game UI
@@ -26,12 +28,20 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent(Mathf.Clamp((((float)input.GetHealth()) / ((float)input.playerClass.player.entityStats.healthMax)*100.0f),0.0f,100.0f)));
+            return (StyleLength)(Length.Percent(((float)input.GetHealth() / (float)input.GetMaxHealth())*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
 
+        var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
 
+        // Add converters to the converter group
+        LoadingScreenAsyncOperationGroup.AddConverter((ref UnityEngine.AsyncOperation input) =>
+        {
+            return (StyleLength)Length.Percent(input.progress * 100.0f);
+        });
+
+        ConverterGroups.RegisterConverterGroup(LoadingScreenAsyncOperationGroup);
         // Create a converter group
         //var AbilityGroup = new ConverterGroup("IsAbilityReady");
 

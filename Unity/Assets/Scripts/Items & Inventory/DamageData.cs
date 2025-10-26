@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using static WeaponInstance;
+using System;
 
 // File created: 11/10/2025:
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Holds information about the damage being inflicted to an entity
 
 // Ver 0.0.2: 14/10/2025: Michael Vogl
@@ -20,7 +21,7 @@ using static WeaponInstance;
 
 public struct DamageData
 {
-    public GUID attackID;
+    public System.Guid attackID;
     public int damagePerHit;
     //The delay between attack hits
     public float attackIntervalLength;  
@@ -44,7 +45,7 @@ public struct DamageData
 
     public DamageData(WeaponInstance origin)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = origin.weaponDefinition.damagePerHit;
         attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
         attackDuration = origin.weaponDefinition.attackDuration;            
@@ -63,7 +64,7 @@ public struct DamageData
     //copies data from another DamageData into this one
     DamageData(DamageData original)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = original.damagePerHit;
         attackIntervalLength = original.attackIntervalLength;
         attackDuration = original.attackDuration;

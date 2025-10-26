@@ -370,6 +370,84 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerInstance:
+    playerScript: {fileID: 0}
+    inventorySlotA:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotB:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableStamina:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+    inventorySlotConsumableHealth:
+      itemInstance:
+        myDefinition: {fileID: 0}
+      itemInstances: []
+      itemType: 0
+      maxStack: 0
+  playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 0
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
+  playerRespawnLocation: {x: 0, y: 1, z: 0}
+  temp_alwaysLoadPlayer: 0
+  gameState: 0
+  DEBUG_START_ON_PLAY: 0
+  DEBUG_DONT_DESTROY_GAME_MANAGER: 0
+  sceneMainMenu:
+    sceneName: Menu
+  sceneGame:
+    sceneName: Game
+  UI: {fileID: 0}
+  optionsUI: {fileID: 0}
+  overworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
+  LoadingScreenPrefab: {fileID: 8238254684220074970, guid: e243eae67f6a5cc498b3e202ca0e33a5, type: 3}
+--- !u!4 &568207401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568207399}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &568207402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568207399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60aa8ee1a69642b46a4d82144ca06d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectID: 
 --- !u!1 &1246402898
 GameObject:
   m_ObjectHideFlags: 0

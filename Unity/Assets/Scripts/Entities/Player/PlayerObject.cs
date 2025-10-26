@@ -131,7 +131,11 @@
 // Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in playerClass.cs instead of here
 
-// Ver 0.0.34: 14/10/2025: Michael Vogl
+// Ver 0.0.34: 14/10/2025: Patrick McLaren
+// + Removed all references to dash and implimented them in PlayerClass.cs
+// + Fixed bug with PlayerForwardVector sometimes not facing the direction of the player
+
+// Ver 0.0.35: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
 // File Created: 17/10/2025
@@ -246,10 +250,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    public float dashDistance = 50.0f;
-
-    public float dashCooldownDuration = 0.75f;
-    private float dashTimer;
     private Vector3 playerForwardVector;
     public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
     private float currentDashingTimer = 0.0f;
@@ -323,9 +323,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         //Initialize everything
         honkEntity.inventory.Init();
+        playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         dashTimer = dashCooldownDuration;
-        playerForwardVector = transform.forward;		groundState = EGroundState.Ground;
+        playerForwardVector = transform.forward;		
+        groundState = EGroundState.Ground;
     }
 
     ///////////////////////////////////////////////////////
@@ -335,6 +337,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public override void Update()
     {
         base.Update();
+        honkEntity.playerClass.Update();
 
         if (honkEntity.primaryEquipped != null)
         {
@@ -351,22 +354,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         
         if (playerVelocity != Vector3.zero)
         {
-            playerForwardVector = playerVelocity.normalized;
+            playerForwardVector = ranger.transform.forward;
             playerForwardVector.y = 0;
         }
-
-        // Draw debug stuff
-        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(transform.position, dashPosition, Color.green);
-
-        honkEntity.playerClass.Update();
-
+        
         /*
         // Call weapon update for equipped weapons
         try
@@ -595,10 +586,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
+        if (!context.ReadValueAsButton())
             return;
 
-        if (context.performed && dashTimer <= 0.0f)
+        if (context.performed)
         {
             honkEntity.playerClass.UseAbility();
             dashTimer = dashCooldownDuration;

@@ -17,12 +17,18 @@
 // + Updated variable names to support the updates made to EntityStats
 // + Tabbed the scriptableClass variables so they're nicely aligned
 
-// Ver 0.0.5: 20/10/2025: Michael Vogl
+// Ver 0.0.5: 14/10/2025: Patrick McLaren
+// + Continued work on dash- added dash variables over here
+
+// Ver 0.0.6: 15/10/2025: Patrick McLaren
+// + Continued work on dash- fixed bug relating to dash timer
+
+// Ver 0.0.7: 20/10/2025: Michael Vogl
 // + Added reference to Player and removed GetComponent() in DashAbility
 // + Fixed casting and references in the dash class
 // + Added playerInstance initialization to constructors
 
-// Ver 0.0.6: 26/10/2025: Michael Vogl
+// Ver 0.0.8: 26/10/2025: Michael Vogl
 // + Switched classColor to classType
 
 using UnityEngine;
@@ -71,18 +77,39 @@ public abstract class PlayerClass
 
 public class DashClass : PlayerClass
 {
+    public float dashDistance = 6.0f;
+    public float dashTimerCooldown = 1.0f;
+    private float dashTimer = 0.0f;
+
+    private LayerMask dashIgnoreMask;
+    
     public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
+        dashIgnoreMask = LayerMask.GetMask("Obstruct");
     }
-
+    
     public override void Update()
     {
-        
+
     }
     public override void FixedUpdate()
     {
+        if (dashTimer > 0.0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
+        }
+        Debug.Log("Dash Timer: " + dashTimer);
 
+        PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+
+        RaycastHit hit;
+        Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * dashDistance;
+        if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
+        {
+            dashPosition = hit.point;
+        }
+        Debug.DrawLine(player.transform.position, dashPosition, Color.red);
     }
 
     public override void UseAbility()
@@ -93,16 +120,29 @@ public class DashClass : PlayerClass
         Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * player.honkObject.dashDistance;
         if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.PlayerForwardVector, out hit, player.honkObject.dashDistance))
         {
-            dashPosition = hit.point;
+            if (dashTimer <= 0.0f)
+            {
+                PlayerScript player = GameObject.FindFirstObjectByType<PlayerScript>();
+
+                RaycastHit hit;
+                Vector3 dashPosition = player.transform.position + player.PlayerForwardVector * dashDistance;
+                if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
+                {
+                    dashPosition = hit.point;
+                }
+                if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+                {
+                    return;
+                }
+                // Teleport the player to the dash position
+                player.transform.position = dashPosition;
+                Debug.Log("Use Dash Ability");
+                dashTimer = dashTimerCooldown;
+            }
         }
-        if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-        {
-            return;
-        }
-        // Teleport the player to the dash position
-        player.honkObject.transform.position = dashPosition;
     }
 }
+
 public class ShieldClass : PlayerClass
 {
     public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
@@ -144,6 +184,7 @@ public class StealthClass : PlayerClass
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
 }
+
 public class ParryClass : PlayerClass
 {
     public ParryClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
