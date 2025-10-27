@@ -60,10 +60,8 @@ public class ItemInstance : HonkCore
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
     public GameObject Owner;
-
-    virtual public void Use(GameObject? target = null) { }
-
-    virtual public void Use() 
+ 
+    virtual public void Use(GameObject? target = null) 
     { 
         Debug.Log("Use Abstract");
     }
