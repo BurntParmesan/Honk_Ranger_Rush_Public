@@ -17,6 +17,9 @@
 // +Rewrote custom inspector for default definitions
 // +Initialize ourselves if nobody has done it for us
 
+// Ver 0.0.5: 27/23/2025: Michael Vogl
+// +Added null check to honkEntity so that the editor doesn't complain
+
 #nullable enable
 using InstanceTools;
 using Unity.VisualScripting;
@@ -58,12 +61,12 @@ public class HonkObject : MonoBehaviour
     //Updates in standard deltaTime
     virtual public void Update()
     {
-        honkEntity.EntityStats().UpdateDamageData();
         if (honkEntity == null)
         {
             Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
             Init(new HonkInstance(_InitDefinition));
         }
+        honkEntity?.EntityStats().UpdateDamageData();
     }
 }
 

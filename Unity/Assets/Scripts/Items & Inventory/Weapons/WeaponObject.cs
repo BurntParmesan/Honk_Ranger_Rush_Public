@@ -11,9 +11,16 @@ public class WeaponObject : ItemObject
         set => base.honkEntity = value;
     }
 
+    //Initializes the item using data from the WeaponInstance and spawns the WeaponDefinition's prefab
+    public void Init(WeaponInstance newInstance)
+    {
+        base.Init(newInstance);
+    }
+
+    //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        base.Start();
+        this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
     }
 
     public override void Update()
