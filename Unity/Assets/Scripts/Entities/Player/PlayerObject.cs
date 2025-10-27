@@ -373,7 +373,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
 
-        playerVelocity = GetComponent<Rigidbody>().linearVelocity;
+        playerVelocity = playerRigidbody.linearVelocity;
 
         // Check Ground Info
         UpdateGroundInfo();
@@ -638,7 +638,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
             // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            .transform.rotation = Quaternion.Slerp(GetComponent<Rigidbody>().transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
             // Then we also adjust the rotation of the ranger object via the moveVector
             ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
@@ -650,8 +650,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     void ApplyVelocity()
     {
-        Vector3 velocityDiff = playerVelocity - GetComponent<Rigidbody>().linearVelocity;
-        GetComponent<Rigidbody>().AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
+        playerRigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 
