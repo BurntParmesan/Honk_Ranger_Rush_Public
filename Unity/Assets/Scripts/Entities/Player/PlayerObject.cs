@@ -543,11 +543,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null)
+        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
-            if (honkEntity.primaryEquipped is WeaponInstance)
+            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
             {
-                
+                (honkEntity.primaryEquipped as WeaponInstance).Use();
             }
             else
             {

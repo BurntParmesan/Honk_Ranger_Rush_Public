@@ -45,9 +45,10 @@
 // +added stack size property, was introduced before but I think I killed it in a merge oopsies
 
 //A class which contains a single inventory item
-using UnityEngine;
-using System.Collections.Generic;
+using InstanceTools;
 using ItemsGeneric;
+using System.Collections.Generic;
+using UnityEngine;
 
 [System.Serializable]
 public class InventorySlot
@@ -150,12 +151,12 @@ public class InventorySlot
 
         //Attach the item to the player's hand, instantiate it
         GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
-        GameObject equippedItem = GameObject.Instantiate(itemInstance.myDefinition.prefab, playerHand.transform.position, playerHand.transform.rotation);
+        ItemObject equippedItem = itemInstance.Spawn();
 
+        equippedItem.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
-        equippedItem.transform.localScale *= 0.5f;
     }
 
     //Destroy everything in the player's hand, includng this item's world object

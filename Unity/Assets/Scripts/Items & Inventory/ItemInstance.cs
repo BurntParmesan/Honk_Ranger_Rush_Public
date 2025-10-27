@@ -72,7 +72,7 @@ public class ItemInstance : HonkCore
     public void Init(ItemDefinition definition)
     {
         myDefinition = definition;
-        itemType = EItemType.Generic;
+        itemType = myDefinition.itemType;
     }
 
     //Constructor for an ItemInstance
@@ -94,5 +94,17 @@ public class ItemInstance : HonkCore
             itemType = (EItemType)this.itemType
             //Owner = this.Owner
         };
+    }
+
+    public ItemObject Spawn()
+    {
+        ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
+
+        newItemObject.Init(this);
+
+        newItemObject.honkEntity = this;
+        this.honkObject = newItemObject;
+
+        return newItemObject;
     }
 }

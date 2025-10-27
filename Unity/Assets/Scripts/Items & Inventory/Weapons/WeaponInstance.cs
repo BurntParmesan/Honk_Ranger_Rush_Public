@@ -62,6 +62,31 @@ public class WeaponInstance : ItemInstance
         Switching = 4
     }
 
+    public override ItemInstance Data()
+    {
+        return new WeaponInstance(this.myDefinition as WeaponDefinition)
+        {
+            myDefinition = this.myDefinition,
+            itemDurability = this.itemDurability,
+            itemType = (EItemType)this.itemType,
+            state = this.state,
+            damageData = this.damageData,
+            currentAttackData = this.currentAttackData,
+            projectile = this.projectile,
+            weaponHolder = this.weaponHolder,
+            chargeTimeLength = this.chargeTimeLength,
+            chargeTimer = this.chargeTimer,
+            switchTimer = this.switchTimer,
+            attackTimer = this.attackTimer,
+            startTransform = this.startTransform,
+            endTransform = this.endTransform,
+            jabAnimationCurve = this.jabAnimationCurve,
+            animationAttack = this.animationAttack,
+            animationIdle = this.animationIdle
+            //Owner = this.Owner
+        };
+    }
+
     EWeaponState state;
     bool attackTriggered = false;
 
