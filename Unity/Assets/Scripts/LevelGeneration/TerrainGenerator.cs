@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
@@ -36,14 +38,24 @@ public struct STerrainLayerData
 }
 public class TerrainGenerator : MonoBehaviour
 {
+    struct SEnviromentTerrainData
+    {
+        public TreeInstance treeInstance;
+        public int numbToSpawn;
+    }
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
     Dictionary<ENodeType, Terrain> terrainDictionary = new Dictionary<ENodeType, Terrain>();
     List<STerrainLayerData> terrainLayerList = new List<STerrainLayerData>();
+    List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
+    List<GameObject> placedObjectList = new List<GameObject>();
+    [SerializeField] float distanceBetweenObjects = 2f;
+    //used to avoid placing enviroment assets near the level
+    float levelTileRadius = 20f;
     ENodeType currentLevelType;
     Level currentLevel;
     Branch currentCriticalPath;
     float hillMultiplier;
-    public AnimationCurve hillSlopes;
+    AnimationCurve hillSlopes;
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, Branch criticalPath=new Branch(), bool loadTerrain=true)
     {
         TerrainScriptableObject data = SelectTerrainScriptableObject(biome, nodeType);
@@ -56,6 +68,8 @@ public class TerrainGenerator : MonoBehaviour
         terrainLayerList.AddRange(data.terrainLayersData);
         hillMultiplier = data.hillMultiplier;
         hillSlopes = data.hillSlopes;
+        enviromentDataList = data.enviromentData;
+
         foreach (var terrainType in terrainDataList)
         {
             Terrain terrainToInsert;
@@ -104,7 +118,7 @@ public class TerrainGenerator : MonoBehaviour
                 LoadTerrain();
                 CreateHillsAndBumpMap();
                 LoadTerrainTextures();
-                LoadTerrainAssests();
+                LoadTerrainAssests2();
                 break;
             case ENodeType.Rest:
                 LoadTerrain();
@@ -212,6 +226,7 @@ public class TerrainGenerator : MonoBehaviour
         int mapResolution = terrainData.heightmapResolution;
         Vector3 terrainPos = terrainDictionary[currentLevelType].transform.position;
         Vector3 terrainSize = terrainData.size;
+
         //get critical path tiles
         List<Vector3> tileAreaList = new List<Vector3>();
         List<LevelTile> criticalPathTiles = new List<LevelTile>();
@@ -309,9 +324,123 @@ public class TerrainGenerator : MonoBehaviour
         terrainData.SetAlphamaps(0, 0, splatmapData);
         terrainDictionary[currentLevelType].Flush();
     }
+    void LoadTerrainAssests2()
+    {
+        List<SEnviromentTerrainData> enviromentTerrainDatas = new List<SEnviromentTerrainData>();
+        List<TreePrototype> treeProtoList = new List<TreePrototype>();
+        foreach (var envAssest in enviromentDataList)
+        {
+            SEnviromentTerrainData data = new SEnviromentTerrainData();
+            TreePrototype treePrototype = new TreePrototype();
+            treePrototype.prefab = envAssest.enviromentPrefab;
+            data.treeInstance = new TreeInstance();
+            data.numbToSpawn = Random.Range(envAssest.minSpawnNumber, envAssest.maxSpawnNumber + 1);
+            float scale = Random.Range(envAssest.minScale, envAssest.maxScale);
+            data.treeInstance.widthScale = scale;
+            data.treeInstance.heightScale = scale;
+           
+            treeProtoList.Add(treePrototype);
+            data.treeInstance.prototypeIndex= treeProtoList.Count() - 1;
+            enviromentTerrainDatas.Add(data);
+        }
+       
+        TerrainData terrainData = terrainDictionary[currentLevelType].terrainData;
+        terrainData.treePrototypes = new TreePrototype[0];//clear layers
+        terrainData.treePrototypes = treeProtoList.ToArray();
+        
+        int mapResolution = terrainData.heightmapResolution;
+
+        for (int y = 0; y < mapResolution; y++)
+        {
+            for (int x = 0; x < mapResolution; x++)
+            {
+                if (Random.Range(0, 100) <= 30)//TODO don't hardcode 30
+                {
+                    int envIndex = Random.Range(0, enviromentTerrainDatas.Count);
+                    SEnviromentTerrainData data = enviromentTerrainDatas[envIndex];
+                    float height = terrainData.GetHeight(x / mapResolution, y / mapResolution);
+                    data.treeInstance.position = new Vector3(x / mapResolution, height, y / mapResolution);
+                    enviromentTerrainDatas[envIndex] = data;
+                    //terrainData.SetTreeInstance(data.treeInstance.prototypeIndex,data.treeInstance);
+                }
+            }
+        }
+    }
     void LoadTerrainAssests()
-    { 
+    {
+        GameObject enviromentContainer = new GameObject("Enviroment Container");
+
+        List<Vector3> tileAreaList = new List<Vector3>();
         //TODO place terrain assests from SO and check distance between objects to avoid overlap, check slope and check level dimentions
+        if (enviromentDataList.Count <= 0 )
+            return;
+        enviromentContainer.transform.SetParent(terrainDictionary[currentLevelType].transform);
+        //get position of tiles in level
+        if (currentLevel != null)
+        {
+            foreach (var tile in currentLevel.Tiles)
+            {
+                tileAreaList.Add(tile.transform.position);
+            }
+        } 
+        foreach (var envData in enviromentDataList)
+        {
+            GameObject enviromentPrefab = envData.enviromentPrefab;
+            int numbToSpawn = Random.Range(envData.minSpawnNumber, envData.maxSpawnNumber + 1);
+            bool positionIsValid = false;
+            int maxAttempts = 25;
+            for (int i = 0; i < numbToSpawn; i++)
+            {
+                float xPOS = 0, ZPOS = 0;
+                Vector3 worldPos;
+                int attempts = 0;
+                //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
+                do
+                {
+                    worldPos = new Vector3(xPOS, transform.position.y, ZPOS);
+                    positionIsValid = CheckDistanceBetweenObjects(worldPos);
+                    if (positionIsValid)
+                    {
+                        foreach (var tile in tileAreaList)
+                        {
+                            positionIsValid = CheckDistanceBetweenObjectAndTiles(tile, worldPos);
+                            if (!positionIsValid)
+                            {
+                                break;
+                            }
+                        }
+                    }  
+                    attempts++;
+                } while (!positionIsValid && attempts < maxAttempts);
+                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform);
+                envObject.transform.SetParent(enviromentContainer.transform);
+                placedObjectList.Add(envObject);
+                placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
+                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+            }
+        }
+    }
+    bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
+    {
+        bool validPOS = true;
+        foreach (var obj in placedObjectList)
+        {
+            if (Vector3.Distance(objectToCheckPOS, obj.transform.position) < distanceBetweenObjects)
+            {
+                validPOS = false;
+                break;
+            }
+        }
+        return validPOS;
+    }
+    bool CheckDistanceBetweenObjectAndTiles(Vector3 tilePOS, Vector3 objectToCheckPOS)
+    {
+        bool validPOS = true;
+        if (Vector3.Distance(tilePOS, objectToCheckPOS) < levelTileRadius)
+        {
+            validPOS = false;
+        }
+        return validPOS;
     }
 }
 //ref PerlinNoise guide: https://www.youtube.com/watch?v=1qSjCu8av7Q&t=1s

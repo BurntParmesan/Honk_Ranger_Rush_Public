@@ -78,9 +78,9 @@ public struct STileBoundaryData
 public struct SEnviromentData
 {
     public GameObject enviromentPrefab;
-    [Range(0, 10)]
+    [Range(0, 100)]
     public int minSpawnNumber;
-    [Range(0, 10)]
+    [Range(0, 100)]
     public int maxSpawnNumber;
     [Range(0, 10)]
     public float minScale;

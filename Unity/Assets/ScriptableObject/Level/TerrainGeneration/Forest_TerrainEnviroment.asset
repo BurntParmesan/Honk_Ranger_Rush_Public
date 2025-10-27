@@ -12,7 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a533b08eb9058364ea53cf13b534752c, type: 3}
   m_Name: Forest_TerrainEnviroment
   m_EditorClassIdentifier: 
-  enviromentData: []
+  enviromentData:
+  - enviromentPrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+    minSpawnNumber: 50
+    maxSpawnNumber: 100
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
+    minSpawnNumber: 50
+    maxSpawnNumber: 100
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
+    minSpawnNumber: 50
+    maxSpawnNumber: 100
+    minScale: 2
+    maxScale: 5
   uniqueEnviromentData: []
   hillSlopes:
     serializedVersion: 2
@@ -38,7 +53,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  hillMultiplier: 20.7
+  hillMultiplier: 32.7
   terrainLayersData:
   - terrainLayer: {fileID: 8574412962073106934, guid: 69debc15b685aef4aa7bb2783ddd8a2b, type: 2}
     modifier: 1
