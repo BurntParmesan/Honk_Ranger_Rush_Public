@@ -182,6 +182,10 @@
 // Ver 0.1.5: 26/10/2025: Michael Vogl
 // +Added dashDistance to make the dash class work after merge
 // +Removed all sorts of Dash Class stuff that was duplicated or throwing errors
+//
+// Ver 0.1.6: 27/10/2025: Felix Turgeon
+// -Moved TriggerParryAttack to PlayerClass script
+// +Added LateUpdate function to handle updating entity stats
 
 using UnityEditor;
 using UnityEngine;
@@ -401,6 +405,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         honkEntity.playerClass.FixedUpdate();
+    }
+    public override void LateUpdate()
+    {
+        base.LateUpdate();
     }
 
     //////////////////////////////////////////////////////////
@@ -883,39 +891,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         return true;
     }
-
-    public void TriggerParryAttack(DamageData data)
-    {
-        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
-        //push enemy back a bit
-
-        Vector3 playerForward = ranger.transform.forward;
-        playerForward.y = 0;
-        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
-        Ray r = new Ray(transform.position, playerForward);
-        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-        {
-            if (hit.collider != null)
-            {
-                GameObject hitObject = hit.collider.gameObject;
-                EnemyInstance enemy;
-                try
-                {
-                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
-                    {
-                        Debug.Log("Get Parried Bozo");
-                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.ReceiveAttack(data.CreateCopy());
-                    }
-                }
-                catch
-                {
-                    return;
-                }
-            }
-        }
-    }
-
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
         if (context.performed)

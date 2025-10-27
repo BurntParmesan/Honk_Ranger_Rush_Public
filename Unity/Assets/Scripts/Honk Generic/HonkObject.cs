@@ -17,6 +17,9 @@
 // +Rewrote custom inspector for default definitions
 // +Initialize ourselves if nobody has done it for us
 
+// Ver 0.0.5: 10/27/2025: Felix Turgeon
+// +Added a lateUpdate function and moved calls to UpdateDamageData into there
+
 #nullable enable
 using InstanceTools;
 using Unity.VisualScripting;
@@ -57,6 +60,9 @@ public class HonkObject : MonoBehaviour
 
     //Updates in standard deltaTime
     virtual public void Update()
+    {
+    }
+    virtual public void LateUpdate()
     {
         honkEntity.EntityStats().UpdateDamageData();
     }
