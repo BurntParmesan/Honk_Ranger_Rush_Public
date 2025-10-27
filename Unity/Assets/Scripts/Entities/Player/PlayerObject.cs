@@ -179,9 +179,12 @@
 // Ver 0.1.5: 24/10/2025: Michael Vogl
 // +Replaced WorldItem with ItemObject
 //
-// Ver 0.1.5: 26/10/2025: Michael Vogl
+// Ver 0.1.6: 26/10/2025: Michael Vogl
 // +Added dashDistance to make the dash class work after merge
 // +Removed all sorts of Dash Class stuff that was duplicated or throwing errors
+
+// Ver 0.1.7: 27/10/2025: Daniel Azevedo
+// + Moved all dash stuff into dash class
 
 using UnityEditor;
 using UnityEngine;
@@ -255,9 +258,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
     private Vector3 playerForwardVector;
     public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
-    private float currentDashingTimer = 0.0f;
-    public float dashDuration = 0.5f;
-    public float dashDistance = 1.0f;
+
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
