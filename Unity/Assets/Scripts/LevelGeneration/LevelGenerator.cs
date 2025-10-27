@@ -761,18 +761,19 @@ public class LevelGenerator : MonoBehaviour
             entranceTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.Entrance);
             branch.tiles.Add(entranceTile);
 
-            IncrementTile(ref nextTile, direction);
 
-            level.CachePosition(nextTile.x, nextTile.y);
-            LevelTile firstTile = new LevelTile();
-            firstTile.SetMapXPos(nextTile.x);
-            firstTile.SetMapZPos(nextTile.y);
-            firstTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-            branch.tiles.Add(firstTile);
+            //level.CachePosition(nextTile.x, nextTile.y);
+            //LevelTile firstTile = new LevelTile();
+            //firstTile.SetMapXPos(nextTile.x);
+            //firstTile.SetMapZPos(nextTile.y);
+            //firstTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+            //branch.tiles.Add(firstTile);
 
 
             for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
             {
+                IncrementTile(ref nextTile, direction);
+
                 //int orientationValue = 5;
                 bool posIsFree = true;
 
@@ -780,20 +781,20 @@ public class LevelGenerator : MonoBehaviour
 
 
                 LevelTile newTile = new LevelTile();
+                newTile.SetMapXPos(nextTile.x);
+                newTile.SetMapZPos(nextTile.y);
+                newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                level.CachePosition(nextTile.x, nextTile.y);
 
-                //newTile.SetMapXPos(nextTile.x);
-                //newTile.SetMapZPos(nextTile.y);
-                //newTile.SetSide(direction, ETileJointType.TileToTile);
-
-
+                branch.tiles.Add(newTile);
 
                 if (branch.turns[i] == false) // is a straight tile
                 {
                     //orientationValue = (int)direction;
                     if (level.CheckPosition(nextTile.x, nextTile.y, direction))
                     {
-                        IncrementTile(ref nextTile, direction);
-                        level.CachePosition(nextTile.x, nextTile.y);
+                        //IncrementTile(ref nextTile, direction);
+                        //level.CachePosition(nextTile.x, nextTile.y);
                         //IncrementTile(ref nextTile, direction);
                     }
                     else
@@ -868,11 +869,11 @@ public class LevelGenerator : MonoBehaviour
 
                         }
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
-                        {
+                        { // something is going wrong here
                             posIsFree = true;
                             direction = dirToCheck;
-                            IncrementTile(ref nextTile, direction);
-                            level.CachePosition(nextTile.x, nextTile.y);
+                            //IncrementTile(ref nextTile, direction);
+                            //level.CachePosition(nextTile.x, nextTile.y);
                             break;
                             //IncrementTile(ref nextTile, dirToCheck);
                         }
@@ -885,7 +886,7 @@ public class LevelGenerator : MonoBehaviour
 
                     if (posIsFree) // ensure that Tile in front of Tile is safe
                     {
-                        direction = dirToCheck;
+                        //direction = dirToCheck;
                     }
                     else // straight line leads to collision, generate path again
                     {
@@ -894,25 +895,26 @@ public class LevelGenerator : MonoBehaviour
                     }
                 }
 
-                newTile.SetMapXPos(nextTile.x);
-                newTile.SetMapZPos(nextTile.y);
+                //newTile.SetMapXPos(nextTile.x);
+                //newTile.SetMapZPos(nextTile.y);
 
-                newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-                if (i > 0)
-                {
-                    branch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
-                }
+                newTile.SetSide(direction, ETileJointType.TileToTile);
+                //if (i > 0)
+                //{
+                //    branch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
+                //}
                 //newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-                branch.tiles.Add(newTile);
+                //branch.tiles.Add(newTile);
                 //IncrementTile(ref nextTile, direction);
 
             }
 
-            //IncrementTile(ref nextTile, direction);
+            IncrementTile(ref nextTile, direction);
+
             // create the exit tile
             if (level.CheckPosition(nextTile.x, nextTile.y) && success)
             {
-                branch.tiles[branch.tiles.Count - 1].SetSide(lastDirection, ETileJointType.TileToTile);
+                //branch.tiles[branch.tiles.Count - 1].SetSide(lastDirection, ETileJointType.TileToTile);
 
 
                 level.CachePosition(nextTile.x, nextTile.y);
