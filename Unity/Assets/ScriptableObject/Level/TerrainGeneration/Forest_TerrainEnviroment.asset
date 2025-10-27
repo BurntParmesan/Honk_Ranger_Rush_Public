@@ -14,6 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enviromentData: []
   uniqueEnviromentData: []
+  hillSlopes:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  hillMultiplier: 20.7
   terrainLayersData:
   - terrainLayer: {fileID: 8574412962073106934, guid: 69debc15b685aef4aa7bb2783ddd8a2b, type: 2}
     modifier: 1
@@ -22,5 +47,8 @@ MonoBehaviour:
     modifier: 0
     value: 1.48
   - terrainLayer: {fileID: 8574412962073106934, guid: a026f67c6452bb7488422ec75c67c660, type: 2}
+    modifier: 3
+    value: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 9a73362259799e748b5f32ee4d5b9f54, type: 2}
     modifier: 2
     value: 0

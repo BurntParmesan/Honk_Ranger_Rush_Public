@@ -388,7 +388,7 @@ public class LevelGenerator : MonoBehaviour
         //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
         //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
         
-        m_terrainGenerator.Init(currentBiome, currentLevelType);
+        
         // check that parameters are safe
 
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
@@ -603,8 +603,9 @@ public class LevelGenerator : MonoBehaviour
 
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale);
+        m_terrainGenerator.Init(currentBiome, currentLevelType,level,criticalPath);
         //create wind stream trail leading to the exit tile
-        if(enableWindStream)
+        if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level,criticalPath);
         //create a trail on the ground leading to the exit tile
         if(enableRoadCriticalPath)

@@ -4,8 +4,13 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "[BiomeName]_TerrainEnviroment", menuName = "Scriptable Objects/Level/Terrain Enviroment Data")]
 public class TerrainScriptableObject : ScriptableObject
 {
+    [Header("Enviroment Assests")]
     public List<SEnviromentData> enviromentData;
     public List<SUniqueEnviromentData> uniqueEnviromentData;
+    [Header("Hill Settings")]
+    public AnimationCurve hillSlopes;
+    [Range(0f,100f)]
+    public float hillMultiplier;
+    [Header("Terrain Settings")]
     public List<STerrainLayerData> terrainLayersData;
-    //TODO number of lakes/rivers
 }
