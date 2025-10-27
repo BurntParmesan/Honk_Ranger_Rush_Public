@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
+using JetBrains.Annotations;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -188,6 +189,10 @@ public class LevelGenerator : MonoBehaviour
     public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
 
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
+
+    public bool debugLogPath = true; // used for displaying path info
+
+    public bool debugLogCacheAttempts = true;
 
     public GameObject levelPrefab;
 
@@ -582,58 +587,61 @@ public class LevelGenerator : MonoBehaviour
 
         level.BakeNavMesh();
 
-        Debug.Log("Level length: " + m_numberOfTiles);
-        Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
-        Debug.Log("yeah");
-        Debug.Log("yup");
-        for (int i = 0; i < level.Tiles.Count; i++)
+        if (debugLogPath)
         {
-            Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
-
-            switch (level.Tiles[i].GetTileType())
+            Debug.Log("Level length: " + m_numberOfTiles);
+            Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+            Debug.Log("yeah");
+            Debug.Log("yup");
+            for (int i = 0; i < level.Tiles.Count; i++)
             {
-                case ETileType.Straight:
-                    {
-                        Debug.Log("Type: Straight");
-                        break;
-                    }
-                case ETileType.Corner:
-                    {
-                        Debug.Log("Type: Corner");
-                        break;
-                    }
-                case ETileType.TJunction:
-                    {
-                        Debug.Log("Type: TJunction");
-                        break;
-                    }
-                case ETileType.Cross:
-                    {
-                        Debug.Log("Type: Cross");
-                        break;
-                    }
-                case ETileType.DeadEnd:
-                    {
-                        Debug.Log("Type: DeadEnd");
-                        break;
-                    }
-                case ETileType.Entrance:
-                    {
-                        Debug.Log("Type: Entrance (Straight)");
-                        break;
-                    }
-                case ETileType.Exit:
-                    {
-                        Debug.Log("Type: Exit (Straight)");
-                        break;
-                    }
-                default:
-                    {
-                        Debug.Log("Other type or error");
-                        break;
-                    }
-            }
+                Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
+                switch (level.Tiles[i].GetTileType())
+                {
+                    case ETileType.Straight:
+                        {
+                            Debug.Log("Type: Straight");
+                            break;
+                        }
+                    case ETileType.Corner:
+                        {
+                            Debug.Log("Type: Corner");
+                            break;
+                        }
+                    case ETileType.TJunction:
+                        {
+                            Debug.Log("Type: TJunction");
+                            break;
+                        }
+                    case ETileType.Cross:
+                        {
+                            Debug.Log("Type: Cross");
+                            break;
+                        }
+                    case ETileType.DeadEnd:
+                        {
+                            Debug.Log("Type: DeadEnd");
+                            break;
+                        }
+                    case ETileType.Entrance:
+                        {
+                            Debug.Log("Type: Entrance (Straight)");
+                            break;
+                        }
+                    case ETileType.Exit:
+                        {
+                            Debug.Log("Type: Exit (Straight)");
+                            break;
+                        }
+                    default:
+                        {
+                            Debug.Log("Other type or error");
+                            break;
+                        }
+                }
+
+            }
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
 
@@ -784,7 +792,10 @@ public class LevelGenerator : MonoBehaviour
                 newTile.SetMapXPos(nextTile.x);
                 newTile.SetMapZPos(nextTile.y);
                 newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-                level.CachePosition(nextTile.x, nextTile.y);
+                if (level.CachePosition(nextTile.x, nextTile.y) == false)
+                {
+                    break;
+                }
 
                 branch.tiles.Add(newTile);
 
@@ -830,8 +841,7 @@ public class LevelGenerator : MonoBehaviour
                         checkLeftFirst = Random.Range(0, 100) % 2 == 0;
                     }
 
-
-                    for (int dir = 0; dir < 1; dir++) // check two directions, randomize which is checked first
+                    for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
                     {
 
                         if (
@@ -882,17 +892,15 @@ public class LevelGenerator : MonoBehaviour
                             posIsFree = false;
                         }
                     }
-
-
-                    if (posIsFree) // ensure that Tile in front of Tile is safe
-                    {
-                        //direction = dirToCheck;
-                    }
-                    else // straight line leads to collision, generate path again
-                    {
-                        success = false;
-                        break;
-                    }
+                }
+                if (posIsFree) // ensure that Tile in front of Tile is safe
+                {
+                    //direction = dirToCheck;
+                }
+                else // straight line leads to collision, generate path again
+                {
+                    success = false;
+                    break;
                 }
 
                 //newTile.SetMapXPos(nextTile.x);
@@ -939,9 +947,14 @@ public class LevelGenerator : MonoBehaviour
             }
             if (numOfAttempts >= 55)
             {
+                Debug.Log("Critical path failed to cache, attempt number: " + numOfAttempts);
                 return false;
             }
         } while (success == false);
+        if (debugLogCacheAttempts)
+        {
+            Debug.Log("Number of times critical path attempted to cache: " + numOfAttempts);
+        }
         return true;
     }
 
