@@ -151,6 +151,13 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
+        if(x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
+        {
+            int temp_ohNoBadThing = 4;
+            temp_ohNoBadThing += 1;
+        }
+
+
         x += TileSpaceCacheRootSize / 2;
         y += TileSpaceCacheRootSize / 2;
         if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
@@ -166,10 +173,6 @@ public class Level : MonoBehaviour
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
-        if(x < 0 || y < 0 || x > TileSpaceCacheRootSize || y > TileSpaceCacheRootSize)
-        {
-            return false;
-        }
         switch(direction)
         {
             case ETileJointDirection.North:
@@ -209,6 +212,37 @@ public class Level : MonoBehaviour
         //TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)] = true;
 
         return true;
+    }
+    public bool CachePosition(int x, int y, ETileJointDirection direction)
+    {
+        switch(direction)
+        {
+            case ETileJointDirection.North:
+                {
+                    y += 1;
+                    break;
+                }
+            case ETileJointDirection.East:
+                {
+                    x += 1;
+                    break;
+                }
+            case ETileJointDirection.South:
+                {
+                    y -= 1;
+                    break;
+                }
+            case ETileJointDirection.West:
+                {
+                    x -= 1;
+                    break;
+                }
+            default:
+                {
+                    return false;
+                }
+        }
+        return CachePosition(x, y);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
