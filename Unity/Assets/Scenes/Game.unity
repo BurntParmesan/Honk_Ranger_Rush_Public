@@ -218,9 +218,6 @@ GameObject:
   - component: {fileID: 175235451}
   - component: {fileID: 175235450}
   - component: {fileID: 175235449}
-  - component: {fileID: 175235448}
-  - component: {fileID: 175235447}
-  - component: {fileID: 175235446}
   - component: {fileID: 175235445}
   m_Layer: 0
   m_Name: VFX_Leaves
@@ -241,54 +238,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7d10ad81cb81df408167e9fa55e748a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &175235446
-MonoBehaviour:
-  m_ObjectHideFlags: 2
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 175235444}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7fdfea1f838247c40921a07afedde962, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Space: 0
-  m_Property:
-    m_Name: Transform
-  Target: {fileID: 0}
---- !u!114 &175235447
-MonoBehaviour:
-  m_ObjectHideFlags: 2
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 175235444}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d80994697e576624b97a67538d27ddcd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Space: 0
-  m_Property:
-    m_Name: PlayerVelocity
-  Target: {fileID: 849054952}
---- !u!114 &175235448
-MonoBehaviour:
-  m_ObjectHideFlags: 2
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 175235444}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4c2aeefddc9e3a45b2f26b062d6be5e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Space: 0
-  m_Property:
-    m_Name: InteractionSphere
-  Target: {fileID: 849054953}
 --- !u!114 &175235449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -302,10 +251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ExecuteInEditor: 1
-  m_Bindings:
-  - {fileID: 175235448}
-  - {fileID: 175235447}
-  - {fileID: 175235446}
+  m_Bindings: []
   m_VisualEffect: {fileID: 175235451}
 --- !u!73398921 &175235450
 VFXRenderer:
