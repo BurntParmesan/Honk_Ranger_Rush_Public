@@ -222,7 +222,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Movement                ///
 
     //Movement-adjacent components
-    public GameObject ranger;
+    public GameObject playerModel;
     public CapsuleCollider CapsuleCollider;
 
     // Ground Movement Variables
@@ -344,14 +344,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
-        // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-
-        if (playerVelocity != Vector3.zero)
-        {
-            playerForwardVector = ranger.transform.forward;
-            playerForwardVector.y = 0;
-        }
 
         /*
         // Call weapon update for equipped weapons
@@ -634,14 +627,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (moveVector != Vector3.zero)
         {
             // Grabs the current camera and finds its y-rotation
-            float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
+            float cameraAngle = myCameraController.transform.rotation.eulerAngles.y;
             // Grabs the directional vector based on the player's input
             float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
             // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-            // Then we also adjust the rotation of the ranger object via the moveVector
-            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
 
+            // Then we also adjust the rotation of the ranger object via the moveVector
+            //playerModel.transform.rotation = Quaternion.Slerp(playerModel.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+
+            //transform.rotation = Quaternion.LookRotation(newRotateDir);
             //Vector3 rotation = moveVector;
             //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
             //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
@@ -771,7 +766,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
-        Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
+        Vector3 playerForward = myCameraController.transform.TransformDirection(moveVector);
     }
 
     public bool CheckWeaponParameters()
@@ -795,9 +790,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
         //push enemy back a bit
 
-        Vector3 playerForward = ranger.transform.forward;
+        Vector3 playerForward = playerModel.transform.forward;
         playerForward.y = 0;
-        Debug.DrawLine(ranger.transform.position, ranger.transform.position + playerForward, Color.red, 5.0f);
+        Debug.DrawLine(playerModel.transform.position, playerModel.transform.position + playerForward, Color.red, 5.0f);
         Ray r = new Ray(transform.position, playerForward);
         foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
         {

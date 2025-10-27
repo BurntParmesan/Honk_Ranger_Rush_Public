@@ -34,6 +34,8 @@
 // Ver 0.0.9: 27/10/2025: Daniel Azevedo
 // + Added TODO in dash class and lowered cooldown for test
 // + Moved all dash stuff into dash class
+// - Removed air movement code
+// - Removed GetComponents called in Update
 
 using UnityEngine;
 using StatList;
