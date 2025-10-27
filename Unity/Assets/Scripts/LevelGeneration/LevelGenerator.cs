@@ -1,9 +1,10 @@
+using JetBrains.Annotations;
 using NUnit.Framework;
-using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using JetBrains.Annotations;
+using static UnityEngine.UI.GridLayoutGroup;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -879,7 +880,7 @@ public class LevelGenerator : MonoBehaviour
 
                         }
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
-                        { // something is going wrong here
+                        {
                             posIsFree = true;
                             direction = dirToCheck;
                             //IncrementTile(ref nextTile, direction);
@@ -1025,6 +1026,17 @@ public class LevelGenerator : MonoBehaviour
 
         int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
 
+
+        // randomize number of turns
+        int branchStraights;
+        int branchCorners;
+
+        branchCorners = Random.Range((int)m_minBranchTurnCount, Mathf.Min((int)m_maxBranchTurnCount, numberOfTiles) + 1);
+
+        branchStraights = numberOfTiles - branchCorners;
+
+        ShuffleBoolDeck(ref newBranch, branchCorners, branchStraights);
+
         ETileJointDirection lastDirection;
 
         Vector2Int nextTile = new Vector2Int(parentBranch.tiles[originTileIndex].GetMapXPos(), parentBranch.tiles[originTileIndex].GetMapZPos());
@@ -1046,16 +1058,96 @@ public class LevelGenerator : MonoBehaviour
             newBranch.tiles.Add(initialTile);
 
 
-            lastDirection = direction;
 
             for (int i = 1; i < numberOfTiles; i++)
             {
+                lastDirection = direction;
+                if (newBranch.turns[i - 1] == true)
+                {
+                    ETileJointDirection dirToCheck = ETileJointDirection.North; // initialize direction to check
+
+                    bool checkLeftFirst = true;
+                    if (direction == ETileJointDirection.East || direction == ETileJointDirection.West)
+                    {
+                        switch (direction)
+                        {
+                            case ETileJointDirection.East:
+                                {
+                                    float randValue = Random.Range(0.0f, 1.0f);
+                                    checkLeftFirst = randValue <= favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                            case ETileJointDirection.West:
+                                {
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                        }
+                    }
+                    else
+                    {
+                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    }
+
+                    for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
+                    {
+
+                        if (
+                                    (direction == ETileJointDirection.East && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                            || (direction == ETileJointDirection.West && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check the north direction
+                            dirToCheck = ETileJointDirection.North;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check east direction
+                            dirToCheck = ETileJointDirection.East;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.East && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.West && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check south direction
+                            dirToCheck = ETileJointDirection.South;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check west direction
+                            dirToCheck = ETileJointDirection.West;
+                        }
+                        else
+                        {
+                            // this should never be run
+                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+
+                        }
+                        if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
+                        {
+                            direction = dirToCheck;
+                            //IncrementTile(ref nextTile, direction);
+                            //level.CachePosition(nextTile.x, nextTile.y);
+                            break;
+                            //IncrementTile(ref nextTile, dirToCheck);
+                        }
+                        //else
+                        //{
+                        //    posIsFree = false;
+                        //}
+                    }
+                }
+
                 IncrementTile(ref nextTile, direction);
+
                 if (level.CheckPosition(nextTile.x, nextTile.y))
                 {
                     level.CachePosition(nextTile.x, nextTile.y);
 
-                    newBranch.tiles[i - 1].SetSide(lastDirection, ETileJointType.TileToTile);
+                    newBranch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
 
                     LevelTile newTile = new LevelTile();
 
@@ -1081,7 +1173,6 @@ public class LevelGenerator : MonoBehaviour
             bp++;
         }
         return false;
-
     }
     public int GenerateBossLevel()
     {
