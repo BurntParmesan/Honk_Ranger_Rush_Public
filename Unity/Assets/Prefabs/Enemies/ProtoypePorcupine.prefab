@@ -52,6 +52,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ProtoypePorcupine
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -68,6 +76,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2994131336990712613}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b87385834dd450c4babde906f151be20, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7311762074698504797}
   m_SourcePrefab: {fileID: 100100000, guid: b87385834dd450c4babde906f151be20, type: 3}
 --- !u!1 &7381177234535820692 stripped
 GameObject:
@@ -86,10 +97,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: 6002135608547092860, guid: 15aee328ca3e4e94cb4730834dd0d2e6, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8297860838979010634
-  - rid: 8297860838979010635
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -103,14 +113,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 7381177234535820692}
-    - rid: 8297860838979010635
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 3791439096269418752
-          m_Value1: 763384077995282946
-        Name: Player
-        m_Value: {fileID: 0}
 --- !u!54 &-6628386819195329130
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -181,3 +183,16 @@ NavMeshAgent:
   m_BaseOffset: -0.05
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &7311762074698504797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7381177234535820692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14553580487750f4bb1a1bdc368c1e77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 0}

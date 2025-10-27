@@ -52,6 +52,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: PrototypeBear
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c4c6bc9170dae0d43a658d4a8ac3ad75, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -89,7 +97,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -2646160193507053016, guid: ce9fa0f447330ce48b2216f25ba9e93e, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 2535530428922331136
   m_IsInitialised: 0
@@ -187,3 +195,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14553580487750f4bb1a1bdc368c1e77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 0}

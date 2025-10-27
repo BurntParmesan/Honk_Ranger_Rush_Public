@@ -131,7 +131,11 @@
 // Ver 0.0.33: 11/10/2025: Patrick McLaren
 // + Dash is now in playerClass.cs instead of here
 
-// Ver 0.0.34: 14/10/2025: Michael Vogl
+// Ver 0.0.34: 14/10/2025: Patrick McLaren
+// + Removed all references to dash and implimented them in PlayerClass.cs
+// + Fixed bug with PlayerForwardVector sometimes not facing the direction of the player
+
+// Ver 0.0.35: 14/10/2025: Michael Vogl
 // + Added support for expanded IHealth implementation, with damageData attack management
 
 // File Created: 17/10/2025
@@ -166,6 +170,18 @@
 // +Updated Pickup item logic to work with consumable items
 // +Update health consumable use logic to work with rework
 // +Added two changes into Init() to prevent crashing and issues, search for 0.1.2 to see them, not sure if they should be permanent or not
+//
+// Ver 0.1.4: 23/10/2025: Michael Vogl
+// 0.1.x because there was a major revision!
+// +Removed extraneous code
+// +Added comments to clarify automatic casting
+//
+// Ver 0.1.5: 24/10/2025: Michael Vogl
+// +Replaced WorldItem with ItemObject
+//
+// Ver 0.1.5: 26/10/2025: Michael Vogl
+// +Added dashDistance to make the dash class work after merge
+// +Removed all sorts of Dash Class stuff that was duplicated or throwing errors
 
 using UnityEditor;
 using UnityEngine;
@@ -173,17 +189,15 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.UI;
 using EditorStyles;
-
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
+    //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
     {
         get => (PlayerInstance)base.honkEntity;
         set => base.honkEntity = value;
     }
-
-    public PlayerObject(PlayerInstance mySoul) : base(mySoul) { }
 
     ///                 Variables - Input               ///
 
@@ -228,7 +242,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float AirMaxVertSpeed = 50.0f;
 
     private Rigidbody playerRigidbody;
-    
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
@@ -240,14 +253,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    public float dashDistance = 50.0f;
-
-    public float dashCooldownDuration = 0.75f;
-    private float dashTimer;
     private Vector3 playerForwardVector;
     public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
     private float currentDashingTimer = 0.0f;
     public float dashDuration = 0.5f;
+    public float dashDistance = 1.0f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -264,11 +274,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Item Interaction        ///
 
     //Item Interaction
-    private InputAction interAction;
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
     public Transform playerHand;
-    public WorldItem heldItem;
+    public ItemObject heldItem;
 
     //Temporary UI Stuff for Item Interaction
     //TODO: Replace this with a real UI
@@ -276,7 +285,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Text uiItemText;
     public Text uiPickupPromt;
     public UnityEngine.UI.Image uiItemIcon;
-
 
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
@@ -290,6 +298,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void Init(PlayerInstance instance)
     {
+        base.Init(instance);
+
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
         honkEntity.honkObject = this;
@@ -316,9 +326,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         //Initialize everything
         honkEntity.inventory.Init();
+        playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
-        dashTimer = dashCooldownDuration;
-        playerForwardVector = transform.forward;		groundState = EGroundState.Ground;
+        playerForwardVector = transform.forward;		
+        groundState = EGroundState.Ground;
     }
 
     ///////////////////////////////////////////////////////
@@ -328,6 +339,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public override void Update()
     {
         base.Update();
+        honkEntity.playerClass.Update();
 
         if (honkEntity.primaryEquipped != null)
         {
@@ -344,22 +356,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         
         if (playerVelocity != Vector3.zero)
         {
-            playerForwardVector = playerVelocity.normalized;
+            playerForwardVector = ranger.transform.forward;
             playerForwardVector.y = 0;
         }
-
-        // Draw debug stuff
-        Debug.DrawLine(transform.position, transform.position + playerForwardVector, Color.red);
-        RaycastHit hit;
-        Vector3 dashPosition = transform.position + playerForwardVector*dashDistance;
-        if (Physics.Raycast(transform.position, playerForwardVector, out hit, dashDistance))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(transform.position, dashPosition, Color.green);
-
-        honkEntity.playerClass.Update();
-
+        
         /*
         // Call weapon update for equipped weapons
         try
@@ -398,22 +398,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 break;
             case EGroundState.Disable:
                 break;
-        }
-        //Commented this out and did it through tempMove for the time being (we can undo this after prototype)
-        //tempRotate(new Vector3(moveAction.ReadValue<Vector2>().x, moveAction.ReadValue<Vector2>().y, 0)); 
-        // Handle interaction
-
-        if (dashTimer > 0.0f)
-        {
-            dashTimer -= Time.fixedDeltaTime;
-        }
-        if (currentDashingTimer > 0.0f)
-        {
-            currentDashingTimer -= Time.fixedDeltaTime;
-        }
-        else if (GetComponent<Rigidbody>().isKinematic == true)
-        {
-            GetComponent<Rigidbody>().isKinematic = false;
         }
 
         honkEntity.playerClass.FixedUpdate();
@@ -484,7 +468,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             SetGroundState(EGroundState.Ground);
         }
-
     }
     void MoveRigidbodyOnGround()
     {
@@ -589,13 +572,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || dashTimer > 0.0f)
+        if (!context.ReadValueAsButton())
             return;
 
-        if (context.performed && dashTimer <= 0.0f)
+        if (context.performed)
         {
             honkEntity.playerClass.UseAbility();
-            dashTimer = dashCooldownDuration;
         }
     }
 
@@ -624,8 +606,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 playerUI.ToggleInventory();
             }
         }
-
     }
+
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
         if (!context.ReadValueAsButton())
@@ -786,12 +768,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-           	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+           	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
                 {
                     //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.MyInstance))
+                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
                     {
-                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name + " added to player's inventory");
+                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }
@@ -802,7 +784,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 }
                 else
                 {
-                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition as ConsumableDefinition;
+                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
                     //item is consumable...
                     if (conDef != null)
                     {
@@ -844,8 +826,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         else if (playerInteractionTrigger.ItemPresent())
         {
             uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon;
+            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
         }
         else
         {
@@ -860,9 +842,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (playerInteractionTrigger.ItemPresent())
         {
             uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
+            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
             uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon;
+            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
@@ -1024,11 +1006,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
                 if (myPlayer.PlayerInteractionTrigger.ItemPresent())
                 {
-                    label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.myDefinition.name;
+                    label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
                     EditorGUILayout.LabelField(label);
 
                     Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.MyInstance.myDefinition.icon), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
                 }
                 else
                 {

@@ -27,76 +27,66 @@ public class ItemObject : HonkObject
         get => (ItemInstance)_honkEntity;
         set => _honkEntity = value;
     }
-    public ItemObject(ItemInstance mySoul) : base(mySoul)
-    {
-        honkEntity = mySoul;
-        honkEntity.honkObject = this;
-        Init(mySoul);
-    }
 
     //Initializes the item using data from the itemInstance and spawns the ItemDefinition's prefab
     public void Init(ItemInstance newInstance)
     {
-        honkEntity = newInstance;
+        base.Init(newInstance);
+
+        honkEntity.honkObject = this;
     }
 
     //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object
-    public virtual void Start()
+    public override void Start()
     {
+        base.Start();
         //Initialize honk entity
         if (honkEntity == null)
-        {
-            if (honkEntity != null)
-            {
-                honkEntity = SharedTools.CreateItemInstance(honkEntity.myDefinition);
-            }
-            else
-            {
-                Debug.LogWarning("No default definition has been set for this item (" + gameObject.name + "). What the heck is this thing!?");
-            }
-        }
+            Init(SharedTools.CreateItemInstance(honkEntity.myDefinition));
+    }
 
-        myAnimator = gameObject.GetComponent<Animator>();
+    public override void Update()
+    {
+        base.Update();
     }
 }
 
 #if UNITY_EDITOR
-//Custom editor extension to help set up the item if it's being placed in the world
 [CustomEditor(typeof(ItemObject))]
-public class ItemObjectEditor : Editor
+public class ItemObjectEditor : HonkObjectEditor
 {
+    SerializedProperty honkEntityProp;
+
+    protected virtual void OnEnable()
+    {
+        honkEntityProp = serializedObject.FindProperty("_honkEntity");
+    }
+
     public override void OnInspectorGUI()
     {
-        ItemObject myItemObject = target as ItemObject;
-        DrawDefaultInspector();
+        serializedObject.Update();
 
-        SerializedProperty serializedItemObject = serializedObject.FindProperty("defaultDefinition");
+        base.OnInspectorGUI();
+
+        ItemObject myObj = (ItemObject)target;
 
         if (!EditorApplication.isPlaying)
         {
-            GUILayout.Label("Item Configuration", EditorStyles.editorStyles.headerOne);
-            EditorGUILayout.HelpBox("This item is being placed in the world rather than spawned. Use this area to configure its' item definition. This area will disappear at runtime once the ItemInstance has been created", MessageType.Info);
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Item Configuration", EditorStyles.editorStyles.bold);
 
-            EditorGUILayout.PropertyField(serializedItemObject, new GUIContent("Vector Object"));
+            EditorGUILayout.HelpBox("When dropped into the world, this item will initialize using the defined ItemDefinition.", MessageType.Info);
 
-            if (myItemObject.honkEntity.myDefinition != null && myItemObject.honkEntity == null)
+            if (myObj._InitDefinition != null)
             {
-                EditorGUILayout.Space();
-                EditorGUILayout.LabelField("Item Details", EditorStyles.editorStyles.bold);
-                EditorGUILayout.LabelField("Name: ", myItemObject.honkEntity.myDefinition.name);
+                EditorGUILayout.LabelField("Type:", myObj.honkEntity?.myDefinition?.itemType.ToString());
             }
             else
             {
-                EditorGUILayout.HelpBox("No default definition has been set for this item. What the heck is this thing!? There's no item instance! It doesn't exist!", MessageType.Error);
+                EditorGUILayout.HelpBox("No ItemDefinition assigned! Cannot initialize in world.", MessageType.Error);
             }
-
-            if (GUI.changed)
-            {
-                EditorUtility.SetDirty(myItemObject);
-            }
-
-            serializedObject.ApplyModifiedProperties();
         }
+        serializedObject.ApplyModifiedProperties();
     }
 }
 #endif

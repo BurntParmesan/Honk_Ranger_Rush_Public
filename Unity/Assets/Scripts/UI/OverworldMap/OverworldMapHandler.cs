@@ -1,12 +1,10 @@
+using HonkSceneTools;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using Unity.AppUI.UI;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
-using static TreeEditor.TreeEditorHelper;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 
@@ -58,6 +56,9 @@ using Random = UnityEngine.Random;
 // 25/10/13: FB
 // + Boss icons for the current biome loaded from SO
 //
+// 26/10/13: Michael Vogl
+// + Replaced old scene loading interface with new one after merge
+//
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -96,7 +97,7 @@ public struct SMapData
 // ENodeType
 // all current types of nodes
 public enum ENodeType
-{ 
+{
     NormalCombat,
     EliteCombat,
     Rest,
@@ -104,8 +105,8 @@ public enum ENodeType
     Puzzle,
     Boss,
     Goosed,
-    Closed ,
-    Ranger ,
+    Closed,
+    Ranger,
     MAX
 }
 // ConnectedNodes
@@ -258,7 +259,7 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         //TODO levelGen.m_difficulty  = (Node type + floor number)
-        levelGen.Init(nodeType,currentBiome);
+        levelGen.Init(nodeType, currentBiome);
         levelGen.GenerateLevel();
     }
     public void ToggleMap(ClickEvent clickEvent)
@@ -297,7 +298,7 @@ public class OverworldMapHandler : MonoBehaviour
     void GenerateFloorAreas()
     {
         List<VisualElement> floorList = new List<VisualElement>();
-        for (int i=0;i<floorData.Count ;i++) 
+        for (int i = 0; i<floorData.Count; i++)
         {
             VisualElement floor = new VisualElement();
             floor.name = "Floor"+i;
@@ -313,7 +314,7 @@ public class OverworldMapHandler : MonoBehaviour
         int floorNumb = 0;
         foreach (var floor in floorData)
         {
-            for(int i=0;i<floor.numberOfNodesOnThisFloor ;i++)
+            for (int i = 0; i<floor.numberOfNodesOnThisFloor; i++)
             {
                 //Find node type to use based on Probability Weight
                 int totalNodeWeights = 0;
@@ -335,22 +336,22 @@ public class OverworldMapHandler : MonoBehaviour
                 }
                 //create and add node to the list
                 AddOrUpdateFloorNodeList(floorNodesList, floorNumb, GenerateNodeButton(floorNumb, nodeTypeToUse));
-               
+
                 //enable first floor
                 if (firstFloor)
-                {  
+                {
                     floorNodesList[floorNumb][^1].SetEnabled(true);
-                    
+
                     SetupPulseEffect(floorNodesList[floorNumb][^1]);
                     StartPulseEffect();
-                } 
+                }
             }
             firstFloor=false;
             floorNumb++;
-        }  
+        }
     }
     //Create the node button with all the ajusted styles
-    Button GenerateNodeButton(int floorNumber,ENodeType nodeType)
+    Button GenerateNodeButton(int floorNumber, ENodeType nodeType)
     {
         Button button = new Button();
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
@@ -371,7 +372,7 @@ public class OverworldMapHandler : MonoBehaviour
                 }
             }
         }
-        
+
         button.style.backgroundColor = new Color(0, 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
@@ -381,11 +382,11 @@ public class OverworldMapHandler : MonoBehaviour
         button.style.position = new StyleEnum<Position>(Position.Relative);
         button.pickingMode = PickingMode.Position;
         nodeArea.Q<VisualElement>("Floor"+ floorNumber).Add(button);
-        
+
         return button;
     }
     //move nodes around the map within the floor area to make it less grid like
-    void AjustNodePOS(GeometryChangedEvent geoChangeEvent,VisualElement floor)
+    void AjustNodePOS(GeometryChangedEvent geoChangeEvent, VisualElement floor)
     {
         floor.UnregisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS);
         UQueryBuilder<Button> nodes = floor.Query<Button>();
@@ -430,12 +431,12 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
         //always connect second last floor to last floor (boss)
-        if(!(floorNodesList.Count-2<0))
-        foreach (var node in floorNodesList[floorNodesList.Count - 2])
-        {
-            CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
-            connectedNodesList.Add(ConnectNodes(node, floorNodesList[floorNodesList.Count - 1][0], cle));
-        }
+        if (!(floorNodesList.Count-2<0))
+            foreach (var node in floorNodesList[floorNodesList.Count - 2])
+            {
+                CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
+                connectedNodesList.Add(ConnectNodes(node, floorNodesList[floorNodesList.Count - 1][0], cle));
+            }
         //add lines to UI
         foreach (var connectedNodes in connectedNodesList)
         {
@@ -457,7 +458,7 @@ public class OverworldMapHandler : MonoBehaviour
                         Debug.Log("Enable : " + connectedNodes.connectedNode2.name);
                         connectedNodes.connectedNode2.SetEnabled(true);
                         SetupPulseEffect(connectedNodes.connectedNode2);
-                    } 
+                    }
                 }
                 else if (playerLocationNode == connectedNodes.connectedNode2)
                 {
@@ -521,7 +522,7 @@ public class OverworldMapHandler : MonoBehaviour
         }
     }
     //Event when node is clicked
-    void OnNodeClickHandler(Button node,ENodeType nodeType)
+    void OnNodeClickHandler(Button node, ENodeType nodeType)
     {
         closedNodes.Add(node);
         currentNodeType = nodeType;
@@ -534,7 +535,7 @@ public class OverworldMapHandler : MonoBehaviour
                 {
                     playerLocationNode.iconImage = noded.nodeIcon.texture;
                     playerLocationNode.name = ENodeType.Closed.ToString();
-                    
+
                     break;
                 }
             }
@@ -552,7 +553,7 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
         //disable all buttons
-        foreach (var (floor,nodeList) in floorNodesList)
+        foreach (var (floor, nodeList) in floorNodesList)
         {
             foreach (var nodeToDisable in nodeList)
             {
@@ -581,7 +582,7 @@ public class OverworldMapHandler : MonoBehaviour
         floorDictionary[key].Add(value);
     }
     //create ConnectedNodes, helps track which nodes are connected and the line it uses
-    ConnectedNodes ConnectNodes(Button node1,Button node2, CustomLineElement line)
+    ConnectedNodes ConnectNodes(Button node1, Button node2, CustomLineElement line)
     {
         ConnectedNodes cn = new ConnectedNodes();
         cn.connectedNode1 = node1;
@@ -592,7 +593,7 @@ public class OverworldMapHandler : MonoBehaviour
     //add pulse effect to node
     void SetupPulseEffect(Button node)
     {
-        if(!hasPulseEffectRegistered.Contains(node)) 
+        if (!hasPulseEffectRegistered.Contains(node))
         {
             node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
             hasPulseEffectRegistered.Add(node);
@@ -610,12 +611,12 @@ public class OverworldMapHandler : MonoBehaviour
                     paperMap.schedule.Execute(() => node.ToggleInClassList("PulseEffect")).StartingIn(100);
                 }
             }
-        } 
+        }
     }
     //reset map to default
-    void ResetMap() 
+    void ResetMap()
     {
-        if(floorNodesList!=null)
+        if (floorNodesList!=null)
             floorNodesList.Clear();
         if (nodeArea != null)
             nodeArea.Clear();
@@ -631,13 +632,13 @@ public class OverworldMapHandler : MonoBehaviour
         rangerActive = false;
         if (floorNodesList != null)
             floorNodesList.Clear();
-        if(connectedNodesList != null)
+        if (connectedNodesList != null)
             connectedNodesList.Clear();
         if (hasPulseEffectRegistered != null)
             hasPulseEffectRegistered.Clear();
         if (closedNodes != null)
             closedNodes.Clear();
-        if(gooseLine != null)
+        if (gooseLine != null)
             gooseLine.style.width = defaultGooseLineWeight;
         currentNodeType = ENodeType.NormalCombat;
     }
@@ -649,7 +650,8 @@ public class OverworldMapHandler : MonoBehaviour
         foreach (var time in paperMap.resolvedStyle.transitionDuration)
         {
             animTime = time.value;
-        };
+        }
+        ;
         yield return new WaitForSeconds(animTime);
         UpdateLinePositions();
         foreach (var connectedNodes in connectedNodesList)
@@ -669,7 +671,7 @@ public class OverworldMapHandler : MonoBehaviour
             animTime = time.value;
         }
         yield return new WaitForSeconds(animTime);
-        GameManager gm= GameObject.FindFirstObjectByType<GameManager>();
-        gm.LoadScene(gm.sceneGame); 
+        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
+        gm.LoadScene(HonkScenes.Game);
     }
 }

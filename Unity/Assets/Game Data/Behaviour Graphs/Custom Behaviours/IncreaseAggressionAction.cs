@@ -10,6 +10,9 @@ using Unity.Properties;
 //
 // Ver 0.01: 06/10/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 22/10/2025: Michael Vogl
+// + Replaced EnemyInstance with EnemyObject.honkEntity
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
@@ -21,7 +24,7 @@ public partial class IncreaseAggressionAction : Action
 
     protected override Status OnStart()
     {
-        instance = Agent.Value.GetComponent<EnemyInstance>();
+        instance = Agent.Value.GetComponent<EnemyObject>().honkEntity;
         return Status.Running;
     }
 

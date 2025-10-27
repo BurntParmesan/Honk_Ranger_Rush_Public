@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -11,6 +12,9 @@ using UnityEngine.UIElements;
 // Ver. 0.02: 22/09/2025: F�lix Turgeon
 // +Added conversion for health bar, needs support for maximum health
 // -Disabled most converters as they're no longer compatible
+//
+// Ver. 0.03: 26/10/2025: Michael Vogl
+// +Replaced GetHealth and GetMaxHealth with entityStats.whatever
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -26,12 +30,20 @@ public class GameUIConverters
         // Add converters to the converter group
         HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleLength)(Length.Percent(Mathf.Clamp((((float)input.GetHealth()) / ((float)input.playerClass.player.entityStats.healthMax)*100.0f),0.0f,100.0f)));
+            return (StyleLength)(Length.Percent(((float)input.entityStats.health / (float)input.entityStats.healthMax)*100.0f));
         });
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
 
+        var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
 
+        // Add converters to the converter group
+        LoadingScreenAsyncOperationGroup.AddConverter((ref UnityEngine.AsyncOperation input) =>
+        {
+            return (StyleLength)Length.Percent(input.progress * 100.0f);
+        });
+
+        ConverterGroups.RegisterConverterGroup(LoadingScreenAsyncOperationGroup);
         // Create a converter group
         //var AbilityGroup = new ConverterGroup("IsAbilityReady");
 

@@ -33,24 +33,35 @@
 // +Removed myDefinition
 // +Added override for myDefinition, which will return myDefinition casted as an ItemDefinition automatically
 
+// Ver. 0.0.9: 23/10/2025: Michael Vogl
+// +Added nullable tag
+// +Added comments to mirror other instance structures
+// +Enabled nullable for this script
+
+#nullable enable
 using UnityEngine;
 using ItemsGeneric;
 using static PlayerObject;
 [System.Serializable]
 public class ItemInstance : HonkCore
 {
-    //Override myDefinition in HonkCore. When this object's myDefinition is returned, it'll be casted to an ItemDefinition automatically
+    ///                 Base Class Overrides            ///
+    //Automatically cast myDefinition as an ItemDefinition
     public new ItemDefinition myDefinition
     {
         get => (ItemDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
 
+    //ItemObject to maintain parity with other instance types
     public ItemObject? honkObject { get; set; } = null;
+
+    ///                 Additional item Data            ///
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
     public GameObject Owner;
-    virtual public void Use(GameObject target = null) { }
+
+    virtual public void Use(GameObject? target = null) { }
 
     virtual public void Use() 
     { 

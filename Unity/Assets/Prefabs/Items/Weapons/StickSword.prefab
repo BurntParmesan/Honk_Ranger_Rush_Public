@@ -64,7 +64,10 @@ PrefabInstance:
       addedObject: {fileID: 1703894328601113703}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 346328b5fee0c0849a189415f4926ff9, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2396139104952794373}
+      addedObject: {fileID: 5972652182178758897}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 346328b5fee0c0849a189415f4926ff9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3144840638548564444}
   m_SourcePrefab: {fileID: 100100000, guid: 346328b5fee0c0849a189415f4926ff9, type: 3}
 --- !u!1 &2840926355350963113 stripped
 GameObject:
@@ -96,7 +99,7 @@ Rigidbody:
   m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 126
   m_CollisionDetection: 0
 --- !u!65 &1703894328601113703
 BoxCollider:
@@ -119,7 +122,29 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.043199264, y: 0.6348838, z: 0.036171317}
   m_Center: {x: 0.0048574544, y: 0.20391294, z: -0.0030614845}
---- !u!114 &2396139104952794373
+--- !u!95 &5972652182178758897
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2840926355350963113}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: dd4b52e3f831c2747a15fdcb81cc27a5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3144840638548564444
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -128,7 +153,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 2840926355350963113}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0035a050b156c8c4998d2ad943abff3a, type: 3}
+  m_Script: {fileID: 11500000, guid: 732fc1f7a819a834b90ea2104a1eeda0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  defaultDefinition: {fileID: 11400000, guid: 394e1fc4ca2b79c408405c522ac01c12, type: 2}
+  _InitDefinition: {fileID: 11400000, guid: 394e1fc4ca2b79c408405c522ac01c12, type: 2}
+  myAnimator: {fileID: 5972652182178758897}

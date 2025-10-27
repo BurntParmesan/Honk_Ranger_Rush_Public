@@ -17,7 +17,11 @@
 // + Renamed ItemTools to SharedTools
 // + Renamed ItemTools to SharedTools
 // + Moved InstanceTools to its own script
+//
+// Ver. 0.05: 23/10/2025: Michael Vogl
+// + Removed references to WorldItem, switching them over to ItemObject after the refactor
 
+#nullable enable
 using EditorStyles;
 using System.Collections.Generic;
 using UnityEditor;
@@ -74,7 +78,7 @@ public class ItemSpawner : MonoBehaviour
     //Internal function which creates the ItemInstance and spawns the item
     private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
     {
-        ItemInstance newItem = SharedTools.CreateItemInstance(item);
+        ItemInstance newItemInstance = SharedTools.CreateItemInstance(item);
 
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
@@ -83,8 +87,8 @@ public class ItemSpawner : MonoBehaviour
         if (itemRotation == default(Quaternion))
             itemRotation = transform.rotation;
 
-        WorldItem spawnedItem = Instantiate(newItem.myDefinition.prefab, itemPosition, itemRotation).GetComponent<WorldItem>();
-        spawnedItem.Init(newItem);
+        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation).GetComponent<ItemObject>();
+        spawnedItem.Init(newItemInstance);
     }
 
     //////////////////////////////////////////////////////////
