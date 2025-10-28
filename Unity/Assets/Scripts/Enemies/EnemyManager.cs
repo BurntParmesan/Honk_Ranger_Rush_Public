@@ -28,7 +28,10 @@ using UnityEngine.AI;
 //
 // Ver 0.07: 07/10/2025: Thomas Rozon
 // + Fixed the issue of enemies spanwing on entry and exit tiles
-
+//
+// Ver 0.09: 27/10/2025: Filipe Botelho
+// + changed the Instantiate of enemies from tile.transform into tile.transform.position,Quaternion.identity so they don't scale with the tile size
+//
 public class EnemyManager : MonoBehaviour
 {
     //public List<GameObject> spawnPositions = new List<GameObject>();
@@ -88,17 +91,17 @@ public class EnemyManager : MonoBehaviour
 
                 if (temp % 3 == 0)
                 {
-                    tempGO = Instantiate(rabbitPrefab, tile.transform);
+                    tempGO = Instantiate(rabbitPrefab,tile.transform.position, Quaternion.identity);
                 }
 
                 else if (temp % 3 == 1)
                 {
-                    tempGO = Instantiate(porcupinePrefab, tile.transform);
+                    tempGO = Instantiate(porcupinePrefab, tile.transform.position, Quaternion.identity);
                 }
 
                 else if (temp % 3 == 2)
                 {
-                    tempGO = Instantiate(bearPrefab, tile.transform);
+                    tempGO = Instantiate(bearPrefab, tile.transform.position, Quaternion.identity);
                 }
 
                 enemies.Add(tempGO);

@@ -77,7 +77,9 @@ public struct TileSide
 public class LevelTile : MonoBehaviour
 {
 
-    public float TileSize = 10;
+    //public float TileSize = 20;
+    public float TileSize { get; set; }
+    public Vector3 TileScale { get; set; }
 
     TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North, JointType = ETileJointType.None };
     TileSide EastSide = new TileSide { Direction = ETileJointDirection.East, JointType = ETileJointType.None };
@@ -504,7 +506,7 @@ public class LevelTile : MonoBehaviour
         EastSide = tile.EastSide;
         SouthSide = tile.SouthSide;
         WestSide = tile.WestSide;
-
+        TileScale = tile.TileScale;
 
         TileType = tile.TileType;
 
@@ -559,14 +561,11 @@ public class LevelTile : MonoBehaviour
     }
     public STileBoundaryData CreateTileBoundary(GameObject roomTile)
     {
-        return CreateTileBoundary(roomTile, new Vector3(1,1,1));
-    }
-    public STileBoundaryData CreateTileBoundary(GameObject roomTile, Vector3 tileScale)
-    {
         STileBoundaryData boundaryData = new STileBoundaryData();
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
         boundaryData.tile = roomTile;
-        boundaryData.tileScale = tileScale;
+        boundaryData.tileScale = TileScale;
+        boundaryData.tileSize = TileSize;
         if (NorthSide.JointType == ETileJointType.None || NorthSide.JointType == ETileJointType.Entrance || NorthSide.JointType == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());

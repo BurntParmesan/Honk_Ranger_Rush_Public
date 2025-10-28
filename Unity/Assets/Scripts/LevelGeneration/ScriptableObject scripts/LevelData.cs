@@ -7,7 +7,10 @@
 //
 // Ver. 0.02: 17/10/2025: Samuel Hogan
 // + added min and max BranchTurnCount variables
-
+//
+// Ver. 0.0.6 10/27/2025: Filipe Botelho
+// +Added tileScale
+//
 
 using UnityEngine;
 
@@ -15,6 +18,8 @@ using UnityEngine;
 
 public class LevelData : ScriptableObject
 {
+    public Vector3 tileScale;
+
     public uint minTileCount = 7;
     public uint maxTileCount = 15;
 

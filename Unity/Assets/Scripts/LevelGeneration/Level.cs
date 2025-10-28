@@ -38,8 +38,11 @@ using System.Collections.Generic;
 //
 // Ver. 0.09: 15/10/2025: Samuel Hogan
 // + Changed Tiles from an array to a list
-
-
+//
+// Ver. 0.1: 27/10/2025: Filipe Botelho
+// + had to divide tileSize by 2 in PositionTiles
+// - removed tile scaling in PositionTiles it will be handled by TileGenerator before object are on the tiles
+//
 
 public class Level : MonoBehaviour
 {
@@ -103,9 +106,10 @@ public class Level : MonoBehaviour
     //    return true;
     //}
 
-    public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
+    public void PositionTiles(LevelGenerator origin, float tileScale)
     {
-        float Offset = Tiles[0].TileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
+        float tileSize = Tiles[0].TileSize / 2; //TODO this needs more testing
+        float Offset = tileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
         foreach (var Tile in Tiles)
         {
             //Tile.transform.position = 
@@ -114,10 +118,10 @@ public class Level : MonoBehaviour
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (Tile.GetMapXPos() * Tile.TileSize * tileScale) - Offset;
-            worldPos.z = worldPos.z + (Tile.GetMapZPos() * Tile.TileSize * tileScale) - Offset;
+            worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
+            worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
 
-            Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+            //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
             if(DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;

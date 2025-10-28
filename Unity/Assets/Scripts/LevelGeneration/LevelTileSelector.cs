@@ -53,7 +53,12 @@ using UnityEngine;
 // Ver. 0.12: 18/10/2025: Filipe Botelho
 // + created UpdateOpeningList to make it easier to create a list of openings for room creation
 //
-
+// Ver. 0.13: 20/10/2025: Samuel Hogan
+// - Removed ChooseLevelTile function as it is no longer used
+//
+// Ver. 0.14: 27/10/2025: Filipe Botelho
+// + CalculatePrefabSize to calculate the tile size vs manualy entering the value
+//
 public class LevelTileSelector : MonoBehaviour
 {
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
@@ -82,17 +87,6 @@ public class LevelTileSelector : MonoBehaviour
     void Update()
     {
 
-    }
-
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
-    {
-        LevelTile levelTile = new LevelTile();
-
-        levelTile.SetTileType(tileType);
-
-        levelTile.SetOrientation(orientation);
-
-        return levelTile;
     }
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
@@ -145,7 +139,8 @@ public class LevelTileSelector : MonoBehaviour
 
         LevelTile LT = levelTile.GetComponent<LevelTile>();
         if (LT != null)
-        { 
+        {
+            tile.TileSize = CalculatePrefabSize(levelTilePrefab).x;//can be moved to Start if load time is to long
             LT.SetTile(tile);
         }
 
@@ -178,6 +173,8 @@ public class LevelTileSelector : MonoBehaviour
                 LevelTile LT;
                 if (levelTile.TryGetComponent<LevelTile>(out LT))
                 {
+                    LT.TileScale = tileScale;
+                    LT.TileSize = CalculatePrefabSize(RoomTilePrefab).x;//can be moved to Start if load time is to long
                     //set all sides open at first
                     LT.SetNorthSide(ETileJointType.TileToTile);
                     LT.SetSouthSide(ETileJointType.TileToTile);
@@ -228,7 +225,7 @@ public class LevelTileSelector : MonoBehaviour
                             } 
                         }
                     }
-                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile,tileScale));
+                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile));
                 }
             }
         }
@@ -266,5 +263,22 @@ public class LevelTileSelector : MonoBehaviour
         {
             dictionaryToAddTO.Add(new Vector2(tileIndexfrom2DList.x,tileIndexfrom2DList.y), new List<ETileBoundaryCardinal>() { cardinalToOpen });
         }
+    }
+    Vector3 CalculatePrefabSize(GameObject objectToCalc)
+    {
+        Vector3 size = new Vector3();
+        GameObject tempGO = Instantiate(objectToCalc, transform.position, objectToCalc.transform.rotation, transform);
+        Vector3 newScale = new Vector3
+            (
+                (1 / transform.localScale.x) * tempGO.transform.localScale.x,
+                (1 / transform.localScale.y) * tempGO.transform.localScale.y,
+                (1 / transform.localScale.z) * tempGO.transform.localScale.z
+            );
+
+        tempGO.transform.localScale = newScale;
+        Renderer prefabRenderer = tempGO.GetComponentInChildren<Renderer>();
+        size = prefabRenderer.bounds.size;
+        Destroy(tempGO);
+        return size;
     }
 }
