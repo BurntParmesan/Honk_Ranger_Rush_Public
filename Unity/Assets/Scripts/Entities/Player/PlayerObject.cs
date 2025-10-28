@@ -611,17 +611,22 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 goalRotateDir = playerRigidbody.linearVelocity;
         goalRotateDir.y = 0.0f;
 
-        if (goalRotateDir.sqrMagnitude < rotationSpeed * rotationSpeed)
-        {
-            Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
-            controlRotation.x = 0.0f;
+        //if (goalRotateDir.sqrMagnitude < rotationSpeed * rotationSpeed)
+        //{
+        //    Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+        //    controlRotation.x = 0.0f;
 
-            goalRotateDir = Quaternion.Euler(controlRotation) * Vector3.forward;
-            goalRotateDir.y = 0.0f;
-        }
+        //    goalRotateDir = Quaternion.Euler(controlRotation) * Vector3.forward;
+        //    goalRotateDir.y = 0.0f;
+        //}
+
 
         Debug.DrawLine(transform.position, transform.position + transform.forward * 10, Color.red);
-        Debug.DrawLine(myCameraController.transform.position, myCameraController.transform.position + myCameraController.transform.forward * 10, Color.black);
+        Debug.DrawLine(transform.position, transform.position + playerRigidbody.linearVelocity * 10, Color.black);
+
+        //transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+
+
 
         Vector3 newRotateDir = MathUtils.SlerpTo(
             rotationSpeed,
@@ -658,8 +663,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
-        Vector3 moveAccel = movementVector;
-        moveAccel = transform.TransformDirection(moveAccel);
+        Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+        controlRotation.x = 0.0f;
+
+        Vector3 moveAccel = Quaternion.Euler(controlRotation) * movementVector;
+
         return moveAccel;
     }
 
