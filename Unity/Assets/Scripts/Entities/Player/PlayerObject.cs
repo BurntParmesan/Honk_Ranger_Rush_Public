@@ -186,12 +186,13 @@
 // Ver 0.1.7: 27/10/2025: Daniel Azevedo
 // + Moved all dash stuff into dash class
 
+using EditorStyles;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
-using EditorStyles;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
@@ -249,9 +250,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
     [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    private Vector3 playerForwardVector;
-    public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
-
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
@@ -322,7 +320,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         honkEntity.inventory.Init();
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
-        playerForwardVector = transform.forward;
     }
 
     ///////////////////////////////////////////////////////
@@ -345,19 +342,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         CallHoldableButtonActions();
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-
-        /*
-        // Call weapon update for equipped weapons
-        try
-		{
-            WeaponInstance weaponInstance = new WeaponInstance(honkEntity.playerInventory.slotA.StoredItem().myDefinition, honkEntity.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-			honkEntity.playerInventory.slotA.StoredItem()?.Use();
-        }
-        */
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -624,23 +608,45 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     void RotateRigidbody()
     {
-        if (moveVector != Vector3.zero)
+        Vector3 goalRotateDir = playerRigidbody.linearVelocity;
+        goalRotateDir.y = 0.0f;
+
+        if (goalRotateDir.sqrMagnitude < rotationSpeed * rotationSpeed)
         {
-            // Grabs the current camera and finds its y-rotation
-            float cameraAngle = myCameraController.transform.rotation.eulerAngles.y;
-            // Grabs the directional vector based on the player's input
-            float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
-            // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+            Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+            controlRotation.x = 0.0f;
 
-            // Then we also adjust the rotation of the ranger object via the moveVector
-            //playerModel.transform.rotation = Quaternion.Slerp(playerModel.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-
-            //transform.rotation = Quaternion.LookRotation(newRotateDir);
-            //Vector3 rotation = moveVector;
-            //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-            //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
+            goalRotateDir = Quaternion.Euler(controlRotation) * Vector3.forward;
+            goalRotateDir.y = 0.0f;
         }
+
+        Debug.DrawLine(transform.position, transform.position + transform.forward * 10, Color.red);
+        Debug.DrawLine(myCameraController.transform.position, myCameraController.transform.position + myCameraController.transform.forward * 10, Color.black);
+
+        Vector3 newRotateDir = MathUtils.SlerpTo(
+            rotationSpeed,
+            transform.forward,
+            goalRotateDir,
+            Time.fixedDeltaTime
+            );
+
+        transform.rotation = Quaternion.LookRotation(newRotateDir);
+
+        //// Grabs the current camera and finds its y-rotation
+        //float cameraAngle = myCameraController.transform.rotation.eulerAngles.y;
+        //// Grabs the directional vector based on the player's input
+        //float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
+        //// When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
+        //transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+
+        // Then we also adjust the rotation of the ranger object via the moveVector
+        //playerModel.transform.rotation = Quaternion.Slerp(playerModel.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
+
+        //transform.rotation = Quaternion.LookRotation(newRotateDir);
+        //Vector3 rotation = moveVector;
+        //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
+        //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
+
     }
 
     void ApplyVelocity()
