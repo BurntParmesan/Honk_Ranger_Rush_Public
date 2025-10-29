@@ -5,7 +5,7 @@ using UnityEngine;
 public class TerrainScriptableObject : ScriptableObject
 {
     [Header("Enviroment Assests")]
-    public List<SEnviromentData> enviromentData;
+    public List<STerrainEnviroment> enviromentData;
     public List<SUniqueEnviromentData> uniqueEnviromentData;
     [Header("Hill Settings")]
     public AnimationCurve hillSlopes;
