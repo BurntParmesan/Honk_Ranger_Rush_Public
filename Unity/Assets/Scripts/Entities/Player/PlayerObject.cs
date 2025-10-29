@@ -185,6 +185,8 @@
 
 // Ver 0.1.7: 27/10/2025: Daniel Azevedo
 // + Moved all dash stuff into dash class
+// - Removed air movement code
+// - Removed GetComponents called in Update
 
 using EditorStyles;
 using UnityEditor;
@@ -608,50 +610,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     void RotateRigidbody()
     {
+        //TODO Add support for mouse click to cast a ray and rotate the player to the click point
+
+        //Get the player's velocity
         Vector3 goalRotateDir = playerRigidbody.linearVelocity;
         goalRotateDir.y = 0.0f;
-
-        //if (goalRotateDir.sqrMagnitude < rotationSpeed * rotationSpeed)
-        //{
-        //    Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
-        //    controlRotation.x = 0.0f;
-
-        //    goalRotateDir = Quaternion.Euler(controlRotation) * Vector3.forward;
-        //    goalRotateDir.y = 0.0f;
-        //}
-
-
-        Debug.DrawLine(transform.position, transform.position + transform.forward * 10, Color.red);
-        Debug.DrawLine(transform.position, transform.position + playerRigidbody.linearVelocity * 10, Color.black);
-
-        //transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-
-
-
-        Vector3 newRotateDir = MathUtils.SlerpTo(
-            rotationSpeed,
-            transform.forward,
-            goalRotateDir,
-            Time.fixedDeltaTime
-            );
-
+        //Move the players forward transform to the velocity
+        transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+        //Set new rotate dir
+        Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+        //Set the player's rotation
         transform.rotation = Quaternion.LookRotation(newRotateDir);
-
-        //// Grabs the current camera and finds its y-rotation
-        //float cameraAngle = myCameraController.transform.rotation.eulerAngles.y;
-        //// Grabs the directional vector based on the player's input
-        //float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
-        //// When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-        //transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-
-        // Then we also adjust the rotation of the ranger object via the moveVector
-        //playerModel.transform.rotation = Quaternion.Slerp(playerModel.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-
-        //transform.rotation = Quaternion.LookRotation(newRotateDir);
-        //Vector3 rotation = moveVector;
-        //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-        //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
-
     }
 
     void ApplyVelocity()
@@ -663,11 +632,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
+        //Taken from Konstantin's Unity player movement
+
+        //Get the camera rotation
         Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+        //Only rotate on the y
         controlRotation.x = 0.0f;
-
+        //Adapt the move accelleration to have the camera's rotation in the direction of player movement
         Vector3 moveAccel = Quaternion.Euler(controlRotation) * movementVector;
-
+        //Return the new direction (and we will add force to the player in that direction)
         return moveAccel;
     }
 
