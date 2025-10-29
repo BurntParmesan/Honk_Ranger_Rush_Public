@@ -99,7 +99,7 @@ public class DashClass : PlayerClass
         {
             dashTimer -= Time.fixedDeltaTime;
         }
-        Debug.Log("Dash Timer: " + dashTimer);
+        //Debug.Log("Dash Timer: " + dashTimer);
 
         RaycastHit hit;
         Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * dashDistance;

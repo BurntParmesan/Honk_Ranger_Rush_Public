@@ -17,33 +17,33 @@
 // +Added custom arguments to default constructor
 // +Commented the stats so we understand what is and is not a percentage
 
-// Ver 0.0.6: 16/09/2025: Michael Vogl
+// Ver 0.0.6: 16/10/2025: Michael Vogl
 // +Refactored UpdateDamageData() function and moved it into EntityStats
 // +Forced IStats implementations to include an EntityStats
 // +Added DamageData to EntityStats class
 
-// Ver 0.0.7: 17/09/2025: Michael Vogl
+// Ver 0.0.7: 17/10/2025: Michael Vogl
 // +Added enum for Item Types so that it can be accessed and expanded from anywhere
 
-// Ver 0.0.8: 17/09/2025: Michael Vogl
+// Ver 0.0.8: 17/10/2025: Michael Vogl
 // +Moved setter with Mathf.Clamp for health into it's own function called by the setter
 
-// Ver 0.0.9: 17/09/2025: Michael Vogl
+// Ver 0.0.9: 17/10/2025: Michael Vogl
 // +Fixed Stack Overflow by making private variables for the getter/setter. It was recursively calling it's own getter to get it's getter
 
-// Ver 0.0.10: 22/09/2025: Michael Vogl
+// Ver 0.0.10: 22/10/2025: Michael Vogl
 // +Migrated E_WeaponRangeType from WeaponInstance to SharedMisc.cs
 // +Removed the underscore in EWeaponRangeType
 
-// Ver 0.0.11: 23/09/2025: Michael Vogl
+// Ver 0.0.11: 23/10/2025: Michael Vogl
 // +Added CreateEnemyInstance function to SharedTools
 // +Updated all SharedTools instance creators to require a definition
 
-// Ver 0.0.12: 24/09/2025: Michael Vogl
+// Ver 0.0.12: 24/10/2025: Michael Vogl
 // +Added EHonkScene enum for better scene loading
 // +Wrote new HonkSceneTools static class to replace old borked scene loading interface
 
-// Ver 0.0.13: 26/09/2025: Michael Vogl
+// Ver 0.0.13: 26/10/2025: Michael Vogl
 // +Unified ClassColour and EPLayerClassType into one beautiful class
 // +Added a spiffy getter for class colours
 // +Added an extra spiffy getter for class type scripts
@@ -53,6 +53,9 @@
 // +Adjusted the tab stops of the settings getter setters so they're neat
 // +Made switch statements really good-looking and neat by adding default and making them inline
 // +Relaigned everything
+
+// Ver 0.0.14: 27/10/2025: Michael Vogl
+// +Added CreateWeaponInstance function for parity with the other instances
 
 using System;
 using System.Collections.Generic;
@@ -120,6 +123,11 @@ namespace InstanceTools
         public static ItemInstance CreateItemInstance(ItemDefinition itemDefinition)
         {
             return new ItemInstance(itemDefinition);
+        }
+
+        public static WeaponInstance CreateWeaponInstance(WeaponDefinition weaponDefinition)
+        {
+            return new WeaponInstance(weaponDefinition);
         }
 
         public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition, PlayerClassScriptableObject playerClass)
