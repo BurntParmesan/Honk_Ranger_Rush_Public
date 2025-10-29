@@ -141,7 +141,7 @@ public class WeaponInstance : ItemInstance
 
     override public void UpdateItem()
     {
-        Debug.Log("Update");
+        //Debug.Log("Update");
         if (state == EWeaponState.Resting)
         {
             //Debug.Log("Rest");

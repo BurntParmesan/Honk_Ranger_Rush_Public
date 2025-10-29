@@ -28,16 +28,21 @@ public class WeaponObject : ItemObject
         base.Update();
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(UnityEngine.Collider other)
     {
-
+        
         // Check if the thing you hit is an entity
         HonkObject otherEntity;
-        if (collision.gameObject.TryGetComponent<HonkObject>(out otherEntity))
+        if (other.gameObject.TryGetComponent<HonkObject>(out otherEntity))
         {
             if (otherEntity.honkEntity is PlayerInstance)
             {
                 honkEntity.OnHitTarget(otherEntity.honkEntity);
+            }
+            else if (otherEntity.honkEntity is EnemyInstance)
+            {
+                honkEntity.OnHitTarget(otherEntity.honkEntity);
+                Debug.Log("Hit Enemy!");
             }
         }
     }
