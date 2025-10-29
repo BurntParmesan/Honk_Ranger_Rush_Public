@@ -117,8 +117,15 @@ using static UnityEngine.UI.GridLayoutGroup;
 // Ver. 0.26: 20/10/2025: Samuel Hogan
 // + Fixed bug where corners did not cache themselves properly
 //
+// Ver. 0.27: 27/10/2025: Samuel Hogan
+// + Implemented turning branches
+//
+// Ver. 0.28: 29/10/2025: Samuel Hogan
+// + Changed "Branch" struct name to "SBranch"
+// + Changed "LevelTypes" struct name to "SLevelTypes"
+//
 //TODO boss terrain
-public struct Branch
+public struct SBranch
 {
     public bool isCriticalPath;
     public List<bool> turns;
@@ -127,11 +134,9 @@ public struct Branch
 }
 
 
-
-
 //data for the node type and the SO LevelData
 [System.Serializable]
-public struct LevelTypes
+public struct SLevelTypes
 {
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public LevelData levelData;
@@ -154,7 +159,7 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
     [SerializeField] GameObject RestLevelTerrainPrefab;
 
-    public List<LevelTypes> levelTypesList = new List<LevelTypes>();
+    public List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
 
@@ -399,9 +404,9 @@ public class LevelGenerator : MonoBehaviour
 
         int temp_randomizationIterations = 0;
 
-        List<Branch> branches = new List<Branch>();
+        List<SBranch> branches = new List<SBranch>();
 
-        Branch criticalPath = new Branch();
+        SBranch criticalPath = new SBranch();
         criticalPath.isCriticalPath = true;
         criticalPath.turns = new List<bool>();
         criticalPath.branchPositions = new List<bool>();
@@ -496,7 +501,7 @@ public class LevelGenerator : MonoBehaviour
         {
             if (criticalPath.branchPositions[i])
             {
-                Branch newBranch = new Branch();
+                SBranch newBranch = new SBranch();
                 newBranch.isCriticalPath = false;
                 newBranch.turns = new List<bool>();
                 newBranch.branchPositions = new List<bool>();
@@ -650,7 +655,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    void ShuffleBoolDeck(ref Branch branch, int numTrues, int numFalses, bool isTurns = true)
+    void ShuffleBoolDeck(ref SBranch branch, int numTrues, int numFalses, bool isTurns = true)
     {
         //ref List<bool> targetList = ref ((isTurns) ? branch.turns : branch.branches);
 
@@ -740,7 +745,7 @@ public class LevelGenerator : MonoBehaviour
         //branch.turns.Add(false); // represents the exit tile
     }
 
-    public bool CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
+    public bool CacheCriticalPath(ref Level level, ref SBranch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
     {
         // int branchOffPosition, Branch parentBranch
         bool success = false;
@@ -1021,7 +1026,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
+    public bool CacheBranchOffOf(ref Level level, ref SBranch newBranch, ETileJointDirection direction, ref SBranch parentBranch, int originTileIndex)
     {
 
         int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
