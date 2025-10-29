@@ -12,7 +12,7 @@ public class PlayerDamager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        instance = new WeaponInstance(weaponDef, weaponDef);
+        instance = new WeaponInstance(weaponDef);
         instance.SetOwner(this.gameObject);
         damageData = new DamageData(instance);
     }

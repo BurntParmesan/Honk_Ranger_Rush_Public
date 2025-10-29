@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -51,7 +50,11 @@ using UnityEngine;
 // Ver. 0.11: 16/10/2025: Filipe Botelho
 // - removed overloaded ChooseLevelTilePrefab
 //
-
+// Ver. 0.12: 18/10/2025: Filipe Botelho
+// + created UpdateOpeningList to make it easier to create a list of openings for room creation
+//
+// Ver. 0.13: 20/10/2025: Samuel Hogan
+// - Removed ChooseLevelTile function as it is no longer used
 
 public class LevelTileSelector : MonoBehaviour
 {
@@ -67,8 +70,8 @@ public class LevelTileSelector : MonoBehaviour
     public GameObject LevelExitPrefab;
 
     Level level;
-    public void SetLevel(Level level) { this.level = level; }
-    public Level GetLevel() { return level; }
+    public void SetLevel (Level level) {  this.level = level; }
+    public Level GetLevel () { return level; }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -83,16 +86,16 @@ public class LevelTileSelector : MonoBehaviour
 
     }
 
-    public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
-    {
-        LevelTile levelTile = new LevelTile();
+    //public LevelTile ChooseLevelTile(ETileType tileType, int orientation = 0) // NOT YET IMPLEMENTED
+    //{
+    //    LevelTile levelTile = new LevelTile();
 
-        levelTile.SetTileType(tileType);
+    //    levelTile.SetTileType(tileType);
 
-        levelTile.SetOrientation(orientation);
+    //    levelTile.SetOrientation(orientation);
 
-        return levelTile;
-    }
+    //    return levelTile;
+    //}
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         bool forceObjectToSpawn = false;
@@ -144,7 +147,7 @@ public class LevelTileSelector : MonoBehaviour
 
         LevelTile LT = levelTile.GetComponent<LevelTile>();
         if (LT != null)
-        {
+        { 
             LT.SetTile(tile);
         }
 
@@ -162,8 +165,7 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-
-    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions, Vector3 startingPOS, Dictionary<Vector2, ETileBoundaryCardinal> openingsList, Vector3 tileScale)
+    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
@@ -174,7 +176,7 @@ public class LevelTileSelector : MonoBehaviour
             for (int x = 0; x < roomDimensions.x; x++)
             {
                 levelTile = Instantiate(RoomTilePrefab, level.transform);
-
+                
                 LevelTile LT;
                 if (levelTile.TryGetComponent<LevelTile>(out LT))
                 {
@@ -183,7 +185,7 @@ public class LevelTileSelector : MonoBehaviour
                     LT.SetSouthSide(ETileJointType.TileToTile);
                     LT.SetEastSide(ETileJointType.TileToTile);
                     LT.SetWestSide(ETileJointType.TileToTile);
-
+                   
                     if (x == 0) //left side
                     {
                         LT.SetWestSide(ETileJointType.None);
@@ -200,32 +202,35 @@ public class LevelTileSelector : MonoBehaviour
                     {
                         LT.SetEastSide(ETileJointType.None);
                     }
-                    foreach (var (POS, cardinal) in openingsList)//find all openings and remove boundary
+                    foreach (var (POS,cardinalList) in openingsList)//find all openings and remove boundary
                     {
                         if (POS.x == x && POS.y == y)
                         {
-                            switch (cardinal)
+                            foreach (var cardinal in cardinalList)
                             {
-                                case ETileBoundaryCardinal.North:
-                                    LT.SetNorthSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.South:
-                                    LT.SetSouthSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.East:
-                                    LT.SetEastSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.West:
-                                    LT.SetWestSide(ETileJointType.TileToTile);
-                                    break;
-                                case ETileBoundaryCardinal.MAX:
-                                    break;
-                                default:
-                                    break;
-                            }
+                                switch (cardinal)
+                                {
+                                    case ETileBoundaryCardinal.North:
+                                        LT.SetNorthSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.South:
+                                        LT.SetSouthSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.East:
+                                        LT.SetEastSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.West:
+                                        LT.SetWestSide(ETileJointType.TileToTile);
+                                        break;
+                                    case ETileBoundaryCardinal.MAX:
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            } 
                         }
                     }
-                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile, tileScale));
+                    roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile,tileScale));
                 }
             }
         }
@@ -237,7 +242,7 @@ public class LevelTileSelector : MonoBehaviour
         }
         //create return list of tiles
         List<GameObject> tilesList = new List<GameObject>();
-        foreach (var row in roomTilesDataList)
+        foreach (var row  in roomTilesDataList)
         {
             foreach (var tile in row)
             {
@@ -245,5 +250,23 @@ public class LevelTileSelector : MonoBehaviour
             }
         }
         return tilesList;
+    }
+
+    public void UpdateOpeningList(ref Dictionary<Vector2, List<ETileBoundaryCardinal>> dictionaryToAddTO, Vector2 tileIndexfrom2DList, ETileBoundaryCardinal cardinalToOpen)
+    {
+        if (dictionaryToAddTO == null)
+        {
+            return;
+        }
+
+        //if key exists add to list of cardinals
+        if (dictionaryToAddTO.ContainsKey(tileIndexfrom2DList))
+        {
+            dictionaryToAddTO[tileIndexfrom2DList].Add(cardinalToOpen);
+        }
+        else //if key does not exists create key and create list cardinals
+        {
+            dictionaryToAddTO.Add(new Vector2(tileIndexfrom2DList.x,tileIndexfrom2DList.y), new List<ETileBoundaryCardinal>() { cardinalToOpen });
+        }
     }
 }

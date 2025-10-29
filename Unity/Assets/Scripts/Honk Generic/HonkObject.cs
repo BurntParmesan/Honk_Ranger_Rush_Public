@@ -17,7 +17,10 @@
 // +Rewrote custom inspector for default definitions
 // +Initialize ourselves if nobody has done it for us
 
-// Ver 0.0.5: 10/27/2025: Felix Turgeon
+// Ver 0.0.5: 27/23/2025: Michael Vogl
+// +Added null check to honkEntity so that the editor doesn't complain
+
+// Ver 0.0.6 10/27/2025: Felix Turgeon
 // +Added a lateUpdate function and moved calls to UpdateDamageData into there
 
 #nullable enable
@@ -61,10 +64,15 @@ public class HonkObject : MonoBehaviour
     //Updates in standard deltaTime
     virtual public void Update()
     {
+        if (honkEntity == null)
+        {
+            Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
+            Init(new HonkInstance(_InitDefinition));
+        }
     }
     virtual public void LateUpdate()
     {
-        honkEntity.EntityStats().UpdateDamageData();
+        honkEntity?.EntityStats().UpdateDamageData();
     }
 }
 

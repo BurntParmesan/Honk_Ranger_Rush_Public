@@ -179,7 +179,7 @@
 // Ver 0.1.5: 24/10/2025: Michael Vogl
 // +Replaced WorldItem with ItemObject
 //
-// Ver 0.1.5: 26/10/2025: Michael Vogl
+// Ver 0.1.6: 26/10/2025: Michael Vogl
 // +Added dashDistance to make the dash class work after merge
 // +Removed all sorts of Dash Class stuff that was duplicated or throwing errors
 //
@@ -187,12 +187,18 @@
 // -Moved TriggerParryAttack to PlayerClass script
 // +Added LateUpdate function to handle updating entity stats
 
+// Ver 0.1.7: 27/10/2025: Daniel Azevedo
+// + Moved all dash stuff into dash class
+// - Removed air movement code
+// - Removed GetComponents called in Update
+
+using EditorStyles;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
-using EditorStyles;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
@@ -206,8 +212,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - Input               ///
 
     //Controller implementation
-    public ControllerType controllerType    { get; private set; }
-    public HONKInputActions controls        { get; private set; }
+    public ControllerType controllerType { get; private set; }
+    public HONKInputActions controls { get; private set; }
 
     //Holdable buttons
     private bool holdingShield;
@@ -223,12 +229,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Movement                ///
 
     //Movement-adjacent components
-    public GameObject ranger;
+    public GameObject playerModel;
     public CapsuleCollider CapsuleCollider;
 
     // Ground Movement Variables
-    public Vector3 GroundVelocity { get; private set; }
-    public Vector3 GroundAngularVelocity { get; private set; }
     public Vector3 GroundNormal { get; private set; }
 
     public float GroundMoveAccel = 10.0f;
@@ -236,44 +240,23 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float GroundStopEaseSpeed = 10.0f;
 
     public float CheckForGroundRad = 0.5f;
-    public float MinAllowedSurfaceAngle = 20.0f;
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
 
-    // Air Movement Variables
-    public float AirMoveAccel = 30.0f;
-    public float AirMaxHorizSpeed = 20.0f;
-    public float AirMaxVertSpeed = 50.0f;
-
+    //Rigidbody
     private Rigidbody playerRigidbody;
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
-    //Redundant Movement Variables?
-    //TODO: Refactor & Rewrite Movement Code
-    private EGroundState groundState;
-
-    [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
-    [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
-    private Vector3 playerForwardVector;
-    public Vector3 PlayerForwardVector { get { return playerForwardVector; } }
-    private float currentDashingTimer = 0.0f;
-    public float dashDuration = 0.5f;
-    public float dashDistance = 1.0f;
+    //Speed Variables
+    private float movementSpeed = 7.5f;
+    private float rotationSpeed = 5.0f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
     private float centerHeight;
-
-    //Keep track of what the player is standing on
-    enum EGroundState
-    {
-        Disable,
-        Ground,
-        Air
-    }
 
     ///             Variables - Item Interaction        ///
 
@@ -307,7 +290,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
         honkEntity.honkObject = this;
-        
+
         //Initialize Controls
         if (controls == null)
         {
@@ -332,8 +315,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         honkEntity.inventory.Init();
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
-        playerForwardVector = transform.forward;		
-        groundState = EGroundState.Ground;
     }
 
     ///////////////////////////////////////////////////////
@@ -355,27 +336,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
-        // This is really stupid, but y has to be 0 otherwise movement doesn't work, and I fear that moving it to the player controller would break something. -Patrick
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        
-        if (playerVelocity != Vector3.zero)
-        {
-            playerForwardVector = ranger.transform.forward;
-            playerForwardVector.y = 0;
-        }
-        
-        /*
-        // Call weapon update for equipped weapons
-        try
-		{
-            WeaponInstance weaponInstance = new WeaponInstance(honkEntity.playerInventory.slotA.StoredItem().myDefinition, honkEntity.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition);
-            weaponInstance.Use();
-        }
-        catch
-        {
-			honkEntity.playerInventory.slotA.StoredItem()?.Use();
-        }
-        */
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -384,25 +345,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
 
-        playerVelocity = GetComponent<Rigidbody>().linearVelocity;
+        playerVelocity = playerRigidbody.linearVelocity;
 
         // Check Ground Info
         UpdateGroundInfo();
-
-        // Handle movement
-        switch (groundState)
-        {
-            case EGroundState.Ground:
-                //Debug.Log("on ground");
-                MoveRigidbodyOnGround();
-                break;
-            case EGroundState.Air:
-                //Debug.Log("on air");
-                MoveRigidbodyInAir();
-                break;
-            case EGroundState.Disable:
-                break;
-        }
+        MoveRigidbodyOnGround();
 
         honkEntity.playerClass.FixedUpdate();
     }
@@ -418,8 +365,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void UpdateGroundInfo()
     {
         // Sets the ground variables to their default state
-        GroundAngularVelocity = Vector3.zero;
-        GroundVelocity = Vector3.zero;
         GroundNormal.Set(0.0f, 0.0f, 1.0f);
 
         // We start creating a raycast
@@ -431,37 +376,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 rayDir = Vector3.down;
         float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
 
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
-
         RaycastHit groundHitInfo = new RaycastHit();
-        bool validGroundFound = false;
-        float minGroundDist = float.MaxValue;
-
-        // Checks if any of the hitInfos[] hit the ground. If it finds out it has, return.
-        foreach (RaycastHit hitInfo in hitInfos)
-        {
-            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
-            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
-            {
-                continue;
-            }
-            if (hitInfo.distance < minGroundDist)
-            {
-                minGroundDist = hitInfo.distance;
-                groundHitInfo = hitInfo;
-                validGroundFound = true;
-            }
-        }
-
-        // If hitInfos[] did NOT say we are on the ground
-        if (!validGroundFound)
-        {
-            if (groundState != EGroundState.Disable)
-            {
-                SetGroundState(EGroundState.Air);
-            }
-            return;
-        }
 
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
@@ -471,18 +386,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
-
-        if (groundState != EGroundState.Disable)
-        {
-            SetGroundState(EGroundState.Ground);
-        }
     }
     void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
             // Find the angle based on the ground's normal vector, and change velocity accordingly.
-            Vector3 localVelocity = playerVelocity - GroundVelocity;
+            Vector3 localVelocity = playerVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
             Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
@@ -503,24 +413,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             moveAccel *= GroundMoveAccel;
             localVelocity += moveAccel * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
-            playerVelocity = localVelocity + GroundVelocity;
-        }
-
-        ApplyVelocity();
-    }
-
-    void MoveRigidbodyInAir()
-    {
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-        {
-            // We're in the air, no need to check for a ground normal.
-            Vector3 moveAccel = CalcMoveAccel(moveVector);
-            moveAccel *= AirMoveAccel;
-            playerVelocity += moveAccel * Time.fixedDeltaTime;
-
-            // Clamp the velocity
-            playerVelocity = MathUtils.HorizontalClamp(playerVelocity, AirMaxHorizSpeed);
-            playerVelocity.y = Mathf.Clamp(playerVelocity.y, -AirMaxVertSpeed, AirMaxVertSpeed);
+            playerVelocity = localVelocity;
         }
 
         ApplyVelocity();
@@ -624,12 +517,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Debug.Log("OpenMenu");
     }
 
-    void RemapButtonClicked(InputAction actionToRebind)
-    {
-        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
-        //controls.PlayerControls.SlotB.ChangeBindingWithPath
-    }
-
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
         //This is awful sorry
@@ -644,7 +531,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
-        //This is awful sorry
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
@@ -698,70 +584,44 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 }
                 break;
         }
-        //This will start working once the other input devices are removed
-        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-        //{
-        //    controllerType = ControllerType.KeyboardMouse;
-        //    //Debug.Log(controllerType + " " + device.name);
-        //}
-        //else
-        //{
-        //    controllerType = ControllerType.Controller;
-        //    //Debug.Log(controllerType + " " + device.name);
-
-        //}
     }
     void RotateRigidbody()
     {
-        if (moveVector != Vector3.zero)
+        //TODO Add support for mouse click to cast a ray and rotate the player to the click point
+        //Prevent rotation if not moving
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
-            // Grabs the current camera and finds its y-rotation
-            float cameraAngle = Camera.main.transform.rotation.eulerAngles.y;
-            // Grabs the directional vector based on the player's input
-            float moveVectorAngle = Mathf.Atan2(moveVector.x, moveVector.z) * Mathf.Rad2Deg;
-            // When input is detected, we rotate the rigidbody so it's facing the camera's forward vector.
-            GetComponent<Rigidbody>().transform.rotation = Quaternion.Slerp(GetComponent<Rigidbody>().transform.rotation, Quaternion.Euler(0, cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-            // Then we also adjust the rotation of the ranger object via the moveVector
-            ranger.transform.rotation = Quaternion.Slerp(ranger.transform.rotation, Quaternion.Euler(0, moveVectorAngle + cameraAngle, 0), Time.fixedDeltaTime * rotationSpeed);
-
-            //Vector3 rotation = moveVector;
-            //rigidbody.transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(rotation), Time.fixedDeltaTime * rotationSpeed);
-            //transform.Rotate(rotation *  Time.fixedDeltaTime * rotationSpeed);
+            //Get the player's velocity
+            Vector3 goalRotateDir = playerRigidbody.linearVelocity;
+            goalRotateDir.y = 0.0f;
+            //Move the players forward transform to the velocity
+            transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+            //Set new rotate dir
+            Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
         }
     }
 
     void ApplyVelocity()
     {
-        Vector3 velocityDiff = playerVelocity - GetComponent<Rigidbody>().linearVelocity;
-        GetComponent<Rigidbody>().AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
+        playerRigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
-        Vector3 moveAccel = movementVector;
-        moveAccel = transform.TransformDirection(moveAccel);
-        return moveAccel;
-    }
+        //Taken from Konstantin's Unity player movement
 
-    void SetGroundState(EGroundState state)
-    {
-        // TODO: add velocity logic later
-        switch (state)
-        {
-            case EGroundState.Ground:
-                break;
-            case EGroundState.Air:
-                break;
-            case EGroundState.Disable:
-                playerVelocity = Vector3.zero;
-                break;
-            default:
-                Debug.Log("Error: Invalid Ground State");
-                Debug.Assert(false);
-                break;
-        }
-        groundState = state;
+        //Get the camera rotation
+        Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+        //Only rotate on the y
+        controlRotation.x = 0.0f;
+        //Adapt the move accelleration to have the camera's rotation in the direction of player movement
+        Vector3 moveAccel = Quaternion.Euler(controlRotation) * movementVector;
+        //Return the new direction (and we will add force to the player in that direction)
+        return moveAccel;
     }
 
     //////////////////////////////////////////////////////////
@@ -776,7 +636,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             bool hasInteracted = context.ReadValueAsButton();
             if (hasInteracted && playerInteractionTrigger.ItemPresent())
             {
-           	if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
+                if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
                 {
                     //Add the item. If it returns true, it was a success. Otherwise, there was no space
                     if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
@@ -809,10 +669,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                             playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                         }
                     }
-                    }
-                
-                    RefreshItemInteraction(true);
-                
+                }
+
+                RefreshItemInteraction(true);
+
             }
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
@@ -873,7 +733,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
-        Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
+        Vector3 playerForward = myCameraController.transform.TransformDirection(moveVector);
     }
 
     public bool CheckWeaponParameters()
@@ -918,9 +778,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("Attempted to use stamina consumable");
             if (honkEntity.playerInventory.slotStamina?.stackSize > 0)
             {
-                ConsumableInstance con = (ConsumableInstance) honkEntity.playerInventory.slotStamina?.StoredItem();
+                ConsumableInstance con = (ConsumableInstance)honkEntity.playerInventory.slotStamina?.StoredItem();
 
-                con.Use(); 
+                con.Use();
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
             }
             else
