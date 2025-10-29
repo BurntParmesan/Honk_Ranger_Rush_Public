@@ -239,16 +239,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
 
+    //Rigidbody
     private Rigidbody playerRigidbody;
 
     //Movement Direction 
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
-    //TODO: Refactor & Rewrite Movement Code
-
-    [SerializeField][HideInInspector] private float movementSpeed = 10.0f;
-    [SerializeField][HideInInspector] private float rotationSpeed = 10.0f;
+    //Speed Variables
+    private float movementSpeed = 7.5f;
+    private float rotationSpeed = 5.0f;
 
     private Vector3 moveVector;
     private Vector3 playerVelocity;
