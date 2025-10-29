@@ -1,8 +1,10 @@
 using NUnit.Framework;
+using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using static EnemyData;
 using static InstanceTools.SharedTools;
 
 // File created: 23/09/2025:
@@ -36,17 +38,31 @@ using static InstanceTools.SharedTools;
 // Ver 0.08: 24/10/2025: Michael Vogl
 // + Enemies are now properly initialized using their definitions and SharedTools.CreateEnemyInstance
 
+[System.Serializable]
+struct EnemyTemplates
+{
+    [SerializeField] public ENodeType node;
+    [SerializeField] public List<EnemyData> enemyData;
+}
 public class EnemyManager : MonoBehaviour
 {
     //public List<GameObject> spawnPositions = new List<GameObject>();
 
     public int dangerValue;
+
     public EnemyDefinition rabbitDefinition;
     public EnemyDefinition porcupineDefinition;
     public EnemyDefinition bearDefinition;
+    public EnemyDefinition mooseDefinition;
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
+
+    EnemyData enemyData;
+
+
+    [SerializeField]
+    List<EnemyTemplates> templates;
 
     private Level level = null;
     //bool spawned = false;
@@ -78,41 +94,68 @@ public class EnemyManager : MonoBehaviour
         //}
     }
 
-    public void SpawnEnemies()
+    EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {
+        foreach (var data in templates)
+        {
+            if (data.node == nodeType)
+            {
+                return data.enemyData[0];
+            }
+        }
+        return null;
+    }
+
+    public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
+    {
+        enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
+
         level = GameObject.FindFirstObjectByType<Level>();
 
         Debug.Log("Enemies Spawned");
 
         foreach (LevelTile tile in level.Tiles)
         {
-            //if (tile.transform.position != transform.position)
-            if(tile.GetTileType() != ETileType.Entrance && tile.GetTileType() != ETileType.Exit)
+            foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
             {
-                GameObject tempGO = null;
-
-                int temp = Random.Range(0, 3);
-
-                if (temp % 3 == 0)
+                //for (int i = 0; i < enemy.maxPopulation; i++)
                 {
-                    tempGO = Instantiate(rabbitDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(rabbitDefinition));
+                    int temp = Random.Range(0, enemy.probability);
+                    if (temp <= enemy.probability)
+                    {
+                        GameObject tempGO = Instantiate(enemy.definition.prefab, tile.transform);
+                        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemy.definition));
+                        enemies.Add(tempGO);
+                    }
                 }
-
-                else if (temp % 3 == 1)
-                {
-                    tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(porcupineDefinition));
-                }
-
-                else if (temp % 3 == 2)
-                {
-                    tempGO = Instantiate(bearDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(bearDefinition));
-                }
-
-                enemies.Add(tempGO);
             }
+            //if (tile.transform.position != transform.position)
+            //if(tile.GetTileType() != ETileType.Entrance && tile.GetTileType() != ETileType.Exit)
+            //{
+            //    GameObject tempGO = null;
+
+            //    int temp = Random.Range(0, 3);
+
+            //    if (temp % 3 == 0)
+            //    {
+            //        tempGO = Instantiate(mooseDefinition.prefab, tile.transform);
+            //        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(mooseDefinition));
+            //    }
+
+            //    else if (temp % 3 == 1)
+            //    {
+            //        tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
+            //        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(porcupineDefinition));
+            //    }
+
+            //    else if (temp % 3 == 2)
+            //    {
+            //        tempGO = Instantiate(bearDefinition.prefab, tile.transform);
+            //        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(bearDefinition));
+            //    }
+
+            //    enemies.Add(tempGO);
+            //}
         }
 
         //spawned = true;

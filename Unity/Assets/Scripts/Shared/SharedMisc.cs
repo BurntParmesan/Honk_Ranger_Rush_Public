@@ -294,6 +294,14 @@ namespace StatList
         public const int baseStaminaMax                 = 100;//The player's maximum stamina at runtime
         public const int baseStaminaRegenRate           = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
     }
+
+    [System.Serializable]
+    public struct EnemySpawningData
+    {
+        public EnemyDefinition definition;
+        public int maxPopulation;
+        public int probability;
+    }
 }
 
 //Namespace for item types

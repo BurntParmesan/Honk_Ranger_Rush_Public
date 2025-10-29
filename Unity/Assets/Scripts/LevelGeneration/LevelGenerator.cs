@@ -325,7 +325,7 @@ public class LevelGenerator : MonoBehaviour
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
         {
-            enemyManager.SpawnEnemies();
+            enemyManager.SpawnEnemies(currentLevelType, currentBiome);
         }
     }
     public void AdjustParametersByDifficulty()
