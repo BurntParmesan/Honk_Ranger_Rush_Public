@@ -41,6 +41,10 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.07: 23/10/2025: Michael Vogl
 // +Wrote imlpementation of damage animation
+//
+// Ver. 0.08: 27/10/2025: Michael Vogl
+// +Fixed constructor of WeaponInstance to match initialization of other derived instance classes
+// +Removed attack animation attack call
 public class WeaponInstance : ItemInstance
 {
     public new WeaponDefinition myDefinition
@@ -88,7 +92,7 @@ public class WeaponInstance : ItemInstance
     public AnimationClip animationIdle;
 
     //Constructor
-    public WeaponInstance(ItemDefinition itemDefinition, WeaponDefinition weaponDefinition) : base(itemDefinition)
+    public WeaponInstance(WeaponDefinition itemDefinition) : base(itemDefinition)
     {
         Init(weaponDefinition);
     }
@@ -107,7 +111,7 @@ public class WeaponInstance : ItemInstance
 
         base.itemType = ItemsGeneric.EItemType.Weapon;
 
-        animationAttack.SetCurve("AxeWEapon", typeof(Transform), "Position.x", jabAnimationCurve);
+        //animationAttack.SetCurve("AxeWeapon", typeof(Transform), "Position.x", jabAnimationCurve);
     }
 
     override public void UpdateItem()
