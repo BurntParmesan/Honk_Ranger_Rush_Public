@@ -14,7 +14,7 @@ public partial class ChoseAttackSequence : Action
     private Inventory enemyAttacks;
     protected override Status OnStart()
     {
-        enemyAttacks = Agent.Value.GetComponent<EnemyInstance>().inventory;
+        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         return Status.Running;
     }
 
