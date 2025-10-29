@@ -595,18 +595,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 }
                 break;
         }
-        //This will start working once the other input devices are removed
-        //if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-        //{
-        //    controllerType = ControllerType.KeyboardMouse;
-        //    //Debug.Log(controllerType + " " + device.name);
-        //}
-        //else
-        //{
-        //    controllerType = ControllerType.Controller;
-        //    //Debug.Log(controllerType + " " + device.name);
-
-        //}
     }
     void RotateRigidbody()
     {
