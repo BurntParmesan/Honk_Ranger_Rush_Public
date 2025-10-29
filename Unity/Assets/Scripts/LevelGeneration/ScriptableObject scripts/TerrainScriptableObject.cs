@@ -5,6 +5,8 @@ using UnityEngine;
 public class TerrainScriptableObject : ScriptableObject
 {
     [Header("Enviroment Assests")]
+    [Range(0,100)]
+    public int enviromentDensity;
     public List<STerrainEnviroment> enviromentData;
     public List<SUniqueEnviromentData> uniqueEnviromentData;
     [Header("Hill Settings")]

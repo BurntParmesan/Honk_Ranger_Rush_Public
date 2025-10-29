@@ -6,6 +6,7 @@ using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static UnityEditor.Experimental.GraphView.GraphView;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
@@ -21,15 +22,16 @@ public struct STerrainData
     [SerializeField] public GameObject terrainPrefab;
     [SerializeField] public TerrainScriptableObject terrainScriptableObject;
 }
+[System.Serializable]
 public struct STerrainEnviroment
 {
     [SerializeField] public GameObject enviromentPrefab;
     [Range(0, 100)]
-    int probabilityWeight;
+    [SerializeField] public int probabilityWeight;
     [Range(0, 10)]
-    public float minScale;
+    [SerializeField] public float minScale;
     [Range(0, 10)]
-    public float maxScale;
+    [SerializeField] public float maxScale;
 }
 public enum ETerrainLayerModifier
 {
@@ -52,17 +54,19 @@ public class TerrainGenerator : MonoBehaviour
     struct SEnviromentTerrainData
     {
         public TreeInstance treeInstance;
-        public int numbToSpawn;
+        public int probabilityWeight;
     }
     struct SProceduralData
     {
-        public int x;
-        public int y;
+        public float x;
+        public float y;
         public float offsetX;
         public float offsetY;
-        public List<Vector3> tileAreaList;
+        public List<Vector3> avoidAreaList;
         public float initialHeight;
         public float minHeightForLevelArea;
+        public List<TerrainLayer> layerList;
+        public List<SEnviromentTerrainData> enviromentTerrainDatas;
     }
     //REF tuples :D
     //(int x, int y, float offsetX, float offsetY, List<Vector3> tileAreaList, float initialHeight, float minHeightForLevelArea) ProceduralData;
@@ -80,6 +84,7 @@ public class TerrainGenerator : MonoBehaviour
     float hillMultiplier;
     AnimationCurve hillSlopes;
     int mapResolution;
+    int enviromentDensity;
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, Branch criticalPath=new Branch(), bool loadTerrain=true)
     {
         TerrainScriptableObject data = SelectTerrainScriptableObject(biome, nodeType);
@@ -93,7 +98,7 @@ public class TerrainGenerator : MonoBehaviour
         hillMultiplier = data.hillMultiplier;
         hillSlopes = data.hillSlopes;
         enviromentDataList = data.enviromentData;
-
+        enviromentDensity=data.enviromentDensity;
         foreach (var terrainType in terrainDataList)
         {
             Terrain terrainToInsert;
@@ -143,8 +148,8 @@ public class TerrainGenerator : MonoBehaviour
                 LoadTerrain();
                 //CreateHillsAndBumpMap();
                 ProceduralLevelTerrainGenerator();
-                LoadTerrainTextures();
-                LoadTerrainAssests();
+                //LoadTerrainTextures();
+                //LoadTerrainAssests();
                 break;
             case ENodeType.Rest:
                 LoadTerrain();
@@ -176,6 +181,32 @@ public class TerrainGenerator : MonoBehaviour
         //offset to randomize perline noise seed
         proceduralData.offsetX = Random.Range(0f, 100f);
         proceduralData.offsetY = Random.Range(0f, 100f);
+        //*****LoadTerrainTextures*****//
+        proceduralData.layerList = new List<TerrainLayer>();
+        terrainData.terrainLayers = new TerrainLayer[0];//clear layers
+        //*****TerrainAssets*****//
+        List<TreeInstance> treeInstanceList = new List<TreeInstance>();
+        if (enviromentDataList != null || enviromentDataList.Count > 0)
+        {
+            proceduralData.enviromentTerrainDatas = new List<SEnviromentTerrainData>();
+            List<TreePrototype> treeProtoList = new List<TreePrototype>();
+            //terrainData.treePrototypes = new TreePrototype[0];//clear layers
+            foreach (var envAssest in enviromentDataList)
+            {
+                SEnviromentTerrainData data = new SEnviromentTerrainData();
+                TreePrototype treePrototype = new TreePrototype();
+                treePrototype.prefab = envAssest.enviromentPrefab;
+                data.treeInstance = new TreeInstance();
+                float scale = Random.Range(envAssest.minScale, envAssest.maxScale);
+                data.treeInstance.widthScale = scale;
+                data.treeInstance.heightScale = scale;
+                data.probabilityWeight = envAssest.probabilityWeight;
+                treeProtoList.Add(treePrototype);
+                data.treeInstance.prototypeIndex = treeProtoList.Count() - 1;
+                proceduralData.enviromentTerrainDatas.Add(data);
+            }
+            terrainData.treePrototypes = treeProtoList.ToArray();
+        }
         //get the min height for tiles to use the default texture
         foreach (var terrainLayer in terrainLayerList)
         {
@@ -183,14 +214,19 @@ public class TerrainGenerator : MonoBehaviour
             {
                 proceduralData.minHeightForLevelArea = terrainLayer.value / proceduralData.initialHeight + 0.001f;
             }
+            proceduralData.layerList.Add(terrainLayer.terrainLayer);
         }
-        proceduralData.tileAreaList = new List<Vector3>();
+        proceduralData.avoidAreaList = new List<Vector3>();
+        //add new layers
+        terrainData.terrainLayers = proceduralData.layerList.ToArray();
         //get position of tiles in level
         if (currentLevel != null)
             foreach (var tile in currentLevel.Tiles)
             {
-                proceduralData.tileAreaList.Add(tile.transform.position);
+                proceduralData.avoidAreaList.Add(tile.transform.position);
             }
+
+        //Create terrain hills and bumpmap before textures and assets
         for (int y = 0; y < mapResolution; y++)
         {
             for (int x = 0; x < mapResolution; x++)
@@ -198,11 +234,26 @@ public class TerrainGenerator : MonoBehaviour
                 proceduralData.x = x;
                 proceduralData.y = y;
                 CreateHillsAndBumpMap(ref heightMap, proceduralData);
-                //TODO LoadTerrainTextures();
-                //TODO LoadTerrainAssests();
             }
         }
         terrainData.SetHeights(0, 0, heightMap);
+
+        //load textures and assets
+        float[,,] splatmapData = new float[terrainData.alphamapWidth, terrainData.alphamapHeight, terrainLayerList.Count];
+        for (float y = 0; y < terrainData.alphamapHeight; y++)
+        {
+            for (float x = 0; x < terrainData.alphamapWidth; x++)
+            {
+                proceduralData.x = x;
+                proceduralData.y = y;
+                LoadTerrainTextures(ref splatmapData, proceduralData);
+                if(x < mapResolution && y < mapResolution)
+                    LoadTerrainAssests(ref treeInstanceList, proceduralData);
+            }
+        }
+        terrainData.SetAlphamaps(0, 0, splatmapData);
+        terrainData.SetTreeInstances(treeInstanceList.ToArray(), true);
+        terrainDictionary[currentLevelType].Flush();
     }
     void CreateHillsAndBumpMap()
     {
@@ -280,7 +331,6 @@ public class TerrainGenerator : MonoBehaviour
         }
         terrainData.SetHeights(0, 0, heightMap);
     }
-
     void CreateHillsAndBumpMap(ref float[,] heightMap, SProceduralData proceduralData)
     {
         float tileRadius = 50f;//TODO scale with level tile scale
@@ -307,7 +357,7 @@ public class TerrainGenerator : MonoBehaviour
         float finalHeight = perlinNoiseVal;
 
         //check if near tile area
-        foreach (var tileArea in proceduralData.tileAreaList)
+        foreach (var tileArea in proceduralData.avoidAreaList)
         {
             float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
             if (distance < tileRadius)
@@ -324,7 +374,7 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
-        heightMap[proceduralData.y, proceduralData.x]=(finalHeight * proceduralData.initialHeight / terrainDictionary[currentLevelType].terrainData.size.y); 
+        heightMap[(int)proceduralData.y, (int)proceduralData.x]=(finalHeight * proceduralData.initialHeight / terrainDictionary[currentLevelType].terrainData.size.y); 
     }
     float CreateCriticalPathRoad(int x, int y)
     {
@@ -437,6 +487,60 @@ public class TerrainGenerator : MonoBehaviour
         terrainData.SetAlphamaps(0, 0, splatmapData);
         terrainDictionary[currentLevelType].Flush();
     }
+    void LoadTerrainTextures(ref float[,,] splatmapData, SProceduralData proceduralData)
+    {
+        //TODO loop threw each layer and blend textutres: example l1=0.1f l2=0.8f l3=0.1f
+        //paint terrain 
+        foreach (var terrainLayer in terrainLayerList)
+        {
+            switch (terrainLayer.modifier)
+            {
+                case ETerrainLayerModifier.Main://default texture
+                    {
+                        splatmapData[(int)proceduralData.x, (int)proceduralData.y, proceduralData.layerList.IndexOf(terrainLayer.terrainLayer)] = 1f;
+                    }
+                    break;
+                case ETerrainLayerModifier.Height:
+                    {
+                        float yCord = proceduralData.y / ((float)terrainDictionary[currentLevelType].terrainData.alphamapHeight + 1);
+                        float xCord = proceduralData.x / ((float)terrainDictionary[currentLevelType].terrainData.alphamapWidth + 1);
+                        float heightVal = terrainDictionary[currentLevelType].terrainData.GetHeight
+                        (
+                            Mathf.RoundToInt(yCord * terrainDictionary[currentLevelType].terrainData.heightmapResolution), 
+                            Mathf.RoundToInt(xCord * terrainDictionary[currentLevelType].terrainData.heightmapResolution)
+                        );
+                        if (heightVal <= terrainLayer.value)
+                        {
+                            splatmapData[(int)proceduralData.x, (int)proceduralData.y, proceduralData.layerList.IndexOf(terrainLayer.terrainLayer)] = Mathf.InverseLerp(1f, 0f, heightVal) + 0.4f;//0.5f;
+                        }
+                    }
+                    break;
+                case ETerrainLayerModifier.Slope:
+                    {
+                        float yCord = proceduralData.y / ((float)terrainDictionary[currentLevelType].terrainData.alphamapHeight + 1);
+                        float xCord = proceduralData.x / ((float)terrainDictionary[currentLevelType].terrainData.alphamapWidth + 1);
+                        float steepnessVal = terrainDictionary[currentLevelType].terrainData.GetSteepness(yCord, xCord);
+                        if (terrainLayer.value <= steepnessVal)
+                        {
+                            float layerWeight = Mathf.Clamp01(steepnessVal - terrainLayer.value);
+                            splatmapData[(int)proceduralData.x, (int)proceduralData.y, proceduralData.layerList.IndexOf(terrainLayer.terrainLayer)] = layerWeight;
+                        }
+                    }
+                    break;
+                case ETerrainLayerModifier.CriticalPath:
+                    {
+                        //TODO fix coords
+                        //splatmapData[x, y, layerList.IndexOf(terrainLayer.terrainLayer)] = CreateCriticalPathRoad(x, y);
+                    }
+                    break;
+                case ETerrainLayerModifier.MAX:
+                    break;
+                default:
+                    break;
+            }
+        }
+        
+    }
     void LoadTerrainAssests()
     {
         if(enviromentDataList == null || enviromentDataList.Count<=0)
@@ -483,6 +587,43 @@ public class TerrainGenerator : MonoBehaviour
         }
         terrainData.SetTreeInstances(treeInstanceList.ToArray(), true);
         terrainDictionary[currentLevelType].Flush();
+    }
+    void LoadTerrainAssests(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
+    { 
+        if (Random.Range(0, 100) <= enviromentDensity)//TODO maybe find a better solution
+        {
+            SEnviromentTerrainData envDataToUse = new SEnviromentTerrainData();
+            int envIndex = 0;
+            int totalMainboundaryWeights = 0;
+            Dictionary<SEnviromentTerrainData, int> boundaryWeight = new Dictionary<SEnviromentTerrainData, int>();
+            foreach (var envData in proceduralData.enviromentTerrainDatas)
+            {
+                totalMainboundaryWeights += envData.probabilityWeight;
+                boundaryWeight.Add(envData, totalMainboundaryWeights);
+            }
+            int result = Random.Range(0, totalMainboundaryWeights);
+            foreach (var asset in boundaryWeight)
+            {
+                if (result <= asset.Value)
+                {
+                    envDataToUse = asset.Key;
+                    break;
+                }
+                envIndex++;
+            }
+            
+             
+            float height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
+            //REF//float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(new Vector3(x / mapResolution, 0, y / mapResolution));
+            envDataToUse.treeInstance.position = new Vector3(proceduralData.x / mapResolution, height, proceduralData.y / mapResolution);
+            proceduralData.enviromentTerrainDatas[envIndex] = envDataToUse;
+            treeInstanceList.Add(envDataToUse.treeInstance);
+
+            //TODO avoid slopes
+            //TODO avoid lakes
+            //TODO void level tiles
+            //TODO spawn unique env
+        }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
     {
