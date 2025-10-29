@@ -1,12 +1,16 @@
-// File Created: 22/09/2025
+// File Created: 22/10/2025
 // Author: Michael Vogl
 // Reimplementation of WorldItem
 //
-// Ver. 0.01: 22/09/2025: Michael Vogl
+// Ver. 0.01: 22/10/2025: Michael Vogl
 // +Basic implementation of an ItemObject, migrating the code from WorldItem
 //
-// Ver. 0.02: 23/09/2025: Michael Vogl
+// Ver. 0.02: 23/10/2025: Michael Vogl
 // +Added myAnimator to support item animations
+//
+// Ver. 0.3: 27/10/2025: Michael Vogl
+// +Fixed inheritance and access protection
+// +Fixed Init() call to use the proper _InitDefinition
 
 using InstanceTools;
 using NUnit.Framework;
@@ -21,18 +25,17 @@ public class ItemObject : HonkObject
     public Animator myAnimator;
 
     //Override base class stuff
-    ItemInstance _honkEntity;
+    protected ItemInstance _honkEntity;
     public new ItemInstance honkEntity
     {
-        get => (ItemInstance)_honkEntity;
+        get => _honkEntity;
         set => _honkEntity = value;
     }
 
     //Initializes the item using data from the itemInstance and spawns the ItemDefinition's prefab
     public void Init(ItemInstance newInstance)
     {
-        base.Init(newInstance);
-
+        honkEntity = newInstance;
         honkEntity.honkObject = this;
     }
 
@@ -40,8 +43,12 @@ public class ItemObject : HonkObject
     public override void Start()
     {
         //Initialize honk entity
-        if (honkEntity == null)
-            Init(SharedTools.CreateItemInstance(honkEntity.myDefinition));
+        Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
+    }
+
+    public override void Update()
+    {
+        base.Update();
     }
 }
 

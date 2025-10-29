@@ -49,14 +49,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb7e4e6d6e18b4985ea17cb705cd3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enableWindStream: 1
-  enableRoadCriticalPath: 0
   levelData: {fileID: 0}
-  levelGeneratorPrefabs:
-    TempRestRoomSign: {fileID: 2904162309822590806, guid: db5b63f0464140b4f92ee8f7cf469418, type: 3}
-    TempRestRoomBrigedTile: {fileID: 3781142210735849910, guid: 578e9ed9e3028f04dbeb9fe56e75147f, type: 3}
-    TempExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
-    windStreamPrefab: {fileID: 4963991587990197426, guid: 43db1b3e8bbcfd0428e02899143508f2, type: 3}
+  TempRestRoomSign: {fileID: 2904162309822590806, guid: db5b63f0464140b4f92ee8f7cf469418, type: 3}
+  TempRestRoomBrigedTile: {fileID: 3781142210735849910, guid: 578e9ed9e3028f04dbeb9fe56e75147f, type: 3}
+  TempExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
   ProceduralLevelsTerrainPrefab: {fileID: 7329991971507595647, guid: 4cbb8e277ac6cfb48bfff9c8af075267, type: 3}
   RestLevelTerrainPrefab: {fileID: 1318866046202195417, guid: 05f6c4a5ff10eec4ab75aefec57fc79e, type: 3}
   levelTypesList:
@@ -77,6 +73,8 @@ MonoBehaviour:
   m_tileScale: 1
   temp_generateSnakeLevelOnStart: 0
   favourNorth: 0.5
+  debugLogPath: 1
+  debugLogCacheAttempts: 1
   levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
