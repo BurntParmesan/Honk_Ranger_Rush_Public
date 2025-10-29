@@ -152,6 +152,7 @@ public class InventorySlot
         //Attach the item to the player's hand, instantiate it
         GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
         ItemObject equippedItem = itemInstance.Spawn();
+        equippedItem.honkEntity = this.itemInstance;
 
         equippedItem.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(playerHand.transform);

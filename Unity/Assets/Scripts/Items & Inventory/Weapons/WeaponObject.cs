@@ -30,7 +30,6 @@ public class WeaponObject : ItemObject
 
     private void OnTriggerEnter(UnityEngine.Collider other)
     {
-        
         // Check if the thing you hit is an entity
         HonkObject otherEntity;
         if (other.gameObject.TryGetComponent<HonkObject>(out otherEntity))
@@ -47,7 +46,6 @@ public class WeaponObject : ItemObject
         }
     }
 }
-
 
 #if UNITY_EDITOR
 [CustomEditor(typeof(WeaponObject))]

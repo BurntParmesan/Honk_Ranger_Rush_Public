@@ -59,7 +59,9 @@ public class ItemInstance : HonkCore
     ///                 Additional item Data            ///
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
-    public GameObject Owner;
+    public GameObject? Owner;
+
+    public int itemId;
  
     virtual public void Use(GameObject? target = null) 
     { 
@@ -79,6 +81,7 @@ public class ItemInstance : HonkCore
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
+        this.itemId = Random.Range(0, 32768);
     }
     public void SetOwner(GameObject owner)
     {

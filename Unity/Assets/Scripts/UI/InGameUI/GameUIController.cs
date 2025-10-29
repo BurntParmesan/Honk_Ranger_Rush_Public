@@ -555,7 +555,6 @@ public class GameUIController : MonoBehaviour
             originSlot.StoreItem(destinationSlotItem);
         }
 
-
         if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotA)
         {
             gameManager.PlayerInstance.SetPrimaryEquipped(destinationSlot.StoredItem());
@@ -580,7 +579,6 @@ public class GameUIController : MonoBehaviour
             BuildInventoryGrid();
             BuildAbilitySlots();
         }
-
     }
 
     //Swaps the data of two item slots

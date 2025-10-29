@@ -116,6 +116,22 @@ public class WeaponInstance : ItemInstance
     public AnimationClip animationAttack;
     public AnimationClip animationIdle;
 
+    //TEST BOOL
+    bool alreadyExists = false;
+
+    public void RunWhenNewObject()
+    {
+        if (alreadyExists)
+        {
+            Debug.Log("I'm an existing interface!");
+        }
+        else
+        {
+            Debug.Log("I'm a new interface!");
+            alreadyExists = true;
+        }
+    }
+
     //Constructor
     public WeaponInstance(WeaponDefinition itemDefinition) : base(itemDefinition)
     {
@@ -136,6 +152,7 @@ public class WeaponInstance : ItemInstance
 
         base.itemType = ItemsGeneric.EItemType.Weapon;
 
+        RunWhenNewObject();
         //animationAttack.SetCurve("AxeWeapon", typeof(Transform), "Position.x", jabAnimationCurve);
     }
 
@@ -179,6 +196,8 @@ public class WeaponInstance : ItemInstance
             {
                 OnFire(weaponHolder);
             }
+
+            
         }
         else if (state == EWeaponState.Switching)
         {
@@ -194,13 +213,23 @@ public class WeaponInstance : ItemInstance
     // Put anything that needs to proc ONCE when the state changes here
     public void SetState(EWeaponState newState)
     {
-        if(newState == EWeaponState.Charging)
+        if (state != newState)
+        {
+            state = newState;
+        }
+        else
+        {
+            return;
+        }
+
+
+        if (newState == EWeaponState.Charging)
         {
             Debug.Log("Setstate Charging");
             attackTriggered = false;
             chargeTimer = 0;
             //TODO: charging animation
-            honkObject.myAnimator.SetBool("charging", true);
+            honkObject.myAnimator.SetBool("Charging", true);
 
         }
         else if (newState == EWeaponState.Attacking)
@@ -227,18 +256,16 @@ public class WeaponInstance : ItemInstance
                     endTransform = startTransform;
                     endTransform.position += aimVector * myDefinition.rangeLength;
                 }
-
-
-
             }
+
             attackTimer = 0;
             //TODO: trigger attack animation
-            honkObject.myAnimator.SetBool("charging", false);
-            honkObject.myAnimator.SetTrigger("attacking");
+            honkObject.myAnimator.SetBool("Charging", false);
+            honkObject.myAnimator.SetTrigger("Attacking");
         }
         else if (newState == EWeaponState.Resting)
         {
-            Debug.Log("Setstate Resting"); 
+            Debug.Log("Setstate Resting");
             //TODO: disable attack anim
             //TODO: Reset position to
         }
@@ -248,7 +275,7 @@ public class WeaponInstance : ItemInstance
             switchTimer = 0;
             honkObject.myAnimator.SetTrigger("switching");
         }
-        state = newState;
+        //state = newState;
     }
 
     public override void Use(GameObject target = null)
@@ -266,17 +293,16 @@ public class WeaponInstance : ItemInstance
     public void OnSwing(HonkInstance weaponHolder)
     {
         if (isAttackDone()) { return; }
-
         //lerp position and rotation around holder position
         //start in front of player rotated ~30deg left, swing to 30deg right over
         //course of attack.
-        Quaternion currentRotation = honkObject.transform.rotation;
+        /*Quaternion currentRotation = honkObject.transform.rotation;
         currentRotation = Quaternion.Lerp(startTransform.rotation, endTransform.rotation, Time.deltaTime/myDefinition.duration);
         honkObject.transform.rotation = currentRotation;
 
         Vector3 currentPosition = honkObject.transform.position;
         currentPosition = Vector3.Lerp(startTransform.position, endTransform.position, Time.deltaTime/myDefinition.duration);
-        honkObject.transform.position = currentPosition;
+        honkObject.transform.position = currentPosition;*/
     }
 
     //Function for jab melee
@@ -346,5 +372,5 @@ public class WeaponInstance : ItemInstance
         {
             hitTarget.ReceiveAttack(currentAttackData);
         }
-    } 
+    }
 }

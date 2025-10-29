@@ -869,7 +869,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
 
-
     public void OnAttack(WeaponInstance activeWeapon)
     {
         Vector3 playerForward = Camera.main.transform.TransformDirection(moveVector);
