@@ -229,8 +229,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public CapsuleCollider CapsuleCollider;
 
     // Ground Movement Variables
-    public Vector3 GroundVelocity { get; private set; }
-    public Vector3 GroundAngularVelocity { get; private set; }
     public Vector3 GroundNormal { get; private set; }
 
     public float GroundMoveAccel = 10.0f;
@@ -238,7 +236,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float GroundStopEaseSpeed = 10.0f;
 
     public float CheckForGroundRad = 0.5f;
-    public float MinAllowedSurfaceAngle = 20.0f;
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
 
@@ -256,14 +253,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     private Vector3 moveVector;
     private Vector3 playerVelocity;
     private float centerHeight;
-
-    //Keep track of what the player is standing on
-    enum EGroundState
-    {
-        Disable,
-        Ground,
-        Air
-    }
 
     ///             Variables - Item Interaction        ///
 
@@ -368,8 +357,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void UpdateGroundInfo()
     {
         // Sets the ground variables to their default state
-        GroundAngularVelocity = Vector3.zero;
-        GroundVelocity = Vector3.zero;
         GroundNormal.Set(0.0f, 0.0f, 1.0f);
 
         // We start creating a raycast
@@ -397,7 +384,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
         {
             // Find the angle based on the ground's normal vector, and change velocity accordingly.
-            Vector3 localVelocity = playerVelocity - GroundVelocity;
+            Vector3 localVelocity = playerVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
             Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
@@ -418,7 +405,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             moveAccel *= GroundMoveAccel;
             localVelocity += moveAccel * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
-            playerVelocity = localVelocity + GroundVelocity;
+            playerVelocity = localVelocity;
         }
 
         ApplyVelocity();
@@ -522,12 +509,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Debug.Log("OpenMenu");
     }
 
-    void RemapButtonClicked(InputAction actionToRebind)
-    {
-        //controls.PlayerControls.SlotB.ChangeBinding(0).WithPath(actionToRebind.ToString());
-        //controls.PlayerControls.SlotB.ChangeBindingWithPath
-    }
-
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
         //This is awful sorry
@@ -599,16 +580,19 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void RotateRigidbody()
     {
         //TODO Add support for mouse click to cast a ray and rotate the player to the click point
-
-        //Get the player's velocity
-        Vector3 goalRotateDir = playerRigidbody.linearVelocity;
-        goalRotateDir.y = 0.0f;
-        //Move the players forward transform to the velocity
-        transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-        //Set new rotate dir
-        Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
-        //Set the player's rotation
-        transform.rotation = Quaternion.LookRotation(newRotateDir);
+        //Prevent rotation if not moving
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            //Get the player's velocity
+            Vector3 goalRotateDir = playerRigidbody.linearVelocity;
+            goalRotateDir.y = 0.0f;
+            //Move the players forward transform to the velocity
+            transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+            //Set new rotate dir
+            Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
+        }
     }
 
     void ApplyVelocity()
