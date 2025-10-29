@@ -57,8 +57,12 @@
 // Ver 0.0.14: 27/10/2025: Michael Vogl
 // +Added CreateWeaponInstance function for parity with the other instances
 
+// Ver 0.0.15: 27/10/2025: Felix Turgeon
+// +Modified UpdateDamageData function to fix bug where damage datas are never removed once complete
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -265,7 +269,7 @@ namespace StatList
             //Don't bother if we've got no active attacks
             if (activeAttacks == null || activeAttacks.Count == 0)
                 return;
-
+            List<DamageData> damageToRemove = new List<DamageData>();
             foreach (DamageData attack in activeAttacks)
             {
                 if (attack.AttackIntervalTick())
@@ -275,7 +279,15 @@ namespace StatList
 
                 if (attack.AttackDurationTick())
                 {
-                    activeAttacks.Remove(attack);
+                    damageToRemove.Add(attack);
+                }
+            }
+            //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
+            if(damageToRemove.Count > 0)
+            {
+                foreach(DamageData removeMe in damageToRemove)
+                {
+                    activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
                 }
             }
         }
