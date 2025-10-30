@@ -275,6 +275,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
+    public InteractionUIController InteractionUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
@@ -303,6 +304,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
         //GetComponents in the world
         playerRigidbody = GetComponent<Rigidbody>();
@@ -689,13 +691,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (collected || !playerInteractionTrigger.ItemPresent())
         {
-            uiItemPickupCanvas.gameObject.SetActive(false);
+            InteractionUI.ClearTarget();
         }
         else if (playerInteractionTrigger.ItemPresent())
         {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+            InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
         }
         else
         {
@@ -709,20 +710,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (playerInteractionTrigger.ItemPresent())
         {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+            InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = "Exit Level";
-            uiPickupPromt.text = "Press E to Exit Level";
+            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
+            InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
         }
         else
         {
-            uiItemPickupCanvas.gameObject.SetActive(false);
+            InteractionUI.ClearTarget();
+
         }
     }
 
