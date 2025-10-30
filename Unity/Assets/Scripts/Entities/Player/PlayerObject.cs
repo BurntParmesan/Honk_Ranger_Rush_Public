@@ -589,17 +589,58 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         //TODO Add support for mouse click to cast a ray and rotate the player to the click point
         //Prevent rotation if not moving
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        bool mouseDown = Mouse.current.leftButton.IsPressed();
+        if (mouseDown)
         {
-            //Get the player's velocity
-            Vector3 goalRotateDir = playerRigidbody.linearVelocity;
-            goalRotateDir.y = 0.0f;
-            //Move the players forward transform to the velocity
-            transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-            //Set new rotate dir
-            Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
-            //Set the player's rotation
-            transform.rotation = Quaternion.LookRotation(newRotateDir);
+            //Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            //Vector3 clickPos = ray.GetPoint(1000);
+
+            //Vector3 dir = clickPos - transform.position;
+            //Debug.DrawLine(transform.position, dir * 10, Color.black);
+
+            //Vector3 roationAxis = Vector3.Cross(dir, -myCameraController.transform.forward);
+
+            //Debug.DrawLine(transform.position, roationAxis * 10, Color.pink);
+            //roationAxis.x = 0;
+            //roationAxis.z = 0;
+
+            //transform.Rotate(roationAxis, 5f, Space.World);
+
+            Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            int layerMask = LayerMask.GetMask("Water");
+            if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+            {
+                Vector3 targetPoint = hit.point;
+
+                Vector3 direction = targetPoint - transform.position;
+
+                if (direction != Vector3.zero)
+                {
+                    //Without Lerp
+                    //Quaternion rotation = Quaternion.LookRotation(direction);
+                    //transform.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
+
+                    direction.y = 0.0f;
+                    transform.forward = Vector3.Slerp(transform.forward, direction.normalized, Time.deltaTime * rotationSpeed);
+                    Vector3 newRotateDir = MathUtils.SlerpTo(0.5f, transform.forward, direction, Time.fixedDeltaTime);
+                    transform.rotation = Quaternion.LookRotation(newRotateDir);
+                }
+            }
+        }
+        else
+        {
+            if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+            {
+                //Get the player's velocity
+                Vector3 goalRotateDir = playerRigidbody.linearVelocity;
+                goalRotateDir.y = 0.0f;
+                //Move the players forward transform to the velocity
+                transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+                //Set new rotate dir
+                Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+                //Set the player's rotation
+                transform.rotation = Quaternion.LookRotation(newRotateDir);
+            }
         }
     }
 
