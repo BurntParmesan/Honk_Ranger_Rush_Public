@@ -3,7 +3,7 @@
     <ui:VisualElement name="ScaleContainer" data-source-type="StatList.EntityStats, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
         <ui:VisualElement name="HealthStatsContainer">
             <ui:Label text="Health" name="HealthSectionTitle" class="Header" />
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Max Health" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="MaxHealthStat" name="HealthMaxStatValue" class="ValueText">
                     <Bindings>
@@ -11,7 +11,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
                     <Bindings>
@@ -19,7 +19,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Defence" name="DefenceTitle" class="SubHeader" />
                 <ui:Label text="DefenceStat" name="DefenceStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
                     <Bindings>
@@ -30,7 +30,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="StaminaStatsContainer">
             <ui:Label text="Stamina" name="StaminaLabel" class="Header" />
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Max Stamina" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="MaxStaminaStat" name="StaminaMaxStatValue" class="ValueText">
                     <Bindings>
@@ -38,7 +38,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
                     <Bindings>
@@ -49,7 +49,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="MovementContainer">
             <ui:Label text="Movement" name="Movement" class="Header" />
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Movement speed" name="MovementSpeedTitle" class="SubHeader" />
                 <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
                     <Bindings>
@@ -60,7 +60,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="AttackStatsContainer">
             <ui:Label text="Attack" name="Attack" class="Header" />
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Attack Damage" name="AttackDamageTitle" class="SubHeader" />
                 <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
                     <Bindings>
@@ -68,7 +68,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Attack Extra Damage" name="AttackExtraDamageTitle" class="SubHeader" />
                 <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
                     <Bindings>
@@ -76,7 +76,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Attack Speed" name="AttackSpeedTitle" class="SubHeader" />
                 <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
                     <Bindings>
@@ -84,7 +84,7 @@
                     </Bindings>
                 </ui:Label>
             </ui:VisualElement>
-            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
+            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
                 <ui:Label text="Attack Crit Chance" name="AttackSpeedTitle" class="SubHeader" />
                 <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
                     <Bindings>
