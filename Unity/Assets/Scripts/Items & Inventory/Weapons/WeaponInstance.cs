@@ -53,6 +53,20 @@ public class WeaponInstance : ItemInstance
         set => base.myDefinition = value;
     }
 
+    override public ItemObject Spawn()
+    {
+        WeaponObject newWeaponObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<WeaponObject>();
+
+        newWeaponObject.Init(this);
+
+        newWeaponObject.honkEntity = this;
+        this.honkObject = newWeaponObject;
+
+        this.damageData.attackOrigin.honkObject = newWeaponObject;
+
+        return newWeaponObject;
+    }
+
     public enum EWeaponState
     {
         unknown = 0,
@@ -61,6 +75,7 @@ public class WeaponInstance : ItemInstance
         Resting = 3,    // Equipped but not attacking   
         Switching = 4
     }
+
 
     public override ItemInstance Data()
     {
@@ -282,6 +297,42 @@ public class WeaponInstance : ItemInstance
     {
         Debug.Log("Use()");
         attackTriggered = true;
+
+
+        Collider[] hitObject = null;
+
+        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
+            (weaponHolder.honkObject.transform.forward * weaponDefinition.rangeLength * 0.5f);
+
+        Vector3 halfExtents = new Vector3(
+            weaponHolder.honkObject.GetComponent<MeshRenderer>().bounds.extents.x * 0.5f,
+            myDefinition.rangeLength * 0.5f,
+            weaponHolder.honkObject.GetComponent<MeshRenderer>().bounds.extents.z * 0.5f);
+
+
+        //Debug Lines
+        Vector3 leftSide = attackPoint - (weaponHolder.honkObject.transform.forward * myDefinition.rangeLength * 0.5f);
+        Vector3 rightSide = attackPoint + (weaponHolder.honkObject.transform.forward * myDefinition.rangeLength * 0.5f);
+
+        Debug.DrawLine(leftSide, rightSide, Color.red, 10.0f);
+
+        hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+
+        if (hitObject == null) { return; }
+
+        HonkObject? hitInstance = null;
+
+        foreach (Collider hit in hitObject)
+        {
+            if (hit.gameObject != weaponHolder.honkObject.gameObject)
+            {
+                hitInstance = hit.gameObject.GetComponent<HonkObject>();
+                if (hitInstance)
+                {
+                    hitInstance.honkEntity.ReceiveAttack(currentAttackData);
+                }
+            }
+        }
     }
 
     public void AssignWeaponHolder(HonkInstance honkInstance)
@@ -293,16 +344,6 @@ public class WeaponInstance : ItemInstance
     public void OnSwing(HonkInstance weaponHolder)
     {
         if (isAttackDone()) { return; }
-        //lerp position and rotation around holder position
-        //start in front of player rotated ~30deg left, swing to 30deg right over
-        //course of attack.
-        /*Quaternion currentRotation = honkObject.transform.rotation;
-        currentRotation = Quaternion.Lerp(startTransform.rotation, endTransform.rotation, Time.deltaTime/myDefinition.duration);
-        honkObject.transform.rotation = currentRotation;
-
-        Vector3 currentPosition = honkObject.transform.position;
-        currentPosition = Vector3.Lerp(startTransform.position, endTransform.position, Time.deltaTime/myDefinition.duration);
-        honkObject.transform.position = currentPosition;*/
     }
 
     //Function for jab melee

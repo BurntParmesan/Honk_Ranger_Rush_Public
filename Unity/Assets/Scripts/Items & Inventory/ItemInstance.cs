@@ -99,7 +99,7 @@ public class ItemInstance : HonkCore
         };
     }
 
-    public ItemObject Spawn()
+    virtual public ItemObject Spawn()
     {
         ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
 

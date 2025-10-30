@@ -21,6 +21,8 @@
 // Ver 0.0.5: 23/10/2025
 // +Added constructor which initializes myDefinition
 
+using UnityEditor.Profiling.Memory.Experimental;
+
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
