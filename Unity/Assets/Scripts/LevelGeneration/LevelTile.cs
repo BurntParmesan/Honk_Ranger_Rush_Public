@@ -590,7 +590,7 @@ public class LevelTile : MonoBehaviour
         boundaryData.tile = roomTile;
         boundaryData.tileScale = TileScale;
         boundaryData.tileSize = TileSize;
-        if (NorthSide.JointType == ETileJointType.None || NorthSide.JointType == ETileJointType.Entrance || NorthSide.JointType == ETileJointType.Exit)
+        if (NorthSide == ETileJointType.None || NorthSide == ETileJointType.Entrance || NorthSide == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
         }

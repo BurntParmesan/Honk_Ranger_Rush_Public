@@ -89,7 +89,7 @@ public class TerrainGenerator : MonoBehaviour
     List<STerrainUniqueEnviroment> uniqueEnviromentList = new List<STerrainUniqueEnviroment>();
     ENodeType currentLevelType;
     Level currentLevel;
-    Branch currentCriticalPath;
+    SBranch currentCriticalPath;
     float hillMultiplier;
     AnimationCurve hillSlopes;
     int mapResolution;
@@ -98,7 +98,7 @@ public class TerrainGenerator : MonoBehaviour
     GameObject uniqueTerrainObjectContainer;
     float yTerrainPOS = -1.42f;
 
-    public void Init(EBiome biome, ENodeType nodeType, Level level=null, Branch criticalPath=new Branch(), bool loadTerrain=true)
+    public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
         TerrainScriptableObject data = SelectTerrainScriptableObject(biome, nodeType);
         if (data == null)

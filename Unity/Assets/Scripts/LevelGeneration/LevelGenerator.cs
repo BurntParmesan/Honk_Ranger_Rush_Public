@@ -3,7 +3,9 @@ using NUnit.Framework;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Splines;
 using static UnityEngine.UI.GridLayoutGroup;
 
 // File created: 12/09/2025
@@ -152,7 +154,7 @@ public class LevelGenerator : MonoBehaviour
 {
     //data for the node type and the SO LevelData
     [System.Serializable]
-    struct LevelTypes
+    struct SLevelTypes
     {
         public ENodeType nodeType;
         public LevelData levelData;
@@ -183,7 +185,7 @@ public class LevelGenerator : MonoBehaviour
     public LevelData levelData;
 
     [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
-    public List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
+    [SerializeField] List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
@@ -391,10 +393,6 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-        Vector3 terrainSize = ProceduralLevelsTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
-        Instantiate(ProceduralLevelsTerrainPrefab, terrainPOS, Quaternion.identity);
-
         // check that parameters are safe
 
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
@@ -595,20 +593,22 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // catches illegal scales
-        if (m_tileScale <= 0)
+        if (m_tileScale == new Vector3())
         {
-            m_tileScale = 1.0f;
+            m_tileScale = new Vector3(1, 1, 1);
         }
+
 
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
+            level.Tiles[i].TileScale = m_tileScale;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
         // ensure Tiles are in the correct world positions
-        level.PositionTiles(this, m_tileScale);
+        level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
         m_terrainGenerator.Init(currentBiome, currentLevelType,level,criticalPath);
         //create wind stream trail leading to the exit tile
@@ -1379,7 +1379,7 @@ public class LevelGenerator : MonoBehaviour
         }
         return 0;
     }
-    void CreateWindStreamTrailForCriticalPath(Level level,Branch criticalPath)
+    void CreateWindStreamTrailForCriticalPath(Level level,SBranch criticalPath)
     {
         //get critical path tiles
         List<LevelTile> criticalPathTiles = new List<LevelTile>();
@@ -1476,7 +1476,7 @@ public class LevelGenerator : MonoBehaviour
         
 
     }
-    void CreateCriticalPathRoad(Level level, Branch criticalPath)
+    void CreateCriticalPathRoad(Level level, SBranch criticalPath)
     {
         //get critical path tiles
         List<LevelTile> criticalPathTiles = new List<LevelTile>();
