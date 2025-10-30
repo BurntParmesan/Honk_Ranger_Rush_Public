@@ -59,6 +59,10 @@
 
 // Ver 0.0.15: 27/10/2025: Felix Turgeon
 // +Modified UpdateDamageData function to fix bug where damage datas are never removed once complete
+
+// Ver 0.0.16: 29/10/2025: Thomas Rozon
+// + Added public struct EnemySpawningData
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -305,6 +309,14 @@ namespace StatList
         public const int baseMovementSpeed              = 100;//Scalar for the player's movement speed at a baseline of 100%
         public const int baseStaminaMax                 = 100;//The player's maximum stamina at runtime
         public const int baseStaminaRegenRate           = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+    }
+
+    [System.Serializable]
+    public struct EnemySpawningData
+    {
+        public EnemyDefinition definition;
+        public int maxPopulation;
+        public int probability;
     }
 }
 
