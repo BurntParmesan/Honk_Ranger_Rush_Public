@@ -186,11 +186,14 @@
 // Ver 0.1.6: 27/10/2025: Felix Turgeon
 // -Moved TriggerParryAttack to PlayerClass script
 // +Added LateUpdate function to handle updating entity stats
-
+//
 // Ver 0.1.7: 27/10/2025: Daniel Azevedo
 // + Moved all dash stuff into dash class
 // - Removed air movement code
 // - Removed GetComponents called in Update
+//
+// Ver 0.1.7: 30/10/2025: Felix Turgeon
+// +Replaced temporary interaction UI with a proper system
 
 using EditorStyles;
 using UnityEditor;
@@ -266,15 +269,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Transform playerHand;
     public ItemObject heldItem;
 
-    //Temporary UI Stuff for Item Interaction
-    //TODO: Replace this with a real UI
-    public Canvas uiItemPickupCanvas;
-    public Text uiItemText;
-    public Text uiPickupPromt;
-    public UnityEngine.UI.Image uiItemIcon;
-
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
+    public InteractionUIController InteractionUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
@@ -303,6 +300,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
         //GetComponents in the world
         playerRigidbody = GetComponent<Rigidbody>();
@@ -690,46 +688,49 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
-     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff                            
+     * -Shows & Hides the Interaction UI.                         
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if (collected || !playerInteractionTrigger.ItemPresent())
+        if(InteractionUI != null)
         {
-            uiItemPickupCanvas.gameObject.SetActive(false);
-        }
-        else if (playerInteractionTrigger.ItemPresent())
-        {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
-        }
-        else
-        {
-            Debug.Log("something very bad has happened");
+            if (collected || !playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.ClearTarget();
+            }
+            else if (playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            }
+            else
+            {
+                Debug.Log("something very bad has happened");
+            }
         }
     }
 
     /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
-     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+     * -Shows & Hides the Interaction UI */
     public void RefreshItemInteraction()
     {
-        if (playerInteractionTrigger.ItemPresent())
+        if (InteractionUI != null)
         {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
-        }
-        else if (playerInteractionTrigger.ExitPresent())
-        {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = "Exit Level";
-            uiPickupPromt.text = "Press E to Exit Level";
-        }
-        else
-        {
-            uiItemPickupCanvas.gameObject.SetActive(false);
+            if (playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            }
+            else if (playerInteractionTrigger.ExitPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
+                InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
+            }
+            else
+            {
+                InteractionUI.ClearTarget();
+
+            }
         }
     }
 
