@@ -125,6 +125,8 @@ public class GameUIController : MonoBehaviour
     private Button EquipSlotAButton;
     private Button EquipSlotBButton;
     private Button TossItemButton;
+    private VisualElement PlayerInfoPanel;
+
 
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
@@ -166,7 +168,7 @@ public class GameUIController : MonoBehaviour
         SetKeyBinds(gameManager.PlayerInstance.honkObject.controllerType);
         ConsumableHealth.dataSource = gameManager.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = gameManager.PlayerInstance.playerInventory.slotStamina;
-
+        PlayerInfoPanel.dataSource = gameManager.PlayerInstance.entityStats;
     }
 
     //Binds UI elements to game data and events
@@ -227,6 +229,8 @@ public class GameUIController : MonoBehaviour
 
             InputUser.onChange += HandleInputChangedEvent;
             ClearSelectedItem();
+
+            PlayerInfoPanel = GameUI.rootVisualElement.Q("PlayerInfo").Q("ScaleContainer");
         }
         else
         {
