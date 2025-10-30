@@ -13,6 +13,7 @@ using Random = UnityEngine.Random;
 // Author: Filipe Botelho
 // This file will generate the terrain for the levels depending on the level type and biome
 //
+//TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
 [System.Serializable]
@@ -138,12 +139,17 @@ public class TerrainGenerator : MonoBehaviour
     }
     TerrainScriptableObject SelectTerrainScriptableObject(EBiome biome, ENodeType nodeType)
     {
+        List<TerrainScriptableObject> listToPickFrom = new List<TerrainScriptableObject>();
         foreach (var data in terrainDataList)
         {
             if (data.biome == biome && data.nodeTypeList.Contains(nodeType))
             {
-                return data.terrainScriptableObject;
+                listToPickFrom.Add(data.terrainScriptableObject);
             }
+        }
+        if (listToPickFrom != null || listToPickFrom.Count > 0)
+        {
+            return listToPickFrom[Random.Range(0, listToPickFrom.Count)];
         }
         return null;
     }
@@ -171,7 +177,7 @@ public class TerrainGenerator : MonoBehaviour
                 break;
             case ENodeType.Rest:
                 LoadTerrain();
-                //LoadTerrainTextures();
+                LoadTerrainTextures();
                 break;
             case ENodeType.Boss:
                 LoadTerrain();
@@ -226,8 +232,7 @@ public class TerrainGenerator : MonoBehaviour
                 data.treeInstance.prototypeIndex = treeProtoList.Count() - 1;
                 data.radius = CalculatePrefabSize(envAssest.enviromentPrefab).x;
                 proceduralData.enviromentTerrainDatas.Add(data);
-            }
-            
+            } 
         }
         if (treeProtoList!=null || treeProtoList.Count>0)
             terrainData.treePrototypes = treeProtoList.ToArray();

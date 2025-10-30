@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a533b08eb9058364ea53cf13b534752c, type: 3}
-  m_Name: Forest_TerrainEnviroment
+  m_Name: Forest_TerrainEnviroment_2
   m_EditorClassIdentifier: 
   enviromentDensity: 10
   enviromentData:
@@ -46,8 +46,17 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 1
-      value: 1
+      time: 0.5732607
+      value: -0.010186687
+      inSlope: -0.044639096
+      outSlope: -0.044639096
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.23750241
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.0027466
+      value: 0.34285736
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -57,7 +66,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  hillMultiplier: 32.7
+  hillMultiplier: 35.9
   terrainLayersData:
   - terrainLayer: {fileID: 8574412962073106934, guid: 69debc15b685aef4aa7bb2783ddd8a2b, type: 2}
     modifier: 1
