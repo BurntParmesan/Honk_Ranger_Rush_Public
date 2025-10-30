@@ -5,6 +5,9 @@
 // Ver. 0.0.1: 10/05/2025: Samuel Hogan
 // +Changed level generation to generate based on a range, preparting for Scriptable...
 //
+// Ver. 0.02: 17/10/2025: Samuel Hogan
+// + added min and max BranchTurnCount variables
+//
 // Ver. 0.0.2: 10/06/2025: Samuel Hogan
 // +Added scriptable object checking to level generator
 //
@@ -18,13 +21,18 @@
 // Ver. 0.0.5 10/22/2025: Michael Vogl
 // +Added all the header stuff you see above based on Git commit messages
 // +Unified menuName with other scriptable objects
-
+//
+// Ver. 0.0.6 10/27/2025: Filipe Botelho
+// +Added tileScale
+//
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "[NodeType]_LevelData", menuName = "Game Data/Level Generation/Level Data")]
 
 public class LevelData : ScriptableObject
 {
+    public Vector3 tileScale;
+
     public uint minTileCount = 7;
     public uint maxTileCount = 15;
 

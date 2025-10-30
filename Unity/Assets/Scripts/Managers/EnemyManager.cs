@@ -31,6 +31,10 @@
 //
 // Ver 0.09: 29/10/-2025: Thomas Rozon
 // + Now uses a scriptable object to spawn enemies
+//
+// Ver 0.10: 27/10/2025: Filipe Botelho
+// + changed the Instantiate of enemies from tile.transform into tile.transform.position,Quaternion.identity so they don't scale with the tile size
+//
 
 using NUnit.Framework;
 using StatList;
