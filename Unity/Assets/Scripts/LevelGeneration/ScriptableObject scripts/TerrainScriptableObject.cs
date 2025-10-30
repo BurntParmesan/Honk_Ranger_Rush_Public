@@ -1,4 +1,3 @@
-using sc.terrain.proceduralpainter;
 using System.Collections.Generic;
 using UnityEngine;
 [CreateAssetMenu(fileName = "[BiomeName]_TerrainEnviroment", menuName = "Scriptable Objects/Level/Terrain Enviroment Data")]
