@@ -682,6 +682,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
             {
+                InteractionUI.SetActive(false);
                 playerInteractionTrigger.exitObject.TriggerEndLevel();
             }
         }
