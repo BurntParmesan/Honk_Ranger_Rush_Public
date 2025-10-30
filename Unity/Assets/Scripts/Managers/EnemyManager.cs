@@ -39,6 +39,7 @@
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -105,37 +106,64 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
-
+        enemyData.CurrentDanger = 0;
         level = GameObject.FindFirstObjectByType<Level>();
+        List<int> currentPopulation = new List<int>();
+        int maxLevelPopulation = 0;
+        float maxTileDanger = 0;
+        float maxTotalDanger = 0;
+
+        for(int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+        }
+
+        maxTotalDanger = level.Tiles.Count() * enemyData.enemiesToSpawn.Count() * maxTileDanger;
+
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyCoveragePercentage / 100)), maxTotalDanger);
 
         Debug.Log("Enemies Spawned");
 
-        foreach (LevelTile tile in level.Tiles)
-        {
-            int temp = Random.Range(0, enemyData.enemiesToSpawn.Count);
+        for (int i = 0; i < level.Tiles.Count; i++)
+        {            
+            foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
+            {
+                currentPopulation.Add(0);
 
-            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[temp].definition.prefab, tile.transform.position, Quaternion.identity);
-            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[temp].definition));
-            enemies.Add(tempGO);
-
-            //foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
-            //{
-
-            //    for (int i = 0; i < enemy.maxPopulation; i++)
-            //    {
-            //        int temp = Random.Range(0, enemy.probability);
-
-
-            //        if (temp <= enemy.probability)
-            //        {
-            //            GameObject tempGO = Instantiate(enemy.definition.prefab, tile.transform);
-            //            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemy.definition));
-            //            enemies.Add(tempGO);
-            //        }
-
-            //    }
-            //}
+                if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+                {
+                    maxLevelPopulation += enemy.maxPopulation;
+                }
+            }
         }
+
+        //do
+        {
+            for(int i = 0; i < level.Tiles.Count; i++)
+            {
+                if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+                {
+                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)//(EnemySpawningData enemy in enemyData.enemiesToSpawn)
+                    {
+                        for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
+                        {
+                            int temp = Random.Range(0, 100);
+
+                            if (temp <= enemyData.enemiesToSpawn[j].probability 
+                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + k] < enemyData.enemiesToSpawn[j].maxPopulation 
+                                && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
+                            {
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity);
+                                tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
+                                enemies.Add(tempGO);
+                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + k]++;
+                                enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+                            }
+                        }
+                    }
+                }
+            }
+        } //while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x);
     }
 
     public void DespawnEnemies()

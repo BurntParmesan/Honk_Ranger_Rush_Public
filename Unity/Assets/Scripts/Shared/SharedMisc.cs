@@ -312,11 +312,12 @@ namespace StatList
     }
 
     [System.Serializable]
-    public struct EnemySpawningData
+    public class EnemySpawningData
     {
         public EnemyDefinition definition;
         public int maxPopulation;
         public int probability;
+        public int dangerValue;
     }
 }
 
