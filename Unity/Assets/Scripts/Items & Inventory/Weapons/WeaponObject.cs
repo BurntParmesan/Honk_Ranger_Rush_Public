@@ -28,21 +28,8 @@ public class WeaponObject : ItemObject
         base.Update();
     }
 
-    private void OnCollisionEnter(Collision collision)
-    {
 
-        // Check if the thing you hit is an entity
-        HonkObject otherEntity;
-        if (collision.gameObject.TryGetComponent<HonkObject>(out otherEntity))
-        {
-            if (otherEntity.honkEntity is PlayerInstance)
-            {
-                honkEntity.OnHitTarget(otherEntity.honkEntity);
-            }
-        }
-    }
 }
-
 
 #if UNITY_EDITOR
 [CustomEditor(typeof(WeaponObject))]

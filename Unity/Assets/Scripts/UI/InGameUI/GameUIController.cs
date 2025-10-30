@@ -89,6 +89,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.21: 26/10.2025: Michael Vogl
 // + Changed all .playerInstance calls to .PlayerInstance due to a change in protection level
+//
+// Ver 0.22: 27/10.2025: Michael Vogl
+// + Rewrote EquipItemSlot
 
 public class GameUIController : MonoBehaviour
 {
@@ -122,6 +125,8 @@ public class GameUIController : MonoBehaviour
     private Button EquipSlotAButton;
     private Button EquipSlotBButton;
     private Button TossItemButton;
+    private VisualElement PlayerInfoPanel;
+
 
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
@@ -163,7 +168,7 @@ public class GameUIController : MonoBehaviour
         SetKeyBinds(gameManager.PlayerInstance.honkObject.controllerType);
         ConsumableHealth.dataSource = gameManager.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = gameManager.PlayerInstance.playerInventory.slotStamina;
-
+        PlayerInfoPanel.dataSource = gameManager.PlayerInstance.entityStats;
     }
 
     //Binds UI elements to game data and events
@@ -224,6 +229,8 @@ public class GameUIController : MonoBehaviour
 
             InputUser.onChange += HandleInputChangedEvent;
             ClearSelectedItem();
+
+            PlayerInfoPanel = GameUI.rootVisualElement.Q("PlayerInfo").Q("ScaleContainer");
         }
         else
         {
@@ -526,42 +533,44 @@ public class GameUIController : MonoBehaviour
     }
 
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
-    void EquipItemToSlot(InventorySlot item, InventorySlot equipmentSlot, bool FromAbilitySlot)
+    void EquipItemToSlot(InventorySlot originSlot, InventorySlot destinationSlot, bool FromAbilitySlot)
     {
-        if (item.isOccupied() && item.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+        //We can't equip a nothing
+        if (!originSlot.isOccupied())
+            return;
+
+        ItemInstance? destinationSlotItem = null;
+
+        //Remove the item from the destination slot
+        if (destinationSlot.isOccupied())
         {
-            var tempStorage = equipmentSlot.StoredItem();
-
-            equipmentSlot.StoreItem(item.StoredItem());
-            //added remove item back in, to avoid duplication when equiping items - FT
-            item.RemoveItem(false);
-            equipmentSlot.EquipItem(gameManager);
-            //TEMP- A BANDAGE FIX FOR WEAPONS NOT BEING INITIALIZED -FT
-
-            ItemInstance wi = new ItemInstance(equipmentSlot.StoredItem().myDefinition);
-            equipmentSlot.StoreItem(wi);
-            equipmentSlot.EquipItem(gameManager);
-            wi.Init(wi.myDefinition);
-
-
-            if (equipmentSlot == gameManager.PlayerInstance.playerInventory.slotA)
-            {
-                gameManager.PlayerInstance.SetPrimaryEquipped(wi);
-            }
-            else if (equipmentSlot == gameManager.PlayerInstance.playerInventory.slotB)
-            {
-                gameManager.PlayerInstance.SetSecondaryEquipped(wi);
-            }
-
-
-            if (tempStorage != null)
-            {
-                item.StoreItem(tempStorage);
-            }
+            destinationSlotItem = destinationSlot.StoredItem();
+            destinationSlot.RemoveItem();
         }
+
+        //Store the origin item in the destination and remove it from where it came from
+        destinationSlot.StoreItem(originSlot.StoredItem());
+        originSlot.RemoveItem();
+        destinationSlot.EquipItem(gameManager);
+
+        //If the destination slot was occupied, store the item here
+        if (destinationSlotItem != null)
+        {
+            originSlot.StoreItem(destinationSlotItem);
+        }
+
+        if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotA)
+        {
+            gameManager.PlayerInstance.SetPrimaryEquipped(destinationSlot.StoredItem());
+        }
+        else if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotB)
+        {
+            gameManager.PlayerInstance.SetSecondaryEquipped(destinationSlot.StoredItem());
+        }
+
+        //Re-Initialize UI
         BuildInventoryGrid();
         BuildAbilitySlots();
-
     }
 
     //removes item from inventory
@@ -574,7 +583,6 @@ public class GameUIController : MonoBehaviour
             BuildInventoryGrid();
             BuildAbilitySlots();
         }
-
     }
 
     //Swaps the data of two item slots
@@ -669,7 +677,6 @@ public class GameUIController : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError("Could not equip dragged item! Details:" + ex.Message);
-
         }
         BuildInventoryGrid();
         BuildAbilitySlots();
