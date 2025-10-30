@@ -38,6 +38,8 @@
 // Ver 0.04: 24/10/2025: Michael Vogl
 // + Start now overrides properly
 
+// Ver 0.05: 27/10/2025: Felix Turgeon
+// + Added LateUpdate function
 using InstanceTools;
 
 public class EnemyObject : HonkObject
@@ -63,5 +65,9 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
+    }
+    public override void LateUpdate()
+    {
+        base.LateUpdate();
     }
 }

@@ -1,9 +1,10 @@
+using JetBrains.Annotations;
 using NUnit.Framework;
-using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using JetBrains.Annotations;
+using static UnityEngine.UI.GridLayoutGroup;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -116,8 +117,15 @@ using JetBrains.Annotations;
 // Ver. 0.26: 20/10/2025: Samuel Hogan
 // + Fixed bug where corners did not cache themselves properly
 //
+// Ver. 0.27: 27/10/2025: Samuel Hogan
+// + Implemented turning branches
+//
+// Ver. 0.28: 29/10/2025: Samuel Hogan
+// + Changed "Branch" struct name to "SBranch"
+// + Changed "LevelTypes" struct name to "SLevelTypes"
+//
 //TODO boss terrain
-public struct Branch
+public struct SBranch
 {
     public bool isCriticalPath;
     public List<bool> turns;
@@ -126,11 +134,9 @@ public struct Branch
 }
 
 
-
-
 //data for the node type and the SO LevelData
 [System.Serializable]
-public struct LevelTypes
+public struct SLevelTypes
 {
     [SerializeField] public ENodeType nodeType;
     [SerializeField] public LevelData levelData;
@@ -153,7 +159,7 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] GameObject ProceduralLevelsTerrainPrefab;
     [SerializeField] GameObject RestLevelTerrainPrefab;
 
-    public List<LevelTypes> levelTypesList = new List<LevelTypes>();
+    public List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     //LevelTileSelector levelTileSelector;
 
@@ -398,9 +404,9 @@ public class LevelGenerator : MonoBehaviour
 
         int temp_randomizationIterations = 0;
 
-        List<Branch> branches = new List<Branch>();
+        List<SBranch> branches = new List<SBranch>();
 
-        Branch criticalPath = new Branch();
+        SBranch criticalPath = new SBranch();
         criticalPath.isCriticalPath = true;
         criticalPath.turns = new List<bool>();
         criticalPath.branchPositions = new List<bool>();
@@ -495,7 +501,7 @@ public class LevelGenerator : MonoBehaviour
         {
             if (criticalPath.branchPositions[i])
             {
-                Branch newBranch = new Branch();
+                SBranch newBranch = new SBranch();
                 newBranch.isCriticalPath = false;
                 newBranch.turns = new List<bool>();
                 newBranch.branchPositions = new List<bool>();
@@ -649,7 +655,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    void ShuffleBoolDeck(ref Branch branch, int numTrues, int numFalses, bool isTurns = true)
+    void ShuffleBoolDeck(ref SBranch branch, int numTrues, int numFalses, bool isTurns = true)
     {
         //ref List<bool> targetList = ref ((isTurns) ? branch.turns : branch.branches);
 
@@ -739,7 +745,7 @@ public class LevelGenerator : MonoBehaviour
         //branch.turns.Add(false); // represents the exit tile
     }
 
-    public bool CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
+    public bool CacheCriticalPath(ref Level level, ref SBranch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
     {
         // int branchOffPosition, Branch parentBranch
         bool success = false;
@@ -879,7 +885,7 @@ public class LevelGenerator : MonoBehaviour
 
                         }
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
-                        { // something is going wrong here
+                        {
                             posIsFree = true;
                             direction = dirToCheck;
                             //IncrementTile(ref nextTile, direction);
@@ -1020,10 +1026,21 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
+    public bool CacheBranchOffOf(ref Level level, ref SBranch newBranch, ETileJointDirection direction, ref SBranch parentBranch, int originTileIndex)
     {
 
         int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
+
+
+        // randomize number of turns
+        int branchStraights;
+        int branchCorners;
+
+        branchCorners = Random.Range((int)m_minBranchTurnCount, Mathf.Min((int)m_maxBranchTurnCount, numberOfTiles) + 1);
+
+        branchStraights = numberOfTiles - branchCorners;
+
+        ShuffleBoolDeck(ref newBranch, branchCorners, branchStraights);
 
         ETileJointDirection lastDirection;
 
@@ -1046,16 +1063,96 @@ public class LevelGenerator : MonoBehaviour
             newBranch.tiles.Add(initialTile);
 
 
-            lastDirection = direction;
 
             for (int i = 1; i < numberOfTiles; i++)
             {
+                lastDirection = direction;
+                if (newBranch.turns[i - 1] == true)
+                {
+                    ETileJointDirection dirToCheck = ETileJointDirection.North; // initialize direction to check
+
+                    bool checkLeftFirst = true;
+                    if (direction == ETileJointDirection.East || direction == ETileJointDirection.West)
+                    {
+                        switch (direction)
+                        {
+                            case ETileJointDirection.East:
+                                {
+                                    float randValue = Random.Range(0.0f, 1.0f);
+                                    checkLeftFirst = randValue <= favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                            case ETileJointDirection.West:
+                                {
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                        }
+                    }
+                    else
+                    {
+                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    }
+
+                    for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
+                    {
+
+                        if (
+                                    (direction == ETileJointDirection.East && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                            || (direction == ETileJointDirection.West && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check the north direction
+                            dirToCheck = ETileJointDirection.North;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check east direction
+                            dirToCheck = ETileJointDirection.East;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.East && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.West && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check south direction
+                            dirToCheck = ETileJointDirection.South;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check west direction
+                            dirToCheck = ETileJointDirection.West;
+                        }
+                        else
+                        {
+                            // this should never be run
+                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+
+                        }
+                        if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
+                        {
+                            direction = dirToCheck;
+                            //IncrementTile(ref nextTile, direction);
+                            //level.CachePosition(nextTile.x, nextTile.y);
+                            break;
+                            //IncrementTile(ref nextTile, dirToCheck);
+                        }
+                        //else
+                        //{
+                        //    posIsFree = false;
+                        //}
+                    }
+                }
+
                 IncrementTile(ref nextTile, direction);
+
                 if (level.CheckPosition(nextTile.x, nextTile.y))
                 {
                     level.CachePosition(nextTile.x, nextTile.y);
 
-                    newBranch.tiles[i - 1].SetSide(lastDirection, ETileJointType.TileToTile);
+                    newBranch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
 
                     LevelTile newTile = new LevelTile();
 
@@ -1081,7 +1178,6 @@ public class LevelGenerator : MonoBehaviour
             bp++;
         }
         return false;
-
     }
     public int GenerateBossLevel()
     {

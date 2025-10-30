@@ -1,3 +1,8 @@
+// File created: 29/10/2025:
+// Author: Thomas Rozon
+// This script holds a scriptable object that will be
+// used to populate levels
+
 using System.Collections.Generic;
 using UnityEngine;
 using StatList;
