@@ -31,6 +31,10 @@
 //
 // Ver 0.09: 29/10/-2025: Thomas Rozon
 // + Now uses a scriptable object to spawn enemies
+//
+// Ver 0.10: 27/10/2025: Filipe Botelho
+// + changed the Instantiate of enemies from tile.transform into tile.transform.position,Quaternion.identity so they don't scale with the tile size
+//
 
 using NUnit.Framework;
 using StatList;
@@ -110,7 +114,7 @@ public class EnemyManager : MonoBehaviour
         {
             int temp = Random.Range(0, enemyData.enemiesToSpawn.Count);
 
-            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[temp].definition.prefab, tile.transform);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[temp].definition.prefab, tile.transform.position, Quaternion.identity);
             tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[temp].definition));
             enemies.Add(tempGO);
 
