@@ -45,6 +45,8 @@ public class HonkObject : MonoBehaviour
     {
         honkEntity = (HonkEntity)mySoul;
 
+        honkEntity.entityStats = new StatList.EntityStats();
+
         if (_InitDefinition)
         {
             honkEntity.myDefinition = _InitDefinition;

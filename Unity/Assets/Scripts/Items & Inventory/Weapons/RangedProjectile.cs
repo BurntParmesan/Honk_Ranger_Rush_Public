@@ -15,7 +15,9 @@ using System.Collections;
 
 // Ver. 0.02: 20/10/2025: Aimee Shields
 // + Projectile now inherits damagedata from weapon
-
+//
+// Ver. 0.02: 30/10/2025: Aimee Shields
+// + Projectile now delivers damage to hit entity
 
 
 public class RangedProjectile : MonoBehaviour
@@ -72,6 +74,13 @@ public class RangedProjectile : MonoBehaviour
         //send damage stats to hit enemy
         //destroy projectile
         //can be conditional if piercing bullets buff implemented
+
+        HonkEntity? hitEntity = null;
+
+        if (other.gameObject.TryGetComponent<HonkEntity>(out hitEntity))
+        {
+            hitEntity.ReceiveAttack(damageData);
+        }
 
         DestroyProjectile();
     }
