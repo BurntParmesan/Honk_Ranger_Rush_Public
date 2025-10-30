@@ -46,6 +46,9 @@ using System.Collections.Generic;
 // + had to divide tileSize by 2 in PositionTiles
 // - removed tile scaling in PositionTiles it will be handled by TileGenerator before object are on the tiles
 //
+// Ver. 0.12: 30/10/2025: Felix Turgeon
+// + Slightly raised level to stop enemies from clipping into terrain
+
 public class Level : MonoBehaviour
 {
     //public LevelTile[] Tiles;
@@ -122,7 +125,7 @@ public class Level : MonoBehaviour
             worldPos = origin.transform.position;
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
-
+            worldPos.y += 0.2f;
             //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
             if(DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
