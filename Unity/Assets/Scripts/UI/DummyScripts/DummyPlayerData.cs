@@ -30,7 +30,7 @@ public class DummyAbility : ScriptableObject
 [CreateAssetMenu(fileName = "DummyItem", menuName = "UIDummies/DummyItem", order = 2)]
 public class DummyItem : ScriptableObject
 {
-    public string ItemName;
+    public string name;
     public string ItemDescription;
     public Texture2D UIIcon;
 

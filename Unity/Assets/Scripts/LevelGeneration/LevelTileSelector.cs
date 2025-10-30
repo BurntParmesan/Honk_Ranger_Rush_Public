@@ -75,19 +75,6 @@ public class LevelTileSelector : MonoBehaviour
     Level level;
     public void SetLevel (Level level) {  this.level = level; }
     public Level GetLevel () { return level; }
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         bool forceObjectToSpawn = false;

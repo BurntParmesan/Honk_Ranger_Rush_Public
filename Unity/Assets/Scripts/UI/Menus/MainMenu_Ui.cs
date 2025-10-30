@@ -1,3 +1,4 @@
+using HonkSceneTools;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,6 +23,12 @@ using UnityEngine.UIElements;
 // 01/10/2025: Filipe Botelho
 // + added a extra param to manager.LoadScene(manager.sceneGame,true) to load a new map
 //
+// 24/10/2025: Michael Vogl
+// + Replaced old scene management interface with HonkScenes
+//
+// 26/10/2025: Michael Vogl
+// + Replaced class selection calls to align with new class initialization interface
+
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -175,32 +182,29 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void Class1Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new DashClass(DashPreset);
+        manager.currentPlayerClass = DashPreset;
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ShieldClass(ShieldPreset);
-
+        manager.currentPlayerClass = ShieldPreset;
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new StealthClass(StealthPreset);
-
+        manager.currentPlayerClass = StealthPreset;
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ParryClass(ParryPreset);
-
+        manager.currentPlayerClass = ParryPreset;
         SceneTransition();
     }
 
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        manager.LoadScene(manager.sceneGame,true);
+        manager.LoadScene(HonkScenes.Game,true);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
@@ -208,7 +212,6 @@ public class MainMenu_Ui : MonoBehaviour
         Application.Quit();
     }
 }
-
 
 //Referenced videos/files
 //https://www.youtube.com/watch?v=bRH73cF38c8

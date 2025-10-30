@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &454406529653116138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3744696877062727252}
+  - component: {fileID: 6444421658116888641}
+  - component: {fileID: 3400571695747868228}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: GameController
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3744696877062727252
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6444421658116888641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerDefinition: {fileID: 11400000, guid: 40a3cf6f17ca1a34aa5d2119ce9856e3, type: 2}
+  currentPlayerClass: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
+  gameSettings:
+    settingsChanged: 0
+    displayResolution: {x: 0, y: 0}
+    displayMode: 0
+    colourBlindnessMode: 0
+    cameraFOV: 0
+    volumeMusic: 0
+    volumeSFX: 0
+    volumeGameplay: 0
+    highContrastMode: 0
+  UI: {fileID: 0}
+  optionsUI: {fileID: 0}
+  LoadingScreenPrefab: {fileID: 8238254684220074970, guid: e243eae67f6a5cc498b3e202ca0e33a5, type: 3}
+  overworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
+--- !u!114 &3400571695747868228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60aa8ee1a69642b46a4d82144ca06d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectID: 

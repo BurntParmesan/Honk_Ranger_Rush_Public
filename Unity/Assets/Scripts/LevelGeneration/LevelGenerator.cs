@@ -1,20 +1,10 @@
+using JetBrains.Annotations;
 using NUnit.Framework;
-using System.Linq;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using System;
-using Random = UnityEngine.Random;
-using static UnityEngine.UI.Image;
-using UnityEngine.UIElements;
-using UnityEngine.Splines;
-using Unity.VisualScripting;
-using UnityEditor.PackageManager.UI;
-using UnityEngine.Rendering.PostProcessing;
-using Spline = UnityEngine.Splines.Spline;
-using Unity.VisualScripting.Antlr3.Runtime;
-using UnityEditor.SceneManagement;
-using RangeAttribute = UnityEngine.RangeAttribute;
+using static UnityEngine.UI.GridLayoutGroup;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -124,7 +114,17 @@ using RangeAttribute = UnityEngine.RangeAttribute;
 // + GenerateRestLevel will generate the restroom
 // + Instantiate terrain depending on the level
 //
-// Ver. 0.26: 21/10/2025: Filipe Botelho
+// Ver. 0.26: 20/10/2025: Samuel Hogan
+// + Fixed bug where corners did not cache themselves properly
+//
+// Ver. 0.27: 27/10/2025: Samuel Hogan
+// + Implemented turning branches
+//
+// Ver. 0.28: 29/10/2025: Samuel Hogan
+// + Changed "Branch" struct name to "SBranch"
+// + Changed "LevelTypes" struct name to "SLevelTypes"
+//
+// Ver. 0.29: 21/10/2025: Filipe Botelho
 // + CreateWindStreamTrailForCriticalPath will create splines that run along the critical path and create a wind stream pointing to the exit
 // + CreateCriticalPathRoad will create a path along the critical path the create a road leading to the exit
 // + moved most of the structs into the class because they are not doing used in anyother class
@@ -132,17 +132,21 @@ using RangeAttribute = UnityEngine.RangeAttribute;
 // + created a struct for all the prefabs needed for level gen to make the inspector easier to use
 // + added a terrain prefab to the levelData SO
 //
-// Ver. 0.27: 27/10/2025: Filipe Botelho
+// Ver. 0.3: 27/10/2025: Filipe Botelho
 // + m_tileScale change to vector3, will be set by the SO
+// + call to m_terrainGenerator
 //
 //TODO boss terrain
-public struct Branch
+public struct SBranch
 {
     public bool isCriticalPath;
     public List<bool> turns;
     public List<bool> branchPositions;
     public List<LevelTile> tiles;
 }
+
+
+
 
 public class LevelGenerator : MonoBehaviour
 {
@@ -179,7 +183,7 @@ public class LevelGenerator : MonoBehaviour
     public LevelData levelData;
 
     [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
-    [SerializeField] List<LevelTypes> levelTypesList = new List<LevelTypes>();
+    public List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
     [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
@@ -201,11 +205,7 @@ public class LevelGenerator : MonoBehaviour
     uint m_minBranchDepth;
     uint m_maxBranchDepth;
 
-    GameObject m_levelTerrainPrefab;
-
-
     uint m_difficulty;
-
 
     public int m_numberOfTiles;
     public int m_numberOfTurns;
@@ -217,6 +217,10 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
     [SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
+
+    public bool DebugLogPath = true; // used for displaying path info
+
+    public bool DebugLogCacheAttempts = true;
 
     public GameObject levelPrefab;
 
@@ -251,8 +255,6 @@ public class LevelGenerator : MonoBehaviour
 
             m_minBranchLength = levelData.minBranchLength;
             m_maxBranchLength = levelData.maxBranchLength;
-
-            m_levelTerrainPrefab = levelData.levelTerrain;
         }
     }
 
@@ -295,38 +297,38 @@ public class LevelGenerator : MonoBehaviour
             int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
             if (errorCode == 0)
             {
-                Debug.Log("Level generated successfully");
+                ////Debug.Log("Level generated successfully");
             }
             else if (errorCode == 1)
             {
-                Debug.Log("Error 1: Illegal parameters when generating level");
+               ////Debug.Log("Error 1: Illegal parameters when generating level");
             }
             else if (errorCode == 2)
             {
-                Debug.Log("Error 2: Level script component does not exist");
+                ////Debug.Log("Error 2: Level script component does not exist");
             }
             else if (errorCode == 3)
             {
-                Debug.Log("Error 3: Tile selector component does not exist");
+                ////Debug.Log("Error 3: Tile selector component does not exist");
             }
             else if (errorCode == 4)
             {
-                Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
+                ////Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
             }
             else if (errorCode == 5)
             {
-                Debug.Log("Error 5: Failed to cache critical path");
+                ////Debug.Log("Error 5: Failed to cache critical path");
             }
             else
             {
-                Debug.Log("Unkown Error when generating level");
+                ////Debug.Log("Unkown Error when generating level");
             }
 
             //if (temp_success == false)
             //{
             //    int bp = 5;
             //    bp += 4;
-            //    Debug.Log("level failed to generate");
+            //    //Debug.Log("level failed to generate");
             //}
         }
         else if (temp_generateRestRoomOnStart)
@@ -348,12 +350,12 @@ public class LevelGenerator : MonoBehaviour
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
         {
-            enemyManager.SpawnEnemies();
+            enemyManager.SpawnEnemies(currentLevelType, currentBiome);
         }
     }
     public void AdjustParametersByDifficulty()
     {
-        Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
+        ////Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
     }
 
     public int GenerateLevel()
@@ -389,11 +391,10 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-        //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
-        //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
-        
-        
+        Vector3 terrainSize = ProceduralLevelsTerrainPrefab.GetComponent<Terrain>().terrainData.size;
+        Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -0.1f, -terrainSize.z / 2);
+        Instantiate(ProceduralLevelsTerrainPrefab, terrainPOS, Quaternion.identity);
+
         // check that parameters are safe
 
         if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
@@ -422,9 +423,9 @@ public class LevelGenerator : MonoBehaviour
 
         int temp_randomizationIterations = 0;
 
-        List<Branch> branches = new List<Branch>();
+        List<SBranch> branches = new List<SBranch>();
 
-        Branch criticalPath = new Branch();
+        SBranch criticalPath = new SBranch();
         criticalPath.isCriticalPath = true;
         criticalPath.turns = new List<bool>();
         criticalPath.branchPositions = new List<bool>();
@@ -470,26 +471,26 @@ public class LevelGenerator : MonoBehaviour
 
             if (temp_randomizationIterations >= 50)
             {
-                Debug.Log("Level randomization has taken at least 50 iterations, please screenshot the parameters in LevelData and send them to Hogan along with this message");
+                //Debug.Log("Level randomization has taken at least 50 iterations, please screenshot the parameters in LevelData and send them to Hogan along with this message");
 
 
-                Debug.Log("min tile count: " + m_minTileCount);
-                Debug.Log("max tile count: " + m_maxTileCount);
-                Debug.Log("min turn count: " + m_minTurnCount);
-                Debug.Log("max turn count: " + m_maxTurnCount);
-                Debug.Log("min branch count: " + m_minBranchCount);
-                Debug.Log("max branch count: " + m_maxBranchCount);
-                Debug.Log("min branch depth: " + m_minBranchDepth);
-                Debug.Log("max branch depth: " + m_maxBranchDepth);
-                Debug.Log("difficulty: " + m_difficulty);
-                Debug.Log("======================================================================================================================================================");
-                Debug.Log("");
+                //Debug.Log("min tile count: " + m_minTileCount);
+                //Debug.Log("max tile count: " + m_maxTileCount);
+                //Debug.Log("min turn count: " + m_minTurnCount);
+                //Debug.Log("max turn count: " + m_maxTurnCount);
+                //Debug.Log("min branch count: " + m_minBranchCount);
+                //Debug.Log("max branch count: " + m_maxBranchCount);
+                //Debug.Log("min branch depth: " + m_minBranchDepth);
+                //Debug.Log("max branch depth: " + m_maxBranchDepth);
+                //Debug.Log("difficulty: " + m_difficulty);
+                //Debug.Log("======================================================================================================================================================");
+                //Debug.Log("");
                 return 4;
             }
 
         } while (safe == false);
 
-        Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
+        ////Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
 
         int corners = m_numberOfTurns; // set turn number
         int straights = m_numberOfTiles - m_numberOfTurns; // set straight number
@@ -499,7 +500,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        if(CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
+        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
         {
 
         }
@@ -508,7 +509,7 @@ public class LevelGenerator : MonoBehaviour
             return 5;
         }
 
-            branches.Add(criticalPath);
+        branches.Add(criticalPath);
 
         // generate branches
 
@@ -519,7 +520,7 @@ public class LevelGenerator : MonoBehaviour
         {
             if (criticalPath.branchPositions[i])
             {
-                Branch newBranch = new Branch();
+                SBranch newBranch = new SBranch();
                 newBranch.isCriticalPath = false;
                 newBranch.turns = new List<bool>();
                 newBranch.branchPositions = new List<bool>();
@@ -594,21 +595,21 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // catches illegal scales
-        if (m_tileScale == new Vector3())
+        if (m_tileScale <= 0)
         {
-            m_tileScale = new Vector3(1, 1, 1);
+            m_tileScale = 1.0f;
         }
 
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
-            level.Tiles[i].TileScale = m_tileScale;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
         // ensure Tiles are in the correct world positions
-        level.PositionTiles(this, m_tileScale.x);
+        level.PositionTiles(this, m_tileScale);
+        //Generate terrain
         m_terrainGenerator.Init(currentBiome, currentLevelType,level,criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
@@ -616,61 +617,63 @@ public class LevelGenerator : MonoBehaviour
         //create a trail on the ground leading to the exit tile
         if(enableRoadCriticalPath)
             CreateCriticalPathRoad(level, criticalPath);
-
         level.BakeNavMesh();
 
-        Debug.Log("Level length: " + m_numberOfTiles);
-        Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
-        Debug.Log("yeah");
-        Debug.Log("yup");
-        for (int i = 0; i < level.Tiles.Count; i++)
+        if (DebugLogPath)
         {
-            Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
-
-            switch (level.Tiles[i].GetTileType())
+            ////Debug.Log("Level length: " + m_numberOfTiles);
+            ////Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+            ////Debug.Log("yeah");
+            ////Debug.Log("yup");
+            for (int i = 0; i < level.Tiles.Count; i++)
             {
-                case ETileType.Straight:
-                    {
-                        Debug.Log("Type: Straight");
-                        break;
-                    }
-                case ETileType.Corner:
-                    {
-                        Debug.Log("Type: Corner");
-                        break;
-                    }
-                case ETileType.TJunction:
-                    {
-                        Debug.Log("Type: TJunction");
-                        break;
-                    }
-                case ETileType.Cross:
-                    {
-                        Debug.Log("Type: Cross");
-                        break;
-                    }
-                case ETileType.DeadEnd:
-                    {
-                        Debug.Log("Type: DeadEnd");
-                        break;
-                    }
-                case ETileType.Entrance:
-                    {
-                        Debug.Log("Type: Entrance (Straight)");
-                        break;
-                    }
-                case ETileType.Exit:
-                    {
-                        Debug.Log("Type: Exit (Straight)");
-                        break;
-                    }
-                default:
-                    {
-                        Debug.Log("Other type or error");
-                        break;
-                    }
-            }
+                ////Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
+                switch (level.Tiles[i].GetTileType())
+                {
+                    case ETileType.Straight:
+                        {
+                            ////Debug.Log("Type: Straight");
+                            break;
+                        }
+                    case ETileType.Corner:
+                        {
+                            ////Debug.Log("Type: Corner");
+                            break;
+                        }
+                    case ETileType.TJunction:
+                        {
+                            ////Debug.Log("Type: TJunction");
+                            break;
+                        }
+                    case ETileType.Cross:
+                        {
+                            ////Debug.Log("Type: Cross");
+                            break;
+                        }
+                    case ETileType.DeadEnd:
+                        {
+                            ////Debug.Log("Type: DeadEnd");
+                            break;
+                        }
+                    case ETileType.Entrance:
+                        {
+                            ////Debug.Log("Type: Entrance (Straight)");
+                            break;
+                        }
+                    case ETileType.Exit:
+                        {
+                            ////Debug.Log("Type: Exit (Straight)");
+                            break;
+                        }
+                    default:
+                        {
+                            ////Debug.Log("Other type or error");
+                            break;
+                        }
+                }
+
+            }
         }
         SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
 
@@ -678,7 +681,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    void ShuffleBoolDeck(ref Branch branch, int numTrues, int numFalses, bool isTurns = true)
+    void ShuffleBoolDeck(ref SBranch branch, int numTrues, int numFalses, bool isTurns = true)
     {
         //ref List<bool> targetList = ref ((isTurns) ? branch.turns : branch.branches);
 
@@ -768,11 +771,14 @@ public class LevelGenerator : MonoBehaviour
         //branch.turns.Add(false); // represents the exit tile
     }
 
-    public bool CacheCriticalPath(ref Level level, ref Branch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
+    public bool CacheCriticalPath(ref Level level, ref SBranch branch, ETileJointDirection initialDirection = ETileJointDirection.North/*, bool isCriticalPath = false*/)
     {
         // int branchOffPosition, Branch parentBranch
         bool success = false;
         int numOfAttempts = 0;
+
+        bool emergencyStraightNorth = false; // if too many iteration attempts occur, make path always go north when possible
+
         do // create a level layout that does not overlap with itself
         {
             level.Tiles.Clear();
@@ -795,10 +801,19 @@ public class LevelGenerator : MonoBehaviour
             entranceTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.Entrance);
             branch.tiles.Add(entranceTile);
 
-            IncrementTile(ref nextTile, direction);
+
+            //level.CachePosition(nextTile.x, nextTile.y);
+            //LevelTile firstTile = new LevelTile();
+            //firstTile.SetMapXPos(nextTile.x);
+            //firstTile.SetMapZPos(nextTile.y);
+            //firstTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+            //branch.tiles.Add(firstTile);
+
 
             for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
             {
+                IncrementTile(ref nextTile, direction);
+
                 //int orientationValue = 5;
                 bool posIsFree = true;
 
@@ -806,19 +821,23 @@ public class LevelGenerator : MonoBehaviour
 
 
                 LevelTile newTile = new LevelTile();
-
                 newTile.SetMapXPos(nextTile.x);
                 newTile.SetMapZPos(nextTile.y);
-                //newTile.SetSide(direction, ETileJointType.TileToTile);
+                newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                if (level.CachePosition(nextTile.x, nextTile.y) == false)
+                {
+                    break;
+                }
 
-
+                branch.tiles.Add(newTile);
 
                 if (branch.turns[i] == false) // is a straight tile
                 {
                     //orientationValue = (int)direction;
-                    if (level.CheckPosition(nextTile.x, nextTile.y/*, direction*/))
+                    if (level.CheckPosition(nextTile.x, nextTile.y, direction))
                     {
-                        level.CachePosition(nextTile.x, nextTile.y);
+                        //IncrementTile(ref nextTile, direction);
+                        //level.CachePosition(nextTile.x, nextTile.y);
                         //IncrementTile(ref nextTile, direction);
                     }
                     else
@@ -838,23 +857,23 @@ public class LevelGenerator : MonoBehaviour
                             case ETileJointDirection.East:
                                 {
                                     float randValue = Random.Range(0.0f, 1.0f);
-                                    checkLeftFirst = randValue <= favourNorth;
+                                    checkLeftFirst = randValue <= ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                             case ETileJointDirection.West:
                                 {
-                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth;
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                         }
+
                     }
                     else
                     {
                         checkLeftFirst = Random.Range(0, 100) % 2 == 0;
                     }
 
-
-                    for (int dir = 0; dir < 1; dir++) // check two directions, randomize which is checked first
+                    for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
                     {
 
                         if (
@@ -888,45 +907,56 @@ public class LevelGenerator : MonoBehaviour
                         else
                         {
                             // this should never be run
-                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+                            ////Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
 
                         }
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
                         {
-                            level.CachePosition(nextTile.x, nextTile.y);
-                            //IncrementTile(ref nextTile, dirToCheck);
                             posIsFree = true;
                             direction = dirToCheck;
+                            //IncrementTile(ref nextTile, direction);
+                            //level.CachePosition(nextTile.x, nextTile.y);
+                            break;
+                            //IncrementTile(ref nextTile, dirToCheck);
                         }
                         else
                         {
                             posIsFree = false;
                         }
                     }
-
-
-                    if (posIsFree) // ensure that Tile in front of Tile is safe
-                    {
-                        direction = dirToCheck;
-                    }
-                    else // straight line leads to collision, generate path again
-                    {
-                        success = false;
-                        break;
-                    }
                 }
-                
+                if (posIsFree) // ensure that Tile in front of Tile is safe
+                {
+                    //direction = dirToCheck;
+                }
+                else // straight line leads to collision, generate path again
+                {
+                    success = false;
+                    break;
+                }
+
+                //newTile.SetMapXPos(nextTile.x);
+                //newTile.SetMapZPos(nextTile.y);
+
                 newTile.SetSide(direction, ETileJointType.TileToTile);
-                newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-                branch.tiles.Add(newTile);
-                IncrementTile(ref nextTile, direction);
+                //if (i > 0)
+                //{
+                //    branch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
+                //}
+                //newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
+                //branch.tiles.Add(newTile);
+                //IncrementTile(ref nextTile, direction);
 
             }
 
-            //IncrementTile(ref nextTile, direction);
+            IncrementTile(ref nextTile, direction);
+
             // create the exit tile
             if (level.CheckPosition(nextTile.x, nextTile.y) && success)
             {
+                //branch.tiles[branch.tiles.Count - 1].SetSide(lastDirection, ETileJointType.TileToTile);
+
+
                 level.CachePosition(nextTile.x, nextTile.y);
                 LevelTile exitTile = new LevelTile();
 
@@ -941,16 +971,22 @@ public class LevelGenerator : MonoBehaviour
                 success = false;
             }
             numOfAttempts++;
-            if(numOfAttempts == 49)
+            if (numOfAttempts == 49)
             {
+                emergencyStraightNorth = true;
                 int bp = 0;
                 bp++;
             }
-            if(numOfAttempts >= 50)
+            if (numOfAttempts >= 55)
             {
+                //Debug.Log("Critical path failed to cache, attempt number: " + numOfAttempts);
                 return false;
             }
         } while (success == false);
+        if (DebugLogCacheAttempts)
+        {
+            //Debug.Log("Number of times critical path attempted to cache: " + numOfAttempts);
+        }
         return true;
     }
 
@@ -1016,10 +1052,21 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    public bool CacheBranchOffOf(ref Level level, ref Branch newBranch, ETileJointDirection direction, ref Branch parentBranch, int originTileIndex)
+    public bool CacheBranchOffOf(ref Level level, ref SBranch newBranch, ETileJointDirection direction, ref SBranch parentBranch, int originTileIndex)
     {
 
         int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
+
+
+        // randomize number of turns
+        int branchStraights;
+        int branchCorners;
+
+        branchCorners = Random.Range((int)m_minBranchTurnCount, Mathf.Min((int)m_maxBranchTurnCount, numberOfTiles) + 1);
+
+        branchStraights = numberOfTiles - branchCorners;
+
+        ShuffleBoolDeck(ref newBranch, branchCorners, branchStraights);
 
         ETileJointDirection lastDirection;
 
@@ -1042,16 +1089,96 @@ public class LevelGenerator : MonoBehaviour
             newBranch.tiles.Add(initialTile);
 
 
-            lastDirection = direction;
 
             for (int i = 1; i < numberOfTiles; i++)
             {
+                lastDirection = direction;
+                if (newBranch.turns[i - 1] == true)
+                {
+                    ETileJointDirection dirToCheck = ETileJointDirection.North; // initialize direction to check
+
+                    bool checkLeftFirst = true;
+                    if (direction == ETileJointDirection.East || direction == ETileJointDirection.West)
+                    {
+                        switch (direction)
+                        {
+                            case ETileJointDirection.East:
+                                {
+                                    float randValue = Random.Range(0.0f, 1.0f);
+                                    checkLeftFirst = randValue <= favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                            case ETileJointDirection.West:
+                                {
+                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    break;
+                                }
+                        }
+                    }
+                    else
+                    {
+                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                    }
+
+                    for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
+                    {
+
+                        if (
+                                    (direction == ETileJointDirection.East && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                            || (direction == ETileJointDirection.West && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check the north direction
+                            dirToCheck = ETileJointDirection.North;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check east direction
+                            dirToCheck = ETileJointDirection.East;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.East && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.West && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1))))
+                        {
+                            // check south direction
+                            dirToCheck = ETileJointDirection.South;
+                        }
+                        else if (
+                                    (direction == ETileJointDirection.North && ((checkLeftFirst && dir == 0) || (!checkLeftFirst && dir == 1)))
+                                || (direction == ETileJointDirection.South && ((!checkLeftFirst && dir == 0) || (checkLeftFirst && dir == 1))))
+                        {
+                            // check west direction
+                            dirToCheck = ETileJointDirection.West;
+                        }
+                        else
+                        {
+                            // this should never be run
+                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+
+                        }
+                        if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
+                        {
+                            direction = dirToCheck;
+                            //IncrementTile(ref nextTile, direction);
+                            //level.CachePosition(nextTile.x, nextTile.y);
+                            break;
+                            //IncrementTile(ref nextTile, dirToCheck);
+                        }
+                        //else
+                        //{
+                        //    posIsFree = false;
+                        //}
+                    }
+                }
+
                 IncrementTile(ref nextTile, direction);
+
                 if (level.CheckPosition(nextTile.x, nextTile.y))
                 {
                     level.CachePosition(nextTile.x, nextTile.y);
 
-                    newBranch.tiles[i - 1].SetSide(lastDirection, ETileJointType.TileToTile);
+                    newBranch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
 
                     LevelTile newTile = new LevelTile();
 
@@ -1077,7 +1204,6 @@ public class LevelGenerator : MonoBehaviour
             bp++;
         }
         return false;
-
     }
     public int GenerateBossLevel()
     {
@@ -1131,10 +1257,10 @@ public class LevelGenerator : MonoBehaviour
         }
         return null;
     }
-    void spawnBoss(GameObject bossToSpawn,Vector3 spawnPOS)
+    void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
     {
         spawnPOS.y += 5;
-        
+
         GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
     }
     int GenerateRestLevel()
@@ -1253,7 +1379,6 @@ public class LevelGenerator : MonoBehaviour
         }
         return 0;
     }
-
     void CreateWindStreamTrailForCriticalPath(Level level,Branch criticalPath)
     {
         //get critical path tiles
