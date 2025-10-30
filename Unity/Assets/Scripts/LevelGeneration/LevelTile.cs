@@ -42,6 +42,11 @@ using UnityEngine;
 // Ver. 0.10: 20/10/2025: Samuel Hogan
 // + Added TileToRoom, RoomToRoom, and RoomToTile TileJointTypes
 //
+// Ver. 0.11: 27/10/2025: Samuel Hogan
+// + Changed NorthSide, EastSide, SouthSide, and WestSide from TileSide to ETileJointType, since JointType was the only value being used
+//
+// Ver. 0.12: 29/10/2025: Samuel Hogan
+// - removed TileSide struct, it was not used
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -73,13 +78,13 @@ public enum ETileType : int
     Room
 }
 
-public struct TileSide
-{
-    public ETileJointDirection Direction;
-    public ETileJointType JointType;
+//public struct TileSide
+//{
+//    public ETileJointDirection Direction;
+//    public ETileJointType JointType;
 
-    LevelTile TileThisConnectsTo;
-}
+//    LevelTile TileThisConnectsTo;
+//}
 
 public class LevelTile : MonoBehaviour
 {

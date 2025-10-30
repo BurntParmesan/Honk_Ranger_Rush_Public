@@ -38,6 +38,9 @@ using System.Collections.Generic;
 //
 // Ver. 0.09: 15/10/2025: Samuel Hogan
 // + Changed Tiles from an array to a list
+//
+// Ver. 0.10: 27/10/2025: Samuel Hogan
+// + Fixed CheckPosition when passing in a direction
 
 
 

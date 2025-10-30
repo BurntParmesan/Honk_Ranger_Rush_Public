@@ -1,10 +1,3 @@
-using NUnit.Framework;
-using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEngine;
-using UnityEngine.AI;
-using static InstanceTools.SharedTools;
-
 // File created: 23/09/2025:
 // Author: Thomas Rozon
 // This script is responsible for managing enemies
@@ -35,22 +28,45 @@ using static InstanceTools.SharedTools;
 //
 // Ver 0.08: 24/10/2025: Michael Vogl
 // + Enemies are now properly initialized using their definitions and SharedTools.CreateEnemyInstance
+//
+// Ver 0.09: 29/10/-2025: Thomas Rozon
+// + Now uses a scriptable object to spawn enemies
+
+using NUnit.Framework;
+using StatList;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.AI;
+using static EnemyData;
+using static InstanceTools.SharedTools;
+
+[System.Serializable]
+struct EnemySpawningTemplates
+{
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public List<EnemyVariantData> enemyVariantData;
+}
+
+[System.Serializable]
+struct EnemyVariantData
+{
+    [SerializeField] public EBiome biome;
+    [SerializeField] public EnemyData enemyData;
+}
 
 public class EnemyManager : MonoBehaviour
 {
-    //public List<GameObject> spawnPositions = new List<GameObject>();
-
-    public int dangerValue;
-    public EnemyDefinition rabbitDefinition;
-    public EnemyDefinition porcupineDefinition;
-    public EnemyDefinition bearDefinition;
-
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
+    EnemyData enemyData;
+
+
+    [SerializeField]
+    List<EnemySpawningTemplates> templates;
+
     private Level level = null;
-    //bool spawned = false;
-    //float temp = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -58,64 +74,64 @@ public class EnemyManager : MonoBehaviour
         
     }
 
-    void Update()
+    EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {
-        //if(temp >= 10 && spawned)
-        //{
-        //    DespawnEnemies();
-        //    temp = 0;
-        //}
+        List<EnemyData> temp = new List<EnemyData>();
 
-        //else if(temp >= 10 && !spawned)
-        //{            
-        //    SpawnEnemies();
-        //    temp = 0;
-        //}
+        foreach (var template in templates)
+        {
+            if (template.nodeType == nodeType)
+            {
+                foreach (var data in template.enemyVariantData)
+                {
+                    if (data.biome == currentBiome)
+                    {
+                        temp.Add(data.enemyData);
+                    }
+                }
 
-        //else
-        //{
-        //    temp += Time.fixedDeltaTime;
-        //}
+                int randomIndex = Random.Range(0, temp.Count);
+
+                return temp[randomIndex];
+            }
+        }
+        return null;
     }
 
-    public void SpawnEnemies()
+    public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
+        enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
+
         level = GameObject.FindFirstObjectByType<Level>();
 
         Debug.Log("Enemies Spawned");
 
         foreach (LevelTile tile in level.Tiles)
         {
-            //if (tile.transform.position != transform.position)
-            if(tile.GetTileType() != ETileType.Entrance && tile.GetTileType() != ETileType.Exit)
-            {
-                GameObject tempGO = null;
+            int temp = Random.Range(0, enemyData.enemiesToSpawn.Count);
 
-                int temp = Random.Range(0, 3);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[temp].definition.prefab, tile.transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[temp].definition));
+            enemies.Add(tempGO);
 
-                if (temp % 3 == 0)
-                {
-                    tempGO = Instantiate(rabbitDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(rabbitDefinition));
-                }
+            //foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
+            //{
 
-                else if (temp % 3 == 1)
-                {
-                    tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(porcupineDefinition));
-                }
+            //    for (int i = 0; i < enemy.maxPopulation; i++)
+            //    {
+            //        int temp = Random.Range(0, enemy.probability);
 
-                else if (temp % 3 == 2)
-                {
-                    tempGO = Instantiate(bearDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(bearDefinition));
-                }
 
-                enemies.Add(tempGO);
-            }
+            //        if (temp <= enemy.probability)
+            //        {
+            //            GameObject tempGO = Instantiate(enemy.definition.prefab, tile.transform);
+            //            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemy.definition));
+            //            enemies.Add(tempGO);
+            //        }
+
+            //    }
+            //}
         }
-
-        //spawned = true;
     }
 
     public void DespawnEnemies()
@@ -125,8 +141,6 @@ public class EnemyManager : MonoBehaviour
             GameObject.Destroy(go);
         }
         enemies.Clear();
-
-        //spawned = false;
     }
 
     public void ResetAggression()
@@ -137,5 +151,4 @@ public class EnemyManager : MonoBehaviour
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }
-
 }
