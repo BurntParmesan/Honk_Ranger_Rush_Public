@@ -57,8 +57,16 @@
 // Ver 0.0.14: 27/10/2025: Michael Vogl
 // +Added CreateWeaponInstance function for parity with the other instances
 
+// Ver 0.0.15: 27/10/2025: Felix Turgeon
+// +Modified UpdateDamageData function to fix bug where damage datas are never removed once complete
+
+// Ver 0.0.16: 29/10/2025: Thomas Rozon
+// + Added public struct EnemySpawningData
+
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -278,7 +286,7 @@ namespace StatList
             //Don't bother if we've got no active attacks
             if (activeAttacks == null || activeAttacks.Count == 0)
                 return;
-
+            List<DamageData> damageToRemove = new List<DamageData>();
             foreach (DamageData attack in activeAttacks)
             {
                 if (attack.AttackIntervalTick())
@@ -288,7 +296,15 @@ namespace StatList
 
                 if (attack.AttackDurationTick())
                 {
-                    activeAttacks.Remove(attack);
+                    damageToRemove.Add(attack);
+                }
+            }
+            //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
+            if(damageToRemove.Count > 0)
+            {
+                foreach(DamageData removeMe in damageToRemove)
+                {
+                    activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
                 }
             }
         }
@@ -306,6 +322,15 @@ namespace StatList
         public const int baseMovementSpeed = 100;//Scalar for the player's movement speed at a baseline of 100%
         public const int baseStaminaMax = 100;//The player's maximum stamina at runtime
         public const int baseStaminaRegenRate = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+    }
+
+    [System.Serializable]
+    public class EnemySpawningData
+    {
+        public EnemyDefinition definition;
+        public int maxPopulation;
+        public int probability;
+        public int dangerValue;
     }
 }
 
