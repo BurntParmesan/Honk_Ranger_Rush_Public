@@ -147,9 +147,17 @@ public class PlayerInstance : HonkInstance
     public void SetPrimaryEquipped(ItemInstance primary)
     {
         primaryEquipped = primary;
+        if (primaryEquipped is WeaponInstance)
+        {
+            (primaryEquipped as WeaponInstance).AssignWeaponHolder(this);
+        }
     }
     public void SetSecondaryEquipped(ItemInstance secondary)
     {
         secondaryEquipped = secondary;
+        if (secondaryEquipped is WeaponInstance)
+        {
+            (secondaryEquipped as WeaponInstance).AssignWeaponHolder(this);
+        }
     }
 }

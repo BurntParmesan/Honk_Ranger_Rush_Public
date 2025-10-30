@@ -59,11 +59,11 @@ public class ItemInstance : HonkCore
     ///                 Additional item Data            ///
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
-    public GameObject Owner;
+    public GameObject? Owner;
 
-    virtual public void Use(GameObject? target = null) { }
-
-    virtual public void Use() 
+    public int itemId;
+ 
+    virtual public void Use(GameObject? target = null) 
     { 
         Debug.Log("Use Abstract");
     }
@@ -74,13 +74,14 @@ public class ItemInstance : HonkCore
     public void Init(ItemDefinition definition)
     {
         myDefinition = definition;
-        itemType = EItemType.Generic;
+        itemType = myDefinition.itemType;
     }
 
     //Constructor for an ItemInstance
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
+        this.itemId = Random.Range(0, 32768);
     }
     public void SetOwner(GameObject owner)
     {
@@ -96,5 +97,17 @@ public class ItemInstance : HonkCore
             itemType = (EItemType)this.itemType
             //Owner = this.Owner
         };
+    }
+
+    virtual public ItemObject Spawn()
+    {
+        ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
+
+        newItemObject.Init(this);
+
+        newItemObject.honkEntity = this;
+        this.honkObject = newItemObject;
+
+        return newItemObject;
     }
 }

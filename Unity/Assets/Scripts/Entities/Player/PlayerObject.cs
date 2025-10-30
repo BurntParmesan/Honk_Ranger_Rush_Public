@@ -444,9 +444,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null)
+        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
-            honkEntity.primaryEquipped.Use();
+            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
+            {
+                (honkEntity.primaryEquipped as WeaponInstance).Use();
+            }
+            else
+            {
+                honkEntity.primaryEquipped.Use();
+            }
         }
 
         if (playerUI != null)
@@ -729,7 +736,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //////////////////////////////////////////////////////////
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
-
 
     public void OnAttack(WeaponInstance activeWeapon)
     {

@@ -196,9 +196,9 @@ public class LevelGenerator : MonoBehaviour
 
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
-    public bool debugLogPath = true; // used for displaying path info
+    public bool DebugLogPath = true; // used for displaying path info
 
-    public bool debugLogCacheAttempts = true;
+    public bool DebugLogCacheAttempts = true;
 
     public GameObject levelPrefab;
 
@@ -273,38 +273,38 @@ public class LevelGenerator : MonoBehaviour
             int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
             if (errorCode == 0)
             {
-                Debug.Log("Level generated successfully");
+                ////Debug.Log("Level generated successfully");
             }
             else if (errorCode == 1)
             {
-                Debug.Log("Error 1: Illegal parameters when generating level");
+               ////Debug.Log("Error 1: Illegal parameters when generating level");
             }
             else if (errorCode == 2)
             {
-                Debug.Log("Error 2: Level script component does not exist");
+                ////Debug.Log("Error 2: Level script component does not exist");
             }
             else if (errorCode == 3)
             {
-                Debug.Log("Error 3: Tile selector component does not exist");
+                ////Debug.Log("Error 3: Tile selector component does not exist");
             }
             else if (errorCode == 4)
             {
-                Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
+                ////Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
             }
             else if (errorCode == 5)
             {
-                Debug.Log("Error 5: Failed to cache critical path");
+                ////Debug.Log("Error 5: Failed to cache critical path");
             }
             else
             {
-                Debug.Log("Unkown Error when generating level");
+                ////Debug.Log("Unkown Error when generating level");
             }
 
             //if (temp_success == false)
             //{
             //    int bp = 5;
             //    bp += 4;
-            //    Debug.Log("level failed to generate");
+            //    //Debug.Log("level failed to generate");
             //}
         }
 
@@ -315,7 +315,7 @@ public class LevelGenerator : MonoBehaviour
     {
         //if (!isGenerated)
         //{
-        //    //Debug.Log("Level Generator");
+        //    ////Debug.Log("Level Generator");
         //    EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         //    if (enemyManager != null)
         //    {
@@ -336,7 +336,7 @@ public class LevelGenerator : MonoBehaviour
     }
     public void AdjustParametersByDifficulty()
     {
-        Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
+        ////Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
     }
 
     public int GenerateLevel()
@@ -452,26 +452,26 @@ public class LevelGenerator : MonoBehaviour
 
             if (temp_randomizationIterations >= 50)
             {
-                Debug.Log("Level randomization has taken at least 50 iterations, please screenshot the parameters in LevelData and send them to Hogan along with this message");
+                //Debug.Log("Level randomization has taken at least 50 iterations, please screenshot the parameters in LevelData and send them to Hogan along with this message");
 
 
-                Debug.Log("min tile count: " + m_minTileCount);
-                Debug.Log("max tile count: " + m_maxTileCount);
-                Debug.Log("min turn count: " + m_minTurnCount);
-                Debug.Log("max turn count: " + m_maxTurnCount);
-                Debug.Log("min branch count: " + m_minBranchCount);
-                Debug.Log("max branch count: " + m_maxBranchCount);
-                Debug.Log("min branch depth: " + m_minBranchDepth);
-                Debug.Log("max branch depth: " + m_maxBranchDepth);
-                Debug.Log("difficulty: " + m_difficulty);
-                Debug.Log("======================================================================================================================================================");
-                Debug.Log("");
+                //Debug.Log("min tile count: " + m_minTileCount);
+                //Debug.Log("max tile count: " + m_maxTileCount);
+                //Debug.Log("min turn count: " + m_minTurnCount);
+                //Debug.Log("max turn count: " + m_maxTurnCount);
+                //Debug.Log("min branch count: " + m_minBranchCount);
+                //Debug.Log("max branch count: " + m_maxBranchCount);
+                //Debug.Log("min branch depth: " + m_minBranchDepth);
+                //Debug.Log("max branch depth: " + m_maxBranchDepth);
+                //Debug.Log("difficulty: " + m_difficulty);
+                //Debug.Log("======================================================================================================================================================");
+                //Debug.Log("");
                 return 4;
             }
 
         } while (safe == false);
 
-        Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
+        ////Debug.Log("Number of times needed to attempt to randomize: " + temp_randomizationIterations);
 
         int corners = m_numberOfTurns; // set turn number
         int straights = m_numberOfTiles - m_numberOfTurns; // set straight number
@@ -593,56 +593,56 @@ public class LevelGenerator : MonoBehaviour
 
         level.BakeNavMesh();
 
-        if (debugLogPath)
+        if (DebugLogPath)
         {
-            Debug.Log("Level length: " + m_numberOfTiles);
-            Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
-            Debug.Log("yeah");
-            Debug.Log("yup");
+            ////Debug.Log("Level length: " + m_numberOfTiles);
+            ////Debug.Log("Number of turns on critical path: " + m_numberOfTurns);
+            ////Debug.Log("yeah");
+            ////Debug.Log("yup");
             for (int i = 0; i < level.Tiles.Count; i++)
             {
-                Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
+                ////Debug.Log("Tile at position " + (i + 1) + ": ----------------------------------------------------------------------------------------------------");
 
                 switch (level.Tiles[i].GetTileType())
                 {
                     case ETileType.Straight:
                         {
-                            Debug.Log("Type: Straight");
+                            ////Debug.Log("Type: Straight");
                             break;
                         }
                     case ETileType.Corner:
                         {
-                            Debug.Log("Type: Corner");
+                            ////Debug.Log("Type: Corner");
                             break;
                         }
                     case ETileType.TJunction:
                         {
-                            Debug.Log("Type: TJunction");
+                            ////Debug.Log("Type: TJunction");
                             break;
                         }
                     case ETileType.Cross:
                         {
-                            Debug.Log("Type: Cross");
+                            ////Debug.Log("Type: Cross");
                             break;
                         }
                     case ETileType.DeadEnd:
                         {
-                            Debug.Log("Type: DeadEnd");
+                            ////Debug.Log("Type: DeadEnd");
                             break;
                         }
                     case ETileType.Entrance:
                         {
-                            Debug.Log("Type: Entrance (Straight)");
+                            ////Debug.Log("Type: Entrance (Straight)");
                             break;
                         }
                     case ETileType.Exit:
                         {
-                            Debug.Log("Type: Exit (Straight)");
+                            ////Debug.Log("Type: Exit (Straight)");
                             break;
                         }
                     default:
                         {
-                            Debug.Log("Other type or error");
+                            ////Debug.Log("Other type or error");
                             break;
                         }
                 }
@@ -881,7 +881,7 @@ public class LevelGenerator : MonoBehaviour
                         else
                         {
                             // this should never be run
-                            Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
+                            ////Debug.Log("ERROR in checking directions, contact Hogan, something went wrong");
 
                         }
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
@@ -953,13 +953,13 @@ public class LevelGenerator : MonoBehaviour
             }
             if (numOfAttempts >= 55)
             {
-                Debug.Log("Critical path failed to cache, attempt number: " + numOfAttempts);
+                //Debug.Log("Critical path failed to cache, attempt number: " + numOfAttempts);
                 return false;
             }
         } while (success == false);
-        if (debugLogCacheAttempts)
+        if (DebugLogCacheAttempts)
         {
-            Debug.Log("Number of times critical path attempted to cache: " + numOfAttempts);
+            //Debug.Log("Number of times critical path attempted to cache: " + numOfAttempts);
         }
         return true;
     }
