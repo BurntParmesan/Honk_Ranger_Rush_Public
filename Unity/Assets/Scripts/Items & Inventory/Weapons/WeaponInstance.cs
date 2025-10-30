@@ -333,9 +333,9 @@ public class WeaponInstance : ItemInstance
             {
                 if (hit.gameObject != weaponHolder.honkObject.gameObject)
                 {
-                    if(hit.gameObject != this.honkObject)
+                    if(hit.gameObject == this.honkObject)
                     {
-                        break;
+                        continue;
                     }
 
                     validHit = hit.gameObject.GetComponent<HonkObject>();
