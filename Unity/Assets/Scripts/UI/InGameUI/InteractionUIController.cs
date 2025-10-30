@@ -10,12 +10,11 @@ public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
     public string titleText;
-    public string BodyText;
+    public string bodyText;
     private UIDocument InteractionUI;
-    bool isActive = false;
+    bool isActive = true;
     private VisualElement container;
-    public Vector2 startingPosition;
-    public Vector2 targetPosition;
+    Vector2 startingPosition;
     VisualElement InteractionKeybind;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -31,7 +30,6 @@ public class InteractionUIController : MonoBehaviour
             startingPosition = container.transform.position;
             InteractionKeybind = container.Q("InteractionKeybind");
             SetActive(false);
-
         }
     }
     // Update is called once per frame
@@ -41,13 +39,11 @@ public class InteractionUIController : MonoBehaviour
         {
             if (target != null)
             {
-                //get target position in the world
-                //figure out where that is relative to the screen
+                //get target position in the world relative to the screen
                 Vector3 pos = Camera.main.WorldToScreenPoint(target.transform.position);
                 pos = RuntimePanelUtils.ScreenToPanel(InteractionUI.rootVisualElement.panel, pos);
                 //move the container to that position
                 container.transform.position = new Vector2(pos.x, InteractionUI.rootVisualElement.worldBound.height - pos.y) + startingPosition;
-                targetPosition = container.transform.position;
             }
         }
     }
@@ -85,8 +81,10 @@ public class InteractionUIController : MonoBehaviour
     public void SetText(string title,string body)
     {
         titleText = title;
-        BodyText = body;
+        bodyText = body;
     }
+
+    //ripped from the UI controller
     public void SetKeybind()
     {
         if (GameManager.Instance.PlayerInstance != null)
