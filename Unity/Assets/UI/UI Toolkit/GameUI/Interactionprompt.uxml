@@ -1,0 +1,17 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="KeyBindIcon" src="project://database/Assets/UI/UI%20Toolkit/GameUI/KeyBindIcon.uxml?fileID=9197481963319205126&amp;guid=2ea7793a1df034e46aa8642b9f5a6f78&amp;type=3#KeyBindIcon" />
+    <ui:VisualElement name="Container" style="flex-grow: 1; position: absolute; width: 10%; height: 13%; top: 161px; left: 112px;">
+        <ui:VisualElement name="BodyContainer" style="flex-grow: 1;">
+            <ui:VisualElement name="Background" style="flex-grow: 1; width: 90%; height: 70%; position: absolute; bottom: 0; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/InteractPrompt/InteractionPanelBody.png?fileID=2800000&amp;guid=576e7a932705a8146959a76531d9c826&amp;type=3#InteractionPanelBody&quot;); -unity-background-image-tint-color: rgb(219, 200, 162);">
+                <ui:Label text="BodyText" name="BodyText" style="font-size: 18px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="TitleContainer" style="flex-grow: 1; -unity-background-scale-mode: scale-to-fit; background-position-x: left 0; background-size: contain; position: absolute; right: 0; left: 0; top: 0; bottom: auto; height: 30%;">
+            <ui:VisualElement name="Background" style="flex-grow: 1; margin-left: 0; align-self: stretch; padding-left: 30px; align-items: flex-start; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/InteractPrompt/InteractionPanelTitleBackground.png?fileID=2800000&amp;guid=1af727b16598efe408c2ec5772cd1644&amp;type=3#InteractionPanelTitleBackground&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 115%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(172, 214, 171); align-content: center;">
+                <ui:Label text="TitleText" name="TitleText" style="color: rgb(233, 215, 171); -unity-font-style: bold; font-size: 20px;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Stitching" style="flex-grow: 1; margin-left: 0; align-self: stretch; padding-left: 30px; align-items: auto; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/InteractPrompt/InteractionPanelTitleStitching.png?fileID=2800000&amp;guid=7056d7e9885ec0245930c3ce50c270b7&amp;type=3#InteractionPanelTitleStitching&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 110%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(221, 221, 170); height: 90%; position: absolute; align-content: auto; flex-direction: column; top: 5%;" />
+        </ui:VisualElement>
+        <ui:Instance template="KeyBindIcon" name="InteractionKeybind" style="position: absolute; left: -50px; top: -25px;" />
+    </ui:VisualElement>
+</ui:UXML>
