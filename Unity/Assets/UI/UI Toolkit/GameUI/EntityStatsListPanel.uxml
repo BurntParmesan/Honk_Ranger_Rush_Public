@@ -4,19 +4,7 @@
         <ui:VisualElement name="HealthStatsContainer">
             <ui:Label text="Health" name="HealthSectionTitle" class="Header" />
             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
-                <ui:Label text="HealthStat" name="HealthStatValue" class="ValueText">
-                    <Bindings>
-                        <ui:DataBinding property="text" data-source-path="health" binding-mode="ToTarget" />
-                    </Bindings>
-                </ui:Label>
-                <ui:Label text="(" name="ExtraHealthBracket" class="ValueText" />
-                <ui:Label text="HealthExtraStat" name="HealthExtraStatValue" class="ValueText">
-                    <Bindings>
-                        <ui:DataBinding property="text" data-source-path="healthExtra" binding-mode="ToTarget" />
-                    </Bindings>
-                </ui:Label>
-                <ui:Label text=")" name="ExtraHealthBracketClose" class="ValueText" />
-                <ui:Label text="/" name="MaxHealthDivider" class="ValueText" />
+                <ui:Label text="Max Health" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="MaxHealthStat" name="HealthMaxStatValue" class="ValueText">
                     <Bindings>
                         <ui:DataBinding property="text" data-source-path="healthMax" binding-mode="ToTarget" />
@@ -43,12 +31,7 @@
         <ui:VisualElement name="StaminaStatsContainer">
             <ui:Label text="Stamina" name="StaminaLabel" class="Header" />
             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: flex-start; flex-direction: row;">
-                <ui:Label text="StaminaStat" name="StaminaStatValue" class="ValueText">
-                    <Bindings>
-                        <ui:DataBinding property="text" data-source-path="stamina" binding-mode="ToTarget" />
-                    </Bindings>
-                </ui:Label>
-                <ui:Label text="/" name="MaxStaminaDivider" class="ValueText" />
+                <ui:Label text="Max Stamina" name="RegenTitle" class="SubHeader" />
                 <ui:Label text="MaxStaminaStat" name="StaminaMaxStatValue" class="ValueText">
                     <Bindings>
                         <ui:DataBinding property="text" data-source-path="staminaMax" binding-mode="ToTarget" />
