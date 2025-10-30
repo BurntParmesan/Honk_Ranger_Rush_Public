@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a533b08eb9058364ea53cf13b534752c, type: 3}
   m_Name: Forest_TerrainEnviroment
   m_EditorClassIdentifier: 
-  enviromentDensity: 1
+  enviromentDensity: 10
   enviromentData:
   - enviromentPrefab: {fileID: 6106807223714200684, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
     probabilityWeight: 50
@@ -23,10 +23,16 @@ MonoBehaviour:
     minScale: 2
     maxScale: 5
   - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
-    probabilityWeight: 20
+    probabilityWeight: 15
     minScale: 2
     maxScale: 5
-  uniqueEnviromentData: []
+  uniqueAssetProbability: 101
+  uniqueEnviromentData:
+  - enviromentPrefab: {fileID: 2118645604281332146, guid: 63319f14af2836e42ac484b631f72532, type: 3}
+    probabilityWeight: 10
+    minScale: 1
+    maxScale: 2
+    radius: 0.9525746
   hillSlopes:
     serializedVersion: 2
     m_Curve:

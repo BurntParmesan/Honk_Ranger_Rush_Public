@@ -8,7 +8,10 @@ public class TerrainScriptableObject : ScriptableObject
     [Range(0,100)]
     public int enviromentDensity;
     public List<STerrainEnviroment> enviromentData;
-    public List<SUniqueEnviromentData> uniqueEnviromentData;
+    [Range(0, 1000)]
+    [Tooltip("Higher the number == Less spawn chance")]
+    public int uniqueAssetProbability;
+    public List<STerrainUniqueEnviroment> uniqueEnviromentData;
     [Header("Hill Settings")]
     public AnimationCurve hillSlopes;
     [Range(0f,100f)]

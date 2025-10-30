@@ -1255,8 +1255,8 @@ public class TileGenerator : MonoBehaviour
                         //}
                         //else
                         {
-                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, transform);
-                            boundary.transform.SetParent(tile.tile.transform);
+                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, tile.tile.transform);
+                            //boundary.transform.SetParent(tile.tile.transform);
                             placedObjectList.Add(boundary);
                         }
                         Vector3 newScale = new Vector3
@@ -1368,8 +1368,8 @@ public class TileGenerator : MonoBehaviour
                         positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
-                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform);
-                envObject.transform.SetParent(tile.tile.transform);
+                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, tile.tile.transform);
+                //envObject.transform.SetParent(tile.tile.transform);
                 placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
