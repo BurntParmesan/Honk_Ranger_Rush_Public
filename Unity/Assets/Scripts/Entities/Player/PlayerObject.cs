@@ -192,6 +192,9 @@
 // - Removed air movement code
 // - Removed GetComponents called in Update
 
+// Ver 0.1.8: 30/10/2025: Daniel Azevedo
+// + Added support for aiming and player rotating to click and right stick inputs
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -594,12 +597,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     void RotateRigidbody()
     {
-        //TODO Add support for mouse click to cast a ray and rotate the player to the click point
-        //Prevent rotation if not moving
-        bool mouseDown = Mouse.current.leftButton.IsPressed();
+        Vector3 goalRotateDir = Vector3.zero;
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
+            bool mouseDown = Mouse.current.leftButton.IsPressed();
             if (mouseDown)
             {
                 Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
@@ -607,17 +609,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
                 {
                     Vector3 targetPoint = hit.point;
+                    //Get the dir from point to player
+                    goalRotateDir = targetPoint - transform.position;
+                    LerpRotation(goalRotateDir);
 
-                    Vector3 direction = targetPoint - transform.position;
-
-                    if (direction != Vector3.zero)
-                    {
-                        direction.y = 0.0f;
-                        //Lerping Dir
-                        transform.forward = Vector3.Slerp(transform.forward, direction.normalized, Time.deltaTime * rotationSpeed);
-                        Vector3 newRotateDir = MathUtils.SlerpTo(0.5f, transform.forward, direction, Time.fixedDeltaTime);
-                        transform.rotation = Quaternion.LookRotation(newRotateDir);
-                    }
                 }
             }
             else
@@ -625,14 +620,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
                 {
                     //Get the player's velocity
-                    Vector3 goalRotateDir = playerRigidbody.linearVelocity;
-                    goalRotateDir.y = 0.0f;
-                    //Move the players forward transform to the velocity
-                    transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-                    //Set new rotate dir
-                    Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
-                    //Set the player's rotation
-                    transform.rotation = Quaternion.LookRotation(newRotateDir);
+                    goalRotateDir = playerRigidbody.linearVelocity;
+                    LerpRotation(goalRotateDir);
                 }
             }
         }
@@ -640,34 +629,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             if (controllerAim != Vector3.zero)
             {
-                //Get the player's velocity
-                Vector3 goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
+                //Get the controllers right stick value
+                goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
                 goalRotateDir = CalcMoveAccel(goalRotateDir);
-                //Move the players forward transform to the velocity
-                transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-                //Set new rotate dir
-                Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
-                //Set the player's rotation
-                transform.rotation = Quaternion.LookRotation(newRotateDir);
+
+                LerpRotation(goalRotateDir);
             }
             else
             {
                 if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
                 {
                     //Get the player's velocity
-                    Vector3 goalRotateDir = playerRigidbody.linearVelocity;
-                    goalRotateDir.y = 0.0f;
-                    //Move the players forward transform to the velocity
-                    transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
-                    //Set new rotate dir
-                    Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
-                    //Set the player's rotation
-                    transform.rotation = Quaternion.LookRotation(newRotateDir);
+                    goalRotateDir = playerRigidbody.linearVelocity;
+                    LerpRotation(goalRotateDir);
                 }
             }
         }
         else
             Debug.Log("Controllern't");
+    }
+
+    private void LerpRotation(Vector3 goalRotateDir)
+    {
+        if (goalRotateDir != Vector3.zero)
+        {
+            goalRotateDir.y = 0.0f;
+            transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+            //Set new rotate dir
+            Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
+        }
     }
 
     void ApplyVelocity()
@@ -679,7 +671,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
-        //Taken from Konstantin's Unity player movement
+        //Taken from Konstantin's Unity player movement - This function aims inputs in direction camera is facing
 
         //Get the camera rotation
         Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
