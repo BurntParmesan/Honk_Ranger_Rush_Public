@@ -523,7 +523,7 @@ public class GameUIController : MonoBehaviour
         {
             if (gameManager.PlayerInstance.inventory.Add(SelectedItem.StoredItem()))
             {
-                SelectedItem.UnequipItem(gameManager);
+                SelectedItem.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                 SelectedItem.RemoveItem(false);
                 ClearSelectedItem();
                 BuildInventoryGrid();
@@ -551,7 +551,7 @@ public class GameUIController : MonoBehaviour
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
-        destinationSlot.EquipItem(gameManager);
+        destinationSlot.EquipItem(gameManager.PlayerInstance.honkObject.playerHand);
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -596,7 +596,7 @@ public class GameUIController : MonoBehaviour
                 if (FromAbilitySlot)
                 {
                     A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
-                    A.UnequipItem(gameManager);
+                    A.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                 }
                 else
                 {
@@ -610,7 +610,7 @@ public class GameUIController : MonoBehaviour
                 {
                     if (!B.isOccupied() || (B.isOccupied() && B.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
-                        A.UnequipItem(gameManager);
+                        A.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                         ItemInstance temp = A.StoredItem();
 
                         A.RemoveItem();
