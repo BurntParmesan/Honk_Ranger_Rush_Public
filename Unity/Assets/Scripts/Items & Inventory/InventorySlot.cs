@@ -153,9 +153,15 @@ public class InventorySlot
         GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
         ItemObject equippedItem = itemInstance.Spawn();
         equippedItem.honkEntity = this.itemInstance;
+        AttachPoint attachPoint = equippedItem.GetComponentInChildren<AttachPoint>();
+        //attachPoint.transform.SetLocalPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
+        attachPoint.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
 
-        equippedItem.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
-        equippedItem.transform.SetParent(playerHand.transform);
+        attachPoint.transform.SetParent(playerHand.transform);
+        //equippedItem.transform.SetParent()
+
+        //equippedItem.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
+        equippedItem.transform.SetParent(attachPoint.transform);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
     }
@@ -169,7 +175,7 @@ public class InventorySlot
 
         foreach (Transform child in gameManager.PlayerInstance.honkObject.playerHand.transform)
         {
-            GameObject.Destroy(child);
+            GameObject.Destroy(child.gameObject);
         }
     }
 
