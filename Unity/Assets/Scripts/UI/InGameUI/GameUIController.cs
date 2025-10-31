@@ -112,6 +112,7 @@ public class GameUIController : MonoBehaviour
     VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
+    VisualElement ClassAbilityContainer;
 
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
@@ -164,7 +165,7 @@ public class GameUIController : MonoBehaviour
         //configuring abilities
         SlotA.dataSource = gameManager.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = gameManager.PlayerInstance.playerInventory.slotB;
-
+        ClassAbilityContainer.dataSource = gameManager.currentPlayerClass;
         SetKeyBinds(gameManager.PlayerInstance.honkObject.controllerType);
         ConsumableHealth.dataSource = gameManager.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = gameManager.PlayerInstance.playerInventory.slotStamina;
@@ -192,6 +193,7 @@ public class GameUIController : MonoBehaviour
             SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
             SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
 
+            ClassAbilityContainer = AbilitiesContainer.Q("ScaleContainer");
             ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
 
             //Configuring Top info bar and inventory screen

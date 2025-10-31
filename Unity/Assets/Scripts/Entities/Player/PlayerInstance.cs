@@ -70,6 +70,9 @@
 // Ver 0.1.5: 26/10/2025: Michael Vogl
 // +Wrote code to initialize player class based on scriptable object
 
+// Ver 0.1.6: 31/10/2025: Felix Turgeon
+// +Moved creation of playerInventory to be above the class creation
+
 using UnityEngine;
 using System;
 
@@ -107,8 +110,8 @@ public class PlayerInstance : HonkInstance
     public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
     {
         shouldRespawn = true;
-        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
         InitInventory();
+        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
     }
 
     //Initialize the inventory

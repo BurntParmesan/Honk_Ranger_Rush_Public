@@ -36,9 +36,12 @@
 // + Moved all dash stuff into dash class
 
 
-// Ver 0.0.9: 27/10/2025: Felix Turgeon
+// Ver 0.0.10: 27/10/2025: Felix Turgeon
 // + Moved TriggerParryAttack from PlayerObject to this script
 // + Parry checking re-implemented in parry class Update function
+
+// Ver 0.0.11: 27/10/2025: Felix Turgeon
+// + Added starting weapon defined in PlayerClassScriptableObject
 
 using UnityEngine;
 using StatList;
@@ -76,6 +79,7 @@ public abstract class PlayerClass
 
             className = scriptableClass.className;
             classType = scriptableClass.classType;
+            player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
     public abstract void UseAbility();
