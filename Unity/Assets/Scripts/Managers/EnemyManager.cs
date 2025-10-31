@@ -29,12 +29,18 @@
 // Ver 0.08: 24/10/2025: Michael Vogl
 // + Enemies are now properly initialized using their definitions and SharedTools.CreateEnemyInstance
 //
-// Ver 0.09: 29/10/-2025: Thomas Rozon
+// Ver 0.09: 29/10/2025: Thomas Rozon
 // + Now uses a scriptable object to spawn enemies
 //
-// Ver 0.10: 27/10/2025: Filipe Botelho
+// Ver 0.10: 30/10/2025: Thomas Rozon
+// + Completed implementation of Revamp
+//
+// Ver 0.11: 27/10/2025: Filipe Botelho
 // + changed the Instantiate of enemies from tile.transform into tile.transform.position,Quaternion.identity so they don't scale with the tile size
 //
+// Ver 0.12: 30/10/2025: Thomas Rozon
+// + Figured out why the loop to fill the level wasn't working. Now we good
+// + Added methods for each combat node type
 
 using NUnit.Framework;
 using StatList;
@@ -106,6 +112,33 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
+
+        switch (nodeType)
+        {
+            case ENodeType.NormalCombat:
+            {
+                SpawnNormalLevel();
+                break;
+            }
+
+            case ENodeType.EliteCombat:
+            {
+                SpawnEliteLevel();
+                break;
+            }
+
+            case ENodeType.Boss:
+            {
+                SpawnBossLevel();
+                break;
+            }
+        }
+
+        Debug.Log("Enemies Spawned");
+    }
+
+    private void SpawnNormalLevel()
+    {
         enemyData.CurrentDanger = 0;
         level = GameObject.FindFirstObjectByType<Level>();
         List<int> currentPopulation = new List<int>();
@@ -113,19 +146,23 @@ public class EnemyManager : MonoBehaviour
         float maxTileDanger = 0;
         float maxTotalDanger = 0;
 
-        for(int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
         {
-            maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+            for (int j = 0; j < enemyData.enemiesToSpawn[i].maxPopulation; j++)
+            {
+                maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+            }
         }
 
-        maxTotalDanger = level.Tiles.Count() * enemyData.enemiesToSpawn.Count() * maxTileDanger;
-
-        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyCoveragePercentage / 100)), maxTotalDanger);
-
-        Debug.Log("Enemies Spawned");
+        //maxTotalDanger = level.Tiles.Count() * maxTileDanger - (maxTileDanger * 2);        
 
         for (int i = 0; i < level.Tiles.Count; i++)
-        {            
+        {
+            if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+            {
+                maxTotalDanger += maxTileDanger;
+            }
+
             foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
             {
                 currentPopulation.Add(0);
@@ -137,33 +174,51 @@ public class EnemyManager : MonoBehaviour
             }
         }
 
-        //do
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyCoveragePercentage / 100)), maxTotalDanger);
+
+        int getMeOut = 0;
+
+        do
         {
-            for(int i = 0; i < level.Tiles.Count; i++)
+            for (int i = 0; i < level.Tiles.Count; i++)
             {
                 if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
                 {
-                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)//(EnemySpawningData enemy in enemyData.enemiesToSpawn)
+                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
                     {
                         for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
                         {
                             int temp = Random.Range(0, 100);
 
-                            if (temp <= enemyData.enemiesToSpawn[j].probability 
-                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + k] < enemyData.enemiesToSpawn[j].maxPopulation 
+                            if (temp <= enemyData.enemiesToSpawn[j].probability
+                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
                                 && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
                             {
                                 GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity);
                                 tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
                                 enemies.Add(tempGO);
-                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + k]++;
+                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
                             }
                         }
                     }
                 }
             }
-        } //while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x);
+
+            getMeOut++;
+        } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
+    }
+
+    private void SpawnEliteLevel()
+    {
+        // TODO: Implement spawning of elite level
+        SpawnNormalLevel();
+    }
+
+    private void SpawnBossLevel()
+    {
+        // TODO: Implement spawning of boss level
+        SpawnNormalLevel();
     }
 
     public void DespawnEnemies()
