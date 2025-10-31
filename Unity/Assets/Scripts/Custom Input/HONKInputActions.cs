@@ -208,6 +208,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Aim"",
+                    ""type"": ""Value"",
+                    ""id"": ""e435163f-2795-42e8-9bc3-d657467af5e5"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -595,6 +604,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""UseStaminaConsumable"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""0201c6d7-3cf3-455f-a8d1-a11112e0c70c"",
+                    ""path"": ""<Gamepad>/rightStick"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""Aim"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -644,6 +664,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_CameraRotate = m_PlayerControls.FindAction("CameraRotate", throwIfNotFound: true);
         m_PlayerControls_UseHealthConsumable = m_PlayerControls.FindAction("UseHealthConsumable", throwIfNotFound: true);
         m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
+        m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -737,6 +758,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_CameraRotate;
     private readonly InputAction m_PlayerControls_UseHealthConsumable;
     private readonly InputAction m_PlayerControls_UseStaminaConsumable;
+    private readonly InputAction m_PlayerControls_Aim;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -800,6 +822,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "PlayerControls/UseStaminaConsumable".
         /// </summary>
         public InputAction @UseStaminaConsumable => m_Wrapper.m_PlayerControls_UseStaminaConsumable;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/Aim".
+        /// </summary>
+        public InputAction @Aim => m_Wrapper.m_PlayerControls_Aim;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -865,6 +891,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @UseStaminaConsumable.started += instance.OnUseStaminaConsumable;
             @UseStaminaConsumable.performed += instance.OnUseStaminaConsumable;
             @UseStaminaConsumable.canceled += instance.OnUseStaminaConsumable;
+            @Aim.started += instance.OnAim;
+            @Aim.performed += instance.OnAim;
+            @Aim.canceled += instance.OnAim;
         }
 
         /// <summary>
@@ -915,6 +944,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @UseStaminaConsumable.started -= instance.OnUseStaminaConsumable;
             @UseStaminaConsumable.performed -= instance.OnUseStaminaConsumable;
             @UseStaminaConsumable.canceled -= instance.OnUseStaminaConsumable;
+            @Aim.started -= instance.OnAim;
+            @Aim.performed -= instance.OnAim;
+            @Aim.canceled -= instance.OnAim;
         }
 
         /// <summary>
@@ -1072,5 +1104,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnUseStaminaConsumable(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Aim" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAim(InputAction.CallbackContext context);
     }
 }
