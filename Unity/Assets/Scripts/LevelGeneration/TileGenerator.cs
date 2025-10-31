@@ -22,13 +22,18 @@ using Spline = UnityEngine.Splines.Spline;
 // + CheckDistanceBetweenObjectAndBoundaries()
 // + SpawnUniqueEnviromentObject()
 
-// Ver. 0.01
+// Ver. 0.02
 // 25/10/13: Filipe B
 // + TransformTile() set tile scale and pos after generating
 // + fixed issue of parenting enviroment object to the correct tile
 // + fixed issue of enviroment box list not being cleared for each tile
 //
-
+// Ver. 0.03
+// 25/10/27: Filipe B
+// + moved TransformTile in Init before object are on the tile
+//
+//TODO swap box colliders with a box with no mesh for enviroment
+//TODO use calculate prefab size less often, make memeber var
 //TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
 
 //used to take in the Tile Scriptable Object with the mathing biome
@@ -69,6 +74,7 @@ public struct STileBoundaryData
 {
     public GameObject tile;
     public Vector3 tileScale;
+    public float tileSize;
     public Dictionary<ETileBoundaryCardinal, SBoundarySplines> tileBoundaryDictionary;
 }
 //eviroment data to spawn on the map
@@ -145,7 +151,7 @@ public class TileGenerator : MonoBehaviour
         tileBoundaryDataList = tileInitializationData;
 
         GenerateTile(/*startingPOS*/);
-
+        TransformTile(startingPOS);
         foreach (var tile in tileBoundaryDataList)
         {
             placedObjectList.Clear();
@@ -158,7 +164,7 @@ public class TileGenerator : MonoBehaviour
             SpawnUniqueEnviromentObject(forceObjectToSpawn, forceObject);
         }
 
-        TransformTile(startingPOS);
+        
 
     }
     void TransformTile(Vector3 startingPOS)
@@ -1265,8 +1271,8 @@ public class TileGenerator : MonoBehaviour
                         //}
                         //else
                         {
-                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, transform);
-                            boundary.transform.SetParent(tile.tile.transform);
+                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, tile.tile.transform);
+                            //boundary.transform.SetParent(tile.tile.transform);
                             placedObjectList.Add(boundary);
                         }
                         Vector3 newScale = new Vector3
@@ -1289,10 +1295,11 @@ public class TileGenerator : MonoBehaviour
     }
     void CreateEnviromentBox(STileBoundaryData tile)
     {
+        //Vector3 tileSize = CalculatePrefabSize(tile.tile);
+        float tileSize = tile.tileSize;
+        float edgeDistanceZ = ((tileSize * 0.18f));
+        float edgeDistanceX = ((tileSize * 0.18f));
 
-        Vector3 tileSize = CalculatePrefabSize(tile.tile);
-        float edgeDistanceZ = ((tileSize.z * 0.18f));
-        float edgeDistanceX = ((tileSize.x * 0.18f));
         foreach (var direction in tile.tileBoundaryDictionary.Keys)
         {
 
@@ -1304,19 +1311,19 @@ public class TileGenerator : MonoBehaviour
                 case ETileBoundaryCardinal.North:
 
                     newCenter.z = edgeDistanceZ;
-                    newSize.x = (tileSize.x * 0.5f);
+                    newSize.x = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.South:
                     newCenter.z = -(edgeDistanceZ);
-                    newSize.x = (tileSize.x * 0.5f);
+                    newSize.x = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.East:
                     newCenter.x = (edgeDistanceX);
-                    newSize.z = (tileSize.z * 0.5f);
+                    newSize.z = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.West:
                     newCenter.x = -(edgeDistanceX);
-                    newSize.z = (tileSize.z * 0.5f);
+                    newSize.z = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.MAX:
                     break;
@@ -1383,20 +1390,20 @@ public class TileGenerator : MonoBehaviour
                         positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
-                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform);
-                envObject.transform.SetParent(tile.tile.transform);
+                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, tile.tile.transform);
+                //envObject.transform.SetParent(tile.tile.transform);
                 placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
 
                 //newScale because LevelGenerator is forcing a scale value, this will rescale the object
-                Vector3 newScale = new Vector3
-                            (
-                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                            );
-                placedObjectList[^1].transform.localScale = newScale;
+                //Vector3 newScale = new Vector3
+                //            (
+                //                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+                //                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+                //                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+                //            );
+                //placedObjectList[^1].transform.localScale = newScale;
             }
         }
     }

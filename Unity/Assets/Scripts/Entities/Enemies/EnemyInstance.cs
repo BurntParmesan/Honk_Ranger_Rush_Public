@@ -32,6 +32,7 @@ public class EnemyInstance : HonkInstance
     //Override constructor
     public EnemyInstance(EnemyDefinition newDefinition) : base(newDefinition)
     {
+        entityStats = new StatList.EntityStats();
         InitInventory();
     }
 
