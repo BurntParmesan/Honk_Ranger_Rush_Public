@@ -1210,6 +1210,7 @@ public class LevelGenerator : MonoBehaviour
         BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
         if (bossRoomData == null)
             return 1;
+        m_terrainGenerator.Init(currentBiome, currentLevelType);
         Vector2 roomDimensions = bossRoomData.roomDimensions;
         GameObject bossPrefab = bossRoomData.bossPrefab;
 

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -9,6 +10,9 @@ using Random = UnityEngine.Random;
 // Author: Filipe Botelho
 // This file will generate the terrain for the levels depending on the level type and biome
 //
+// Ver. 0.01
+// 30/10/27: Filipe B
+// + disable selection of terrain in editor to make it easier to... edit
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -59,6 +63,7 @@ public struct STerrainLayerData
     [Range(-100f,100f)]
     [SerializeField] public float value;
 }
+
 public class TerrainGenerator : MonoBehaviour
 {
     struct SEnviromentTerrainData
@@ -80,6 +85,7 @@ public class TerrainGenerator : MonoBehaviour
         public List<TerrainLayer> layerList;
         public List<SEnviromentTerrainData> enviromentTerrainDatas;
     }
+
     //REF tuples :D
     //(int x, int y, float offsetX, float offsetY, List<Vector3> tileAreaList, float initialHeight, float minHeightForLevelArea) ProceduralData;
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
@@ -154,7 +160,9 @@ public class TerrainGenerator : MonoBehaviour
         Vector3 terrainSize = terrainDictionary[currentLevelType].terrainData.size;
         Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, yTerrainPOS, -terrainSize.z / 2);
         terrainDictionary[currentLevelType].transform.position = terrainPOS;
-        Instantiate(terrainDictionary[currentLevelType], terrainPOS, Quaternion.identity);
+        
+        GameObject terrainObject=Instantiate(terrainDictionary[currentLevelType], terrainPOS, Quaternion.identity).gameObject;
+        SceneVisibilityManager.instance.DisablePicking(terrainObject, true);
     }
     void ChooseProcedureForLevelType()
     {
@@ -177,7 +185,7 @@ public class TerrainGenerator : MonoBehaviour
                 break;
             case ENodeType.Boss:
                 LoadTerrain();
-                //LoadTerrainTextures();
+                LoadTerrainTextures();
                 break;
             case ENodeType.Closed:
                 break;
