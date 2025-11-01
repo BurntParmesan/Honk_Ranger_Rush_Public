@@ -26,15 +26,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 499cbe2038dc18743a4808021f7712db, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.000000021855694
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 499cbe2038dc18743a4808021f7712db, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.0000001509958
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 499cbe2038dc18743a4808021f7712db, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 3.300118e-15
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 499cbe2038dc18743a4808021f7712db, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -96,10 +96,10 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
+  m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 126
   m_CollisionDetection: 0
 --- !u!65 &9187599619569564727
 BoxCollider:

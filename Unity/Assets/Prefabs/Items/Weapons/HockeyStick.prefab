@@ -52,9 +52,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: HockeyStick
       objectReference: {fileID: 0}
+    - target: {fileID: 3748704795254671758, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: -5341592385718201018, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
+    - {fileID: 3748704795254671758, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
@@ -69,6 +74,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7835297538712205443}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 986459703558464711}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6855175009495969105}
   m_SourcePrefab: {fileID: 100100000, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
 --- !u!1 &7341874545272942014 stripped
 GameObject:
@@ -97,10 +108,10 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
+  m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 126
   m_CollisionDetection: 0
 --- !u!65 &7835259258815187583
 BoxCollider:
@@ -131,9 +142,9 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7341874545272942014}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: dd4b52e3f831c2747a15fdcb81cc27a5, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -159,3 +170,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 5fa1f476247d1ee449a4281fea12de65, type: 2}
   myAnimator: {fileID: 4862623418555136272}
+--- !u!23 &986459703558464711
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7341874545272942014}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 73c176f402d2c2f4d929aa5da7585d17, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &6855175009495969105
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7341874545272942014}
+  m_Mesh: {fileID: 2813265505482417208, guid: 63dda68ddb1716748b94f06483ef5654, type: 3}
