@@ -43,6 +43,10 @@
 // Ver 0.0.11: 27/10/2025: Felix Turgeon
 // + Added starting weapon defined in PlayerClassScriptableObject
 
+// Ver 0.0.12: 01/11/2025: Felix Turgeon
+// + added call to parry effect controller in triggerParryAttack
+// + made parry knockback a bit less aggressive
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -189,7 +193,7 @@ public class ParryClass : PlayerClass
     }
     public bool isParryActive = false;
     public bool canParry = false;
-    float parryWindowLength = 4.0f;
+    float parryWindowLength = 0.25f;
     float parryTimer = 0.0f;
 
     float parryCooldownLength = 2.0f;
@@ -262,9 +266,13 @@ public class ParryClass : PlayerClass
     public void TriggerParryAttack(DamageData data)
     {
         Debug.Log("Get Parried Bozo");
+        //trigger parry effect here
+        //this isn't the best approach, but it works for the time being
+        GameObject.FindAnyObjectByType<ParryEffectController>()?.TriggerEffect(data.attackOrigin.Owner);
+
         //push back a lil bit
         Vector3 playerForward = player.honkObject.transform.forward;
-        data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+        data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 200.0f);
         //send the attack back
         //do I need to switch the sources n stuff?
         data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
