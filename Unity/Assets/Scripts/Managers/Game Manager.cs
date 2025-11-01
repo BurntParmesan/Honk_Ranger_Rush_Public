@@ -147,7 +147,7 @@ public class GameManager : MonoBehaviour
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
     public GameObject LoadingScreenPrefab;
-    public GameObject LoadingScreen;
+    GameObject LoadingScreen;
 
     //for the Overworld Map and the biome to load
 

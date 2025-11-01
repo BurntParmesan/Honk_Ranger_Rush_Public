@@ -28,7 +28,9 @@ using UnityEngine.UIElements;
 //
 // 26/10/2025: Michael Vogl
 // + Replaced class selection calls to align with new class initialization interface
-
+//
+// 1/11/2025: Felix Turgeon
+// + Replaced manual ref to game manager with call to instance
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -57,8 +59,6 @@ public class MainMenu_Ui : MonoBehaviour
     //Variables
     private bool onScreen = true;
 
-    //GameManager
-    public GameManager manager;
 
     //ScriptableObject
     public PlayerClassScriptableObject DashPreset;
@@ -182,29 +182,29 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void Class1Select(ClickEvent evt) // Scene transition
     {
-        manager.currentPlayerClass = DashPreset;
+        GameManager.Instance.currentPlayerClass = DashPreset;
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
-        manager.currentPlayerClass = ShieldPreset;
+        GameManager.Instance.currentPlayerClass = ShieldPreset;
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
-        manager.currentPlayerClass = StealthPreset;
+        GameManager.Instance.currentPlayerClass = StealthPreset;
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
-        manager.currentPlayerClass = ParryPreset;
+        GameManager.Instance.currentPlayerClass = ParryPreset;
         SceneTransition();
     }
 
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        manager.LoadScene(HonkScenes.Game,true);
+        GameManager.Instance.LoadScene(HonkScenes.Game,true);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
