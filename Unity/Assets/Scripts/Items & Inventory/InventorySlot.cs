@@ -44,8 +44,9 @@
 // Ver 0.09: 21/10/2025: Felix Turgeon
 // +added stack size property, was introduced before but I think I killed it in a merge oopsies
 //
-// Ver 0.1: 21/10/2025: Filipe Botelho
-// +AttachPoint for EquipItem, component on weapons with Attachpoint will be where the weapon attaches to the player
+// Ver 0.1: 01/11/2025: Filipe Botelho
+// +EquipItem will use (itemInstance.myDefinition as WeaponDefinition) position, rotation and scale to be placed at the correct transform on the player's hand
+//
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -156,10 +157,13 @@ public class InventorySlot
         GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
         ItemObject equippedItem = itemInstance.Spawn();
         equippedItem.honkEntity = this.itemInstance;
-        AttachPoint attachPoint = equippedItem.GetComponentInChildren<AttachPoint>();
-        attachPoint.transform.SetParent(playerHand.transform);
-        equippedItem.transform.SetParent(attachPoint.transform);
-        attachPoint.transform.SetPositionAndRotation(playerHand.transform.position,playerHand.transform.localRotation);
+        equippedItem.transform.SetParent(playerHand.transform,false);
+        equippedItem.transform.SetLocalPositionAndRotation
+        (
+         (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
+         Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+        );
+        equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
     }
