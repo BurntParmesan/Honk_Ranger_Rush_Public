@@ -28,3 +28,16 @@ public enum EEnemyAggressionState
     Attacking
 }
 
+[BlackboardEnum]
+public enum EBaseEnemyAttacks
+{
+    Invalid,
+    Attack1,
+    Attack2,
+    Special
+}
+
+public enum EMooseBossAttacks
+{
+    // TODO: fill in moose attack list
+}

@@ -182,11 +182,21 @@
 // Ver 0.1.6: 26/10/2025: Michael Vogl
 // +Added dashDistance to make the dash class work after merge
 // +Removed all sorts of Dash Class stuff that was duplicated or throwing errors
-
+//
+// Ver 0.1.6: 27/10/2025: Felix Turgeon
+// -Moved TriggerParryAttack to PlayerClass script
+// +Added LateUpdate function to handle updating entity stats
+//
 // Ver 0.1.7: 27/10/2025: Daniel Azevedo
 // + Moved all dash stuff into dash class
 // - Removed air movement code
 // - Removed GetComponents called in Update
+//
+// Ver 0.1.7: 30/10/2025: Felix Turgeon
+// +Replaced temporary interaction UI with a proper system
+
+// Ver 0.1.8: 30/10/2025: Daniel Azevedo
+// + Added support for aiming and player rotating to click and right stick inputs
 
 using EditorStyles;
 using UnityEditor;
@@ -246,6 +256,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
+    private Vector3 controllerAim;
+
     //Speed Variables
     private float movementSpeed = 7.5f;
     private float rotationSpeed = 5.0f;
@@ -262,15 +274,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Transform playerHand;
     public ItemObject heldItem;
 
-    //Temporary UI Stuff for Item Interaction
-    //TODO: Replace this with a real UI
-    public Canvas uiItemPickupCanvas;
-    public Text uiItemText;
-    public Text uiPickupPromt;
-    public UnityEngine.UI.Image uiItemIcon;
-
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
+    public InteractionUIController InteractionUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
@@ -299,6 +305,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+        InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
         //GetComponents in the world
         playerRigidbody = GetComponent<Rigidbody>();
@@ -311,6 +318,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         honkEntity.inventory.Init();
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
+        controllerAim = Vector3.zero;
     }
 
     ///////////////////////////////////////////////////////
@@ -348,6 +356,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         MoveRigidbodyOnGround();
 
         honkEntity.playerClass.FixedUpdate();
+    }
+    public override void LateUpdate()
+    {
+        base.LateUpdate();
     }
 
     //////////////////////////////////////////////////////////
@@ -436,9 +448,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null)
+        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
-            honkEntity.primaryEquipped.Use();
+            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
+            {
+                (honkEntity.primaryEquipped as WeaponInstance).Use();
+            }
+            else
+            {
+                honkEntity.primaryEquipped.Use();
+            }
         }
 
         if (playerUI != null)
@@ -532,6 +551,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 
+    public void OnAim(InputAction.CallbackContext context)
+    {
+        controllerAim = context.ReadValue<Vector2>();
+    }
     public void DisableControls()
     {
         controls.PlayerControls.Disable();
@@ -579,14 +602,63 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     void RotateRigidbody()
     {
-        //TODO Add support for mouse click to cast a ray and rotate the player to the click point
-        //Prevent rotation if not moving
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        Vector3 goalRotateDir = Vector3.zero;
+
+        if (controllerType == ControllerType.KeyboardMouse)
         {
-            //Get the player's velocity
-            Vector3 goalRotateDir = playerRigidbody.linearVelocity;
+            bool mouseDown = Mouse.current.leftButton.IsPressed();
+            if (mouseDown)
+            {
+                Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+                int layerMask = LayerMask.GetMask("Ground");
+                if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+                {
+                    Vector3 targetPoint = hit.point;
+                    //Get the dir from point to player
+                    goalRotateDir = targetPoint - transform.position;
+                    LerpRotation(goalRotateDir);
+
+                }
+            }
+            else
+            {
+                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+                {
+                    //Get the player's velocity
+                    goalRotateDir = playerRigidbody.linearVelocity;
+                    LerpRotation(goalRotateDir);
+                }
+            }
+        }
+        else if (controllerType == ControllerType.Controller)
+        {
+            if (controllerAim != Vector3.zero)
+            {
+                //Get the controllers right stick value
+                goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
+                goalRotateDir = CalcMoveAccel(goalRotateDir);
+
+                LerpRotation(goalRotateDir);
+            }
+            else
+            {
+                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+                {
+                    //Get the player's velocity
+                    goalRotateDir = playerRigidbody.linearVelocity;
+                    LerpRotation(goalRotateDir);
+                }
+            }
+        }
+        else
+            Debug.Log("Controllern't");
+    }
+
+    private void LerpRotation(Vector3 goalRotateDir)
+    {
+        if (goalRotateDir != Vector3.zero)
+        {
             goalRotateDir.y = 0.0f;
-            //Move the players forward transform to the velocity
             transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
             //Set new rotate dir
             Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
@@ -604,7 +676,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
     {
-        //Taken from Konstantin's Unity player movement
+        //Taken from Konstantin's Unity player movement - This function aims inputs in direction camera is facing
 
         //Get the camera rotation
         Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
@@ -669,59 +741,62 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Ver. 0.0.22
             if (hasInteracted && playerInteractionTrigger.ExitPresent())
             {
+                InteractionUI.SetActive(false);
                 playerInteractionTrigger.exitObject.TriggerEndLevel();
             }
         }
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
-     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff                            
+     * -Shows & Hides the Interaction UI.                         
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if (collected || !playerInteractionTrigger.ItemPresent())
+        if(InteractionUI != null)
         {
-            uiItemPickupCanvas.gameObject.SetActive(false);
-        }
-        else if (playerInteractionTrigger.ItemPresent())
-        {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
-        }
-        else
-        {
-            Debug.Log("something very bad has happened");
+            if (collected || !playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.ClearTarget();
+            }
+            else if (playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            }
+            else
+            {
+                Debug.Log("something very bad has happened");
+            }
         }
     }
 
     /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
-     * -Shows & Hides the UI. This will be replaced by whoever does the UI stuff */
+     * -Shows & Hides the Interaction UI */
     public void RefreshItemInteraction()
     {
-        if (playerInteractionTrigger.ItemPresent())
+        if (InteractionUI != null)
         {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-            uiPickupPromt.text = "Press E to Pick Up";
-            uiItemIcon.sprite = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon;
-        }
-        else if (playerInteractionTrigger.ExitPresent())
-        {
-            uiItemPickupCanvas.gameObject.SetActive(true);
-            uiItemText.text = "Exit Level";
-            uiPickupPromt.text = "Press E to Exit Level";
-        }
-        else
-        {
-            uiItemPickupCanvas.gameObject.SetActive(false);
+            if (playerInteractionTrigger.ItemPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            }
+            else if (playerInteractionTrigger.ExitPresent())
+            {
+                InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
+                InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
+            }
+            else
+            {
+                InteractionUI.ClearTarget();
+
+            }
         }
     }
 
     //////////////////////////////////////////////////////////
     ///                    Combat Functions                ///
     //////////////////////////////////////////////////////////
-
 
     public void OnAttack(WeaponInstance activeWeapon)
     {
@@ -743,39 +818,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         return true;
     }
-
-    public void TriggerParryAttack(DamageData data)
-    {
-        //So currently, this does a spherecast to push whatever enemy is infront of you away, though once the whole damage log thing is implemented, it should be updated to use that. -FT
-        //push enemy back a bit
-
-        Vector3 playerForward = playerModel.transform.forward;
-        playerForward.y = 0;
-        Debug.DrawLine(playerModel.transform.position, playerModel.transform.position + playerForward, Color.red, 5.0f);
-        Ray r = new Ray(transform.position, playerForward);
-        foreach (RaycastHit hit in Physics.SphereCastAll(r, 2.0f, 2.0f))
-        {
-            if (hit.collider != null)
-            {
-                GameObject hitObject = hit.collider.gameObject;
-                EnemyInstance enemy;
-                try
-                {
-                    if (hitObject.TryGetComponent<EnemyInstance>(out enemy))
-                    {
-                        Debug.Log("Get Parried Bozo");
-                        hitObject.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
-                        enemy.ReceiveAttack(data.CreateCopy());
-                    }
-                }
-                catch
-                {
-                    return;
-                }
-            }
-        }
-    }
-
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
         if (context.performed)

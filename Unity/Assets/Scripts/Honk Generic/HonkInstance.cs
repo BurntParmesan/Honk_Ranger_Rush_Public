@@ -21,6 +21,10 @@
 // Ver 0.0.5: 23/10/2025
 // +Added constructor which initializes myDefinition
 
+
+// Ver 0.0.6: 27/10/2025
+// +Added initializer to active attacks, as the entity stats constructor never gets called
+using System.Collections.Generic;
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
@@ -29,6 +33,7 @@ public class HonkInstance : HonkEntity
     { 
         base.myDefinition = newDefinition;
         base.entityStats = myDefinition.defaultStats;
+        base.entityStats.activeAttacks = new List<DamageData>();
     }
 
     // Inventory

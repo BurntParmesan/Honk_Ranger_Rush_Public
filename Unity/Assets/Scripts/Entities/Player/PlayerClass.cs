@@ -36,9 +36,14 @@
 // + Moved all dash stuff into dash class
 
 
+// Ver 0.0.9: 27/10/2025: Felix Turgeon
+// + Moved TriggerParryAttack from PlayerObject to this script
+// + Parry checking re-implemented in parry class Update function
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
+using System.Collections.Generic;
 
 public abstract class PlayerClass
 {
@@ -180,7 +185,7 @@ public class ParryClass : PlayerClass
     }
     public bool isParryActive = false;
     public bool canParry = false;
-    float parryWindowLength = 1.0f;
+    float parryWindowLength = 4.0f;
     float parryTimer = 0.0f;
 
     float parryCooldownLength = 2.0f;
@@ -196,6 +201,28 @@ public class ParryClass : PlayerClass
                 isParryActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
+            }
+            else
+            {
+                List<DamageData> damageToRemove = new List<DamageData>();
+                if(player.entityStats.activeAttacks != null)
+                {
+                    foreach (DamageData attack in player.entityStats.activeAttacks)
+                    {
+                        
+                        TriggerParryAttack(attack);
+                        damageToRemove.Add(attack);
+                    }
+                    //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
+                    if (damageToRemove.Count > 0)
+                    {
+                        foreach (DamageData removeMe in damageToRemove)
+                        {
+                            player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                        }
+                    }
+                }
+               
             }
         }
         else
@@ -226,5 +253,17 @@ public class ParryClass : PlayerClass
             isParryActive = true;
             parryTimer = parryWindowLength;
         }
+    }
+
+    public void TriggerParryAttack(DamageData data)
+    {
+        Debug.Log("Get Parried Bozo");
+        //push back a lil bit
+        Vector3 playerForward = player.honkObject.transform.forward;
+        data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 1000.0f);
+        //send the attack back
+        //do I need to switch the sources n stuff?
+        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
+        
     }
 }

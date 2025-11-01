@@ -20,6 +20,9 @@
 // Ver 0.0.5: 27/23/2025: Michael Vogl
 // +Added null check to honkEntity so that the editor doesn't complain
 
+// Ver 0.0.6 10/27/2025: Felix Turgeon
+// +Added a lateUpdate function and moved calls to UpdateDamageData into there
+
 #nullable enable
 using InstanceTools;
 using Unity.VisualScripting;
@@ -41,6 +44,8 @@ public class HonkObject : MonoBehaviour
     public void Init(HonkCore mySoul)
     {
         honkEntity = (HonkEntity)mySoul;
+
+        honkEntity.entityStats = new StatList.EntityStats();
 
         if (_InitDefinition)
         {
@@ -66,6 +71,9 @@ public class HonkObject : MonoBehaviour
             Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
             Init(new HonkInstance(_InitDefinition));
         }
+    }
+    virtual public void LateUpdate()
+    {
         honkEntity?.EntityStats().UpdateDamageData();
     }
 }
