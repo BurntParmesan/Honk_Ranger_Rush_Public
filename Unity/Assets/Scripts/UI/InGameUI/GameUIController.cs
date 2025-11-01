@@ -170,6 +170,7 @@ public class GameUIController : MonoBehaviour
         ConsumableHealth.dataSource = gameManager.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = gameManager.PlayerInstance.playerInventory.slotStamina;
         PlayerInfoPanel.dataSource = gameManager.PlayerInstance.entityStats;
+        BuildAbilitySlots();
     }
 
     //Binds UI elements to game data and events
