@@ -40,9 +40,12 @@
 // +Reviewed code and removed old, stray and redundant lines
 // +InventorySize is now clamped between 1 and 16
 // +Added extra safety check to see if an item is a consumable
-
-// Ver 0.0.08: 21/10/2025: Felix Turgeon
+//
+// Ver 0.09: 21/10/2025: Felix Turgeon
 // +added stack size property, was introduced before but I think I killed it in a merge oopsies
+//
+// Ver 0.1: 21/10/2025: Filipe Botelho
+// +AttachPoint for EquipItem, component on weapons with Attachpoint will be where the weapon attaches to the player
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -154,14 +157,9 @@ public class InventorySlot
         ItemObject equippedItem = itemInstance.Spawn();
         equippedItem.honkEntity = this.itemInstance;
         AttachPoint attachPoint = equippedItem.GetComponentInChildren<AttachPoint>();
-        //attachPoint.transform.SetLocalPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
-        attachPoint.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
-
         attachPoint.transform.SetParent(playerHand.transform);
-        //equippedItem.transform.SetParent()
-
-        //equippedItem.transform.SetPositionAndRotation(playerHand.transform.position, playerHand.transform.rotation);
         equippedItem.transform.SetParent(attachPoint.transform);
+        attachPoint.transform.SetPositionAndRotation(playerHand.transform.position,playerHand.transform.localRotation);
 
         Component.Destroy(equippedItem.GetComponent<Rigidbody>());
     }
