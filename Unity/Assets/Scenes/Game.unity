@@ -166,7 +166,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 4
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.z
@@ -214,7 +214,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_ConstrainProportionsScale
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -303,6 +303,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -353,9 +357,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   layers:
   - layerObject: {fileID: 313127463}
-    rotationSpeed: 5
+    rotationSpeed: -1
   - layerObject: {fileID: 1548974658}
-    rotationSpeed: 2
+    rotationSpeed: 1
   skyboxScale: 5
 --- !u!1001 &605639608
 PrefabInstance:
@@ -873,7 +877,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 5.7212405
+      value: 7.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.z
