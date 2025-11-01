@@ -40,9 +40,13 @@
 // +Reviewed code and removed old, stray and redundant lines
 // +InventorySize is now clamped between 1 and 16
 // +Added extra safety check to see if an item is a consumable
-
-// Ver 0.0.08: 21/10/2025: Felix Turgeon
+//
+// Ver 0.09: 21/10/2025: Felix Turgeon
 // +added stack size property, was introduced before but I think I killed it in a merge oopsies
+//
+// Ver 0.1: 01/11/2025: Filipe Botelho
+// +EquipItem will use (itemInstance.myDefinition as WeaponDefinition) position, rotation and scale to be placed at the correct transform on the player's hand
+//
 
 // Ver 0.10: 31/10/2025: Michael Vogl
 // +Turned the player hand into a generalized hand in EquipItem and UnequipItem
@@ -154,13 +158,18 @@ public class InventorySlot
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
+        //Attach the item to the equipped's hand, instantiate it      
         if (itemInstance.myDefinition.prefab != null)
         {
             ItemObject equippedItem = itemInstance.Spawn();
             equippedItem.honkEntity = this.itemInstance;
-
-            equippedItem.transform.SetPositionAndRotation(myHand.transform.position, myHand.transform.rotation);
-            equippedItem.transform.SetParent(myHand.transform);
+            equippedItem.transform.SetParent(myHand.transform, false);
+            equippedItem.transform.SetLocalPositionAndRotation
+            (
+             (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
+             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+            );
+            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
         }
@@ -175,7 +184,7 @@ public class InventorySlot
 
         foreach (Transform child in myHand.transform)
         {
-            GameObject.Destroy(child);
+            GameObject.Destroy(child.gameObject);
         }
     }
 

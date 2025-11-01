@@ -20,7 +20,10 @@ using UnityEngine;
 // +Changed weaponRangeType to the enum EWeaponRangeType
 // +Removed WeaponName and replaced all references to it with WeaponDefinition.name, as it already inherits that property
 // +Unified menuName with other scriptable objects
-
+//
+// Ver. 0.05: 01/11/2025: Filipe Botelho
+// +added Vector3 equipedPosition,equipedRotation and equipedScale to attach the weapon to the player @see InventorySlot.EquipItem(GameManager)
+//
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
 {
@@ -42,4 +45,9 @@ public class WeaponDefinition : ItemDefinition
     public bool interuptsAnimations;
 
     public GameObject ammoPrefab;
+
+    //Weapon equiped POS, ROT and scale
+    public Vector3 equipedPosition;
+    public Vector3 equipedRotation;
+    public Vector3 equipedScale = new Vector3(1f,1f,1f);
 }
