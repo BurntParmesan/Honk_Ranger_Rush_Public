@@ -246,7 +246,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -612,7 +612,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -747,8 +747,11 @@ MonoBehaviour:
   SelectedItem:
     itemInstance:
       myDefinition: {fileID: 0}
+      Owner: {fileID: 0}
+      itemId: 0
     itemInstances: []
     itemType: 0
+    isStackable: 0
     maxStack: 0
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 0}
@@ -923,7 +926,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1313,7 +1316,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1508,7 +1511,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1811,6 +1814,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7326324148402142972, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: -4560493246688507911, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: TestExitTile
       value: 
@@ -2225,7 +2232,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2420,7 +2427,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3084,33 +3091,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerInstance:
-    playerScript: {fileID: 0}
-    inventorySlotA:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotB:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotConsumableStamina:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-    inventorySlotConsumableHealth:
-      itemInstance:
-        myDefinition: {fileID: 0}
-      itemInstances: []
-      itemType: 0
-      maxStack: 0
-  playerPrefab: {fileID: 5210014877443932760, guid: e886eb78e1f0db14aa4ea2eee43bc7c1, type: 3}
+  playerDefinition: {fileID: 0}
+  currentPlayerClass: {fileID: 0}
   gameSettings:
     settingsChanged: 0
     displayResolution: {x: 0, y: 0}
@@ -3121,19 +3103,10 @@ MonoBehaviour:
     volumeSFX: 0
     volumeGameplay: 0
     highContrastMode: 0
-  playerRespawnLocation: {x: 0, y: 0.51, z: 0}
-  temp_alwaysLoadPlayer: 1
-  gameState: 0
-  DEBUG_START_ON_PLAY: 1
-  DEBUG_DONT_DESTROY_GAME_MANAGER: 0
-  sceneMainMenu:
-    sceneName: 
-  sceneGame:
-    sceneName: 
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
-  overworldMapPrefab: {fileID: 0}
   LoadingScreenPrefab: {fileID: 0}
+  overworldMapPrefab: {fileID: 0}
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -3463,7 +3436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3593,7 +3566,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3898,7 +3871,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8218774814388862732, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
