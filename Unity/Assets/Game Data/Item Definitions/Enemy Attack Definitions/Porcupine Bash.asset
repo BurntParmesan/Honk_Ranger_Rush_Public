@@ -19,7 +19,7 @@ MonoBehaviour:
   isStackable: 0
   weaponRangeType: 1
   rangeLength: 1
-  damagePerHit: 8
+  damagePerHit: 100
   attackIntervalLength: 0
   attackDuration: 2
   cooldown: 0.5
@@ -30,3 +30,6 @@ MonoBehaviour:
   canBlock: 1
   interuptsAnimations: 0
   ammoPrefab: {fileID: 0}
+  equipedPosition: {x: 0, y: 0, z: 0}
+  equipedRotation: {x: 0, y: 0, z: 0}
+  equipedScale: {x: 1, y: 1, z: 1}

@@ -3,6 +3,7 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using System.Collections.Generic;
 
 // File created: 01/10/2025:
 // Author: Thomas Rozon
@@ -12,20 +13,24 @@ using Unity.Properties;
 // + Creation of script
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "BasicAttack", story: "Attack when [Agent] is within [Distance] of [Player]", category: "Action/Combat", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
+[NodeDescription(name: "BasicAttack", story: "Uses Basic Melee Attack", category: "Action/Combat", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
 public partial class BasicAttackAction : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    [SerializeReference] public BlackboardVariable<float> Distance;
-    [SerializeReference] public BlackboardVariable<GameObject> Player;
+    [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<GameObject> Target;
+
+    EnemyObject self;
 
     protected override Status OnStart()
     {
+        self = Self.Value.GetComponent<EnemyObject>();        
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
+        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
+        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
         return Status.Success;
     }
 

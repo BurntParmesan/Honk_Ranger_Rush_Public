@@ -321,8 +321,18 @@ public class WeaponInstance : ItemInstance
             //rightSide = attackPoint + (weaponHolder.honkObject.transform.right * halfExtents.x);
             //Debug.DrawLine(leftSide, rightSide, Color.blue, 5.0f);
 
+            if (target)
+            {
+                hitObject = Physics.OverlapBox(attackPoint, target.transform.position, weaponHolder.honkObject.transform.rotation);
+                Debug.DrawLine(attackPoint, target.transform.position, Color.white, 15.0f);
+            }
 
-            hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+            else
+            {
+                hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+                Debug.DrawLine(attackPoint, halfExtents);
+            }
+            
 
             if (hitObject == null) { return; }
 

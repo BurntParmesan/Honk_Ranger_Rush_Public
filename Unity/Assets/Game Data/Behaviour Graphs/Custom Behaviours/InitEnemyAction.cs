@@ -28,6 +28,7 @@ public partial class InitEnemyAction : Action
                 {
                     self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
                     self.honkEntity.inventory.Contents[i].EquipItem(hand);
+                    (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).AssignWeaponHolder(self.honkEntity);
                 }
             }
         }
