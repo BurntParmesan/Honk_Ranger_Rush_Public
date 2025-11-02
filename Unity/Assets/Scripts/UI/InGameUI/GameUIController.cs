@@ -93,6 +93,10 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.22: 27/10.2025: Michael Vogl
 // + Rewrote EquipItemSlot
 
+// Ver 0.23: 02/11/2025: Felix Turgeon
+// + Restricted inventory management when inventory isnt open
+// + changes to how inventory slots are scaled
+
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -134,7 +138,8 @@ public class GameUIController : MonoBehaviour
     public VisualTreeAsset InventoryItemUXML;
     public int NumInventoryRows;
     public int NumInventorySlotsPerRow;
-    [HideInInspector] public Length inventorySlotSize;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
+    [HideInInspector] public Length inventorySlotHeight;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
+    [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
 
     //keybind fields
@@ -401,9 +406,16 @@ public class GameUIController : MonoBehaviour
                 }
             }
         }
-        float sizeRatio = 1.0f / NumInventorySlotsPerRow;
-        float sizePct = Mathf.Lerp(0, 100, sizeRatio);
-        inventorySlotSize = Length.Percent(sizePct);
+
+        float widthRatio = 1.0f / NumInventorySlotsPerRow;
+        float widthPct = Mathf.Lerp(0, 100, widthRatio);
+
+        inventorySlotWidth = Length.Percent(widthPct);
+
+        float heightRatio = 1.0f / NumInventoryRows;
+        float heightPct = Mathf.Lerp(0, 100, heightRatio);
+
+        inventorySlotHeight = Length.Percent(heightPct);
         if (IsInventoryOpen && gameManager.PlayerInstance.honkObject.controllerType == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
@@ -419,8 +431,11 @@ public class GameUIController : MonoBehaviour
         var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
         slotAItem.dataSource = gameManager.PlayerInstance.playerInventory.slotA.StoredItem();
         SlotAContainer.Add(slotAItem);
-        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
-        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerInstance.playerInventory.slotA, true); });
+        if (IsInventoryOpen)
+        {
+            DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+            slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerInstance.playerInventory.slotA, true); });
+        }
 
         //Slot B
         var SlotBContainer = SlotB.Q("ItemContainer");
@@ -428,8 +443,12 @@ public class GameUIController : MonoBehaviour
         var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
         slotBItem.dataSource = gameManager.PlayerInstance.playerInventory.slotB.StoredItem();
         SlotBContainer.Add(slotBItem);
-        DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
-        slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerInstance.playerInventory.slotB, true); });
+        if (IsInventoryOpen)
+        {
+            DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+            slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(gameManager.PlayerInstance.playerInventory.slotB, true); });
+        }
+
     }
 
     //Opens the inventory if it's closed, and closes it if it's open

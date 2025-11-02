@@ -194,10 +194,12 @@
 //
 // Ver 0.1.7: 30/10/2025: Felix Turgeon
 // +Replaced temporary interaction UI with a proper system
-
+//
 // Ver 0.1.8: 30/10/2025: Daniel Azevedo
 // + Added support for aiming and player rotating to click and right stick inputs
-
+//
+// Ver 0.1.9: 02/11/2025: Felix Turgeon
+// +Restricted controlling player when inventory is open
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -438,6 +440,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         movementInput = context.ReadValue<Vector2>();
     }
 
@@ -446,7 +452,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
-
+        if(playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         //Debug.Log("melee weapon");
         if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
@@ -469,7 +478,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotB(InputAction.CallbackContext context)
     {
         //Debug.Log("ranged weapon");
-
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (honkEntity.secondaryEquipped != null)
         {
             honkEntity.secondaryEquipped.Use();
@@ -484,6 +496,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnDash(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (!context.ReadValueAsButton())
             return;
 
@@ -530,7 +546,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
-        //This is awful sorry
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
@@ -542,6 +561,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
