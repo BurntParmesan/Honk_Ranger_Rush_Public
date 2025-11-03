@@ -200,6 +200,9 @@
 //
 // Ver 0.1.9: 02/11/2025: Felix Turgeon
 // +Restricted controlling player when inventory is open
+// Ver 0.1.10 02/11/2025 Daniel Azevedo
+// + Added right mouse button support for rotating as well
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -629,8 +632,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
-            bool mouseDown = Mouse.current.leftButton.IsPressed();
-            if (mouseDown)
+            bool leftMouseDown = Mouse.current.leftButton.IsPressed();
+            bool rightMouseDown = Mouse.current.rightButton.IsPressed();
+            if (leftMouseDown || rightMouseDown)
             {
                 Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
                 int layerMask = LayerMask.GetMask("Ground");
