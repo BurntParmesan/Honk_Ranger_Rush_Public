@@ -200,8 +200,12 @@
 //
 // Ver 0.1.9: 02/11/2025: Felix Turgeon
 // +Restricted controlling player when inventory is open
+//
 // Ver 0.1.10 02/11/2025 Daniel Azevedo
 // + Added right mouse button support for rotating as well
+//
+// Ver 0.1.11: 03/11/2025: Felix Turgeon
+// +Added check to equip what's in slotA at spawn if it's occupied
 
 using EditorStyles;
 using UnityEditor;
@@ -324,6 +328,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
+
+        //equip class weapon
+        if (honkEntity.playerInventory.slotA.isOccupied())
+        {
+            honkEntity.playerInventory.slotA.EquipItem(GameManager.Instance);
+        }
     }
 
     ///////////////////////////////////////////////////////
