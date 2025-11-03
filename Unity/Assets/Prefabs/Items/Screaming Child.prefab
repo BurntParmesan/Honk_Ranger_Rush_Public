@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 1671784171879089495}
   - component: {fileID: 6685503835184757286}
   - component: {fileID: 1547728050025303667}
-  - component: {fileID: 8646383319121045698}
   - component: {fileID: 4088103687898006742}
   - component: {fileID: 6568841706571311398}
+  - component: {fileID: -10008856898073878}
   m_Layer: 0
   m_Name: Screaming Child
   m_TagString: Untagged
@@ -89,19 +89,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &8646383319121045698
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3739353150193235473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0035a050b156c8c4998d2ad943abff3a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  defaultDefinition: {fileID: 11400000, guid: cb8e9cc707f38bb4599a3898087a61e1, type: 2}
 --- !u!65 &4088103687898006742
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -150,3 +137,16 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &-10008856898073878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3739353150193235473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 104c89ed388854d47b0ad2d85439de03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 11400000, guid: cb8e9cc707f38bb4599a3898087a61e1, type: 2}

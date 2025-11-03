@@ -1,0 +1,519 @@
+#nullable enable
+using InstanceTools;
+using HonkSettings;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Mathematics;
+using Unity.VisualScripting;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static HonkSceneTools.HonkScenes;
+using UnityEngine.SceneManagement;
+using HonkSceneTools;
+
+// File Created: 12/09/2025
+// Author: Daniel Azevedo
+// This file will create and hold information about the player and game that will be passed from scene to scene.
+// It will not be deleted at any time until the game is closed.
+
+// Ver. 0.01: 12/09/2025: Daniel Azevedo
+// +Created file testing DontDestroyOnLoad()
+
+// Ver. 0.02: 18/09/2025: Michael Vogl
+// +Removed default Unity comments
+// +Added playerInstance list of player instances and the playerPrefab
+// +Wrote EGameState, LoadScene, SetGameState, RespawnCheck and RespawnPlayer
+// +Wrote code to start the game and control the state
+
+// Ver. 0.03: 22/09/2025: Michael Vogl
+// +Wrote a custom editor to display the Scene variables in the inspector
+// +Rewrote the custom editor to display the scene variables in the inspector
+// +Wrote the SceneEntry class
+// +Rewrote LoadScene()
+//
+//Ver. 0.04 22/09/2025: F�lix Turgeon
+// +Changed player spawn location to level generator start tile.
+// +Addded reference to UI controller to allow ui to bind to player once spawned.
+
+//Ver. 0.05 26/09/2025: Michael Vogl
+// +Wrote the RuntimeGameSettings struct to store game settings at runtime
+// +Added constructor for RuntimeGameSettings, getters and setters which constrain settings within limits
+// +Wrote "ReloadSettings()" function to apply the settings, most of which don't exist yet
+// +Added argument to ReloadSettings to only set the camera FOV
+// +Added coroutine to check if settings need to be modified so that there's nothing running every frame
+
+//Ver. 0.05 29/09/2025: Michael Vogl
+// +Changed the respawn position code to a fixed 0.5f Y offset
+
+//Ver. 0.06 29/09/2025: Daniel Azevedo
+// +Moved PlayerInput to this gameObject
+// +Added a PlayerController to this
+// +Added Options UI to this class
+
+//Ver. 0.07 30/09/2025: Daniel Azevedo
+// -Removed playerController references
+// +Added player and player getter
+
+//Ver. 0.08 06/10/2025: Filipe Botelho
+// + null check in player respawn
+// + temp fix for RespawnCheck() had to add delay before spawn check
+
+//Ver. 0.09 07/10/2025: Daniel Azevedo
+// -Moved GameManager script to a manager folder
+
+//Ver. 0.10 07/10/2025: Filipe Botelho
+// + added a default param for LoadScene to initialize a new map
+// + InitializeNewOverworldMap to create or load a new game map
+// + PickBiomeFromAvailableBiomes to pick from a list of biomes to load
+// + moved spawing player logic from SetGameState into InitializeNewLevel to trigger when scene is done loading
+// + add LoadSceneAsync for future use
+// + overworldMapPrefab for the overworld map
+// + availableBiomeList to keep track of available biomes to pick from when generating a new map
+// + currentBiome keep track of the current biome
+
+//Ver. 0.11 13/10/2025: Michael Vogl
+// + Added call to update the size of the skybox after the level has been generated
+
+//Ver. 0.12 17/10/2025: Felix Turgeon
+// + Added loading screen between scene transitions
+// + Updated scene loading logic to support new loading screen
+// + Full transparency, there's two 1 second waits, just so the loading screen can actually render
+
+//Ver. 0.13 22/10/2025: Michael Vogl
+// + Removed PlayerPrefab and replaced it with HonkInstance.myDefinition.prefab
+
+//Ver. 0.14 23/10/2025: Michael Vogl
+// + Replaced "new PlayerInstance()" with SharedTools.CreatePlayerInstance(playerdDefinition)
+// + Enabled #nullable for this script
+
+//Ver. 0.15 24/10/2025: Michael Vogl
+// + Rewrote the scene loader
+// + Removed custom inspector with borked scene loader
+
+//Ver. 0.16 26/10/2025: Michael Vogl
+// + Removed debug code for the Game scene, which no longer exists
+// + Removed variables and code with no references
+// + Removed "player" variable as it was redundant
+// + GetPlayer() now returns playerInstance?.honkObject
+// + Removed Awake() code, including DontDestroyOnLoad() because this GameObject uses the DontDestroyOnLoad component
+// + Added null check to playerInstance respawning code to silence warnings
+// + Added second switch statement to SetState for actions we need to perform when leaving the current state, removing the extra if statement afterwards
+// + Moved coroutine calls from InitializeLevel into SetState to keep the former function focused to level generation
+// + Removed getter for CurrentPlayerClass since there were no references
+// + Made currentPlayerClass public so that it's set in the inspector until we hook up the UI
+// + Migrated all settings related stuff to SharedMisc.cs in HonkSettings namespace
+// + Made playerRespawnLocation private becuase nobody was referencing it from the outside
+// + Changed protection level of playerInstance and added a readonly PlayerInstance getter so people don't mess with it
+// + GameState was not being set to Main Menu when the scene loaded
+// + Moved InitializeNewOverworldMap call to SetState so that it's called when needed
+// + Changed GameManager Start() function to run on OnEnable() so that it can run in any scene
+
+//Ver. 0.17 02/11/2025: Filipe Botelho
+// + moved availableBiomeList generation from Enabled into ResetBiomeList()
+
+
+//Enum which tracks the game state
+public enum EGameState
+{
+    None,
+    Other,
+    MainMenu,
+    GameMapGeneration,
+    GameInactive,
+    GameActive
+}
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    public PlayerDefinition playerDefinition;
+    public PlayerClassScriptableObject currentPlayerClass;
+
+    private PlayerInstance? playerInstance = null;
+    public PlayerInstance? PlayerInstance => playerInstance;
+
+    public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
+
+    //Temporary Stuff
+    Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
+
+    private EGameState gameState;
+    public EGameState GameState { get { return gameState; } set { gameState = value; } }
+
+    //UI
+    public GameUIController UI;
+    public Options_Ui optionsUI;
+
+    //PlayerController
+    public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
+
+    public GameObject LoadingScreenPrefab;
+    GameObject LoadingScreen;
+
+    //for the Overworld Map and the biome to load
+
+    [SerializeField] public OverworldMapHandler overworldMapPrefab;
+    List<EBiome> availableBiomeList = new List<EBiome>();
+    EBiome currentBiome;
+
+    private void OnEnable()
+    {
+        //Set this instance of the GameManager as the primary
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        //Create the loading screen if it doesn't exist
+        if(LoadingScreen == null)
+        {
+            LoadingScreen = GameObject.Instantiate(LoadingScreenPrefab);
+            DontDestroyOnLoad(LoadingScreen);
+        }
+
+        //Figure out where the GameManager is starting
+        HonkScene currentScene = WhereAreWe(SceneManager.GetActiveScene().buildIndex);
+        switch (currentScene._honkScene)
+        {
+            case (HonkScene.EHonkScene.Intro):
+                Debug.Log("Starting GameManager in the Intro Scene...");
+                SetGameState(EGameState.Other);
+                break;
+            case (HonkScene.EHonkScene.Menu):
+                Debug.Log("Starting GameManager in the Menu Scene...");
+                SetGameState(EGameState.MainMenu);
+                break;
+            case (HonkScene.EHonkScene.Game):
+                Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
+
+                SetGameState(EGameState.MainMenu);
+
+                if (currentPlayerClass == null)
+                {
+                    Debug.LogError("Cannot load into game Scene—currentPlayerClass is null. Please set a default class scriptable object in the Game Manager's inspector");
+                    return;
+                }
+
+                SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                SetGameState(EGameState.GameInactive);
+                break;
+            case (HonkScene.EHonkScene.Nowhere): 
+                break;
+        }
+    }
+
+    //Loads the given scene
+    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
+    {
+        Debug.Log("LoadScene Called");
+        LoadingScreen.SetActive(true);
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
+    }
+
+    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false)
+    {
+
+        Debug.Log("LoadSceneAsync Called");
+        yield return new WaitForSeconds(1);
+
+
+        //settin' up state things and sceneLoaded events 
+
+        if (sceneToLoad == HonkScene.EHonkScene.Menu)
+        {
+            SetGameState(EGameState.MainMenu);
+        }
+        else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
+        {
+            SceneManager.sceneLoaded += InitializeNewOverworldMap;
+            SetGameState(EGameState.GameInactive);
+        }
+        else if (sceneToLoad == HonkScene.EHonkScene.Game)
+        {
+            SetGameState(EGameState.GameInactive);
+        }
+
+        //setting up async load operation
+        AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
+        LoadingScreenController loadingScreen;
+        //assigning async operation to the loading screen progress bar
+        if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
+        {
+            loadingScreen.SetLoadingOperation(loadingOperation);
+        }
+        //preventing the scene from starting yet
+        loadingOperation.allowSceneActivation = false;
+
+        //with allowSceneActivation off, the progress won't go past 90%, but everything is p much loaded at that point
+        while (!loadingOperation.isDone)
+        {
+            if (loadingOperation.progress >= 0.9f)
+            {
+        Debug.Log("loadingOperation past 90%");
+                //past 90%, can show scene now
+                loadingOperation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+        yield return new WaitForSeconds(1);
+
+        OnSceneLoaded();
+    }
+
+    public void OnSceneLoaded()
+    {
+        Debug.Log("OnSceneLoadedCalled");
+        //perform actions here to clean up loading screen
+        LoadingScreen.SetActive(false);
+        
+    }
+    //Function which sets the game state 
+    public void SetGameState(EGameState newState)
+    {
+        //Actions performed before leaving previous state
+        switch (gameState)
+        {
+            case (EGameState.MainMenu):
+                ResetPlayerInstance();
+                break;
+            case (EGameState.GameInactive):
+                break;
+            case (EGameState.GameActive):
+                StopCoroutine(RespawnCheck());
+                StopCoroutine(SettingsUpdateCheck());
+                break;
+        }
+
+        //Actions performed when switching to new state
+        switch (newState)
+        {
+            case (EGameState.MainMenu):
+                break;
+            case (EGameState.GameInactive):
+                ReloadSettings(true);
+                //SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                SceneManager.sceneLoaded += InitializeNewLevel;
+                SetGameState(EGameState.GameActive);
+                break;
+            case (EGameState.GameActive):
+                StartCoroutine(RespawnCheck());
+                StartCoroutine(SettingsUpdateCheck());
+                break;
+        }
+
+        //Finally set the state
+        gameState = newState;
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                    Player Spawning                 ///
+    //////////////////////////////////////////////////////////
+
+    //Respawns the player and assigns it a player instance
+    public void RespawnPlayer(PlayerInstance playerToRespawn)
+    {
+        if (playerToRespawn.myDefinition.prefab == null)
+        {
+            Debug.LogError("PlayerInstance's prefab is null!");
+            return;
+        }
+
+        PlayerObject newPlayer = Instantiate(playerToRespawn.myDefinition.prefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
+        newPlayer.Init(playerToRespawn);
+
+        //UI.OnPlayerSpawned();
+        //TODO Make this call init and move OnEnabled Stuff to init
+        if (optionsUI)
+            optionsUI.enabled = true;
+    }
+
+    //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
+    IEnumerator RespawnCheck()
+    {
+        yield return new WaitForSeconds(1);
+        if (playerInstance != null && playerInstance.shouldRespawn)
+        {
+            RespawnPlayer(playerInstance);
+        }
+    }
+
+    //Creates a new PlayerInstance, overwriting the old one
+    private void ResetPlayerInstance()
+    {
+        if (!playerDefinition)
+        {
+            Debug.LogError("Failed to Reset Player Instance! playerDefinition was null");
+            return;
+        }
+
+        if (!currentPlayerClass)
+        {
+            Debug.LogError("Failed to Reset Player Instance! currentPlayerClass was null");
+            return;
+        }
+
+        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                   Settings Loading                 ///
+    //////////////////////////////////////////////////////////
+    //Applies the settings from the current RuntimeGameSettings data stored in gameSettings
+    public void ReloadSettings(bool setCameraFOVonly = false)
+    {
+        //Set the CameraFOV if we're in the game
+        if (gameState == EGameState.GameActive || gameState == EGameState.GameInactive)
+        {
+            Camera.main.fieldOfView = gameSettings.CameraFOV;
+        }
+
+        if (setCameraFOVonly)
+            return;
+
+        //Set the resolution
+        Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
+        Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
+
+        //Set the volume for things
+        //audioMixerThing = gameSettings.VolumeMusic;
+        //audioMixerThing = gameSettings.VolumeGameplay;
+        //audioMixerThing = gameSettings.VolumeMusic;
+
+        //Set accessibility stuff
+        //gameSettings.ColourBlindnessMode;
+        //gameSettings.HighContrastMode;
+
+        gameSettings.settingsChanged = false;
+    }
+    //Ver. 0.1
+    IEnumerator LoadSceneAsync(HonkScene sceneToLoad)
+    {
+        AsyncOperation loadSceneAsync = SceneManager.LoadSceneAsync(sceneToLoad.Index);
+        while (!loadSceneAsync.isDone)
+        {
+            //TODO loading screen
+            yield return null;//TODO maybe add a yield return new WaitForSeconds(1); so the loading screen doesn't just flash
+        }
+        Debug.Log(sceneToLoad.Name + " Loaded");
+
+    }
+    //Ver. 0.1
+    //Initialize or load a New OverworldMap with a biome
+    void InitializeNewOverworldMap(Scene arg0, LoadSceneMode arg1)
+    {
+        SceneManager.sceneLoaded -= InitializeNewOverworldMap;
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        
+        if (map != null)
+        {
+            currentBiome = PickBiomeFromAvailableBiomes();
+            map.LoadNewMap(currentBiome);
+        }
+        else
+        {
+            map = Instantiate(overworldMapPrefab);
+            ResetBiomeList();
+            currentBiome = PickBiomeFromAvailableBiomes();
+            map.Init(currentBiome);
+        }
+    }
+    //Ver. 0.1
+    //used to pick from available biomes for map selection
+    EBiome PickBiomeFromAvailableBiomes()
+    {
+        EBiome returnBiome = new EBiome();
+        //If we want to randomize the first couple of map biomes
+        {
+            ////TODO this assums that the last level is StJohn
+            //if (availableBiomeList.Count == 1)
+            //{
+            //    return EBiome.StJohn;
+            //}
+            ////randomize overworld map excluding last level
+            //returnBiome = (EBiome)UnityEngine.Random.Range(0, availableBiomeList.Count);
+        }
+        if (availableBiomeList.Count > 0)
+        {
+            returnBiome = availableBiomeList[0];
+            availableBiomeList.Remove(returnBiome);
+        }
+        //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
+        return returnBiome;
+    }
+    void ResetBiomeList()
+    {
+        availableBiomeList.Clear();
+        foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
+        {
+            if (biome == EBiome.MAX)
+            {
+                break;
+            }
+            availableBiomeList.Add(biome);
+        }
+    }
+    //Ver. 0.1
+    //Initialize or load a New OverworldMap with a biome
+    void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)
+    {
+        SceneManager.sceneLoaded -= InitializeNewLevel;
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+
+        if (map != null)
+        {
+            map.StartNewLevel();
+        }
+        else
+        {
+            Debug.LogError("Level Generation failed! Map was null!");
+            return;
+        }
+
+        if (playerInstance == null)
+        {
+            Debug.LogError("Level Generation failed! PlayerInstance was null!");
+            return;
+        }
+
+        //get level generator
+        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
+        if (levelGenerator != null)
+        {
+            playerRespawnLocation = levelGenerator.transform.position;
+            playerRespawnLocation.y += 0.5f;
+        }
+        else
+        {
+            Debug.LogError("Level Generation failed! Could not find level generator");
+            return;
+        }
+
+        //Update the skybox
+        FindAnyObjectByType<SkyboxManager>().Initialize();
+    }
+    //Coroutine to check if settings need to be reloaded. Using this instead of an Update() so that it doesn't check every frame
+    IEnumerator SettingsUpdateCheck()
+    {
+        while (true)
+        {
+            if (gameSettings.settingsChanged)
+            {
+                ReloadSettings();
+            }
+            yield return new WaitForSeconds(1);
+        }
+    }
+}
+#if UNITY_EDITOR
+//Custom editor to set up the game manager
+[CustomEditor(typeof(GameManager))]
+public class GameManagerInspector : Editor
+{
+}
+#endif

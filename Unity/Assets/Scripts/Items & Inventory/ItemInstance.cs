@@ -1,7 +1,3 @@
-using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A script representing an item which exists in the world
@@ -20,37 +16,98 @@ using System.Collections.Generic;
 // Ver. 0.04: 18/09/2025: Michael Vogl
 // +Added Data() function to perform a deep copy of ItemInstance data
 
+// Ver. 0.05: 29/09/2025: Aimee Shields
+// +Added EItemType to distinguish between derived classes
+// Ver. 0.06: 17/10/2025: Michael Vogl
+// +Migrated EItemType to SharedMisc.
+// +Removed itemQuantity
+// +Changed itemDurability and itemType to { get; set; }
+
+// Ver 0.0.7: 21/10/2025: Felix Turgeon
+// -Removed GetOwner, as it's no longer needed and was only used by me
+// +Made Data virtual to be overridden by the consumable class
+
+// Ver. 0.0.8: 22/10/2025: Michael Vogl
+// +EItemType is now initialized in Init()
+// +ItemInstance now inherits from HonkCore
+// +Removed myDefinition
+// +Added override for myDefinition, which will return myDefinition casted as an ItemDefinition automatically
+
+// Ver. 0.0.9: 23/10/2025: Michael Vogl
+// +Added nullable tag
+// +Added comments to mirror other instance structures
+// +Enabled nullable for this script
+
+#nullable enable
+using UnityEngine;
+using ItemsGeneric;
+using static PlayerObject;
 [System.Serializable]
-public class ItemInstance
+public class ItemInstance : HonkCore
 {
-    [SerializeField]
-    private ItemDefinition myDefinition;
-    private int itemQuantity;
-    private int itemDurability;
-    public ItemDefinition Definition { get { return myDefinition; } }
-    public int ItemQuantity { get { return itemQuantity; } }
-    public int ItemDurability { get { return itemDurability; } }
+    ///                 Base Class Overrides            ///
+    //Automatically cast myDefinition as an ItemDefinition
+    public new ItemDefinition myDefinition
+    {
+        get => (ItemDefinition)base.myDefinition;
+        set => base.myDefinition = value;
+    }
+
+    //ItemObject to maintain parity with other instance types
+    public ItemObject? honkObject { get; set; } = null;
+
+    ///                 Additional item Data            ///
+    public int itemDurability { get; protected set; }
+    public EItemType itemType { get; protected set; }
+    public GameObject? Owner;
+
+    public int itemId;
+ 
+    virtual public void Use(GameObject? target = null) 
+    { 
+        Debug.Log("Use Abstract");
+    }
+    virtual public void UpdateItem() { }
 
     //Initializes the ItemInstance by giving it the attributes of its given definition
     //-Separate from ItemInstance constructor so that it can be run whenever if needed
     public void Init(ItemDefinition definition)
     {
         myDefinition = definition;
+        itemType = myDefinition.itemType;
     }
 
     //Constructor for an ItemInstance
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
+        this.itemId = Random.Range(0, 32768);
+    }
+    public void SetOwner(GameObject owner)
+    {
+        Owner = owner;
     }
 
-    public ItemInstance Data()
+    virtual public ItemInstance Data()
     {
-        return new ItemInstance(this.myDefinition)
+        return new ItemInstance(this.myDefinition as ItemDefinition)
         {
             myDefinition = this.myDefinition,
-            itemQuantity = this.itemQuantity,
-            itemDurability = this.itemDurability
+            itemDurability = this.itemDurability,
+            itemType = (EItemType)this.itemType
+            //Owner = this.Owner
         };
+    }
+
+    virtual public ItemObject Spawn()
+    {
+        ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
+
+        newItemObject.Init(this);
+
+        newItemObject.honkEntity = this;
+        this.honkObject = newItemObject;
+
+        return newItemObject;
     }
 }

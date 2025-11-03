@@ -1,8 +1,3 @@
-using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A struct which stores inventory item data
@@ -17,38 +12,211 @@ using Unity.VisualScripting;
 //
 // Ver. 0.03: 18/09/2025: Michael Vogl
 // +Wrote Inventory class
-// +Added two remove functions—one to remove by index and another to remove by reference
+// +Added two remove functionsï¿½one to remove by index and another to remove by reference
 // +Added an Add function to add an item to the first free slot
 // +Converted InventorySlot to a class
+//
+// Ver. 0.04: 25/09/2025: Michael Vogl
+// +Added comments to functions in the Inventory Slot class
+// +Wrote body for RemoveItem(), allowing items to be dropped from the inventory and instantiated back into the world
+// +Added argument in RemoveItem to determine whether or not an item being removed will be instantiated
+// +Wrote code for equipping items to the player's hand
+//
+// Ver. 0.05: 09/10/2025: Michael Vogl
+// +Added item type to set whether this slot supports items or consumables
+// +Added itemInstances list to support stacks of items
+// +Rewrote all functions to seamlessly support multiple items in a single inventory slot if maxStack > 1
+// +Added protection so that only consumables can be added to slots which support consumables (and thus stacks)
+//
+// Ver. 0.06: 17/10/2025: Michael Vogl
+// +Added item type to set whether this slot supports items or consumables
+//
+// Ver. 0.07: 20/10/2025: Michael Vogl
+// +Removed the StoredItem and StoredItems getters, replacing it with StoredItem(), which automatically retrieves the item from a list or individually
+// +Added default constructor for an inventory slot so that it's size can be changed on creation
+// +Changed everything back from objects to ItemInstances
+//
+// Ver. 0.08: 22/10/2025: Michael Vogl
+// +Reviewed code and removed old, stray and redundant lines
+// +InventorySize is now clamped between 1 and 16
+// +Added extra safety check to see if an item is a consumable
+//
+// Ver 0.09: 21/10/2025: Felix Turgeon
+// +added stack size property, was introduced before but I think I killed it in a merge oopsies
+//
+// Ver 0.1: 01/11/2025: Filipe Botelho
+// +EquipItem will use (itemInstance.myDefinition as WeaponDefinition) position, rotation and scale to be placed at the correct transform on the player's hand
+//
+
+//A class which contains a single inventory item
+using InstanceTools;
+using ItemsGeneric;
+using System.Collections.Generic;
+using UnityEngine;
 
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] public ItemInstance? itemInstance;
-    [SerializeField] public ItemInstance StoredItem { get { return itemInstance; } set { itemInstance = value; } } 
-    public int maxStack;
+    [SerializeField] private ItemInstance? itemInstance = null;
+    [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
+    [SerializeField] public EItemType itemType;
+    [SerializeField] public bool isStackable;
+    public int maxStack = 1;
+    [SerializeField]
+    public int stackSize { get { return itemInstances.Count; } }
+    //Constructor for an inventory slot
+    public InventorySlot(int maxstack = 1)
+    {
+        Mathf.Clamp(maxstack, 1, 99);
 
+        maxStack = maxstack;
+
+        //If we can stack more than one item, this is a consumable slot
+        if (maxStack > 1)   { isStackable = true;  }
+        else                { isStackable = false; }
+    }
+
+    //Initialize the inventory slot
     public void Awake()
     {
+        //If we can only put one thing in this inventory slot, we'll be using a single itemInstance
         itemInstance = null;
+
+        //If we can put multiple things in this inventory slot, we'll use a list of itemInstances. There is no initialization
+        itemInstances = new List<ItemInstance?>();
     }
 
+    //Do we have room in this inventory slot? 
+    //->There are two null checks in the try and catch becuase the Custom Editor needs a different kind of null check since it's not doing it at runtime
+    //->We have to check the whole list if there is a stack of items
     public bool isOccupied()
     {
-        if (itemInstance == null) 
-            return false;
-        else 
+        //If there's only one thing in this inventory slot, we can just check if it's null
+        if (maxStack == 1)
+        {
+            try
+            {
+                if (itemInstance.myDefinition == null)
+
+                    return false;
+                else
+                    return true;
+            }
+            catch
+            {
+                if (itemInstance == null)
+                    return false;
+                else
+                    return true;
+            }
+        }
+
+        //If this is a stack of things, we need to check if all the slots are full
+        else
+        {
+            if (itemInstances.Count < maxStack)
+                return false;
             return true;
+        }
     }
 
+    //Grabs the bottom-most item from the list of items or the item in the slot
+    public ItemInstance StoredItem()
+    {
+        if (maxStack == 1)
+        {
+            return itemInstance;
+        }
+        else
+        {
+            return itemInstances[0];
+        }
+    }
+
+    //Copies the ItemInstance's data into this inventory slot
     public void StoreItem(ItemInstance newItem)
     {
-        itemInstance = newItem.Data();
+        if (maxStack == 1)
+        {
+            itemInstance = newItem.Data();
+            
+        }
+        else if (maxStack > 1)
+        {
+            itemInstances.Add(newItem.Data());
+        }
     }
 
-    public void RemoveItem()
+    public void EquipItem(GameManager gameManager)
     {
-        itemInstance = null;
+        //Cannot equip consumables
+        if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
+            return;
+
+        //Attach the item to the player's hand, instantiate it
+        GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
+        ItemObject equippedItem = itemInstance.Spawn();
+        equippedItem.honkEntity = this.itemInstance;
+        equippedItem.transform.SetParent(playerHand.transform,false);
+        equippedItem.transform.SetLocalPositionAndRotation
+        (
+         (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
+         Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+        );
+        equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
+
+        Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+    }
+
+    //Destroy everything in the player's hand, includng this item's world object
+    public void UnequipItem(GameManager gameManager)
+    {
+        //Cannot equip consumables
+        if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
+            return;
+
+        foreach (Transform child in gameManager.PlayerInstance.honkObject.playerHand.transform)
+        {
+            GameObject.Destroy(child.gameObject);
+        }
+    }
+
+    //Drops the item from the player's inventory and spawns it in front of the player
+    public void RemoveItem(bool dropItem = false)
+    {
+        //If there's a stack of items, just remove one from the stack
+        if (maxStack > 1)
+        {
+            if (itemInstances.Count > 0)
+            {
+                itemInstances.RemoveAt(itemInstances.Count - 1);
+            }
+            return;
+        }
+        //If there's only one item in this slot, remove it and drop it if needed
+        else
+        {
+            if (dropItem)
+            {
+                Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+
+                //Try to throw the object
+                try
+                {
+                    Rigidbody droppedRigidbody = droppedObject.GetComponent<Rigidbody>();
+                    droppedRigidbody.AddExplosionForce(1000.0f, dropPosition.position, 10.0f);
+                }
+                catch
+                {
+                    Debug.LogWarning("No rigidbody found on dropped object");
+                }
+
+                //TODO: Throwing objects does damage
+            }
+
+            itemInstance = null;
+        }
     }
 }
 
@@ -56,11 +224,17 @@ public class InventorySlot
 [System.Serializable]
 public class Inventory
 {
-    private int inventorySize = 8;
+    private int inventorySize;
     public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
 
     private List<InventorySlot> inventorySlots = new List<InventorySlot>();
     [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
+
+    //Default constructor for an inventory slot
+    public Inventory(int inventorysize = 8)
+    {
+        inventorySize = Mathf.Clamp(inventorysize, 1, 16);
+    }
 
     //Initializes the inventory slots
     public void Init()
@@ -90,7 +264,7 @@ public class Inventory
     {
         foreach (InventorySlot inventorySlot in inventorySlots)
         {
-            if (inventorySlot.StoredItem == item)
+            if (inventorySlot.StoredItem() == item)
             {
                 inventorySlot.RemoveItem();
                 return true;

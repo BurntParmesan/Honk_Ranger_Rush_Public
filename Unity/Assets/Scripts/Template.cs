@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using UnityEngine;
 
 // File Created: DD/MM/YYYY
@@ -28,9 +27,6 @@ public class Template
     // Text
     private string wordsStorage;
 
-
-
-
     // Preface functions with a quick description of what they do. 
     // Use white space to divide sections for readability.
     public void DoTask()
@@ -44,7 +40,7 @@ public class Template
 
             // Temporary variables declared within functions should have a 'temp'
             // prefix for clarity.
-            int tempVariable = 0; 
+            //int tempVariable = 0; 
         }
     }
 }

@@ -17,11 +17,13 @@
 // + Renamed ItemTools to SharedTools
 // + Renamed ItemTools to SharedTools
 // + Moved InstanceTools to its own script
+//
+// Ver. 0.05: 23/10/2025: Michael Vogl
+// + Removed references to WorldItem, switching them over to ItemObject after the refactor
 
+#nullable enable
 using EditorStyles;
 using System.Collections.Generic;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using InstanceTools;
@@ -42,9 +44,9 @@ public class ItemSpawner : MonoBehaviour
     }
 
     //Spawns an item using the name of an item from this spawner's internal list
-    public void Spawn(string itemName, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
     {
-        ItemDefinition item = GetItemByName(itemName);
+        ItemDefinition item = GetItemByName(name);
         if (item != null)
         {
             for (int i = 0; i < quantity; i++)
@@ -76,7 +78,7 @@ public class ItemSpawner : MonoBehaviour
     //Internal function which creates the ItemInstance and spawns the item
     private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
     {
-        ItemInstance newItem = SharedTools.CreateItemInstance(item);
+        ItemInstance newItemInstance = SharedTools.CreateItemInstance(item);
 
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
@@ -85,8 +87,8 @@ public class ItemSpawner : MonoBehaviour
         if (itemRotation == default(Quaternion))
             itemRotation = transform.rotation;
 
-        WorldItem spawnedItem = Instantiate(newItem.Definition.itemPrefab, itemPosition, itemRotation).GetComponent<WorldItem>();
-        spawnedItem.Init(newItem);
+        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation).GetComponent<ItemObject>();
+        spawnedItem.Init(newItemInstance);
     }
 
     //////////////////////////////////////////////////////////
@@ -98,13 +100,14 @@ public class ItemSpawner : MonoBehaviour
     {
         foreach (ItemDefinition item in items)
         {
-            if (item.itemName == name) return item;
+            if (item.name == name) return item;
         }
         
         return null;
     }
 }
 
+#if UNITY_EDITOR
 //Custom editor tools
 [CustomEditor(typeof(ItemSpawner))]
 public class ItemSpawnerInspector : Editor
@@ -161,3 +164,4 @@ public class ItemSpawnerInspector : Editor
         serializedObject.ApplyModifiedProperties();
     }
 }
+#endif

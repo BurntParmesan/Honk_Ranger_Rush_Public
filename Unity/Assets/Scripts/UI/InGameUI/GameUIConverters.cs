@@ -1,41 +1,70 @@
-using Unity.VisualScripting;
+using System.ComponentModel;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.UIElements;
 // File Created: 13/09/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles Conversions between data types for the in game UI
 //
-// Ver. 0.01: 18/09/2025: Félix Turgeon
+// Ver. 0.01: 18/09/2025: Fï¿½lix Turgeon
 // +Added additional conversions to handle empty inventory slots
-
+//
+// Ver. 0.02: 22/09/2025: Fï¿½lix Turgeon
+// +Added conversion for health bar, needs support for maximum health
+// -Disabled most converters as they're no longer compatible
+//
+// Ver. 0.03: 26/10/2025: Michael Vogl
+// +Replaced GetHealth and GetMaxHealth with entityStats.whatever
 public class GameUIConverters
 {
+#if UNITY_EDITOR
     [InitializeOnLoadMethod]
+#endif
     public static void InitConverters()
     {
+
+        //Health converters
         // Create a converter group
-        var AbilityGroup = new ConverterGroup("IsAbilityReady");
+        var HealthGroup = new ConverterGroup("ConvertToHealthPCT");
 
         // Add converters to the converter group
-        AbilityGroup.AddConverter((ref bool input) =>
+        HealthGroup.AddConverter((ref PlayerInstance input) =>
         {
-            return (StyleColor)(input ? new StyleColor(Color.green) : new StyleColor(Color.red));
-        } );
+            return (StyleLength)(Length.Percent(((float)input.entityStats.health / (float)input.entityStats.healthMax)*100.0f));
+        });
 
-        ConverterGroups.RegisterConverterGroup(AbilityGroup);
+        ConverterGroups.RegisterConverterGroup(HealthGroup);
+
+        var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
+
+        // Add converters to the converter group
+        LoadingScreenAsyncOperationGroup.AddConverter((ref UnityEngine.AsyncOperation input) =>
+        {
+            return (StyleLength)Length.Percent(input.progress * 100.0f);
+        });
+
+        ConverterGroups.RegisterConverterGroup(LoadingScreenAsyncOperationGroup);
+        // Create a converter group
+        //var AbilityGroup = new ConverterGroup("IsAbilityReady");
+
+        //// Add converters to the converter group
+        //AbilityGroup.AddConverter((ref bool input) =>
+        //{
+        //    return (StyleColor)(input ? new StyleColor(Color.green) : new StyleColor(Color.red));
+        //} );
+
+        //ConverterGroups.RegisterConverterGroup(AbilityGroup);
 
         //Inventory converters
 
-        var InventoryGroup = new ConverterGroup("InventoryConversions");
+        //var InventoryGroup = new ConverterGroup("InventoryConversions");
 
         // Add converters to the converter group
-        InventoryGroup.AddConverter((ref InventorySlot input) =>
-        {
-            return (StyleColor)(input.isOccupied()? new StyleColor(Color.green) : new StyleColor(Color.red));
-        });
-        ConverterGroups.RegisterConverterGroup(InventoryGroup);
+        //InventoryGroup.AddConverter((ref InventorySlot input) =>
+        //{
+        //    return (StyleColor)(input.isOccupied()? new StyleColor(Color.green) : new StyleColor(Color.red));
+        //});
+        //ConverterGroups.RegisterConverterGroup(InventoryGroup);
 
         //The ui toolkit for some reason doesn't have a native way to have a default value.
         //this is a workaround that defaults to a blank string if a slot is empty. - FT
@@ -44,7 +73,7 @@ public class GameUIConverters
 
         InventorySlotNameOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.itemInstance.Definition.itemName : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.entityName : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotNameOrDefaultValue);
@@ -53,7 +82,7 @@ public class GameUIConverters
 
         InventorySlotDescOrDefaultValue.AddConverter((ref InventorySlot input) =>
         {
-            return (input.isOccupied() ? input.itemInstance.Definition.itemDescription : "");
+            return (input.isOccupied() ? input.StoredItem().myDefinition.itemDescription : "");
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);
