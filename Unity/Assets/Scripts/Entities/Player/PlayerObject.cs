@@ -283,6 +283,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Transform playerHand;
     public ItemObject heldItem;
 
+    //Visual Effects Player Interaction
+    const int maxNumVFXConectorsPerLevel = 10;
+    VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
+    VFXConnector vfxConnector;
+
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
@@ -297,6 +302,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+
+        //Find VFX connectors
+
+        vfxConnectors = FindObjectsByType<VFXConnector>(FindObjectsSortMode.None);
+
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.Init(this);
+            }
+        }
 
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
@@ -314,6 +331,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+
         InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
         //GetComponents in the world
@@ -375,12 +393,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         MoveRigidbodyOnGround();
 
         honkEntity.playerClass.FixedUpdate();
+        UpdatePlayerPosVFX();
     }
     public override void LateUpdate()
     {
         base.LateUpdate();
     }
-
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -727,6 +745,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 moveAccel = Quaternion.Euler(controlRotation) * movementVector;
         //Return the new direction (and we will add force to the player in that direction)
         return moveAccel;
+    }
+
+    void UpdatePlayerPosVFX()
+    {
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.UpdatePos(this);
+            }
+        }
     }
 
     //////////////////////////////////////////////////////////
