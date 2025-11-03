@@ -558,7 +558,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("OpenMenu");
+        Application.Quit();
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)

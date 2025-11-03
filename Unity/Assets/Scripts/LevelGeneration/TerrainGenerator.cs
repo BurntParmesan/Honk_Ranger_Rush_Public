@@ -162,7 +162,9 @@ public class TerrainGenerator : MonoBehaviour
         terrainDictionary[currentLevelType].transform.position = terrainPOS;
         
         GameObject terrainObject=Instantiate(terrainDictionary[currentLevelType], terrainPOS, Quaternion.identity).gameObject;
+        #if UNITY_EDITOR
         SceneVisibilityManager.instance.DisablePicking(terrainObject, true);
+        #endif
     }
     void ChooseProcedureForLevelType()
     {
