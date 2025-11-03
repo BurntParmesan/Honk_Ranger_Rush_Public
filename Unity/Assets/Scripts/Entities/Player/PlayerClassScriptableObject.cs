@@ -13,6 +13,10 @@
 // + Replaced classColour with unified classType
 // + Reordered variables and added inspector headers
 
+// Ver. 0.0.4: 10/31/2025: Felix Turgeon
+// + Added classAbilitySprite - will need to be expanded once ability upgrades are added
+// + Added Starting weapon
+
 using StatList;
 using UnityEngine;
 
@@ -22,6 +26,8 @@ public class PlayerClassScriptableObject : ScriptableObject
     [Header("Class Configuration")]
     public string className;
     public PlayerClassType classType;
+    public Sprite ClassAbilitySprite;
+    public WeaponDefinition StartingWeapon;
 
     [Header("Stat Boosts")]
     public int healthBoost;
