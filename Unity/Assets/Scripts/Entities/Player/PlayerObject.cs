@@ -329,10 +329,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
 
-        //equip class weapon
+        //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(GameManager.Instance);
+        }
+        else if (honkEntity.playerInventory.slotB.isOccupied())
+        {
+            honkEntity.playerInventory.slotB.EquipItem(GameManager.Instance);
         }
     }
 

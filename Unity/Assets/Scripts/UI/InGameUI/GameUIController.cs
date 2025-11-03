@@ -92,10 +92,13 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.22: 27/10.2025: Michael Vogl
 // + Rewrote EquipItemSlot
-
+//
 // Ver 0.23: 02/11/2025: Felix Turgeon
 // + Restricted inventory management when inventory isnt open
 // + changes to how inventory slots are scaled
+//
+// Ver 0.24: 03/11/2025: Felix Turgeon
+// + Swapping out an equipped weapon now unequips it.
 
 public class GameUIController : MonoBehaviour
 {
@@ -567,6 +570,7 @@ public class GameUIController : MonoBehaviour
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
+            destinationSlot.UnequipItem(gameManager);
             destinationSlot.RemoveItem();
         }
 
