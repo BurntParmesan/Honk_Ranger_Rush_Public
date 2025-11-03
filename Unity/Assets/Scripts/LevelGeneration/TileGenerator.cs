@@ -22,6 +22,20 @@ using Spline = UnityEngine.Splines.Spline;
 // + CheckDistanceBetweenObjectAndBoundaries()
 // + SpawnUniqueEnviromentObject()
 
+// Ver. 0.02
+// 25/10/13: Filipe B
+// + TransformTile() set tile scale and pos after generating
+// + fixed issue of parenting enviroment object to the correct tile
+// + fixed issue of enviroment box list not being cleared for each tile
+//
+// Ver. 0.03
+// 25/10/27: Filipe B
+// + moved TransformTile in Init before object are on the tile
+//
+//TODO swap box colliders with a box with no mesh for enviroment
+//TODO use calculate prefab size less often, make memeber var
+//TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
+
 //used to take in the Tile Scriptable Object with the mathing biome
 [System.Serializable]
 public struct STileData
@@ -31,7 +45,7 @@ public struct STileData
 }
 //Cardinal of which side of the tile will have a boundary
 public enum ETileBoundaryCardinal
-{ 
+{
     North,
     South,
     East,
@@ -59,6 +73,8 @@ public struct SBoundarySplines
 public struct STileBoundaryData
 {
     public GameObject tile;
+    public Vector3 tileScale;
+    public float tileSize;
     public Dictionary<ETileBoundaryCardinal, SBoundarySplines> tileBoundaryDictionary;
 }
 //eviroment data to spawn on the map
@@ -88,7 +104,7 @@ public struct SUniqueEnviromentData
     public float minScale;
     [Range(0, 10)]
     public float maxScale;
-    [Range(0,100)]
+    [Range(0, 100)]
     public int spawnProbabilityWeight;
 }
 public class TileGenerator : MonoBehaviour
@@ -110,7 +126,7 @@ public class TileGenerator : MonoBehaviour
     [Range(0, 10)]
     [SerializeField] float distanceBetweenObjects = 2f;
     [SerializeField] public List<STileData> tileDataList = new List<STileData>();
-    
+
     [Header("Boundary Settings")]
     [SerializeField] bool ForceMatchingMainBoundary = false;
 
@@ -134,10 +150,11 @@ public class TileGenerator : MonoBehaviour
         uniqueEnviromentDataList = data.uniqueEnviromentData;
         tileBoundaryDataList = tileInitializationData;
 
-        GenerateTile(startingPOS);
-
+        GenerateTile(/*startingPOS*/);
+        TransformTile(startingPOS);
         foreach (var tile in tileBoundaryDataList)
         {
+            placedObjectList.Clear();
             foreach (var tileBoundaryData in tile)
             {
                 NewGenerateBoundary(tileBoundaryData);
@@ -145,6 +162,32 @@ public class TileGenerator : MonoBehaviour
                 GenerateEnviroment(tileBoundaryData);
             }
             SpawnUniqueEnviromentObject(forceObjectToSpawn, forceObject);
+        }
+
+        
+
+    }
+    void TransformTile(Vector3 startingPOS)
+    {
+        //scale
+        foreach (var tile in tileBoundaryDataList)
+        {
+            foreach (var tileBoundaryData in tile)
+            {
+                tileBoundaryData.tile.transform.localScale = tileBoundaryData.tileScale;
+            }
+        }
+        //pos
+        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
+        for (int i = 0; i < tileBoundaryDataList.Count; i++)
+        {
+            Vector3 spawnPOS = startingPOS;
+            spawnPOS.z += i * size.z;
+            foreach (var tile in tileBoundaryDataList[i])
+            {
+                tile.tile.transform.position = spawnPOS;
+                spawnPOS.x += size.x;
+            }
         }
     }
 
@@ -242,9 +285,8 @@ public class TileGenerator : MonoBehaviour
         {
             //TODO for testing **REMOVE****************************//
             Vector3 startingPOS = new Vector3(0, 0, 0);
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
-            tileBoundaryDataList.Add(new List<STileBoundaryData>());
+
+            tileBoundaryDataList = Enumerable.Range(0, 5).Select(i => new List<STileBoundaryData>()).ToList();
 
             STileBoundaryData temp = new STileBoundaryData();
             temp.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
@@ -296,28 +338,47 @@ public class TileGenerator : MonoBehaviour
             temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
             temp8.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
             tileBoundaryDataList[1].Add(temp8);
+
+            STileBoundaryData temp9 = new STileBoundaryData();
+            temp9.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp9.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp9.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp9.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[2].Add(temp9);
+            STileBoundaryData temp10 = new STileBoundaryData();
+            temp10.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp10.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp10.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp10.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
+            tileBoundaryDataList[3].Add(temp10);
+            STileBoundaryData temp11 = new STileBoundaryData();
+            temp11.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
+            temp11.tile = Instantiate(DEBUG_RoomPlanePrefab, startingPOS, Quaternion.identity);
+            temp11.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
+            temp11.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
             //***************************************************//
             Init(EBiome.Forest, startingPOS, tileBoundaryDataList);
         }
 
     }
-    void GenerateTile(Vector3 startingPOS)
+    void GenerateTile(/*Vector3 startingPOS*/)
     {
-        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
+        //Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         for (int i = 0; i < tileBoundaryDataList.Count; i++)
         {
-            Vector3 spawnPOS = startingPOS;
-            spawnPOS.z = i * size.z;
+            //Vector3 spawnPOS = startingPOS;
+            //spawnPOS.z = i * size.z;
             foreach (var tile in tileBoundaryDataList[i])
             {
-                tile.tile.transform.position = spawnPOS;
-                CreateBoundarySpline(tile, size);
-                spawnPOS.x += size.x;
+                //tile.tile.transform.position = spawnPOS;
+                CreateBoundarySpline(tile/*, size*/);
+                //spawnPOS.x += size.x;
             }
         }
     }
-    void CreateBoundarySpline(STileBoundaryData data, Vector3 size)
+    void CreateBoundarySpline(STileBoundaryData data/*, Vector3 size*/)
     {
+        Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
 
@@ -342,7 +403,7 @@ public class TileGenerator : MonoBehaviour
 
                 //knot[2] 0,0,3
                 Vector3 midPOS = new Vector3();
-                
+
                 midPOS.z = edgeDistanceZ * 0.6f;
                 knotList.Add(new BezierKnot(midPOS));
 
@@ -351,7 +412,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX * 0.6f);
                 sideMidPOS.z = (edgeDistanceZ * 0.454f);
                 knotList.Add(new BezierKnot(sideMidPOS));
-                
+
                 //[4] 5,0,-5
                 Vector3 endPOS = new Vector3();
                 endPOS.x = edgeDistanceX;
@@ -915,7 +976,7 @@ public class TileGenerator : MonoBehaviour
             }
         }
     }
-    void CreateSpline(STileBoundaryData data,List<BezierKnot> knotList,List<ETileBoundaryCardinal> directionList)
+    void CreateSpline(STileBoundaryData data, List<BezierKnot> knotList, List<ETileBoundaryCardinal> directionList)
     {
         SplineContainer container;
         container = data.tile.GetComponent<SplineContainer>();
@@ -926,7 +987,7 @@ public class TileGenerator : MonoBehaviour
         }
 
         spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
-  
+
         SBoundarySplines boundSpline = new SBoundarySplines();
         boundSpline.boundarySplineContainer = container;
         boundSpline.boundaryData = boundaryDataList;
@@ -946,12 +1007,12 @@ public class TileGenerator : MonoBehaviour
             spline1.SetKnot(i, knotListForSpline1[i]);
         }
         spline1.SetTangentMode(new SplineRange(0, spline1.Count), TangentMode.AutoSmooth);
-        
+
         Spline spline2 = container.AddSpline();
         for (int i = 0; i < knotListForSpline2.Count(); i++)
         {
             spline2.Add(knotListForSpline2[i]);
-            
+
         }
         spline2.SetTangentMode(new SplineRange(0, spline2.Count), TangentMode.AutoSmooth);
 
@@ -1037,7 +1098,7 @@ public class TileGenerator : MonoBehaviour
                     }
 
                 }
-                
+
 
             }
             //Put the fence
@@ -1093,7 +1154,7 @@ public class TileGenerator : MonoBehaviour
             int mainBourdayIndex = 0;
             var spline = boundarySplinesData.boundarySplineContainer.Splines[splineIndex];
             float splineLength = SplineUtility.CalculateLength(spline, boundarySplinesData.boundarySplineContainer.transform.localToWorldMatrix);
-            
+
             //logic to pick a main boundary
             {
                 if (mainBoundary.mainBoundaryPrefab == null || !ForceMatchingMainBoundary)
@@ -1154,7 +1215,7 @@ public class TileGenerator : MonoBehaviour
                         }
 
                         float evalPOS = z / splineLength;
-                        Vector3 pos = boundarySplinesData.boundarySplineContainer.EvaluatePosition(splineIndex,evalPOS);
+                        Vector3 pos = boundarySplinesData.boundarySplineContainer.EvaluatePosition(splineIndex, evalPOS);
                         z += mainBoundaryPrefabSize.x;
 
                         //Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
@@ -1199,7 +1260,7 @@ public class TileGenerator : MonoBehaviour
                             break;
                         }
                         float evalPOS = z / splineLength;
-                        Vector3 pos = boundarySplinesData.boundarySplineContainer.EvaluatePosition(splineIndex,evalPOS);
+                        Vector3 pos = boundarySplinesData.boundarySplineContainer.EvaluatePosition(splineIndex, evalPOS);
                         z += interruptBoundaryPrefabSize.x;
                         //Quaternion newRot = boundarySplinesData.boundarySplineContainer.Spline[0].Rotation;
                         //float yRot = newRot.eulerAngles.y;
@@ -1210,8 +1271,8 @@ public class TileGenerator : MonoBehaviour
                         //}
                         //else
                         {
-                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, transform);
-                            boundary.transform.SetParent(tile.tile.transform);
+                            GameObject boundary = Instantiate(interuptPrefab, pos, boundaryROT, tile.tile.transform);
+                            //boundary.transform.SetParent(tile.tile.transform);
                             placedObjectList.Add(boundary);
                         }
                         Vector3 newScale = new Vector3
@@ -1234,33 +1295,35 @@ public class TileGenerator : MonoBehaviour
     }
     void CreateEnviromentBox(STileBoundaryData tile)
     {
-        Vector3 tileSize = CalculatePrefabSize(tile.tile);
-        float edgeDistanceZ = ((tileSize.z * 0.18f));
-        float edgeDistanceX = ((tileSize.x * 0.18f));
+        //Vector3 tileSize = CalculatePrefabSize(tile.tile);
+        float tileSize = tile.tileSize;
+        float edgeDistanceZ = ((tileSize * 0.18f));
+        float edgeDistanceX = ((tileSize * 0.18f));
+
         foreach (var direction in tile.tileBoundaryDictionary.Keys)
         {
-            
+
             Vector3 newSize = new Vector3(2, 2, 2);
             Vector3 newCenter = new Vector3();
-            
+
             switch (direction)
             {
                 case ETileBoundaryCardinal.North:
-                    
+
                     newCenter.z = edgeDistanceZ;
-                    newSize.x = (tileSize.x * 0.5f);
+                    newSize.x = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.South:
                     newCenter.z = -(edgeDistanceZ);
-                    newSize.x = (tileSize.x * 0.5f);
+                    newSize.x = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.East:
                     newCenter.x = (edgeDistanceX);
-                    newSize.z = (tileSize.z * 0.5f);
+                    newSize.z = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.West:
                     newCenter.x = -(edgeDistanceX);
-                    newSize.z = (tileSize.z * 0.5f);
+                    newSize.z = (tileSize * 0.5f);
                     break;
                 case ETileBoundaryCardinal.MAX:
                     break;
@@ -1272,7 +1335,7 @@ public class TileGenerator : MonoBehaviour
             enviromentBox.size = newSize;
             enviromentBox.center = newCenter;
         }
-            
+
     }
     void GenerateEnviroment(STileBoundaryData tile)
     {
@@ -1292,7 +1355,7 @@ public class TileGenerator : MonoBehaviour
 
             envAreaList.Add(envArea);
         }
-        if (enviromentDataList.Count <= 0)
+        if (enviromentDataList.Count <= 0 || boxList.Length<=0)
             return;
 
         foreach (var envData in enviromentDataList)
@@ -1327,19 +1390,20 @@ public class TileGenerator : MonoBehaviour
                         positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
-
-                placedObjectList.Add(Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform));
+                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, tile.tile.transform);
+                //envObject.transform.SetParent(tile.tile.transform);
+                placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
 
                 //newScale because LevelGenerator is forcing a scale value, this will rescale the object
-                Vector3 newScale = new Vector3
-                            (
-                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                            );
-                placedObjectList[^1].transform.localScale = newScale;
+                //Vector3 newScale = new Vector3
+                //            (
+                //                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
+                //                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
+                //                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
+                //            );
+                //placedObjectList[^1].transform.localScale = newScale;
             }
         }
     }
@@ -1370,7 +1434,7 @@ public class TileGenerator : MonoBehaviour
                     float3 tangent;
                     float3 up;
                     float3 position;
-                    boundarySplinesData.boundarySplineContainer.Evaluate(posToCheck,out position,out tangent, out up);
+                    boundarySplinesData.boundarySplineContainer.Evaluate(posToCheck, out position, out tangent, out up);
                     if (Vector3.Distance(objectToCheckPOS, position) < distanceBetweenObjects)
                     {
                         return false;

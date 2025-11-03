@@ -164,7 +164,8 @@ MonoBehaviour:
   - rid: 2504180833541947958
   - rid: 2504180833541948267
   - rid: 2504180833541948334
-  m_VersionTimestamp: 638956152270432502
+  - rid: 9085700326652379897
+  m_VersionTimestamp: 638960700893962413
   m_DebugInfo: {fileID: -2037765945405578052}
   m_RuntimeGraph: {fileID: 6002135608547092860}
   AssetID:
@@ -821,6 +822,7 @@ MonoBehaviour:
         - rid: 2151387086266041104
         - rid: 2151387086266041105
         - rid: 2151387086266041106
+        - rid: 9085700326652379898
         NodeType:
           m_SerializableType: Unity.Behavior.SwitchComposite, Unity.Behavior, Version=0.0.0.0,
             Culture=neutral, PublicKeyToken=null
@@ -1777,7 +1779,7 @@ MonoBehaviour:
     - rid: 2151387086266041101
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: 225.24652, y: 328.85394}
+        Position: {x: 621.57983, y: 254.85394}
         ID:
           m_Value0: 16301834656282949208
           m_Value1: 8419637701062419095
@@ -1792,7 +1794,7 @@ MonoBehaviour:
     - rid: 2151387086266041102
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: 641.2465, y: 328.85394}
+        Position: {x: 813.57983, y: 254.85394}
         ID:
           m_Value0: 13159781060651796666
           m_Value1: 8772095252592748956
@@ -1807,7 +1809,7 @@ MonoBehaviour:
     - rid: 2151387086266041103
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: 1133.5798, y: 328.85394}
+        Position: {x: 1005.57983, y: 254.85394}
         ID:
           m_Value0: 11811764714642205669
           m_Value1: 15383231503203356074
@@ -2863,6 +2865,50 @@ MonoBehaviour:
         IsExposed: 1
         m_IsShared: 0
         m_Value: {x: 0, y: 0, z: 0}
+    - rid: 9085700326652379897
+      type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        Position: {x: 429.57983, y: 254.85394}
+        ID:
+          m_Value0: 1195291912308827088
+          m_Value1: 81877460437209929
+        Parents: []
+        PortModels:
+        - rid: 9085700326652379899
+        - rid: 9085700326652379900
+        ParentNodeID:
+          m_Value0: 18189853186299627335
+          m_Value1: 4349622562872872117
+        PortName: Attacking
+    - rid: 9085700326652379898
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: Attacking
+        m_PortDataFlowType: 1
+        m_IsFloating: 1
+        m_NodeModel:
+          rid: 2151387086266040470
+        m_Connections:
+        - rid: 9085700326652379899
+    - rid: 9085700326652379899
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 1
+        m_NodeModel:
+          rid: 9085700326652379897
+        m_Connections:
+        - rid: 9085700326652379898
+    - rid: 9085700326652379900
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 9085700326652379897
+        m_Connections: []
 --- !u!114 &1367723216796399123
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3120,7 +3166,7 @@ MonoBehaviour:
         AuthoringAssetID:
           m_Value0: 10686548003787091477
           m_Value1: 16632585405164701643
-        m_DebugInfo: {fileID: 0}
+        m_DebugInfo: {fileID: -2037765945405578052}
         BlackboardReference:
           rid: 2504180833936212630
         BlackboardGroupReferences: []
@@ -3132,7 +3178,7 @@ MonoBehaviour:
           rid: 2504180833936212632
         m_EndedNodes:
           rid: 2504180833936212633
-        m_VersionTimestamp: 638956152270432502
+        m_VersionTimestamp: 638960700893962413
     - rid: 2504180833936212630
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:

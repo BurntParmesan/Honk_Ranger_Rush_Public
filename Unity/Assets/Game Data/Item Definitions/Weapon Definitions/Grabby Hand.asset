@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
+  m_Name: Grabby Hand
+  m_EditorClassIdentifier: 
+  entityName: Grabby Hand
+  icon: {fileID: 21300000, guid: 9ab2bc2f876c36040bf0b0caea9e4c7d, type: 3}
+  prefab: {fileID: 3086536236947875912, guid: 67a0bd86bde3da449b6ed6e441e6d377, type: 3}
+  itemDescription: 'A plastic grabber left on the path by a negligant child. Todo:
+    review camera footage and sue child'
+  isStackable: 0
+  weaponRangeType: 2
+  rangeLength: 1.5
+  damagePerHit: 10
+  attackIntervalLength: 0
+  attackDuration: 2
+  cooldown: 0.2
+  duration: 1
+  switchingDelay: 0.8
+  knockBack: 0.5
+  canParry: 1
+  canBlock: 1
+  interuptsAnimations: 0
+  ammoPrefab: {fileID: 3086536236947875912, guid: 67a0bd86bde3da449b6ed6e441e6d377, type: 3}
+  equipedPosition: {x: 0, y: 0, z: 0}
+  equipedRotation: {x: -85.92, y: 0, z: 0}
+  equipedScale: {x: 1, y: 1, z: 1}

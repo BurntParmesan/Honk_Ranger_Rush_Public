@@ -40,7 +40,7 @@ public class Template
 
             // Temporary variables declared within functions should have a 'temp'
             // prefix for clarity.
-            int tempVariable = 0; 
+            //int tempVariable = 0; 
         }
     }
 }

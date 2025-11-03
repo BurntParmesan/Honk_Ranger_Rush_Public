@@ -1,0 +1,17 @@
+:root {
+}
+
+#DeathMsg {
+}
+
+.HiddenScreen {
+    opacity: 0;
+    display: none;
+}
+
+.VisibleScreen {
+    transition-property: opacity;
+    transition-duration: 1.5s;
+    display: flex;
+    opacity: 1;
+}

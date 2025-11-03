@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // File Created: 11/09/2025
 // Author: Michael Vogl
 // A generic asset defining basic parameters of an item
@@ -10,21 +8,22 @@ using UnityEngine;
 // Ver. 0.02: 12/09/2025: Michael Vogl
 // +Item Definitions can now be added via the Asset Menu in the editor
 
-[CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item", order = 1)]
-public class ItemDefinition : ScriptableObject
-{
-    public int itemId;
-    public string itemName;
-    public string itemDescription;
-    public Sprite itemIcon;
-    public EItemType itemType = EItemType.Standard;
-    public GameObject itemPrefab;
-}
+// Ver. 0.03: 17/10/2025: Michael Vogl
+// +Refactored item defintion to support new inheritance structure
+// +ItemDefinition now inherits from HonkDefinition
+// +Moved EItemType to SharedMisc because enums cannot be expanded via inheritance
+
+// Ver. 0.04: 22/10/2025: Michael Vogl
+// +Unified menuName with other scriptable objects
+using ItemsGeneric;
+using NUnit.Framework;
+using UnityEngine;
 
 [System.Serializable]
-public enum EItemType
+[CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item Definitions/Item", order = 1)]
+public class ItemDefinition : HonkDefinition
 {
-    None, 
-    Standard,
-    Consumable
+    public string itemDescription       = "Nada!";
+    public bool isStackable             = false;
+    public virtual EItemType itemType   => EItemType.Generic;
 }

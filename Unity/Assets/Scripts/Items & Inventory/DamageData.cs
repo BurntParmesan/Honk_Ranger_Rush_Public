@@ -1,71 +1,83 @@
+using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using static WeaponBase;
+using static WeaponInstance;
+using System;
 
 // File created: 11/10/2025:
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Holds information about the damage being inflicted to an entity
 
 // Ver 0.0.2: 14/10/2025: Michael Vogl
 // +Added attackIntervalTimer to track time between hits
 // +Added AttackIntervalTick() to tick the timer
+
+// Ver 0.0.3: 17/10/2025: Aimee Shields
+// +Fixed merge errors and removed references to attack cooldown
+// +Removed references to weapon state- if it's sending this,
+// the state will always be 'attacking'
+
+
 public struct DamageData
 {
-    public GUID attackID;
+    public System.Guid attackID;
     public int damagePerHit;
-    public float attackIntervalSpeed;
-    private float attackIntervalTimer;
-    public float attackDurationSpeed;
-    private float attackDurationTimer;
+    //The delay between attack hits
+    public float attackIntervalLength;  
+
+    //The total amount of time this attack is alive
+    public float attackDuration;
+
+    //Attack parameters
     public float knockBack;
-    public E_WeaponRangeType rangeType;
-    public E_WeaponState state;
+    public EWeaponRangeType rangeType;
     public string weaponName;
     public bool canParry;
     public bool canBlock;
     public bool interuptsAnimations;
-    public List<DebuffData> debuffData;
-    public WeaponBase attackOrigin;
 
-    public DamageData(WeaponBase origin)
+    //Runtime variables
+    private float attackIntervalTimer;
+    private float attackDurationTimer;
+    public List<DebuffData> debuffData;
+    public WeaponInstance attackOrigin;
+
+    public DamageData(WeaponInstance origin)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = origin.weaponDefinition.damagePerHit;
-        attackIntervalSpeed = origin.weaponDefinition.attackIntervalSpeed;
-        attackDurationSpeed = origin.weaponDefinition.attackDurationSpeed;
+        attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
+        attackDuration = origin.weaponDefinition.attackDuration;            
         knockBack = origin.weaponDefinition.knockBack;
-        rangeType = (E_WeaponRangeType)origin.weaponDefinition.weaponRangeType;
-        //state? why do we need the state again? Keeping it in for now, since it's part of the doc, but it'll need to be populated once all the combat stuff is moved over to the weapon class
-        state = E_WeaponState.unknown;
-        weaponName = origin.weaponDefinition.weaponName;
+        rangeType = (EWeaponRangeType)origin.weaponDefinition.weaponRangeType;
+        weaponName = origin.weaponDefinition.name;
         canParry = origin.weaponDefinition.canParry;
         canBlock = origin.weaponDefinition.canBlock;
         interuptsAnimations = origin.weaponDefinition.interuptsAnimations;
         debuffData = new List<DebuffData>();
         attackOrigin = origin;
-        attackIntervalTimer = attackIntervalSpeed;
-        attackDurationTimer = attackDurationSpeed;
+        attackIntervalTimer = attackIntervalLength;
+        attackDurationTimer = attackDuration;
     }
 
     //copies data from another DamageData into this one
     DamageData(DamageData original)
     {
-        attackID = GUID.Generate();
+        attackID = Guid.NewGuid();
         damagePerHit = original.damagePerHit;
-        attackIntervalSpeed = original.attackIntervalSpeed;
-        attackDurationSpeed = original.attackDurationSpeed;
+        attackIntervalLength = original.attackIntervalLength;
+        attackDuration = original.attackDuration;
         knockBack = original.knockBack;
         rangeType = original.rangeType;
-        state = original.state;
         weaponName = original.weaponName;
         canParry = original.canParry;
         canBlock = original.canBlock;
         interuptsAnimations = original.interuptsAnimations;
         debuffData = original.debuffData;
         attackOrigin = original.attackOrigin;
-        attackIntervalTimer = original.attackIntervalSpeed;
-        attackDurationTimer = original.attackDurationSpeed;
+        attackIntervalTimer = original.attackIntervalLength;
+        attackDurationTimer = original.attackDuration;
     }
 
     //returns a new DamageData struct, with the same data but a new attackID
@@ -80,7 +92,7 @@ public struct DamageData
         attackIntervalTimer -= Time.deltaTime;
         if (attackIntervalTimer <= 0)
         {
-            attackIntervalTimer = attackIntervalSpeed;
+            attackIntervalTimer = attackIntervalLength;
             return true;
         }
         else

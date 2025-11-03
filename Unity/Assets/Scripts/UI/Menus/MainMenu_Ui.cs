@@ -1,3 +1,4 @@
+using HonkSceneTools;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,6 +22,18 @@ using UnityEngine.UIElements;
 //
 // 01/10/2025: Filipe Botelho
 // + added a extra param to manager.LoadScene(manager.sceneGame,true) to load a new map
+//
+// 24/10/2025: Michael Vogl
+// + Replaced old scene management interface with HonkScenes
+//
+// 26/10/2025: Michael Vogl
+// + Replaced class selection calls to align with new class initialization interface
+//
+// 1/11/2025: Felix Turgeon
+// + Replaced manual ref to game manager with call to instance
+//
+// 2/11/2025: Filipe Botelho
+// + Destory map if found to create a new one in the manager
 //
 public class MainMenu_Ui : MonoBehaviour
 {
@@ -50,8 +63,6 @@ public class MainMenu_Ui : MonoBehaviour
     //Variables
     private bool onScreen = true;
 
-    //GameManager
-    public GameManager manager;
 
     //ScriptableObject
     public PlayerClassScriptableObject DashPreset;
@@ -176,32 +187,34 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void Class1Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new DashClass(DashPreset);
+        GameManager.Instance.currentPlayerClass = DashPreset;
         SceneTransition();
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ShieldClass(ShieldPreset);
-
+        GameManager.Instance.currentPlayerClass = ShieldPreset;
         SceneTransition();
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new StealthClass(StealthPreset);
-
+        GameManager.Instance.currentPlayerClass = StealthPreset;
         SceneTransition();
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
-        manager.playerInstance.PlayerClass = new ParryClass(ParryPreset);
-
+        GameManager.Instance.currentPlayerClass = ParryPreset;
         SceneTransition();
     }
 
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        manager.LoadScene(manager.sceneGame,true);
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        if (map != null)
+        {
+            Destroy(map);
+        }
+        GameManager.Instance.LoadScene(HonkScenes.Game,true);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
@@ -209,7 +222,6 @@ public class MainMenu_Ui : MonoBehaviour
         Application.Quit();
     }
 }
-
 
 //Referenced videos/files
 //https://www.youtube.com/watch?v=bRH73cF38c8
