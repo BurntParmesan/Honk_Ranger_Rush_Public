@@ -357,7 +357,7 @@ MonoBehaviour:
     rotationSpeed: 5
   - layerObject: {fileID: 1548974658}
     rotationSpeed: 2
-  skyboxScale: 5
+  skyboxScale: 7
 --- !u!1001 &605639608
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -733,7 +733,10 @@ MonoBehaviour:
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
   NumInventoryRows: 2
   NumInventorySlotsPerRow: 4
-  inventorySlotSize:
+  inventorySlotHeight:
+    m_Value: 0
+    m_Unit: 0
+  inventorySlotWidth:
     m_Value: 0
     m_Unit: 0
   AreaInfo: {fileID: 0}
@@ -1360,7 +1363,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 10000
   field of view: 60
   orthographic: 0
   orthographic size: 5
