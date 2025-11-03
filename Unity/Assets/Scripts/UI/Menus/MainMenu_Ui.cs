@@ -31,6 +31,10 @@ using UnityEngine.UIElements;
 //
 // 1/11/2025: Felix Turgeon
 // + Replaced manual ref to game manager with call to instance
+//
+// 2/11/2025: Filipe Botelho
+// + Destory map if found to create a new one in the manager
+//
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -204,6 +208,11 @@ public class MainMenu_Ui : MonoBehaviour
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
+        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        if (map != null)
+        {
+            Destroy(map);
+        }
         GameManager.Instance.LoadScene(HonkScenes.Game,true);
     }
 
