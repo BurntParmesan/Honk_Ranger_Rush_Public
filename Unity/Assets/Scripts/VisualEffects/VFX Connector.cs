@@ -1,3 +1,11 @@
+// File Created: 16/10/2025
+// Author: Daniel Azevedo
+// This script handles sending information to the VFX objects from the player
+
+// Ver 0.0.1: 16/10/2025: Daniel Azevedo
+// + Added connection to the playerr
+
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -5,14 +13,11 @@ using UnityEngine.VFX.Utility;
 
 public class VFXConnector : MonoBehaviour
 {
-    VFXPropertyBinder binder;
     private void Start()
     {
-        binder = GetComponent<VFXPropertyBinder>();
-        List<VFXBinderBase> currentBindings = GetComponent<VFXPropertyBinder>().m_Bindings;
         VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
 
-        Vector3 vector3 = new Vector3(100,100, 100);
+        Vector3 vector3 = new Vector3(100,100,100);
         visEffect.SetVector3("PlayerPosition", vector3);
 
     }

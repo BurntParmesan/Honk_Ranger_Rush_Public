@@ -1,6 +1,7 @@
 using EditorStyles;
 using NUnit.Framework.Constraints;
 using System;
+using System.Collections.Generic;
 using Unity.Mathematics.Geometry;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -236,6 +237,11 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
     public Transform playerHand;
     public WorldItem heldItem;
 
+    //Visual Effects Player Interaction
+    const int maxNumVFXConectorsPerLevel = 10;
+    VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
+    VFXConnector vfxConnector;
+
     //Temporary UI Stuff for Item Interaction
     //This will be replaced with real UI code by the UI people
     public Canvas uiItemPickupCanvas;
@@ -320,9 +326,17 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
         else
             Debug.Log("You done fuckd up -.- // playerClass was null");
 
-        GameObject connector = GameObject.FindAnyObjectByType<VFXConnector>().gameObject;
-        connect = connector.GetComponent<VFXConnector>();
-        connect.Init(this);
+        //Temp way to find VFX connector (might need to do a loop to find all)
+
+        vfxConnectors = FindObjectsByType<VFXConnector>(FindObjectsSortMode.None);
+
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.Init(this);
+            }
+        }
 
         //Initialize Controls
 
@@ -416,9 +430,8 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
             rigidbody.isKinematic = false;
         }
         playerClass.FixedUpdate();
-        connect.UpdatePos(this);
+        UpdatePlayerPosVFX();
     }
-    VFXConnector connect;
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -773,6 +786,17 @@ public class PlayerScript : MonoBehaviour, HONKInputActions.IPlayerControlsActio
                 break;
         }
         groundState = state;
+    }
+
+    void UpdatePlayerPosVFX()
+    {
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.UpdatePos(this);
+            }
+        }
     }
 
     //////////////////////////////////////////////////////////
