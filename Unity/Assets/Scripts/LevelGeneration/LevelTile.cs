@@ -317,6 +317,16 @@ public class LevelTile : MonoBehaviour
 
     public ETileType CorrectTileType()
     {
+        if(NorthSide == ETileJointType.RoomToRoom || NorthSide == ETileJointType.RoomToTile ||
+            EastSide == ETileJointType.RoomToRoom || EastSide == ETileJointType.RoomToTile ||
+            SouthSide == ETileJointType.RoomToRoom || SouthSide == ETileJointType.RoomToTile ||
+            WestSide == ETileJointType.RoomToRoom || WestSide == ETileJointType.RoomToTile ||)
+        {
+            Orientation = 0;
+            return ETileType.Room;
+        }
+
+
         int jointsID = 0; // each side that has a TileToTile joint will increase the jointsID by its corresponding value
         if (NorthSide/*.JointType*/ == ETileJointType.TileToTile)
         {

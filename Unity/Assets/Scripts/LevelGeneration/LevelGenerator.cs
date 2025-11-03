@@ -142,6 +142,9 @@ using static UnityEngine.UI.GridLayoutGroup;
 // Ver. 0.31: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
+// Ver 0.32: 03/11/2025: Samuel Hogan
+// + Filled in GenerateMidLevelRoom, yet to test
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -1540,7 +1543,7 @@ public class LevelGenerator : MonoBehaviour
         return size;
     }
 
-    int GenerateMidLevelRoom(ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
+    int GenerateMidLevelRoom(ref List<SBranch> branches, ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
     {
         // check for errors
         if (width <= 0 || length <= 0)// if either value is 0 or less, room cannot be generated
@@ -1565,7 +1568,7 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int entranceTilePos = new Vector2Int(int.MaxValue, int.MaxValue);
 
         Vector2Int exitTilePos = new Vector2Int(int.MaxValue, int.MaxValue);
-        
+
         Vector2Int startTilePos = new Vector2Int(branchOfRoom.tiles[tileIndex].GetMapXPos(), branchOfRoom.tiles[tileIndex].GetMapZPos());
 
 
@@ -1573,7 +1576,7 @@ public class LevelGenerator : MonoBehaviour
         bool exitFound = false;
 
         // find entrance and exit tiles
-        for(int i =0; i < level.Tiles.Count; i++)
+        for (int i = 0; i < level.Tiles.Count; i++)
         {
             if (level.Tiles[i].GetTileType() == ETileType.Entrance)
             {
@@ -1585,14 +1588,14 @@ public class LevelGenerator : MonoBehaviour
                 exitTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
                 exitFound = true;
             }
-            if(entranceFound && exitFound)
+            if (entranceFound && exitFound)
             {
                 break;
             }
-        }    
+        }
 
         // ensure tile positions were found correctly
-        if(entranceTilePos.x == int.MaxValue || exitTilePos.x == int.MaxValue) // entrance and exit tiles were not found
+        if (entranceTilePos.x == int.MaxValue || exitTilePos.x == int.MaxValue) // entrance and exit tiles were not found
         {
             int errorOccured = 8;
             errorOccured++;
@@ -1608,11 +1611,176 @@ public class LevelGenerator : MonoBehaviour
         int up = (length - startTileZPosInRoom) - 1;
 
 
-        Vector2Int roomBottomLeft = new Vector2Int(startTilePos.x - startTileXPosInRoom, startTilePos.y - startTileZPosInRoom);
+        Vector2Int roomBottomLeft = new Vector2Int(startTilePos.x - left, startTilePos.y - down);
 
-        Vector2Int roomTopRight;
+        Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y = up);
 
 
+        if (entranceTilePos.x >= roomBottomLeft.x && entranceTilePos.x <= roomTopRight.x && entranceTilePos.y >= roomBottomLeft.y && entranceTilePos.y <= roomTopRight.y)
+        {
+            // entrance tile is within the bounds of the room
+            return 4; // return error 4 for now
+        }
+        if (exitTilePos.x >= roomBottomLeft.x && exitTilePos.x <= roomTopRight.x && exitTilePos.y >= roomBottomLeft.y && exitTilePos.y <= roomTopRight.y)
+        {
+            // exit tile is within the bounds of the room
+            return 5; // return error 5 for now
+        }
+
+        SBranch newBranch = new SBranch();
+
+
+        for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
+        {
+            for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
+            {
+                LevelTile newTile;
+                int overlappedIndex = -1;
+                if (level.CheckPosition(x, y))
+                {
+                    overlappedIndex = level.GetTileIndexAtPosition(x, y);
+                    if (overlappedIndex == -1)
+                    {
+                        return 6; // something very strange occured, likely an error in GetTileIndexAtPosition()
+                    }
+                    else
+                    {
+                        // override the existing tile
+                        newTile = level.Tiles[overlappedIndex];
+                    }
+                }
+                else
+                {
+                    // place a new tile
+                    newTile = new LevelTile();
+                }
+
+                newTile.SetTileType(ETileType.Room);
+
+                newTile.SetNorthSide(ETileJointType.RoomToRoom);
+                newTile.SetEastSide(ETileJointType.RoomToRoom);
+                newTile.SetSouthSide(ETileJointType.RoomToRoom);
+                newTile.SetWestSide(ETileJointType.RoomToRoom);
+
+                if (x == roomBottomLeft.x)
+                {
+                    // tile is on far left of room
+                    newTile.SetWestSide(ETileJointType.None);
+                }
+                if (x == roomTopRight.x)
+                {
+                    // tile is on far right of room
+                    newTile.SetEastSide(ETileJointType.None);
+                }
+                if (y == roomBottomLeft.y)
+                {
+                    // tile is on bottom of room
+                    newTile.SetSouthSide(ETileJointType.None);
+                }
+                if (y == roomTopRight.y)
+                {
+                    // tile is on top of room
+                    newTile.SetNorthSide(ETileJointType.None);
+                }
+                // only add to the new branch if the tile was created new and not overwritten
+                if (overlappedIndex != -1)
+                {
+                    newBranch.tiles.Add(newTile);
+                }
+                else
+                {
+                    level.Tiles[overlappedIndex].SetTile(newTile);
+                }
+            }
+        }
+
+        // set adjacent tiles on bottom and top row appropriately along with tiles on the bottom and top row
+        for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
+        {
+            // set tiles along bottom row
+            if (level.CheckPosition(x, roomBottomLeft.y - 1))
+            {
+                // there is a tile adjacent to the room
+                int targetIndex = level.GetTileIndexAtPosition(x, roomBottomLeft.y - 1);
+                if (targetIndex != -1)
+                {
+                    level.Tiles[targetIndex].SetNorthSide(ETileJointType.TileToRoom);
+                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    {
+                        if (newBranch.tiles[i].GetMapXPos() == x && newBranch.tiles[i].GetMapZPos() == roomBottomLeft.y)
+                        {
+                            newBranch.tiles[i].SetSouthSide(ETileJointType.RoomToTile);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // set tiles along the top row
+            if (level.CheckPosition(x, roomTopRight.y + 1))
+            {
+                // there is a tile adjacent to the room
+                int targetIndex = level.GetTileIndexAtPosition(x, roomTopRight.y + 1);
+                if (targetIndex != -1)
+                {
+                    level.Tiles[targetIndex].SetSouthSide(ETileJointType.TileToRoom);
+                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    {
+                        if (newBranch.tiles[i].GetMapXPos() == x && newBranch.tiles[i].GetMapZPos() == roomTopRight.y)
+                        {
+                            newBranch.tiles[i].SetNorthSide(ETileJointType.RoomToTile);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+
+
+        // set adjacent tiles on left and right column appropriately along with tiles on the left and right column
+        for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
+        {
+            // set tiles along bottom row
+            if (level.CheckPosition(roomBottomLeft.x - 1, y))
+            {
+                // there is a tile adjacent to the room
+                int targetIndex = level.GetTileIndexAtPosition(roomBottomLeft.x - 1, y);
+                if (targetIndex != -1)
+                {
+                    level.Tiles[targetIndex].SetEastSide(ETileJointType.TileToRoom);
+                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    {
+                        if (newBranch.tiles[i].GetMapXPos() == roomBottomLeft.x && newBranch.tiles[i].GetMapZPos() == y)
+                        {
+                            newBranch.tiles[i].SetWestSide(ETileJointType.RoomToTile);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // set tiles along the top row
+            if (level.CheckPosition(roomTopRight.x + 1, y))
+            {
+                // there is a tile adjacent to the room
+                int targetIndex = level.GetTileIndexAtPosition(roomTopRight.x + 1, y);
+                if (targetIndex != -1)
+                {
+                    level.Tiles[targetIndex].SetWestSide(ETileJointType.TileToRoom);
+                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    {
+                        if (newBranch.tiles[i].GetMapXPos() == roomTopRight.x && newBranch.tiles[i].GetMapZPos() == y)
+                        {
+                            newBranch.tiles[i].SetEastSide(ETileJointType.RoomToTile);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        branches.Add(newBranch);
 
         return 0;
     }
