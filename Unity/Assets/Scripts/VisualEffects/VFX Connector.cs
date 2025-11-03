@@ -22,7 +22,7 @@ public class VFXConnector : MonoBehaviour
 
     }
 
-    public void Init(PlayerScript player)
+    public void Init(PlayerObject player)
     {
         if (player != null)
         {
@@ -31,7 +31,7 @@ public class VFXConnector : MonoBehaviour
         }
     }
 
-    public void UpdatePos(PlayerScript player)
+    public void UpdatePos(PlayerObject player)
     {
         if (player != null)
         {
