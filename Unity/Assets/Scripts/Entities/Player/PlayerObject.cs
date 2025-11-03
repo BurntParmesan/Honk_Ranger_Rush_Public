@@ -342,6 +342,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         CallHoldableButtonActions();
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+
+        if (honkEntity?.EntityStats().health <= 0)
+        {
+            honkEntity.Die();
+        }
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
