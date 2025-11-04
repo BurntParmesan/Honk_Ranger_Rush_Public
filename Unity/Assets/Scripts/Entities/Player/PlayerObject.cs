@@ -347,7 +347,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
-        
+
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
@@ -493,7 +493,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
-        if(playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true)
         {
             return;
         }
@@ -597,7 +597,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
-        myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+        if (myCameraController != null)
+            myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
@@ -612,7 +613,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
-        myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+        if (myCameraController != null)
+            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 
     public void OnAim(InputAction.CallbackContext context)
@@ -828,7 +830,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if(InteractionUI != null)
+        if (InteractionUI != null)
         {
             if (collected || !playerInteractionTrigger.ItemPresent())
             {
