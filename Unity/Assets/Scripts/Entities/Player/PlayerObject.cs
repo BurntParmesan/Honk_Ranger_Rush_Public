@@ -214,6 +214,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
+using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
@@ -280,7 +281,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
-    public Transform playerHand;
+    public Hand playerHand;
     public ItemObject heldItem;
 
     //Visual Effects Player Interaction
@@ -338,11 +339,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerRigidbody = GetComponent<Rigidbody>();
         CapsuleCollider = GetComponent<CapsuleCollider>();
         myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-        playerHand = gameObject.GetComponentInChildren<Hand>().gameObject.transform;
+        playerHand = gameObject.GetComponentInChildren<Hand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
 
         //Initialize everything
-        honkEntity.inventory.Init();
+        honkEntity.inventory.Init(this.honkEntity);
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
@@ -350,11 +351,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(GameManager.Instance);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(GameManager.Instance);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
     }
 
@@ -378,6 +379,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         CallHoldableButtonActions();
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+
+        if (honkEntity?.EntityStats().health <= 0)
+        {
+            honkEntity.Die();
+        }
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -487,7 +493,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
-        if(playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true)
         {
             return;
         }
@@ -591,7 +597,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
-        myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+        if (myCameraController != null)
+            myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
@@ -606,7 +613,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
 
-        myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+        if (myCameraController != null)
+            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
     }
 
     public void OnAim(InputAction.CallbackContext context)
@@ -822,7 +830,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if(InteractionUI != null)
+        if (InteractionUI != null)
         {
             if (collected || !playerInteractionTrigger.ItemPresent())
             {

@@ -41,6 +41,7 @@
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
 using InstanceTools;
+using NUnit.Framework;
 
 public class EnemyObject : HonkObject
 {
@@ -56,9 +57,12 @@ public class EnemyObject : HonkObject
     {
         base.Init(mySoul);
 
+        honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
     }
+
+    //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
 
     ///                 Unity Functions                 ///
     public override void Start()

@@ -128,10 +128,10 @@ public class PlayerInstance : HonkInstance
     {
         //Initialize the inventory
         base.inventory = new Inventory();
-        this.playerInventory.slotA = new InventorySlot();
-        this.playerInventory.slotB = new InventorySlot();
-        this.playerInventory.slotStamina = new InventorySlot(8);
-        this.playerInventory.slotHealth = new InventorySlot(8);
+        this.playerInventory.slotA = new InventorySlot(this);
+        this.playerInventory.slotB = new InventorySlot(this);
+        this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth = new InventorySlot(this, 8);
     }
 
     //Override the Die method in base class
