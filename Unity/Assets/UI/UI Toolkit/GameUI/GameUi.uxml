@@ -2,7 +2,6 @@
     <ui:Template name="SideMenu" src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenu.uxml?fileID=9197481963319205126&amp;guid=5701d15a93284f943804541e438f50fa&amp;type=3#SideMenu" />
     <ui:Template name="PlayerAbilityBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBar.uxml?fileID=9197481963319205126&amp;guid=a8d05dcbc2c43ae4d886355f292efb5a&amp;type=3#PlayerAbilityBar" />
     <ui:Template name="NEWPlayerStatusBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/NEWPlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=d62378a10daa58041906bdb92b827665&amp;type=3#NEWPlayerStatusBar" />
-    <ui:Template name="InventoryStatsScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventoryStatsScreen.uxml?fileID=9197481963319205126&amp;guid=12365550f5700fb459aa1d31ca2f3aaa&amp;type=3#InventoryStatsScreen" />
     <ui:Template name="InventorySlot" src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlot.uxml?fileID=9197481963319205126&amp;guid=51b3c13b2cf69eb469d5d2f98399f773&amp;type=3#InventorySlot" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlotStyle.uss?fileID=7433441132597879392&amp;guid=4be765b65dac9e340be8ef0c605aea5b&amp;type=3#InventorySlotStyle" />
@@ -17,9 +16,6 @@
         <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: auto; bottom: 0; left: 0; top: auto; height: 280px; width: 464px;">
             <ui:Instance template="NEWPlayerStatusBar" name="PlayerStatus" style="flex-grow: 1;" />
         </ui:VisualElement>
-    </ui:VisualElement>
-    <ui:VisualElement name="InventoryScreenContainer" enabled="true" picking-mode="Ignore" style="flex-grow: 1; position: absolute; align-content: stretch; align-self: stretch; align-items: center; top: 0; left: 0; bottom: 0; right: 0; display: none; visibility: visible; overflow: visible;">
-        <ui:Instance template="InventoryStatsScreen" picking-mode="Ignore" style="align-self: stretch; align-content: stretch; justify-content: center; align-items: auto; flex-grow: 1;" />
     </ui:VisualElement>
     <ui:Instance template="InventorySlot" name="DraggedElementContainer" data-source-type="GameUIController, Assembly-CSharp" picking-mode="Ignore" style="position: absolute; visibility: visible; display: flex; overflow: visible; opacity: 1; height: 64px; width: 77px; align-items: stretch; align-self: stretch; background-color: rgba(0, 0, 0, 0);" />
 </ui:UXML>

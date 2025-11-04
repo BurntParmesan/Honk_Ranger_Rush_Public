@@ -58,13 +58,14 @@
 
 #LeftSide > #Page > VisualElement {
     scale: -1 1;
-    padding-left: 57px;
+    padding-left: 74px;
+    padding-right: 15px;
 }
 
 #Page > VisualElement {
     padding-top: 41px;
     padding-left: 29px;
-    padding-right: 29px;
+    padding-right: 67px;
     padding-bottom: 35px;
 }
 
@@ -76,4 +77,67 @@
     display: flex;
     transition-property: display;
     transition-delay: 0.7s;
+}
+
+.PageInactive {
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition-property: opacity, display, visibility;
+    transition-duration: 0.25s, 0s, 0s;
+    transition-delay: 1s, 1.25s, 1.25s;
+}
+
+.PageActive {
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+    transition-delay: 1s;
+}
+
+.TabInactive {
+    translate: 0% 0;
+    transition-property: translate;
+    transition-duration: 0.25s;
+    transition-delay: 0.25s;
+}
+
+.TabActive {
+    translate: 30% 0;
+    transition-property: translate;
+    transition-duration: 0.25s;
+    transition-delay: 0.25s;
+}
+
+.Header {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=3d876a2c7b2441d44ba2f56c8b77a49a&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 32px;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    color: rgb(105, 97, 76);
+}
+
+.SubHeader {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=3d876a2c7b2441d44ba2f56c8b77a49a&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 26px;
+    color: rgb(80, 74, 58);
+}
+
+.ValueText {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=3d876a2c7b2441d44ba2f56c8b77a49a&type=3#Goosette-Regular");
+    align-self: flex-end;
+    align-content: auto;
+    justify-content: flex-start;
+    align-items: auto;
+    font-size: 20px;
+    -unity-font-style: normal;
+    color: rgb(29, 27, 21);
 }

@@ -99,6 +99,11 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.24: 03/11/2025: Felix Turgeon
 // + Swapping out an equipped weapon now unequips it.
+//
+// Ver 0.25: 04/11/2025: Felix Turgeon
+// + Replaced legacy inventory +stats page with a new SideMenu system
+
+
 
 public class GameUIController : MonoBehaviour
 {
@@ -126,18 +131,23 @@ public class GameUIController : MonoBehaviour
     private bool IsSelectedItemFromEquipmentSlot;
 
     //Inventory screen
-    private VisualElement InventoryScreen;
+    //private VisualElement InventoryScreen;
     private VisualElement ItemDescriptionContainer;
     private Button UseItemButton;
     private Button UnequipItemButton;
     private Button EquipSlotAButton;
     private Button EquipSlotBButton;
     private Button TossItemButton;
-    private VisualElement PlayerInfoPanel;
 
     //SideMenu
     private VisualElement SideMenu;
-
+    private VisualElement SideMenuTabs;
+    private VisualElement InventoryPageLeft;
+    private VisualElement InventoryPageRight;
+    private VisualElement StatusPageLeft;
+    private VisualElement StatusPageRight;
+    private VisualElement PausePageLeft;
+    private VisualElement PausePageRight;
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
     public VisualTreeAsset InventoryItemUXML;
@@ -152,6 +162,14 @@ public class GameUIController : MonoBehaviour
     private VisualElement SlotBKeybind;
     private VisualElement ClassAbilityKeybind;
 
+    protected enum SideMenuPages
+    {
+        Unknown,
+        Pause,
+        Inventory,
+        Status
+    }
+    SideMenuPages ActivePage = SideMenuPages.Unknown;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -179,7 +197,7 @@ public class GameUIController : MonoBehaviour
         SetKeyBinds(gameManager.PlayerInstance.honkObject.controllerType);
         ConsumableHealth.dataSource = gameManager.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = gameManager.PlayerInstance.playerInventory.slotStamina;
-        PlayerInfoPanel.dataSource = gameManager.PlayerInstance.entityStats;
+        StatusPageLeft.Q("ScaleContainer").dataSource = gameManager.PlayerInstance.entityStats;
         BuildAbilitySlots();
     }
 
@@ -207,22 +225,23 @@ public class GameUIController : MonoBehaviour
             ClassAbilityContainer = AbilitiesContainer.Q("ScaleContainer");
             ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
 
-            //Configuring Top info bar and inventory screen
-            var AreaLabel = GameUI.rootVisualElement.Q("AreaLabel");
-            var LevelLabel = GameUI.rootVisualElement.Q("LevelLabel");
-
-            LevelLabel.dataSource = AreaInfo;
-            AreaLabel.dataSource = AreaInfo;
-
-            var InventoryToggleButton = (Button)GameUI.rootVisualElement.Q("InventoryToggleButton");
-            InventoryToggleButton.clicked += ToggleInventory;
-
-
-            //configuring inventory screen
-            InventoryScreen = GameUI.rootVisualElement.Q("InventoryScreenContainer").Q("ScaleContainer");
-
-            ItemDescriptionContainer = GameUI.rootVisualElement.Q("InventoryContainer").Q("ItemDescriptionPanel");
-
+            //Side menu, and related pages
+            SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
+            SideMenuTabs = SideMenu.Q("Tabs");
+            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { OnInventoryTabClicked(); });
+            SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
+            SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
+            InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
+            InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
+            ItemDescriptionContainer = SideMenu.Q("InventoryPage").Q("ItemDescriptionPanel");
+            StatusPageLeft = SideMenu.Q("LeftSide").Q("StatusPage");
+            StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
+            PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
+            PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
+            ((Button)PausePageRight.Q("QuitButton")).clicked += delegate
+            {
+                GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
+            };
             UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
             UseItemButton.clicked += UseSelectedItem;
 
@@ -243,15 +262,84 @@ public class GameUIController : MonoBehaviour
             InputUser.onChange += HandleInputChangedEvent;
             ClearSelectedItem();
 
-            PlayerInfoPanel = GameUI.rootVisualElement.Q("PlayerInfo").Q("ScaleContainer");
-
-            SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
         }
         else
         {
             Debug.LogError("UI Document component could not be found.");
         }
     }
+
+    public void OnInventoryTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowInventoryPage();
+        }
+        else
+        {
+            if(ActivePage == SideMenuPages.Inventory)
+            {
+                HideInventoryPage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowInventoryPage();
+                //hide others here;
+                HideStatusPage();
+                HidePausePage();
+            }
+        }
+    }
+    public void OnStatusTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowStatusPage();
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Status)
+            {
+                HideStatusPage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowStatusPage();
+                //hide others here;
+                HideInventoryPage();
+                HidePausePage();
+            }
+        }
+    }
+
+    public void OnPauseTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowPausePage();
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Pause)
+            {
+                HidePausePage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowPausePage();
+                //hide others here;
+                HideInventoryPage();
+                HideStatusPage();
+            }
+        }
+    }
+
     private void OnDisable()
     {
         InputUser.onChange -= HandleInputChangedEvent;
@@ -414,15 +502,17 @@ public class GameUIController : MonoBehaviour
             }
         }
 
+        //Setting the size of the slots based on desired configuration
+        //Casting them to ints is INTentional, as it cuts off the fractionals
+        //-FT
         float widthRatio = 1.0f / NumInventorySlotsPerRow;
-        float widthPct = Mathf.Lerp(0, 100, widthRatio);
-
+        float widthPct = (int) Mathf.Lerp(0, 100, widthRatio);
         inventorySlotWidth = Length.Percent(widthPct);
 
         float heightRatio = 1.0f / NumInventoryRows;
-        float heightPct = Mathf.Lerp(0, 100, heightRatio);
-
+        float heightPct = (int) Mathf.Lerp(0, 100, heightRatio);
         inventorySlotHeight = Length.Percent(heightPct);
+
         if (IsInventoryOpen && gameManager.PlayerInstance.honkObject.controllerType == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
@@ -458,27 +548,85 @@ public class GameUIController : MonoBehaviour
 
     }
 
-    //Opens the inventory if it's closed, and closes it if it's open
-    public void ToggleInventory()
-    {
-        IsInventoryOpen = !IsInventoryOpen;
-        //switch between inactive and active position
-        if (IsInventoryOpen)
-        {
-            SideMenu.AddToClassList("Active");
-            SideMenu.RemoveFromClassList("Inactive");
-            BuildInventoryGrid();
-        }
-        else
-        {
-            SideMenu.AddToClassList("Inactive");
-            SideMenu.RemoveFromClassList("Active");
 
-        }
+    public void ShowInventoryPage()
+    {
+            SideMenuTabs.Q("InventoryTab").RemoveFromClassList("TabInactive");
+            SideMenuTabs.Q("InventoryTab").AddToClassList("TabActive");
+            InventoryPageLeft.RemoveFromClassList("PageInactive");
+            InventoryPageLeft.AddToClassList("PageActive");
+            InventoryPageRight.RemoveFromClassList("PageInactive");
+            InventoryPageRight.AddToClassList("PageActive");
+            BuildInventoryGrid();
+        BuildAbilitySlots();
+        ActivePage = SideMenuPages.Inventory;
+    }
+    public void HideInventoryPage()
+    {
+        SideMenuTabs.Q("InventoryTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("InventoryTab").AddToClassList("TabInactive");
+        InventoryPageLeft.RemoveFromClassList("PageActive");
+        InventoryPageLeft.AddToClassList("PageInactive");
+        InventoryPageRight.RemoveFromClassList("PageActive");
+        InventoryPageRight.AddToClassList("PageInactive");
         BuildAbilitySlots();
 
     }
 
+
+    public void ShowStatusPage()
+    {
+        SideMenuTabs.Q("StatusTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("StatusTab").AddToClassList("TabActive");
+        StatusPageLeft.RemoveFromClassList("PageInactive");
+        StatusPageLeft.AddToClassList("PageActive");
+        StatusPageRight.RemoveFromClassList("PageInactive");
+        StatusPageRight.AddToClassList("PageActive");
+        ActivePage = SideMenuPages.Status;
+    }
+    public void HideStatusPage()
+    {
+        SideMenuTabs.Q("StatusTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("StatusTab").AddToClassList("TabInactive");
+        StatusPageLeft.RemoveFromClassList("PageActive");
+        StatusPageLeft.AddToClassList("PageInactive");
+        StatusPageRight.RemoveFromClassList("PageActive");
+        StatusPageRight.AddToClassList("PageInactive");
+    }
+
+    public void ShowPausePage()
+    {
+        SideMenuTabs.Q("PauseTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("PauseTab").AddToClassList("TabActive");
+        PausePageLeft.RemoveFromClassList("PageInactive");
+        PausePageLeft.AddToClassList("PageActive");
+        PausePageRight.RemoveFromClassList("PageInactive");
+        PausePageRight.AddToClassList("PageActive");
+        ActivePage = SideMenuPages.Pause;
+    }
+    public void HidePausePage()
+    {
+        SideMenuTabs.Q("PauseTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("PauseTab").AddToClassList("TabInactive");
+        PausePageLeft.RemoveFromClassList("PageActive");
+        PausePageLeft.AddToClassList("PageInactive");
+        PausePageRight.RemoveFromClassList("PageActive");
+        PausePageRight.AddToClassList("PageInactive");
+    }
+
+    void OpenSideMenu()
+    {
+        IsInventoryOpen = true;
+        SideMenu.AddToClassList("Active");
+        SideMenu.RemoveFromClassList("Inactive");
+    }
+
+    void CloseSideMenu()
+    {
+        IsInventoryOpen = false;
+        SideMenu.AddToClassList("Inactive");
+        SideMenu.RemoveFromClassList("Active");
+    }
 
     //Sets the selected item in the inventory screen
     void SetSelectedItem(InventorySlot slot, bool FromEquipmentSlot)
@@ -514,8 +662,7 @@ public class GameUIController : MonoBehaviour
                 EquipSlotBButton.style.display = DisplayStyle.None;
             }
             TossItemButton.style.display = DisplayStyle.Flex;
-            ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.Flex;
-            ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.Flex;
+            ItemDescriptionContainer.style.display = DisplayStyle.Flex;
             IsSelectedItemFromEquipmentSlot = FromEquipmentSlot;
         }
         else
@@ -529,9 +676,7 @@ public class GameUIController : MonoBehaviour
     {
         SelectedItem = null;
         IsSelectedItemFromEquipmentSlot = false;
-        ItemDescriptionContainer.Q("ItemName").style.display = DisplayStyle.None;
-        ItemDescriptionContainer.Q("ItemDescription").style.display = DisplayStyle.None;
-
+        ItemDescriptionContainer.style.display = DisplayStyle.None;
         UseItemButton.style.display = DisplayStyle.None;
         EquipSlotAButton.style.display = DisplayStyle.None;
         EquipSlotBButton.style.display = DisplayStyle.None;
@@ -664,6 +809,7 @@ public class GameUIController : MonoBehaviour
 
                     B.StoreItem(temp);
                 }
+                SetSelectedItem(B, FromAbilitySlot);
 
             }
         }

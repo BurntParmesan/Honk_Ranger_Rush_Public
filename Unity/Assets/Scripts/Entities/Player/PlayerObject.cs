@@ -206,6 +206,8 @@
 //
 // Ver 0.1.11: 03/11/2025: Felix Turgeon
 // +Added check to equip what's in slotA at spawn if it's occupied
+// Ver 0.1.12: 04/11/2025: Felix Turgeon
+// +Added call to open pause menu when escape is pressed (or exit the game if the ui isn't accessible)
 
 using EditorStyles;
 using UnityEditor;
@@ -566,7 +568,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (playerUI != null)
             {
                 Debug.Log("OpenInventory");
-                playerUI.ToggleInventory();
+                playerUI.OnInventoryTabClicked();
             }
         }
     }
@@ -575,8 +577,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (!context.ReadValueAsButton())
             return;
+        if (context.performed)
+        {
 
-        Application.Quit();
+            if (playerUI != null)
+            {
+                playerUI.OnPauseTabClicked();
+            }
+            else
+            {
+                Application.Quit();
+            }
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
