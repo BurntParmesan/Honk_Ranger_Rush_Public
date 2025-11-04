@@ -78,6 +78,7 @@ public class CameraController : MonoBehaviour
 
     private Transform CameraRig;
     private Transform GimbalArm;
+    public Camera MyCamera { get { return myCamera; } }
     private Camera myCamera;
 
     public void Awake()

@@ -1,10 +1,3 @@
-using NUnit.Framework;
-using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEngine;
-using UnityEngine.AI;
-using static InstanceTools.SharedTools;
-
 // File created: 23/09/2025:
 // Author: Thomas Rozon
 // This script is responsible for managing enemies
@@ -35,22 +28,56 @@ using static InstanceTools.SharedTools;
 //
 // Ver 0.08: 24/10/2025: Michael Vogl
 // + Enemies are now properly initialized using their definitions and SharedTools.CreateEnemyInstance
+//
+// Ver 0.09: 29/10/2025: Thomas Rozon
+// + Now uses a scriptable object to spawn enemies
+//
+// Ver 0.10: 30/10/2025: Thomas Rozon
+// + Completed implementation of Revamp
+//
+// Ver 0.11: 27/10/2025: Filipe Botelho
+// + changed the Instantiate of enemies from tile.transform into tile.transform.position,Quaternion.identity so they don't scale with the tile size
+//
+// Ver 0.12: 30/10/2025: Thomas Rozon
+// + Figured out why the loop to fill the level wasn't working. Now we good
+// + Added methods for each combat node type
+
+using NUnit.Framework;
+using StatList;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.AI;
+using static EnemyData;
+using static InstanceTools.SharedTools;
+
+[System.Serializable]
+struct EnemySpawningTemplates
+{
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public List<EnemyVariantData> enemyVariantData;
+}
+
+[System.Serializable]
+struct EnemyVariantData
+{
+    [SerializeField] public EBiome biome;
+    [SerializeField] public EnemyData enemyData;
+}
 
 public class EnemyManager : MonoBehaviour
 {
-    //public List<GameObject> spawnPositions = new List<GameObject>();
-
-    public int dangerValue;
-    public EnemyDefinition rabbitDefinition;
-    public EnemyDefinition porcupineDefinition;
-    public EnemyDefinition bearDefinition;
-
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
+    EnemyData enemyData;
+
+
+    [SerializeField]
+    List<EnemySpawningTemplates> templates;
+
     private Level level = null;
-    //bool spawned = false;
-    //float temp = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -58,64 +85,140 @@ public class EnemyManager : MonoBehaviour
         
     }
 
-    void Update()
+    EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {
-        //if(temp >= 10 && spawned)
-        //{
-        //    DespawnEnemies();
-        //    temp = 0;
-        //}
+        List<EnemyData> temp = new List<EnemyData>();
 
-        //else if(temp >= 10 && !spawned)
-        //{            
-        //    SpawnEnemies();
-        //    temp = 0;
-        //}
+        foreach (var template in templates)
+        {
+            if (template.nodeType == nodeType)
+            {
+                foreach (var data in template.enemyVariantData)
+                {
+                    if (data.biome == currentBiome)
+                    {
+                        temp.Add(data.enemyData);
+                    }
+                }
 
-        //else
-        //{
-        //    temp += Time.fixedDeltaTime;
-        //}
+                int randomIndex = Random.Range(0, temp.Count);
+
+                return temp[randomIndex];
+            }
+        }
+        return null;
     }
 
-    public void SpawnEnemies()
+    public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
-        level = GameObject.FindFirstObjectByType<Level>();
+        enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
 
-        Debug.Log("Enemies Spawned");
-
-        foreach (LevelTile tile in level.Tiles)
+        switch (nodeType)
         {
-            //if (tile.transform.position != transform.position)
-            if(tile.GetTileType() != ETileType.Entrance && tile.GetTileType() != ETileType.Exit)
+            case ENodeType.NormalCombat:
             {
-                GameObject tempGO = null;
+                SpawnNormalLevel();
+                break;
+            }
 
-                int temp = Random.Range(0, 3);
+            case ENodeType.EliteCombat:
+            {
+                SpawnEliteLevel();
+                break;
+            }
 
-                if (temp % 3 == 0)
-                {
-                    tempGO = Instantiate(rabbitDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(rabbitDefinition));
-                }
-
-                else if (temp % 3 == 1)
-                {
-                    tempGO = Instantiate(porcupineDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(porcupineDefinition));
-                }
-
-                else if (temp % 3 == 2)
-                {
-                    tempGO = Instantiate(bearDefinition.prefab, tile.transform);
-                    tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(bearDefinition));
-                }
-
-                enemies.Add(tempGO);
+            case ENodeType.Boss:
+            {
+                SpawnBossLevel();
+                break;
             }
         }
 
-        //spawned = true;
+        Debug.Log("Enemies Spawned");
+    }
+
+    private void SpawnNormalLevel()
+    {
+        enemyData.CurrentDanger = 0;
+        level = GameObject.FindFirstObjectByType<Level>();
+        List<int> currentPopulation = new List<int>();
+        int maxLevelPopulation = 0;
+        float maxTileDanger = 0;
+        float maxTotalDanger = 0;
+
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            for (int j = 0; j < enemyData.enemiesToSpawn[i].maxPopulation; j++)
+            {
+                maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+            }
+        }
+
+        //maxTotalDanger = level.Tiles.Count() * maxTileDanger - (maxTileDanger * 2);        
+
+        for (int i = 0; i < level.Tiles.Count; i++)
+        {
+            if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+            {
+                maxTotalDanger += maxTileDanger;
+            }
+
+            foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
+            {
+                currentPopulation.Add(0);
+
+                if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+                {
+                    maxLevelPopulation += enemy.maxPopulation;
+                }
+            }
+        }
+
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyMinCoveragePercentage / 100)), maxTotalDanger * (enemyData.enemyMaxCoveragePercentage / 100));
+
+        int getMeOut = 0;
+
+        do
+        {
+            for (int i = 0; i < level.Tiles.Count; i++)
+            {
+                if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
+                {
+                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
+                    {
+                        for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
+                        {
+                            int temp = Random.Range(0, 100);
+
+                            if (temp <= enemyData.enemiesToSpawn[j].probability
+                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
+                                && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
+                            {
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity);
+                                tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
+                                enemies.Add(tempGO);
+                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
+                                enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+                            }
+                        }
+                    }
+                }
+            }
+
+            getMeOut++;
+        } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
+    }
+
+    private void SpawnEliteLevel()
+    {
+        // TODO: Implement spawning of elite level
+        SpawnNormalLevel();
+    }
+
+    private void SpawnBossLevel()
+    {
+        // TODO: Implement spawning of boss level
+        SpawnNormalLevel();
     }
 
     public void DespawnEnemies()
@@ -125,8 +228,6 @@ public class EnemyManager : MonoBehaviour
             GameObject.Destroy(go);
         }
         enemies.Clear();
-
-        //spawned = false;
     }
 
     public void ResetAggression()
@@ -137,5 +238,4 @@ public class EnemyManager : MonoBehaviour
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }
-
 }

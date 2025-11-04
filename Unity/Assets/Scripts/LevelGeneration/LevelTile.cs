@@ -42,6 +42,15 @@ using UnityEngine;
 // Ver. 0.10: 20/10/2025: Samuel Hogan
 // + Added TileToRoom, RoomToRoom, and RoomToTile TileJointTypes
 //
+// Ver. 0.11: 27/10/2025: Samuel Hogan
+// + Changed NorthSide, EastSide, SouthSide, and WestSide from TileSide to ETileJointType, since JointType was the only value being used
+//
+// Ver. 0.12: 29/10/2025: Samuel Hogan
+// - removed TileSide struct, it was not used
+//
+// Ver. 0.13: 27/10/2025: Filipe Botelho
+// + added TileScale, and changed TileSize to get,set
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -73,18 +82,20 @@ public enum ETileType : int
     Room
 }
 
-public struct TileSide
-{
-    public ETileJointDirection Direction;
-    public ETileJointType JointType;
+//public struct TileSide
+//{
+//    public ETileJointDirection Direction;
+//    public ETileJointType JointType;
 
-    LevelTile TileThisConnectsTo;
-}
+//    LevelTile TileThisConnectsTo;
+//}
 
 public class LevelTile : MonoBehaviour
 {
 
-    public float TileSize = 10;
+    //public float TileSize = 20;
+    public float TileSize { get; set; }
+    public Vector3 TileScale { get; set; }
 
     //TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North, JointType = ETileJointType.None };
     //TileSide EastSide = new TileSide { Direction = ETileJointDirection.East, JointType = ETileJointType.None };
@@ -519,7 +530,7 @@ public class LevelTile : MonoBehaviour
         EastSide = tile.EastSide;
         SouthSide = tile.SouthSide;
         WestSide = tile.WestSide;
-
+        TileScale = tile.TileScale;
 
         TileType = tile.TileType;
 
@@ -574,15 +585,12 @@ public class LevelTile : MonoBehaviour
     }
     public STileBoundaryData CreateTileBoundary(GameObject roomTile)
     {
-        return CreateTileBoundary(roomTile, new Vector3(1,1,1));
-    }
-    public STileBoundaryData CreateTileBoundary(GameObject roomTile, Vector3 tileScale)
-    {
         STileBoundaryData boundaryData = new STileBoundaryData();
         boundaryData.tileBoundaryDictionary = new Dictionary<ETileBoundaryCardinal, SBoundarySplines>();
         boundaryData.tile = roomTile;
-        boundaryData.tileScale = tileScale;
-        if (NorthSide/*.JointType*/ == ETileJointType.None || NorthSide/*.JointType*/ == ETileJointType.Entrance || NorthSide/*.JointType*/ == ETileJointType.Exit)
+        boundaryData.tileScale = TileScale;
+        boundaryData.tileSize = TileSize;
+        if (NorthSide == ETileJointType.None || NorthSide == ETileJointType.Entrance || NorthSide == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
         }

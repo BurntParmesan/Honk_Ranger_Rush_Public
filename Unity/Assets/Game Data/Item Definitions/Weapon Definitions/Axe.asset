@@ -21,7 +21,7 @@ MonoBehaviour:
   rangeLength: 0
   damagePerHit: 10
   attackIntervalLength: 0
-  attackDuration: 0
+  attackDuration: 1
   cooldown: 0
   duration: 0
   switchingDelay: 1
@@ -30,3 +30,6 @@ MonoBehaviour:
   canBlock: 1
   interuptsAnimations: 0
   ammoPrefab: {fileID: 0}
+  equipedPosition: {x: 0, y: 0, z: 0}
+  equipedRotation: {x: 0, y: 0, z: 0}
+  equipedScale: {x: 1, y: 1, z: 1}

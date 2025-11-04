@@ -31,9 +31,26 @@
 // Ver 0.0.8: 26/10/2025: Michael Vogl
 // + Switched classColor to classType
 
+// Ver 0.0.9: 27/10/2025: Daniel Azevedo
+// + Added TODO in dash class and lowered cooldown for test
+// + Moved all dash stuff into dash class
+
+
+// Ver 0.0.10: 27/10/2025: Felix Turgeon
+// + Moved TriggerParryAttack from PlayerObject to this script
+// + Parry checking re-implemented in parry class Update function
+
+// Ver 0.0.11: 27/10/2025: Felix Turgeon
+// + Added starting weapon defined in PlayerClassScriptableObject
+
+// Ver 0.0.12: 01/11/2025: Felix Turgeon
+// + added call to parry effect controller in triggerParryAttack
+// + made parry knockback a bit less aggressive
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
+using System.Collections.Generic;
 
 public abstract class PlayerClass
 {
@@ -54,18 +71,19 @@ public abstract class PlayerClass
 
         if (scriptableClass != null)
         {
-            player.entityStats.health                  += scriptableClass.healthBoost;
-            player.entityStats.attackDamage            += scriptableClass.attackBoost;
-            player.entityStats.stamina                 += scriptableClass.staminaBoost;
-            player.entityStats.healthRegenRate         += scriptableClass.healthRegenRateBoost;
-            player.entityStats.staminaRegenRate        += scriptableClass.staminaRegenRateBoost;
-            player.entityStats.attackSpeed             += scriptableClass.attackSpeedBoost;
+            player.entityStats.health += scriptableClass.healthBoost;
+            player.entityStats.attackDamage += scriptableClass.attackBoost;
+            player.entityStats.stamina += scriptableClass.staminaBoost;
+            player.entityStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
+            player.entityStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
+            player.entityStats.attackSpeed += scriptableClass.attackSpeedBoost;
             player.entityStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
-            player.entityStats.movementSpeed           += scriptableClass.movementSpeedBoost;
-            player.entityStats.defence                 += scriptableClass.defenceBoost;
+            player.entityStats.movementSpeed += scriptableClass.movementSpeedBoost;
+            player.entityStats.defence += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
             classType = scriptableClass.classType;
+            player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
     public abstract void UseAbility();
@@ -77,64 +95,50 @@ public abstract class PlayerClass
 
 public class DashClass : PlayerClass
 {
-    public float dashDistance = 6.0f;
-    public float dashTimerCooldown = 1.0f;
+    private float dashDistance = 6.0f;
+    private float dashTimerCooldown = 0.0f;
     private float dashTimer = 0.0f;
 
     private LayerMask dashIgnoreMask;
-    
+
     public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
     }
-    
+
     public override void Update()
     {
 
     }
     public override void FixedUpdate()
     {
-        if (dashTimer > 0.0f)
-        {
-            dashTimer -= Time.fixedDeltaTime;
-        }
-        //Debug.Log("Dash Timer: " + dashTimer);
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * dashDistance;
-        if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
-        {
-            dashPosition = hit.point;
-        }
-        Debug.DrawLine(player.honkObject.transform.position, dashPosition, Color.red);
+        dashTimer -= Time.fixedDeltaTime;
     }
 
     public override void UseAbility()
     {
         Debug.Log("Use Dash Ability");
-        
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.PlayerForwardVector * player.honkObject.dashDistance;
-        if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.PlayerForwardVector, out hit, player.honkObject.dashDistance))
-        {
-            if (dashTimer <= 0.0f)
-            {
-                PlayerObject player = GameObject.FindFirstObjectByType<PlayerObject>();
 
-                if (Physics.Raycast(player.transform.position, player.PlayerForwardVector, out hit, dashDistance, dashIgnoreMask))
-                {
-                    dashPosition = hit.point;
-                }
-                if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-                {
-                    return;
-                }
-                // Teleport the player to the dash position
-                player.transform.position = dashPosition;
-                Debug.Log("Use Dash Ability");
-                dashTimer = dashTimerCooldown;
+        RaycastHit hit;
+        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
+
+        if (dashTimer <= 0.0f)
+        {
+            //TODO make this move to the closest available position
+            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
+            {
+                dashPosition = hit.point;
             }
+
+            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+            {
+                return;
+            }
+            // Teleport the player to the dash position
+            player.honkObject.transform.position = dashPosition;
+            Debug.Log("Use Dash Ability");
+            dashTimer = dashTimerCooldown;
         }
     }
 }
@@ -189,7 +193,7 @@ public class ParryClass : PlayerClass
     }
     public bool isParryActive = false;
     public bool canParry = false;
-    float parryWindowLength = 1.0f;
+    float parryWindowLength = 0.25f;
     float parryTimer = 0.0f;
 
     float parryCooldownLength = 2.0f;
@@ -205,6 +209,28 @@ public class ParryClass : PlayerClass
                 isParryActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
+            }
+            else
+            {
+                List<DamageData> damageToRemove = new List<DamageData>();
+                if(player.entityStats.activeAttacks != null)
+                {
+                    foreach (DamageData attack in player.entityStats.activeAttacks)
+                    {
+                        
+                        TriggerParryAttack(attack);
+                        damageToRemove.Add(attack);
+                    }
+                    //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
+                    if (damageToRemove.Count > 0)
+                    {
+                        foreach (DamageData removeMe in damageToRemove)
+                        {
+                            player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                        }
+                    }
+                }
+               
             }
         }
         else
@@ -229,11 +255,27 @@ public class ParryClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Used Parry Ability");
-        if(canParry)
+        if (canParry)
         {
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
         }
+    }
+
+    public void TriggerParryAttack(DamageData data)
+    {
+        Debug.Log("Get Parried Bozo");
+        //trigger parry effect here
+        //this isn't the best approach, but it works for the time being
+        GameObject.FindAnyObjectByType<ParryEffectController>()?.TriggerEffect(data.attackOrigin.Owner);
+
+        //push back a lil bit
+        Vector3 playerForward = player.honkObject.transform.forward;
+        data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 200.0f);
+        //send the attack back
+        //do I need to switch the sources n stuff?
+        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
+        
     }
 }
