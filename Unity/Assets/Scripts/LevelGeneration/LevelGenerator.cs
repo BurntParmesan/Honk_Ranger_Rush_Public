@@ -4,6 +4,7 @@ using Palmmedia.ReportGenerator.Core.Parser.Analysis;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -144,6 +145,8 @@ using static UnityEngine.UI.GridLayoutGroup;
 //
 // Ver 0.32: 03/11/2025: Samuel Hogan
 // + Filled in GenerateMidLevelRoom, yet to test
+// + added null check for levelData, only gets new data if it does not have a levelData set already
+// + added UnityEngine. before each instance of Random.Range as they suddenly became ambiguous
 //
 //TODO boss terrain
 public struct SBranch
@@ -240,7 +243,10 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        levelData = SelectLevelDataScriptableObject(nodeType);
+        if (levelData == null) // only if levelData has not already been set
+        {
+            levelData = SelectLevelDataScriptableObject(nodeType);
+        }
         currentLevelType = nodeType;
         currentBiome = biome;
         if (levelData != null)
@@ -438,26 +444,26 @@ public class LevelGenerator : MonoBehaviour
 
         do
         {
-            m_numberOfTiles = Random.Range((int)m_minTileCount, (int)m_maxTileCount + 1);
+            m_numberOfTiles = UnityEngine.Random.Range((int)m_minTileCount, (int)m_maxTileCount + 1);
 
 
             if (m_maxTurnCount > m_numberOfTiles)
             {
-                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_numberOfTiles + 1);
+                m_numberOfTurns = UnityEngine.Random.Range((int)m_minTurnCount, (int)m_numberOfTiles + 1);
             }
             else
             {
-                m_numberOfTurns = Random.Range((int)m_minTurnCount, (int)m_maxTurnCount + 1);
+                m_numberOfTurns = UnityEngine.Random.Range((int)m_minTurnCount, (int)m_maxTurnCount + 1);
             }
 
 
             if (m_maxBranchCount > m_numberOfTiles * 2)
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)(m_numberOfTiles + 1) * 2);
+                m_numberOfBranches = UnityEngine.Random.Range((int)m_minBranchCount, (int)(m_numberOfTiles + 1) * 2);
             }
             else
             {
-                m_numberOfBranches = Random.Range((int)m_minBranchCount, (int)m_maxBranchCount + 1);
+                m_numberOfBranches = UnityEngine.Random.Range((int)m_minBranchCount, (int)m_maxBranchCount + 1);
             }
 
 
@@ -564,23 +570,15 @@ public class LevelGenerator : MonoBehaviour
         }
 
 
+        int midLevelErrorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 5, 3, 3, 1, 1);
 
-
+        //Debug.Log("mid level room generation error: " + midLevelErrorCode);
 
         // generate a path that does not overlap with itself
 
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
 
 
-
-
-        //if (temp_fixedExitTile)
-        //{
-        //    path[length - 1] = ETileType.Exit;
-        //}
-
-
-        // instantiate Tiles
         Vector2Int pos = new Vector2Int((m_numberOfTiles + 1) / 2, (m_numberOfTiles + 1) / 2); // start position on map
         //LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
 
@@ -593,6 +591,8 @@ public class LevelGenerator : MonoBehaviour
 
         for (int outer = 0; outer < branches.Count; outer++)
         {
+            int bp = 1;
+            bp++;
             for (int inner = 0; inner < branches[outer].tiles.Count; inner++)
             {
                 level.AddTile(branches[outer].tiles[inner].GetMapXPos(), branches[outer].tiles[inner].GetMapZPos(), branches[outer].tiles[inner]);
@@ -748,7 +748,7 @@ public class LevelGenerator : MonoBehaviour
             }
             float turnOdds = numTrues * 100.0f / (numTrues + numFalses);
 
-            float turnRand = Random.Range(1.0f, 100.0f);
+            float turnRand = UnityEngine.Random.Range(1.0f, 100.0f);
 
             if (turnRand <= turnOdds)
             {
@@ -863,13 +863,13 @@ public class LevelGenerator : MonoBehaviour
                         {
                             case ETileJointDirection.East:
                                 {
-                                    float randValue = Random.Range(0.0f, 1.0f);
+                                    float randValue = UnityEngine.Random.Range(0.0f, 1.0f);
                                     checkLeftFirst = randValue <= ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                             case ETileJointDirection.West:
                                 {
-                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    checkLeftFirst = UnityEngine.Random.Range(0.0f, 1.0f) > ((emergencyStraightNorth) ? 100 : favourNorth); // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                         }
@@ -877,7 +877,7 @@ public class LevelGenerator : MonoBehaviour
                     }
                     else
                     {
-                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                        checkLeftFirst = UnityEngine.Random.Range(0, 100) % 2 == 0;
                     }
 
                     for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
@@ -1062,14 +1062,14 @@ public class LevelGenerator : MonoBehaviour
     public bool CacheBranchOffOf(ref Level level, ref SBranch newBranch, ETileJointDirection direction, ref SBranch parentBranch, int originTileIndex)
     {
 
-        int numberOfTiles = Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
+        int numberOfTiles = UnityEngine.Random.Range((int)m_minBranchLength, (int)m_maxBranchLength + 1);
 
 
         // randomize number of turns
         int branchStraights;
         int branchCorners;
 
-        branchCorners = Random.Range((int)m_minBranchTurnCount, Mathf.Min((int)m_maxBranchTurnCount, numberOfTiles) + 1);
+        branchCorners = UnityEngine.Random.Range((int)m_minBranchTurnCount, Mathf.Min((int)m_maxBranchTurnCount, numberOfTiles) + 1);
 
         branchStraights = numberOfTiles - branchCorners;
 
@@ -1111,20 +1111,20 @@ public class LevelGenerator : MonoBehaviour
                         {
                             case ETileJointDirection.East:
                                 {
-                                    float randValue = Random.Range(0.0f, 1.0f);
+                                    float randValue = UnityEngine.Random.Range(0.0f, 1.0f);
                                     checkLeftFirst = randValue <= favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                             case ETileJointDirection.West:
                                 {
-                                    checkLeftFirst = Random.Range(0.0f, 1.0f) > favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
+                                    checkLeftFirst = UnityEngine.Random.Range(0.0f, 1.0f) > favourNorth; // if too many iterations have been attempted, favourNorth is replaced with 100 so that the path will always go north if it can
                                     break;
                                 }
                         }
                     }
                     else
                     {
-                        checkLeftFirst = Random.Range(0, 100) % 2 == 0;
+                        checkLeftFirst = UnityEngine.Random.Range(0, 100) % 2 == 0;
                     }
 
                     for (int dir = 0; dir < 2; dir++) // check two directions, randomize which is checked first
@@ -1401,7 +1401,7 @@ public class LevelGenerator : MonoBehaviour
         {
             SWindStreamData windStreamData = new SWindStreamData();
             windStreamData.windStreamPrefab = levelGeneratorPrefabs.windStreamPrefab;
-            windStreamData.speed = Random.Range(2f, 4f); ;
+            windStreamData.speed = UnityEngine.Random.Range(2f, 4f); ;
             windStreamList.Add(windStreamData);
         }
         //create spline and knots along the cirtical path
@@ -1424,9 +1424,9 @@ public class LevelGenerator : MonoBehaviour
                 foreach (var spline in splineContainer.Splines)
                 {
                     Vector3 windPos = new Vector3();
-                    windPos.x = Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
-                    windPos.z = Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
-                    windPos.y = Random.Range(2, 4);
+                    windPos.x = UnityEngine.Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
+                    windPos.z = UnityEngine.Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
+                    windPos.y = UnityEngine.Random.Range(2, 4);
                     spline.Add(new BezierKnot(windPos));
                 }
 
@@ -1557,11 +1557,11 @@ public class LevelGenerator : MonoBehaviour
 
         if (startTileXPosInRoom == -1)
         {
-            startTileXPosInRoom = Random.Range(0, width + 1);
+            startTileXPosInRoom = UnityEngine.Random.Range(0, width + 1);
         }
         if (startTileZPosInRoom == -1)
         {
-            startTileZPosInRoom = Random.Range(0, length + 1);
+            startTileZPosInRoom = UnityEngine.Random.Range(0, length + 1);
         }
 
         // initialize values that will be used
@@ -1569,30 +1569,52 @@ public class LevelGenerator : MonoBehaviour
 
         Vector2Int exitTilePos = new Vector2Int(int.MaxValue, int.MaxValue);
 
-        Vector2Int startTilePos = new Vector2Int(branchOfRoom.tiles[tileIndex].GetMapXPos(), branchOfRoom.tiles[tileIndex].GetMapZPos());
+        Vector2Int startTilePos = new Vector2Int(branchOfRoom.tiles[tileIndex - 1].GetMapXPos(), branchOfRoom.tiles[tileIndex - 1].GetMapZPos());
 
 
-        bool entranceFound = false;
-        bool exitFound = false;
+        //bool entranceFound = false;
+        //bool exitFound = false;
 
-        // find entrance and exit tiles
-        for (int i = 0; i < level.Tiles.Count; i++)
+        int criticalPathIndex = -1;
+
+        for (int i = 0; i < branches.Count; i++)
         {
-            if (level.Tiles[i].GetTileType() == ETileType.Entrance)
+            if (branches[i].isCriticalPath)
             {
-                entranceTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
-                entranceFound = true;
-            }
-            else if (level.Tiles[i].GetTileType() == ETileType.Exit)
-            {
-                exitTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
-                exitFound = true;
-            }
-            if (entranceFound && exitFound)
-            {
+                criticalPathIndex = i;
                 break;
             }
         }
+
+
+        // find entrance and exit tiles
+        //for (int i = 0; i < branches[criticalPathIndex].tiles.Count; i++)
+        //{
+        //    if (branches[criticalPathIndex].tiles[i].GetTileType() == ETileType.Entrance)
+        //    {
+        //        entranceTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
+        //        entranceFound = true;
+        //    }
+        //    else if (branches[criticalPathIndex].tiles[i].GetTileType() == ETileType.Exit)
+        //    {
+        //        exitTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
+        //        exitFound = true;
+        //    }
+        //    if (entranceFound && exitFound)
+        //    {
+        //        break;
+        //    }
+        //}
+
+        // set to the position of the first tile on the critical path
+        entranceTilePos = new Vector2Int(branches[criticalPathIndex].tiles[0].GetMapXPos(), branches[criticalPathIndex].tiles[0].GetMapZPos());
+
+        // set to the position of the alst tile on the critical path
+        exitTilePos = new Vector2Int(branches[criticalPathIndex].tiles[branches[criticalPathIndex].tiles.Count - 1].GetMapXPos(), branches[criticalPathIndex].tiles[branches[criticalPathIndex].tiles.Count - 1].GetMapZPos());
+
+
+
+
 
         // ensure tile positions were found correctly
         if (entranceTilePos.x == int.MaxValue || exitTilePos.x == int.MaxValue) // entrance and exit tiles were not found
@@ -1613,7 +1635,7 @@ public class LevelGenerator : MonoBehaviour
 
         Vector2Int roomBottomLeft = new Vector2Int(startTilePos.x - left, startTilePos.y - down);
 
-        Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y = up);
+        Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y + up);
 
 
         if (entranceTilePos.x >= roomBottomLeft.x && entranceTilePos.x <= roomTopRight.x && entranceTilePos.y >= roomBottomLeft.y && entranceTilePos.y <= roomTopRight.y)
@@ -1629,16 +1651,32 @@ public class LevelGenerator : MonoBehaviour
 
         SBranch newBranch = new SBranch();
 
+        newBranch.isCriticalPath = false;
+        newBranch.turns = new List<bool>();
+        newBranch.branchPositions = new List<bool>();
+        newBranch.tiles = new List<LevelTile>();
+
 
         for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
         {
             for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
             {
-                LevelTile newTile;
+                LevelTile newTile = new LevelTile();
+                int specificBranch = -1;
                 int overlappedIndex = -1;
-                if (level.CheckPosition(x, y))
+                if (level.CheckPosition(x, y) == false)
                 {
-                    overlappedIndex = level.GetTileIndexAtPosition(x, y);
+                    specificBranch = -1;
+                    for (int b = 0; b < branches.Count; b++)
+                    {
+                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, y);
+                        if (tempIndex != -1)
+                        {
+                            overlappedIndex = tempIndex;
+                            specificBranch = b;
+                            break;
+                        }
+                    }
                     if (overlappedIndex == -1)
                     {
                         return 6; // something very strange occured, likely an error in GetTileIndexAtPosition()
@@ -1646,13 +1684,13 @@ public class LevelGenerator : MonoBehaviour
                     else
                     {
                         // override the existing tile
-                        newTile = level.Tiles[overlappedIndex];
+                        newTile.SetTile(branches[specificBranch].tiles[overlappedIndex]);
                     }
                 }
                 else
                 {
                     // place a new tile
-                    newTile = new LevelTile();
+                    //newTile = new LevelTile();
                 }
 
                 newTile.SetTileType(ETileType.Room);
@@ -1661,6 +1699,9 @@ public class LevelGenerator : MonoBehaviour
                 newTile.SetEastSide(ETileJointType.RoomToRoom);
                 newTile.SetSouthSide(ETileJointType.RoomToRoom);
                 newTile.SetWestSide(ETileJointType.RoomToRoom);
+
+                newTile.SetMapXPos(x);
+                newTile.SetMapZPos(y);
 
                 if (x == roomBottomLeft.x)
                 {
@@ -1683,55 +1724,100 @@ public class LevelGenerator : MonoBehaviour
                     newTile.SetNorthSide(ETileJointType.None);
                 }
                 // only add to the new branch if the tile was created new and not overwritten
-                if (overlappedIndex != -1)
+                if (overlappedIndex == -1)
                 {
                     newBranch.tiles.Add(newTile);
                 }
                 else
                 {
-                    level.Tiles[overlappedIndex].SetTile(newTile);
+                    branches[specificBranch].tiles[overlappedIndex].SetTile(newTile);
                 }
             }
         }
+
+        branches.Add(newBranch); // add the new branch here because it will be checked
+
 
         // set adjacent tiles on bottom and top row appropriately along with tiles on the bottom and top row
         for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
         {
             // set tiles along bottom row
-            if (level.CheckPosition(x, roomBottomLeft.y - 1))
+            if (level.CheckPosition(x, roomBottomLeft.y - 1) == false)
             {
                 // there is a tile adjacent to the room
-                int targetIndex = level.GetTileIndexAtPosition(x, roomBottomLeft.y - 1);
+                int targetIndex = -1;
+                int specificBranch = -1;
+                for (int b = 0; b < branches.Count; b++)
+                {
+                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y - 1);
+                    if (tempIndex != -1)
+                    {
+                        targetIndex = tempIndex;
+                        specificBranch = b;
+                        break;
+                    }
+                }
+
+                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
                 if (targetIndex != -1)
                 {
-                    level.Tiles[targetIndex].SetNorthSide(ETileJointType.TileToRoom);
-                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    branches[specificBranch].tiles[targetIndex].SetNorthSide(ETileJointType.TileToRoom);
+
+                    // find the "location" of the corresponding tile, it might be on a different branch
+                    int counterpartIndex = -1;
+                    specificBranch = -1;
+                    for (int b = 0; b < branches.Count; b++)
                     {
-                        if (newBranch.tiles[i].GetMapXPos() == x && newBranch.tiles[i].GetMapZPos() == roomBottomLeft.y)
+                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
+                        if (tempIndex != -1)
                         {
-                            newBranch.tiles[i].SetSouthSide(ETileJointType.RoomToTile);
+                            counterpartIndex = tempIndex;
+                            specificBranch = b;
                             break;
                         }
                     }
+
+                    branches[specificBranch].tiles[counterpartIndex].SetSouthSide(ETileJointType.RoomToTile);
                 }
             }
 
             // set tiles along the top row
-            if (level.CheckPosition(x, roomTopRight.y + 1))
+            if (level.CheckPosition(x, roomTopRight.y + 1) == false)
             {
                 // there is a tile adjacent to the room
-                int targetIndex = level.GetTileIndexAtPosition(x, roomTopRight.y + 1);
+                int targetIndex = -1;
+                int specificBranch = -1;
+                for (int b = 0; b < branches.Count; b++)
+                {
+                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y + 1);
+                    if (tempIndex != -1)
+                    {
+                        targetIndex = tempIndex;
+                        specificBranch = b;
+                        break;
+                    }
+                }
+
+                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
                 if (targetIndex != -1)
                 {
-                    level.Tiles[targetIndex].SetSouthSide(ETileJointType.TileToRoom);
-                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    branches[specificBranch].tiles[targetIndex].SetSouthSide(ETileJointType.TileToRoom);
+
+                    // find the "location" of the corresponding tile, it might be on a different branch
+                    int counterpartIndex = -1;
+                    specificBranch = -1;
+                    for (int b = 0; b < branches.Count; b++)
                     {
-                        if (newBranch.tiles[i].GetMapXPos() == x && newBranch.tiles[i].GetMapZPos() == roomTopRight.y)
+                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
+                        if (tempIndex != -1)
                         {
-                            newBranch.tiles[i].SetNorthSide(ETileJointType.RoomToTile);
+                            counterpartIndex = tempIndex;
+                            specificBranch = b;
                             break;
                         }
                     }
+
+                    branches[specificBranch].tiles[counterpartIndex].SetNorthSide(ETileJointType.RoomToTile);
                 }
             }
         }
@@ -1741,47 +1827,101 @@ public class LevelGenerator : MonoBehaviour
         // set adjacent tiles on left and right column appropriately along with tiles on the left and right column
         for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
         {
-            // set tiles along bottom row
-            if (level.CheckPosition(roomBottomLeft.x - 1, y))
+            // set tiles along left column
+            if (level.CheckPosition(roomBottomLeft.x - 1, y) == false)
             {
                 // there is a tile adjacent to the room
-                int targetIndex = level.GetTileIndexAtPosition(roomBottomLeft.x - 1, y);
+                int targetIndex = -1;
+                int specificBranch = -1;
+                for (int b = 0; b < branches.Count; b++)
+                {
+                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x - 1, y);
+                    if (tempIndex != -1)
+                    {
+                        targetIndex = tempIndex;
+                        specificBranch = b;
+                        break;
+                    }
+                }
+
+                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
                 if (targetIndex != -1)
                 {
-                    level.Tiles[targetIndex].SetEastSide(ETileJointType.TileToRoom);
-                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    branches[specificBranch].tiles[targetIndex].SetEastSide(ETileJointType.TileToRoom);
+
+                    // find the "location" of the corresponding tile, it might be on a different branch
+                    int counterpartIndex = -1;
+                    specificBranch = -1;
+                    for (int b = 0; b < branches.Count; b++)
                     {
-                        if (newBranch.tiles[i].GetMapXPos() == roomBottomLeft.x && newBranch.tiles[i].GetMapZPos() == y)
+                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
+                        if (tempIndex != -1)
                         {
-                            newBranch.tiles[i].SetWestSide(ETileJointType.RoomToTile);
+                            counterpartIndex = tempIndex;
+                            specificBranch = b;
                             break;
                         }
                     }
+
+                    branches[specificBranch].tiles[counterpartIndex].SetWestSide(ETileJointType.RoomToTile);
                 }
             }
 
-            // set tiles along the top row
-            if (level.CheckPosition(roomTopRight.x + 1, y))
+            // set tiles along the right column
+            if (level.CheckPosition(roomBottomLeft.x + 1, y) == false)
             {
                 // there is a tile adjacent to the room
-                int targetIndex = level.GetTileIndexAtPosition(roomTopRight.x + 1, y);
+                int targetIndex = -1;
+                int specificBranch = -1;
+                for (int b = 0; b < branches.Count; b++)
+                {
+                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x + 1, y);
+                    if (tempIndex != -1)
+                    {
+                        targetIndex = tempIndex;
+                        specificBranch = b;
+                        break;
+                    }
+                }
+
+                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
                 if (targetIndex != -1)
                 {
-                    level.Tiles[targetIndex].SetWestSide(ETileJointType.TileToRoom);
-                    for (int i = 0; i < newBranch.tiles.Count; i++)
+                    branches[specificBranch].tiles[targetIndex].SetWestSide(ETileJointType.TileToRoom);
+
+                    // find the "location" of the corresponding tile, it might be on a different branch
+                    int counterpartIndex = -1;
+                    specificBranch = -1;
+                    for (int b = 0; b < branches.Count; b++)
                     {
-                        if (newBranch.tiles[i].GetMapXPos() == roomTopRight.x && newBranch.tiles[i].GetMapZPos() == y)
+                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
+                        if (tempIndex != -1)
                         {
-                            newBranch.tiles[i].SetEastSide(ETileJointType.RoomToTile);
+                            counterpartIndex = tempIndex;
+                            specificBranch = b;
                             break;
                         }
                     }
+
+                    branches[specificBranch].tiles[counterpartIndex].SetEastSide(ETileJointType.RoomToTile);
                 }
             }
         }
 
-        branches.Add(newBranch);
 
         return 0;
     }
+
+    int GetIndexOfTileInBranchAtPosition(SBranch branch, int x, int y)
+    {
+        for (int i = 0; i < branch.tiles.Count; i++)
+        {
+            if (branch.tiles[i].GetMapXPos() == x && branch.tiles[i].GetMapZPos() == y)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
 }

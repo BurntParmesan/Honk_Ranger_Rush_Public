@@ -59,6 +59,10 @@ using UnityEngine;
 // Ver. 0.14: 27/10/2025: Filipe Botelho
 // + CalculatePrefabSize to calculate the tile size vs manualy entering the value
 //
+// Ver. 0.15: 03/11/2025: Samuel Hogan
+// + added check for Room TileType in ChooseLevelTIlePrefab
+//
+
 public class LevelTileSelector : MonoBehaviour
 {
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
@@ -118,6 +122,11 @@ public class LevelTileSelector : MonoBehaviour
                     forceObjectToSpawn = true;
                     objectToSpawn = LevelExitPrefab;
                     levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestExitTile;
+                    break;
+                }
+            case ETileType.Room:
+                {
+                    levelTilePrefab = RoomTilePrefab;
                     break;
                 }
         }

@@ -265,15 +265,17 @@ public class Level : MonoBehaviour
     //    //}
     //}
 
-    public int GetTileIndexAtPosition(int x , int y)
-    {
-        for (int i = 0; i < Tiles.Count; i++)
-        {
-            if (Tiles[i].GetMapXPos() == x && Tiles[i].GetMapZPos() == y)
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
+    //public int GetTileIndexAtPosition(int x , int y)
+    //{
+    //    x += TileSpaceCacheRootSize / 2;
+    //    y += TileSpaceCacheRootSize / 2;
+    //    for (int i = 0; i < Tiles.Count; i++)
+    //    {
+    //        if (Tiles[i].GetMapXPos() == x && Tiles[i].GetMapZPos() == y)
+    //        {
+    //            return i;
+    //        }
+    //    }
+    //    return -1;
+    //}
 }
