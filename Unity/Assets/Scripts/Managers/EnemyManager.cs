@@ -174,7 +174,7 @@ public class EnemyManager : MonoBehaviour
             }
         }
 
-        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyCoveragePercentage / 100)), maxTotalDanger);
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyMinCoveragePercentage / 100)), maxTotalDanger * (enemyData.enemyMaxCoveragePercentage / 100));
 
         int getMeOut = 0;
 

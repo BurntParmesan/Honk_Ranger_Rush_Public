@@ -50,6 +50,13 @@ using UnityEngine.UIElements;
 // +Attack trigger now creates temporary collider at the beginning of the attack
 // +New collider is defined by the given range of the weapon
 // +Swing weapons produce a wider collider horizontally, jab weapons get more distance forwards
+//
+// Ver. 0.10: 01/11/25: Thomas Rozon
+// + Wrote an if statement for when the target is not null in use method and added the logic
+//
+// Ver. 0.11: 02/11/25: Thomas Rozon
+// + Checks if the weapon holder is an enemy. Then only damages the player
+// + Added null check for honkEntity when changing animation
 
 
 public class WeaponInstance : ItemInstance
@@ -268,8 +275,11 @@ public class WeaponInstance : ItemInstance
 
             attackTimer = 0;
             //TODO: trigger attack animation
-            honkObject.myAnimator.SetBool("Charging", false);
-            honkObject.myAnimator.SetTrigger("Attacking");
+            if (honkObject)
+            {
+                honkObject.myAnimator.SetBool("Charging", false);
+                honkObject.myAnimator.SetTrigger("Attacking");
+            }
         }
         else if (newState == EWeaponState.Resting)
         {
@@ -321,8 +331,24 @@ public class WeaponInstance : ItemInstance
             //rightSide = attackPoint + (weaponHolder.honkObject.transform.right * halfExtents.x);
             //Debug.DrawLine(leftSide, rightSide, Color.blue, 5.0f);
 
+            if (target)
+            {
+                Vector3 attackDirection = target.transform.position - attackPoint;
+                attackDirection.Normalize();
+                Vector3 attackEndPoint = attackDirection * weaponDefinition.rangeLength;
+                attackEndPoint += attackPoint;
+                halfExtents.y = attackEndPoint.magnitude * 0.5f;
 
-            hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+                hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+                Debug.DrawLine(attackPoint, attackEndPoint, Color.white, 15.0f);
+            }
+
+            else
+            {
+                hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+                Debug.DrawLine(attackPoint, halfExtents);
+            }
+            
 
             if (hitObject == null) { return; }
 
@@ -333,13 +359,22 @@ public class WeaponInstance : ItemInstance
             {
                 if (hit.gameObject != weaponHolder.honkObject.gameObject)
                 {
-                    if(hit.gameObject != this.honkObject)
+                    if(hit.gameObject == this.honkObject)
                     {
-                        break;
+                        continue;
                     }
 
                     validHit = hit.gameObject.GetComponent<HonkObject>();
-                    if (validHit)
+
+                    if(validHit && weaponHolder.honkObject.honkEntity is EnemyInstance)
+                    {
+                        if(validHit.honkEntity is PlayerInstance)
+                        {
+                            validHit.honkEntity.ReceiveAttack(currentAttackData);
+                        }
+                    }
+                    
+                    else if (validHit)
                     {
                         validHit.honkEntity.ReceiveAttack(currentAttackData);
                     }

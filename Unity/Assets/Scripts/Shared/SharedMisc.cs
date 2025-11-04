@@ -164,11 +164,11 @@ namespace StatList
             {
                 switch (type)
                 {
-                    case (EPlayerClassType.Dash):       return Color.red;
-                    case (EPlayerClassType.Shield):     return Color.green;
-                    case (EPlayerClassType.Stealth):    return Color.blue;
-                    case (EPlayerClassType.Parry):      return Color.purple;
-                    default:                            return Color.white;
+                    case (EPlayerClassType.Dash): return Color.red;
+                    case (EPlayerClassType.Shield): return Color.green;
+                    case (EPlayerClassType.Stealth): return Color.blue;
+                    case (EPlayerClassType.Parry): return Color.purple;
+                    default: return Color.white;
                 }
             }
         }
@@ -180,21 +180,21 @@ namespace StatList
             {
                 switch (type)
                 {
-                    case (EPlayerClassType.Dash):       return typeof(DashClass);
-                    case (EPlayerClassType.Shield):     return typeof(ShieldClass);
-                    case (EPlayerClassType.Stealth):    return typeof(StealthClass);
-                    case (EPlayerClassType.Parry):      return typeof(ParryClass);
-                    default:                            return typeof(void);
+                    case (EPlayerClassType.Dash): return typeof(DashClass);
+                    case (EPlayerClassType.Shield): return typeof(ShieldClass);
+                    case (EPlayerClassType.Stealth): return typeof(StealthClass);
+                    case (EPlayerClassType.Parry): return typeof(ParryClass);
+                    default: return typeof(void);
                 }
             }
         }
 
-        public enum EPlayerClassType 
-        { 
-            Dash, 
-            Shield, 
-            Stealth, 
-            Parry 
+        public enum EPlayerClassType
+        {
+            Dash,
+            Shield,
+            Stealth,
+            Parry
         }
     }
 
@@ -216,53 +216,66 @@ namespace StatList
         private int _staminaRegenRate;
 
         //Stats
-        public int attackDamage                 { get { return _attackDamage; } set { _attackDamage = value; } }                        //The player's damage multiplier in game
-        public int attackExtraDamage            { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }              //The player's extra damage on top of base damage at runtime
-        public int attackSpeed                  { get { return _attackSpeed; } set { _attackSpeed = value; } }                          //Scalar for how fast the player's attacks happen
-        public int attackCriticalHitChance      { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }  //Chance out of 100 the player will score a critical hit
-        public int defence                      { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
-        public int health                       { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
-        public int healthMax                    { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
-        public int healthExtra                  { get { return _healthExtra; } set { _healthExtra = value; } }                          //The player's extra health on top of base health at runtime
-        public int healthRegenRate              { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                  //How fast the player's health regenerates in game
-        public int movementSpeed                { get { return _movementSpeed; } set { _movementSpeed = value; } }                      //The player's speed multiplier in game
-        public int stamina                      { get { return _stamina; } set { _stamina = value; } }                                  //The player's current stamina in game
-        public int staminaMax                   { get { return _staminaMax; } set { _staminaMax = value; } }                            //The player's maximum stamina at runtime
-        public int staminaRegenRate             { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                //How fast the player's stamina regernates in game
+        [SerializeField]
+        public int attackDamage { get { return _attackDamage; } set { _attackDamage = value; } }                        //The player's damage multiplier in game
+        [SerializeField]
+        public int attackExtraDamage { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }              //The player's extra damage on top of base damage at runtime
+        [SerializeField]
+        public int attackSpeed { get { return _attackSpeed; } set { _attackSpeed = value; } }                          //Scalar for how fast the player's attacks happen
+        [SerializeField]
+        public int attackCriticalHitChance { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }  //Chance out of 100 the player will score a critical hit
+        [SerializeField]
+        public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
+        [SerializeField]
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
+        [SerializeField]
+        public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
+        [SerializeField]
+        public int healthExtra { get { return _healthExtra; } set { _healthExtra = value; } }                          //The player's extra health on top of base health at runtime
+        [SerializeField]
+        public int healthRegenRate { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                  //How fast the player's health regenerates in game
+        [SerializeField]
+        public int movementSpeed { get { return _movementSpeed; } set { _movementSpeed = value; } }                      //The player's speed multiplier in game
+        [SerializeField]
+        public int stamina { get { return _stamina; } set { _stamina = value; } }                                  //The player's current stamina in game
+        [SerializeField]
+        public int staminaMax { get { return _staminaMax; } set { _staminaMax = value; } }                            //The player's maximum stamina at runtime
+        [SerializeField]
+        public int staminaRegenRate { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                //How fast the player's stamina regernates in game
 
         //Other variables for entities to keep track of
-        public List<DamageData> activeAttacks   { get; set; } = new List<DamageData>();
+        public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
 
         //Default constructor
         public EntityStats(
-            int startAttackDamage                       = PlayerDefaultStats.baseAttackDamage, 
-            int startAttackExtraDamage                  = PlayerDefaultStats.baseAttackExtraDamage, 
-            int startAttackSpeed                        = PlayerDefaultStats.baseAttackSpeed, 
-            int startCriticalHitChance                  = PlayerDefaultStats.baseAttackCritChance,
-            int startDefence                            = PlayerDefaultStats.baseDefence, 
-            int startHealth                             = PlayerDefaultStats.baseHealthMax, 
-            int startHealthMax                          = PlayerDefaultStats.baseHealthMax, 
-            int startHealthExtra                        = PlayerDefaultStats.baseHealthExtra, 
-            int startHealthRegenRate                    = PlayerDefaultStats.baseHealthRegenRate, 
-            int startMovementSpeed                      = PlayerDefaultStats.baseMovementSpeed, 
-            int startStamina                            = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaMax                         = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaRegenRate                   = PlayerDefaultStats.baseStaminaRegenRate
+            int startAttackDamage = PlayerDefaultStats.baseAttackDamage,
+            int startAttackExtraDamage = PlayerDefaultStats.baseAttackExtraDamage,
+            int startAttackSpeed = PlayerDefaultStats.baseAttackSpeed,
+            int startCriticalHitChance = PlayerDefaultStats.baseAttackCritChance,
+            int startDefence = PlayerDefaultStats.baseDefence,
+            int startHealth = PlayerDefaultStats.baseHealthMax,
+            int startHealthMax = PlayerDefaultStats.baseHealthMax,
+            int startHealthExtra = PlayerDefaultStats.baseHealthExtra,
+            int startHealthRegenRate = PlayerDefaultStats.baseHealthRegenRate,
+            int startMovementSpeed = PlayerDefaultStats.baseMovementSpeed,
+            int startStamina = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaMax = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate
             )
         {
-            attackDamage                                = startAttackDamage;
-            attackExtraDamage                           = startAttackExtraDamage;
-            attackSpeed                                 = startAttackSpeed;
-            attackCriticalHitChance                     = startCriticalHitChance;
-            defence                                     = startDefence;
-            health                                      = startHealth;
-            healthMax                                   = startHealthMax;
-            healthExtra                                 = startHealthExtra;
-            healthRegenRate                             = startHealthRegenRate;
-            movementSpeed                               = startMovementSpeed;
-            stamina                                     = startStamina;
-            staminaMax                                  = startStaminaMax;
-            staminaRegenRate                            = startStaminaRegenRate;
+            attackDamage = startAttackDamage;
+            attackExtraDamage = startAttackExtraDamage;
+            attackSpeed = startAttackSpeed;
+            attackCriticalHitChance = startCriticalHitChance;
+            defence = startDefence;
+            health = startHealth;
+            healthMax = startHealthMax;
+            healthExtra = startHealthExtra;
+            healthRegenRate = startHealthRegenRate;
+            movementSpeed = startMovementSpeed;
+            stamina = startStamina;
+            staminaMax = startStaminaMax;
+            staminaRegenRate = startStaminaRegenRate;
 
             activeAttacks = new List<DamageData>();
         }
@@ -298,17 +311,17 @@ namespace StatList
     }
     public static class PlayerDefaultStats
     {
-        public const int baseAttackDamage               = 100;//Scalar for the player's base damage at a baseline of 100%
-        public const int baseAttackExtraDamage          = 0  ;//The player's extra damage on top of base damage as a full number
-        public const int baseAttackSpeed                = 100;//Scalar for the player's attack speed at a baseline of 100%
-        public const int baseAttackCritChance           = 30 ;//Chance out of 100% that the player will land a critical hit
-        public const int baseDefence                    = 100;//Scalar for the player's base defense at a baseline of 100%
-        public const int baseHealthMax                  = 100;//Scalar for the player's maximum health at a baseline of 100%
-        public const int baseHealthExtra                = 0  ;//The player's extra health on top of base health as a full number
-        public const int baseHealthRegenRate            = 100;//Scalar for the speed at which the player's health regenerates at a baseline of 100%
-        public const int baseMovementSpeed              = 100;//Scalar for the player's movement speed at a baseline of 100%
-        public const int baseStaminaMax                 = 100;//The player's maximum stamina at runtime
-        public const int baseStaminaRegenRate           = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+        public const int baseAttackDamage = 100;//Scalar for the player's base damage at a baseline of 100%
+        public const int baseAttackExtraDamage = 0;//The player's extra damage on top of base damage as a full number
+        public const int baseAttackSpeed = 100;//Scalar for the player's attack speed at a baseline of 100%
+        public const int baseAttackCritChance = 30;//Chance out of 100% that the player will land a critical hit
+        public const int baseDefence = 100;//Scalar for the player's base defense at a baseline of 100%
+        public const int baseHealthMax = 100;//Scalar for the player's maximum health at a baseline of 100%
+        public const int baseHealthExtra = 0;//The player's extra health on top of base health as a full number
+        public const int baseHealthRegenRate = 100;//Scalar for the speed at which the player's health regenerates at a baseline of 100%
+        public const int baseMovementSpeed = 100;//Scalar for the player's movement speed at a baseline of 100%
+        public const int baseStaminaMax = 100;//The player's maximum stamina at runtime
+        public const int baseStaminaRegenRate = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
     }
 
     [System.Serializable]
@@ -327,19 +340,20 @@ namespace ItemsGeneric
     [System.Serializable]
     public enum EItemType
     {
-        None, 
+        None,
         Generic,
         Weapon,
         Consumable
     }
 
     // Range Type, can add more if needed
-    [System.Serializable] public enum EWeaponRangeType
+    [System.Serializable]
+    public enum EWeaponRangeType
     {
-        Unknown     = 0,
-        Jab         = 1,    //ie. brass knuckles, knives. direct hits. high risk high reward
-        Swing       = 2,    //hatchets, swords, street signs. knockback and range is nice but not as powerful
-        Ranged      = 3,    //guns, bows, rocks. ejecting anything from your inventory temporarily gives it this property.
+        Unknown = 0,
+        Jab = 1,    //ie. brass knuckles, knives. direct hits. high risk high reward
+        Swing = 2,    //hatchets, swords, street signs. knockback and range is nice but not as powerful
+        Ranged = 3,    //guns, bows, rocks. ejecting anything from your inventory temporarily gives it this property.
     }
 }
 
@@ -351,10 +365,10 @@ namespace HonkSceneTools
     //Static class to reference scenes with
     public static class HonkScenes
     {
-        public static HonkScene Intro =>                new HonkScene(HonkScene.EHonkScene.Intro);
-        public static HonkScene Menu =>                 new HonkScene(HonkScene.EHonkScene.Menu);
-        public static HonkScene Game =>                 new HonkScene(HonkScene.EHonkScene.Game);
-        public static HonkScene Nowhere =>              new HonkScene(HonkScene.EHonkScene.Nowhere);
+        public static HonkScene Intro => new HonkScene(HonkScene.EHonkScene.Intro);
+        public static HonkScene Menu => new HonkScene(HonkScene.EHonkScene.Menu);
+        public static HonkScene Game => new HonkScene(HonkScene.EHonkScene.Game);
+        public static HonkScene Nowhere => new HonkScene(HonkScene.EHonkScene.Nowhere);
 
         public static HonkScene WhereAreWe(int buildIndex)
         {
@@ -379,9 +393,9 @@ namespace HonkSceneTools
             public EHonkScene _honkScene;
 
             //Getters
-            public string Name                          { get { return SceneManager.GetSceneByBuildIndex((int)_honkScene).ToString();   } }
-            public int Index                            { get { return (int)_honkScene;                                                 } }
-            public Scene Scene                          { get { return SceneManager.GetSceneByBuildIndex((int)_honkScene);              } }
+            public string Name { get { return SceneManager.GetSceneByBuildIndex((int)_honkScene).ToString(); } }
+            public int Index { get { return (int)_honkScene; } }
+            public Scene Scene { get { return SceneManager.GetSceneByBuildIndex((int)_honkScene); } }
 
             //An enum to store scene data as ints
             public enum EHonkScene : int
@@ -462,24 +476,24 @@ namespace HonkSettings
         [SerializeField] private bool highContrastMode;
 
         //Public getters and setters
-        public Vector2 DisplayResolution                { get { return displayResolution;   }   set { displayResolution = value; settingsChanged = true;                        } }
-        public EDisplayMode DisplayMode                 { get { return displayMode;         }   set { displayMode = value; settingsChanged = true;                              } }
-        public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; }   set { colourBlindnessMode = value; settingsChanged = true;                      } }
-        public float CameraFOV                          { get { return cameraFOV;           }   set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true;   } }
-        public float VolumeMusic                        { get { return volumeMusic;         }   set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;     } }
-        public float VolumeSFX                          { get { return volumeSFX;           }   set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;       } }
-        public float VolumeGameplay                     { get { return volumeGameplay;      }   set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;  } }
-        public bool HighContrastMode                    { get { return highContrastMode;    }   set { highContrastMode = value; settingsChanged = true;                         } }
+        public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
+        public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
+        public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+        public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
         {
             switch (displayMode)
             {
-                case EDisplayMode.Windowed:             return false;
-                case EDisplayMode.Fullscreen:           return true;
-                case EDisplayMode.Borderless:           return false;
-                default:                                return false;
+                case EDisplayMode.Windowed: return false;
+                case EDisplayMode.Fullscreen: return true;
+                case EDisplayMode.Borderless: return false;
+                default: return false;
             }
         }
 

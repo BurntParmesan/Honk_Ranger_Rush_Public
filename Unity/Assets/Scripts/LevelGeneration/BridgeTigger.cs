@@ -1,7 +1,5 @@
-using Newtonsoft.Json.Bson;
 using UnityEngine;
 using UnityEngine.Splines;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 [RequireComponent(typeof(OneWayBoxCollider))]
 public class BridgeTigger : MonoBehaviour

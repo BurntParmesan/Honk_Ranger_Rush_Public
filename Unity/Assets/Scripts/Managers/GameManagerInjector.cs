@@ -5,6 +5,8 @@
 // Ver. 0.0.1: 26/10/2025: Michael Vogl
 // +Initial implementation of script
 
+// Ver. 0.0.2: 1/11/2025: Felix Turgeon
+// +added return right after object is destroyed
 using UnityEngine;
 
 public class GameManagerInjector : MonoBehaviour
@@ -15,7 +17,10 @@ public class GameManagerInjector : MonoBehaviour
     private void Awake()
     {
         if (GameManager.Instance)
+        {
             Destroy(this.gameObject);
+            return;
+        }
 
         Instantiate(GameManagerPrefab);
 
