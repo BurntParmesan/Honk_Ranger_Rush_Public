@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
+using static UnityEditor.PlayerSettings;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -20,7 +21,7 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.01
 // 25/10/13: Filipe B
 // + CheckDistanceBetweenObjectAndBoundaries()
-// + SpawnUniqueEnviromentObject()
+// + SpawnUniqueObject()
 
 // Ver. 0.02
 // 25/10/13: Filipe B
@@ -31,6 +32,11 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.03
 // 25/10/27: Filipe B
 // + moved TransformTile in Init before object are on the tile
+//
+// Ver. 0.04
+// 25/10/27: Filipe B
+// + SpawnObjects() moved all spawn assets into one function
+// + added SDecorativeProps and SpawnDecorativeProps to place props on tiles
 //
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -93,9 +99,25 @@ public struct SEnviromentData
 }
 //unique assests to spawn near the center of the tile
 [System.Serializable]
-public struct SUniqueEnviromentData
+public struct SUniqueObjectData
 {
-    public GameObject enviromentPrefab;
+    public GameObject objectPrefab;
+    [Range(0, 10)]
+    public int minSpawnNumber;
+    [Range(0, 10)]
+    public int maxSpawnNumber;
+    [Range(0, 10)]
+    public float minScale;
+    [Range(0, 10)]
+    public float maxScale;
+    [Range(0, 100)]
+    public int spawnProbabilityWeight;
+}
+[System.Serializable]
+public struct SDecorativeProps
+{
+    public GameObject propPrefab;
+    public bool distanceCheck;
     [Range(0, 10)]
     public int minSpawnNumber;
     [Range(0, 10)]
@@ -133,8 +155,9 @@ public class TileGenerator : MonoBehaviour
     List<GameObject> placedObjectList = new List<GameObject>();
     List<SEnviromentData> enviromentDataList = new List<SEnviromentData>();
     List<SBoundaryData> boundaryDataList = new List<SBoundaryData>();
-    List<SUniqueEnviromentData> uniqueEnviromentDataList = new List<SUniqueEnviromentData>();
+    List<SUniqueObjectData> uniqueEnviromentDataList = new List<SUniqueObjectData>();
     List<List<STileBoundaryData>> tileBoundaryDataList = new List<List<STileBoundaryData>>();
+    List<SDecorativeProps> decorativePropsList = new List<SDecorativeProps>();
     ETileBoundaryCardinal tileOpening = ETileBoundaryCardinal.MAX;
     //init for tiles, for tileInitializationData look at CreateSingleTileBoundary in LevelTile for an exaple how to setup
     public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, bool forceObjectToSpawn = false, GameObject forceObject = null)
@@ -147,7 +170,8 @@ public class TileGenerator : MonoBehaviour
         }
         enviromentDataList = data.enviromentData;
         boundaryDataList = data.boundaryData;
-        uniqueEnviromentDataList = data.uniqueEnviromentData;
+        uniqueEnviromentDataList = data.uniqueObjectData;
+        decorativePropsList = data.decorativePropsData;
         tileBoundaryDataList = tileInitializationData;
 
         GenerateTile(/*startingPOS*/);
@@ -160,12 +184,10 @@ public class TileGenerator : MonoBehaviour
                 NewGenerateBoundary(tileBoundaryData);
                 CreateEnviromentBox(tileBoundaryData);
                 GenerateEnviroment(tileBoundaryData);
-            }
-            SpawnUniqueEnviromentObject(forceObjectToSpawn, forceObject);
+                SpawnDecorativeProps(tileBoundaryData);
+                SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
+            }  
         }
-
-        
-
     }
     void TransformTile(Vector3 startingPOS)
     {
@@ -190,14 +212,13 @@ public class TileGenerator : MonoBehaviour
             }
         }
     }
-
-    void SpawnUniqueEnviromentObject(bool forcedObjectToSpawn = false, GameObject forceObject = null)
+    void SpawnUniqueObject(STileBoundaryData tile,bool forcedObjectToSpawn = false, GameObject forceObject = null)
     {
         if (!forcedObjectToSpawn && uniqueEnviromentDataList.Count>0)
         {
             int totalWeights = 0;
-            SUniqueEnviromentData objectToSpawn = new SUniqueEnviromentData();
-            Dictionary<SUniqueEnviromentData, int> obecjtsWeight = new Dictionary<SUniqueEnviromentData, int>();
+            SUniqueObjectData objectToSpawn = new SUniqueObjectData();
+            Dictionary<SUniqueObjectData, int> obecjtsWeight = new Dictionary<SUniqueObjectData, int>();
             foreach (var uniqueObject in uniqueEnviromentDataList)
             {
                 totalWeights += uniqueObject.spawnProbabilityWeight;
@@ -214,31 +235,23 @@ public class TileGenerator : MonoBehaviour
             }
 
             int numbToSpawn = Random.Range(objectToSpawn.minSpawnNumber, objectToSpawn.maxSpawnNumber + 1);
-
-            for (int i = 0; i < numbToSpawn; i++)
-            {
-                float xPOS = 0, ZPOS = 0;
-                Vector3 worldPos;
-
-                xPOS = Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
-                ZPOS = Random.Range(-3f, 3f);
-
-                worldPos = new Vector3(xPOS, transform.position.y, ZPOS);
-
-                placedObjectList.Add(Instantiate(objectToSpawn.enviromentPrefab, worldPos, Quaternion.identity, transform));
-                placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(objectToSpawn.minScale, objectToSpawn.maxScale);
-                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-
-                //newScale because LevelGenerator is forcing a scale value, this will rescale the object
-                Vector3 newScale = new Vector3
-                            (
-                                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                            );
-                placedObjectList[^1].transform.localScale = newScale;
-
-            }
+            Vector3 minPOS;
+            Vector3 maxPOS;
+            minPOS = Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
+            minPOS.y = transform.position.y;
+            maxPOS = Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
+            maxPOS.y = transform.position.y;
+            SpawnObjects
+            (
+                objectToSpawn.objectPrefab,
+                numbToSpawn,
+                tile,
+                minPOS,
+                maxPOS,
+                objectToSpawn.minScale,
+                objectToSpawn.maxScale,
+                false
+            );
         }
         else if (forceObject != null)
         {
@@ -267,7 +280,31 @@ public class TileGenerator : MonoBehaviour
             placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(angle, Vector3.up);
         }
     }
-
+    void SpawnDecorativeProps(STileBoundaryData tile)
+    {
+        foreach (var prop in decorativePropsList)
+        {
+            GameObject enviromentPrefab = prop.propPrefab;
+            int numbToSpawn = Random.Range(prop.minSpawnNumber, prop.maxSpawnNumber + 1);
+            Vector3 minPOS;
+            Vector3 maxPOS;
+            minPOS = new Vector3(tile.tileSize * .5f, transform.position.y, -tile.tileSize * .5f);
+            minPOS += tile.tile.transform.position;
+            maxPOS = new Vector3(-tile.tileSize * .5f, transform.position.y, tile.tileSize * .5f);
+            maxPOS += tile.tile.transform.position;
+            SpawnObjects
+            (
+                enviromentPrefab,
+                numbToSpawn,
+                tile,
+                minPOS,
+                maxPOS,
+                prop.minScale,
+                prop.maxScale,
+                prop.distanceCheck
+            );
+        }
+    }
     TileScriptableObject SelectTileScriptableObject(EBiome biome)
     {
         foreach (var data in tileDataList)
@@ -1104,14 +1141,11 @@ public class TileGenerator : MonoBehaviour
             //Put the fence
             {
                 SplineInstantiate splineInstantiateComponent = tile.tile.GetComponent<SplineInstantiate>();
-
                 splineInstantiateComponent.itemsToInstantiate = new SplineInstantiate.InstantiableItem[]
                 {
                     new SplineInstantiate.InstantiableItem { Prefab = mainBoundary.mainBoundaryPrefab }
                 };
-                // Set spacing method to SpacingDistance
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
-
                 splineInstantiateComponent.InstantiateMethod = (SplineInstantiate.Method)2;
                 float spacing = MathF.Floor(mainBoundaryPrefabSize.x);
                 if (spacing <= 0)
@@ -1362,49 +1396,57 @@ public class TileGenerator : MonoBehaviour
         {
             GameObject enviromentPrefab = envData.enviromentPrefab;
             int numbToSpawn = Random.Range(envData.minSpawnNumber, envData.maxSpawnNumber + 1);
-            bool positionIsValid = false;
-            int maxAttempts = 25;
-            for (int i = 0; i < numbToSpawn; i++)
-            {
-                float xPOS = 0, ZPOS = 0;
-                Vector3 worldPos;
-                int attempts = 0;
+            int pickedList = Random.Range(0, envAreaList.Count);
+            Vector3 minPOS;
+            Vector3 maxPOS;
+            minPOS = envAreaList[pickedList].bottomFrontLeftCorner;
+            minPOS.y = transform.position.y;
+            maxPOS = envAreaList[pickedList].bottomBackRightCorner;
+            maxPOS.y = transform.position.y;
+            SpawnObjects
+            (
+                enviromentPrefab,
+                numbToSpawn,
+                tile,
+                minPOS,
+                maxPOS,
+                envData.minScale,
+                envData.maxScale
+            ); 
+        }
+    }
+    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool distanceCheck = true, int maxAttempts = 25)
+    { 
+        bool positionIsValid = false;
+        for (int i = 0; i < numbToSpawn; i++)
+        {
+            float xPOS = 0, yPOS = 0, ZPOS = 0;
+            Vector3 worldPos;
+            int attempts = 0;
 
-                //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
-                do
+            //loop until it finds a valid place using distanceBetweenObjects or the max attempts reached
+            do
+            {
+                xPOS = Random.Range(minPosition.x, maxPosition.x);
+                ZPOS = Random.Range(minPosition.z, maxPosition.z);
+                yPOS = Random.Range(minPosition.y, maxPosition.y);
+                worldPos = new Vector3(xPOS, yPOS, ZPOS);
+                if (distanceCheck)
                 {
-                    int pickedList = Random.Range(0, envAreaList.Count);
-                    if (envAreaList.Count > 0)
-                    {
-                        xPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.x, envAreaList[pickedList].bottomBackRightCorner.x);
-                        ZPOS = Random.Range(envAreaList[pickedList].bottomFrontLeftCorner.z, envAreaList[pickedList].bottomBackRightCorner.z);
-                    }
-                    else
-                    {
-                        xPOS = Random.Range(0, transform.position.x);
-                        ZPOS = Random.Range(0, transform.position.z);
-                    }
-                    worldPos = new Vector3(xPOS, transform.position.y, ZPOS);
                     positionIsValid = CheckDistanceBetweenObjects(worldPos);
                     if (positionIsValid)
                         positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);
-                    attempts++;
-                } while (!positionIsValid && attempts < maxAttempts);
-                GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, tile.tile.transform);
-                //envObject.transform.SetParent(tile.tile.transform);
-                placedObjectList.Add(envObject);
-                placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
-                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-
-                //newScale because LevelGenerator is forcing a scale value, this will rescale the object
-                //Vector3 newScale = new Vector3
-                //            (
-                //                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                //                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                //                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                //            );
-                //placedObjectList[^1].transform.localScale = newScale;
-            }
+                }
+                else
+                {
+                    positionIsValid = true;
+                }
+                attempts++;
+            } while (!positionIsValid && attempts < maxAttempts);
+            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, tile.tile.transform);
+            placedObjectList.Add(spawnedObject);
+            placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
+            placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
