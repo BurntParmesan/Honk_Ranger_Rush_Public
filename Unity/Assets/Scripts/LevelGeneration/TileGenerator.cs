@@ -118,6 +118,7 @@ public struct SDecorativeProps
 {
     public GameObject propPrefab;
     public bool distanceCheck;
+    public bool randomRotation;
     [Range(0, 10)]
     public int minSpawnNumber;
     [Range(0, 10)]
@@ -250,6 +251,7 @@ public class TileGenerator : MonoBehaviour
                 maxPOS,
                 objectToSpawn.minScale,
                 objectToSpawn.maxScale,
+                true,
                 false
             );
         }
@@ -301,6 +303,7 @@ public class TileGenerator : MonoBehaviour
                 maxPOS,
                 prop.minScale,
                 prop.maxScale,
+                prop.randomRotation,
                 prop.distanceCheck
             );
         }
@@ -1415,7 +1418,7 @@ public class TileGenerator : MonoBehaviour
             ); 
         }
     }
-    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool distanceCheck = true, int maxAttempts = 25)
+    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool randomRotation = true,bool distanceCheck = true, int maxAttempts = 25)
     { 
         bool positionIsValid = false;
         for (int i = 0; i < numbToSpawn; i++)
@@ -1446,7 +1449,8 @@ public class TileGenerator : MonoBehaviour
             GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, tile.tile.transform);
             placedObjectList.Add(spawnedObject);
             placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
-            placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+            if(randomRotation)
+                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
