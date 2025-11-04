@@ -572,6 +572,9 @@ public class LevelGenerator : MonoBehaviour
 
         int midLevelErrorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 5, 3, 3, 1, 1);
 
+        GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 7, 5, 3, 2, 2);
+
+
         //Debug.Log("mid level room generation error: " + midLevelErrorCode);
 
         // generate a path that does not overlap with itself
@@ -1752,7 +1755,7 @@ public class LevelGenerator : MonoBehaviour
                     if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
-                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom, indexes.y);
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom);
                     }
                     else
                     {
@@ -1815,7 +1818,7 @@ public class LevelGenerator : MonoBehaviour
                     if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
-                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom, indexes.y);
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom);
                     }
                     else
                     {
@@ -1913,6 +1916,15 @@ public class LevelGenerator : MonoBehaviour
                     }
                 }
             }
+        }
+
+
+
+        // cache the positions of the new "branch" (room)
+
+        for(int i = 0; i < newBranch.tiles.Count; i++)
+        {
+            level.CachePosition(newBranch.tiles[i].GetMapXPos(), newBranch.tiles[i].GetMapZPos());
         }
 
 
