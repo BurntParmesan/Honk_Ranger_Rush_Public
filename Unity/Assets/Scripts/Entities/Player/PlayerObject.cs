@@ -194,9 +194,18 @@
 //
 // Ver 0.1.7: 30/10/2025: Felix Turgeon
 // +Replaced temporary interaction UI with a proper system
-
+//
 // Ver 0.1.8: 30/10/2025: Daniel Azevedo
 // + Added support for aiming and player rotating to click and right stick inputs
+//
+// Ver 0.1.9: 02/11/2025: Felix Turgeon
+// +Restricted controlling player when inventory is open
+//
+// Ver 0.1.10 02/11/2025 Daniel Azevedo
+// + Added right mouse button support for rotating as well
+//
+// Ver 0.1.11: 03/11/2025: Felix Turgeon
+// +Added check to equip what's in slotA at spawn if it's occupied
 
 using EditorStyles;
 using UnityEditor;
@@ -275,6 +284,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Hand playerHand;
     public ItemObject heldItem;
 
+    //Visual Effects Player Interaction
+    const int maxNumVFXConectorsPerLevel = 10;
+    VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
+    VFXConnector vfxConnector;
+
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
@@ -289,6 +303,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+
+        //Find VFX connectors
+
+        vfxConnectors = FindObjectsByType<VFXConnector>(FindObjectsSortMode.None);
+
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.Init(this);
+            }
+        }
 
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
@@ -306,6 +332,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
+
         InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
         //GetComponents in the world
@@ -320,6 +347,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
+        
+        //equip weapons if stored
+        if (honkEntity.playerInventory.slotA.isOccupied())
+        {
+            honkEntity.playerInventory.slotA.EquipItem(playerHand);
+        }
+        else if (honkEntity.playerInventory.slotB.isOccupied())
+        {
+            honkEntity.playerInventory.slotB.EquipItem(playerHand);
+        }
     }
 
     ///////////////////////////////////////////////////////
@@ -362,12 +399,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         MoveRigidbodyOnGround();
 
         honkEntity.playerClass.FixedUpdate();
+        UpdatePlayerPosVFX();
     }
     public override void LateUpdate()
     {
         base.LateUpdate();
     }
-
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -444,6 +481,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         movementInput = context.ReadValue<Vector2>();
     }
 
@@ -452,7 +493,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (!context.ReadValueAsButton())
             return;
-
+        if(playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         //Debug.Log("melee weapon");
         if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
@@ -475,7 +519,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotB(InputAction.CallbackContext context)
     {
         //Debug.Log("ranged weapon");
-
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (honkEntity.secondaryEquipped != null)
         {
             honkEntity.secondaryEquipped.Use();
@@ -490,6 +537,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnDash(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (!context.ReadValueAsButton())
             return;
 
@@ -531,12 +582,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (!context.ReadValueAsButton())
             return;
 
-        Debug.Log("OpenMenu");
+        Application.Quit();
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
-        //This is awful sorry
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
@@ -548,6 +602,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
+        if (playerUI?.IsInventoryOpen == true)
+        {
+            return;
+        }
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
@@ -612,8 +670,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
-            bool mouseDown = Mouse.current.leftButton.IsPressed();
-            if (mouseDown)
+            bool leftMouseDown = Mouse.current.leftButton.IsPressed();
+            bool rightMouseDown = Mouse.current.rightButton.IsPressed();
+            if (leftMouseDown || rightMouseDown)
             {
                 Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
                 int layerMask = LayerMask.GetMask("Ground");
@@ -692,6 +751,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 moveAccel = Quaternion.Euler(controlRotation) * movementVector;
         //Return the new direction (and we will add force to the player in that direction)
         return moveAccel;
+    }
+
+    void UpdatePlayerPosVFX()
+    {
+        foreach (VFXConnector connect in vfxConnectors)
+        {
+            if (connect != null)
+            {
+                connect.UpdatePos(this);
+            }
+        }
     }
 
     //////////////////////////////////////////////////////////

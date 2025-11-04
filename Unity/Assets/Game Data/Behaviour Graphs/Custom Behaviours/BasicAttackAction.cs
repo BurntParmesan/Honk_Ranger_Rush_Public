@@ -34,6 +34,7 @@ public partial class BasicAttackAction : Action
     {
         (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
         (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
+        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
         return Status.Success;
     }
 
