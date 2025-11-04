@@ -113,6 +113,8 @@ using HonkSceneTools;
 //Ver. 0.17 02/11/2025: Filipe Botelho
 // + moved availableBiomeList generation from Enabled into ResetBiomeList()
 
+//Ver 0.18 04/11/2025: Patrick McLaren
+// + Added Audio Manager
 
 //Enum which tracks the game state
 public enum EGameState
@@ -128,6 +130,7 @@ public enum EGameState
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
+    public AudioManager AudioManager;
 
     public PlayerDefinition playerDefinition;
     public PlayerClassScriptableObject currentPlayerClass;
@@ -169,6 +172,12 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        
+        if (AudioManager)
+        {
+            DontDestroyOnLoad(AudioManager);
+            AudioManager.enabled = true;
+        }
 
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)

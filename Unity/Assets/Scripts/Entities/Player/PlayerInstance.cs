@@ -145,6 +145,7 @@ public class PlayerInstance : HonkInstance
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            GameManager.Instance.AudioManager.PlaySoundEffect(1);
         }
     }
 

@@ -138,6 +138,7 @@ public class DashClass : PlayerClass
             // Teleport the player to the dash position
             player.honkObject.transform.position = dashPosition;
             Debug.Log("Use Dash Ability");
+            GameManager.Instance.AudioManager.PlaySoundEffect(4);
             dashTimer = dashTimerCooldown;
         }
     }
