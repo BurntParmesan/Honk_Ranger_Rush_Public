@@ -148,6 +148,10 @@ using static UnityEngine.UI.GridLayoutGroup;
 // + added null check for levelData, only gets new data if it does not have a levelData set already
 // + added UnityEngine. before each instance of Random.Range as they suddenly became ambiguous
 //
+// Ver. 0.33: 04/11/2025: Samuel Hogan
+// + fixed MidLevelRoomGeneration so that TileJointTypes are being set appropriately for boundary creation
+// + changed ShuffleBoolDeck(...) function to ShuffleBranchBoolDeck(...)
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -217,11 +221,22 @@ public class LevelGenerator : MonoBehaviour
     uint m_minBranchDepth;
     uint m_maxBranchDepth;
 
+    uint m_minMidLevelRoomCount;
+    uint m_maxMidLevelRoomCount;
+
+    uint m_minRoomWidth;
+    uint m_maxRoomWidth;
+
+    uint m_minRoomLength;
+    uint m_maxRoomLength;
+
     uint m_difficulty;
 
     public int m_numberOfTiles;
     public int m_numberOfTurns;
     public int m_numberOfBranches;
+    public int m_numberOfRooms;
+
 
     Vector3 m_tileScale;
 
@@ -230,9 +245,11 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
-    public bool DebugLogPath = true; // used for displaying path info
+    public bool DebugLogPath = false; // used for displaying path info
 
-    public bool DebugLogCacheAttempts = true;
+    public bool DebugLogCacheAttempts = false;
+
+    public bool DebugLogRoomGen = false;
 
     public GameObject levelPrefab;
 
@@ -270,6 +287,16 @@ public class LevelGenerator : MonoBehaviour
 
             m_minBranchLength = levelData.minBranchLength;
             m_maxBranchLength = levelData.maxBranchLength;
+
+            m_minMidLevelRoomCount = levelData.minMidLevelRoomCount;
+            m_maxMidLevelRoomCount = levelData.maxMidLevelRoomCount;
+
+            m_minRoomWidth = levelData.minRoomWidth;
+            m_maxRoomWidth = levelData.maxRoomWidth;
+
+            m_minRoomLength = levelData.minRoomLength;
+            m_maxRoomLength = levelData.maxRoomLength;
+
         }
     }
 
@@ -467,6 +494,16 @@ public class LevelGenerator : MonoBehaviour
             }
 
 
+            if (m_maxMidLevelRoomCount > m_numberOfTiles)
+            {
+                m_numberOfRooms = UnityEngine.Random.Range((int)m_minMidLevelRoomCount, (int)(m_numberOfTiles + 1));
+            }
+            else
+            {
+                m_numberOfRooms = UnityEngine.Random.Range((int)m_minMidLevelRoomCount, (int)(m_maxMidLevelRoomCount + 1));
+            }
+
+
 
 
             if (m_numberOfTurns > m_numberOfTiles || m_numberOfBranches > m_numberOfTiles * 2)
@@ -506,7 +543,7 @@ public class LevelGenerator : MonoBehaviour
         int corners = m_numberOfTurns; // set turn number
         int straights = m_numberOfTiles - m_numberOfTurns; // set straight number
 
-        ShuffleBoolDeck(ref criticalPath, corners, straights);
+        ShuffleBranchBoolDeck(ref criticalPath, corners, straights);
 
 
 
@@ -524,7 +561,7 @@ public class LevelGenerator : MonoBehaviour
 
         // generate branches
 
-        ShuffleBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles * 2 - m_numberOfBranches, false);
+        ShuffleBranchBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles * 2 - m_numberOfBranches, false);
 
 
         for (int i = 0; i < criticalPath.branchPositions.Count; i++)
@@ -570,9 +607,40 @@ public class LevelGenerator : MonoBehaviour
         }
 
 
-        int midLevelErrorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 5, 3, 3, 1, 1);
 
-        GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 7, 5, 3, 2, 2);
+        List<bool> midLevelRooms = new List<bool>();
+
+        int nonRoomTiles = m_numberOfTiles - m_numberOfRooms;
+
+        ShuffleBoolList(ref midLevelRooms, m_numberOfRooms, nonRoomTiles);
+
+        for(int i = 0; i < m_numberOfRooms; i++)
+        {
+            if (midLevelRooms[i] == true)
+            {
+
+            int width = UnityEngine.Random.Range((int)m_minRoomWidth, (int)(m_maxRoomWidth + 1));
+            int length = UnityEngine.Random.Range((int)m_minRoomLength, (int)(m_maxRoomLength + 1));
+
+                int errorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, i + 1, width, length);
+
+                if(DebugLogRoomGen == true)
+                {
+                    Debug.Log("Room generation at index " + i + " returned with error " + errorCode);
+                    Debug.Log("Room parameters: width: " + width + ", length: " + length + "");
+                }
+            }
+        }
+
+
+
+        //ShuffleBoolList(ref midLevelRooms, )
+
+
+
+        //int midLevelErrorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 5, 3, 3, 1, 1);
+
+        //GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, 7, 5, 3, 2, 2);
 
 
         //Debug.Log("mid level room generation error: " + midLevelErrorCode);
@@ -691,7 +759,7 @@ public class LevelGenerator : MonoBehaviour
     }
 
 
-    void ShuffleBoolDeck(ref SBranch branch, int numTrues, int numFalses, bool isTurns = true)
+    void ShuffleBranchBoolDeck(ref SBranch branch, int numTrues, int numFalses, bool isTurns = true)
     {
         //ref List<bool> targetList = ref ((isTurns) ? branch.turns : branch.branches);
 
@@ -702,12 +770,6 @@ public class LevelGenerator : MonoBehaviour
         else if (isTurns == false && branch.branchPositions == null)
         {
             branch.branchPositions = new List<bool>();
-        }
-
-        if (isTurns == false)
-        {
-            int bp = 0;
-            bp++;
         }
 
         int total = numTrues + numFalses;
@@ -1076,7 +1138,7 @@ public class LevelGenerator : MonoBehaviour
 
         branchStraights = numberOfTiles - branchCorners;
 
-        ShuffleBoolDeck(ref newBranch, branchCorners, branchStraights);
+        ShuffleBranchBoolDeck(ref newBranch, branchCorners, branchStraights);
 
         ETileJointDirection lastDirection;
 
@@ -1877,15 +1939,15 @@ public class LevelGenerator : MonoBehaviour
                 }
             }
             // scan right column of room
-            if(level.CheckPosition(roomTopRight.x + 1, y) == false)
+            if (level.CheckPosition(roomTopRight.x + 1, y) == false)
             {
                 // a tile exists right of the room at y
                 Vector2Int indexes = GetIndexOfTile(ref branches, roomTopRight.x + 1, y);
                 ETileType otherTileType = ETileType.Straight;
-                if(indexes.x != -1)
+                if (indexes.x != -1)
                 {
                     otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
-                    if(otherTileType == ETileType.Room)
+                    if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
                         branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToRoom);
@@ -1901,10 +1963,10 @@ public class LevelGenerator : MonoBehaviour
                     return 7;
                 }
                 indexes = GetIndexOfTile(ref branches, roomTopRight.x, y);
-                if(indexes.x != -1)
+                if (indexes.x != -1)
                 {
                     //otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
-                    if(otherTileType == ETileType.Room)
+                    if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
                         branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
@@ -1922,7 +1984,7 @@ public class LevelGenerator : MonoBehaviour
 
         // cache the positions of the new "branch" (room)
 
-        for(int i = 0; i < newBranch.tiles.Count; i++)
+        for (int i = 0; i < newBranch.tiles.Count; i++)
         {
             level.CachePosition(newBranch.tiles[i].GetMapXPos(), newBranch.tiles[i].GetMapZPos());
         }
@@ -2143,5 +2205,51 @@ public class LevelGenerator : MonoBehaviour
         return new Vector2Int(-1, -1);
     }
 
+
+    void ShuffleBoolList(ref List<bool> list, int numTrues, int numFalses)
+    {
+        if (list == null)
+        {
+            list = new List<bool>();
+        }
+        else
+        {
+            list.Clear();
+        }
+
+        int total = numTrues + numFalses;
+
+        for (int i = 0; i < total; i++)
+        {
+            if (numTrues == 0)
+            {
+                list.Add(false);
+                numFalses--;
+                continue;
+            }
+            if (numFalses == 0)
+            {
+                list.Add(true);
+                numTrues--;
+                continue;
+            }
+
+            float isTrueOdds = numTrues * 100.0f / (numTrues + numFalses);
+
+            float isTrueRand = UnityEngine.Random.Range(1.0f, 100.0f);
+
+            if (isTrueRand <= isTrueOdds)
+            {
+                list.Add(true);
+                numTrues--;
+            }
+            else
+            {
+                list.Add(false);
+                numFalses--;
+            }
+        }
+
+    }
 
 }

@@ -13,16 +13,22 @@ MonoBehaviour:
   m_Name: DebugCombatLevel
   m_EditorClassIdentifier: 
   tileScale: {x: 2, y: 2, z: 2}
-  minTileCount: 15
+  minTileCount: 13
   maxTileCount: 15
-  minTurnCount: 0
-  maxTurnCount: 0
-  minBranchCount: 0
-  maxBranchCount: 0
-  minBranchLength: 0
-  maxBranchLength: 0
-  minBranchTurnCount: 0
-  maxBranchTurnCount: 0
+  minTurnCount: 2
+  maxTurnCount: 3
+  minBranchCount: 2
+  maxBranchCount: 4
+  minBranchLength: 3
+  maxBranchLength: 4
+  minBranchTurnCount: 1
+  maxBranchTurnCount: 2
   minBranchDepth: 0
   maxBranchDepth: 0
+  minMidLevelRoomCount: 2
+  maxMidLevelRoomCount: 4
+  minRoomWidth: 2
+  maxRoomWidth: 4
+  minRoomLength: 2
+  maxRoomLength: 4
   levelTerrain: {fileID: 7329991971507595647, guid: 4cbb8e277ac6cfb48bfff9c8af075267, type: 3}
