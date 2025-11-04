@@ -135,6 +135,8 @@ public class GameUIController : MonoBehaviour
     private Button TossItemButton;
     private VisualElement PlayerInfoPanel;
 
+    //SideMenu
+    private VisualElement SideMenu;
 
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
@@ -242,6 +244,8 @@ public class GameUIController : MonoBehaviour
             ClearSelectedItem();
 
             PlayerInfoPanel = GameUI.rootVisualElement.Q("PlayerInfo").Q("ScaleContainer");
+
+            SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
         }
         else
         {
@@ -364,7 +368,7 @@ public class GameUIController : MonoBehaviour
     {
         bool slotFocused = false;
         //get container
-        var InventoryGrid = GameUI.rootVisualElement.Q("InventoryContainer").Q("InventoryGrid");
+        var InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
         InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)
@@ -461,14 +465,14 @@ public class GameUIController : MonoBehaviour
         //switch between inactive and active position
         if (IsInventoryOpen)
         {
-            InventoryScreen.AddToClassList("Active");
-            InventoryScreen.RemoveFromClassList("Inactive");
+            SideMenu.AddToClassList("Active");
+            SideMenu.RemoveFromClassList("Inactive");
             BuildInventoryGrid();
         }
         else
         {
-            InventoryScreen.AddToClassList("Inactive");
-            InventoryScreen.RemoveFromClassList("Active");
+            SideMenu.AddToClassList("Inactive");
+            SideMenu.RemoveFromClassList("Active");
 
         }
         BuildAbilitySlots();
