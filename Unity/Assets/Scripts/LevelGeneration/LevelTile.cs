@@ -111,8 +111,13 @@ public class LevelTile : MonoBehaviour
 
 
     bool SpawnsEnemies = true;
-    public void SetNorthSide(ETileJointType type)
+    public void SetNorthSide(ETileJointType type, int myIndex = -1)
     {
+        if(myIndex == 5)
+        {
+            int bp = 0;
+            bp++;
+        }
         NorthSide = type;
     }
     public void SetEastSide(ETileJointType type)

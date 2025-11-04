@@ -1737,177 +1737,358 @@ public class LevelGenerator : MonoBehaviour
 
         branches.Add(newBranch); // add the new branch here because it will be checked
 
-
-        // set adjacent tiles on bottom and top row appropriately along with tiles on the bottom and top row
+        // scan rows of room from left to right
         for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
         {
-            // set tiles along bottom row
+            // scan bottom row of room
             if (level.CheckPosition(x, roomBottomLeft.y - 1) == false)
             {
-                // there is a tile adjacent to the room
-                int targetIndex = -1;
-                int specificBranch = -1;
-                for (int b = 0; b < branches.Count; b++)
+                // a tile exists below the room at x
+                Vector2Int indexes = GetIndexOfTile(ref branches, x, roomBottomLeft.y - 1);
+                ETileType otherTileType = ETileType.Straight;
+                if (indexes.x != -1)
                 {
-                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y - 1);
-                    if (tempIndex != -1)
+                    otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        targetIndex = tempIndex;
-                        specificBranch = b;
-                        break;
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom, indexes.y);
+                    }
+                    else
+                    {
+                        // set the tile below to have its north side be TileToRoom
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.TileToRoom);
                     }
                 }
-
-                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
-                if (targetIndex != -1)
+                else
                 {
-                    branches[specificBranch].tiles[targetIndex].SetNorthSide(ETileJointType.TileToRoom);
-
-                    // find the "location" of the corresponding tile, it might be on a different branch
-                    int counterpartIndex = -1;
-                    specificBranch = -1;
-                    for (int b = 0; b < branches.Count; b++)
+                    return 7; // something strange occured
+                }
+                indexes = GetIndexOfTile(ref branches, x, roomBottomLeft.y);
+                if (indexes.x != -1)
+                {
+                    //otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
-                        if (tempIndex != -1)
-                        {
-                            counterpartIndex = tempIndex;
-                            specificBranch = b;
-                            break;
-                        }
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetSouthSide(ETileJointType.RoomToRoom);
                     }
-
-                    branches[specificBranch].tiles[counterpartIndex].SetSouthSide(ETileJointType.RoomToTile);
+                    else
+                    {
+                        // set the tile at the bottom of room to have its south side be RoomToTile
+                        branches[indexes.x].tiles[indexes.y].SetSouthSide(ETileJointType.RoomToTile);
+                    }
+                }
+                else
+                {
+                    return 7;
                 }
             }
-
-            // set tiles along the top row
+            // scan top row of room
             if (level.CheckPosition(x, roomTopRight.y + 1) == false)
             {
-                // there is a tile adjacent to the room
-                int targetIndex = -1;
-                int specificBranch = -1;
-                for (int b = 0; b < branches.Count; b++)
+                // a tile exists above the room at x
+                Vector2Int indexes = GetIndexOfTile(ref branches, x, roomTopRight.y + 1);
+                ETileType otherTileType = ETileType.Straight;
+                if (indexes.x != -1)
                 {
-                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y + 1);
-                    if (tempIndex != -1)
+                    otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        targetIndex = tempIndex;
-                        specificBranch = b;
-                        break;
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetSouthSide(ETileJointType.RoomToRoom);
+                    }
+                    else
+                    {
+                        // set the tile above to have its south side be TileToRoom
+                        branches[indexes.x].tiles[indexes.y].SetSouthSide(ETileJointType.TileToRoom);
                     }
                 }
-
-                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
-                if (targetIndex != -1)
+                else
                 {
-                    branches[specificBranch].tiles[targetIndex].SetSouthSide(ETileJointType.TileToRoom);
-
-                    // find the "location" of the corresponding tile, it might be on a different branch
-                    int counterpartIndex = -1;
-                    specificBranch = -1;
-                    for (int b = 0; b < branches.Count; b++)
+                    return 7;
+                }
+                indexes = GetIndexOfTile(ref branches, x, roomTopRight.y);
+                if (indexes.x != -1)
+                {
+                    //otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
-                        if (tempIndex != -1)
-                        {
-                            counterpartIndex = tempIndex;
-                            specificBranch = b;
-                            break;
-                        }
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToRoom, indexes.y);
                     }
-
-                    branches[specificBranch].tiles[counterpartIndex].SetNorthSide(ETileJointType.RoomToTile);
+                    else
+                    {
+                        // set the tile at the top of room to have its north side be RoomToTile
+                        branches[indexes.x].tiles[indexes.y].SetNorthSide(ETileJointType.RoomToTile);
+                    }
+                }
+                else
+                {
+                    return 7;
                 }
             }
         }
 
-
-
-        // set adjacent tiles on left and right column appropriately along with tiles on the left and right column
+        // scan columns of room from bottom to top
         for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
         {
-            // set tiles along left column
+            // scan left column of room
             if (level.CheckPosition(roomBottomLeft.x - 1, y) == false)
             {
-                // there is a tile adjacent to the room
-                int targetIndex = -1;
-                int specificBranch = -1;
-                for (int b = 0; b < branches.Count; b++)
+                // a tile exists left of the room at y
+                Vector2Int indexes = GetIndexOfTile(ref branches, roomBottomLeft.x - 1, y);
+                ETileType otherTileType = ETileType.Straight;
+                if (indexes.x != -1)
                 {
-                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x - 1, y);
-                    if (tempIndex != -1)
+                    otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        targetIndex = tempIndex;
-                        specificBranch = b;
-                        break;
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
+                    }
+                    else
+                    {
+                        // set the tile to the left to have its east side be TileToRoom
+                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.TileToRoom);
                     }
                 }
-
-                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
-                if (targetIndex != -1)
+                else
                 {
-                    branches[specificBranch].tiles[targetIndex].SetEastSide(ETileJointType.TileToRoom);
-
-                    // find the "location" of the corresponding tile, it might be on a different branch
-                    int counterpartIndex = -1;
-                    specificBranch = -1;
-                    for (int b = 0; b < branches.Count; b++)
+                    return 7;
+                }
+                indexes = GetIndexOfTile(ref branches, roomBottomLeft.x, y);
+                if (indexes.x != -1)
+                {
+                    //otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if (otherTileType == ETileType.Room)
                     {
-                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
-                        if (tempIndex != -1)
-                        {
-                            counterpartIndex = tempIndex;
-                            specificBranch = b;
-                            break;
-                        }
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
                     }
-
-                    branches[specificBranch].tiles[counterpartIndex].SetWestSide(ETileJointType.RoomToTile);
+                    else
+                    {
+                        // set the tile on the left of room to have its west side be RoomToTile
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToTile);
+                    }
                 }
             }
-
-            // set tiles along the right column
-            if (level.CheckPosition(roomBottomLeft.x + 1, y) == false)
+            // scan right column of room
+            if(level.CheckPosition(roomTopRight.x + 1, y) == false)
             {
-                // there is a tile adjacent to the room
-                int targetIndex = -1;
-                int specificBranch = -1;
-                for (int b = 0; b < branches.Count; b++)
+                // a tile exists right of the room at y
+                Vector2Int indexes = GetIndexOfTile(ref branches, roomTopRight.x + 1, y);
+                ETileType otherTileType = ETileType.Straight;
+                if(indexes.x != -1)
                 {
-                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x + 1, y);
-                    if (tempIndex != -1)
+                    otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if(otherTileType == ETileType.Room)
                     {
-                        targetIndex = tempIndex;
-                        specificBranch = b;
-                        break;
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToRoom);
+                    }
+                    else
+                    {
+                        // set the tile to the right to have its west side be TileToRoom
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.TileToRoom);
                     }
                 }
-
-                //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
-                if (targetIndex != -1)
+                else
                 {
-                    branches[specificBranch].tiles[targetIndex].SetWestSide(ETileJointType.TileToRoom);
-
-                    // find the "location" of the corresponding tile, it might be on a different branch
-                    int counterpartIndex = -1;
-                    specificBranch = -1;
-                    for (int b = 0; b < branches.Count; b++)
+                    return 7;
+                }
+                indexes = GetIndexOfTile(ref branches, roomTopRight.x, y);
+                if(indexes.x != -1)
+                {
+                    //otherTileType = branches[indexes.x].tiles[indexes.y].GetTileType();
+                    if(otherTileType == ETileType.Room)
                     {
-                        int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
-                        if (tempIndex != -1)
-                        {
-                            counterpartIndex = tempIndex;
-                            specificBranch = b;
-                            break;
-                        }
+                        // ensures room tiles aren't treated as non room tiles
+                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
                     }
-
-                    branches[specificBranch].tiles[counterpartIndex].SetEastSide(ETileJointType.RoomToTile);
+                    else
+                    {
+                        // set the tile on the right of room to have its east side be RoomToTile
+                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToTile);
+                    }
                 }
             }
         }
 
+
+
+
+        //{
+        //    // set adjacent tiles on bottom and top row appropriately along with tiles on the bottom and top row
+        //    for (int x = roomBottomLeft.x; x <= roomTopRight.x; x++)
+        //    {
+        //        // set tiles along bottom row
+        //        if (level.CheckPosition(x, roomBottomLeft.y - 1) == false)
+        //        {
+        //            // there is a tile adjacent to the room
+        //            int targetIndex = -1;
+        //            int specificBranch = -1;
+        //            for (int b = 0; b < branches.Count; b++)
+        //            {
+        //                int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y - 1);
+        //                if (tempIndex != -1)
+        //                {
+        //                    targetIndex = tempIndex;
+        //                    specificBranch = b;
+        //                    break;
+        //                }
+        //            }
+
+        //            //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
+        //            if (targetIndex != -1)
+        //            {
+        //                branches[specificBranch].tiles[targetIndex].SetNorthSide(ETileJointType.TileToRoom);
+
+        //                // find the "location" of the corresponding tile, it might be on a different branch
+        //                int counterpartIndex = -1;
+        //                specificBranch = -1;
+        //                for (int b = 0; b < branches.Count; b++)
+        //                {
+        //                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
+        //                    if (tempIndex != -1)
+        //                    {
+        //                        counterpartIndex = tempIndex;
+        //                        specificBranch = b;
+        //                        break;
+        //                    }
+        //                }
+
+        //                branches[specificBranch].tiles[counterpartIndex].SetSouthSide(ETileJointType.RoomToTile);
+        //            }
+        //        }
+
+        //        // set tiles along the top row
+        //        if (level.CheckPosition(x, roomTopRight.y + 1) == false)
+        //        {
+        //            // there is a tile adjacent to the room
+        //            int targetIndex = -1;
+        //            int specificBranch = -1;
+        //            for (int b = 0; b < branches.Count; b++)
+        //            {
+        //                int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y + 1);
+        //                if (tempIndex != -1)
+        //                {
+        //                    targetIndex = tempIndex;
+        //                    specificBranch = b;
+        //                    break;
+        //                }
+        //            }
+
+        //            //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
+        //            if (targetIndex != -1)
+        //            {
+        //                branches[specificBranch].tiles[targetIndex].SetSouthSide(ETileJointType.TileToRoom);
+
+        //                // find the "location" of the corresponding tile, it might be on a different branch
+        //                int counterpartIndex = -1;
+        //                specificBranch = -1;
+        //                for (int b = 0; b < branches.Count; b++)
+        //                {
+        //                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], x, roomBottomLeft.y);
+        //                    if (tempIndex != -1)
+        //                    {
+        //                        counterpartIndex = tempIndex;
+        //                        specificBranch = b;
+        //                        break;
+        //                    }
+        //                }
+
+        //                branches[specificBranch].tiles[counterpartIndex].SetNorthSide(ETileJointType.RoomToTile);
+        //            }
+        //        }
+        //    }
+
+
+
+        //    // set adjacent tiles on left and right column appropriately along with tiles on the left and right column
+        //    for (int y = roomBottomLeft.y; y <= roomTopRight.y; y++)
+        //    {
+        //        // set tiles along left column
+        //        if (level.CheckPosition(roomBottomLeft.x - 1, y) == false)
+        //        {
+        //            // there is a tile adjacent to the room
+        //            int targetIndex = -1;
+        //            int specificBranch = -1;
+        //            for (int b = 0; b < branches.Count; b++)
+        //            {
+        //                int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x - 1, y);
+        //                if (tempIndex != -1)
+        //                {
+        //                    targetIndex = tempIndex;
+        //                    specificBranch = b;
+        //                    break;
+        //                }
+        //            }
+
+        //            //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
+        //            if (targetIndex != -1)
+        //            {
+        //                branches[specificBranch].tiles[targetIndex].SetEastSide(ETileJointType.TileToRoom);
+
+        //                // find the "location" of the corresponding tile, it might be on a different branch
+        //                int counterpartIndex = -1;
+        //                specificBranch = -1;
+        //                for (int b = 0; b < branches.Count; b++)
+        //                {
+        //                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
+        //                    if (tempIndex != -1)
+        //                    {
+        //                        counterpartIndex = tempIndex;
+        //                        specificBranch = b;
+        //                        break;
+        //                    }
+        //                }
+
+        //                branches[specificBranch].tiles[counterpartIndex].SetWestSide(ETileJointType.RoomToTile);
+        //            }
+        //        }
+
+        //        // set tiles along the right column
+        //        if (level.CheckPosition(roomBottomLeft.x + 1, y) == false)
+        //        {
+        //            // there is a tile adjacent to the room
+        //            int targetIndex = -1;
+        //            int specificBranch = -1;
+        //            for (int b = 0; b < branches.Count; b++)
+        //            {
+        //                int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x + 1, y);
+        //                if (tempIndex != -1)
+        //                {
+        //                    targetIndex = tempIndex;
+        //                    specificBranch = b;
+        //                    break;
+        //                }
+        //            }
+
+        //            //int targetIndex = GetIndexOfTileInBranchAtPosition(branches[specificBranch], x,  roomBottomLeft.y - 1);
+        //            if (targetIndex != -1)
+        //            {
+        //                branches[specificBranch].tiles[targetIndex].SetWestSide(ETileJointType.TileToRoom);
+
+        //                // find the "location" of the corresponding tile, it might be on a different branch
+        //                int counterpartIndex = -1;
+        //                specificBranch = -1;
+        //                for (int b = 0; b < branches.Count; b++)
+        //                {
+        //                    int tempIndex = GetIndexOfTileInBranchAtPosition(branches[b], roomBottomLeft.x, y);
+        //                    if (tempIndex != -1)
+        //                    {
+        //                        counterpartIndex = tempIndex;
+        //                        specificBranch = b;
+        //                        break;
+        //                    }
+        //                }
+
+        //                branches[specificBranch].tiles[counterpartIndex].SetEastSide(ETileJointType.RoomToTile);
+        //            }
+        //        }
+        //    }
+        //}
 
         return 0;
     }
@@ -1922,6 +2103,33 @@ public class LevelGenerator : MonoBehaviour
             }
         }
         return -1;
+        List<SBranch> temp = new List<SBranch>();
+        GetIndexOfTile(ref temp, 1, 2);
     }
+
+    //ref LevelTile GetAddressOfTile(ref List<SBranch> branches, int x, int y)
+    //{
+
+    //    LevelTile returnTile = new LevelTile();
+
+
+    //    return ref returnTile;
+    //}
+
+    Vector2Int GetIndexOfTile(ref List<SBranch> branches, int x, int y)
+    {
+        for (int b = 0; b < branches.Count; b++)
+        {
+            for (int i = 0; i < branches[b].tiles.Count; i++)
+            {
+                if (branches[b].tiles[i].GetMapXPos() == x && branches[b].tiles[i].GetMapZPos() == y)
+                {
+                    return new Vector2Int(b, i); // bisexuality is cool
+                }
+            }
+        }
+        return new Vector2Int(-1, -1);
+    }
+
 
 }
