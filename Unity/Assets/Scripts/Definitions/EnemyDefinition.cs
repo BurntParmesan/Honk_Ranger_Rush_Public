@@ -10,6 +10,10 @@
 
 // Ver. 0.0.3: 23/10/2025: Michael Vogl
 // + Added a list of attacks so that enemies can hold weapons
+
+// Ver. 0.0.4: 05/11/2025: Thomas Rozon
+// + Added drop table
+
 using NUnit.Framework;
 using StatList;
 using UnityEngine;

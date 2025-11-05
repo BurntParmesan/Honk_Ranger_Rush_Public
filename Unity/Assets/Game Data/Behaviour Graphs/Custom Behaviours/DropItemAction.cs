@@ -1,3 +1,10 @@
+// File created: 4/11/2025:
+// Author: Thomas Rozon
+// This script instantiate an item based on the enemies drop table
+//
+// Ver 0.01: 4/11/2025: Thomas Rozon
+// + Creation and implementation of script
+
 using System;
 using Unity.Behavior;
 using UnityEngine;
