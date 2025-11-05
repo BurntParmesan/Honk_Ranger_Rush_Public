@@ -39,10 +39,13 @@ MonoBehaviour:
     minScale: 1
     maxScale: 2
   boundaryData:
-  - mainBoundaryPrefab: {fileID: 5163067840557316068, guid: e53b04c03320dae43834475e88b0a33d, type: 3}
+  - mainBoundaryPrefab: {fileID: 5712283813544264821, guid: b406f05bc1b34b7478068afdf7818d5a, type: 3}
     mainBoundaryProbabilityWeight: 100
-    interruptProbabilityWeight: 0
-    interruptPrefab: []
+    interruptProbabilityWeight: 25
+    interruptPrefab:
+    - {fileID: 4436365902423148267, guid: 5534ec1e1574f8e48b81631a28dfd1de, type: 3}
+    curvedCornerConnectorPrefab:
+    - {fileID: 4856158175801154448, guid: 8881efb63c1400943aa41f1cd417f207, type: 3}
   uniqueEnviromentData:
   - enviromentPrefab: {fileID: 2118645604281332146, guid: 63319f14af2836e42ac484b631f72532, type: 3}
     minSpawnNumber: 0

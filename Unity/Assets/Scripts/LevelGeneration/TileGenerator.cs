@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
+using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -31,6 +32,10 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.03
 // 25/10/27: Filipe B
 // + moved TransformTile in Init before object are on the tile
+//
+// Ver. 0.04
+// 25/11/04: Filipe B
+// + added interruptPrefab and curvedCornerConnectorPrefab to generate boundary  new spline system
 //
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -62,6 +67,7 @@ public struct SBoundaryData
     [Range(0, 100)]
     public int interruptProbabilityWeight;
     public List<GameObject> interruptPrefab;
+    public List<GameObject> curvedCornerConnectorPrefab;
 }
 //Boundary splines
 public struct SBoundarySplines
@@ -150,7 +156,7 @@ public class TileGenerator : MonoBehaviour
         uniqueEnviromentDataList = data.uniqueEnviromentData;
         tileBoundaryDataList = tileInitializationData;
 
-        GenerateTile(/*startingPOS*/);
+        GenerateTile();
         TransformTile(startingPOS);
         foreach (var tile in tileBoundaryDataList)
         {
@@ -361,22 +367,17 @@ public class TileGenerator : MonoBehaviour
         }
 
     }
-    void GenerateTile(/*Vector3 startingPOS*/)
+    void GenerateTile()
     {
-        //Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         for (int i = 0; i < tileBoundaryDataList.Count; i++)
         {
-            //Vector3 spawnPOS = startingPOS;
-            //spawnPOS.z = i * size.z;
             foreach (var tile in tileBoundaryDataList[i])
             {
-                //tile.tile.transform.position = spawnPOS;
-                CreateBoundarySpline(tile/*, size*/);
-                //spawnPOS.x += size.x;
+                CreateBoundarySpline(tile);
             }
         }
     }
-    void CreateBoundarySpline(STileBoundaryData data/*, Vector3 size*/)
+    void CreateBoundarySpline(STileBoundaryData data)
     {
         Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         float edgeDistanceX = ((size.x * 0.25f));
@@ -531,6 +532,7 @@ public class TileGenerator : MonoBehaviour
         {
             if (directionList.Contains(ETileBoundaryCardinal.North) && directionList.Contains(ETileBoundaryCardinal.East))
             {
+
                 tileOpening = ETileBoundaryCardinal.South;
                 Vector3 startPOS = new Vector3();
                 startPOS.x = -edgeDistanceX;
@@ -976,7 +978,7 @@ public class TileGenerator : MonoBehaviour
             }
         }
     }
-    void CreateSpline(STileBoundaryData data, List<BezierKnot> knotList, List<ETileBoundaryCardinal> directionList)
+    void CreateSpline(STileBoundaryData data, List<BezierKnot> knotList, List<ETileBoundaryCardinal> directionList, bool capStart=true)
     {
         SplineContainer container;
         container = data.tile.GetComponent<SplineContainer>();
@@ -991,9 +993,16 @@ public class TileGenerator : MonoBehaviour
         SBoundarySplines boundSpline = new SBoundarySplines();
         boundSpline.boundarySplineContainer = container;
         boundSpline.boundaryData = boundaryDataList;
+        GameObject cornerCapPrefab = null;
         foreach (var direction in directionList)
         {
             data.tileBoundaryDictionary[direction] = boundSpline;
+            cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
+        }
+        if (capStart && cornerCapPrefab!=null)
+        {
+
+            PlaceCornerBoundaryCaps(cornerCapPrefab, container);
         }
     }
     void CreateSpline(STileBoundaryData data, List<BezierKnot> knotListForSpline1, List<BezierKnot> knotListForSpline2, List<ETileBoundaryCardinal> directionList)
@@ -1080,49 +1089,57 @@ public class TileGenerator : MonoBehaviour
                 }
                 else //force boundarys to have the same main prefab
                 {
-                    //check if angled spline
-                    //if (boundarySplinesData.boundarySplineContainer.Spline[1].Position.x != 0 && boundarySplinesData.boundarySplineContainer.Spline[1].Position.z != 0)
-                    //{
-                    //    mainBoundary = boundarySplinesData.boundaryData[mainBourdayIndex];//TODO this assumes the same order as the other boundary, fence[0], wall[1] etc... find a better way in the future
-                    //}
-                    //else
+                    foreach (var boudndary in boundarySplinesData.boundaryData)
                     {
-                        foreach (var boudndary in boundarySplinesData.boundaryData)
+                        if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
                         {
-                            if (boudndary.mainBoundaryPrefab == mainBoundary.mainBoundaryPrefab)
-                            {
-                                mainBoundary = boudndary;
-                                break;
-                            }
+                            mainBoundary = boudndary;
+                            break;
                         }
                     }
-
                 }
-
-
             }
+
             //Put the fence
             {
                 SplineInstantiate splineInstantiateComponent = tile.tile.GetComponent<SplineInstantiate>();
-
-                splineInstantiateComponent.itemsToInstantiate = new SplineInstantiate.InstantiableItem[]
+                List<SplineInstantiate.InstantiableItem> instantiableItemList = new List<SplineInstantiate.InstantiableItem>();
+                SplineInstantiate.InstantiableItem instantiableItem = new SplineInstantiate.InstantiableItem() { Prefab = mainBoundary.mainBoundaryPrefab };
+                instantiableItem.Probability = 100f;
+                instantiableItemList.Add(instantiableItem);
+                //add interruptPrefabs and Probability
+                foreach (var interrupt in mainBoundary.interruptPrefab)
                 {
-                    new SplineInstantiate.InstantiableItem { Prefab = mainBoundary.mainBoundaryPrefab }
-                };
-                // Set spacing method to SpacingDistance
-                Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(mainBoundary.mainBoundaryPrefab);
-
+                    SplineInstantiate.InstantiableItem interruptInstantiableItem = new SplineInstantiate.InstantiableItem() { Prefab = interrupt };
+                    interruptInstantiableItem.Probability = mainBoundary.interruptProbabilityWeight;
+                    instantiableItemList.Add(interruptInstantiableItem);
+                }
+                splineInstantiateComponent.itemsToInstantiate= instantiableItemList.ToArray();
+                
+                //adjust spacing between boundary objects
+                Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(boundarySplinesData.boundaryData[0].mainBoundaryPrefab);
                 splineInstantiateComponent.InstantiateMethod = (SplineInstantiate.Method)2;
                 float spacing = MathF.Floor(mainBoundaryPrefabSize.x);
                 if (spacing <= 0)
                 {
-                    spacing = 1;
+                    spacing = 1;//maybe set it to 0.1
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
             }
         }
 
     }
+    void PlaceCornerBoundaryCaps(GameObject capPrefab, SplineContainer splineContainer)
+    {
+        Spline spline = splineContainer.Spline;
+        Vector3 startPOS = spline[0].Position;
+        Vector3 endPOS = spline[^1].Position;
+        startPOS = splineContainer.transform.TransformPoint(startPOS);
+        endPOS = splineContainer.transform.TransformPoint(endPOS);
+        Instantiate(capPrefab, startPOS, Quaternion.identity,transform);
+        Instantiate(capPrefab, endPOS, Quaternion.identity,transform);
+    }
+    [Obsolete("GenerateBoundary is deprecated. Use NewGenerateBoundary instead.")]
     void GenerateBoundary(STileBoundaryData tile)
     {
         SBoundaryData mainBoundary = new SBoundaryData();
@@ -1391,19 +1408,9 @@ public class TileGenerator : MonoBehaviour
                     attempts++;
                 } while (!positionIsValid && attempts < maxAttempts);
                 GameObject envObject = Instantiate(enviromentPrefab, worldPos, Quaternion.identity, tile.tile.transform);
-                //envObject.transform.SetParent(tile.tile.transform);
                 placedObjectList.Add(envObject);
                 placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-
-                //newScale because LevelGenerator is forcing a scale value, this will rescale the object
-                //Vector3 newScale = new Vector3
-                //            (
-                //                (1 / transform.localScale.x) * placedObjectList[^1].transform.localScale.x,
-                //                (1 / transform.localScale.y) * placedObjectList[^1].transform.localScale.y,
-                //                (1 / transform.localScale.z) * placedObjectList[^1].transform.localScale.z
-                //            );
-                //placedObjectList[^1].transform.localScale = newScale;
             }
         }
     }
