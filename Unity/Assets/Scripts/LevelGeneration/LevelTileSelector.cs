@@ -150,7 +150,7 @@ public class LevelTileSelector : MonoBehaviour
         List<List<STileBoundaryData>> roomTilesDataList;
         roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
         GameObject levelTile = null;
-
+        startingPOS.y += 0.09f;
         for (int y = 0; y < roomDimensions.y; y++)
         {
             for (int x = 0; x < roomDimensions.x; x++)
@@ -161,7 +161,8 @@ public class LevelTileSelector : MonoBehaviour
                 if (levelTile.TryGetComponent<LevelTile>(out LT))
                 {
                     LT.TileScale = tileScale;
-                    LT.TileSize = CalculatePrefabSize(RoomTilePrefab).x;//can be moved to Start if load time is to long
+                    //levelTile.transform.localScale = tileScale;
+                    LT.TileSize = CalculatePrefabSize(levelTile).x;//can be moved to Start if load time is to long
                     //set all sides open at first
                     LT.SetNorthSide(ETileJointType.TileToTile);
                     LT.SetSouthSide(ETileJointType.TileToTile);
@@ -220,7 +221,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, true);
+            rtg.Init(biome, startingPOS, roomTilesDataList, true);//true will make it not spawn any unique objects on the map
         }
         //create return list of tiles
         List<GameObject> tilesList = new List<GameObject>();
