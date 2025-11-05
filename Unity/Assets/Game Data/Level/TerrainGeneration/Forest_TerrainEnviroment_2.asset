@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a533b08eb9058364ea53cf13b534752c, type: 3}
+  m_Name: Forest_TerrainEnviroment_2
+  m_EditorClassIdentifier: 
+  enviromentDensity: 10
+  enviromentData:
+  - enviromentPrefab: {fileID: 386780681735013930, guid: d4352dadd22c5cb4a94e6151e5cd3c5b, type: 3}
+    probabilityWeight: 50
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
+    probabilityWeight: 20
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 2299403443223471136, guid: 0962b0c762ea9bb438b06f1c2b21b762, type: 3}
+    probabilityWeight: 15
+    minScale: 2
+    maxScale: 5
+  decorativePropsDensity: 100
+  decorativePropsData:
+  - propPrefab: {fileID: 4898126431703031423, guid: f9f01ba5c2a3f0d4398b83408ea6c645, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 2778254210549821703, guid: 66f92c3867e349c4bbd247bc5758bdc2, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7898762161458129440, guid: d9d40299e6c120546b9176c495be2ba7, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7171631456387164401, guid: 0f27a5ae34eec964fb1b87b307072938, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 1795313257975405573, guid: 6bb842ef9a4442642ac814c40f5de6a2, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7660536518968923465, guid: 4fbfdb8c24fa267408e802cf02056efd, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7866030856932701889, guid: 32159a28c5578bc4098c59bad850a434, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 2589991568312508845, guid: 082113cedf0ecfa47902a3cc95cd5c88, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 1
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 3940210569326821495, guid: 80e3868b7e7aacd428d5f8d409b35911, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 1
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 30
+  - propPrefab: {fileID: 3078037039699169852, guid: 4c97f139a59d94c4c8e7bb7c326d95b8, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 1
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 33
+  - propPrefab: {fileID: 9127778052601712950, guid: 3d226836d6c789148b65e4c065091539, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 1
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 33
+  uniqueAssetProbability: 101
+  uniqueEnviromentData:
+  - enviromentPrefab: {fileID: 2118645604281332146, guid: 63319f14af2836e42ac484b631f72532, type: 3}
+    probabilityWeight: 10
+    minScale: 1
+    maxScale: 2
+    radius: 0.9525746
+  hillSlopes:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5732607
+      value: -0.010186687
+      inSlope: -0.044639096
+      outSlope: -0.044639096
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.23750241
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.0027466
+      value: 0.34285736
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  hillMultiplier: 35.9
+  terrainLayersData:
+  - terrainLayer: {fileID: 8574412962073106934, guid: 5f60e7b78314f3e4da63f6a88b0f90fb, type: 2}
+    modifier: 1
+    value: 40
+  - terrainLayer: {fileID: 8574412962073106934, guid: bc82074a9f58045409994e1d6172b3d8, type: 2}
+    modifier: 0
+    value: 1.48
+  - terrainLayer: {fileID: 8574412962073106934, guid: 87b213c63bb00d24399c170a4aea610b, type: 2}
+    modifier: 3
+    value: 0

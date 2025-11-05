@@ -12,6 +12,9 @@ using System.Collections.Generic;
 // Ver 0.0.2: 08/10/2025: Michael
 // +Added functions to scale the skybox and skybox layers based on the bounds of the level
 
+//Ver. 0.0.3 13/10/2025: Michael Vogl
+// + Changed Start() function to Initialize() so that it can be called in the correct order
+
 //A struct containing data for a single skybox layer
 [System.Serializable]
 public class SkyboxLayer
@@ -39,7 +42,7 @@ public class SkyboxManager : MonoBehaviour
     //The calculated size of the level
     private Bounds levelScale = default(Bounds);
 
-    public void Start()
+    public void Initialize()
     {
         levelScale = GetWorldScale();
         UpdateSize();

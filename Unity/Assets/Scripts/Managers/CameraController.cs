@@ -1,0 +1,243 @@
+using System.Collections;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
+
+// File Created: 25/09/2025
+// Author: Michael Vogl
+// A reworking of Aimee's camera controller
+//
+// Ver. 0.01: 25/09/2025: Michael Vogl
+// +Wrote base of new camera controller
+//
+// Ver. 0.02: 29/09/2025: Michael Vogl
+// +Finished implementation of new camera controller
+//
+// Ver. 0.03: 30/09/2025: Michael Vogl
+// +Removed ROTATION_INPUT and ZOOM_INPUT
+// +Rejiggled rotation functions to take input from the PlayerObject
+//
+// Ver. 0.04: 06/10/2025: Filipe Botelho
+// + null check for camera in ZoomCamera()
+//
+// Ver. 0.05: 07/10/2025: Michael Vogl
+// + Added a None mode for when we don't want to track anything
+//
+// Ver. 0.05: 08/10/2025: Michael Vogl
+// + Added a Y offset for the player so that we're not zooming in at their feet
+// + Added offset parameter to TrackTarget
+//
+// Ver. 0.06: 22/10/2025: Michael Vogl
+// + Renamed this script from CameraControllerII to CameraController after removing the old one
+
+public class CameraController : MonoBehaviour
+{
+    //An enum to store the current camera mode
+    public enum ECameraControllerMode
+    { 
+        FollowPlayer,
+        FollowTarget,
+        OverworldMap,
+        DebugFocusObject,
+        None,
+    }
+
+    //A struct to be used as constraints
+    [System.Serializable]
+    public struct CameraConstraint
+    {
+        public CameraConstraint(float newMin, float newMax)
+        {
+            min = newMin;
+            max = newMax;
+        }
+
+        [SerializeField] public float min;
+        [SerializeField] public float max;
+    }
+
+    public ECameraControllerMode cameraMode;
+    public Transform? activeTarget;
+
+    public Vector3 targetRotation;
+    private PlayerObject player;
+    public float playerOffset = 0.1f;
+
+    private Transform previousTarget;
+    private Transform fallbackTarget;
+
+    private float targetZoom;
+
+    public CameraConstraint zoomLimits = new CameraConstraint(2, 15);
+    public CameraConstraint xRotationLimits = new CameraConstraint(0,90);
+    public CameraConstraint yRotationLimits = new CameraConstraint(0, 360);
+
+    [SerializeField] float movementSpeed;
+    [SerializeField] float rotationSpeed;
+    [SerializeField] float rotationDamping;
+
+    private Transform CameraRig;
+    private Transform GimbalArm;
+    public Camera MyCamera { get { return myCamera; } }
+    private Camera myCamera;
+
+    public void Awake()
+    {
+        targetRotation = transform.eulerAngles;
+        myCamera = gameObject.GetComponentInChildren<Camera>();
+
+        CameraRig = this.transform;
+        GimbalArm = this.transform.GetChild(0);
+    }
+
+    //Updates the camera
+    public void FixedUpdate()
+    {
+        RotateAxisY();
+        RotateCameraX();
+        ZoomCamera();
+
+        Vector3 cameraOffset = new Vector3(0,0,0);
+
+        switch (cameraMode)
+        {
+            case ECameraControllerMode.FollowPlayer:
+                //If there's no player, find one or don't bother with the rest
+                if (!player)
+                {
+                    FindPlayer();
+                    return;
+                }
+
+                cameraOffset += new Vector3(0, playerOffset, 0);
+                break;
+
+            case ECameraControllerMode.FollowTarget:
+                break;
+
+            case ECameraControllerMode.DebugFocusObject:
+                break;
+
+            case ECameraControllerMode.None:
+                SetTarget(null);
+                break;
+        }
+
+        if (!activeTarget)
+            return;
+
+        TrackTarget(cameraOffset);
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                 Camera Functions                   ///
+    //////////////////////////////////////////////////////////
+
+    public void RotateAxisY(float axisIncrement = 0)
+    {
+        targetRotation.y += axisIncrement * rotationSpeed * Time.deltaTime;
+        targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
+
+        Quaternion desiredRotation = Quaternion.Euler(targetRotation);
+
+        CameraRig.rotation = Quaternion.Slerp(CameraRig.rotation, desiredRotation, Time.deltaTime * rotationDamping);
+    }
+
+    public void RotateCameraX()
+    {
+        //Use the target zoom to see how zoomed we are
+        float zoomPercent = Mathf.InverseLerp(zoomLimits.max, zoomLimits.min, targetZoom);
+        float adjustedXRotation = Mathf.Lerp(xRotationLimits.min, xRotationLimits.max, zoomPercent);
+
+        Quaternion GimbalTargetRotation = GimbalArm.rotation;
+        Quaternion desiredRotation = Quaternion.Euler(new Vector3(adjustedXRotation, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
+
+        GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
+
+    }
+
+    public void ZoomCamera(float zoomIncrement = 0)
+    {
+        if (myCamera == null)// Ver. 0.04
+        {
+            return;
+        }
+        targetZoom += zoomIncrement;
+        targetZoom = Mathf.Clamp(targetZoom, zoomLimits.min, zoomLimits.max);
+
+        Vector3 targetZoomPosition = new Vector3(myCamera.transform.localPosition.x, myCamera.transform.localPosition.y, targetZoom);
+
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
+    }
+
+    public void TrackTarget(Vector3 offset = default(Vector3))
+    {
+        Vector3 targetPosition = activeTarget.position;
+
+        transform.position = Vector3.Slerp(transform.position + offset, targetPosition, Time.fixedDeltaTime * movementSpeed);
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                      Debugging                     ///
+    //////////////////////////////////////////////////////////
+    
+
+
+
+    //////////////////////////////////////////////////////////
+    ///                        Utilities                   ///
+    //////////////////////////////////////////////////////////
+
+    //Set the camera mode to something else
+    public void SetCameraMode(ECameraControllerMode newMode, Transform newTarget = default(Transform))
+    {
+        switch (newMode)
+        {
+            //If we're going to be following the player, set the active target back to the player
+            case ECameraControllerMode.FollowPlayer:
+                activeTarget = player.gameObject.transform;
+                break;
+
+            //If we're going to be following a target, set it to the provided target or the previous target
+            case ECameraControllerMode.FollowTarget:
+                if (newTarget != default(Transform))
+                {
+                    activeTarget = newTarget;
+                }
+
+                if (previousTarget)
+                {
+                    activeTarget = previousTarget;
+                }
+
+                break;
+            case ECameraControllerMode.DebugFocusObject:
+
+                break;
+        }
+
+        cameraMode = newMode;
+    }
+
+    //Function to find the player
+    public bool FindPlayer()
+    {
+        try
+        {
+            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
+            SetTarget(player.transform);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    //Function to set the target to something new
+    public void SetTarget(Transform newTarget)
+    {
+        previousTarget = activeTarget;
+        activeTarget = newTarget;
+    }
+}

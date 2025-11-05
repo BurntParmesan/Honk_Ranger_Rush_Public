@@ -1,5 +1,7 @@
+using NUnit.Framework;
 using Unity.AI.Navigation;
 using UnityEngine;
+using System.Collections.Generic;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -25,13 +27,42 @@ using UnityEngine;
 //
 // Ver. 0.06: 02/10/2025: Samuel Hogan
 // + replaced all instances of "block" with "tile"
-
+//
+// Ver. 0.07: 12/10/2025: Samuel Hogan
+// + Added BranchTiles List
+// + Added AddTileToBranch method
+//
+// Ver. 0.08: 13/10/2025: Filipe Botelho
+// - removed rotation on tile, LevelTile will haddle Orientation
+// + DEBUG_LOAD_TEST_LEVEL used to load test tiles and rotate them
+//
+// Ver. 0.09: 15/10/2025: Samuel Hogan
+// + Changed Tiles from an array to a list
+//
+// Ver. 0.10: 27/10/2025: Samuel Hogan
+// + Fixed CheckPosition when passing in a direction
+//
+// Ver. 0.11: 27/10/2025: Filipe Botelho
+// + had to divide tileSize by 2 in PositionTiles
+// - removed tile scaling in PositionTiles it will be handled by TileGenerator before object are on the tiles
+//
+// Ver. 0.12: 30/10/2025: Felix Turgeon
+// + Slightly raised level to stop enemies from clipping into terrain
 
 public class Level : MonoBehaviour
 {
-    public LevelTile[] Tiles;
+    //public LevelTile[] Tiles;
+    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
 
-    bool[] TileSpaceCache;
+    public List<LevelTile> Tiles/* = new List<LevelTile>()*/;
+
+    //public LevelTile[] Branches;
+
+    //public List<LevelTile> BranchTiles = new List<LevelTile>();
+
+    bool[,] TileSpaceCache;
+
+    public int TileSpaceCacheRootSize;
 
     //public float tileScale = 1.0f;
 
@@ -39,35 +70,51 @@ public class Level : MonoBehaviour
 
     public void InitializeLevel(int tileCount)
     {
-        Tiles = new LevelTile[tileCount];
-        TileSpaceCache = new bool[(Tiles.Length + 1) * (Tiles.Length + 1) * 4];
-        for (int i = 0; i < TileSpaceCache.Length; i++)
+        //Tiles = new LevelTile[tileCount];
+        Tiles = new List<LevelTile>();
+        TileSpaceCacheRootSize = (tileCount + 2) * 2;
+        TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
+
+        for(int x = 0; x < TileSpaceCacheRootSize; x++)
         {
-            TileSpaceCache[i] = false;
+            for (int y = 0; y < TileSpaceCacheRootSize; y++)
+            {
+                TileSpaceCache[x, y] = false;
+            }
         }
     }
 
-    public bool AddTile(int mapXPos, int mapZPos, int tileIndex, LevelTile tile)
+    public bool AddTile(int mapXPos, int mapZPos/*, int tileIndex*/, LevelTile tile)
     {
 
-        if (tileIndex > Tiles.Length)
-        {
-            // LEVEL IS FULL
-            return false;
-        }
-        tile.SetMapXPos(mapXPos + (int)(Tiles.Length / 2));
-        tile.SetMapZPos(mapZPos + (int)(Tiles.Length / 2));
+        //if (tileIndex > Tiles.Count)
+        //{
+        //    // LEVEL IS FULL
+        //    return false;
+        //}
+        tile.SetMapXPos(mapXPos + (int)(TileSpaceCacheRootSize / 2));
+        tile.SetMapZPos(mapZPos + (int)(TileSpaceCacheRootSize / 2));
 
 
-        Tiles.SetValue(tile, tileIndex);
+        Tiles.Add(tile);
 
 
         return true;
     }
 
-    public void PositionTiles(LevelGenerator origin, float tileScale = 1.0f)
+    //public bool AddTileToBranch(int mapXPos, int mapZPos, LevelTile tile)
+    //{
+    //    tile.SetMapXPos(mapXPos + (int)(Tiles.Count / 2));
+    //    tile.SetMapZPos(mapZPos + (int)(Tiles.Count / 2));
+
+    //    BranchTiles.Add(tile);
+    //    return true;
+    //}
+
+    public void PositionTiles(LevelGenerator origin, float tileScale)
     {
-        float Offset = Tiles[0].TileSize * Tiles.Length * tileScale; // truncating is intentional
+        float tileSize = Tiles[0].TileSize / 2; //TODO this needs more testing
+        float Offset = tileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
         foreach (var Tile in Tiles)
         {
             //Tile.transform.position = 
@@ -76,13 +123,28 @@ public class Level : MonoBehaviour
             Vector3 worldPos = Vector3.zero;
 
             worldPos = origin.transform.position;
-            worldPos.x = worldPos.x + (Tile.GetMapXPos() * Tile.TileSize * tileScale) - Offset;
-            worldPos.z = worldPos.z + (Tile.GetMapZPos() * Tile.TileSize * tileScale) - Offset;
-
-            Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
+            worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
+            worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
+            worldPos.y += 0.2f;
+            //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+            if(DEBUG_LOAD_TEST_LEVEL)
+                Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
         }
+
+        //for(int i = 0; i < BranchTiles.Count; i++)
+        //{
+        //    Vector3 worldPos = Vector3.zero;
+
+        //    worldPos = origin.transform.position;
+        //    worldPos.x = worldPos.x + (BranchTiles[i].GetMapXPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+        //    worldPos.z = worldPos.z + (BranchTiles[i].GetMapZPos() * BranchTiles[i].TileSize * tileScale) - Offset;
+
+        //    BranchTiles[i].transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+        //    BranchTiles[i].transform.rotation = Quaternion.Euler(0, BranchTiles[i].GetOrientation() * 90.0f, 0);
+        //    BranchTiles[i].transform.position = worldPos;
+        //}
+
     }
 
     public void BakeNavMesh()
@@ -98,7 +160,25 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        return !TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)];
+        if(x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
+        {
+            int temp_ohNoBadThing = 4;
+            temp_ohNoBadThing += 1;
+        }
+
+
+        x += TileSpaceCacheRootSize / 2;
+        y += TileSpaceCacheRootSize / 2;
+        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
+        {
+            int bp = 5;
+            bp += 74;
+            return false;
+        }
+
+        return !TileSpaceCache[x, y];
+
+        //return !TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)];
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
@@ -126,13 +206,52 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y)
     {
-        if (TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)]) // the location is already occupied, this should never be true
+        x += TileSpaceCacheRootSize / 2;
+        y += TileSpaceCacheRootSize / 2;
+        if (TileSpaceCache[x, y])
         {
             return false;
         }
-        TileSpaceCache[(y + (int)(Tiles.Length / 2)) * Tiles.Length + x + (int)(Tiles.Length / 2)] = true;
+        TileSpaceCache[x, y] = true;
+
+        //if (TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)]) // the location is already occupied, this should never be true
+        //{
+        //    return false;
+        //}
+        //TileSpaceCache[(y + (int)(Tiles.Count / 2)) * Tiles.Count + x + (int)(Tiles.Count / 2)] = true;
 
         return true;
+    }
+    public bool CachePosition(int x, int y, ETileJointDirection direction)
+    {
+        switch(direction)
+        {
+            case ETileJointDirection.North:
+                {
+                    y += 1;
+                    break;
+                }
+            case ETileJointDirection.East:
+                {
+                    x += 1;
+                    break;
+                }
+            case ETileJointDirection.South:
+                {
+                    y -= 1;
+                    break;
+                }
+            case ETileJointDirection.West:
+                {
+                    x -= 1;
+                    break;
+                }
+            default:
+                {
+                    return false;
+                }
+        }
+        return CachePosition(x, y);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
