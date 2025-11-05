@@ -47,6 +47,9 @@
 // + added call to parry effect controller in triggerParryAttack
 // + made parry knockback a bit less aggressive
 
+// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// + Sound Effects now play when ability is used.
+
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -138,8 +141,9 @@ public class DashClass : PlayerClass
             // Teleport the player to the dash position
             player.honkObject.transform.position = dashPosition;
             Debug.Log("Use Dash Ability");
-            AudioManager.AudioInstance.PlaySoundEffect(4);
             dashTimer = dashTimerCooldown;
+
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
         }
     }
 }
@@ -161,7 +165,7 @@ public class ShieldClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Shield Ability" + className);
-
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
     }
 }
 public class StealthClass : PlayerClass
@@ -181,7 +185,7 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
 }
@@ -261,6 +265,7 @@ public class ParryClass : PlayerClass
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
         }
     }
 

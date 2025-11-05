@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6444421658116888641}
   - component: {fileID: 3400571695747868228}
   - component: {fileID: -8352406931412781328}
-  - component: {fileID: -5222854921687829833}
+  - component: {fileID: 2129402839803727784}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -47,7 +47,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  AudioManager: {fileID: 6191140559492117478, guid: 68a3a7563ce4d2048a894b05827f0d77, type: 3}
   playerDefinition: {fileID: 11400000, guid: 40a3cf6f17ca1a34aa5d2119ce9856e3, type: 2}
   currentPlayerClass: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
   gameSettings:
@@ -174,7 +173,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &-5222854921687829833
+--- !u!114 &2129402839803727784
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -186,6 +185,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 174cd614f3e78524bb1232ace7a4bf99, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sfxList: []
-  musicList: []
-  source: {fileID: 0}
+  sfxList:
+  - {fileID: 11400000, guid: d0227623c2a437f4cad103b3d22a3da4, type: 2}
+  - {fileID: 11400000, guid: 02f0b29217ac831409f82f135826b6b4, type: 2}
+  - {fileID: 11400000, guid: 7f80b637be09ddb4c9ad7ae3e8246137, type: 2}
+  - {fileID: 11400000, guid: f4d80a78c045cdf4aaf3733e8ea7f345, type: 2}
+  - {fileID: 11400000, guid: 991617aacfe986948b14a46f9d8d59e5, type: 2}
+  - {fileID: 11400000, guid: 61c17b90dd5866e40b1b26638707c2c2, type: 2}
+  - {fileID: 11400000, guid: 6b285d51d34efe341b737a0bc819531e, type: 2}
+  musicList:
+  - {fileID: 11400000, guid: 2e1c2d14b7f8ffe40b2e2136d4418117, type: 2}
+  source: {fileID: -8352406931412781328}

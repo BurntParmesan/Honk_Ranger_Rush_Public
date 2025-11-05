@@ -63,6 +63,9 @@
 // Ver 0.0.16: 29/10/2025: Thomas Rozon
 // + Added public struct EnemySpawningData
 
+// Ver 0.0.17: 05/11/2025: Patrick McLaren
+// + Added AudioEnums
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -534,5 +537,27 @@ namespace HonkSettings
             this.volumeGameplay = defaultVolumeGameplay;
             this.highContrastMode = defaultHighContrastMode;
         }
+    }
+}
+
+namespace AudioEnums
+{
+    public enum EAudioType
+    {
+        PlayerHurt,
+        PlayerDeath,
+        PlayerDash,
+        PlayerShield,
+        PlayerStealth,
+        PlayerParry,
+        PlayerAttackMelee,
+        PlayerAttackRanged,
+        PlayerStepGrass,
+        PlayerStepLeaves,
+        PlayerStepSnow,
+        PlayerStepConcrete,
+
+
+        MUS_Test
     }
 }

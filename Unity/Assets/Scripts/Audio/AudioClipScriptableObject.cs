@@ -6,19 +6,12 @@
 // + Initial Implemenation
 
 using UnityEngine;
+using AudioEnums;
 
 [CreateAssetMenu(fileName = "AudioClipScriptableObject", menuName = "Scriptable Objects/AudioClipScriptableObject")]
-public class AudioClipScriptableObject : ScriptableObject
+public class HonkSound : ScriptableObject
 {
-    public enum EAudioType
-    {
-        SFX,
-        UI,
-        AMBIENCE,
-        MUSIC
-    }
     [Header("Audio Information")]
-    public string AudioClipName;
     public AudioClip AudioClip;
     public EAudioType AudioType;
     public float defaultVolume = 1.0f;

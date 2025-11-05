@@ -130,8 +130,7 @@ public enum EGameState
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
-    public AudioManager AudioManager;
-
+    public AudioManager audioManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassScriptableObject currentPlayerClass;
 
@@ -172,13 +171,7 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
-        Instantiate(AudioManager);
-        if (AudioManager)
-        {
-            DontDestroyOnLoad(AudioManager);
-            AudioManager.enabled = true;
-        }
-
+        audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
         {
