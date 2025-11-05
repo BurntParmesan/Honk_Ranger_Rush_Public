@@ -43,6 +43,11 @@ public partial class ChoseAttackSequence : Action
                         attack = EBaseEnemyAttacks.Special;
                         break;
                     }
+                default:
+                    {
+                        attack = EBaseEnemyAttacks.Invalid;
+                        break;
+                    }
             }            
         }
         
