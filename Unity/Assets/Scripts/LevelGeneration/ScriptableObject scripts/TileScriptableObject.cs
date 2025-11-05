@@ -22,5 +22,6 @@ public class TileScriptableObject : ScriptableObject
 {
     public List<SEnviromentData> enviromentData;
     public List<SBoundaryData> boundaryData;
-    public List<SUniqueEnviromentData> uniqueEnviromentData;
+    public List<SUniqueObjectData> uniqueObjectData;
+    public List<SDecorativeProps> decorativePropsData;
 }

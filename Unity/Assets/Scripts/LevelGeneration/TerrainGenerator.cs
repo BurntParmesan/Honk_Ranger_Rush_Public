@@ -83,7 +83,7 @@ public class TerrainGenerator : MonoBehaviour
         public float initialHeight;
         public float minHeightForLevelArea;
         public List<TerrainLayer> layerList;
-        public List<SEnviromentTerrainData> enviromentTerrainDatas;
+        public List<SEnviromentTerrainData> enviromentTerrainData;
     }
 
     //REF tuples :D
@@ -93,6 +93,7 @@ public class TerrainGenerator : MonoBehaviour
     List<STerrainLayerData> terrainLayerList = new List<STerrainLayerData>();
     List<STerrainEnviroment> enviromentDataList = new List<STerrainEnviroment>();
     List<STerrainUniqueEnviroment> uniqueEnviromentList = new List<STerrainUniqueEnviroment>();
+    List<SDecorativeProps> decorativePropsList = new List<SDecorativeProps>();
     ENodeType currentLevelType;
     Level currentLevel;
     SBranch currentCriticalPath;
@@ -100,8 +101,10 @@ public class TerrainGenerator : MonoBehaviour
     AnimationCurve hillSlopes;
     int mapResolution;
     int enviromentDensity;
+    int decorativePropsDensity;
     int uniqueAssetProbability;
     GameObject uniqueTerrainObjectContainer;
+    GameObject decorativePropsTerrainObjectContainer;
     float yTerrainPOS = -1.42f;
 
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
@@ -120,6 +123,8 @@ public class TerrainGenerator : MonoBehaviour
         enviromentDensity=data.enviromentDensity;
         uniqueEnviromentList=data.uniqueEnviromentData;
         uniqueAssetProbability = data.uniqueAssetProbability;
+        decorativePropsList = data.decorativePropsData;
+        decorativePropsDensity = data.decorativePropsDensity;
         foreach (var terrainType in terrainDataList)
         {
             Terrain terrainToInsert;
@@ -220,7 +225,7 @@ public class TerrainGenerator : MonoBehaviour
         proceduralData.avoidAreaDictionary = new Dictionary<Vector3, float>();
         if (enviromentDataList != null || enviromentDataList.Count > 0)
         {
-            proceduralData.enviromentTerrainDatas = new List<SEnviromentTerrainData>();
+            proceduralData.enviromentTerrainData = new List<SEnviromentTerrainData>();
             //terrainData.treePrototypes = new TreePrototype[0];//clear layers
             foreach (var envAssest in enviromentDataList)
             {
@@ -237,7 +242,7 @@ public class TerrainGenerator : MonoBehaviour
                 treeProtoList.Add(treePrototype);
                 data.treeInstance.prototypeIndex = treeProtoList.Count() - 1;
                 data.radius = CalculatePrefabSize(envAssest.enviromentPrefab).x;
-                proceduralData.enviromentTerrainDatas.Add(data);
+                proceduralData.enviromentTerrainData.Add(data);
             } 
         }
         if (treeProtoList!=null || treeProtoList.Count>0)
@@ -256,6 +261,11 @@ public class TerrainGenerator : MonoBehaviour
                 data.enviromentPrefab = uniqueEnviromentList[i].enviromentPrefab;
                 uniqueEnviromentList[i] = data;
             }
+        }
+
+        if (decorativePropsList != null || decorativePropsList.Count > 0)
+        {
+            decorativePropsTerrainObjectContainer = new GameObject("DecorativePropsTerrainObjectContainer");
         }
         //get the min height for tiles to use the default texture
         foreach (var terrainLayer in terrainLayerList)
@@ -640,19 +650,25 @@ public class TerrainGenerator : MonoBehaviour
     }
     void LoadTerrainAssests(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
     {
-        if (Random.Range(0, 1000) <= enviromentDensity)//TODO maybe find a better solution
+        bool spawnEnviromentAsset = (Random.Range(0, 1000) <= enviromentDensity);
+        bool spawnDecoProp = (Random.Range(0, 1000) <= decorativePropsDensity);
+        Vector3 terrainPointWorldPosition = new Vector3();
+        float height = 0;
+
+        //check if valid location
+        if (spawnDecoProp || spawnEnviromentAsset)
         {
             //check if near avoid area
             float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
             Vector3 terrainPos = terrainDictionary[currentLevelType].transform.position;
             Vector3 terrainSize = terrainDictionary[currentLevelType].terrainData.size;
-            Vector3 terrainPointWorldPosition = new Vector3
+            terrainPointWorldPosition = new Vector3
             (
                 (float)proceduralData.x / (mapResolution - 1) * terrainSize.x + terrainPos.x,
                 0,
                 (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z
             );
-            foreach (var (assetPOS,radius) in proceduralData.avoidAreaDictionary)
+            foreach (var (assetPOS, radius) in proceduralData.avoidAreaDictionary)
             {
                 float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
                 if (distance < radius)
@@ -668,7 +684,7 @@ public class TerrainGenerator : MonoBehaviour
                     return;
                 }
             }
-            float height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
+            height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
             //check for steepness and water to avoid spawning assests
             foreach (var terrainLayer in terrainLayerList)
             {
@@ -695,6 +711,63 @@ public class TerrainGenerator : MonoBehaviour
                         break;
                 }
             }
+        }
+
+        if (spawnEnviromentAsset)
+        {
+            ////check if near avoid area
+            //float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
+            //Vector3 terrainPos = terrainDictionary[currentLevelType].transform.position;
+            //Vector3 terrainSize = terrainDictionary[currentLevelType].terrainData.size;
+            //Vector3 terrainPointWorldPosition = new Vector3
+            //(
+            //    (float)proceduralData.x / (mapResolution - 1) * terrainSize.x + terrainPos.x,
+            //    0,
+            //    (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z
+            //);
+            //foreach (var (assetPOS, radius) in proceduralData.avoidAreaDictionary)
+            //{
+            //    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
+            //    if (distance < radius)
+            //    {
+            //        return;
+            //    }
+            //}
+            //foreach (var avoidArea in proceduralData.avoidAreaList)
+            //{
+            //    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(avoidArea.x, 0, avoidArea.z));
+            //    if (distance < avoidAreaRadius)
+            //    {
+            //        return;
+            //    }
+            //}
+            //float height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
+            ////check for steepness and water to avoid spawning assests
+            //foreach (var terrainLayer in terrainLayerList)
+            //{
+            //    switch (terrainLayer.modifier)
+            //    {
+            //        case ETerrainLayerModifier.Height://avoid water
+            //            if (height <= terrainLayer.value)
+            //            {
+            //                return;
+            //            }
+            //            break;
+            //        case ETerrainLayerModifier.Slope://avoid intense slops
+            //            //float yCord = proceduralData.y / ((float)terrainDictionary[currentLevelType].terrainData.alphamapHeight + 1);
+            //            //float xCord = proceduralData.x / ((float)terrainDictionary[currentLevelType].terrainData.alphamapWidth + 1);
+            //            float yCord = proceduralData.x / mapResolution;
+            //            float xCord = proceduralData.y / mapResolution;
+            //            float steepnessVal = terrainDictionary[currentLevelType].terrainData.GetSteepness(yCord, xCord);
+            //            if (terrainLayer.value <= steepnessVal)
+            //            {
+            //                return;
+            //            }
+            //            break;
+            //        default:
+            //            break;
+            //    }
+            //}
             //spawn unique asset
             if (uniqueEnviromentList != null || uniqueEnviromentList.Count > 0)
             {
@@ -717,10 +790,10 @@ public class TerrainGenerator : MonoBehaviour
                             uniqueEnvDataToUse = asset.Key;
                             break;
                         }
-                        
+
                     }
-                    float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(terrainPointWorldPosition);
-                    terrainPointWorldPosition.y = terrainHeight + yTerrainPOS;//offset
+                   // float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(terrainPointWorldPosition);
+                    terrainPointWorldPosition.y = height + yTerrainPOS;//offset
                     GameObject envObject = Instantiate(uniqueEnvDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, uniqueTerrainObjectContainer.transform);
                     envObject.transform.localScale = Vector3.one * Random.Range(uniqueEnvDataToUse.minScale, uniqueEnvDataToUse.maxScale);
                     envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
@@ -729,14 +802,14 @@ public class TerrainGenerator : MonoBehaviour
                     return;
                 }
             }
-            if (enviromentDataList != null || enviromentDataList.Count > 0 )
+            if (enviromentDataList != null || enviromentDataList.Count > 0)
             {
                 //pick asset to spawn based off of probabilityWeight
                 SEnviromentTerrainData envDataToUse = new SEnviromentTerrainData();
                 int envIndex = 0;
                 int totalMainboundaryWeights = 0;
                 Dictionary<SEnviromentTerrainData, int> assetWeight = new Dictionary<SEnviromentTerrainData, int>();
-                foreach (var envData in proceduralData.enviromentTerrainDatas)
+                foreach (var envData in proceduralData.enviromentTerrainData)
                 {
                     totalMainboundaryWeights += envData.probabilityWeight;
                     assetWeight.Add(envData, totalMainboundaryWeights);
@@ -756,9 +829,42 @@ public class TerrainGenerator : MonoBehaviour
                 treeInstanceList.Add(envDataToUse.treeInstance);
                 int prototypeIndex = envDataToUse.treeInstance.prototypeIndex;
                 //add to list to avoid overlap
-                proceduralData.avoidAreaDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainDatas[envIndex].radius;
+                proceduralData.avoidAreaDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainData[envIndex].radius;
             }
-           
+
+        }
+        if (spawnDecoProp)
+        {
+            if (decorativePropsList != null || decorativePropsList.Count > 0)
+            {
+                //pick asset to spawn based off of probabilityWeight
+                SDecorativeProps decoPropDataToUse = new SDecorativeProps();
+                int envIndex = 0;
+                int totalWeights = 0;
+                Dictionary<SDecorativeProps, int> assetWeight = new Dictionary<SDecorativeProps, int>();
+                foreach (var decoProp in decorativePropsList)
+                {
+                    totalWeights += decoProp.spawnProbabilityWeight;
+                    assetWeight.Add(decoProp, totalWeights);
+                }
+                int result = Random.Range(0, totalWeights);
+                foreach (var asset in assetWeight)
+                {
+                    if (result <= asset.Value)
+                    {
+                        decoPropDataToUse = asset.Key;
+                        break;
+                    }
+                    envIndex++;
+                }
+                //float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(terrainPointWorldPosition);
+                terrainPointWorldPosition.y = height + yTerrainPOS;//offset
+                GameObject envObject = Instantiate(decoPropDataToUse.propPrefab, terrainPointWorldPosition, Quaternion.identity, decorativePropsTerrainObjectContainer.transform);
+                envObject.transform.localScale = Vector3.one * Random.Range(decoPropDataToUse.minScale, decoPropDataToUse.maxScale);
+                envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+                //add to list to avoid overlap
+                //proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius); not needed i think ...
+            }
         }
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
