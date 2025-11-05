@@ -11,14 +11,21 @@ using UnityEngine.Audio;
 [RequireComponent(typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
-    private static AudioManager AudioInstance;
+    public static AudioManager AudioInstance { get; private set; }
     [SerializeField] private List<AudioClip> sfxList;
     [SerializeField] private List<AudioClip> musicList;
     public AudioSource source;
 
-    void Start()
+    private void Awake()
     {
-        AudioInstance = this;
+        if (AudioInstance != null && AudioInstance != this)
+        {
+            Destroy(this);
+        }
+        else
+        {
+            AudioInstance = this;
+        }       
         source = GetComponent<AudioSource>();
         Debug.Log("Created audio manager");
     }
@@ -37,14 +44,14 @@ public class AudioManager : MonoBehaviour
         Debug.Log("Played Sound Effect");
     }
 
-    public void StopSoundEffect()
+    public void PlayMusic(int musicIndex, float volume = 1)
     {
-
-    }
-
-    public void PlayMusic()
-    {
-
+        if (source.isPlaying)
+        {
+            source.Stop();
+        }
+        source.clip = musicList[musicIndex];
+        source.Play();
     }
 
     public void StopMusic()

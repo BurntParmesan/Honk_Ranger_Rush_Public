@@ -172,7 +172,7 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
-        
+        Instantiate(AudioManager);
         if (AudioManager)
         {
             DontDestroyOnLoad(AudioManager);
