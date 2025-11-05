@@ -19,4 +19,5 @@ using System.Collections.Generic;
 public class EnemyDefinition : HonkDefinition
 {
     public List<WeaponDefinition> attacks;
+    public EnemyDropTable dropTable;
 }

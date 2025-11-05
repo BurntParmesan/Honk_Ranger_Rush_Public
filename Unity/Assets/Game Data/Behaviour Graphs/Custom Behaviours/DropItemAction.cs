@@ -1,0 +1,54 @@
+using System;
+using Unity.Behavior;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
+using Unity.Properties;
+
+
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "DropItem", story: "[Agent] drops an item", category: "Action", id: "b8bef7138d5edbfb3af63ca7ca996f97")]
+public partial class DropItemAction : Action
+{
+    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    
+
+    protected override Status OnStart()
+    {
+        return Status.Running;
+    }
+
+    protected override Status OnUpdate()
+    {
+        EnemyObject enemy = Agent.Value.GetComponent<EnemyObject>();
+
+        foreach (EnemyDropSection section in enemy.honkEntity.myDefinition.dropTable.enemyDrops)
+        {
+            if(UnityEngine.Random.Range(0, 100) <= section.sectionRollChance)
+            {
+                int cumalativeDropChance = 0;
+                int randomNum = UnityEngine.Random.Range(0, 100);
+
+                foreach (EnemyDrop drop in section.possibleDrops)
+                {                    
+                    if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
+                    {
+                        GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        return Status.Success;
+                    }
+
+                    else
+                    {
+                        cumalativeDropChance += drop.dropChance;
+                    }
+                }
+            }
+        }
+
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
+}
+
