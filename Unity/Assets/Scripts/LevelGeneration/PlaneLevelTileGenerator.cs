@@ -180,7 +180,7 @@ public class PlaneLevelTileGenerator : MonoBehaviour
 
     //    foreach (var envData in enviromentDataList)
     //    {
-    //        GameObject enviromentPrefab = envData.enviromentPrefab;
+    //        GameObject objectPrefab = envData.objectPrefab;
     //        int numbToSpawn = Random.Range(envData.minSpawnNumber, envData.maxSpawnNumber + 1);
     //        bool positionIsValid = false;
     //        int maxAttempts = 25;
@@ -209,7 +209,7 @@ public class PlaneLevelTileGenerator : MonoBehaviour
     //                attempts++;
     //            } while (!positionIsValid && attempts < maxAttempts);
 
-    //            placedObjectList.Add(Instantiate(enviromentPrefab, worldPos, Quaternion.identity, transform));
+    //            placedObjectList.Add(Instantiate(objectPrefab, worldPos, Quaternion.identity, transform));
     //            placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(envData.minScale, envData.maxScale);
     //            placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
 

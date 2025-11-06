@@ -110,6 +110,10 @@ using HonkSceneTools;
 // + Moved InitializeNewOverworldMap call to SetState so that it's called when needed
 // + Changed GameManager Start() function to run on OnEnable() so that it can run in any scene
 
+//Ver. 0.17 02/11/2025: Filipe Botelho
+// + moved availableBiomeList generation from Enabled into ResetBiomeList()
+
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -131,6 +135,7 @@ public class GameManager : MonoBehaviour
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
 
+
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
@@ -143,11 +148,13 @@ public class GameManager : MonoBehaviour
     public GameUIController UI;
     public Options_Ui optionsUI;
 
+
+
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
     public GameObject LoadingScreenPrefab;
-    private GameObject LoadingScreen;
+    GameObject LoadingScreen;
 
     //for the Overworld Map and the biome to load
 
@@ -171,19 +178,6 @@ public class GameManager : MonoBehaviour
         {
             LoadingScreen = GameObject.Instantiate(LoadingScreenPrefab);
             DontDestroyOnLoad(LoadingScreen);
-        }
-
-        //Initialize list with biomes
-        if (availableBiomeList.Count<=0)
-        {
-            foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
-            {
-                if (biome == EBiome.MAX)
-                {
-                    break;
-                }
-                availableBiomeList.Add(biome);
-            }
         }
 
         //Figure out where the GameManager is starting
@@ -418,15 +412,17 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        currentBiome = PickBiomeFromAvailableBiomes();
-
+        
         if (map != null)
         {
+            currentBiome = PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
         }
         else
         {
             map = Instantiate(overworldMapPrefab);
+            ResetBiomeList();
+            currentBiome = PickBiomeFromAvailableBiomes();
             map.Init(currentBiome);
         }
     }
@@ -453,7 +449,18 @@ public class GameManager : MonoBehaviour
         //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
-
+    void ResetBiomeList()
+    {
+        availableBiomeList.Clear();
+        foreach (EBiome biome in System.Enum.GetValues(typeof(EBiome)))
+        {
+            if (biome == EBiome.MAX)
+            {
+                break;
+            }
+            availableBiomeList.Add(biome);
+        }
+    }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)

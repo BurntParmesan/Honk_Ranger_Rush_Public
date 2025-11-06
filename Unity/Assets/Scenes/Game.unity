@@ -150,6 +150,7 @@ Transform:
   m_Children:
   - {fileID: 1016224146}
   - {fileID: 1344944522}
+  - {fileID: 997458019}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &313127462
@@ -166,7 +167,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 8
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.z
@@ -214,7 +215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_ConstrainProportionsScale
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -303,10 +304,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 32ee4d23757c30d4fbd6e53769bff471, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -357,10 +354,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   layers:
   - layerObject: {fileID: 313127463}
-    rotationSpeed: -1
+    rotationSpeed: 5
   - layerObject: {fileID: 1548974658}
-    rotationSpeed: 1
-  skyboxScale: 5
+    rotationSpeed: 2
+  skyboxScale: 7
 --- !u!1001 &605639608
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -591,6 +588,70 @@ Transform:
   - {fileID: 1279268290}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 25, z: 0}
+--- !u!1 &997458018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 997458019}
+  - component: {fileID: 997458020}
+  - component: {fileID: 997458021}
+  m_Layer: 0
+  m_Name: ResultScreenUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &997458019
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997458018}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.40499, y: 5.63875, z: 0.64357}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 82871646}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &997458020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997458018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_PanelSettings: {fileID: 11400000, guid: 4c5e15427bf655f479d86b28098c3944, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 64debca09aa82d64fb9d600299afe53c, type: 3}
+  m_SortingOrder: 2
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+--- !u!114 &997458021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997458018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34c053d9a119ebd49b6df05631810838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1016224141
 GameObject:
   m_ObjectHideFlags: 0
@@ -672,7 +733,10 @@ MonoBehaviour:
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
   NumInventoryRows: 2
   NumInventorySlotsPerRow: 4
-  inventorySlotSize:
+  inventorySlotHeight:
+    m_Value: 0
+    m_Unit: 0
+  inventorySlotWidth:
     m_Value: 0
     m_Unit: 0
   AreaInfo: {fileID: 0}
@@ -877,7 +941,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 7.5
+      value: 5.7212405
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: m_LocalScale.z
@@ -1299,7 +1363,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 10000
   field of view: 60
   orthographic: 0
   orthographic size: 5
