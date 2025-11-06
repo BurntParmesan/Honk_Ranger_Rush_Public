@@ -50,14 +50,25 @@ public class PlayerAimerController : MonoBehaviour
         }
         else if (controllerType == ControllerType.Controller)
         {
-            //if (controllerAim != Vector3.zero)
-            //{
-            //    //Get the controllers right stick value
-            //    goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
-            //    goalRotateDir = CalcMoveAccel(goalRotateDir);
+            Vector3 controllerAim = playerObject.ControllerAim;
+            if (controllerAim != Vector3.zero)
+            {
+                Vector3 goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
+                Vector3 controlRotation = myCameraController.transform.rotation.eulerAngles;
+                controlRotation.x = 0.0f;
+                Vector3 moveAccel = Quaternion.Euler(controlRotation) * goalRotateDir;
+                goalRotateDir = moveAccel;
 
-            //    LerpRotation(goalRotateDir);
-            //}
+                if (goalRotateDir != Vector3.zero)
+                {
+                    goalRotateDir.y = 0.0f;
+                    transform.forward = Vector3.Slerp(transform.forward, goalRotateDir.normalized, Time.deltaTime * rotationSpeed);
+                    //Set new rotate dir
+                    Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
+                    //Set the player's rotation
+                    transform.rotation = Quaternion.LookRotation(newRotateDir);
+                }
+            }
         }
     }
 

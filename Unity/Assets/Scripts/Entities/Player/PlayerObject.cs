@@ -266,6 +266,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
+    public Vector3 ControllerAim { get { return controllerAim; } }
     private Vector3 controllerAim;
 
     //Speed Variables
@@ -720,6 +721,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         else
             Debug.Log("Controllern't");
     }
+
 
     private void LerpRotation(Vector3 goalRotateDir)
     {
