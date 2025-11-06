@@ -14,6 +14,7 @@ public class TerrainScriptableObject : ScriptableObject
     [Tooltip("Higher the number == Less spawn chance")]
     public int uniqueAssetProbability;
     public List<STerrainUniqueEnviroment> uniqueEnviromentData;
+    public List<STerrainEnviroment> boundaryShrubberyData;
     [Header("Hill Settings")]
     public AnimationCurve hillSlopes;
     [Range(0f,100f)]
