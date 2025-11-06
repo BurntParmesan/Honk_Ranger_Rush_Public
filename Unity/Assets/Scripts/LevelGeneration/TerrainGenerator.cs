@@ -6,6 +6,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
@@ -15,6 +16,11 @@ using Random = UnityEngine.Random;
 // Ver. 0.01
 // 30/10/27: Filipe B
 // + disable selection of terrain in editor to make it easier to... edit
+//
+// Ver. 0.02
+// 30/10/27: Filipe B
+// + CalculateForbiddenZone() and CheckForbinddenZone() added to place object closer to the level
+// + SpawnBoundaryShrubbery() place shrubbery near level
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -80,8 +86,8 @@ public class TerrainGenerator : MonoBehaviour
         public float y;
         public float offsetX;
         public float offsetY;
-        public List<Vector3> avoidAreaList;//Level tiles
-        public Dictionary<Vector3,float> avoidAreaDictionary; //objects on terrain
+        public List<Vector3> avoidAreaList;//Level tiles, needed for CreateHillsAndBumpMap
+        public Dictionary<Vector3,float> placedObjectDictionary; //objects on terrain
         public float initialHeight;
         public float minHeightForLevelArea;
         public List<TerrainLayer> layerList;
@@ -196,10 +202,7 @@ public class TerrainGenerator : MonoBehaviour
             case ENodeType.Puzzle:
             case ENodeType.Goosed:
                 LoadTerrain();
-                //CreateHillsAndBumpMap();
                 ProceduralLevelTerrainGenerator();
-                //LoadTerrainTextures();
-                //LoadTerrainAssests();
                 break;
             case ENodeType.Rest:
                 LoadTerrain();
@@ -237,7 +240,7 @@ public class TerrainGenerator : MonoBehaviour
         //*****TerrainAssets*****//
         List<TreeInstance> treeInstanceList = new List<TreeInstance>();
         List<TreePrototype> treeProtoList = new List<TreePrototype>();
-        proceduralData.avoidAreaDictionary = new Dictionary<Vector3, float>();
+        proceduralData.placedObjectDictionary = new Dictionary<Vector3, float>();
         if (enviromentDataList != null || enviromentDataList.Count > 0)
         {
             proceduralData.enviromentTerrainData = new List<SEnviromentTerrainData>();
@@ -294,11 +297,11 @@ public class TerrainGenerator : MonoBehaviour
                 proceduralData.minHeightForLevelArea = terrainLayer.value / proceduralData.initialHeight + 0.001f;
             }
             proceduralData.layerList.Add(terrainLayer.terrainLayer);
-        }
-        proceduralData.avoidAreaList = new List<Vector3>();
+        }    
         //add new layers
         terrainData.terrainLayers = proceduralData.layerList.ToArray();
         //get position of tiles in level
+        proceduralData.avoidAreaList = new List<Vector3>();
         if (currentLevel != null)
             foreach (var tile in currentLevel.Tiles)
             {
@@ -418,7 +421,6 @@ public class TerrainGenerator : MonoBehaviour
     void CreateHillsAndBumpMap(ref float[,] heightMap, SProceduralData proceduralData)
     {
         float avoidAreaRadius = 50f;//TODO scale with level tile scale
-        
         Vector3 terrainPos = terrainDictionary[currentLevelType].transform.position;
         Vector3 terrainSize = terrainDictionary[currentLevelType].terrainData.size;
         //create height map
@@ -441,6 +443,21 @@ public class TerrainGenerator : MonoBehaviour
         float finalHeight = perlinNoiseVal;
 
         //check if near tile area
+        //TODO fix CheckForbinddenZone to work with better transition
+        //float distance = CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius, ref inTheRadius, ref inTheZone);
+        //if (inTheRadius)
+        //{
+        //    //smooth out level area for better transition
+        //    float falloff = 1f - (distance / avoidAreaRadius);
+        //    float t = falloff * falloff * (3f - 2f * falloff);
+        //    finalHeight = Mathf.Lerp(finalHeight, 0f, t);
+        //    //create bump map on tile terrain
+        //    if (finalHeight < proceduralData.minHeightForLevelArea)
+        //    {
+        //        finalHeight = Random.Range(proceduralData.minHeightForLevelArea - 0.001f, proceduralData.minHeightForLevelArea + 0.01f);
+        //        //finalHeight = minHeightForLevelArea;
+        //    }
+        //}
         foreach (var tileArea in proceduralData.avoidAreaList)
         {
             float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
@@ -683,6 +700,8 @@ public class TerrainGenerator : MonoBehaviour
         if (spawnDecoProp || spawnEnviromentAsset)
         {
             //check if near avoid area
+            bool inTheRadius = false;
+            bool inTheZone = false;
             float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
             Vector3 terrainPos = terrainDictionary[currentLevelType].transform.position;
             Vector3 terrainSize = terrainDictionary[currentLevelType].terrainData.size;
@@ -692,7 +711,7 @@ public class TerrainGenerator : MonoBehaviour
                 0,
                 (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z
             );
-            foreach (var (assetPOS, radius) in proceduralData.avoidAreaDictionary)
+            foreach (var (assetPOS, radius) in proceduralData.placedObjectDictionary)
             {
                 float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
                 if (distance < radius)
@@ -700,14 +719,17 @@ public class TerrainGenerator : MonoBehaviour
                     return;
                 }
             }
-            foreach (var avoidArea in proceduralData.avoidAreaList)
-            {
-                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(avoidArea.x, 0, avoidArea.z));
-                if (distance < avoidAreaRadius)
-                {
-                    return;
-                }
-            }
+            CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius,ref inTheRadius, ref inTheZone);
+            if (inTheZone)
+                return;
+            //foreach (var avoidArea in proceduralData.avoidAreaList)
+            //{
+            //    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(avoidArea.x, 0, avoidArea.z));
+            //    if (distance < avoidAreaRadius)
+            //    {
+            //        return;
+            //    }
+            //}
             height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
             //check for steepness and water to avoid spawning assests
             foreach (var terrainLayer in terrainLayerList)
@@ -769,7 +791,7 @@ public class TerrainGenerator : MonoBehaviour
                     envObject.transform.localScale = Vector3.one * Random.Range(uniqueEnvDataToUse.minScale, uniqueEnvDataToUse.maxScale);
                     envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
                     //add to list to avoid overlap
-                    proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius);
+                    proceduralData.placedObjectDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius);
                     return;
                 }
             }
@@ -800,7 +822,7 @@ public class TerrainGenerator : MonoBehaviour
                 treeInstanceList.Add(envDataToUse.treeInstance);
                 int prototypeIndex = envDataToUse.treeInstance.prototypeIndex;
                 //add to list to avoid overlap
-                proceduralData.avoidAreaDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainData[envIndex].radius;
+                proceduralData.placedObjectDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainData[envIndex].radius;
             }
 
         }
@@ -841,7 +863,8 @@ public class TerrainGenerator : MonoBehaviour
 
     private void SpawnBoundaryShrubbery(SProceduralData proceduralData)
     {
-        bool validPOS = false;
+        bool inTheZone = false;
+        bool inTheRadius = false;
         float boundaryShrubberyStart = 25f;
         Vector3 terrainPointWorldPosition = new Vector3();
         float height = 0;
@@ -854,27 +877,10 @@ public class TerrainGenerator : MonoBehaviour
             0,
             (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z 
         );
-        //TODO put this in a function to be used byt place assets
-        foreach (var forbiddenZone in forbiddenZoneList)
-        {
-            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
-            if (distance < boundaryShrubberyStart)
-            {
-                if 
-                (
-                    terrainPointWorldPosition.x >= forbiddenZone.frontLeftCorner.x-0.1f && 
-                    terrainPointWorldPosition.x <= forbiddenZone.frontRightCorner.x+0.1f   &&
-                    terrainPointWorldPosition.z >= forbiddenZone.frontLeftCorner.z-0.1f && 
-                    terrainPointWorldPosition.z <= forbiddenZone.backLeftCorner.z+0.1f
-                )
-                {
-                    validPOS = false;
-                    break;
-                }
-                validPOS = true;
-            }
-        }  
-        if (validPOS)
+
+        CheckForbinddenZone(terrainPointWorldPosition, boundaryShrubberyStart,ref inTheRadius,ref inTheZone);
+        
+        if (inTheRadius&&!inTheZone)
         {
 
             for (float z = 0; z < 1; z += .5f)
@@ -902,8 +908,8 @@ public class TerrainGenerator : MonoBehaviour
                     }
                     //float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(terrainPointWorldPosition);
                     terrainPointWorldPosition.y = height + yTerrainPOS;//offset
-                    terrainPointWorldPosition.x += Random.Range(-x, x);
-                    terrainPointWorldPosition.z += Random.Range(-z, z);
+                    terrainPointWorldPosition.x += Random.Range(-x-.5f, x+.5f);
+                    terrainPointWorldPosition.z += Random.Range(-z-.5f, z+.5f);
                     GameObject envObject = Instantiate(shrubberyDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryShrubberyTerrainObjectContainer.transform);
                     envObject.transform.localScale = Vector3.one * Random.Range(shrubberyDataToUse.minScale, shrubberyDataToUse.maxScale);
                     envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
@@ -929,6 +935,31 @@ public class TerrainGenerator : MonoBehaviour
         tileArea.backLeftCorner = new Vector3(minPOS.x, minPOS.y, maxPOS.z);
         tileArea.backRightCorner = new Vector3(maxPOS.x, minPOS.y, maxPOS.z);
         forbiddenZoneList.Add(tileArea);
+    }
+    float CheckForbinddenZone(Vector3 positionToCheck, float radius, ref bool inTheRadius,ref bool inTheZone)
+    {
+        float offset = .2f;
+        float distance=0f;
+        foreach (var forbiddenZone in forbiddenZoneList)
+        {
+            distance = Vector3.Distance(new Vector3(positionToCheck.x, 0, positionToCheck.z), new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
+            if (distance < radius)
+            {
+                inTheRadius = true;
+                if
+                (
+                    positionToCheck.x >= forbiddenZone.frontLeftCorner.x - offset &&
+                    positionToCheck.x <= forbiddenZone.frontRightCorner.x + offset &&
+                    positionToCheck.z >= forbiddenZone.frontLeftCorner.z - offset &&
+                    positionToCheck.z <= forbiddenZone.backLeftCorner.z + offset
+                )
+                {
+                    inTheZone = true;
+                    break;
+                } 
+            }
+        }
+        return distance;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {

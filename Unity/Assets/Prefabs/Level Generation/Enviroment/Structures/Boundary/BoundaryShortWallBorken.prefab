@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7156340044053102395}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: BoundaryShortWallBorken
-  m_TagString: Untagged
+  m_TagString: Boundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -87,6 +87,14 @@ PrefabInstance:
     - target: {fileID: 7867873328790831767, guid: 98e9a3c289abf63468941eb36671065e, type: 3}
       propertyPath: m_Name
       value: BrokenStoneFence
+      objectReference: {fileID: 0}
+    - target: {fileID: 7867873328790831767, guid: 98e9a3c289abf63468941eb36671065e, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7867873328790831767, guid: 98e9a3c289abf63468941eb36671065e, type: 3}
+      propertyPath: m_TagString
+      value: Boundary
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
