@@ -51,5 +51,7 @@ public class LevelData : ScriptableObject
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
 
+    public Vector2 bossRoomDimensions;
+
     public GameObject levelTerrain;
 }

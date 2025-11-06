@@ -208,28 +208,25 @@ public class LevelGenerator : MonoBehaviour
     uint m_maxBranchDepth;
 
     uint m_difficulty;
+    Vector3 m_tileScale;
+    EBiome currentBiome;
+    ENodeType currentLevelType;
 
     public int m_numberOfTiles;
     public int m_numberOfTurns;
     public int m_numberOfBranches;
+    public GameObject levelPrefab;
+    public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
-    Vector3 m_tileScale;
-
+    [Header("DEBUG TESTING")]
+    [SerializeField] EBiome temp_biomeForTesting = EBiome.Forest;// will eventually be removed
+    [SerializeField] ENodeType temp_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
     public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
     [SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
     [SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
-    public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
-
     public bool DebugLogPath = true; // used for displaying path info
-
     public bool DebugLogCacheAttempts = true;
-
-    public GameObject levelPrefab;
-
     bool isGenerated = false;
-
-    EBiome currentBiome;
-    ENodeType currentLevelType;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
@@ -295,7 +292,7 @@ public class LevelGenerator : MonoBehaviour
 
         if (temp_generateSnakeLevelOnStart)
         {
-            Init(ENodeType.NormalCombat, EBiome.Forest);
+            Init(temp_LevelTypeForTesting, temp_biomeForTesting);
             int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
             if (errorCode == 0)
             {
@@ -335,12 +332,12 @@ public class LevelGenerator : MonoBehaviour
         }
         else if (temp_generateRestRoomOnStart)
         {
-            Init(ENodeType.Rest, EBiome.Forest);
+            Init(ENodeType.Rest, temp_biomeForTesting);
             GenerateLevel();
         }
         else if (temp_generateBossRoomOnStart)
         {
-            Init(ENodeType.Boss, EBiome.Forest);
+            Init(ENodeType.Boss, temp_biomeForTesting);
             GenerateLevel();
         }
 
