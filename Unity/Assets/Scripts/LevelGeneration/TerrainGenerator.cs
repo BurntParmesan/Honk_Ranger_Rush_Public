@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -85,7 +87,14 @@ public class TerrainGenerator : MonoBehaviour
         public List<TerrainLayer> layerList;
         public List<SEnviromentTerrainData> enviromentTerrainData;
     }
-
+    struct STileArea
+    {
+        public Vector3 center { get; set; }
+        public Vector3 frontLeftCorner { get; set; }
+        public Vector3 frontRightCorner { get; set; }
+        public Vector3 backLeftCorner { get; set; }
+        public Vector3 backRightCorner { get; set; }
+    }
     //REF tuples :D
     //(int x, int y, float offsetX, float offsetY, List<Vector3> tileAreaList, float initialHeight, float minHeightForLevelArea) ProceduralData;
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
@@ -95,6 +104,8 @@ public class TerrainGenerator : MonoBehaviour
     List<STerrainUniqueEnviroment> uniqueEnviromentList = new List<STerrainUniqueEnviroment>();
     List<SDecorativeProps> decorativePropsList = new List<SDecorativeProps>();
     List<STerrainEnviroment> boundaryShrubberyDataList = new List<STerrainEnviroment>();
+    List<STileArea> forbiddenZoneList = new List<STileArea>();
+    
     ENodeType currentLevelType;
     Level currentLevel;
     SBranch currentCriticalPath;
@@ -107,6 +118,7 @@ public class TerrainGenerator : MonoBehaviour
     GameObject uniqueTerrainObjectContainer;
     GameObject decorativePropsTerrainObjectContainer;
     GameObject boundaryShrubberyTerrainObjectContainer;
+
     float yTerrainPOS = -1.42f;
 
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
@@ -291,6 +303,7 @@ public class TerrainGenerator : MonoBehaviour
             foreach (var tile in currentLevel.Tiles)
             {
                 proceduralData.avoidAreaList.Add(tile.transform.position);
+                CalculateForbiddenZone(tile);
             }
 
         //Create terrain hills and bumpmap before textures and assets
@@ -829,8 +842,7 @@ public class TerrainGenerator : MonoBehaviour
     private void SpawnBoundaryShrubbery(SProceduralData proceduralData)
     {
         bool validPOS = false;
-        float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
-        float boundaryShrubberyStart = 50f;
+        float boundaryShrubberyStart = 25f;
         Vector3 terrainPointWorldPosition = new Vector3();
         float height = 0;
         //check if near avoid area
@@ -842,23 +854,34 @@ public class TerrainGenerator : MonoBehaviour
             0,
             (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z 
         );
-        foreach (var avoidArea in proceduralData.avoidAreaList)
+        //TODO put this in a function to be used byt place assets
+        foreach (var forbiddenZone in forbiddenZoneList)
         {
-            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(avoidArea.x, 0, avoidArea.z));
+            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
             if (distance < boundaryShrubberyStart)
             {
-                if (distance > avoidAreaRadius)
+                if 
+                (
+                    terrainPointWorldPosition.x >= forbiddenZone.frontLeftCorner.x-0.1f && 
+                    terrainPointWorldPosition.x <= forbiddenZone.frontRightCorner.x+0.1f   &&
+                    terrainPointWorldPosition.z >= forbiddenZone.frontLeftCorner.z-0.1f && 
+                    terrainPointWorldPosition.z <= forbiddenZone.backLeftCorner.z+0.1f
+                )
                 {
-                    validPOS = true;
+                    validPOS = false;
+                    break;
                 }
+                validPOS = true;
             }
-        }
+        }  
         if (validPOS)
         {
+
             for (float z = 0; z < 1; z += .5f)
             {
                 for (float x = 0; x < 1; x += .5f)
                 {
+                    height = terrainDictionary[currentLevelType].terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
                     //pick asset to spawn based off of probabilityWeight
                     STerrainEnviroment shrubberyDataToUse = new STerrainEnviroment();
                     int totalWeights = 0;
@@ -879,8 +902,8 @@ public class TerrainGenerator : MonoBehaviour
                     }
                     //float terrainHeight = terrainDictionary[currentLevelType].SampleHeight(terrainPointWorldPosition);
                     terrainPointWorldPosition.y = height + yTerrainPOS;//offset
-                    terrainPointWorldPosition.x += x;
-                    terrainPointWorldPosition.z += z;
+                    terrainPointWorldPosition.x += Random.Range(-x, x);
+                    terrainPointWorldPosition.z += Random.Range(-z, z);
                     GameObject envObject = Instantiate(shrubberyDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryShrubberyTerrainObjectContainer.transform);
                     envObject.transform.localScale = Vector3.one * Random.Range(shrubberyDataToUse.minScale, shrubberyDataToUse.maxScale);
                     envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
@@ -890,7 +913,23 @@ public class TerrainGenerator : MonoBehaviour
 
         }
     }
-
+    void CalculateForbiddenZone(LevelTile tile)
+    {
+        //Vector3 tileSize = CalculatePrefabSize(tile.tile);
+        float tileSize = tile.TileSize;
+        float edgeDistanceZ = ((tileSize * 0.18f));
+        float edgeDistanceX = ((tileSize * 0.18f));
+        STileArea tileArea = new STileArea();
+       
+        Vector3 minPOS = tile.transform.position - (Vector3.one)*tileSize * 0.5f;
+        Vector3 maxPOS = tile.transform.position + (Vector3.one) * tileSize * 0.5f;
+        tileArea.center = tile.transform.position;
+        tileArea.frontLeftCorner = new Vector3(minPOS.x, minPOS.y, minPOS.z);
+        tileArea.frontRightCorner = new Vector3(maxPOS.x, minPOS.y, minPOS.z);
+        tileArea.backLeftCorner = new Vector3(minPOS.x, minPOS.y, maxPOS.z);
+        tileArea.backRightCorner = new Vector3(maxPOS.x, minPOS.y, maxPOS.z);
+        forbiddenZoneList.Add(tileArea);
+    }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
         Vector3 size = new Vector3();
