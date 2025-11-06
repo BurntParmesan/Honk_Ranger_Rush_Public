@@ -19,33 +19,34 @@ public struct DifficultyDefinition
 public struct OverworldDifficultyDefinition
 {
     public float GooseWallSpeed;
-    public float RestLevelFrequency;
-    public float EliteLevelFrequency;
+    public float RestLevelFrequency; //done
+    public float EliteLevelFrequency; //done
 }
 
 [System.Serializable]
 public struct LevelGenerationDifficultyDefinition
 {
-    public float LevelLength;
-    public float BranchFrequency;
-    public float BranchLength;
-    public float EnemiesPerLevel;
+    public float LevelLength; //done
+    public float BranchFrequency;//done
+    public float BranchLength;//done
+    public float EnemiesPerLevel;//done
     public float EnemiesPerRoom;
-    public float ConsumableSpawnFrequency;
-    public float StageHazardFrequency;
+    public float ConsumableSpawnFrequency; //Not implemented yet
+    public float StageHazardFrequency; //Not implemented yet
 }
 
-//This struct can def be expanded and maybe split up into smaller structs later on
-//but for a first pass it's this, womp womp.
 [System.Serializable]
 public struct CombatDifficultyDefinition
 {
-    public float AttackDamage;
-    public float EntityHealth;
-    public float AttackFrequency;
-    public float Aggression;
-    public float ChaseTime;
-    public float ConsumableEffect;
+    public float PlayerAttackDamage; //done
+    public float EnemyAttackDamage; //done
+    public float PlayerHealth; //done
+    public float EnemyHealth; //done
+    public float EnemyAttackFrequency;//unsure if possible with current implementation, need to inquire
+    public float EnemyAggressionIncrease;//done
+    public float EnemyAggressionDecrease; //done
+    public float HealthConsumableStrength;//odne
+    public float StaminaConsumableStrength;//done
     public bool DeathForgiveness;
     //Missing from list in document:
     //-Parry and block window size
@@ -57,9 +58,9 @@ public struct CombatDifficultyDefinition
 [System.Serializable]
 public struct AccessibilityDifficultyDefinition
 {
-    public bool InventoryPausesGame;
-    public bool AutoAttack;
-    public bool AutoAim;
-    public bool AutoUseHealthConsumable;
+    public bool InventoryPausesGame; //pausing not implemented yet
+    public bool AutoAttack; // not implemented yet
+    public bool AutoAim; //not implemented yet 
+    public bool AutoUseHealthConsumable; 
     public bool AutoUseStaminaConsumable;
 }

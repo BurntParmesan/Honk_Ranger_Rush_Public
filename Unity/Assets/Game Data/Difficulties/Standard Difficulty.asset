@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc5aca9bdaffe2044b880224cafec52e, type: 3}
+  m_Name: Standard Difficulty
+  m_EditorClassIdentifier: 
+  Difficulty:
+    OverworldDifficultySettings:
+      GooseWallSpeed: 1
+      RestLevelFrequency: 1
+      EliteLevelFrequency: 1
+    LevelGenerationDifficultySettings:
+      LevelLength: 1
+      BranchFrequency: 1
+      BranchLength: 1
+      EnemiesPerLevel: 1
+      EnemiesPerRoom: 1
+      ConsumableSpawnFrequency: 1
+      StageHazardFrequency: 1
+    CombatDifficultySettings:
+      PlayerAttackDamage: 1
+      EnemyAttackDamage: 1
+      PlayerHealth: 1
+      EnemyHealth: 1
+      EnemyAttackFrequency: 1
+      EnemyAggression: 1
+      EnemyChaseTime: 1
+      ConsumableStrength: 0
+      DeathForgiveness: 0
+    AccessibilityDifficultySettings:
+      InventoryPausesGame: 0
+      AutoAttack: 0
+      AutoAim: 0
+      AutoUseHealthConsumable: 0
+      AutoUseStaminaConsumable: 0

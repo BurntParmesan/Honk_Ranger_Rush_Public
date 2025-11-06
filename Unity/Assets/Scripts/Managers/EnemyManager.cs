@@ -112,7 +112,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
-
+        ApplyDifficultyModifiers();
         switch (nodeType)
         {
             case ENodeType.NormalCombat:
@@ -237,5 +237,11 @@ public class EnemyManager : MonoBehaviour
             enemy.GetComponent<EnemyInstance>().AggressionMeter = 0;
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
+    }
+    void ApplyDifficultyModifiers()
+    {
+        enemyData.enemyMinCoveragePercentage *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel");
+        enemyData.enemyMaxCoveragePercentage *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel");
+
     }
 }

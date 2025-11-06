@@ -1,6 +1,7 @@
 using HonkSceneTools;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.AppUI.UI;
 using Unity.Mathematics;
 using UnityEngine;
@@ -59,7 +60,9 @@ using Random = UnityEngine.Random;
 // 26/10/13: Michael Vogl
 // + Replaced old scene loading interface with new one after merge
 //
-
+// 06/11/13: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of rest and elite levels based on the current difficulty 
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -179,6 +182,7 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         floorData = data.floorData;
+        ApplyDifficultyModifiers();
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
         currentBossNodeIcon = data.bossNodeIcon;
@@ -673,5 +677,28 @@ public class OverworldMapHandler : MonoBehaviour
         yield return new WaitForSeconds(animTime);
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         gm.LoadScene(HonkScenes.Game);
+    }
+
+    void ApplyDifficultyModifiers()
+    {
+        //check every node in every floor for rest or elite nodes, and apply the difficulty modifier
+        foreach(SFloor f in floorData)
+        {
+            f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.Rest).ToList().ForEach(y => y.nodeProbabilityWeight = (int)(y.nodeProbabilityWeight * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "RestLevelFrequency")));
+            f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.EliteCombat).ToList().ForEach(y => y.nodeProbabilityWeight = (int)(y.nodeProbabilityWeight * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "EliteLevelFrequency")));
+            
+            //if the total weights dont make it to 100, add to standard combat
+            //if the total goes over 100, remove it from the ones we just modified
+            int gap=  100 - f.nodeTypesForThisFloor.Sum(x => x.nodeProbabilityWeight);
+            if(gap > 0)
+            {
+                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.NormalCombat).ToList().ForEach(y => y.nodeProbabilityWeight += gap);
+            }else if (gap < 0)
+            {
+                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.Rest).ToList().ForEach(y => y.nodeProbabilityWeight -= gap/2 );
+                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.EliteCombat).ToList().ForEach(y => y.nodeProbabilityWeight -= gap/2);
+
+            }
+        }
     }
 }

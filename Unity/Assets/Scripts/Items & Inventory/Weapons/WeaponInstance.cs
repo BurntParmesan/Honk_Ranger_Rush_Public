@@ -386,6 +386,8 @@ public class WeaponInstance : ItemInstance
     public void AssignWeaponHolder(HonkInstance honkInstance)
     {
         weaponHolder = honkInstance;
+        ApplyDifficultyModifiers();
+        
     }
 
     //Function for swing melee
@@ -452,4 +454,15 @@ public class WeaponInstance : ItemInstance
         }
     }
 
+    void ApplyDifficultyModifiers()
+    {
+        if(weaponHolder is PlayerInstance)
+        {
+            damageData.damagePerHit *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "PlayerAttackDamage");
+        }
+        else
+        {
+            damageData.damagePerHit *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAttackDamage");
+        }
+    }
 }

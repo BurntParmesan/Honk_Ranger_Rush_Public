@@ -34,6 +34,7 @@ public class EnemyInstance : HonkInstance
     {
         entityStats = new StatList.EntityStats();
         InitInventory();
+        ApplyDifficultyModifiers();
     }
 
     //Initialize the inventory
@@ -46,4 +47,14 @@ public class EnemyInstance : HonkInstance
     ///                 Additional Enemy Data           ///
     public Vector3 HomeLocation         { get; set; }
     public int AggressionMeter          { get; set; }
+    public int AggressionMeterIncreaseRate      { get; set; }
+    public int AggressionMeterDecreaseRate      { get; set; }
+
+    private void ApplyDifficultyModifiers()
+    {
+        entityStats.healthMax *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyHealth");
+        entityStats.health = entityStats.healthMax;
+        AggressionMeterIncreaseRate *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncrease");
+        AggressionMeterDecreaseRate *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecrease");
+    }
 }

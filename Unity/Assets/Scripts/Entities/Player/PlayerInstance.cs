@@ -112,7 +112,9 @@ public class PlayerInstance : HonkInstance
         shouldRespawn = true;
         InitInventory();
         playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+        ApplyDifficultyModifiers();
     }
+
 
     //Initialize the inventory
     [System.Serializable]
@@ -164,5 +166,11 @@ public class PlayerInstance : HonkInstance
         {
             (secondaryEquipped as WeaponInstance).AssignWeaponHolder(this);
         }
+    }
+    private void ApplyDifficultyModifiers()
+    {
+        entityStats.healthMax *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "PlayerHealth");
+        entityStats.health = entityStats.healthMax;
+
     }
 }

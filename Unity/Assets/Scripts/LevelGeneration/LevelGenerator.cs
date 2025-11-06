@@ -138,6 +138,9 @@ using static UnityEngine.UI.GridLayoutGroup;
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
+// Ver. 0.4: 06/11/13: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -257,6 +260,7 @@ public class LevelGenerator : MonoBehaviour
 
             m_minBranchLength = levelData.minBranchLength;
             m_maxBranchLength = levelData.maxBranchLength;
+            ApplyDifficultyModifiers();
         }
     }
 
@@ -1534,5 +1538,18 @@ public class LevelGenerator : MonoBehaviour
         size = prefabRenderer.bounds.size;
         Destroy(tempGO);
         return size;
+    }
+
+    void ApplyDifficultyModifiers()
+    {
+        m_minTileCount *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength");
+        m_maxTileCount *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength");
+
+        m_minBranchCount *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency");
+        m_maxBranchCount *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency");
+
+        m_minBranchLength *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength");
+        m_maxBranchLength *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength");
+        //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
     }
 }
