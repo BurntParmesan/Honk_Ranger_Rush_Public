@@ -57,6 +57,10 @@ using UnityEngine.UIElements;
 // Ver. 0.11: 02/11/25: Thomas Rozon
 // + Checks if the weapon holder is an enemy. Then only damages the player
 // + Added null check for honkEntity when changing animation
+//
+// Ver. 0.12: 06/11/25: Michael Vogl
+// + Removed the function to set the weapon origin/holder and migrated it to EquipItem
+// + Removed argument to set weaponOrigin in OnJab, OnSwing and OnAllTheThings becuase we already had a local reference to it
 
 
 public class WeaponInstance : ItemInstance
@@ -100,7 +104,6 @@ public class WeaponInstance : ItemInstance
             itemType = (EItemType)this.itemType,
             state = this.state,
             damageData = this.damageData,
-            currentAttackData = this.currentAttackData,
             projectile = this.projectile,
             weaponHolder = this.weaponHolder,
             chargeTimeLength = this.chargeTimeLength,
@@ -112,7 +115,6 @@ public class WeaponInstance : ItemInstance
             jabAnimationCurve = this.jabAnimationCurve,
             animationAttack = this.animationAttack,
             animationIdle = this.animationIdle
-            //Owner = this.Owner
         };
     }
 
@@ -123,7 +125,6 @@ public class WeaponInstance : ItemInstance
     [SerializeField]
     public WeaponDefinition weaponDefinition { get { return base.myDefinition as WeaponDefinition; } }
     DamageData damageData;
-    DamageData currentAttackData;
 
     RangedProjectile projectile;
 
@@ -167,8 +168,6 @@ public class WeaponInstance : ItemInstance
         jabAnimationCurve.AddKey(myDefinition.duration / 2, myDefinition.rangeLength);
 
         base.itemType = ItemsGeneric.EItemType.Weapon;
-
-        //animationAttack.SetCurve("AxeWeapon", typeof(Transform), "Position.x", jabAnimationCurve);
     }
 
     override public void UpdateItem()
@@ -201,18 +200,16 @@ public class WeaponInstance : ItemInstance
         {
             if (DamageData.rangeType == EWeaponRangeType.Jab)
             {
-                OnJab(weaponHolder);
+                OnJab();
             }
             else if (DamageData.rangeType == EWeaponRangeType.Swing)
             {
-                OnSwing(weaponHolder);
+                OnSwing();
             }
             else if (DamageData.rangeType == EWeaponRangeType.Ranged)
             {
-                OnFire(weaponHolder);
+                OnFire();
             }
-
-            
         }
         else if (state == EWeaponState.Switching)
         {
@@ -223,7 +220,6 @@ public class WeaponInstance : ItemInstance
             }
         }
     }
-
 
     // Put anything that needs to proc ONCE when the state changes here
     public void SetState(EWeaponState newState)
@@ -250,7 +246,7 @@ public class WeaponInstance : ItemInstance
         else if (newState == EWeaponState.Attacking)
         {
             //Debug.Log("Setstate Attacking");
-            currentAttackData = damageData.CreateCopy();
+            damageData.attackOrigin = this;
             if (honkObject)
             {
                 //deciding where the attack needs to end up before it starts
@@ -370,32 +366,27 @@ public class WeaponInstance : ItemInstance
                     {
                         if(validHit.honkEntity is PlayerInstance)
                         {
-                            validHit.honkEntity.ReceiveAttack(currentAttackData);
+                            validHit.honkEntity.ReceiveAttack(damageData);
                         }
                     }
                     
                     else if (validHit)
                     {
-                        validHit.honkEntity.ReceiveAttack(currentAttackData);
+                        validHit.honkEntity.ReceiveAttack(damageData);
                     }
                 }
             }
         }
     }
 
-    public void AssignWeaponHolder(HonkInstance honkInstance)
-    {
-        weaponHolder = honkInstance;
-    }
-
     //Function for swing melee
-    public void OnSwing(HonkInstance weaponHolder)
+    public void OnSwing()
     {
         if (isAttackDone()) { return; }
     }
 
     //Function for jab melee
-    public void OnJab(HonkInstance weaponHolder)
+    public void OnJab()
     {
         if (isAttackDone()) { return; }
 
@@ -423,7 +414,7 @@ public class WeaponInstance : ItemInstance
         }
     }
 
-    public void OnFire(HonkInstance weaponHolder)
+    public void OnFire()
     {
         if (isAttackDone()) { return; }
         //Create ranged projectile that inherits weapon's data

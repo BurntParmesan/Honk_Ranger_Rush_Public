@@ -10,13 +10,18 @@ using Unity.Behavior;
 // 
 // Ver 0.02: 06/10/2025: Thomas Rozon
 // + Renamed to EEnemyState to fit coding best practices
+// 
+// Ver 0.03: 05/11/2025: Thomas Rozon
+// + Renamed Dead to Defeated and added Cleansed state to EEnemyState
+
 
 [BlackboardEnum]
 public enum EEnemyState
 {
     Inactive,
     Active,
-    Dead
+    Defeated,
+    Cleansed
 }
 
 [BlackboardEnum]
@@ -37,7 +42,7 @@ public enum EBaseEnemyAttacks
     Special
 }
 
-public enum EMooseBossAttacks
+public enum EBossAttacks
 {
     // TODO: fill in moose attack list
 }
