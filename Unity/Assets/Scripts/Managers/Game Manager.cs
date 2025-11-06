@@ -148,8 +148,7 @@ public class GameManager : MonoBehaviour
     public GameUIController UI;
     public Options_Ui optionsUI;
 
-    public GameObject playerAimerPrefab;
-    private PlayerAimerController playerAimerController;
+
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
@@ -331,10 +330,6 @@ public class GameManager : MonoBehaviour
         PlayerObject newPlayer = Instantiate(playerToRespawn.myDefinition.prefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
         newPlayer.Init(playerToRespawn);
 
-        if (playerAimerController == null)
-            playerAimerController = Instantiate(playerAimerPrefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerAimerController>();
-
-        playerAimerController.Init(newPlayer);
         //UI.OnPlayerSpawned();
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI)

@@ -266,7 +266,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
-    public Vector3 ControllerAim { get { return controllerAim; } }
     private Vector3 controllerAim;
 
     //Speed Variables
@@ -673,30 +672,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
-            bool leftMouseDown = Mouse.current.leftButton.IsPressed();
-            bool rightMouseDown = Mouse.current.rightButton.IsPressed();
-            if (leftMouseDown || rightMouseDown)
-            {
                 Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
                 int layerMask = LayerMask.GetMask("Ground");
                 if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
                 {
-                    Vector3 targetPoint = hit.point;
                     //Get the dir from point to player
+                    Vector3 targetPoint = hit.point;
                     goalRotateDir = targetPoint - transform.position;
-                    LerpRotation(goalRotateDir);
-
                 }
-            }
-            else
-            {
-                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-                {
-                    //Get the player's velocity
-                    goalRotateDir = playerRigidbody.linearVelocity;
-                    LerpRotation(goalRotateDir);
-                }
-            }
         }
         else if (controllerType == ControllerType.Controller)
         {
@@ -705,21 +688,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 //Get the controllers right stick value
                 goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
                 goalRotateDir = CalcMoveAccel(goalRotateDir);
-
-                LerpRotation(goalRotateDir);
-            }
-            else
-            {
-                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-                {
-                    //Get the player's velocity
-                    goalRotateDir = playerRigidbody.linearVelocity;
-                    LerpRotation(goalRotateDir);
-                }
             }
         }
         else
             Debug.Log("Controllern't");
+
+        if (goalRotateDir != Vector3.zero)
+        {
+            LerpRotation(goalRotateDir);
+        }
     }
 
 
@@ -733,6 +710,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
             //Set the player's rotation
             transform.rotation = Quaternion.LookRotation(newRotateDir);
+            transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
         }
     }
 
