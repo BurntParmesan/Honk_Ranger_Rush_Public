@@ -1527,10 +1527,8 @@ public class LevelGenerator : MonoBehaviour
             SWindStreamData sw = windStreamList[w];
             GameObject windObj = Instantiate(windStreamList[w].windStreamPrefab, knotPOS, Quaternion.identity);
             windObj.transform.SetParent(windStreamContainer.transform);
-            SplineAnimate splineAnim = new SplineAnimate();
-            splineAnim = windObj.GetComponent<SplineAnimate>();
-
-            sw.splineAnimate = splineAnim;
+            
+            sw.splineAnimate = windObj.GetComponent<SplineAnimate>();
             sw.splineAnimate.Container = splineContianerToUse;
             sw.splineAnimate.MaxSpeed = sw.speed;
             sw.splineAnimate.Play();

@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using Unity.Behavior;
+using Unity.Properties;
+using UnityEngine;
+using UnityEngine.XR;
+using Action = Unity.Behavior.Action;
+using InstanceTools;
+
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "InitEnemy", story: "initialize [self]", category: "Action", id: "ee4a6e9bc30ed26cb85e790d38cd0511")]
+public partial class InitEnemyAction : Action
+{
+    [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
+
+
+    protected override Status OnStart()
+    {
+        EnemyObject self = Self.Value.GetComponent<EnemyObject>();
+
+        for (int i = 0; i < Hands.Value.Count; i++)
+        {
+            for (int j = 0; j < self.honkEntity.myDefinition.attacks.Count; j++)
+            {
+                Hand hand = Hands.Value[i].GetComponent<Hand>();
+                if (hand.attack == self.honkEntity.myDefinition.attacks[j])
+                {
+                    self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
+                    self.honkEntity.inventory.Contents[i].EquipItem(hand);
+                    (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).AssignWeaponHolder(self.honkEntity);
+                }
+            }
+        }
+
+        /*
+        foreach (InventorySlot slot in honkEntity.inventory.Contents)
+        {
+            go through each element in the hands variable in the blackboard
+            grab this enemy's attacks in its definition and iterate through it
+            each hand will have a weapon definition. keep iterating until the hand's weapon definition matches the attack definitions
+            call equip on that inventory slot and equip it to the hand using [item].EquipItem(the good hand);
+        }
+        */
+
+        return Status.Running;
+    }
+
+    protected override Status OnUpdate()
+    {
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
+}
+

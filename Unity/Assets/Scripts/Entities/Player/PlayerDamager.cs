@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class PlayerDamager : MonoBehaviour
 {
-    float hurtTimer = 3.0f;
+    float hurtTimer = 2.0f;
     DamageData damageData;
     public WeaponDefinition weaponDef;
     WeaponInstance instance; 
@@ -23,9 +23,10 @@ public class PlayerDamager : MonoBehaviour
         hurtTimer -= Time.deltaTime;
         if (hurtTimer <= 0.0f)
         {
-            hurtTimer = 3.0f;
+            hurtTimer = 20000.0f;
             Debug.Log("Damaged lmao");
-            GameManager.Instance.GetPlayer.honkEntity.ReceiveAttack(damageData.CreateCopy());
+            //GameManager.Instance.GetPlayer.honkEntity.ReceiveAttack(damageData.CreateCopy());
+            GameManager.Instance.GetPlayer.honkEntity.Die();
         }
     }
 }

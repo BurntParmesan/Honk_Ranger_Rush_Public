@@ -70,6 +70,9 @@
 // Ver 0.1.5: 26/10/2025: Michael Vogl
 // +Wrote code to initialize player class based on scriptable object
 
+// Ver 0.1.6: 31/10/2025: Felix Turgeon
+// +Moved creation of playerInventory to be above the class creation
+
 using UnityEngine;
 using System;
 
@@ -107,8 +110,8 @@ public class PlayerInstance : HonkInstance
     public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
     {
         shouldRespawn = true;
-        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
         InitInventory();
+        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
     }
 
     //Initialize the inventory
@@ -125,10 +128,10 @@ public class PlayerInstance : HonkInstance
     {
         //Initialize the inventory
         base.inventory = new Inventory();
-        this.playerInventory.slotA = new InventorySlot();
-        this.playerInventory.slotB = new InventorySlot();
-        this.playerInventory.slotStamina = new InventorySlot(8);
-        this.playerInventory.slotHealth = new InventorySlot(8);
+        this.playerInventory.slotA = new InventorySlot(this);
+        this.playerInventory.slotB = new InventorySlot(this);
+        this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth = new InventorySlot(this, 8);
     }
 
     //Override the Die method in base class
@@ -138,8 +141,10 @@ public class PlayerInstance : HonkInstance
 
         if (honkObject)
         {
-            Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
+            //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
+            var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
+            ResultScreen?.ShowDeathScreen();
         }
     }
 
