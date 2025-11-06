@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hasElite: 0
   hasBoss: 0
-  enemyCoveragePercentage: 90
+  enemyMinCoveragePercentage: 80
+  enemyMaxCoveragePercentage: 90
   enemiesToSpawn:
   - definition: {fileID: 11400000, guid: 7348dca2fff56b34c9193ca8154dde64, type: 2}
     maxPopulation: 1
@@ -24,7 +25,7 @@ MonoBehaviour:
     maxPopulation: 2
     probability: 50
     dangerValue: 2
-  - definition: {fileID: 11400000, guid: 574662abaaab9b042a4c763d9adb34b1, type: 2}
+  - definition: {fileID: 11400000, guid: d11d4f5069e2afa40b6c975b55d1481f, type: 2}
     maxPopulation: 3
     probability: 70
     dangerValue: 1

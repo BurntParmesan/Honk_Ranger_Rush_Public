@@ -13,7 +13,9 @@ public class EnemyData : ScriptableObject
 {
     public bool hasElite = false;
     public bool hasBoss = false; 
-    public float enemyCoveragePercentage = 100;
+    public float enemyMinCoveragePercentage = 0;
+    public float enemyMaxCoveragePercentage = 100;
+
     Vector2 maximumDangerRange = Vector2.zero;  
     public Vector2 MaximumDangerRange { get { return maximumDangerRange; } set { maximumDangerRange = value; } }
     float currentDanger = 0;

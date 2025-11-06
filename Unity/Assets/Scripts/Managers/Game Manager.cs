@@ -137,6 +137,7 @@ public class GameManager : MonoBehaviour
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
 
+
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
@@ -148,6 +149,8 @@ public class GameManager : MonoBehaviour
     //UI
     public GameUIController UI;
     public Options_Ui optionsUI;
+
+
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }

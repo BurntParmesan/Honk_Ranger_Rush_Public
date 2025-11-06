@@ -36,9 +36,11 @@ public class VFXConnector : MonoBehaviour
         if (player != null)
         {
             VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
-            visEffect.SetVector3("PlayerPosition", player.transform.position);
+            visEffect.SetVector3("PlayerPosition", transform.InverseTransformPoint(player.transform.position));
 
             Rigidbody rb = player.gameObject.GetComponent<Rigidbody>();
+
+            //TODO: move lineral velocity with the rotation of the leaf object
 
             if (rb.linearVelocity.sqrMagnitude > 0)
             visEffect.SetVector3("PlayerVelocity", rb.linearVelocity);
