@@ -111,7 +111,6 @@ public class MainMenu_Ui : MonoBehaviour
 
         //Initializing Animations
         AddAnimations();
-        AudioManager.AudioInstance.PlayMusic(AudioEnums.EAudioType.MUS_Test, 1, true);
 
     }
     //https://www.youtube.com/watch?v=uT6xzj6CWIc

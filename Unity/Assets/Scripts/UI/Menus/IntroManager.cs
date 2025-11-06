@@ -29,7 +29,6 @@ public class IntroManager : MonoBehaviour
     private void Start()
     {
         StartCoroutine(PlayVideos());
-        AudioManager.AudioInstance.PlayMusic(AudioEnums.EAudioType.MUS_Test, 1.0f, true);
     }
 
     private void Update()

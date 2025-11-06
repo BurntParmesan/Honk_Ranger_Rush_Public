@@ -111,6 +111,7 @@ public class AudioManager : MonoBehaviour
         // Play the sound effect
         otherSource.enabled = true;
         otherSource.volume = volume;
+        sfxFadeState = EFadeState.Playing;
         otherSource.clip = audio.AudioClip;
         otherSource.Play();
         Debug.Log("Played Sound Effect");
