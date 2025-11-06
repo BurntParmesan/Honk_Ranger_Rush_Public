@@ -152,6 +152,11 @@ using static UnityEngine.UI.GridLayoutGroup;
 // + fixed MidLevelRoomGeneration so that TileJointTypes are being set appropriately for boundary creation
 // + changed ShuffleBoolDeck(...) function to ShuffleBranchBoolDeck(...)
 //
+// Ver. 0.34: 06/11/2025: Samuel Hogan
+// + Fixed room generation location so rooms can no longer generate adjacent to paths exclusively on one side,
+//      now rooms can only generate from tiles that already exist, not next to them
+// + Fixed a bug that caused path to have boundaries where there shouldn't be
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -614,17 +619,17 @@ public class LevelGenerator : MonoBehaviour
 
         ShuffleBoolList(ref midLevelRooms, m_numberOfRooms, nonRoomTiles);
 
-        for(int i = 0; i < m_numberOfRooms; i++)
+        for (int i = 0; i < midLevelRooms.Count; i++)
         {
             if (midLevelRooms[i] == true)
             {
 
-            int width = UnityEngine.Random.Range((int)m_minRoomWidth, (int)(m_maxRoomWidth + 1));
-            int length = UnityEngine.Random.Range((int)m_minRoomLength, (int)(m_maxRoomLength + 1));
+                int width = UnityEngine.Random.Range((int)m_minRoomWidth, (int)(m_maxRoomWidth + 1));
+                int length = UnityEngine.Random.Range((int)m_minRoomLength, (int)(m_maxRoomLength + 1));
 
                 int errorCode = GenerateMidLevelRoom(ref branches, ref level, ref criticalPath, i + 1, width, length);
 
-                if(DebugLogRoomGen == true)
+                if (DebugLogRoomGen == true)
                 {
                     Debug.Log("Room generation at index " + i + " returned with error " + errorCode);
                     Debug.Log("Room parameters: width: " + width + ", length: " + length + "");
@@ -1615,18 +1620,18 @@ public class LevelGenerator : MonoBehaviour
         {
             return 1;
         }
-        if (startTileXPosInRoom > width || startTileZPosInRoom > length || startTileXPosInRoom < -1 || startTileZPosInRoom < -1)// if start tile position would be outside of the room, if either value is exacly -1, their position will be randomized
+        if (startTileXPosInRoom >= width || startTileZPosInRoom >= length || startTileXPosInRoom < -1 || startTileZPosInRoom < -1)// if start tile position would be outside of the room, if either value is exacly -1, their position will be randomized
         {
             return 2;
         }
 
         if (startTileXPosInRoom == -1)
         {
-            startTileXPosInRoom = UnityEngine.Random.Range(0, width + 1);
+            startTileXPosInRoom = UnityEngine.Random.Range(0, width);
         }
         if (startTileZPosInRoom == -1)
         {
-            startTileZPosInRoom = UnityEngine.Random.Range(0, length + 1);
+            startTileZPosInRoom = UnityEngine.Random.Range(0, length);
         }
 
         // initialize values that will be used
@@ -1760,34 +1765,47 @@ public class LevelGenerator : MonoBehaviour
 
                 newTile.SetTileType(ETileType.Room);
 
-                newTile.SetNorthSide(ETileJointType.RoomToRoom);
-                newTile.SetEastSide(ETileJointType.RoomToRoom);
-                newTile.SetSouthSide(ETileJointType.RoomToRoom);
-                newTile.SetWestSide(ETileJointType.RoomToRoom);
+                // set joint types as needed
+                if (newTile.GetNorthSide() == ETileJointType.None)
+                {
+                    newTile.SetNorthSide(ETileJointType.RoomToRoom);
+                    if (y == roomTopRight.y)
+                    {
+                        // tile is on top of room
+                        newTile.SetNorthSide(ETileJointType.None);
+                    }
+                }
+                if (newTile.GetEastSide() == ETileJointType.None)
+                {
+                    newTile.SetEastSide(ETileJointType.RoomToRoom);
+                    if (x == roomTopRight.x)
+                    {
+                        // tile is on far right of room
+                        newTile.SetEastSide(ETileJointType.None);
+                    }
+                }
+                if (newTile.GetSouthSide() == ETileJointType.None)
+                {
+                    newTile.SetSouthSide(ETileJointType.RoomToRoom);
+                    if (y == roomBottomLeft.y)
+                    {
+                        // tile is on bottom of room
+                        newTile.SetSouthSide(ETileJointType.None);
+                    }
+                }
+                if (newTile.GetWestSide() == ETileJointType.None)
+                {
+                    newTile.SetWestSide(ETileJointType.RoomToRoom);
+                    if (x == roomBottomLeft.x)
+                    {
+                        // tile is on far left of room
+                        newTile.SetWestSide(ETileJointType.None);
+                    }
+                }
 
                 newTile.SetMapXPos(x);
                 newTile.SetMapZPos(y);
 
-                if (x == roomBottomLeft.x)
-                {
-                    // tile is on far left of room
-                    newTile.SetWestSide(ETileJointType.None);
-                }
-                if (x == roomTopRight.x)
-                {
-                    // tile is on far right of room
-                    newTile.SetEastSide(ETileJointType.None);
-                }
-                if (y == roomBottomLeft.y)
-                {
-                    // tile is on bottom of room
-                    newTile.SetSouthSide(ETileJointType.None);
-                }
-                if (y == roomTopRight.y)
-                {
-                    // tile is on top of room
-                    newTile.SetNorthSide(ETileJointType.None);
-                }
                 // only add to the new branch if the tile was created new and not overwritten
                 if (overlappedIndex == -1)
                 {

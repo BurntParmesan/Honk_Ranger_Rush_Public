@@ -51,6 +51,11 @@ using UnityEngine;
 // Ver. 0.13: 27/10/2025: Filipe Botelho
 // + added TileScale, and changed TileSize to get,set
 //
+// Ver. 0.14: 06/11/2025: Samuel Hogan
+// + Added getters for North, East, South, and WestSide
+// + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
+//
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -103,10 +108,15 @@ public class LevelTile : MonoBehaviour
     //TileSide WestSide = new TileSide { Direction = ETileJointDirection.West, JointType = ETileJointType.None };
 
 
-    public ETileJointType NorthSide = ETileJointType.None;
-    public ETileJointType EastSide = ETileJointType.None;
-    public ETileJointType SouthSide = ETileJointType.None;
-    public ETileJointType WestSide = ETileJointType.None;
+    /*public*/ ETileJointType NorthSide = ETileJointType.None;
+    /*public*/ ETileJointType EastSide = ETileJointType.None;
+    /*public*/ ETileJointType SouthSide = ETileJointType.None;
+    /*public*/ ETileJointType WestSide = ETileJointType.None;
+
+    public ETileJointType GetNorthSide() { return NorthSide; }
+    public ETileJointType GetEastSide() { return EastSide; }
+    public ETileJointType GetSouthSide() { return SouthSide; }
+    public ETileJointType GetWestSide() { return WestSide; }
 
 
 
