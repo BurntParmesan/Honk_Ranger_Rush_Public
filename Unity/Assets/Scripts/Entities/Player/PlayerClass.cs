@@ -47,6 +47,10 @@
 // + added call to parry effect controller in triggerParryAttack
 // + made parry knockback a bit less aggressive
 
+// Ver 0.0.13: 06/11/2025: Daniel Azevedo
+// + added on ability finish
+// + added shield code
+
 using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -167,7 +171,7 @@ public class ShieldClass : PlayerClass
     public override void Update()
     {
         InitializeShield();
-        if (holdingShield)
+        if (holdingShield && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
@@ -175,17 +179,17 @@ public class ShieldClass : PlayerClass
                 foreach (DamageData attack in player.entityStats.activeAttacks)
                 {
                     //GameObject attacker = attack.attackOrigin.weaponHolder.honkObject.gameObject;
-                    ////TEMP i know this bad
-                    //foreach (GameObject enemy in shield.overlappingEnemies)
-                    //{
-                    //    if (enemy == attacker)
-                    //    {
-                    //        shield.overlappingEnemies.Remove(enemy);
-                    //        Debug.Log("Get blocked idiot");
-                    //        break;
-                    //    }
-                    //}
-                    damageToRemove.Add(attack);
+
+                    Vector3 enemyLocation = new Vector3(5, 0, 5);
+                    Vector3 targetDirection = enemyLocation - playerObject.transform.position;
+                    float angle = Vector3.Angle(targetDirection, playerObject.transform.forward);
+
+                    if (Mathf.Abs(angle) <= 90)
+                    {
+                        damageToRemove.Add(attack);
+                        Debug.Log("Get blocked idiot");
+                    }
+
 
                 }
                 //reworked how attacks are removed from the list, as they werent being removed beforehand -FT

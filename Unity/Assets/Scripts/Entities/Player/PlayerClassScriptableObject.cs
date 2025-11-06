@@ -17,6 +17,9 @@
 // + Added classAbilitySprite - will need to be expanded once ability upgrades are added
 // + Added Starting weapon
 
+// Ver. 0.0.5: 11/06/2025: Daniel
+// + Added a class object prefab for shield (but can also be used for things like stealth class "stealth" costume
+
 using StatList;
 using UnityEngine;
 
