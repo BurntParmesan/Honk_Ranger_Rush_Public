@@ -66,20 +66,19 @@ MonoBehaviour:
     levelData: {fileID: 11400000, guid: c70d52be99c34874dbee8173378e357e, type: 2}
   - nodeType: 2
     levelData: {fileID: 11400000, guid: 524d1b81617797f41a4c8431a8690387, type: 2}
-  bossRoomList:
-  - BiomeBoss: 0
-    bossRoomScriptableObject: {fileID: 11400000, guid: 75977e9046808614885cfa1b538289bd, type: 2}
   m_terrainGenerator: {fileID: 60409736701091238, guid: 95a0eaa5e574d194f868e6c43d966379, type: 3}
   m_numberOfTiles: 0
   m_numberOfTurns: 0
   m_numberOfBranches: 0
-  temp_generateSnakeLevelOnStart: 0
-  temp_generateRestRoomOnStart: 0
-  temp_generateBossRoomOnStart: 0
-  favourNorth: 0.5
-  DebugLogPath: 1
-  DebugLogCacheAttempts: 1
+  m_numberOfRooms: 0
   levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
+  favourNorth: 0.5
+  temp_biomeForTesting: 0
+  temp_LevelTypeForTesting: 0
+  temp_loadTestLevel: 0
+  DebugLogPath: 0
+  DebugLogCacheAttempts: 0
+  DebugLogRoomGen: 0
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -154,9 +154,10 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
+    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
+        List<LevelTile> returnTileList = new List<LevelTile>(); 
         roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
         GameObject levelTile = null;
         startingPOS.y += 0.09f;
@@ -223,6 +224,7 @@ public class LevelTileSelector : MonoBehaviour
                         }
                     }
                     roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile));
+                    returnTileList.Add(LT);
                 }
             }
         }
@@ -232,16 +234,16 @@ public class LevelTileSelector : MonoBehaviour
         {
             rtg.Init(biome, startingPOS, roomTilesDataList, true);//true will make it not spawn any unique objects on the map
         }
-        //create return list of tiles
-        List<GameObject> tilesList = new List<GameObject>();
-        foreach (var row  in roomTilesDataList)
-        {
-            foreach (var tile in row)
-            {
-                tilesList.Add(tile.tile);
-            }
-        }
-        return tilesList;
+        ////create return list of tiles
+        //List<GameObject> tilesList = new List<GameObject>();
+        //foreach (var row  in roomTilesDataList)
+        //{
+        //    foreach (var tile in row)
+        //    {
+        //        tilesList.Add(tile.tile);
+        //    }
+        //}
+        return returnTileList;
     }
 
     public void UpdateOpeningList(ref Dictionary<Vector2, List<ETileBoundaryCardinal>> dictionaryToAddTO, Vector2 tileIndexfrom2DList, ETileBoundaryCardinal cardinalToOpen)
