@@ -542,6 +542,7 @@ namespace HonkSettings
 
 namespace AudioEnums
 {
+    // this is fun hell -Patrick M.
     public enum EAudioType
     {
         PlayerHurt,
@@ -556,6 +557,38 @@ namespace AudioEnums
         PlayerStepLeaves,
         PlayerStepSnow,
         PlayerStepConcrete,
+        BearAttack,
+        BearDamage,
+        BearDeath,
+        BearStepGrass,
+        BearStepLeaves,
+        BearStepSnow,
+        BearStepConcrete,
+        BunnyAttack,
+        BunnyDamage,
+        BunnyDeath,
+        BunnyStepGrass,
+        BunnyStepLeaves,
+        BunnyStepSnow,
+        BunnyStepConcrete,
+        PorcupineAttack,
+        PorcupineDamage,
+        PorcupineDeath,
+        PorcupineStepGrass,
+        PorcupineStepLeaves,
+        PorcupineStepSnow,
+        PorcupineStepConcrete,
+        GooseAttack,
+        GooseDamage,
+        GooseDeath,
+        GooseStepGrass,
+        GooseStepLeaves,
+        GooseStepSnow,
+        GooseStepConcrete,
+        EquipItem,
+        MoveItem,
+        PickupItem,
+        UIButton,
 
 
         MUS_Test
