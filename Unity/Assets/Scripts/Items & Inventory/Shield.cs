@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,22 +16,23 @@ using UnityEngine.Rendering;
 
 public class Shield : MonoBehaviour
 {
+    public List<GameObject> overlappingEnemies = new List<GameObject>();
     private bool holdingShield = false;
     private float staminaDrainAmount = 0.05f;
     private float staminaDrainOnHitAmount = 10;
 
-    private Rigidbody rb;
+    private BoxCollider boxCollider;
     private MeshRenderer mr;
-    private PlayerScript player;
+    private PlayerObject player;
     private Animator animator;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        boxCollider = GetComponent<BoxCollider>();
         animator = GetComponent<Animator>();
     }
 
-    public void Init(PlayerScript playerScript)
+    public void Init(PlayerObject playerScript)
     {
         player = playerScript;
     }
@@ -42,8 +45,6 @@ public class Shield : MonoBehaviour
 
         if (holdingShield)
             DrainStaminaWhileHeld();
-
-
     }
 
     private void OnTriggerEnter(Collider other)
@@ -54,6 +55,7 @@ public class Shield : MonoBehaviour
         if (other.tag == "Enemy")
         {
             //TODO Prevent enemy from hitting player
+            overlappingEnemies.Add(other.gameObject);
             //TODO Play shield bonk sound
         }
     }
@@ -65,17 +67,16 @@ public class Shield : MonoBehaviour
             animator.SetBool("equipped", true);
             player.SlowPlayer(0.3f);
             holdingShield = true;
+            boxCollider.enabled = true;
         }
-        //Transform playerModel = player.transform.GetChild(0).transform;
-        //transform.position = new Vector3(player.transform.position.x + playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + playerModel.forward.z * 0.5f);
     }
     public void Disable()
     {
         animator.SetBool("equipped", false);
         player.SlowPlayer();
         holdingShield = false;
-        //Transform playerModel = player.transform.GetChild(0).transform;
-        //transform.position = new Vector3(player.transform.position.x + -playerModel.forward.x * 0.5f, transform.position.y, player.transform.position.z + -playerModel.forward.z * 0.5f);
+        boxCollider.enabled = false;
+        overlappingEnemies.Clear();
     }
 
     private void DrainStaminaWhileHeld()

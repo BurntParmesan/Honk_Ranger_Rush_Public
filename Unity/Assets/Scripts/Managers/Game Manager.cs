@@ -135,9 +135,6 @@ public class GameManager : MonoBehaviour
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
 
-    //Instance
-    public static GameManager instance;
-
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff

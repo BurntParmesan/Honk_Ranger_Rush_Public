@@ -28,6 +28,7 @@ public class PlayerClassScriptableObject : ScriptableObject
     public PlayerClassType classType;
     public Sprite ClassAbilitySprite;
     public WeaponDefinition StartingWeapon;
+    public GameObject ClassObjectPrefab;
 
     [Header("Stat Boosts")]
     public int healthBoost;

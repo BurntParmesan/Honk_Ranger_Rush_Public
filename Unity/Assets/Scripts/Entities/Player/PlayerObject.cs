@@ -544,22 +544,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
         {
+            honkEntity.playerClass.EndAbility();
             return;
         }
-        if (!context.ReadValueAsButton())
-            return;
 
         if (context.performed)
         {
             honkEntity.playerClass.UseAbility();
         }
-        else
-        {
-            playerClass.EndAbility();
-        }
-
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
