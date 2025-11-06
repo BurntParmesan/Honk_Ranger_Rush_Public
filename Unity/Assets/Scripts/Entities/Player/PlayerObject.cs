@@ -210,6 +210,12 @@
 // Ver 0.1.12: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
 
+// Ver 0.1.9: 30/10/2025: Daniel Azevedo
+// +Merged RefreshItemInteraction functions into one
+// +Refactored RefreshItemInteraction function so that it's not one nested if statement
+// +Removed nested if statements and refactored OnInteract()
+// +Fixed item duplication glitch when collecting items
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -625,6 +631,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         controllerAim = context.ReadValue<Vector2>();
     }
+    
     public void DisableControls()
     {
         controls.PlayerControls.Disable();
@@ -757,54 +764,62 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (context.performed)// Ver. 0.0.29
+        if (!context.performed || !context.ReadValueAsButton())
+            return;
+
+        //The player leaves the level
+        if (playerInteractionTrigger.ExitPresent())
         {
-            bool hasInteracted = context.ReadValueAsButton();
-            if (hasInteracted && playerInteractionTrigger.ItemPresent())
+            InteractionUI.SetActive(false);
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
+            return;
+
+        }
+
+        //Add the item. If it returns true, it was a success. Otherwise, there was no space
+        else if (playerInteractionTrigger.ItemPresent())
+        {
+            if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
             {
-                if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-                {
-                    //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-                    {
-                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
-                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                    }
-                    else
-                    {
-                        Debug.LogWarning("Player's inventory is full!");
-                    }
-                }
-                else
-                {
-                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
-                    //item is consumable...
-                    if (conDef != null)
-                    {
-                        if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
-                        {
-                            honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                        }
-                        else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
-                        {
-                            honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                        }
-                    }
-                }
+                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
+                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
 
                 RefreshItemInteraction(true);
 
+                return;
             }
-            //Ver. 0.0.22
-            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            else
             {
-                InteractionUI.SetActive(false);
-                playerInteractionTrigger.exitObject.TriggerEndLevel();
+                Debug.LogWarning("Player's inventory is full!");
+            }
+        }
+        else
+        {
+            try
+            {
+                ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
+                //item is consumable...
+                if (conDef != null)
+                {
+                    if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
+                    {
+                        honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+                    else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
+                    {
+                        honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+
+                    RefreshItemInteraction(true);
+                }
+            }
+            catch
+            {
             }
         }
     }
@@ -814,45 +829,23 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if (InteractionUI != null)
+        if (InteractionUI == null)
+            return;
+
+        //If the item was collected or there's nothing there, then we hide the screen
+        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent()))
         {
-            if (collected || !playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.ClearTarget();
-            }
-            else if (playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
-                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
-            }
-            else
-            {
-                Debug.Log("something very bad has happened");
-            }
+            InteractionUI.ClearTarget();
         }
-    }
-
-    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
-     * -Shows & Hides the Interaction UI */
-    public void RefreshItemInteraction()
-    {
-        if (InteractionUI != null)
+        else if (playerInteractionTrigger.ItemPresent())
         {
-            if (playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
-                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
-            }
-            else if (playerInteractionTrigger.ExitPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
-                InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
-            }
-            else
-            {
-                InteractionUI.ClearTarget();
-
-            }
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+            InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
+            InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
         }
     }
 
