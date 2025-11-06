@@ -342,12 +342,12 @@ public class LevelGenerator : MonoBehaviour
         {
             Init(ENodeType.Boss, EBiome.Forest);
             GenerateLevel();
+            SpawnEnemies();
         }
 
     }
-    void SpawnEnemies()
+    public void SpawnEnemies()
     {
-
         ////TODO spawn enemies bassed on node type and difficulty
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
@@ -386,7 +386,7 @@ public class LevelGenerator : MonoBehaviour
                 break;
             default:
                 break;
-        }
+        }       
 
         return 0;
     }
@@ -675,7 +675,6 @@ public class LevelGenerator : MonoBehaviour
 
             }
         }
-        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
 
         return 0;
     }
@@ -1218,7 +1217,7 @@ public class LevelGenerator : MonoBehaviour
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(1);
+        level.InitializeLevel(1 + (int)(roomDimensions.x * roomDimensions.y));
         TileSelector.SetLevel(level);
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
@@ -1239,11 +1238,13 @@ public class LevelGenerator : MonoBehaviour
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
 
         //create room
-        List<GameObject>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,m_tileScale);
+        List<LevelTile>tileList = TileSelector.CreateRoom(currentBiome, roomDimensions,new Vector3(x,0,z), openingsList,m_tileScale);
+        level.Tiles.AddRange(tileList);
 
+        level.BakeNavMesh();
         //find center point of room and spawn boss
-        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        spawnBoss(bossPrefab,bossPOS);
+        //Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
+        //spawnBoss(bossPrefab,bossPOS);
 
         return 0;
     }
@@ -1258,12 +1259,12 @@ public class LevelGenerator : MonoBehaviour
         }
         return null;
     }
-    void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
-    {
-        spawnPOS.y += 5;
+    //void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
+    //{
+    //    spawnPOS.y += 5;
 
-        GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
-    }
+    //    GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
+    //}
     int GenerateRestLevel()
     {
         //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
@@ -1303,7 +1304,7 @@ public class LevelGenerator : MonoBehaviour
         TileSelector.UpdateOpeningList(ref entranceOpeningsList, new Vector2(2, 1), ETileBoundaryCardinal.East);
 
         //create room
-        List<GameObject> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
+        List<LevelTile> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
         Vector3 signPOS = entranceRoomTileList[1].transform.position;
         GameObject signObj = Instantiate(levelGeneratorPrefabs.TempRestRoomSign, signPOS, Quaternion.identity);
 
@@ -1319,7 +1320,7 @@ public class LevelGenerator : MonoBehaviour
             float xItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x - (tileSize.x * pathDimensions.x);
             float zItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
-            List<GameObject> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, m_tileScale);
+            List<LevelTile> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, m_tileScale);
             
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
@@ -1335,7 +1336,7 @@ public class LevelGenerator : MonoBehaviour
 
             float xItemRoom = itemPathTileList[0].transform.position.x - (tileSize.x * rewardRoomDimentions.x);
             float zItemRoom = itemPathTileList[0].transform.position.z - tileSize.x;
-            List<GameObject> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, m_tileScale);
+            List<LevelTile> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, m_tileScale);
 
             //healing room exit
             Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
@@ -1354,7 +1355,7 @@ public class LevelGenerator : MonoBehaviour
             float xHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x + (tileSize.x * pathDimensions.x);
             float zHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
-            List<GameObject> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, m_tileScale);
+            List<LevelTile> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, m_tileScale);
             
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
@@ -1372,7 +1373,7 @@ public class LevelGenerator : MonoBehaviour
             float xHealingRoom = healingTileList[^1].transform.position.x + tileSize.x;
             float zHealingRoom = healingTileList[^1].transform.position.z - tileSize.x;
 
-            List<GameObject> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, m_tileScale);
+            List<LevelTile> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, m_tileScale);
 
             //healing room exit
             Vector3 pos =new Vector3(healingRoomTileList[3].transform.position.x,0, healingRoomTileList[3].transform.position.z);

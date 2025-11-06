@@ -145,11 +145,12 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-    public List<GameObject> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
+    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         roomTilesDataList = Enumerable.Range(0, (int)roomDimensions.y).Select(i => new List<STileBoundaryData>()).ToList();
         GameObject levelTile = null;
+        List<LevelTile> returnList = new List<LevelTile>();
         startingPOS.y += 0.09f;
         for (int y = 0; y < roomDimensions.y; y++)
         {
@@ -214,6 +215,8 @@ public class LevelTileSelector : MonoBehaviour
                         }
                     }
                     roomTilesDataList[y].Add(LT.CreateTileBoundary(levelTile));
+
+                    returnList.Add(LT);
                 }
             }
         }
@@ -232,7 +235,7 @@ public class LevelTileSelector : MonoBehaviour
                 tilesList.Add(tile.tile);
             }
         }
-        return tilesList;
+        return returnList;
     }
 
     public void UpdateOpeningList(ref Dictionary<Vector2, List<ETileBoundaryCardinal>> dictionaryToAddTO, Vector2 tileIndexfrom2DList, ETileBoundaryCardinal cardinalToOpen)
