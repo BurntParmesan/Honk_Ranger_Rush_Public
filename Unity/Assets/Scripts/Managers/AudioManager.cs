@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEditor.Rendering.HighDefinition;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.UIElements;
 
 // File Created: November 4th, 2025
 // Author: Patrick McLaren
@@ -19,6 +20,9 @@ using UnityEngine.Audio;
 // + Added PlaySoundEffect overload
 // + Created AudioClipScriptableObject
 
+// Ver 0.0.3: 06/11/2025: Patrick McLaren
+// - Removed all three Lookup functions for each list and combined them into a generic function called LookupAudio()
+
 [RequireComponent(typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
@@ -30,8 +34,8 @@ public class AudioManager : MonoBehaviour
         FadeOut
     }
 
-    public float fadeInDuration = 3.0f;
-    public float fadeOutDuration = 3.0f;
+    [SerializeField]private float fadeInDuration = 3.0f;
+    [SerializeField]private float fadeOutDuration = 3.0f;
     public static AudioManager AudioInstance { get; private set; }
     public List<HonkSound> sfxList;
     public List<HonkSound> musicList;
@@ -69,27 +73,23 @@ public class AudioManager : MonoBehaviour
         switch (fadeState)
         {
             case EFadeState.Mute:
-                Debug.Log("Muted");
                 source.Stop();
-                source.volume = 0;
+                Fade(0.0f, source);
                 break;
             case EFadeState.FadeIn:
                 if (source.isPlaying == false) { source.Play(); }
-                Debug.Log("Fade In" + fadePct);
                 fadePct = Mathf.Clamp(fadePct, 0.0f, 1.0f);
                 Fade(fadePct, source);
                 fadePct += Time.deltaTime * (1 / fadeInDuration);
                 if (fadePct >= 1.0f) { fadeState = EFadeState.Playing; }
                 break;
             case EFadeState.FadeOut:
-                Debug.Log("Fade Out");
                 fadePct = Mathf.Clamp(fadePct, 0.0f, 1.0f);
                 Fade(fadePct, source);
                 fadePct -= Time.deltaTime * (1 / fadeOutDuration);
                 if (fadePct <= 0.0f) { fadeState = EFadeState.Mute; }
                 break;
             case EFadeState.Playing:
-                Debug.Log("Playing");
                 Fade(1.0f, source);
                 break;
         }
@@ -118,7 +118,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySoundEffect(EAudioType audioType, AudioSource otherSource = null, float volume = 1, bool fadeIn = false)
     {
-        HonkSound audio = LookupAudio(audioType);
+        HonkSound audio = LookupAudio(audioType, sfxList);
         if (audio)
         {
             if (fadeIn)
@@ -165,7 +165,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlayMusic(EAudioType audioType, float volume = 1, bool fadeIn = false)
     {
-        HonkSound music = LookupMusic(audioType);
+        HonkSound music = LookupAudio(audioType, musicList);
         if (music)
         {
             PlayMusic(music, volume * music.defaultVolume, fadeIn);
@@ -209,7 +209,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlayUISound(EAudioType audioType, float volume = 1, bool fadeIn = false)
     {
-        HonkSound ui = LookupMusic(audioType);
+        HonkSound ui = LookupAudio(audioType, uiList);
         if (ui)
         {
             PlayMusic(ui, volume * ui.defaultVolume, fadeIn);
@@ -232,36 +232,14 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    private HonkSound LookupAudio(EAudioType audioType)
+    private HonkSound LookupAudio(EAudioType audioType, List<HonkSound> sounds)
     {
-        HonkSound audio = null;
-        var audioList = sfxList.Where(x => x.AudioType == audioType);
-        if (audioList.Any())
+        HonkSound sound = null;
+        var soundList = sounds.Where(x => x.AudioType == audioType);
+        if (soundList.Any())
         {
-            audio = audioList.First();
+            sound = soundList.First();
         }
-        return audio;
-    }
-
-    private HonkSound LookupMusic(EAudioType audioType)
-    {
-        HonkSound music = null;
-        var musList = musicList.Where(x => x.AudioType == audioType);
-        if (musList.Any())
-        {
-            music = musList.First();
-        }
-        return music;
-    }
-
-    private HonkSound LookupUI(EAudioType audioType)
-    {
-        HonkSound uiSound = null;
-        var uiSoundList = uiList.Where(x => x.AudioType == audioType);
-        if (uiSoundList.Any())
-        {
-            uiSound = uiSoundList.First();
-        }
-        return uiSound;
+        return sound;
     }
 }
