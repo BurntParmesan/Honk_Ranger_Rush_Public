@@ -206,6 +206,9 @@
 //
 // Ver 0.1.11: 03/11/2025: Felix Turgeon
 // +Added check to equip what's in slotA at spawn if it's occupied
+//
+// Ver 0.1.12: 06/11/2025: Thomas Rozon
+// + Now assigning honkEntity
 
 using EditorStyles;
 using UnityEditor;
@@ -347,6 +350,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
+        playerHand.honkEntity = this.honkEntity;
 
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())

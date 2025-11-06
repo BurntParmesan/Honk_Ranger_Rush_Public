@@ -219,7 +219,7 @@ public class ParryClass : PlayerClass
                     {
                         
                         TriggerParryAttack(attack);
-                        damageToRemove.Add(attack);
+                        damageToRemove.Add(attack); 
                     }
                     //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                     if (damageToRemove.Count > 0)

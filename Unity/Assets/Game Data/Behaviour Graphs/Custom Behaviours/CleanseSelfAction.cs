@@ -1,0 +1,38 @@
+// File created: 05/11/2025:
+// Author: Thomas Rozon
+// This script will swap which mesh is active to appear as cleansed 
+//
+// Ver 0.01: 05/11/2025: Thomas Rozon
+// + Creation and implementation of script
+
+using System;
+using Unity.Behavior;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
+using Unity.Properties;
+
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "CleanseSelf", story: "Cleanses [Self]", category: "Action/Combat", id: "67f03fc81b77bf4a90070879963054bd")]
+public partial class CleanseSelfAction : Action
+{
+    [SerializeReference] public BlackboardVariable<GameObject> Self;
+
+    protected override Status OnStart()
+    {
+        return Status.Running;
+    }
+
+    protected override Status OnUpdate()
+    {
+        EnemyObject self = Self.Value.GetComponent<EnemyObject>();
+        self.GetComponent<MeshRenderer>().enabled = false;
+        self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
+}
+
