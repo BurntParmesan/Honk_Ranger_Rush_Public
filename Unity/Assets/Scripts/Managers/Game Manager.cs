@@ -113,6 +113,8 @@ using HonkSceneTools;
 //Ver. 0.17 02/11/2025: Filipe Botelho
 // + moved availableBiomeList generation from Enabled into ResetBiomeList()
 
+//Ver. 0.18 05/11/2025: Felix Turgeon
+// + Added Difficulty Manager
 
 //Enum which tracks the game state
 public enum EGameState
@@ -159,6 +161,10 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+    //Difficulty manager
+    public DifficultyManager DifficultyManager { get; private set; }
+    public DifficultyDefinitionScriptableObject DebugDifficulty;
+
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -169,6 +175,13 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+
+        if(DifficultyManager == null)
+        {
+            DifficultyManager = new DifficultyManager();
+            DifficultyManager.SelectDifficulty(DebugDifficulty);
+            Debug.Log(DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
+        }
 
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)

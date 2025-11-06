@@ -1,16 +1,60 @@
-using StatList;
 using UnityEngine;
-
-[CreateAssetMenu(fileName = "Difficulty Definition", menuName = "Game Data/")]
-public class DifficultyDefinition : ScriptableObject
+// File Created: 05/11/2025
+// Author: Felix Turgeon
+// A set of structs that make up the difficulty settings
+[System.Serializable]
+public struct DifficultyDefinition
 {
-    //Overworld
-    public float GooseWallSpeed;
-    public float RestLevelFrequency;
-    public float ElieteLevelFrequency;
+    public OverworldDifficultyDefinition OverworldDifficultySettings;
+    public LevelGenerationDifficultyDefinition LevelGenerationDifficultySettings;
+    public CombatDifficultyDefinition CombatDifficultySettings;
+    public AccessibilityDifficultyDefinition AccessibilityDifficultySettings;
+}
+[System.Serializable]
+public struct OverworldDifficultyDefinition
+{
+    public float? GooseWallSpeed;
+    public float? RestLevelFrequency;
+    public float? EliteLevelFrequency;
+}
 
-    //Level generation
-    public float LevelLength;
-    public float LevelBranchFrequency;
-    //public float 
+[System.Serializable]
+public struct LevelGenerationDifficultyDefinition
+{
+    public float? LevelLength;
+    public float? BranchFrequency;
+    public float? BranchLength;
+    public float? EnemiesPerLevel;
+    public float? EnemiesPerRoom;
+    public float? ConsumableSpawnFrequency;
+    public float? StageHazardFrequency;
+}
+
+//This struct can def be expanded and maybe split up into smaller structs later on
+//but for a first pass it's this, womp womp.
+[System.Serializable]
+public struct CombatDifficultyDefinition
+{
+    public float? AttackDamage;
+    public float? EntityHealth;
+    public float? AttackFrequency;
+    public float? Aggression;
+    public float? ChaseTime;
+    public float? ConsumableEffect;
+    public bool? DeathForgiveness;
+    //Missing from list in document:
+    //-Parry and block window size
+    //Restricting boss and enemy attacks
+    //status effect duration and severity
+}
+
+//This struct is less about difficulty, and more accessibility focused gameplay changes 
+[System.Serializable]
+public struct AccessibilityDifficultyDefinition
+{
+    public bool? InventoryPausesGame;
+    public bool? AutoAttack;
+    public bool? AutoAim;
+    public bool? AutoUseHealthConsumable;
+    public bool? AutoUseStaminaConsumable;
 }
