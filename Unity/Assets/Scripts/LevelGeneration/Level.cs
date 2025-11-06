@@ -254,15 +254,28 @@ public class Level : MonoBehaviour
         return CachePosition(x, y);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
+    //ref LevelTile GetTileAtPosition(int x, int y)
+    //{
+    //    //for (int i = 0; i < Tiles.Count; i++)
+    //    //{
+    //    //    if (Tiles[i].GetMapXPos() == x && Tiles[i].GetMapZPos() == y)
+    //    //    {
+    //    //        return ref Tiles[i];
+    //    //    }
+    //    //}
+    //}
 
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
+    //public int GetTileIndexAtPosition(int x , int y)
+    //{
+    //    x += TileSpaceCacheRootSize / 2;
+    //    y += TileSpaceCacheRootSize / 2;
+    //    for (int i = 0; i < Tiles.Count; i++)
+    //    {
+    //        if (Tiles[i].GetMapXPos() == x && Tiles[i].GetMapZPos() == y)
+    //        {
+    //            return i;
+    //        }
+    //    }
+    //    return -1;
+    //}
 }
