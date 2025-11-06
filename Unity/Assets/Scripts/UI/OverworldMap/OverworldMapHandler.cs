@@ -190,7 +190,7 @@ public class OverworldMapHandler : MonoBehaviour
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
         defaultGooseLineWeight = gooseLine.style.width;
-        defaultGooseLineMovementDelay = gooseLineMovementDelay;
+        defaultGooseLineMovementDelay = (int)(gooseLineMovementDelay * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;
