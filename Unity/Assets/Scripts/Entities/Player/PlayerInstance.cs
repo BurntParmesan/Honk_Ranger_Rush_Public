@@ -73,6 +73,9 @@
 // Ver 0.1.6: 31/10/2025: Felix Turgeon
 // +Moved creation of playerInventory to be above the class creation
 
+// Ver 0.1.7: 06/11/2025: Thomas Rozon
+// + Removed AssignWeaponHolder
+
 using UnityEngine;
 using System;
 
@@ -152,17 +155,9 @@ public class PlayerInstance : HonkInstance
     public void SetPrimaryEquipped(ItemInstance primary)
     {
         primaryEquipped = primary;
-        if (primaryEquipped is WeaponInstance)
-        {
-            (primaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
     public void SetSecondaryEquipped(ItemInstance secondary)
     {
         secondaryEquipped = secondary;
-        if (secondaryEquipped is WeaponInstance)
-        {
-            (secondaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
 }

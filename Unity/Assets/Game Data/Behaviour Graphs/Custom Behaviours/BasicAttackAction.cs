@@ -14,6 +14,9 @@ using System.Collections.Generic;
 //
 // Ver 0.02: 01/11/2025: Thomas Rozon
 // + Now sets the state of the weapon to attacking and uses the weapon
+//
+// Ver 0.03: 06/11/2025: Thomas Rozon
+// + No longer calling SetState since Use if fixed (Thanks Michael)
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "BasicAttack", story: "Uses Basic Melee Attack", category: "Action/Combat", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
@@ -32,9 +35,9 @@ public partial class BasicAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
+        //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
         (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
-        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
+        //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
         return Status.Success;
     }
 
