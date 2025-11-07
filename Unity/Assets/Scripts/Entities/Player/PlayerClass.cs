@@ -51,6 +51,10 @@
 // + added on ability finish
 // + added shield code
 
+// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// + Sound Effects now play when ability is used.
+
+using UnityEngine;
 using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -147,6 +151,8 @@ public class DashClass : PlayerClass
             player.honkObject.transform.position = dashPosition;
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
+
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
         }
     }
 
@@ -216,6 +222,7 @@ public class ShieldClass : PlayerClass
     {
         holdingShield = true;
         shield.Enable();
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
     }
     public override void EndAbility()
     {
@@ -262,7 +269,7 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
     public override void EndAbility()
@@ -349,6 +356,7 @@ public class ParryClass : PlayerClass
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
         }
     }
     public override void EndAbility()
