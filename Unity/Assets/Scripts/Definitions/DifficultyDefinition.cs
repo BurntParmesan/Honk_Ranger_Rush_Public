@@ -40,14 +40,14 @@ public struct CombatDifficultyDefinition
 {
     public float PlayerAttackDamage; //done
     public float EnemyAttackDamage; //done
-    public float PlayerHealth; //done
-    public float EnemyHealth; //done
+    public float PlayerHealth;
+    public float EnemyHealth; 
     public float EnemyAttackFrequency;//unsure if possible with current implementation, need to inquire
     public float EnemyAggressionIncrease;//done
     public float EnemyAggressionDecrease; //done
     public float HealthConsumableStrength;//odne
     public float StaminaConsumableStrength;//done
-    public bool DeathForgiveness;
+    public bool DeathForgiveness; // not implemented yet
     //Missing from list in document:
     //-Parry and block window size
     //Restricting boss and enemy attacks
@@ -64,3 +64,4 @@ public struct AccessibilityDifficultyDefinition
     public bool AutoUseHealthConsumable; 
     public bool AutoUseStaminaConsumable;
 }
+//It hit me just now, but the entity stats don't actually affect anything at the moment

@@ -41,7 +41,9 @@
 // Ver 0.12: 30/10/2025: Thomas Rozon
 // + Figured out why the loop to fill the level wasn't working. Now we good
 // + Added methods for each combat node type
-
+//
+// Ver. 0.13: 06/11/25: Felix Turgeon
+// + added ApplyDifficultyModifiers function to modify enemy density in levels
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
@@ -240,8 +242,8 @@ public class EnemyManager : MonoBehaviour
     }
     void ApplyDifficultyModifiers()
     {
-        enemyData.enemyMinCoveragePercentage *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel");
-        enemyData.enemyMaxCoveragePercentage *= (uint)GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel");
+        enemyData.enemyMinCoveragePercentage = (uint)(((float)enemyData.enemyMinCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
+        enemyData.enemyMaxCoveragePercentage = (uint)(((float)enemyData.enemyMaxCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
 
     }
 }

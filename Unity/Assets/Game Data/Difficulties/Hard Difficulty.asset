@@ -10,30 +10,31 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fc5aca9bdaffe2044b880224cafec52e, type: 3}
-  m_Name: Easy Difficulty 1
+  m_Name: Hard Difficulty
   m_EditorClassIdentifier: 
   Difficulty:
     OverworldDifficultySettings:
-      GooseWallSpeed: 1
-      RestLevelFrequency: 1.5
-      EliteLevelFrequency: 0.5
+      GooseWallSpeed: 1.5
+      RestLevelFrequency: 0.75
+      EliteLevelFrequency: 1.25
     LevelGenerationDifficultySettings:
-      LevelLength: 1
-      BranchFrequency: 1
-      BranchLength: 1
+      LevelLength: 1.5
+      BranchFrequency: 1.25
+      BranchLength: 1.25
       EnemiesPerLevel: 1
       EnemiesPerRoom: 1
-      ConsumableSpawnFrequency: 1
-      StageHazardFrequency: 1
+      ConsumableSpawnFrequency: 0.8
+      StageHazardFrequency: 1.2
     CombatDifficultySettings:
       PlayerAttackDamage: 1
-      EnemyAttackDamage: 1
+      EnemyAttackDamage: 1.25
       PlayerHealth: 1
-      EnemyHealth: 1
+      EnemyHealth: 1.2
       EnemyAttackFrequency: 1
-      EnemyAggression: 1
-      EnemyChaseTime: 1
-      ConsumableStrength: 0
+      EnemyAggressionIncrease: 1.3
+      EnemyAggressionDecrease: 0.9
+      HealthConsumableStrength: 0.9
+      StaminaConsumableStrength: 0.9
       DeathForgiveness: 0
     AccessibilityDifficultySettings:
       InventoryPausesGame: 0

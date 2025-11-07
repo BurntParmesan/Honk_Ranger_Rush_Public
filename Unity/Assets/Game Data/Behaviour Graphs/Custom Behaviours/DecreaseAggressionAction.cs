@@ -13,7 +13,9 @@ using Unity.Properties;
 //
 // Ver 0.02: 20/10/2025: Michael Vogl
 // + Corrected spelling of Aggression so that this script works with the refactor
-
+//
+// Ver 0.03: 06/11/2025: Felix Turgeon
+// + Replaced aggression with AggressionMeterDecreaseRate for difficulty settings
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "DecreaseAggression", story: "Descrease Aggression by [value]", category: "Action/Combat", id: "4c4274896d7c2aa02daf9e65793d23ee")]
 public partial class DecreaseAggressionAction : Action
@@ -32,7 +34,7 @@ public partial class DecreaseAggressionAction : Action
     {
         if (instance != null)
         {
-            int aggressionDiff = Value.Value * instance.AggressionMeterDecreaseRate;
+            int aggressionDiff = (int)(((float)Value.Value) * instance.AggressionMeterDecreaseRate);
             if (instance.AggressionMeter + aggressionDiff > 0)
             {
                 instance.AggressionMeter -= aggressionDiff;

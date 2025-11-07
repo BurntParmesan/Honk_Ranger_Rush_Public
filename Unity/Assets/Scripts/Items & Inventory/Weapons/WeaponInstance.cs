@@ -57,7 +57,8 @@ using UnityEngine.UIElements;
 // Ver. 0.11: 02/11/25: Thomas Rozon
 // + Checks if the weapon holder is an enemy. Then only damages the player
 // + Added null check for honkEntity when changing animation
-
+// Ver 0.0.12: 06/11/2025: Felix Turgeon
+// +Added ApplyDifficultyModifiers function to apply difficulty settings to weapon
 
 public class WeaponInstance : ItemInstance
 {
@@ -458,11 +459,11 @@ public class WeaponInstance : ItemInstance
     {
         if(weaponHolder is PlayerInstance)
         {
-            damageData.damagePerHit *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "PlayerAttackDamage");
+            damageData.damagePerHit = (int)(((float)damageData.damagePerHit) * GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "PlayerAttackDamage"));
         }
         else
         {
-            damageData.damagePerHit *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAttackDamage");
+            damageData.damagePerHit *= (int)(((float)damageData.damagePerHit) * GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAttackDamage"));
         }
     }
 }

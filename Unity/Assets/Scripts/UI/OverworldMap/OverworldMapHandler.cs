@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.AppUI.UI;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Button = UnityEngine.UIElements.Button;
@@ -62,6 +63,9 @@ using Random = UnityEngine.Random;
 //
 // 06/11/13: Felix Turgeon
 // + Added new ApplyDifficultyModifiers function that modifies the weights of rest and elite levels based on the current difficulty 
+//
+// 06/11/13: Felix Turgeon
+// + updated  ApplyDifficultyModifiers to properly modify values
 //
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -219,6 +223,7 @@ public class OverworldMapHandler : MonoBehaviour
             Debug.Log("OverworldMapHandler did not find OverworldMapScriptableObject");
             return;
         }
+
         floorData = data.floorData;
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
@@ -243,7 +248,7 @@ public class OverworldMapHandler : MonoBehaviour
         {
             if (data.biome == biome)
             {
-                return data.mapScriptableObject;
+                return OverworldMapScriptableObject.Instantiate(data.mapScriptableObject);
             }
         }
         return null;
@@ -684,20 +689,50 @@ public class OverworldMapHandler : MonoBehaviour
         //check every node in every floor for rest or elite nodes, and apply the difficulty modifier
         foreach(SFloor f in floorData)
         {
-            f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.Rest).ToList().ForEach(y => y.nodeProbabilityWeight = (int)(y.nodeProbabilityWeight * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "RestLevelFrequency")));
-            f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.EliteCombat).ToList().ForEach(y => y.nodeProbabilityWeight = (int)(y.nodeProbabilityWeight * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "EliteLevelFrequency")));
-            
+            for(int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+            {
+                SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                if(nodeType.nodeType != ENodeType.Rest && nodeType.nodeType != ENodeType.EliteCombat)
+                {
+                    continue;
+                }
+                int newProbability = nodeType.nodeProbabilityWeight;
+                if(nodeType.nodeType == ENodeType.Rest)
+                {
+                    newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "RestLevelFrequency"));
+                }else if(nodeType.nodeType == ENodeType.EliteCombat)
+                {
+                    newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "EliteLevelFrequency"));
+                }
+
+                nodeType.nodeProbabilityWeight = newProbability;
+                f.nodeTypesForThisFloor[i] = nodeType;
+            }
+            int gap = 100 - f.nodeTypesForThisFloor.Sum(x => x.nodeProbabilityWeight);
+
             //if the total weights dont make it to 100, add to standard combat
             //if the total goes over 100, remove it from the ones we just modified
-            int gap=  100 - f.nodeTypesForThisFloor.Sum(x => x.nodeProbabilityWeight);
             if(gap > 0)
             {
-                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.NormalCombat).ToList().ForEach(y => y.nodeProbabilityWeight += gap);
+                for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+                {
+                    SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                    if (f.nodeTypesForThisFloor[i].nodeType == ENodeType.NormalCombat)
+                    {
+                        nodeType.nodeProbabilityWeight += gap;
+                        f.nodeTypesForThisFloor[i] = nodeType;
+                    }
+                }
             }else if (gap < 0)
             {
-                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.Rest).ToList().ForEach(y => y.nodeProbabilityWeight -= gap/2 );
-                f.nodeTypesForThisFloor.Where(x => x.nodeType == ENodeType.EliteCombat).ToList().ForEach(y => y.nodeProbabilityWeight -= gap/2);
-
+                //TODO: FIX THIS, IT DOESNT DO WHAT i THINK IT DOES
+                for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+                {
+                    SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                    
+                        nodeType.nodeProbabilityWeight += gap / f.nodeTypesForThisFloor.Count;
+                        f.nodeTypesForThisFloor[i] = nodeType;
+                }
             }
         }
     }

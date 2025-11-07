@@ -13,6 +13,8 @@ using UnityEngine;
 // +Reworked again! now has Data function
 // +Updated use function to fit rework
 
+// Ver 0.0.4: 06/11/2025: Felix Turgeon
+// +Added ApplyDifficultyModifiers function to apply difficulty settings to consumable
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
 {
@@ -65,7 +67,7 @@ public class ConsumableInstance : ItemInstance
                 HonkObject obj = internalTarget.GetComponent<HonkObject>();
                 if (obj != null)
                 {
-                    obj.honkEntity.SetHealth(obj.honkEntity.GetHealth() + (int)(consumableDefinition.consumableValue * GetConsumableValueModifier()));
+                    obj.honkEntity.SetHealth(obj.honkEntity.GetHealth() + (int)(((float)consumableDefinition.consumableValue) * GetConsumableValueModifier()));
                     Debug.Log("Get healed " + obj.GetType().Name);
                 }
                 else
@@ -94,14 +96,10 @@ public class ConsumableInstance : ItemInstance
         {
             case E_ConsumableType.Health:
                 return (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "HealthConsumableStrength");
-                break;
             case E_ConsumableType.Stamina:
                 return (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "StaminaConsumableStrength");
-                break;
             case E_ConsumableType.unknown:
                 return 1.0f;
-                break;
-
         }
         return 1.0f;
     }

@@ -10,6 +10,8 @@
 // +Refactored EnemyInstance to mirror other HonkInstance child classes with proper overrides 
 // +Inventory is now populated based on how many attacks are in the enemy's definition
 
+// Ver 0.0.3: 06/11/2025: Felix Turgeon
+// +Added ApplyDifficultyModifiers function to apply difficulty settings to enemy
 using UnityEngine;
 
 public class EnemyInstance : HonkInstance
@@ -47,14 +49,14 @@ public class EnemyInstance : HonkInstance
     ///                 Additional Enemy Data           ///
     public Vector3 HomeLocation         { get; set; }
     public int AggressionMeter          { get; set; }
-    public int AggressionMeterIncreaseRate      { get; set; }
-    public int AggressionMeterDecreaseRate      { get; set; }
+    public float AggressionMeterIncreaseRate      { get; set; }
+    public float AggressionMeterDecreaseRate      { get; set; }
 
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyHealth");
+        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyHealth"));
         entityStats.health = entityStats.healthMax;
-        AggressionMeterIncreaseRate *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncrease");
-        AggressionMeterDecreaseRate *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecrease");
+        AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncrease");
+        AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecrease");
     }
 }
