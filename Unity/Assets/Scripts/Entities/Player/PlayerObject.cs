@@ -207,7 +207,10 @@
 // Ver 0.1.11: 03/11/2025: Felix Turgeon
 // +Added check to equip what's in slotA at spawn if it's occupied
 //
-// Ver 0.1.12: 06/11/2025: Thomas Rozon
+// Ver 0.1.12: 04/11/2025: Patrick McLaren
+// + Added audio source and listener for player SFX
+
+// Ver 0.1.13: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
 
 // Ver 0.1.13: 30/10/2025: Daniel Azevedo
@@ -307,6 +310,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
 
+    ///                 Variables - Audio               ///
+    public AudioSource playerAudioSource;
+
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
     ///////////////////////////////////////////////////////
@@ -352,6 +358,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerHand = gameObject.GetComponentInChildren<Hand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
+        playerAudioSource = GetComponent<AudioSource>();
 
         //Initialize everything
         honkEntity.inventory.Init(this.honkEntity);

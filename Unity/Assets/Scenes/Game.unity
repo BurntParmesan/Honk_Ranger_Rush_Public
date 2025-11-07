@@ -1160,7 +1160,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1731067956}
   - component: {fileID: 1731067959}
-  - component: {fileID: 1731067958}
   - component: {fileID: 1731067957}
   m_Layer: 0
   m_Name: Main Camera
@@ -1323,14 +1322,6 @@ MonoBehaviour:
       enableFptlForForwardOpaque: 0
       enableBigTilePrepass: 0
       isFptlEnabled: 0
---- !u!81 &1731067958
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1731067955}
-  m_Enabled: 1
 --- !u!20 &1731067959
 Camera:
   m_ObjectHideFlags: 0
