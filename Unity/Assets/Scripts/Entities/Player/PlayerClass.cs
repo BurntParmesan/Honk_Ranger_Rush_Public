@@ -194,10 +194,7 @@ public class ShieldClass : PlayerClass
                     if (Mathf.Abs(angle) <= 90)
                     {
                         damageToRemove.Add(attack);
-                        Debug.Log("Get blocked idiot");
                     }
-
-
                 }
                 //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                 if (damageToRemove.Count > 0)
