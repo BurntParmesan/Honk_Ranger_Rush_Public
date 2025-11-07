@@ -50,14 +50,16 @@ public class Shield : MonoBehaviour
     {
         if (player.Stamina > 0)
         {
-            animator.SetBool("equipped", true);
+            if (animator != null)
+                animator.SetBool("equipped", true);
             player.SlowPlayer(0.3f);
             holdingShield = true;
         }
     }
     public void Disable()
     {
-        animator.SetBool("equipped", false);
+        if (animator != null)
+            animator.SetBool("equipped", false);
         player.SlowPlayer();
         holdingShield = false;
         overlappingEnemies.Clear();
