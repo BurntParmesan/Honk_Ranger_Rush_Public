@@ -206,6 +206,15 @@
 //
 // Ver 0.1.11: 03/11/2025: Felix Turgeon
 // +Added check to equip what's in slotA at spawn if it's occupied
+//
+// Ver 0.1.12: 06/11/2025: Thomas Rozon
+// + Now assigning honkEntity
+
+// Ver 0.1.9: 30/10/2025: Daniel Azevedo
+// +Merged RefreshItemInteraction functions into one
+// +Refactored RefreshItemInteraction function so that it's not one nested if statement
+// +Removed nested if statements and refactored OnInteract()
+// +Fixed item duplication glitch when collecting items
 
 using EditorStyles;
 using UnityEditor;
@@ -353,6 +362,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerVelocity = Vector3.zero;
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
+        playerHand.honkEntity = this.honkEntity;
 
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
@@ -622,6 +632,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         controllerAim = context.ReadValue<Vector2>();
     }
+    
     public void DisableControls()
     {
         controls.PlayerControls.Disable();
@@ -673,30 +684,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
-            bool leftMouseDown = Mouse.current.leftButton.IsPressed();
-            bool rightMouseDown = Mouse.current.rightButton.IsPressed();
-            if (leftMouseDown || rightMouseDown)
-            {
                 Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
                 int layerMask = LayerMask.GetMask("Ground");
                 if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
                 {
-                    Vector3 targetPoint = hit.point;
                     //Get the dir from point to player
+                    Vector3 targetPoint = hit.point;
                     goalRotateDir = targetPoint - transform.position;
-                    LerpRotation(goalRotateDir);
-
                 }
-            }
-            else
-            {
-                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-                {
-                    //Get the player's velocity
-                    goalRotateDir = playerRigidbody.linearVelocity;
-                    LerpRotation(goalRotateDir);
-                }
-            }
         }
         else if (controllerType == ControllerType.Controller)
         {
@@ -705,22 +700,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 //Get the controllers right stick value
                 goalRotateDir = new Vector3(controllerAim.x, 0, controllerAim.y);
                 goalRotateDir = CalcMoveAccel(goalRotateDir);
-
-                LerpRotation(goalRotateDir);
-            }
-            else
-            {
-                if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-                {
-                    //Get the player's velocity
-                    goalRotateDir = playerRigidbody.linearVelocity;
-                    LerpRotation(goalRotateDir);
-                }
             }
         }
         else
             Debug.Log("Controllern't");
+
+        if (goalRotateDir != Vector3.zero)
+        {
+            LerpRotation(goalRotateDir);
+        }
     }
+
 
     private void LerpRotation(Vector3 goalRotateDir)
     {
@@ -732,6 +722,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Vector3 newRotateDir = MathUtils.SlerpTo(rotationSpeed, transform.forward, goalRotateDir, Time.fixedDeltaTime);
             //Set the player's rotation
             transform.rotation = Quaternion.LookRotation(newRotateDir);
+            transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
         }
     }
 
@@ -774,54 +765,62 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (context.performed)// Ver. 0.0.29
+        if (!context.performed || !context.ReadValueAsButton())
+            return;
+
+        //The player leaves the level
+        if (playerInteractionTrigger.ExitPresent())
         {
-            bool hasInteracted = context.ReadValueAsButton();
-            if (hasInteracted && playerInteractionTrigger.ItemPresent())
+            InteractionUI.SetActive(false);
+            playerInteractionTrigger.exitObject.TriggerEndLevel();
+            return;
+
+        }
+
+        //Add the item. If it returns true, it was a success. Otherwise, there was no space
+        else if (playerInteractionTrigger.ItemPresent())
+        {
+            if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
             {
-                if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-                {
-                    //Add the item. If it returns true, it was a success. Otherwise, there was no space
-                    if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-                    {
-                        Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
-                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                    }
-                    else
-                    {
-                        Debug.LogWarning("Player's inventory is full!");
-                    }
-                }
-                else
-                {
-                    ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
-                    //item is consumable...
-                    if (conDef != null)
-                    {
-                        if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
-                        {
-                            honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                        }
-                        else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
-                        {
-                            honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
-                            Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                            playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
-                        }
-                    }
-                }
+                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
+                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
 
                 RefreshItemInteraction(true);
 
+                return;
             }
-            //Ver. 0.0.22
-            if (hasInteracted && playerInteractionTrigger.ExitPresent())
+            else
             {
-                InteractionUI.SetActive(false);
-                playerInteractionTrigger.exitObject.TriggerEndLevel();
+                Debug.LogWarning("Player's inventory is full!");
+            }
+        }
+        else
+        {
+            try
+            {
+                ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
+                //item is consumable...
+                if (conDef != null)
+                {
+                    if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
+                    {
+                        honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+                    else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
+                    {
+                        honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+
+                    RefreshItemInteraction(true);
+                }
+            }
+            catch
+            {
             }
         }
     }
@@ -831,45 +830,23 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
      * -If the object has been collected or destroyed and needs a manual refresh, set "collected" to true    */
     public void RefreshItemInteraction(bool collected = false)
     {
-        if (InteractionUI != null)
+        if (InteractionUI == null)
+            return;
+
+        //If the item was collected or there's nothing there, then we hide the screen
+        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent()))
         {
-            if (collected || !playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.ClearTarget();
-            }
-            else if (playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
-                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
-            }
-            else
-            {
-                Debug.Log("something very bad has happened");
-            }
+            InteractionUI.ClearTarget();
         }
-    }
-
-    /* Ver. 0.0.22: Called by the PlayerInteractionTrigger to tell the player that there is an object to be interacted with
-     * -Shows & Hides the Interaction UI */
-    public void RefreshItemInteraction()
-    {
-        if (InteractionUI != null)
+        else if (playerInteractionTrigger.ItemPresent())
         {
-            if (playerInteractionTrigger.ItemPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
-                InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
-            }
-            else if (playerInteractionTrigger.ExitPresent())
-            {
-                InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
-                InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
-            }
-            else
-            {
-                InteractionUI.ClearTarget();
-
-            }
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
+            InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+        }
+        else if (playerInteractionTrigger.ExitPresent())
+        {
+            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
+            InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
         }
     }
 
