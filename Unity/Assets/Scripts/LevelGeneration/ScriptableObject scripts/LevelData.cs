@@ -25,6 +25,8 @@
 // Ver. 0.0.6 10/27/2025: Filipe Botelho
 // +Added tileScale
 //
+// Ver. 0.0.7: 04/11/2025: Samuel Hogan
+// + added min and max values for MidLevelRoomCount, RoomWidth, and RoomLength
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "[NodeType]_LevelData", menuName = "Game Data/Level Generation/Level Data")]
@@ -50,6 +52,15 @@ public class LevelData : ScriptableObject
 
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
+
+    public uint minMidLevelRoomCount = 0;
+    public uint maxMidLevelRoomCount = 0;
+
+    public uint minRoomWidth = 1;
+    public uint maxRoomWidth = 4;
+
+    public uint minRoomLength = 1;
+    public uint maxRoomLength = 4;
 
     public GameObject levelTerrain;
 }
