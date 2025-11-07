@@ -21,14 +21,11 @@ public class Shield : MonoBehaviour
     private float staminaDrainAmount = 0.05f;
     private float staminaDrainOnHitAmount = 10;
 
-    private BoxCollider boxCollider;
-    private MeshRenderer mr;
     private PlayerObject player;
     private Animator animator;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        boxCollider = GetComponent<BoxCollider>();
         animator = GetComponent<Animator>();
     }
 
@@ -49,19 +46,6 @@ public class Shield : MonoBehaviour
         transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
     }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (!holdingShield)
-            return;
-
-        if (other.tag == "Enemy")
-        {
-            //TODO Prevent enemy from hitting player
-            overlappingEnemies.Add(other.gameObject);
-            //TODO Play shield bonk sound
-        }
-    }
-
     public void Enable()
     {
         if (player.Stamina > 0)
@@ -69,7 +53,6 @@ public class Shield : MonoBehaviour
             animator.SetBool("equipped", true);
             player.SlowPlayer(0.3f);
             holdingShield = true;
-            boxCollider.enabled = true;
         }
     }
     public void Disable()
@@ -77,7 +60,6 @@ public class Shield : MonoBehaviour
         animator.SetBool("equipped", false);
         player.SlowPlayer();
         holdingShield = false;
-        boxCollider.enabled = false;
         overlappingEnemies.Clear();
     }
 
