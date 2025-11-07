@@ -1246,7 +1246,7 @@ public class LevelGenerator : MonoBehaviour
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
-        float z = entranceTile.transform.position.z + tileSize.z;
+        float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -tileSize.z : tileSize.z);
         
 
         //list used to tell CreateRoom where the room should have an opening
