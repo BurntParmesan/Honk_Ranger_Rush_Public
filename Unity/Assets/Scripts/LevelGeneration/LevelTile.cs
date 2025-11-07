@@ -55,6 +55,8 @@ using UnityEngine;
 // + Added getters for North, East, South, and WestSide
 // + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
 //
+// Ver 0.15: 07/11/2025: Samuel Hogan
+// + Added MapYPos and associated architecture
 //
 public enum ETileJointDirection : int
 {
@@ -142,6 +144,7 @@ public class LevelTile : MonoBehaviour
     ETileType TileType;
 
     int MapXPos;
+    int MapYPos;
     int MapZPos;
 
     int Orientation;
@@ -284,6 +287,8 @@ public class LevelTile : MonoBehaviour
     }
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
+    public void SetMapYPos(int y) { MapYPos = y; }
+    public int GetMapYPos() { return MapYPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
@@ -555,6 +560,7 @@ public class LevelTile : MonoBehaviour
         TileType = tile.TileType;
 
         MapXPos = tile.GetMapXPos();
+        MapYPos = tile.GetMapYPos();
         MapZPos = tile.GetMapZPos();
 
         Orientation = tile.GetOrientation();
