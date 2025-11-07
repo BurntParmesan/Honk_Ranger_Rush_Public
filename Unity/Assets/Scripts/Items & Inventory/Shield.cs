@@ -45,6 +45,8 @@ public class Shield : MonoBehaviour
 
         if (holdingShield)
             DrainStaminaWhileHeld();
+
+        transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
     }
 
     private void OnTriggerEnter(Collider other)

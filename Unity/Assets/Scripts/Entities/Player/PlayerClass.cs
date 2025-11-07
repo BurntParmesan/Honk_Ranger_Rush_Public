@@ -178,9 +178,9 @@ public class ShieldClass : PlayerClass
             {
                 foreach (DamageData attack in player.entityStats.activeAttacks)
                 {
-                    //GameObject attacker = attack.attackOrigin.weaponHolder.honkObject.gameObject;
+                    GameObject attacker = attack.attackOrigin.weaponHolder.honkObject.gameObject;
 
-                    Vector3 enemyLocation = new Vector3(5, 0, 5);
+                    Vector3 enemyLocation = attacker.transform.position;
                     Vector3 targetDirection = enemyLocation - playerObject.transform.position;
                     float angle = Vector3.Angle(targetDirection, playerObject.transform.forward);
 
