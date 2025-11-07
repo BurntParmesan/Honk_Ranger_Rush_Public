@@ -125,7 +125,7 @@ public class TerrainGenerator : MonoBehaviour
     GameObject decorativePropsTerrainObjectContainer;
     GameObject boundaryShrubberyTerrainObjectContainer;
     Terrain currentTerrain;
-    float yTerrainPOS = -1.42f;
+    public float yTerrainPOS = -1.42f;
 
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
