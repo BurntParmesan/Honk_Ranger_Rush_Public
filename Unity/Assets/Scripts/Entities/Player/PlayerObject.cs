@@ -210,12 +210,14 @@
 // Ver 0.1.12: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
 
-// Ver 0.1.9: 30/10/2025: Daniel Azevedo
+// Ver 0.1.13: 30/10/2025: Daniel Azevedo
 // +Merged RefreshItemInteraction functions into one
 // +Refactored RefreshItemInteraction function so that it's not one nested if statement
 // +Removed nested if statements and refactored OnInteract()
 // +Fixed item duplication glitch when collecting items
-
+//
+// Ver 0.1.14: 03/11/2025: Felix Turgeon
+// +Added call to SetPrimaryEquipped if something is in slot A
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -362,6 +364,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(playerHand);
+            honkEntity.SetPrimaryEquipped(honkEntity.playerInventory.slotA.StoredItem());
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
