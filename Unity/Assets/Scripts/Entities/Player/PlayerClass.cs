@@ -183,7 +183,6 @@ public class ShieldClass : PlayerClass
     private PlayerObject playerObject;
     public override void Update()
     {
-        InitializeShield();
         if (holdingShield && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
@@ -229,10 +228,7 @@ public class ShieldClass : PlayerClass
         holdingShield = false;
         shield.Disable();
     }
-    private void InitializeShield()
-    {
 
-    }
     public override void SpawnClassObject(PlayerObject player)
     {
         if (playerObject == null)
