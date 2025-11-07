@@ -91,6 +91,8 @@ public abstract class PlayerClass
             player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
+
+    public abstract void SpawnClassObject(PlayerObject player);
     public abstract void UseAbility();
     public abstract void EndAbility();
 
@@ -151,6 +153,11 @@ public class DashClass : PlayerClass
     public override void EndAbility()
     {
     }
+
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
+    }
 }
 
 public class ShieldClass : PlayerClass
@@ -202,7 +209,6 @@ public class ShieldClass : PlayerClass
                 }
             }
         }
-
     }
 
     public override void FixedUpdate()
@@ -221,8 +227,12 @@ public class ShieldClass : PlayerClass
     }
     private void InitializeShield()
     {
+
+    }
+    public override void SpawnClassObject(PlayerObject player)
+    {
         if (playerObject == null)
-            playerObject = GameManager.Instance.GetPlayer;
+            playerObject = player;
 
         if (playerObject != null && shield == null)
         {
@@ -261,6 +271,10 @@ public class StealthClass : PlayerClass
     public override void EndAbility()
     {
     }
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
+    }
 }
 
 public class ParryClass : PlayerClass
@@ -297,7 +311,7 @@ public class ParryClass : PlayerClass
                     {
 
                         TriggerParryAttack(attack);
-                        damageToRemove.Add(attack); 
+                        damageToRemove.Add(attack);
                     }
                     //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                     if (damageToRemove.Count > 0)
@@ -342,6 +356,10 @@ public class ParryClass : PlayerClass
     }
     public override void EndAbility()
     {
+    }
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
     }
 
     public void TriggerParryAttack(DamageData data)

@@ -364,6 +364,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
 
+        //Spawn Class Object 
+        honkEntity.playerClass.SpawnClassObject(this);
+
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
