@@ -15,5 +15,19 @@ MonoBehaviour:
   entityName: Rabbit
   icon: {fileID: 0}
   prefab: {fileID: 8269397566613659079, guid: ce7889d7b3ff52a4fbf732c010385021, type: 3}
+  defaultStats:
+    _attackDamage: 100
+    _attackExtraDamage: 0
+    _attackSpeed: 100
+    _attackCriticalHitChance: 30
+    _defence: 100
+    _health: 100
+    _healthMax: 100
+    _healthExtra: 0
+    _healthRegenRate: 100
+    _movementSpeed: 100
+    _stamina: 100
+    _staminaMax: 100
+    _staminaRegenRate: 100
   attacks:
   - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}

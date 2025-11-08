@@ -12,6 +12,9 @@
 
 // Ver 0.0.3: 06/11/2025: Felix Turgeon
 // +Added ApplyDifficultyModifiers function to apply difficulty settings to enemy
+
+// Ver 0.0.4: 08/11/2025: Felix Turgeon
+// +Expanded ApplyDifficultyModifiers
 using UnityEngine;
 
 public class EnemyInstance : HonkInstance
@@ -54,9 +57,17 @@ public class EnemyInstance : HonkInstance
 
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyHealth"));
+        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "HealthMax"));
         entityStats.health = entityStats.healthMax;
-        AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncrease");
-        AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecrease");
+        entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "AttackDamage"));
+        entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "AttackExtraDamage"));
+        entityStats.attackSpeed = (int)(((float)entityStats.attackSpeed) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "AttackSpeed"));
+        entityStats.attackCriticalHitChance = (int)(((float)entityStats.attackCriticalHitChance) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "AttackCriticalHitChance"));
+        entityStats.defence = (int)(((float)entityStats.defence) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "Defence"));
+        entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "HealthRegenRate"));
+        entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "StaminaMax"));
+        entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "StaminaRegenRate"));
+        AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncreaseRate");
+        AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecreaseRate");
     }
 }

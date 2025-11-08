@@ -47,6 +47,8 @@
 // + added call to parry effect controller in triggerParryAttack
 // + made parry knockback a bit less aggressive
 
+// Ver 0.0.13: 08/11/2025: Felix Turgeon
+// + Changed health boost to apply to max health instead of regular health
 using UnityEngine;
 using StatList;
 using Unity.VisualScripting;
@@ -71,7 +73,7 @@ public abstract class PlayerClass
 
         if (scriptableClass != null)
         {
-            player.entityStats.health += scriptableClass.healthBoost;
+            player.entityStats.healthMax += scriptableClass.healthBoost;
             player.entityStats.attackDamage += scriptableClass.attackBoost;
             player.entityStats.stamina += scriptableClass.staminaBoost;
             player.entityStats.healthRegenRate += scriptableClass.healthRegenRateBoost;

@@ -7,61 +7,72 @@ using UnityEngine;
 //
 // Ver 0.01: 06/11/2025: Felix Turgeon
 // + Rewmoved nullable on everything
+//
+// Ver 0.02: 08/11/2025: Felix Turgeon
+// + Split combat settings into two structs for combat and entity stats, and then added two entity settings for the player and enemies
 [System.Serializable]
 public struct DifficultyDefinition
 {
     public OverworldDifficultyDefinition OverworldDifficultySettings;
     public LevelGenerationDifficultyDefinition LevelGenerationDifficultySettings;
     public CombatDifficultyDefinition CombatDifficultySettings;
+    public EntityStatDifficultyDefinition PlayerEntityStatSettings;
+    public EntityStatDifficultyDefinition EnemyEntityStatSettings;
     public AccessibilityDifficultyDefinition AccessibilityDifficultySettings;
 }
 [System.Serializable]
 public struct OverworldDifficultyDefinition
 {
-    public float GooseWallSpeed;
-    public float RestLevelFrequency; //done
-    public float EliteLevelFrequency; //done
+    public float GooseWallSpeed; //not applied, unsure where / how to apply
+    public float RestLevelFrequency;
+    public float EliteLevelFrequency;
 }
 
 [System.Serializable]
 public struct LevelGenerationDifficultyDefinition
 {
-    public float LevelLength; //done
-    public float BranchFrequency;//done
-    public float BranchLength;//done
-    public float EnemiesPerLevel;//done
-    public float EnemiesPerRoom;
+    public float LevelLength;
+    public float BranchFrequency;
+    public float BranchLength;
+    public float EnemiesPerLevel;
+    public float EnemiesPerRoom;//not applied, unsure where / how to apply
     public float ConsumableSpawnFrequency; //Not implemented yet
     public float StageHazardFrequency; //Not implemented yet
 }
 
 [System.Serializable]
+public struct EntityStatDifficultyDefinition
+{
+    public float AttackDamage;
+    public float AttackExtraDamage;
+    public float AttackSpeed;
+    public float AttackCriticalHitChance;
+    public float Defence;
+    public float HealthMax;
+    public float HealthRegenRate;
+    public float StaminaMax;
+    public float StaminaRegenRate;
+
+}
+
+[System.Serializable]
 public struct CombatDifficultyDefinition
 {
-    public float PlayerAttackDamage; //done
-    public float EnemyAttackDamage; //done
-    public float PlayerHealth;
-    public float EnemyHealth; 
-    public float EnemyAttackFrequency;//unsure if possible with current implementation, need to inquire
-    public float EnemyAggressionIncrease;//done
-    public float EnemyAggressionDecrease; //done
-    public float HealthConsumableStrength;//odne
-    public float StaminaConsumableStrength;//done
-    public bool DeathForgiveness; // not implemented yet
-    //Missing from list in document:
-    //-Parry and block window size
-    //Restricting boss and enemy attacks
-    //status effect duration and severity
+    public float EnemyAggressionIncreaseRate;
+    public float EnemyAggressionDecreaseRate;
+    public float HealthConsumableStrength;
+    public float StaminaConsumableStrength;
 }
 
 //This struct is less about difficulty, and more accessibility focused gameplay changes 
 [System.Serializable]
 public struct AccessibilityDifficultyDefinition
 {
-    public bool InventoryPausesGame; //pausing not implemented yet
+    public bool InventoryPausesGame; // not implemented yet
     public bool AutoAttack; // not implemented yet
     public bool AutoAim; //not implemented yet 
-    public bool AutoUseHealthConsumable; 
-    public bool AutoUseStaminaConsumable;
+    public bool AutoUseHealthConsumable; //not implemented yet 
+    public bool AutoUseStaminaConsumable;//not implemented yet 
+    public bool deathForgiveness;//not implemented yet 
 }
-//It hit me just now, but the entity stats don't actually affect anything at the moment
+//It hit me just now, but the entity stats don't actually affect the combat yet

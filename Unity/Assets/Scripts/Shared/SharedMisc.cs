@@ -63,6 +63,9 @@
 // Ver 0.0.16: 29/10/2025: Thomas Rozon
 // + Added public struct EnemySpawningData
 
+// Ver 0.0.17: 08/11/2025: Félix Turgeon
+// + Made private EntityStat members serializable
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -201,18 +204,31 @@ namespace StatList
     [System.Serializable]
     public class EntityStats
     {
+        [SerializeField]
         private int _attackDamage;
+        [SerializeField]
         private int _attackExtraDamage;
+        [SerializeField]
         private int _attackSpeed;
+        [SerializeField]
         private int _attackCriticalHitChance;
+        [SerializeField]
         private int _defence;
+        [SerializeField]
         private int _health;
+        [SerializeField]
         private int _healthMax;
+        [SerializeField]
         private int _healthExtra;
+        [SerializeField]
         private int _healthRegenRate;
+        [SerializeField]
         private int _movementSpeed;
+        [SerializeField]
         private int _stamina;
+        [SerializeField]
         private int _staminaMax;
+        [SerializeField]
         private int _staminaRegenRate;
 
         //Stats
@@ -227,7 +243,7 @@ namespace StatList
         [SerializeField]
         public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
         [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax); } }               //The player's current health in game
         [SerializeField]
         public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
         [SerializeField]

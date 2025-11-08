@@ -73,6 +73,8 @@
 // Ver 0.1.6: 31/10/2025: Felix Turgeon
 // +Moved creation of playerInventory to be above the class creation
 
+// Ver 0.1.7: 08/11/2025: Felix Turgeon
+// +Updated ApplyDifficultyModifiers to apply to more stats
 using UnityEngine;
 using System;
 
@@ -169,8 +171,16 @@ public class PlayerInstance : HonkInstance
     }
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax *= (int)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "PlayerHealth");
+        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
         entityStats.health = entityStats.healthMax;
+        entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
+        entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
+        entityStats.attackSpeed = (int)(((float)entityStats.attackSpeed) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackSpeed"));
+        entityStats.attackCriticalHitChance = (int)(((float)entityStats.attackCriticalHitChance) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackCriticalHitChance"));
+        entityStats.defence = (int)(((float)entityStats.defence) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "Defence"));
+        entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthRegenRate"));
+        entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaMax"));
+        entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaRegenRate"));
 
     }
 }

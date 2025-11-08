@@ -26,19 +26,34 @@ MonoBehaviour:
       ConsumableSpawnFrequency: 1
       StageHazardFrequency: 1
     CombatDifficultySettings:
-      PlayerAttackDamage: 1
-      EnemyAttackDamage: 1
-      PlayerHealth: 1
-      EnemyHealth: 1
-      EnemyAttackFrequency: 1
-      EnemyAggressionIncrease: 1
-      EnemyAggressionDecrease: 1
+      EnemyAggressionIncreaseRate: 1
+      EnemyAggressionDecreaseRate: 1
       HealthConsumableStrength: 1
       StaminaConsumableStrength: 1
-      DeathForgiveness: 0
+    PlayerEntityStatSettings:
+      AttackDamage: 1
+      AttackExtraDamage: 1
+      AttackSpeed: 1
+      AttackCriticalHitChance: 1
+      Defence: 1
+      HealthMax: 1
+      HealthRegenRate: 1
+      StaminaMax: 1
+      StaminaRegenRate: 1
+    EnemyEntityStatSettings:
+      AttackDamage: 1
+      AttackExtraDamage: 1
+      AttackSpeed: 1
+      AttackCriticalHitChance: 1
+      Defence: 1
+      HealthMax: 1
+      HealthRegenRate: 1
+      StaminaMax: 1
+      StaminaRegenRate: 1
     AccessibilityDifficultySettings:
       InventoryPausesGame: 0
       AutoAttack: 0
       AutoAim: 0
       AutoUseHealthConsumable: 0
       AutoUseStaminaConsumable: 0
+      deathForgiveness: 0
