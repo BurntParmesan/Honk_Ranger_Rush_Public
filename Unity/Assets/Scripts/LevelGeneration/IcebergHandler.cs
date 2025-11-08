@@ -15,6 +15,7 @@ public class IcebergHandler : MonoBehaviour
     [SerializeField] SplineContainer loopContainer;
     [SerializeField] int animationSpeed;
     [SerializeField] Material crackedIceMat;
+    BoxCollider killBox;
     Transform icebergSection;
     int bossCurrentHealth;
     int bossMaxHealth;
@@ -30,6 +31,7 @@ public class IcebergHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        killBox = GetComponent<BoxCollider>();
         splineAnimate = GetComponent<SplineAnimate>();
         splineAnimate.Container = startContainer;
         splineAnimate.MaxSpeed = animationSpeed;
@@ -126,5 +128,12 @@ public class IcebergHandler : MonoBehaviour
         }
         triggerPhaseChange = false;
         
+    }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            GameManager.Instance.GetPlayer.honkEntity.Die();
+        }
     }
 }

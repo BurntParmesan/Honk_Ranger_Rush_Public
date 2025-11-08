@@ -1252,7 +1252,7 @@ public class LevelGenerator : MonoBehaviour
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
-        float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -tileSize.z : tileSize.z);
+        float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
         
 
         //list used to tell CreateRoom where the room should have an opening
@@ -1263,6 +1263,15 @@ public class LevelGenerator : MonoBehaviour
         List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
+        if(currentBiome == EBiome.Tundra)
+            foreach (var tile in tileList)
+            { 
+                MeshCollider meshCollider;
+                if (tile.TryGetComponent(out meshCollider))
+                {
+                    meshCollider.enabled = false;
+                }
+            }
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);

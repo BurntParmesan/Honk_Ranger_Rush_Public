@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5263374800575551545}
   - component: {fileID: 7155975104868688174}
   - component: {fileID: 3476522194854239530}
-  - component: {fileID: 6112151275449698134}
+  - component: {fileID: 4362512399520114127}
   m_Layer: 0
   m_Name: IcebergPhase3
   m_TagString: Untagged
@@ -87,8 +87,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &6112151275449698134
-CapsuleCollider:
+--- !u!64 &4362512399520114127
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -104,12 +104,11 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &6513023857881455579
 GameObject:
   m_ObjectHideFlags: 0
@@ -121,7 +120,7 @@ GameObject:
   - component: {fileID: 4031072531769345347}
   - component: {fileID: 7068416542911997246}
   - component: {fileID: 8283380192333918501}
-  - component: {fileID: 7913014304401198660}
+  - component: {fileID: 8926766222135864682}
   m_Layer: 0
   m_Name: IcebergPhase2
   m_TagString: Untagged
@@ -197,8 +196,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &7913014304401198660
-CapsuleCollider:
+--- !u!64 &8926766222135864682
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -214,12 +213,11 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &6735316182485011585
 GameObject:
   m_ObjectHideFlags: 0
@@ -231,7 +229,7 @@ GameObject:
   - component: {fileID: 310451856437881228}
   - component: {fileID: 1622665418185628236}
   - component: {fileID: 3705447021402960071}
-  - component: {fileID: 3753976597319250086}
+  - component: {fileID: 5808475792803968676}
   m_Layer: 0
   m_Name: IcebergMain
   m_TagString: Untagged
@@ -307,8 +305,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &3753976597319250086
-CapsuleCollider:
+--- !u!64 &5808475792803968676
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -324,12 +322,11 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &7105261010518180748
 GameObject:
   m_ObjectHideFlags: 0
@@ -341,6 +338,7 @@ GameObject:
   - component: {fileID: 3408679700529986096}
   - component: {fileID: 1921517440763968468}
   - component: {fileID: 6441541830744160268}
+  - component: {fileID: 1140552063402641654}
   m_Layer: 0
   m_Name: TempBossIceberg
   m_TagString: Untagged
@@ -402,8 +400,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a4bd5f20984eba45a7e68a96f943309, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  startContainer: {fileID: 0}
   loopContainer: {fileID: 0}
   animationSpeed: 0
+  crackedIceMat: {fileID: 0}
+--- !u!65 &1140552063402641654
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7105261010518180748}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 100, y: 5, z: 100}
+  m_Center: {x: 0, y: -2.5, z: 0}
 --- !u!1 &7898589160423137457
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,7 +436,7 @@ GameObject:
   - component: {fileID: 4979034608330091089}
   - component: {fileID: 2853127186047087717}
   - component: {fileID: 3053670084004729212}
-  - component: {fileID: 5758885772668359197}
+  - component: {fileID: 8398937615035350008}
   m_Layer: 0
   m_Name: IcebergPhase1
   m_TagString: Untagged
@@ -491,8 +512,8 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &5758885772668359197
-CapsuleCollider:
+--- !u!64 &8398937615035350008
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -508,9 +529,8 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
