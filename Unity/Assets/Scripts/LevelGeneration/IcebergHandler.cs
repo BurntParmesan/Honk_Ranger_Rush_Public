@@ -1,9 +1,12 @@
+using PrimordialInterfaces;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor.PackageManager.UI;
 using UnityEngine;
 using UnityEngine.Splines;
-
+// File Created: 25/11/08
+// Author: Filipe Botelho
+// This file will handle the movement and phase change logic for the iceberg on the tundra boss level. 
 public class IcebergHandler : MonoBehaviour
 {
 
@@ -11,13 +14,19 @@ public class IcebergHandler : MonoBehaviour
     [SerializeField] SplineContainer startContainer;
     [SerializeField] SplineContainer loopContainer;
     [SerializeField] int animationSpeed;
+    [SerializeField] Material crackedIceMat;
     Transform icebergSection;
-    int bossHealth = 100;
+    int bossCurrentHealth;
+    int bossMaxHealth;
     int phase = 0;
+    float fallingDelay = 2f;
+    Renderer renderer;
     bool triggerPhaseChange = false;
     Vector3 sectionPosition = new Vector3();
     GameObject player;
     GameObject level;
+    GameObject boss;
+    HonkObject hunkObj;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -25,7 +34,6 @@ public class IcebergHandler : MonoBehaviour
         splineAnimate.Container = startContainer;
         splineAnimate.MaxSpeed = animationSpeed;
         splineAnimate.Play();
-        StartCoroutine(BossHealthTesting());
     }
 
     // Update is called once per frame
@@ -33,13 +41,44 @@ public class IcebergHandler : MonoBehaviour
     {
         if (player == null)
         {
-            player = GameObject.FindGameObjectWithTag("Player");
-            player.transform.SetParent(transform);
+            try
+            {
+                player = GameObject.FindGameObjectWithTag("Player");
+                player.transform.SetParent(transform);
+            }
+            catch
+            { }
+            
         }
         if (level == null)
-        { 
-            level = GameObject.FindGameObjectWithTag("Environment");
-            level.transform.SetParent(transform);
+        {
+            try 
+            {
+                level = GameObject.FindGameObjectWithTag("Environment");
+                level.transform.SetParent(transform);
+            } catch { }
+            
+        }
+        if (boss == null)
+        {
+            try
+            {
+                boss = GameObject.FindGameObjectWithTag("Enemy");
+                boss.transform.SetParent(transform);
+
+                if (boss != null && boss.TryGetComponent(out hunkObj))
+                {
+                    bossMaxHealth = hunkObj.honkEntity.entityStats.healthMax;
+                }
+            }
+            catch { }
+        }
+        
+       
+        if (boss!=null && boss.TryGetComponent(out hunkObj))
+        {
+            bossCurrentHealth = hunkObj.honkEntity.GetHealth();
+            
         }
         if (!splineAnimate.IsPlaying)
         {
@@ -49,31 +88,43 @@ public class IcebergHandler : MonoBehaviour
             splineAnimate.Play();
         }
 
-        if (bossHealth % 25 == 0 && !triggerPhaseChange)
+        if (bossCurrentHealth % 25 == 0 && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
         {
             triggerPhaseChange = true;
             phase++;
             icebergSection = transform.Find("IcebergPhase"+phase);
-            //sectionPosition = icebergSection.position;
+
+            if (icebergSection != null && icebergSection.TryGetComponent(out renderer))
+            {
+                StartCoroutine(BreakIcebergScetion(renderer));
+            }
         }
-        if (triggerPhaseChange)
+    }
+    //IEnumerator BossHealthTesting()
+    //{
+    //    while(true)
+    //    {
+    //        bossHealth -= 1;
+    //        yield return new WaitForSeconds(1f);
+    //    }
+    //}
+    IEnumerator BreakIcebergScetion(Renderer renderer)
+    {
+        float totalTime = 0f;
+        renderer.material = crackedIceMat;
+        while (totalTime < fallingDelay)
+        {
+            totalTime += Time.deltaTime;
+            yield return null;
+        }
+        while (icebergSection.position.y > -10)
         {
             sectionPosition = icebergSection.position;
             sectionPosition.y -= Time.deltaTime;
             icebergSection.position = sectionPosition;
-            if (sectionPosition.y <= -10)
-            {
-                triggerPhaseChange = false;
-            }
+            yield return null;
         }
-
-    }
-    IEnumerator BossHealthTesting()
-    {
-        while(true)
-        {
-            bossHealth -= 1;
-            yield return new WaitForSeconds(1f);
-        }
+        triggerPhaseChange = false;
+        
     }
 }

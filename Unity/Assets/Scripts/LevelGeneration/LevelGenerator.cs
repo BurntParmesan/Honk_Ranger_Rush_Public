@@ -157,7 +157,11 @@ using static UnityEngine.UI.GridLayoutGroup;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-//TODO boss terrain
+// Ver. 0.35: 08/11/2025: Filipe Botelho
+// + added SpawnEnemies(); to GenerateBossLevel
+// + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
+// + added some logic in GenerateBossLevel to generate the room for the tundra boss level
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -262,8 +266,8 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        nodeType = ENodeType.Boss;
-        biome = EBiome.Tundra;
+        //nodeType = ENodeType.Boss;
+        //biome = EBiome.Tundra;
         //if (levelData == null) // only if levelData has not already been set
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
@@ -627,6 +631,7 @@ public class LevelGenerator : MonoBehaviour
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
+        m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
@@ -1223,7 +1228,8 @@ public class LevelGenerator : MonoBehaviour
         //    return 1;
         if(currentBiome == EBiome.Tundra)
             m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
-
+        else
+            m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType);
         //Vector2 roomDimensions = bossRoomData.roomDimensions;
         //GameObject bossPrefab = bossRoomData.bossPrefab;
@@ -1260,7 +1266,7 @@ public class LevelGenerator : MonoBehaviour
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);
-
+        SpawnEnemies();
         return 0;
     }
     //BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
@@ -1285,6 +1291,7 @@ public class LevelGenerator : MonoBehaviour
         //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
         //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
         //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+        m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType);
 
         //TODO create a bridge prefab for each biome

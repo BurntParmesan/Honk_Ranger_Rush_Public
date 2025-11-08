@@ -209,7 +209,10 @@
 //
 // Ver 0.1.12: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
-
+//
+// Ver 0.1.13: 08/11/2025: Filipe Botelho
+// + moved moveVector from update to fixedupdate to match camera fixedupdate
+//
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -382,7 +385,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
-        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
         {
@@ -395,7 +398,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         playerVelocity = playerRigidbody.linearVelocity;
 
         // Check Ground Info
