@@ -303,6 +303,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
     VFXConnector vfxConnector;
 
+    //TEMP 
+    public float Stamina { get { return stamina; } set { stamina = value; } }
+    private float stamina = 100.0f;
+    private float speedPercentage = 1.0f;
+
+
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
@@ -367,6 +373,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
 
+        //Spawn Class Object 
+        honkEntity.playerClass.SpawnClassObject(this);
+
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
@@ -398,6 +407,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
+
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
@@ -478,7 +488,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
 
             moveAccel *= GroundMoveAccel;
-            localVelocity += moveAccel * Time.fixedDeltaTime;
+            localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
             playerVelocity = localVelocity;
         }
@@ -555,24 +565,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
     }
 
-    public void OnDash(InputAction.CallbackContext context)
+    public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
         {
+            honkEntity.playerClass.EndAbility();
             return;
         }
-        if (!context.ReadValueAsButton())
-            return;
 
         if (context.performed)
         {
             honkEntity.playerClass.UseAbility();
         }
-    }
-
-    public void OnShield(InputAction.CallbackContext context)
-    {
-        holdingShield = context.ReadValueAsButton();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -921,6 +925,24 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
     }
+    //TEMP DRAIN STAMINA FUNCTION
+    public void DrainStamina(float amount)
+    {
+        stamina -= amount;
+
+        if (stamina <= 0)
+        {
+            Debug.Log("Stamina ran out");
+            //stamina = 100.0f;
+        }
+    }
+
+    public void SlowPlayer(float slowAmount = 1.0f)
+    {
+        speedPercentage = slowAmount;
+    }
+
+
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
