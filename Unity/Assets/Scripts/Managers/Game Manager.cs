@@ -113,6 +113,8 @@ using HonkSceneTools;
 //Ver. 0.17 02/11/2025: Filipe Botelho
 // + moved availableBiomeList generation from Enabled into ResetBiomeList()
 
+//Ver. 0.18 08/11/2025: Felix Turgeon
+// + Added ability to pause and unpause
 
 //Enum which tracks the game state
 public enum EGameState
@@ -159,6 +161,10 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+    //Pausing and unpausing
+    //anything should be allowed to access this, but only the manager should modify it
+    public bool isPaused { get; private set; }
+
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -169,6 +175,8 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        //shouldn't be paused, but you never know
+        UnpauseGame();
 
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
@@ -508,6 +516,18 @@ public class GameManager : MonoBehaviour
             }
             yield return new WaitForSeconds(1);
         }
+    }
+
+    public void PauseGame()
+    {
+        isPaused = true;
+        Time.timeScale = 0.0f;
+    }
+
+    public void UnpauseGame()
+    {
+        isPaused = false;
+        Time.timeScale = 1.0f;
     }
 }
 #if UNITY_EDITOR

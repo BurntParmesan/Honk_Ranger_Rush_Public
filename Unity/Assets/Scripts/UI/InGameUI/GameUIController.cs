@@ -102,7 +102,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.25: 04/11/2025: Felix Turgeon
 // + Replaced legacy inventory +stats page with a new SideMenu system
-
+//
+// Ver 0.26: 08/11/2025: Felix Turgeon
+// + Updated styling and animations, added support for pausing the game
 
 
 public class GameUIController : MonoBehaviour
@@ -274,11 +276,11 @@ public class GameUIController : MonoBehaviour
         if (!IsInventoryOpen)
         {
             OpenSideMenu();
-            ShowInventoryPage();
+            ShowInventoryPage(500);
         }
         else
         {
-            if(ActivePage == SideMenuPages.Inventory)
+            if (ActivePage == SideMenuPages.Inventory)
             {
                 HideInventoryPage();
                 CloseSideMenu();
@@ -291,13 +293,15 @@ public class GameUIController : MonoBehaviour
                 HidePausePage();
             }
         }
+        CheckIfShouldBePaused();
+
     }
     public void OnStatusTabClicked()
     {
         if (!IsInventoryOpen)
         {
             OpenSideMenu();
-            ShowStatusPage();
+            ShowStatusPage(500);
         }
         else
         {
@@ -314,14 +318,16 @@ public class GameUIController : MonoBehaviour
                 HidePausePage();
             }
         }
+        CheckIfShouldBePaused();
     }
 
     public void OnPauseTabClicked()
     {
+
         if (!IsInventoryOpen)
         {
             OpenSideMenu();
-            ShowPausePage();
+            ShowPausePage(500);
         }
         else
         {
@@ -338,8 +344,28 @@ public class GameUIController : MonoBehaviour
                 HideStatusPage();
             }
         }
+        CheckIfShouldBePaused();
     }
 
+    void CheckIfShouldBePaused()
+    {
+        if (!IsInventoryOpen)
+        {
+            GameManager.Instance.UnpauseGame();
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Pause)
+            {
+                GameManager.Instance.PauseGame();
+
+            }
+            else
+            {
+                GameManager.Instance.UnpauseGame();
+            }
+        }
+    }
     private void OnDisable()
     {
         InputUser.onChange -= HandleInputChangedEvent;
@@ -506,11 +532,11 @@ public class GameUIController : MonoBehaviour
         //Casting them to ints is INTentional, as it cuts off the fractionals
         //-FT
         float widthRatio = 1.0f / NumInventorySlotsPerRow;
-        float widthPct = (int) Mathf.Lerp(0, 100, widthRatio);
+        float widthPct = (int)Mathf.Lerp(0, 100, widthRatio);
         inventorySlotWidth = Length.Percent(widthPct);
 
         float heightRatio = 1.0f / NumInventoryRows;
-        float heightPct = (int) Mathf.Lerp(0, 100, heightRatio);
+        float heightPct = (int)Mathf.Lerp(0, 100, heightRatio);
         inventorySlotHeight = Length.Percent(heightPct);
 
         if (IsInventoryOpen && gameManager.PlayerInstance.honkObject.controllerType == ControllerType.Controller && !slotFocused)
@@ -549,15 +575,22 @@ public class GameUIController : MonoBehaviour
     }
 
 
-    public void ShowInventoryPage()
+    public void ShowInventoryPage(long delayTime = 0)
     {
-            SideMenuTabs.Q("InventoryTab").RemoveFromClassList("TabInactive");
-            SideMenuTabs.Q("InventoryTab").AddToClassList("TabActive");
+        SideMenuTabs.Q("InventoryTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("InventoryTab").AddToClassList("TabActive");
+        InventoryPageLeft.schedule.Execute(() =>
+        {
             InventoryPageLeft.RemoveFromClassList("PageInactive");
             InventoryPageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+        InventoryPageRight.schedule.Execute(() =>
+        {
             InventoryPageRight.RemoveFromClassList("PageInactive");
             InventoryPageRight.AddToClassList("PageActive");
-            BuildInventoryGrid();
+        }).ExecuteLater(delayTime / 2);
+
+        BuildInventoryGrid();
         BuildAbilitySlots();
         ActivePage = SideMenuPages.Inventory;
     }
@@ -574,14 +607,22 @@ public class GameUIController : MonoBehaviour
     }
 
 
-    public void ShowStatusPage()
+    public void ShowStatusPage(long delayTime = 0)
     {
         SideMenuTabs.Q("StatusTab").RemoveFromClassList("TabInactive");
         SideMenuTabs.Q("StatusTab").AddToClassList("TabActive");
-        StatusPageLeft.RemoveFromClassList("PageInactive");
-        StatusPageLeft.AddToClassList("PageActive");
-        StatusPageRight.RemoveFromClassList("PageInactive");
-        StatusPageRight.AddToClassList("PageActive");
+        StatusPageLeft.schedule.Execute(() =>
+        {
+            StatusPageLeft.RemoveFromClassList("PageInactive");
+            StatusPageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+
+        StatusPageRight.schedule.Execute(() =>
+        {
+            StatusPageRight.RemoveFromClassList("PageInactive");
+            StatusPageRight.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime / 2);
+
         ActivePage = SideMenuPages.Status;
     }
     public void HideStatusPage()
@@ -594,14 +635,21 @@ public class GameUIController : MonoBehaviour
         StatusPageRight.AddToClassList("PageInactive");
     }
 
-    public void ShowPausePage()
+    public void ShowPausePage(long delayTime = 0)
     {
         SideMenuTabs.Q("PauseTab").RemoveFromClassList("TabInactive");
         SideMenuTabs.Q("PauseTab").AddToClassList("TabActive");
-        PausePageLeft.RemoveFromClassList("PageInactive");
-        PausePageLeft.AddToClassList("PageActive");
-        PausePageRight.RemoveFromClassList("PageInactive");
-        PausePageRight.AddToClassList("PageActive");
+        PausePageLeft.schedule.Execute(() =>
+        {
+            PausePageLeft.RemoveFromClassList("PageInactive");
+            PausePageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+        PausePageRight.schedule.Execute(() =>
+        {
+            PausePageRight.RemoveFromClassList("PageInactive");
+            PausePageRight.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime / 2);
+
         ActivePage = SideMenuPages.Pause;
     }
     public void HidePausePage()
@@ -897,4 +945,5 @@ public class GameUIController : MonoBehaviour
             }
         }
     }
+
 }
