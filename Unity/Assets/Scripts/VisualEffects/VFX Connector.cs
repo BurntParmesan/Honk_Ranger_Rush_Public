@@ -13,11 +13,16 @@ using UnityEngine.VFX.Utility;
 
 public class VFXConnector : MonoBehaviour
 {
+    int particleYVelocity = 5;
+    int particleXZSpeed = 80;
+    int particleYSpeed = 80;
+
+
     private void Start()
     {
         VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
 
-        Vector3 vector3 = new Vector3(100,100,100);
+        Vector3 vector3 = new Vector3(100, 100, 100);
         visEffect.SetVector3("PlayerPosition", vector3);
 
     }
@@ -40,12 +45,14 @@ public class VFXConnector : MonoBehaviour
 
             Rigidbody rb = player.gameObject.GetComponent<Rigidbody>();
 
-            //TODO: move lineral velocity with the rotation of the leaf object
-
             if (rb.linearVelocity.sqrMagnitude > 0)
-            visEffect.SetVector3("PlayerVelocity", rb.linearVelocity);
+            {
+                Vector3 velocity = rb.linearVelocity *Time.fixedDeltaTime * particleXZSpeed;
+                velocity.y = particleYVelocity * Time.fixedDeltaTime * particleYSpeed;
+                visEffect.SetVector3("PlayerVelocity", velocity);
+            }
         }
     }
 
-   
+
 }
