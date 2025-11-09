@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8880000675684845941}
   - component: {fileID: 7602711269345286095}
   - component: {fileID: 7122876305615723919}
+  - component: {fileID: 1610966692112447735}
   m_Layer: 0
   m_Name: IcebergPhase3_TopLeft
   m_TagString: Untagged
@@ -94,7 +95,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1230515593321532353}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -104,6 +105,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &1610966692112447735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1230515593321532353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -122,6 +146,7 @@ GameObject:
   - component: {fileID: 4890456034017491274}
   - component: {fileID: 6782522473476927659}
   - component: {fileID: 4718783504195555259}
+  - component: {fileID: 1254186352104546889}
   m_Layer: 0
   m_Name: IcebergPhase2_TopLeft
   m_TagString: Untagged
@@ -204,7 +229,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1783409370562425162}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -214,6 +239,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &1254186352104546889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783409370562425162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -232,6 +280,7 @@ GameObject:
   - component: {fileID: 7064927103883533501}
   - component: {fileID: 2551274311065697736}
   - component: {fileID: 3562221439281552185}
+  - component: {fileID: 6303628092392230771}
   m_Layer: 0
   m_Name: IcebergPhase2_TopRight
   m_TagString: Untagged
@@ -314,7 +363,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1867847234535102174}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -324,6 +373,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 17.78301
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &6303628092392230771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1867847234535102174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -342,6 +414,7 @@ GameObject:
   - component: {fileID: 1287481492999916939}
   - component: {fileID: 7216619166455317227}
   - component: {fileID: 6069666357626059101}
+  - component: {fileID: 3451057464299468653}
   m_Layer: 0
   m_Name: IcebergPhase2_BottomRight
   m_TagString: Untagged
@@ -424,7 +497,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2425715505259724454}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -434,6 +507,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &3451057464299468653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2425715505259724454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -452,6 +548,7 @@ GameObject:
   - component: {fileID: 1530824359213440041}
   - component: {fileID: 348570505099501896}
   - component: {fileID: 4680357011886443028}
+  - component: {fileID: 1406508861529166776}
   m_Layer: 0
   m_Name: IcebergPhase1_TopLeft
   m_TagString: Untagged
@@ -534,7 +631,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2437576688009840517}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -544,6 +641,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &1406508861529166776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2437576688009840517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -562,6 +682,7 @@ GameObject:
   - component: {fileID: 1331440681147903184}
   - component: {fileID: 6767097927991713663}
   - component: {fileID: 2418219819016248752}
+  - component: {fileID: 3242879736967141395}
   m_Layer: 0
   m_Name: IcebergPhase1_BottomRight
   m_TagString: Untagged
@@ -644,7 +765,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2708381631419953369}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -654,6 +775,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &3242879736967141395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2708381631419953369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -672,6 +816,7 @@ GameObject:
   - component: {fileID: 8681012927610074634}
   - component: {fileID: 6935839909445717110}
   - component: {fileID: 1239675119485440674}
+  - component: {fileID: 690524338950221048}
   m_Layer: 0
   m_Name: IcebergPhase3_BottomLeft
   m_TagString: Untagged
@@ -754,7 +899,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3468246409396103692}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -764,6 +909,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &690524338950221048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3468246409396103692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -782,6 +950,7 @@ GameObject:
   - component: {fileID: 1315068129505749459}
   - component: {fileID: 6774652724898736250}
   - component: {fileID: 161600207363435621}
+  - component: {fileID: 3719715435700787628}
   m_Layer: 0
   m_Name: IcebergPhase2_BottomLeft
   m_TagString: Untagged
@@ -864,7 +1033,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3573429815322975416}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -874,6 +1043,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &3719715435700787628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3573429815322975416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -927,6 +1119,7 @@ GameObject:
   - component: {fileID: 2277936740141354646}
   - component: {fileID: 8473032052496057465}
   - component: {fileID: 3441408541588458752}
+  - component: {fileID: 326659496876020032}
   m_Layer: 0
   m_Name: IcebergPhase1_TopRight
   m_TagString: Untagged
@@ -1009,7 +1202,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3866025127528661522}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -1019,6 +1212,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 17.78301
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &326659496876020032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3866025127528661522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -1037,6 +1253,7 @@ GameObject:
   - component: {fileID: 2890407273783673397}
   - component: {fileID: 1172564113763933220}
   - component: {fileID: 5191604954260067647}
+  - component: {fileID: 3732781811157127663}
   m_Layer: 0
   m_Name: IcebergPhase1_BottomLeft
   m_TagString: Untagged
@@ -1119,7 +1336,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4157998735842154488}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -1129,6 +1346,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &3732781811157127663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4157998735842154488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -1256,6 +1496,7 @@ GameObject:
   - component: {fileID: 8313741811878476140}
   - component: {fileID: 895185496197344284}
   - component: {fileID: 8733616694996317339}
+  - component: {fileID: 6064739103547203013}
   m_Layer: 0
   m_Name: IcebergPhase3_TopRight
   m_TagString: Untagged
@@ -1338,7 +1579,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4553735037314503586}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -1348,6 +1589,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &6064739103547203013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4553735037314503586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -1573,6 +1837,7 @@ GameObject:
   - component: {fileID: 5806398964029820150}
   - component: {fileID: 2409469366453383164}
   - component: {fileID: 2816720136101802500}
+  - component: {fileID: 4398922968159860512}
   m_Layer: 0
   m_Name: IcebergPhase3_BottomRight
   m_TagString: Untagged
@@ -1655,7 +1920,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4722218946875713917}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -1665,6 +1930,29 @@ MonoBehaviour:
   m_LoopMode: 0
   m_Method: 1
   m_Duration: 2
+  m_MaxSpeed: 5
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
+--- !u!114 &4398922968159860512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4722218946875713917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 0
+  m_Method: 1
+  m_Duration: 0
   m_MaxSpeed: 5
   m_EasingMode: 0
   m_AlignmentMode: 2
@@ -2225,6 +2513,7 @@ GameObject:
   - component: {fileID: 1921517440763968468}
   - component: {fileID: 6441541830744160268}
   - component: {fileID: 1140552063402641654}
+  - component: {fileID: -6628730400775901431}
   m_Layer: 0
   m_Name: TempBossIceberg
   m_TagString: Untagged
@@ -2265,7 +2554,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7105261010518180748}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
   m_Name: 
@@ -2322,6 +2611,29 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 100, y: 5, z: 100}
   m_Center: {x: 0, y: -2.5, z: 0}
+--- !u!114 &-6628730400775901431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7105261010518180748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc6cc519db66b940b44ca058433d018, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_LoopMode: 1
+  m_Method: 1
+  m_Duration: 1
+  m_MaxSpeed: 2
+  m_EasingMode: 0
+  m_AlignmentMode: 2
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
 --- !u!1 &7306035527455366072
 GameObject:
   m_ObjectHideFlags: 0

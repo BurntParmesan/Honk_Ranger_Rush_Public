@@ -3,9 +3,6 @@ using Unity.Mathematics;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
-//ver 0.1 25/11/08 Filipe Botelho
-// + changes Update(); to use FixedUpdate() because player movement and player camera
-// TODO add option to pick which update to use...
 
 namespace UnityEngine.Splines
 {
@@ -504,7 +501,7 @@ namespace UnityEngine.Splines
         /// <summary>
         /// Evaluates the animation along the Spline based on deltaTime.
         /// </summary>
-        public void FixedUpdate()
+        public void Update()
         {
             if (!m_Playing || (m_LoopMode == LoopMode.Once && m_NormalizedTime >= 1f))
                 return;

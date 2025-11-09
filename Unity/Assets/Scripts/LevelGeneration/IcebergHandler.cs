@@ -15,7 +15,7 @@ public class IcebergHandler : MonoBehaviour
         TopRight,
         MAX    
     }
-    SplineAnimate splineAnimate = new SplineAnimate();
+    HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
     [SerializeField] SplineContainer startContainer;
     [SerializeField] SplineContainer loopContainer;
     [SerializeField] SplineContainer bottomLeftContainer;
@@ -44,10 +44,11 @@ public class IcebergHandler : MonoBehaviour
     {
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
         killBox = GetComponent<BoxCollider>();
-        splineAnimate = GetComponent<SplineAnimate>();
-        splineAnimate.Container = startContainer;
-        splineAnimate.MaxSpeed = animationSpeed;
-        splineAnimate.Play();
+
+        honkSplineAnim = GetComponent<HonkSplineAnim>();
+        honkSplineAnim.Container = startContainer;
+        honkSplineAnim.MaxSpeed = animationSpeed;
+        honkSplineAnim.Play();
         //get all iceberg sections
         for (int i=1;i<=3 ;i++)
         {
@@ -109,13 +110,12 @@ public class IcebergHandler : MonoBehaviour
             bossCurrentHealth = hunkObj.honkEntity.GetHealth();
 
         }
-        //attach platform to looping spline
-        if (!splineAnimate.IsPlaying)
+        if (!honkSplineAnim.IsPlaying)
         {
-            splineAnimate.Container = loopContainer;
-            splineAnimate.Loop = SplineAnimate.LoopMode.Loop;
-            splineAnimate.Restart(true);
-            splineAnimate.Play();
+            honkSplineAnim.Container = loopContainer;
+            honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Loop;
+            honkSplineAnim.Restart(true);
+            honkSplineAnim.Play();
         }
         //check if boss health triggers phase change
         if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
@@ -123,33 +123,7 @@ public class IcebergHandler : MonoBehaviour
             triggerPhaseChange = true;
             currentPhase++;
             icebergSectionTest = transform.Find("IcebergPhase"+currentPhase);//used for testing
-            //move splines to center of icerberg sections and attach the container to them
-            foreach (var (section,iceberg) in driftIcebergSections[currentPhase])
-            {
-                switch (section)
-                {
-                    case EIcebergSection.BottomLeft:
-                        bottomLeftContainer.transform.position = iceberg.transform.position;
-                        iceberg.GetComponent<SplineAnimate>().Container = bottomLeftContainer;
-                        break;
-                    case EIcebergSection.BottomRight:
-                        bottomRightContainer.transform.position= iceberg.transform.position;
-                        iceberg.GetComponent<SplineAnimate>().Container = bottomRightContainer;
-                        break;
-                    case EIcebergSection.TopLeft:
-                        TopLeftContainer.transform.position = iceberg.transform.position;
-                        iceberg.GetComponent<SplineAnimate>().Container = TopLeftContainer;
-                        break;
-                    case EIcebergSection.TopRight:
-                        TopRightContainer.transform.position = iceberg.transform.position;
-                        iceberg.GetComponent<SplineAnimate>().Container = TopRightContainer;
-                        break;
-                    case EIcebergSection.MAX:
-                        break;
-                    default:
-                        break;
-                }
-            }
+            
             if (icebergSectionTest != null && icebergSectionTest.TryGetComponent(out renderer))
             {
                 StartCoroutine(BreakIcebergScetion(renderer));
@@ -176,8 +150,32 @@ public class IcebergHandler : MonoBehaviour
         //drift iceberg sections
         foreach (var (section, iceberg) in driftIcebergSections[currentPhase])
         {
-            if (!iceberg.GetComponent<SplineAnimate>().IsPlaying)
-                iceberg.GetComponent<SplineAnimate>().Play();
+            //move splines to center of icerberg sections and attach the container to them
+            switch (section)
+            {
+                case EIcebergSection.BottomLeft:
+                    bottomLeftContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = bottomLeftContainer;
+                    break;
+                case EIcebergSection.BottomRight:
+                    bottomRightContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
+                    break;
+                case EIcebergSection.TopLeft:
+                    TopLeftContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = TopLeftContainer;
+                    break;
+                case EIcebergSection.TopRight:
+                    TopRightContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = TopRightContainer;
+                    break;
+                case EIcebergSection.MAX:
+                    break;
+                default:
+                    break;
+            }
+            if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
+                iceberg.GetComponent<HonkSplineAnim>().Play();
         }
         //sink platform, used for testing
         while (icebergSectionTest.position.y > -10)

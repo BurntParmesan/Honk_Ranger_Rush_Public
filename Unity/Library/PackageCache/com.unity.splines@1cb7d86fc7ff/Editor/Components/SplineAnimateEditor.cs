@@ -5,8 +5,7 @@ using UnityEngine.Splines;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
-//ver 0.1 25/11/08 Filipe Botelho
-//change m_SplineAnimate.Update(); to use m_SplineAnimate.FixedUpdate();
+
 namespace UnityEditor.Splines
 {
     [CustomEditor(typeof(SplineAnimate))]
@@ -105,7 +104,7 @@ namespace UnityEditor.Splines
             {
                 if (m_SplineAnimate.Container != null && m_SplineAnimate.IsPlaying)
                 {
-                    m_SplineAnimate.FixedUpdate();
+                    m_SplineAnimate.Update();
                     RefreshProgressFields();
                 }
             }
