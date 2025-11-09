@@ -1,15 +1,7 @@
-using JetBrains.Annotations;
-using NUnit.Framework;
-using Palmmedia.ReportGenerator.Core.Parser.Analysis;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
-using static UnityEngine.UI.GridLayoutGroup;
-
 // File created: 12/09/2025
 // Author: Samuel Hogan
 // This script is responsible for creating the level by algorythmically generating the blocks
