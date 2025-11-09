@@ -266,8 +266,8 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        //nodeType = ENodeType.Boss;
-        //biome = EBiome.Tundra;
+        nodeType = ENodeType.Boss;
+        biome = EBiome.Tundra;
         //if (levelData == null) // only if levelData has not already been set
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
