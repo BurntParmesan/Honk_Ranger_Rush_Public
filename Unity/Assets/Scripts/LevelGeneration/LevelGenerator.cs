@@ -257,7 +257,7 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        if (levelData == null) // only if levelData has not already been set
+        //if (levelData == null) // only if levelData has not already been set
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
         }
