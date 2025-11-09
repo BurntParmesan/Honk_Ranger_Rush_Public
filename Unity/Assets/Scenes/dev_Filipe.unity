@@ -1094,6 +1094,9 @@ MonoBehaviour:
   optionsUI: {fileID: 0}
   LoadingScreenPrefab: {fileID: 0}
   overworldMapPrefab: {fileID: 0}
+  DEBUG_loadTestLevel: 0
+  DEBUG_biomeForTesting: 0
+  DEBUG_LevelTypeForTesting: 0
 --- !u!4 &1922854568
 Transform:
   m_ObjectHideFlags: 0
@@ -1130,7 +1133,15 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: DEBUG_loadTestLevel
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_biomeForTesting
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: DEBUG_biomeForTesting
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
@@ -1138,16 +1149,20 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
+      propertyPath: DEBUG_LevelTypeForTesting
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_generateBossRoomOnStart
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_generateRestRoomOnStart
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2428464777229861820, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: temp_generateSnakeLevelOnStart
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4681102777267117240, guid: bd8d9e38d14d1ca4c8c54b15df8216a4, type: 3}
       propertyPath: m_LocalPosition.x
