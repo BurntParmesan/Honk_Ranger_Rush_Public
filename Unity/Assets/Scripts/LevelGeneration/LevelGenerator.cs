@@ -153,7 +153,8 @@ using UnityEngine.Splines;
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
-
+// + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
+//
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -243,10 +244,10 @@ public class LevelGenerator : MonoBehaviour
     public GameObject levelPrefab;
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
-    [Header("DEBUG TESTING")]
-    [SerializeField] EBiome temp_biomeForTesting = EBiome.Forest;// will eventually be removed
-    [SerializeField] ENodeType temp_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
-    [SerializeField] bool temp_loadTestLevel = false;
+    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
+    [SerializeField] bool DEBUG_loadTestLevel = false;
+    [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
+    [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
     //public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
@@ -258,8 +259,6 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        nodeType = ENodeType.Boss;
-        biome = EBiome.Tundra;
         //if (levelData == null) // only if levelData has not already been set
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
@@ -314,9 +313,9 @@ public class LevelGenerator : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if (temp_loadTestLevel)
+        if (DEBUG_loadTestLevel)
         {
-            Init(temp_LevelTypeForTesting, temp_biomeForTesting);
+            Init(DEBUG_LevelTypeForTesting, DEBUG_biomeForTesting);
             GenerateLevel();
         }
     }
