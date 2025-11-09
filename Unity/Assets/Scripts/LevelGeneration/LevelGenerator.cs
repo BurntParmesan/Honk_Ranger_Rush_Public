@@ -149,7 +149,12 @@ using UnityEngine.Splines;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-//TODO boss terrain
+// Ver. 0.35: 08/11/2025: Filipe Botelho
+// + added SpawnEnemies(); to GenerateBossLevel
+// + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
+// + added some logic in GenerateBossLevel to generate the room for the tundra boss level
+// + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
+//
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -171,11 +176,11 @@ public class LevelGenerator : MonoBehaviour
         public LevelData levelData;
     }
     [System.Serializable]
-    struct SBossRoomData
-    {
-        public EBiome BiomeBoss;
-        public BossRoomScriptableObject bossRoomScriptableObject;
-    }
+    //struct SBossRoomData
+    //{
+    //    public EBiome BiomeBoss;
+    //    public BossRoomScriptableObject bossRoomScriptableObject;
+    //}
     struct SWindStreamData
     {
         public GameObject windStreamPrefab;
@@ -197,7 +202,7 @@ public class LevelGenerator : MonoBehaviour
 
     [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
     [SerializeField] List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
-    [SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
+    //[SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
     uint m_minTileCount;
@@ -228,32 +233,29 @@ public class LevelGenerator : MonoBehaviour
     uint m_maxRoomLength;
 
     uint m_difficulty;
+    Vector3 m_tileScale;
+    EBiome currentBiome;
+    ENodeType currentLevelType;
 
     public int m_numberOfTiles;
     public int m_numberOfTurns;
     public int m_numberOfBranches;
     public int m_numberOfRooms;
-
-
-    Vector3 m_tileScale;
-
-    public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
-    [SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
-    [SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
+    public GameObject levelPrefab;
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
+    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
+    [SerializeField] bool DEBUG_loadTestLevel = false;
+    [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
+    [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
+    //public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
+    //[SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
+    //[SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
     public bool DebugLogPath = false; // used for displaying path info
-
     public bool DebugLogCacheAttempts = false;
-
     public bool DebugLogRoomGen = false;
 
-    public GameObject levelPrefab;
-
     bool isGenerated = false;
-
-    EBiome currentBiome;
-    ENodeType currentLevelType;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
@@ -311,76 +313,11 @@ public class LevelGenerator : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
-        //if (levelData != null)
-        //{
-        //    m_minTileCount =    levelData.minTileCount;
-        //    m_maxTileCount =    levelData.maxTileCount;
-
-        //    m_minTurnCount =    levelData.minTurnCount;
-        //    m_maxTurnCount =    levelData.maxTurnCount;
-
-        //    m_minBranchCount =  levelData.minBranchCount;   
-        //    m_maxBranchCount =  levelData.maxBranchCount;
-
-        //    m_minBranchDepth =  levelData.minBranchDepth;
-        //    m_maxBranchDepth =  levelData.maxBranchDepth;
-        //}
-
-
-
-
-        if (temp_generateSnakeLevelOnStart)
+        if (DEBUG_loadTestLevel)
         {
-            Init(ENodeType.NormalCombat, EBiome.Forest);
-            int errorCode = GenerateNormalCombatLevel(/*temp_SnakeLength, temp_SnakeTurns*/);
-            if (errorCode == 0)
-            {
-                ////Debug.Log("Level generated successfully");
-            }
-            else if (errorCode == 1)
-            {
-                ////Debug.Log("Error 1: Illegal parameters when generating level");
-            }
-            else if (errorCode == 2)
-            {
-                ////Debug.Log("Error 2: Level script component does not exist");
-            }
-            else if (errorCode == 3)
-            {
-                ////Debug.Log("Error 3: Tile selector component does not exist");
-            }
-            else if (errorCode == 4)
-            {
-                ////Debug.Log("Error 4: Too many iterations attempting to randomize level parameters");
-            }
-            else if (errorCode == 5)
-            {
-                ////Debug.Log("Error 5: Failed to cache critical path");
-            }
-            else
-            {
-                ////Debug.Log("Unkown Error when generating level");
-            }
-
-            //if (temp_success == false)
-            //{
-            //    int bp = 5;
-            //    bp += 4;
-            //    //Debug.Log("level failed to generate");
-            //}
-        }
-        else if (temp_generateRestRoomOnStart)
-        {
-            Init(ENodeType.Rest, EBiome.Forest);
+            Init(DEBUG_LevelTypeForTesting, DEBUG_biomeForTesting);
             GenerateLevel();
         }
-        else if (temp_generateBossRoomOnStart)
-        {
-            Init(ENodeType.Boss, EBiome.Forest);
-            GenerateLevel();
-        }
-
     }
     void SpawnEnemies()
     {
@@ -685,6 +622,7 @@ public class LevelGenerator : MonoBehaviour
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
+        m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
@@ -1276,22 +1214,27 @@ public class LevelGenerator : MonoBehaviour
     }
     public int GenerateBossLevel()
     {
-        BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
-        if (bossRoomData == null)
-            return 1;
+        //BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
+        //if (bossRoomData == null)
+        //    return 1;
+        if(currentBiome == EBiome.Tundra)
+            m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
+        else
+            m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType);
-        Vector2 roomDimensions = bossRoomData.roomDimensions;
-        GameObject bossPrefab = bossRoomData.bossPrefab;
+        //Vector2 roomDimensions = bossRoomData.roomDimensions;
+        //GameObject bossPrefab = bossRoomData.bossPrefab;
+        Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
 
         //used to create the entrance tile
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(1);
+        level.InitializeLevel(1 + (int)m_maxRoomWidth* (int)m_maxRoomLength);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross:ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
 
@@ -1300,44 +1243,55 @@ public class LevelGenerator : MonoBehaviour
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
-        float z = entranceTile.transform.position.z + tileSize.z;
-
+        float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
+        
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
 
         //create room
-        List<GameObject> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale);
-
+        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
+        level.Tiles.AddRange(tileList);
+        level.BakeNavMesh();
+        if(currentBiome == EBiome.Tundra)
+            foreach (var tile in tileList)
+            { 
+                MeshCollider meshCollider;
+                if (tile.TryGetComponent(out meshCollider))
+                {
+                    meshCollider.enabled = false;
+                }
+            }
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        spawnBoss(bossPrefab, bossPOS);
-
+        //spawnBoss(bossPrefab, bossPOS);
+        SpawnEnemies();
         return 0;
     }
-    BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
-    {
-        foreach (var data in bossRoomList)
-        {
-            if (data.BiomeBoss == biome)
-            {
-                return data.bossRoomScriptableObject;
-            }
-        }
-        return null;
-    }
-    void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
-    {
-        spawnPOS.y += 5;
+    //BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
+    //{
+    //    foreach (var data in bossRoomList)
+    //    {
+    //        if (data.BiomeBoss == biome)
+    //        {
+    //            return data.bossRoomScriptableObject;
+    //        }
+    //    }
+    //    return null;
+    //}
+    //void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
+    //{
+    //    spawnPOS.y += 5;
 
-        GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
-    }
+    //    GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
+    //}
     int GenerateRestLevel()
     {
         //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
         //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
         //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+        m_terrainGenerator.yTerrainPOS = -1.42f;
         m_terrainGenerator.Init(currentBiome, currentLevelType);
 
         //TODO create a bridge prefab for each biome
@@ -1372,7 +1326,7 @@ public class LevelGenerator : MonoBehaviour
         TileSelector.UpdateOpeningList(ref entranceOpeningsList, new Vector2(2, 1), ETileBoundaryCardinal.East);
 
         //create room
-        List<GameObject> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
+        List<LevelTile> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
         Vector3 signPOS = entranceRoomTileList[1].transform.position;
         GameObject signObj = Instantiate(levelGeneratorPrefabs.TempRestRoomSign, signPOS, Quaternion.identity);
 
@@ -1388,7 +1342,7 @@ public class LevelGenerator : MonoBehaviour
             float xItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x - (tileSize.x * pathDimensions.x);
             float zItemPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
-            List<GameObject> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, m_tileScale);
+            List<LevelTile> itemPathTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xItemPath, 0, zItemPath), itemPathOpeningsList, m_tileScale);
 
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
@@ -1404,7 +1358,7 @@ public class LevelGenerator : MonoBehaviour
 
             float xItemRoom = itemPathTileList[0].transform.position.x - (tileSize.x * rewardRoomDimentions.x);
             float zItemRoom = itemPathTileList[0].transform.position.z - tileSize.x;
-            List<GameObject> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, m_tileScale);
+            List<LevelTile> itemRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xItemRoom, 0, zItemRoom), itemRoomOpeningsList, m_tileScale);
 
             //healing room exit
             Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
@@ -1423,7 +1377,7 @@ public class LevelGenerator : MonoBehaviour
             float xHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.x + (tileSize.x * pathDimensions.x);
             float zHealingPath = entranceRoomTileList[(int)entranceRoomDimensions.x].transform.position.z;
 
-            List<GameObject> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, m_tileScale);
+            List<LevelTile> healingTileList = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(xHealingPath, 0, zHealingPath), healingPathOpeningsList, m_tileScale);
 
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
@@ -1441,7 +1395,7 @@ public class LevelGenerator : MonoBehaviour
             float xHealingRoom = healingTileList[^1].transform.position.x + tileSize.x;
             float zHealingRoom = healingTileList[^1].transform.position.z - tileSize.x;
 
-            List<GameObject> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, m_tileScale);
+            List<LevelTile> healingRoomTileList = TileSelector.CreateRoom(currentBiome, rewardRoomDimentions, new Vector3(xHealingRoom, 0, zHealingRoom), healingRoomOpeningsList, m_tileScale);
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);

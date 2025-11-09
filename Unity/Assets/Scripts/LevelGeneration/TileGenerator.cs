@@ -1033,7 +1033,8 @@ public class TileGenerator : MonoBehaviour
         foreach (var direction in directionList)
         {
             data.tileBoundaryDictionary[direction] = boundSpline;
-            cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
+            if(data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab.Count>0 && data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0] != null)
+                cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
         }
         if (capStart && cornerCapPrefab!=null)
         {

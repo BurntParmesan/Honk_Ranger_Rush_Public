@@ -116,6 +116,9 @@ using HonkSceneTools;
 //Ver 0.18 04/11/2025: Patrick McLaren
 // + Added Audio Manager
 
+//Ver 0.19 09/11/2025: Filipe Botelho
+// + Updated the debug functionality to make it easier to pick which level and biome to test
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -164,6 +167,10 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
+    [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
+    [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
+    [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -417,14 +424,14 @@ public class GameManager : MonoBehaviour
         
         if (map != null)
         {
-            currentBiome = PickBiomeFromAvailableBiomes();
+            currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
         }
         else
         {
             map = Instantiate(overworldMapPrefab);
             ResetBiomeList();
-            currentBiome = PickBiomeFromAvailableBiomes();
+            currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.Init(currentBiome);
         }
     }
@@ -471,8 +478,8 @@ public class GameManager : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
 
         if (map != null)
-        {
-            map.StartNewLevel();
+        {       
+            map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
         }
         else
         {
