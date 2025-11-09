@@ -209,10 +209,10 @@
 //
 // Ver 0.1.12: 04/11/2025: Patrick McLaren
 // + Added audio source and listener for player SFX
-
+//
 // Ver 0.1.13: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
-
+//
 // Ver 0.1.13: 30/10/2025: Daniel Azevedo
 // +Merged RefreshItemInteraction functions into one
 // +Refactored RefreshItemInteraction function so that it's not one nested if statement
@@ -221,6 +221,10 @@
 //
 // Ver 0.1.14: 03/11/2025: Felix Turgeon
 // +Added call to SetPrimaryEquipped if something is in slot A
+//
+// Ver 0.1.15: 08/11/2025: Filipe Botelho
+// + moved moveVector from update to fixedupdate to match camera fixedupdate
+//
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -407,8 +411,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
-
-        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
         {
@@ -421,7 +424,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         playerVelocity = playerRigidbody.linearVelocity;
 
         // Check Ground Info
