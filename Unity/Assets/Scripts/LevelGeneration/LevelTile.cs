@@ -51,6 +51,11 @@ using UnityEngine;
 // Ver. 0.13: 27/10/2025: Filipe Botelho
 // + added TileScale, and changed TileSize to get,set
 //
+// Ver. 0.14: 06/11/2025: Samuel Hogan
+// + Added getters for North, East, South, and WestSide
+// + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
+//
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -103,29 +108,34 @@ public class LevelTile : MonoBehaviour
     //TileSide WestSide = new TileSide { Direction = ETileJointDirection.West, JointType = ETileJointType.None };
 
 
-    ETileJointType NorthSide = ETileJointType.None;
-    ETileJointType EastSide = ETileJointType.None;
-    ETileJointType SouthSide = ETileJointType.None;
-    ETileJointType WestSide = ETileJointType.None;
+    /*public*/ ETileJointType NorthSide = ETileJointType.None;
+    /*public*/ ETileJointType EastSide = ETileJointType.None;
+    /*public*/ ETileJointType SouthSide = ETileJointType.None;
+    /*public*/ ETileJointType WestSide = ETileJointType.None;
+
+    public ETileJointType GetNorthSide() { return NorthSide; }
+    public ETileJointType GetEastSide() { return EastSide; }
+    public ETileJointType GetSouthSide() { return SouthSide; }
+    public ETileJointType GetWestSide() { return WestSide; }
 
 
 
     bool SpawnsEnemies = true;
     public void SetNorthSide(ETileJointType type)
     {
-        NorthSide/*.JointType*/ = type;
+        NorthSide = type;
     }
     public void SetEastSide(ETileJointType type)
     {
-        EastSide/*.JointType*/ = type;
+        EastSide = type;
     }
     public void SetSouthSide(ETileJointType type)
     {
-        SouthSide/*.JointType*/ = type;
+        SouthSide = type;
     }
     public void SetWestSide(ETileJointType type)
     {
-        WestSide/*.JointType*/ = type;
+        WestSide = type;
     }
 
 
@@ -155,17 +165,17 @@ public class LevelTile : MonoBehaviour
                 {
                     if (orientation % 2 == 0)
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.TileToTile;
-                        EastSide/*.JointType*/ = ETileJointType.None;
-                        SouthSide/*.JointType*/ = ETileJointType.TileToTile;
-                        WestSide/*.JointType*/ = ETileJointType.None;
+                        NorthSide = ETileJointType.TileToTile;
+                        EastSide = ETileJointType.None;
+                        SouthSide = ETileJointType.TileToTile;
+                        WestSide = ETileJointType.None;
                     }
                     else
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.None;
-                        EastSide/*.JointType*/ = ETileJointType.TileToTile;
-                        SouthSide/*.JointType*/ = ETileJointType.None;
-                        WestSide/*.JointType*/ = ETileJointType.TileToTile;
+                        NorthSide = ETileJointType.None;
+                        EastSide = ETileJointType.TileToTile;
+                        SouthSide = ETileJointType.None;
+                        WestSide = ETileJointType.TileToTile;
                     }
                     break;
                 }
@@ -173,49 +183,49 @@ public class LevelTile : MonoBehaviour
                 {
                     if (orientation < 2)
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.None;
-                        SouthSide/*.JointType*/ = ETileJointType.TileToTile;
+                        NorthSide = ETileJointType.None;
+                        SouthSide = ETileJointType.TileToTile;
                     }
                     else
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.TileToTile;
-                        SouthSide/*.JointType*/ = ETileJointType.None;
+                        NorthSide = ETileJointType.TileToTile;
+                        SouthSide = ETileJointType.None;
                     }
                     if ((orientation % 2) + orientation == 2)
                     {
-                        EastSide/*.JointType*/ = ETileJointType.None;
-                        WestSide/*.JointType*/ = ETileJointType.TileToTile;
+                        EastSide = ETileJointType.None;
+                        WestSide = ETileJointType.TileToTile;
                     }
                     else
                     {
-                        EastSide/*.JointType*/ = ETileJointType.TileToTile;
-                        WestSide/*.JointType*/ = ETileJointType.None;
+                        EastSide = ETileJointType.TileToTile;
+                        WestSide = ETileJointType.None;
                     }
                     break;
                 }
             case ETileType.TJunction:
                 {
-                    NorthSide/*.JointType*/ = ETileJointType.TileToTile;
-                    EastSide/*.JointType*/ = ETileJointType.TileToTile;
-                    SouthSide/*.JointType*/ = ETileJointType.TileToTile;
-                    WestSide/*.JointType*/ = ETileJointType.TileToTile;
+                    NorthSide = ETileJointType.TileToTile;
+                    EastSide = ETileJointType.TileToTile;
+                    SouthSide = ETileJointType.TileToTile;
+                    WestSide = ETileJointType.TileToTile;
                     SetSide((ETileJointDirection)orientation, ETileJointType.None);
                     break;
                 }
             case ETileType.Cross:
                 {
-                    NorthSide/*.JointType*/ = ETileJointType.TileToTile;
-                    EastSide/*.JointType*/ = ETileJointType.TileToTile;
-                    SouthSide/*.JointType*/ = ETileJointType.TileToTile;
-                    WestSide/*.JointType*/ = ETileJointType.TileToTile;
+                    NorthSide = ETileJointType.TileToTile;
+                    EastSide = ETileJointType.TileToTile;
+                    SouthSide = ETileJointType.TileToTile;
+                    WestSide = ETileJointType.TileToTile;
                     break;
                 }
             case ETileType.DeadEnd:
                 {
-                    NorthSide/*.JointType*/ = ETileJointType.None;
-                    EastSide/*.JointType*/ = ETileJointType.None;
-                    SouthSide/*.JointType*/ = ETileJointType.None;
-                    WestSide/*.JointType*/ = ETileJointType.None;
+                    NorthSide = ETileJointType.None;
+                    EastSide = ETileJointType.None;
+                    SouthSide = ETileJointType.None;
+                    WestSide = ETileJointType.None;
                     SetSide((ETileJointDirection)orientation, ETileJointType.TileToTile);
                     break;
                 }
@@ -223,13 +233,13 @@ public class LevelTile : MonoBehaviour
                 {
                     if (orientation % 2 == 0)
                     {
-                        EastSide/*.JointType*/ = ETileJointType.None;
-                        WestSide/*.JointType*/ = ETileJointType.None;
+                        EastSide = ETileJointType.None;
+                        WestSide = ETileJointType.None;
                     }
                     else
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.None;
-                        SouthSide/*.JointType*/ = ETileJointType.None;
+                        NorthSide = ETileJointType.None;
+                        SouthSide = ETileJointType.None;
                     }
                     SetSide((ETileJointDirection)orientation, ETileJointType.TileToTile);
                     int entranceSide = orientation + 2;
@@ -244,13 +254,13 @@ public class LevelTile : MonoBehaviour
                 {
                     if (orientation % 2 == 0)
                     {
-                        EastSide/*.JointType*/ = ETileJointType.None;
-                        WestSide/*.JointType*/ = ETileJointType.None;
+                        EastSide = ETileJointType.None;
+                        WestSide = ETileJointType.None;
                     }
                     else
                     {
-                        NorthSide/*.JointType*/ = ETileJointType.None;
-                        SouthSide/*.JointType*/ = ETileJointType.None;
+                        NorthSide = ETileJointType.None;
+                        SouthSide = ETileJointType.None;
                     }
                     SetSide((ETileJointDirection)orientation, ETileJointType.Exit);
                     int connectionSide = orientation + 2;
@@ -317,20 +327,30 @@ public class LevelTile : MonoBehaviour
 
     public ETileType CorrectTileType()
     {
+        if(NorthSide == ETileJointType.RoomToRoom || NorthSide == ETileJointType.RoomToTile ||
+            EastSide == ETileJointType.RoomToRoom || EastSide == ETileJointType.RoomToTile ||
+            SouthSide == ETileJointType.RoomToRoom || SouthSide == ETileJointType.RoomToTile ||
+            WestSide == ETileJointType.RoomToRoom || WestSide == ETileJointType.RoomToTile)
+        {
+            Orientation = 0;
+            return ETileType.Room;
+        }
+
+
         int jointsID = 0; // each side that has a TileToTile joint will increase the jointsID by its corresponding value
-        if (NorthSide/*.JointType*/ == ETileJointType.TileToTile)
+        if (NorthSide == ETileJointType.TileToTile)
         {
             jointsID += 2;
         }
-        if (EastSide/*.JointType*/ == ETileJointType.TileToTile)
+        if (EastSide == ETileJointType.TileToTile)
         {
             jointsID += 4;
         }
-        if (SouthSide/*.JointType*/ == ETileJointType.TileToTile)
+        if (SouthSide == ETileJointType.TileToTile)
         {
             jointsID += 8;
         }
-        if (WestSide/*.JointType*/ == ETileJointType.TileToTile)
+        if (WestSide == ETileJointType.TileToTile)
         {
             jointsID += 16;
         }
@@ -338,10 +358,10 @@ public class LevelTile : MonoBehaviour
         JointID = jointsID;
 
         // if has an entrance or exit node
-        if (NorthSide/*.JointType*/ == ETileJointType.Entrance ||
-            EastSide/*.JointType*/ == ETileJointType.Entrance ||
-            SouthSide/*.JointType*/ == ETileJointType.Entrance ||
-            WestSide/*.JointType*/ == ETileJointType.Entrance)
+        if (NorthSide == ETileJointType.Entrance ||
+            EastSide == ETileJointType.Entrance ||
+            SouthSide == ETileJointType.Entrance ||
+            WestSide == ETileJointType.Entrance)
         {
             this.TileType = ETileType.Entrance;
 
@@ -358,10 +378,10 @@ public class LevelTile : MonoBehaviour
 
             return this.TileType;
         }
-        if (NorthSide/*.JointType*/ == ETileJointType.Exit ||
-            EastSide/*.JointType*/ == ETileJointType.Exit ||
-            SouthSide/*.JointType*/ == ETileJointType.Exit ||
-            WestSide/*.JointType*/ == ETileJointType.Exit)
+        if (NorthSide == ETileJointType.Exit ||
+            EastSide == ETileJointType.Exit ||
+            SouthSide == ETileJointType.Exit ||
+            WestSide == ETileJointType.Exit)
         {
             this.TileType = ETileType.Exit;
 
@@ -448,22 +468,22 @@ public class LevelTile : MonoBehaviour
         {
             case ETileJointDirection.North:
                 {
-                    NorthSide/*.JointType*/ = type;
+                    NorthSide = type;
                     break;
                 }
             case ETileJointDirection.East:
                 {
-                    EastSide/*.JointType*/ = type;
+                    EastSide = type;
                     break;
                 }
             case ETileJointDirection.South:
                 {
-                    SouthSide/*.JointType*/ = type;
+                    SouthSide = type;
                     break;
                 }
             case ETileJointDirection.West:
                 {
-                    WestSide/*.JointType*/ = type;
+                    WestSide = type;
                     break;
                 }
         }
@@ -483,7 +503,7 @@ public class LevelTile : MonoBehaviour
         }
 
         int openJointIndex = 1;
-        if (NorthSide/*.JointType*/ == ETileJointType.None)
+        if (NorthSide == ETileJointType.None)
         {
             if (position == openJointIndex)
             {
@@ -492,7 +512,7 @@ public class LevelTile : MonoBehaviour
             openJointIndex++;
         }
 
-        if (EastSide/*.JointType*/ == ETileJointType.None)
+        if (EastSide == ETileJointType.None)
         {
             if (position == openJointIndex)
             {
@@ -501,7 +521,7 @@ public class LevelTile : MonoBehaviour
             openJointIndex++;
         }
 
-        if (SouthSide/*.JointType*/ == ETileJointType.None)
+        if (SouthSide == ETileJointType.None)
         {
             if (position == openJointIndex)
             {
@@ -510,7 +530,7 @@ public class LevelTile : MonoBehaviour
             openJointIndex++;
         }
 
-        if (WestSide/*.JointType*/ == ETileJointType.None)
+        if (WestSide == ETileJointType.None)
         {
             if (position == openJointIndex)
             {
@@ -594,15 +614,15 @@ public class LevelTile : MonoBehaviour
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.North, new SBoundarySplines());
         }
-        if (SouthSide/*.JointType*/ == ETileJointType.None || SouthSide/*.JointType*/ == ETileJointType.Entrance || SouthSide/*.JointType*/ == ETileJointType.Exit)
+        if (SouthSide == ETileJointType.None || SouthSide == ETileJointType.Entrance || SouthSide == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.South, new SBoundarySplines());
         }
-        if (EastSide/*.JointType*/ == ETileJointType.None || EastSide/*.JointType*/ == ETileJointType.Entrance || EastSide/*.JointType*/ == ETileJointType.Exit)
+        if (EastSide == ETileJointType.None || EastSide == ETileJointType.Entrance || EastSide == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.East, new SBoundarySplines());
         }
-        if (WestSide/*.JointType*/ == ETileJointType.None || WestSide/*.JointType*/ == ETileJointType.Entrance || WestSide/*.JointType*/ == ETileJointType.Exit)
+        if (WestSide == ETileJointType.None || WestSide == ETileJointType.Entrance || WestSide == ETileJointType.Exit)
         {
             boundaryData.tileBoundaryDictionary.Add(ETileBoundaryCardinal.West, new SBoundarySplines());
         }
