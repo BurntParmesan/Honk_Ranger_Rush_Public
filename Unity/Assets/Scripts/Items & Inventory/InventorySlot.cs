@@ -48,6 +48,13 @@
 // +EquipItem will use (itemInstance.myDefinition as WeaponDefinition) position, rotation and scale to be placed at the correct transform on the player's hand
 //
 
+// Ver 0.10: 31/10/2025: Michael Vogl
+// +Turned the player hand into a generalized hand in EquipItem and UnequipItem
+//
+// Ver 0.11: 06/11/2025: Thomas Rozon
+// + Assigning weaponHolder to the Hands holder
+
+
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
@@ -61,14 +68,16 @@ public class InventorySlot
     [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
+    [SerializeField] public HonkInstance owner;
     public int maxStack = 1;
     [SerializeField]
     public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
-    public InventorySlot(int maxstack = 1)
+    public InventorySlot(HonkInstance myOwner, int maxstack = 1)
     {
-        Mathf.Clamp(maxstack, 1, 99);
+        owner = myOwner;
 
+        Mathf.Clamp(maxstack, 1, 99);
         maxStack = maxstack;
 
         //If we can stack more than one item, this is a consumable slot
@@ -147,35 +156,41 @@ public class InventorySlot
         }
     }
 
-    public void EquipItem(GameManager gameManager)
+    public void EquipItem(Hand myHand)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
-        //Attach the item to the player's hand, instantiate it
-        GameObject playerHand = gameManager.PlayerInstance.honkObject.playerHand.gameObject;
-        ItemObject equippedItem = itemInstance.Spawn();
-        equippedItem.honkEntity = this.itemInstance;
-        equippedItem.transform.SetParent(playerHand.transform,false);
-        equippedItem.transform.SetLocalPositionAndRotation
-        (
-         (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
-         Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
-        );
-        equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
+        //Attach the item to the equipped's hand, instantiate it      
+        if (itemInstance.myDefinition.prefab != null)
+        {
+            ItemObject equippedItem = itemInstance.Spawn();
+            equippedItem.honkEntity = this.itemInstance;
+            equippedItem.transform.SetParent(myHand.transform, false);
+            equippedItem.transform.SetLocalPositionAndRotation
+            (
+             (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
+             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+            );
+            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
 
-        Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+        }
+
+        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+        //equippedWeapon.weaponHolder = myHand.honkEntity;
+        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
     }
 
     //Destroy everything in the player's hand, includng this item's world object
-    public void UnequipItem(GameManager gameManager)
+    public void UnequipItem(Hand myHand)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
 
-        foreach (Transform child in gameManager.PlayerInstance.honkObject.playerHand.transform)
+        foreach (Transform child in myHand.transform)
         {
             GameObject.Destroy(child.gameObject);
         }
@@ -226,7 +241,7 @@ public class Inventory
 {
     private int inventorySize;
     public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
-
+    [SerializeField] public HonkInstance owner;
     private List<InventorySlot> inventorySlots = new List<InventorySlot>();
     [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
 
@@ -237,11 +252,11 @@ public class Inventory
     }
 
     //Initializes the inventory slots
-    public void Init()
+    public void Init(HonkInstance owner)
     {
         for (int x = 0; x < inventorySize; x++)
         {
-            inventorySlots.Add(new InventorySlot());
+            inventorySlots.Add(new InventorySlot(owner));
         }
     }
 

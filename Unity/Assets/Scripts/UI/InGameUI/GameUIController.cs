@@ -61,7 +61,7 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver 0.13 07/10/2025: F�lix Turgeon
 //+Added a few null checks to prevent errors when switching levels
-//
+
 //Ver 0.14 07/10/2025: F�lix Turgeon
 //+Added consumables to status bar
 //+moved initialization of some elements to avoid bugs when player respawns
@@ -99,6 +99,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.24: 03/11/2025: Felix Turgeon
 // + Swapping out an equipped weapon now unequips it.
+
+//Ver 0.25 05/11/2025: Daniel Azevedo
+//+Changed name 'Dash' to 'Ability'
 
 public class GameUIController : MonoBehaviour
 {
@@ -320,7 +323,7 @@ public class GameUIController : MonoBehaviour
                 }
 
                 //this action should probably be renamed, but I don't want to do that in this branch - FT
-                var ClassAbilityAction = controls.asset["Dash"];
+                var ClassAbilityAction = controls.asset["Ability"];
                 if (ClassAbilityAction != null)
                 {
                     string deviceLayout = "";
@@ -548,7 +551,7 @@ public class GameUIController : MonoBehaviour
         {
             if (gameManager.PlayerInstance.inventory.Add(SelectedItem.StoredItem()))
             {
-                SelectedItem.UnequipItem(gameManager);
+                SelectedItem.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                 SelectedItem.RemoveItem(false);
                 ClearSelectedItem();
                 BuildInventoryGrid();
@@ -570,14 +573,14 @@ public class GameUIController : MonoBehaviour
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
-            destinationSlot.UnequipItem(gameManager);
+            destinationSlot.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
             destinationSlot.RemoveItem();
         }
 
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
-        destinationSlot.EquipItem(gameManager);
+        destinationSlot.EquipItem(gameManager.PlayerInstance.honkObject.playerHand);
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -622,7 +625,7 @@ public class GameUIController : MonoBehaviour
                 if (FromAbilitySlot)
                 {
                     A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
-                    A.UnequipItem(gameManager);
+                    A.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                 }
                 else
                 {
@@ -636,7 +639,7 @@ public class GameUIController : MonoBehaviour
                 {
                     if (!B.isOccupied() || (B.isOccupied() && B.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true)))
                     {
-                        A.UnequipItem(gameManager);
+                        A.UnequipItem(gameManager.PlayerInstance.honkObject.playerHand);
                         ItemInstance temp = A.StoredItem();
 
                         A.RemoveItem();

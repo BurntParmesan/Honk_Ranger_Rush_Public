@@ -47,10 +47,19 @@
 // + added call to parry effect controller in triggerParryAttack
 // + made parry knockback a bit less aggressive
 
+// Ver 0.0.13: 06/11/2025: Daniel Azevedo
+// + added on ability finish
+// + added shield code
+
+// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// + Sound Effects now play when ability is used.
+
 using UnityEngine;
 using StatList;
-using Unity.VisualScripting;
 using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
+using static UnityEngine.Rendering.DebugUI;
 
 public abstract class PlayerClass
 {
@@ -86,7 +95,10 @@ public abstract class PlayerClass
             player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
+
+    public abstract void SpawnClassObject(PlayerObject player);
     public abstract void UseAbility();
+    public abstract void EndAbility();
 
     //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
     public abstract void Update();
@@ -139,7 +151,18 @@ public class DashClass : PlayerClass
             player.honkObject.transform.position = dashPosition;
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
+
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
         }
+    }
+
+    public override void EndAbility()
+    {
+    }
+
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
     }
 }
 
@@ -148,20 +171,81 @@ public class ShieldClass : PlayerClass
     public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
+        shieldPrefab = scriptableClass.ClassObjectPrefab;
     }
+
+    //Class Specific 
+    private bool holdingShield;
+    private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
+
+    private Shield shield;
+    private GameObject shieldPrefab;
+    private PlayerObject playerObject;
     public override void Update()
     {
+        if (holdingShield && playerObject != null)
+        {
+            List<DamageData> damageToRemove = new List<DamageData>();
+            if (player.entityStats.activeAttacks != null)
+            {
+                foreach (DamageData attack in player.entityStats.activeAttacks)
+                {
+                    GameObject attacker = attack.attackOrigin.weaponHolder.honkObject.gameObject;
 
+                    Vector3 enemyLocation = attacker.transform.position;
+                    Vector3 targetDirection = enemyLocation - playerObject.transform.position;
+                    float angle = Vector3.Angle(targetDirection, playerObject.transform.forward);
+
+                    if (Mathf.Abs(angle) <= 90)
+                    {
+                        damageToRemove.Add(attack);
+                    }
+                }
+                //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
+                if (damageToRemove.Count > 0)
+                {
+                    foreach (DamageData removeMe in damageToRemove)
+                    {
+                        player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                    }
+                }
+            }
+        }
     }
+
     public override void FixedUpdate()
     {
 
     }
     public override void UseAbility()
     {
-        Debug.Log("Use Shield Ability" + className);
-
+        holdingShield = true;
+        shield.Enable();
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
     }
+    public override void EndAbility()
+    {
+        holdingShield = false;
+        shield.Disable();
+    }
+
+    public override void SpawnClassObject(PlayerObject player)
+    {
+        if (playerObject == null)
+            playerObject = player;
+
+        if (playerObject != null && shield == null)
+        {
+            Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
+            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(0, 0, 0)), playerObject.transform.GetChild(0));
+            shield = shieldObj.GetComponent<Shield>();
+            if (shield != null)
+            {
+                shield.Init(playerObject);
+            }
+        }
+    }
+
 }
 public class StealthClass : PlayerClass
 {
@@ -169,6 +253,7 @@ public class StealthClass : PlayerClass
     {
         Init(scriptableClass, myPlayer);
     }
+
     public override void Update()
     {
 
@@ -180,8 +265,15 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-
+        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
+    }
+    public override void EndAbility()
+    {
+    }
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
     }
 }
 
@@ -213,11 +305,11 @@ public class ParryClass : PlayerClass
             else
             {
                 List<DamageData> damageToRemove = new List<DamageData>();
-                if(player.entityStats.activeAttacks != null)
+                if (player.entityStats.activeAttacks != null)
                 {
                     foreach (DamageData attack in player.entityStats.activeAttacks)
                     {
-                        
+
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
                     }
@@ -230,7 +322,7 @@ public class ParryClass : PlayerClass
                         }
                     }
                 }
-               
+
             }
         }
         else
@@ -260,7 +352,15 @@ public class ParryClass : PlayerClass
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
+            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
         }
+    }
+    public override void EndAbility()
+    {
+    }
+    public override void SpawnClassObject(PlayerObject player)
+    {
+
     }
 
     public void TriggerParryAttack(DamageData data)
@@ -276,6 +376,6 @@ public class ParryClass : PlayerClass
         //send the attack back
         //do I need to switch the sources n stuff?
         data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
-        
+
     }
 }
