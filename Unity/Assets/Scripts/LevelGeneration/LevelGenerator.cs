@@ -152,15 +152,17 @@ using UnityEngine.Splines;
 // Ver. 0.35: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.36: 10/11/2025: Samuel Hogan
-// - removed some unneeded comments
-//TODO boss terrain
-// Ver. 0.35: 08/11/2025: Filipe Botelho
+// Ver. 0.36: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
+// Ver. 0.37: 10/11/2025: Samuel Hogan
+// - removed some unneeded comments
+//
+//
+//TODO boss terrain
 public struct SBranch
 {
     public bool isCriticalPath;
