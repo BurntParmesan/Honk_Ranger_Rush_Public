@@ -161,6 +161,8 @@ using UnityEngine.Splines;
 // Ver. 0.37: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
+// Ver. 0.38: 11/11/2025: Filipe Botelho
+// +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
 //TODO boss terrain
 public struct SBranch

@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static TreeEditor.TreeEditorHelper;
+using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
@@ -19,6 +21,11 @@ using Random = UnityEngine.Random;
 // 30/10/27: Filipe B
 // + CalculateForbiddenZone() and CheckForbinddenZone() added to place object closer to the level
 // + SpawnBoundaryShrubbery() place shrubbery near level
+//
+// Ver. 0.03
+// 30/10/27: Filipe B
+// + CreateInitalTerrain for elevated tiles
+//
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -265,6 +272,7 @@ public class TerrainGenerator : MonoBehaviour
 
         //*****CreateHillsAndBumpMap*****//
         float[,] heightMap = new float[mapResolution, mapResolution];
+        heightMap = terrainData.GetHeights(0, 0, mapResolution, mapResolution);
         proceduralData.initialHeight = 20f;
         //offset to randomize perline noise seed
         proceduralData.offsetX = Random.Range(0f, 100f);
@@ -476,31 +484,14 @@ public class TerrainGenerator : MonoBehaviour
             )
         );
         float finalHeight = perlinNoiseVal;
-
-        //check if near tile area
-        //TODO fix CheckForbinddenZone to work with better transition
-        //float distance = CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius, ref inTheRadius, ref inTheZone);
-        //if (inTheRadius)
-        //{
-        //    //smooth out level area for better transition
-        //    float falloff = 1f - (distance / avoidAreaRadius);
-        //    float t = falloff * falloff * (3f - 2f * falloff);
-        //    finalHeight = Mathf.Lerp(finalHeight, 0f, t);
-        //    //create bump map on tile terrain
-        //    if (finalHeight < proceduralData.minHeightForLevelArea)
-        //    {
-        //        finalHeight = Random.Range(proceduralData.minHeightForLevelArea - 0.001f, proceduralData.minHeightForLevelArea + 0.01f);
-        //        //finalHeight = minHeightForLevelArea;
-        //    }
-        //}
-        if(!initalTerrainGen)
+        if (!initalTerrainGen)
+        {
             foreach (var tileArea in proceduralData.avoidAreaList)
             {
                 float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
                 if (distance < avoidAreaRadius)
                 {
 
-                    heightMap[(int)proceduralData.y, (int)proceduralData.x] = currentTerrain.terrainData.GetHeight((int)proceduralData.y, (int)proceduralData.x);
                     return;
                     //smooth out level area for better transition
                     //float falloff = 1f - (distance / avoidAreaRadius);
@@ -515,6 +506,7 @@ public class TerrainGenerator : MonoBehaviour
                     //}
                 }
             }
+        } 
         heightMap[(int)proceduralData.y, (int)proceduralData.x]=(finalHeight * proceduralData.initialHeight / currentTerrain.terrainData.size.y); 
     }
     float CreateCriticalPathRoad(int x, int y)
