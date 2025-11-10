@@ -619,17 +619,17 @@ public class LevelGenerator : MonoBehaviour
         //heightMap.Init(currentBiome, currentLevelType);
         float[,] heightMap = new float[(level.TileSpaceCacheRootSize + 1) * 2, (level.TileSpaceCacheRootSize + 1) * 2];
 
-        heightMap[(level.TileSpaceCacheRootSize), (level.TileSpaceCacheRootSize)] = 1.5f;
+        //heightMap[(level.TileSpaceCacheRootSize), (level.TileSpaceCacheRootSize)] = 1.5f;
 
+        if(DEBUG_loadInitialTerrain)
+            m_terrainGenerator.CreateInitalTerrain(ref heightMap, (level.TileSpaceCacheRootSize + 1) * 2);
 
         // fill heightMap
         
         level.SetTileHeights(heightMap);
 
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        float[,] test = new float[513, 513];
-        if(DEBUG_loadInitialTerrain)
-            m_terrainGenerator.CreateInitalTerrain(ref test);
+        //m_terrainGenerator.yTerrainPOS = -1.42f;
+
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
@@ -638,9 +638,9 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        TerrainGenerator.SProceduralData proceduralData = new TerrainGenerator.SProceduralData();
-        proceduralData.x = this.transform.position.x;
-        proceduralData.y = this.transform.position.z;
+        //TerrainGenerator.SProceduralData proceduralData = new TerrainGenerator.SProceduralData();
+        //proceduralData.x = this.transform.position.x;
+        //proceduralData.y = this.transform.position.z;
 
 
         //        struct SProceduralData
