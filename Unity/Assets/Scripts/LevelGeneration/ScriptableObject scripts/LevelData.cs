@@ -33,6 +33,7 @@ using UnityEngine;
 
 public class LevelData : ScriptableObject
 {
+    [Header("Critical Path Settings")]
     public Vector3 tileScale;
 
     public uint minTileCount = 7;
@@ -40,7 +41,7 @@ public class LevelData : ScriptableObject
 
     public uint minTurnCount = 0;
     public uint maxTurnCount = 10;
-
+    [Header("Branching Path Settings")]
     public uint minBranchCount = 0;
     public uint maxBranchCount = 3;
 
@@ -52,7 +53,7 @@ public class LevelData : ScriptableObject
 
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
-
+    [Header("Room Settings")]
     public uint minMidLevelRoomCount = 0;
     public uint maxMidLevelRoomCount = 0;
 
@@ -61,6 +62,4 @@ public class LevelData : ScriptableObject
 
     public uint minRoomLength = 1;
     public uint maxRoomLength = 4;
-
-    public GameObject levelTerrain;
 }
