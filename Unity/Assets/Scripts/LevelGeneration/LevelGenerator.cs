@@ -259,6 +259,7 @@ public class LevelGenerator : MonoBehaviour
     //public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
+    [SerializeField] bool DEBUG_loadInitialTerrain = false;
     public bool DebugLogPath = false; // used for displaying path info
     public bool DebugLogCacheAttempts = false;
     public bool DebugLogRoomGen = false;
@@ -613,7 +614,8 @@ public class LevelGenerator : MonoBehaviour
         // apply heightmap
         m_terrainGenerator.yTerrainPOS = -1.42f;
         float[,] test = new float[513, 513];
-        m_terrainGenerator.CreateInitalTerrain(ref test);
+        if(DEBUG_loadInitialTerrain)
+            m_terrainGenerator.CreateInitalTerrain(ref test);
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
