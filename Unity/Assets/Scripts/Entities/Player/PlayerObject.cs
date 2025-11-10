@@ -316,6 +316,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
+    public TutorialUI tutorialUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
