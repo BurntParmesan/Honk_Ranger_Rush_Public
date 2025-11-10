@@ -1254,15 +1254,22 @@ public class LevelGenerator : MonoBehaviour
         List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
-        if(currentBiome == EBiome.Tundra)
+        if (currentBiome == EBiome.Tundra)
+        {
+            MeshCollider meshCollider;
+            if (entranceTile.TryGetComponent(out meshCollider)) 
+            {
+                meshCollider.enabled = false;
+            }
             foreach (var tile in tileList)
-            { 
-                MeshCollider meshCollider;
+            {
                 if (tile.TryGetComponent(out meshCollider))
                 {
                     meshCollider.enabled = false;
                 }
             }
+        }
+            
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);
