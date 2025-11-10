@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using static TreeEditor.TreeEditorHelper;
+using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
@@ -22,6 +25,10 @@ using Random = UnityEngine.Random;
 // Ver. 0.03
 // 25/11/10: Filipe B
 //  + paint texture for the critical path CreateCriticalPathRoad(), PaintPathBetweenPoints(), ApplyBrush()
+//
+// Ver. 0.04
+// 25/11/10: Filipe B
+// + CreateInitalTerrain for elevated tiles
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -105,6 +112,7 @@ public class TerrainGenerator : MonoBehaviour
     }
     //REF tuples :D
     //(int x, int y, float offsetX, float offsetY, List<Vector3> tileAreaList, float initialHeight, float minHeightForLevelArea) ProceduralData;
+    [SerializeField] STerrainData initialTerrainData = new STerrainData();
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
     //Dictionary<ENodeType, Terrain> terrainDictionary = new Dictionary<ENodeType, Terrain>();
     List<STerrainLayerData> terrainLayerList = new List<STerrainLayerData>();
@@ -128,6 +136,8 @@ public class TerrainGenerator : MonoBehaviour
     GameObject boundaryShrubberyTerrainObjectContainer;
     Terrain currentTerrain;
     public float yTerrainPOS = -1.42f;
+    public bool initialTerrainLoaded = false;
+    
 
     public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
@@ -166,6 +176,7 @@ public class TerrainGenerator : MonoBehaviour
         currentLevelType = nodeType;
         currentLevel = level;
         currentCriticalPath = criticalPath;
+        //initialTerrainLoaded = false;//TESTING
         if (loadTerrain)
             ChooseProcedureForLevelType();
     }
@@ -184,6 +195,41 @@ public class TerrainGenerator : MonoBehaviour
             return listToPickFrom[Random.Range(0, listToPickFrom.Count)];
         }
         return null;
+    }
+    public void CreateInitalTerrain(ref float[,] heightMap)
+    {
+
+        hillMultiplier = initialTerrainData.terrainScriptableObject.hillMultiplier;
+        hillSlopes = initialTerrainData.terrainScriptableObject.hillSlopes;
+        Terrain terrainToInsert;
+        if (initialTerrainData.terrainPrefab.TryGetComponent<Terrain>(out terrainToInsert))
+        {
+            currentTerrain = terrainToInsert;
+        }
+        else
+        {
+            Debug.Log("TerrainGenerator: CreateInitalTerrain did not find terrainPrefab");
+            return;
+        }
+        SProceduralData proceduralData = new SProceduralData();
+        //*****CreateHillsAndBumpMap*****//
+        proceduralData.initialHeight = 20f;
+        //offset to randomize perline noise seed
+        proceduralData.offsetX = Random.Range(0f, 100f);
+        proceduralData.offsetY = Random.Range(0f, 100f);
+        
+        for (int y = 0; y < mapResolution; y++)
+        {
+            for (int x = 0; x < mapResolution; x++)
+            {
+                proceduralData.x = x;
+                proceduralData.y = y;
+                CreateHillsAndBumpMap(ref heightMap, proceduralData, true);
+            }
+        }
+        currentTerrain.terrainData.SetHeights(0, 0, heightMap);
+        currentTerrain.Flush();
+        initialTerrainLoaded = true;
     }
     void LoadTerrain()
     {
@@ -234,6 +280,12 @@ public class TerrainGenerator : MonoBehaviour
 
         //*****CreateHillsAndBumpMap*****//
         float[,] heightMap = new float[mapResolution, mapResolution];
+        if (initialTerrainLoaded)
+        {
+            heightMap = terrainData.GetHeights(0, 0, mapResolution, mapResolution);
+        }
+        
+
         proceduralData.initialHeight = 20f;
         //offset to randomize perline noise seed
         proceduralData.offsetX = Random.Range(0f, 100f);
@@ -318,9 +370,12 @@ public class TerrainGenerator : MonoBehaviour
         {
             for (int x = 0; x < mapResolution; x++)
             {
+                
                 proceduralData.x = x;
                 proceduralData.y = y;
-                CreateHillsAndBumpMap(ref heightMap, proceduralData);
+                //if(!initialTerrainLoaded)
+                //    heightMap[y, x] = yTerrainPOS;
+                CreateHillsAndBumpMap(ref heightMap, proceduralData,false);
             }
         }
         terrainData.SetHeights(0, 0, heightMap);
@@ -425,7 +480,7 @@ public class TerrainGenerator : MonoBehaviour
         }
         terrainData.SetHeights(0, 0, heightMap);
     }
-    void CreateHillsAndBumpMap(ref float[,] heightMap, SProceduralData proceduralData)
+    void CreateHillsAndBumpMap(ref float[,] heightMap, SProceduralData proceduralData,bool initalTerrainGen)
     {
         float avoidAreaRadius = 50f;//TODO scale with level tile scale
         Vector3 terrainPos = currentTerrain.transform.position;
@@ -448,40 +503,35 @@ public class TerrainGenerator : MonoBehaviour
             )
         );
         float finalHeight = perlinNoiseVal;
-
-        //check if near tile area
-        //TODO fix CheckForbinddenZone to work with better transition
-        //float distance = CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius, ref inTheRadius, ref inTheZone);
-        //if (inTheRadius)
-        //{
-        //    //smooth out level area for better transition
-        //    float falloff = 1f - (distance / avoidAreaRadius);
-        //    float t = falloff * falloff * (3f - 2f * falloff);
-        //    finalHeight = Mathf.Lerp(finalHeight, 0f, t);
-        //    //create bump map on tile terrain
-        //    if (finalHeight < proceduralData.minHeightForLevelArea)
-        //    {
-        //        finalHeight = Random.Range(proceduralData.minHeightForLevelArea - 0.001f, proceduralData.minHeightForLevelArea + 0.01f);
-        //        //finalHeight = minHeightForLevelArea;
-        //    }
-        //}
-        foreach (var tileArea in proceduralData.avoidAreaList)
+        if (!initalTerrainGen)
         {
-            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
-            if (distance < avoidAreaRadius)
+            foreach (var tileArea in proceduralData.avoidAreaList)
             {
-                //smooth out level area for better transition
-                float falloff = 1f - (distance / avoidAreaRadius);
-                float t = falloff * falloff * (3f - 2f * falloff);
-                finalHeight = Mathf.Lerp(finalHeight, 0f, t);
-                //create bump map on tile terrain
-                if (finalHeight < proceduralData.minHeightForLevelArea)
+                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
+                if (distance < avoidAreaRadius)
                 {
-                    finalHeight = Random.Range(proceduralData.minHeightForLevelArea - 0.001f, proceduralData.minHeightForLevelArea + 0.01f);
-                    //finalHeight = minHeightForLevelArea;
+                    if (initialTerrainLoaded)
+                    {
+                        return;
+                    }
+                    else
+                    {
+                        //smooth out level area for better transition
+                        float falloff = 1f - (distance / avoidAreaRadius);
+                        float t = falloff * falloff * (3f - 2f * falloff);
+                        finalHeight = Mathf.Lerp(finalHeight, 0f, t);
+                        //create bump map on tile terrain
+                        //removed to keep height of initial terrain
+                        if (finalHeight < proceduralData.minHeightForLevelArea)
+                        {
+                            finalHeight = Random.Range(proceduralData.minHeightForLevelArea - 0.001f, proceduralData.minHeightForLevelArea + 0.01f);
+                            //finalHeight = minHeightForLevelArea;
+                        }
+                    }
+
                 }
             }
-        }
+        } 
         heightMap[(int)proceduralData.y, (int)proceduralData.x]=(finalHeight * proceduralData.initialHeight / currentTerrain.terrainData.size.y); 
     }
     void CreateCriticalPathRoad(ref float[,,] splatmapData,SProceduralData proceduralData)
