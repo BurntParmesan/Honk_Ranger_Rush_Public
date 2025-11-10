@@ -55,6 +55,11 @@ using UnityEngine;
 // + Added getters for North, East, South, and WestSide
 // + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
 //
+// Ver. 0.15: 07/11/2025: Samuel Hogan
+// + Added MapYPos and associated architecture
+//
+// Ver. 0.16: 10/11/2025: Samuel Hogan
+// - removed some unneeded comments
 //
 public enum ETileJointDirection : int
 {
@@ -87,26 +92,12 @@ public enum ETileType : int
     Room
 }
 
-//public struct TileSide
-//{
-//    public ETileJointDirection Direction;
-//    public ETileJointType JointType;
-
-//    LevelTile TileThisConnectsTo;
-//}
-
 public class LevelTile : MonoBehaviour
 {
 
     //public float TileSize = 20;
     public float TileSize { get; set; }
     public Vector3 TileScale { get; set; }
-
-    //TileSide NorthSide = new TileSide { Direction = ETileJointDirection.North, JointType = ETileJointType.None };
-    //TileSide EastSide = new TileSide { Direction = ETileJointDirection.East, JointType = ETileJointType.None };
-    //TileSide SouthSide = new TileSide { Direction = ETileJointDirection.South, JointType = ETileJointType.None };
-    //TileSide WestSide = new TileSide { Direction = ETileJointDirection.West, JointType = ETileJointType.None };
-
 
     /*public*/ ETileJointType NorthSide = ETileJointType.None;
     /*public*/ ETileJointType EastSide = ETileJointType.None;
@@ -142,6 +133,7 @@ public class LevelTile : MonoBehaviour
     ETileType TileType;
 
     int MapXPos;
+    int MapYPos;
     int MapZPos;
 
     int Orientation;
@@ -284,6 +276,8 @@ public class LevelTile : MonoBehaviour
     }
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
+    public void SetMapYPos(int y) { MapYPos = y; }
+    public int GetMapYPos() { return MapYPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
@@ -555,6 +549,7 @@ public class LevelTile : MonoBehaviour
         TileType = tile.TileType;
 
         MapXPos = tile.GetMapXPos();
+        MapYPos = tile.GetMapYPos();
         MapZPos = tile.GetMapZPos();
 
         Orientation = tile.GetOrientation();
