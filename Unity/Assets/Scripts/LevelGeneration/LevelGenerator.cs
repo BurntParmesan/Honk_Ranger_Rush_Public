@@ -160,6 +160,8 @@ using static UnityEngine.UI.GridLayoutGroup;
 // Ver. 0.35: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
+// Ver. 0.36: 10/11/2025: Samuel Hogan
+// - removed some unneeded comments
 //TODO boss terrain
 public struct SBranch
 {
@@ -168,8 +170,6 @@ public struct SBranch
     public List<bool> branchPositions;
     public List<LevelTile> tiles;
 }
-
-
 
 
 public class LevelGenerator : MonoBehaviour
@@ -841,15 +841,6 @@ public class LevelGenerator : MonoBehaviour
             entranceTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.Entrance);
             branch.tiles.Add(entranceTile);
 
-
-            //level.CachePosition(nextTile.x, nextTile.y);
-            //LevelTile firstTile = new LevelTile();
-            //firstTile.SetMapXPos(nextTile.x);
-            //firstTile.SetMapZPos(nextTile.y);
-            //firstTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-            //branch.tiles.Add(firstTile);
-
-
             for (int i = 0; i < m_numberOfTiles; i++) // attempt to generate a level
             {
                 IncrementTile(ref nextTile, direction);
@@ -979,14 +970,6 @@ public class LevelGenerator : MonoBehaviour
                 //newTile.SetMapZPos(nextTile.y);
 
                 newTile.SetSide(direction, ETileJointType.TileToTile);
-                //if (i > 0)
-                //{
-                //    branch.tiles[i - 1].SetSide(direction, ETileJointType.TileToTile);
-                //}
-                //newTile.SetSide(GetReverseDirection(lastDirection), ETileJointType.TileToTile);
-                //branch.tiles.Add(newTile);
-                //IncrementTile(ref nextTile, direction);
-
             }
 
             IncrementTile(ref nextTile, direction);
@@ -1200,15 +1183,9 @@ public class LevelGenerator : MonoBehaviour
                         if (level.CheckPosition(nextTile.x, nextTile.y, dirToCheck)) // check the Tile in the designated direction
                         {
                             direction = dirToCheck;
-                            //IncrementTile(ref nextTile, direction);
-                            //level.CachePosition(nextTile.x, nextTile.y);
                             break;
-                            //IncrementTile(ref nextTile, dirToCheck);
                         }
-                        //else
-                        //{
-                        //    posIsFree = false;
-                        //}
+
                     }
                 }
 
@@ -1602,10 +1579,6 @@ public class LevelGenerator : MonoBehaviour
 
         Vector2Int startTilePos = new Vector2Int(branchOfRoom.tiles[tileIndex - 1].GetMapXPos(), branchOfRoom.tiles[tileIndex - 1].GetMapZPos());
 
-
-        //bool entranceFound = false;
-        //bool exitFound = false;
-
         int criticalPathIndex = -1;
 
         for (int i = 0; i < branches.Count; i++)
@@ -1617,35 +1590,11 @@ public class LevelGenerator : MonoBehaviour
             }
         }
 
-
-        // find entrance and exit tiles
-        //for (int i = 0; i < branches[criticalPathIndex].tiles.Count; i++)
-        //{
-        //    if (branches[criticalPathIndex].tiles[i].GetTileType() == ETileType.Entrance)
-        //    {
-        //        entranceTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
-        //        entranceFound = true;
-        //    }
-        //    else if (branches[criticalPathIndex].tiles[i].GetTileType() == ETileType.Exit)
-        //    {
-        //        exitTilePos = new Vector2Int(level.Tiles[i].GetMapXPos(), level.Tiles[i].GetMapZPos());
-        //        exitFound = true;
-        //    }
-        //    if (entranceFound && exitFound)
-        //    {
-        //        break;
-        //    }
-        //}
-
         // set to the position of the first tile on the critical path
         entranceTilePos = new Vector2Int(branches[criticalPathIndex].tiles[0].GetMapXPos(), branches[criticalPathIndex].tiles[0].GetMapZPos());
 
         // set to the position of the alst tile on the critical path
         exitTilePos = new Vector2Int(branches[criticalPathIndex].tiles[branches[criticalPathIndex].tiles.Count - 1].GetMapXPos(), branches[criticalPathIndex].tiles[branches[criticalPathIndex].tiles.Count - 1].GetMapZPos());
-
-
-
-
 
         // ensure tile positions were found correctly
         if (entranceTilePos.x == int.MaxValue || exitTilePos.x == int.MaxValue) // entrance and exit tiles were not found
@@ -1985,15 +1934,6 @@ public class LevelGenerator : MonoBehaviour
         GetIndexOfTile(ref temp, 1, 2);
     }
 
-    //ref LevelTile GetAddressOfTile(ref List<SBranch> branches, int x, int y)
-    //{
-
-    //    LevelTile returnTile = new LevelTile();
-
-
-    //    return ref returnTile;
-    //}
-
     Vector2Int GetIndexOfTile(ref List<SBranch> branches, int x, int y)
     {
         for (int b = 0; b < branches.Count; b++)
@@ -2053,7 +1993,5 @@ public class LevelGenerator : MonoBehaviour
                 numFalses--;
             }
         }
-
     }
-
 }
