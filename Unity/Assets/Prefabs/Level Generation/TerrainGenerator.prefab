@@ -44,6 +44,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568c0833d6063414ca8d7219acf7e89a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  initialTerrainData:
+    nodeTypeList: 
+    biome: 0
+    terrainPrefab: {fileID: 7329991971507595647, guid: 4cbb8e277ac6cfb48bfff9c8af075267, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 782d5c6672fd8a44492ff9936f12147f, type: 2}
   terrainDataList:
   - nodeTypeList: 0000000001000000030000000400000006000000
     biome: 0

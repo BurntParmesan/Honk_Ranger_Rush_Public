@@ -161,6 +161,8 @@ using UnityEngine.Splines;
 // Ver. 0.37: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
+// Ver. 0.38: 11/11/2025: Filipe Botelho
+// +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
 //TODO boss terrain
 public struct SBranch
@@ -257,6 +259,7 @@ public class LevelGenerator : MonoBehaviour
     //public bool temp_generateSnakeLevelOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateRestRoomOnStart = false; // will eventually be removed
     //[SerializeField] bool temp_generateBossRoomOnStart = false; // will eventually be removed
+    [SerializeField] bool DEBUG_loadInitialTerrain = false;
     public bool DebugLogPath = false; // used for displaying path info
     public bool DebugLogCacheAttempts = false;
     public bool DebugLogRoomGen = false;
@@ -623,6 +626,10 @@ public class LevelGenerator : MonoBehaviour
         
         level.SetTileHeights(heightMap);
 
+        m_terrainGenerator.yTerrainPOS = -1.42f;
+        float[,] test = new float[513, 513];
+        if(DEBUG_loadInitialTerrain)
+            m_terrainGenerator.CreateInitalTerrain(ref test);
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
@@ -1261,14 +1268,21 @@ public class LevelGenerator : MonoBehaviour
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
         if (currentBiome == EBiome.Tundra)
+        {
+            MeshCollider meshCollider;
+            if (entranceTile.TryGetComponent(out meshCollider)) 
+            {
+                meshCollider.enabled = false;
+            }
             foreach (var tile in tileList)
             {
-                MeshCollider meshCollider;
                 if (tile.TryGetComponent(out meshCollider))
                 {
                     meshCollider.enabled = false;
                 }
             }
+        }
+            
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);
