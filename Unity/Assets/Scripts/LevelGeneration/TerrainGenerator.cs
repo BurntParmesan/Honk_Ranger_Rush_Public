@@ -339,7 +339,9 @@ public class TerrainGenerator : MonoBehaviour
         }
         terrainData.SetAlphamaps(0, 0, splatmapData);
         terrainData.SetTreeInstances(treeInstanceList.ToArray(), true);
+        NewCreateCriticalPathRoad();
         currentTerrain.Flush();
+        
     }
     void CreateHillsAndBumpMap()
     {
@@ -515,6 +517,63 @@ public class TerrainGenerator : MonoBehaviour
         }
         return 0f;
 
+    }
+    void NewCreateCriticalPathRoad()
+    {
+        //TODO not working needs more testing
+        if (currentLevel == null || currentCriticalPath.tiles == null)
+        {
+            return;
+        }
+        //get critical path tiles
+        List<LevelTile> criticalPathTiles = new List<LevelTile>();
+        criticalPathTiles.AddRange(currentLevel.Tiles.Take(currentCriticalPath.tiles.Count));
+        foreach (var tile in criticalPathTiles)
+        {
+
+            //TODO create spline between points and paint
+            if (tile.GetNorthSide() == ETileJointType.TileToTile)
+            {
+                //paint center to north
+                Vector3 endPOS = new Vector3();
+                endPOS.y = tile.transform.position.y;
+
+                endPOS.z = tile.transform.position.z + (tile.TileSize / 2);
+                endPOS.x = tile.transform.position.x;
+                PaintPathBetweenPoints(tile.transform.position, endPOS,3,5f,1f);
+            }
+            if (tile.GetSouthSide() == ETileJointType.TileToTile)
+            {
+                //paint center to south
+                Vector3 endPOS = new Vector3();
+                endPOS.y = tile.transform.position.y;
+
+                endPOS.z = tile.transform.position.z - (tile.TileSize / 2);
+                endPOS.x = tile.transform.position.x;
+                PaintPathBetweenPoints(tile.transform.position, endPOS, 3, 3f, 1f);
+            }
+            if (tile.GetEastSide() == ETileJointType.TileToTile )
+            {
+                //paint center to east
+                Vector3 endPOS = new Vector3();
+                endPOS.y = tile.transform.position.y;
+
+                endPOS.x = tile.transform.position.x - (tile.TileSize / 2);
+                endPOS.z = tile.transform.position.z;
+                PaintPathBetweenPoints(tile.transform.position, endPOS, 3, 3f, 1f);
+            }
+            if (tile.GetWestSide() == ETileJointType.TileToTile)
+            {
+                //paint center to west
+                Vector3 endPOS = new Vector3();
+                endPOS.y = tile.transform.position.y;
+
+                endPOS.x = tile.transform.position.x - (tile.TileSize / 2);
+                endPOS.z = tile.transform.position.z;
+                PaintPathBetweenPoints(tile.transform.position, endPOS, 3, 3f, 1f);
+            }
+            //PaintDirtRoad(tile.transform.position);
+        }
     }
     void LoadTerrainTextures()
     {
@@ -968,6 +1027,77 @@ public class TerrainGenerator : MonoBehaviour
         size = prefabRenderer.bounds.size;
         Destroy(tempGO);
         return size;
+    }
+
+    //TODO TESTING
+    void PaintPathBetweenPoints(Vector3 startWorld, Vector3 endWorld, int texIndex, float size, float opacity)
+    {
+        TerrainData terrainData = currentTerrain.terrainData;
+        int alphamapWidth = terrainData.alphamapWidth;
+        int alphamapHeight = terrainData.alphamapHeight;
+        int numTextures = terrainData.terrainLayers.Length;
+
+        Vector3 terrainLocalPos = currentTerrain.transform.InverseTransformPoint(startWorld);
+        int startX = (int)(terrainLocalPos.x / terrainData.size.x * terrainData.alphamapWidth);
+        int startY = (int)(terrainLocalPos.z / terrainData.size.z * terrainData.alphamapHeight);
+
+        Vector3 terrainLocalPos2 = currentTerrain.transform.InverseTransformPoint(endWorld);
+        int endX = (int)(terrainLocalPos2.x / terrainData.size.x * terrainData.alphamapWidth);
+        int endY = (int)(terrainLocalPos2.z / terrainData.size.z * terrainData.alphamapHeight);
+
+        int steps = Mathf.Max(Mathf.Abs(startX - endX), Mathf.Abs(startY - endY));
+        float brushPixelRadius = size * (alphamapWidth / terrainData.size.x);
+        float[,,] alphamapData = terrainData.GetAlphamaps(0, 0, alphamapWidth, alphamapHeight);
+        for (int i = 0; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            int currentX = Mathf.FloorToInt(Mathf.Lerp(startX, endX, t));
+            int currentY = Mathf.FloorToInt(Mathf.Lerp(startY, endY, t));
+            ApplyBrush(currentX, currentY, brushPixelRadius, texIndex, opacity, alphamapData, alphamapWidth, alphamapHeight, numTextures);
+        }
+        terrainData.SetAlphamaps(0, 0, alphamapData);
+    }
+    //TODO TESTING
+    void ApplyBrush(int centerX, int centerY, float radius, int texIndex, float opacity, float[,,] mapData, int width, int height, int layers)
+    {
+        int minX = Mathf.Max(0, Mathf.FloorToInt(centerX - radius));
+        int maxX = Mathf.Min(width, Mathf.CeilToInt(centerX + radius));
+        int minY = Mathf.Max(0, Mathf.FloorToInt(centerY - radius));
+        int maxY = Mathf.Min(height, Mathf.CeilToInt(centerY + radius));
+
+        for (int y = minY; y < maxY; y++)
+        {
+            for (int x = minX; x < maxX; x++)
+            {
+                float dist = Vector2.Distance(new Vector2(x, y), new Vector2(centerX, centerY));
+                float falloff = Mathf.Clamp01(1f - (dist / (radius / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
+                float paintAmount = opacity * falloff;
+
+                if (dist <= radius)
+                {
+                    for (int i = 0; i < layers; i++)
+                    {
+                        if (i == texIndex)
+                        {
+                            mapData[y, x, i] = Mathf.Lerp(mapData[y, x, i], 1f, paintAmount);
+                        }
+                        else
+                        {
+                            mapData[y, x, i] = Mathf.Lerp(mapData[y, x, i], 0f, paintAmount);
+                        }
+                    }
+                    float sum = 0;
+                    for (int i = 0; i < layers; i++)
+                    {
+                        sum += mapData[y, x, i];
+                    }
+                    for (int i = 0; i < layers; i++)
+                    {
+                        mapData[y, x, i] /= sum;
+                    }
+                }
+            }
+        }
     }
 }
 //ref PerlinNoise guide: https://www.youtube.com/watch?v=1qSjCu8av7Q&t=1s
