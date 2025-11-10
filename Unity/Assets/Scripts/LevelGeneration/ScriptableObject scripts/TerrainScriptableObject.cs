@@ -1,6 +1,13 @@
+// File Created: 2025/11/01
+// Author: Filipe Botelho
+// Scriptable Object to hold environment and Unique Environment data
+//
+// Ver. 0.0.2: 25/11/04: Filipe Botelho
+// + decorativeProps
+//
 using System.Collections.Generic;
 using UnityEngine;
-[CreateAssetMenu(fileName = "[BiomeName]_TerrainEnviroment", menuName = "Scriptable Objects/Level/Terrain Enviroment Data")]
+[CreateAssetMenu(fileName = "[BiomeName]_TerrainEnviroment", menuName = "Game Data/Level Generation/Terrain Enviroment Data")]
 public class TerrainScriptableObject : ScriptableObject
 {
     [Header("Enviroment Assests")]

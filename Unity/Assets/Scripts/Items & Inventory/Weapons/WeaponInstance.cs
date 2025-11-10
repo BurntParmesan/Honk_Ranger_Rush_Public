@@ -3,6 +3,7 @@ using PrimordialInterfaces;
 using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 // File Created: 22/09/2025
@@ -124,7 +125,7 @@ public class WeaponInstance : ItemInstance
     // Weapon definition parameters
     [SerializeField]
     public WeaponDefinition weaponDefinition { get { return base.myDefinition as WeaponDefinition; } }
-    DamageData damageData;
+    public DamageData damageData;
 
     RangedProjectile projectile;
 
@@ -137,7 +138,7 @@ public class WeaponInstance : ItemInstance
     float switchTimer;
     float attackTimer;
 
-    public DamageData DamageData { get { return damageData; } }
+    public DamageData DamageData { get { return damageData; } set { damageData = value; } }
 
     //Movement data for animating the weapon forward
     Transform startTransform;

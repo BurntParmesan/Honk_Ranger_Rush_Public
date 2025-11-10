@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
 using UnityEngine.SceneManagement;
+using AudioEnums;
 
 [System.Serializable]
 public struct IntroVideo

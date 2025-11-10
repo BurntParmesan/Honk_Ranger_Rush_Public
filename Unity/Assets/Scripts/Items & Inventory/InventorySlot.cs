@@ -178,8 +178,9 @@ public class InventorySlot
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
         }
 
-        WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
-        equippedWeapon.weaponHolder = myHand.honkEntity;
+        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+        //equippedWeapon.weaponHolder = myHand.honkEntity;
+        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
     }
 
     //Destroy everything in the player's hand, includng this item's world object
