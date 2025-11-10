@@ -4,6 +4,12 @@ using UnityEngine;
 
 public class WeaponObject : ItemObject
 {
+    // Debug Values
+    [Range(0.0f, 1.0f)]
+    public float alpha = 0.5f;
+    Vector3 size;
+    public bool gizmosEnabled = true;
+
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
@@ -28,7 +34,22 @@ public class WeaponObject : ItemObject
         base.Update();
     }
 
+    public void DebugAttackHitbox(Vector3 halfExtents)
+    {
+        size = halfExtents * 2;
+    }
 
+    //private void OnDrawGizmos()
+    //{
+    //    if (gizmosEnabled)
+    //    {
+    //        Gizmos.color = new Color(0.0f, 1.0f, 0.0f, alpha);
+    //        Gizmos.DrawCube(transform.position, size);
+
+    //        Gizmos.color = Color.white;
+    //        Gizmos.DrawCube(transform.position, size);
+    //    }
+    //}
 }
 
 #if UNITY_EDITOR

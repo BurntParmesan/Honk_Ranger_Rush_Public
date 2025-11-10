@@ -312,6 +312,11 @@ public class WeaponInstance : ItemInstance
                 myDefinition.rangeLength * 0.5f,
                 weaponHolder.honkObject.GetComponent<MeshRenderer>().bounds.extents.z * 0.5f);
 
+            if ((weaponHolder.honkObject as WeaponObject).gizmosEnabled)
+            {
+                (weaponHolder.honkObject as WeaponObject).DebugAttackHitbox(halfExtents);
+            }
+
             // hitbox is wider than it is long on swinging attacks
             if (myDefinition.weaponRangeType == EWeaponRangeType.Swing)
             {
