@@ -18,6 +18,9 @@ using Random = UnityEngine.Random;
 // 30/10/27: Filipe B
 // + CalculateForbiddenZone() and CheckForbinddenZone() added to place object closer to the level
 // + SpawnBoundaryShrubbery() place shrubbery near level
+//
+// Ver. 0.03: 10/11/2025: Samuel Hogan
+// + changed SProceduralData and SEnviromentTerrainData from private to public
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -71,13 +74,13 @@ public struct STerrainLayerData
 
 public class TerrainGenerator : MonoBehaviour
 {
-    struct SEnviromentTerrainData
+    public struct SEnviromentTerrainData
     {
         public TreeInstance treeInstance;
         public float radius;
         public int probabilityWeight;
     }
-    struct SProceduralData
+    public struct SProceduralData
     {
         public float x;
         public float y;

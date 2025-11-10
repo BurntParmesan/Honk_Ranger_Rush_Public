@@ -111,7 +111,8 @@ public class Level : MonoBehaviour
             worldPos = origin.transform.position;
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
-            worldPos.y += 0.2f;
+            //worldPos.y += 0.2f;
+            worldPos.y = worldPos.y + (Tile.GetMapYPos() /** tileSize * tileScale*/);
             //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
             if(DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
@@ -217,4 +218,15 @@ public class Level : MonoBehaviour
         }
         return CachePosition(x, y);
     }
+
+    public int SetTileHeights(float[,] heightMap)
+    {
+        int increment = (TileSpaceCacheRootSize / 2);
+        for (int i = 0; i < Tiles.Count; i++)
+        {
+            Tiles[i].SetMapYPos(heightMap[Tiles[i].GetMapXPos() + increment, Tiles[i].GetMapZPos() + increment]);
+        }
+        return 0;
+    }
+
 }
