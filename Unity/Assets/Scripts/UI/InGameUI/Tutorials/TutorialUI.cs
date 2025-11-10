@@ -25,8 +25,11 @@ public class TutorialUI : MonoBehaviour
     private UIDocument ControlsUI;
     private VisualElement container;
     private VisualElement InteractionKeybind;
+    private VisualElement sprite;
+
     private Label TitleText;
     private Label BodyText;
+
 
     private List<TutorialScriptableObject> tutorialScriptableObjects;
 
@@ -50,13 +53,14 @@ public class TutorialUI : MonoBehaviour
             container.dataSource = this;
             startingPosition = container.transform.position;
             InteractionKeybind = container.Q("InteractionKeybind");
-
+            sprite = container.Q("TutorialImage");
+            
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
 
             SetActive(true);
             SetControllerType();
-            SetText(tutorialScriptableObjects[0].TutorialTitle, tutorialScriptableObjects[0].TutorialKeyboardText);
+            SetText(tutorialScriptableObjects[0].TutorialTitle, tutorialScriptableObjects[0].TutorialKeyboardText, tutorialScriptableObjects[0].KeyboardImage);
         }
     }
     // Update is called once per frame
@@ -79,10 +83,14 @@ public class TutorialUI : MonoBehaviour
                 container.style.display = DisplayStyle.None;
         }
     }
-    public void SetText(string title, string body)
+    public void SetText(string title, string body, Sprite spriteToAdd)
     {
         TitleText.text = title;
         BodyText.text = body;
+
+        sprite.style.backgroundImage = new StyleBackground(spriteToAdd);
+        sprite.transform.position = container.transform.position + new Vector3(10,0,10);
+        sprite.style.unityBackgroundImageTintColor = Color.black;
     }
 
     //ripped from the UI controller
