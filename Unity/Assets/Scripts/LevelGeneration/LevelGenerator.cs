@@ -609,7 +609,9 @@ public class LevelGenerator : MonoBehaviour
         }
 
         // apply heightmap
-
+        m_terrainGenerator.yTerrainPOS = -1.42f;
+        float[,] test = new float[513, 513];
+        m_terrainGenerator.CreateInitalTerrain(ref test);
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
