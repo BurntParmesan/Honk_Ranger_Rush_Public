@@ -1,0 +1,28 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/UI%20Toolkit/Options/OptionsStyling.uss?fileID=7433441132597879392&amp;guid=1e373367776e8a84e865721b32e3a4b8&amp;type=3#OptionsStyling" />
+    <ui:VisualElement name="ScaleContainer" style="flex-grow: 1; position: absolute; top: 5%; bottom: 5%; right: 5%; left: 5%;">
+        <ui:VisualElement name="EverythingContainer" style="flex-grow: 1; position: absolute; top: 5%; bottom: 5%; right: 5%; left: 5%; background-color: rgb(144, 131, 107); padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;">
+            <ui:TabView name="TabView" style="bottom: 0; top: 10%; right: 0; left: 0; position: absolute; flex-direction: row; justify-content: space-between; align-items: stretch; margin-top: 0%; margin-right: 5%; margin-bottom: 0%; margin-left: 5%; align-self: stretch; align-content: stretch;">
+                <ui:Tab label="Graphics" name="GraphicsTab" enabled="true" style="align-self: stretch; width: auto; align-content: flex-start;">
+                    <ui:ScrollView style="align-self: stretch; align-content: stretch; align-items: stretch; width: 100%;">
+                        <ui:DropdownField label="Display mode" choices="Windowed,Fullscreen,Fullscreen Borderless" name="DisplayMode" style="align-self: stretch; align-content: stretch; justify-content: flex-start;" />
+                        <ui:DropdownField label="Screen Resolution" choices="OPTION1,OPTION2,OPTION3" name="ScreenResolution" />
+                    </ui:ScrollView>
+                </ui:Tab>
+                <ui:Tab label="Audio" name="AudioTab">
+                    <ui:ScrollView />
+                </ui:Tab>
+                <ui:Tab label="Accessibility" name="Accessibility">
+                    <ui:Label text="waht" />
+                    <ui:ScrollView />
+                </ui:Tab>
+            </ui:TabView>
+        </ui:VisualElement>
+        <ui:VisualElement name="OptionsTitle" style="flex-grow: 1; position: absolute; left: 0; top: 3%; width: 20%; height: 10%; align-self: auto; align-content: center; align-items: center; justify-content: center; background-color: rgb(166, 149, 118); rotate: -5deg; display: flex;">
+            <ui:Label text="Options" name="Title" style="align-self: center; align-items: center; justify-content: center; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=3d876a2c7b2441d44ba2f56c8b77a49a&amp;type=3#Goosette-Regular&quot;); font-size: 48px; -unity-font-style: bold;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="CloseButton" style="flex-grow: 1; position: absolute; left: auto; top: 2%; width: 10%; height: 10%; align-self: stretch; align-content: stretch; align-items: stretch; justify-content: center; right: 2%; -unity-background-scale-mode: stretch-to-fill; rotate: 5deg;">
+            <ui:Button text="Close" style="top: 0; bottom: 0; left: 0; right: 0; background-color: rgb(166, 149, 118); align-self: stretch; align-content: stretch; align-items: stretch; position: absolute; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; font-size: 48px; -unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=3d876a2c7b2441d44ba2f56c8b77a49a&amp;type=3#Goosette-Regular&quot;); justify-content: center;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
