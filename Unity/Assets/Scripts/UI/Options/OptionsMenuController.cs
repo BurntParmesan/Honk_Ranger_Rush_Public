@@ -9,7 +9,6 @@ public class OptionsMenuController : MonoBehaviour
     private UIDocument OptionsUI;
     private VisualElement container;
     public bool isActive = false;
-
     private RuntimeGameSettings mySettings;
 
     private void OnEnable()
@@ -24,6 +23,20 @@ public class OptionsMenuController : MonoBehaviour
             ((Button)container.Q("CancelButton")).clicked += delegate { CloseMenu(); };
             ((Button)container.Q("SaveButton")).clicked += delegate { CloseMenu(true); };
             container.dataSource = mySettings;
+
+            //I can't get the databinding to work, so I'm manually binding them - FT
+            ((Slider)container.Q("MasterVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+                mySettings.VolumeMaster = evt.newValue;
+            });
+
+            ((Slider)container.Q("MusicVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+                mySettings.VolumeMusic = evt.newValue;
+            });
+
+            ((Slider)container.Q("SFXVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+                mySettings.VolumeSFX = evt.newValue;
+            });
+
             SetActive(false);
         }
     }
@@ -46,6 +59,9 @@ public class OptionsMenuController : MonoBehaviour
             if (isActive)
             {
                 mySettings = GameManager.Instance.gameSettings;
+            ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
+            ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
+            ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
                 container.AddToClassList("Active");
             }
             else
