@@ -105,7 +105,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.26: 08/11/2025: Felix Turgeon
 // + Updated styling and animations, added support for pausing the game
-
+//
+// Ver 0.27: 10/11/2025: Felix Turgeon
+// + Added functionality to manage Options UI
 
 public class GameUIController : MonoBehaviour
 {
@@ -164,6 +166,7 @@ public class GameUIController : MonoBehaviour
     private VisualElement SlotBKeybind;
     private VisualElement ClassAbilityKeybind;
 
+    private OptionsMenuController OptionsMenuController;
     protected enum SideMenuPages
     {
         Unknown,
@@ -179,7 +182,7 @@ public class GameUIController : MonoBehaviour
         try
         {
             gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
-
+            OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
         }
         catch (Exception e)
         {
@@ -240,6 +243,12 @@ public class GameUIController : MonoBehaviour
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
+
+            ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
+            {
+                OpenOptionsMenu();
+            };
+
             ((Button)PausePageRight.Q("QuitButton")).clicked += delegate
             {
                 GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
@@ -331,17 +340,24 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            if (ActivePage == SideMenuPages.Pause)
+            if (OptionsMenuController.isActive)
             {
-                HidePausePage();
-                CloseSideMenu();
+                //do something here...
             }
             else
             {
-                ShowPausePage();
-                //hide others here;
-                HideInventoryPage();
-                HideStatusPage();
+                if (ActivePage == SideMenuPages.Pause)
+                {
+                    HidePausePage();
+                    CloseSideMenu();
+                }
+                else
+                {
+                    ShowPausePage();
+                    //hide others here;
+                    HideInventoryPage();
+                    HideStatusPage();
+                }
             }
         }
         CheckIfShouldBePaused();
@@ -944,6 +960,11 @@ public class GameUIController : MonoBehaviour
 
             }
         }
+    }
+
+    public void OpenOptionsMenu()
+    {
+        OptionsMenuController?.SetActive(true);
     }
 
 }
