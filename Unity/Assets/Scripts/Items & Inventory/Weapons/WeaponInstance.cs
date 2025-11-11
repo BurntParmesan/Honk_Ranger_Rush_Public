@@ -62,7 +62,9 @@ using UnityEngine.UIElements;
 // Ver. 0.12: 06/11/25: Michael Vogl
 // + Removed the function to set the weapon origin/holder and migrated it to EquipItem
 // + Removed argument to set weaponOrigin in OnJab, OnSwing and OnAllTheThings becuase we already had a local reference to it
-
+//
+// Ver. 0.13: 10/11/25: Thomas Rozon
+// + Added Debugging cube and commented out the target stuff
 
 public class WeaponInstance : ItemInstance
 {
@@ -312,11 +314,6 @@ public class WeaponInstance : ItemInstance
                 myDefinition.rangeLength * 0.5f,
                 weaponHolder.honkObject.GetComponent<MeshRenderer>().bounds.extents.z * 0.5f);
 
-            if ((weaponHolder.honkObject as WeaponObject).gizmosEnabled)
-            {
-                (weaponHolder.honkObject as WeaponObject).DebugAttackHitbox(halfExtents);
-            }
-
             // hitbox is wider than it is long on swinging attacks
             if (myDefinition.weaponRangeType == EWeaponRangeType.Swing)
             {
@@ -333,22 +330,32 @@ public class WeaponInstance : ItemInstance
             //rightSide = attackPoint + (weaponHolder.honkObject.transform.right * halfExtents.x);
             //Debug.DrawLine(leftSide, rightSide, Color.blue, 5.0f);
 
-            if (target)
-            {
-                Vector3 attackDirection = target.transform.position - attackPoint;
-                attackDirection.Normalize();
-                Vector3 attackEndPoint = attackDirection * weaponDefinition.rangeLength;
-                attackEndPoint += attackPoint;
-                halfExtents.y = attackEndPoint.magnitude * 0.5f;
+            //if (target)
+            //{
+            //    Vector3 attackDirection = target.transform.position - attackPoint;
+            //    attackDirection.Normalize();
+            //    Vector3 attackEndPoint = attackDirection * weaponDefinition.rangeLength;
+            //    attackEndPoint += attackPoint;
+            //    halfExtents.y = attackEndPoint.magnitude * 0.5f;
 
-                hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
-                Debug.DrawLine(attackPoint, attackEndPoint, Color.white, 15.0f);
-            }
+            //    hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+            //    //Debug.DrawLine(attackPoint, attackEndPoint, Color.white, 15.0f);
 
-            else
+            //    if ((damageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
+            //    {
+            //        (damageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);
+            //    }
+            //}
+
+            //else
             {
                 hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
-                Debug.DrawLine(attackPoint, halfExtents);
+                //Debug.DrawLine(attackPoint, halfExtents);
+
+                if ((damageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
+                {
+                    (damageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);
+                }
             }
             
 

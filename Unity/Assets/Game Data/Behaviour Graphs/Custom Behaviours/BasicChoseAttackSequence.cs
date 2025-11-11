@@ -1,3 +1,10 @@
+// File created: 10/10/2025:
+// Author: Thomas Rozon
+// This script chooses an attack for a basic enemy based on custom logic.
+//
+// Ver 0.01: 10/10/2025: Thomas Rozon
+// + Creation of script
+
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -8,13 +15,14 @@ using Unity.Properties;
 [NodeDescription(name: "BasicChoseAttack", story: "Decides which attack to use", category: "Action/Combat", id: "17dcaa40dc7439a9d33e4cf54057e8a3")]
 public partial class ChoseAttackSequence : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
     [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
 
     private Inventory enemyAttacks;
     protected override Status OnStart()
     {
-        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+        enemyAttacks = Self.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         return Status.Running;
     }
 
@@ -31,6 +39,7 @@ public partial class ChoseAttackSequence : Action
                 case 0:
                     {
                         attack = EBaseEnemyAttacks.Attack1;
+                        
                         break;
                     }
                 case 1:
@@ -48,7 +57,9 @@ public partial class ChoseAttackSequence : Action
                         attack = EBaseEnemyAttacks.Invalid;
                         break;
                     }
-            }            
+            }
+
+            SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject as WeaponObject;
         }
         
         Attacks.Value = attack;

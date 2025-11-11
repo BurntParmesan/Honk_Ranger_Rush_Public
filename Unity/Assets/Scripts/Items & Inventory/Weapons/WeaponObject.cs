@@ -8,6 +8,8 @@ public class WeaponObject : ItemObject
     [Range(0.0f, 1.0f)]
     public float alpha = 0.5f;
     Vector3 size;
+    Vector3 pos;
+    Quaternion rot = Quaternion.identity;
     public bool gizmosEnabled = true;
 
     //Override base class stuff
@@ -34,22 +36,27 @@ public class WeaponObject : ItemObject
         base.Update();
     }
 
-    public void DebugAttackHitbox(Vector3 halfExtents)
+    public void DebugAttackHitbox(Vector3 halfExtents, Vector3 position, Quaternion rotation)
     {
-        size = halfExtents * 2;
+        size = halfExtents;
+        pos = position;
+        rot = rotation;
     }
 
-    //private void OnDrawGizmos()
-    //{
-    //    if (gizmosEnabled)
-    //    {
-    //        Gizmos.color = new Color(0.0f, 1.0f, 0.0f, alpha);
-    //        Gizmos.DrawCube(transform.position, size);
+    private void OnDrawGizmos()
+    {
+        if (gizmosEnabled)
+        {
+            Matrix4x4 originalMatrix = Gizmos.matrix;
 
-    //        Gizmos.color = Color.white;
-    //        Gizmos.DrawCube(transform.position, size);
-    //    }
-    //}
+            Gizmos.matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+
+            Gizmos.color = new Color(0.0f, 1.0f, 0.0f, alpha);
+            Gizmos.DrawWireCube(Vector3.zero, size * 2);
+
+            Gizmos.matrix = originalMatrix;
+        }
+    }
 }
 
 #if UNITY_EDITOR

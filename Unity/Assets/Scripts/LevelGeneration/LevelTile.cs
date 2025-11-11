@@ -55,7 +55,8 @@ using UnityEngine;
 // + Added getters for North, East, South, and WestSide
 // + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
 //
-//
+// Ver. 0.15: 10/11/2025: Thomas Rozon
+// + Removed SpawnEnemies bool
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -118,9 +119,6 @@ public class LevelTile : MonoBehaviour
     public ETileJointType GetSouthSide() { return SouthSide; }
     public ETileJointType GetWestSide() { return WestSide; }
 
-
-
-    bool SpawnsEnemies = true;
     public void SetNorthSide(ETileJointType type)
     {
         NorthSide = type;
