@@ -51,6 +51,10 @@ using System.Collections.Generic;
 //
 // Ver. 0.13: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
+//
+// Ver. 0.14: 11/11/2025: Samuel Hogan
+// + added worldPos.y being set when tiles are being positioned, still broken, using exaggerated values for the time being
+
 
 public class Level : MonoBehaviour
 {
@@ -112,7 +116,7 @@ public class Level : MonoBehaviour
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
             //worldPos.y += 0.2f;
-            worldPos.y = worldPos.y + (Tile.GetMapYPos() /** tileSize * tileScale*/);
+            worldPos.y = worldPos.y + ((Tile.GetMapYPos() * 100) * (Tile.GetMapYPos() * 100));//(Tile.GetMapYPos() + 10)/** tileSize * tileScale*/);
             //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
             if(DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
@@ -221,10 +225,12 @@ public class Level : MonoBehaviour
 
     public int SetTileHeights(float[,] heightMap)
     {
-        int increment = (TileSpaceCacheRootSize / 2);
+        //int increment = (TileSpaceCacheRootSize / 2);
         for (int i = 0; i < Tiles.Count; i++)
         {
-            Tiles[i].SetMapYPos(heightMap[Tiles[i].GetMapXPos() + increment, Tiles[i].GetMapZPos() + increment]);
+            int xPos = Tiles[i].GetMapXPos();
+            int zPos = Tiles[i].GetMapZPos();
+            Tiles[i].SetMapYPos(heightMap[Tiles[i].GetMapXPos()/* + increment*/, Tiles[i].GetMapZPos()/* + increment*/]);
         }
         return 0;
     }

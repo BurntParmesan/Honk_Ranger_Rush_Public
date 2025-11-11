@@ -164,6 +164,9 @@ using UnityEngine.Splines;
 // Ver. 0.38: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
+// Ver. 0.39: 11/11/2025: Samuel Hogan
+// + fixed arguments passed into CreateInitalTerrain() and size of 2D float array
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -268,7 +271,7 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        //if (levelData == null) // only if levelData has not already been set
+        if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
         }
@@ -617,16 +620,16 @@ public class LevelGenerator : MonoBehaviour
 
         //TerrainGenerator heightMap = new TerrainGenerator();
         //heightMap.Init(currentBiome, currentLevelType);
-        float[,] heightMap = new float[(level.TileSpaceCacheRootSize + 1) * 2, (level.TileSpaceCacheRootSize + 1) * 2];
+        float[,] heightMap = new float[level.TileSpaceCacheRootSize, level.TileSpaceCacheRootSize];
 
         //heightMap[(level.TileSpaceCacheRootSize), (level.TileSpaceCacheRootSize)] = 1.5f;
 
-        if(DEBUG_loadInitialTerrain)
-            m_terrainGenerator.CreateInitalTerrain(ref heightMap, (level.TileSpaceCacheRootSize + 1) * 2);
-
-        // fill heightMap
-        
-        level.SetTileHeights(heightMap);
+        if (DEBUG_loadInitialTerrain)
+        {
+            // fill heightMap
+            m_terrainGenerator.CreateInitalTerrain(ref heightMap, level.TileSpaceCacheRootSize);
+            level.SetTileHeights(heightMap);
+        }
 
         //m_terrainGenerator.yTerrainPOS = -1.42f;
 
@@ -1270,7 +1273,7 @@ public class LevelGenerator : MonoBehaviour
         if (currentBiome == EBiome.Tundra)
         {
             MeshCollider meshCollider;
-            if (entranceTile.TryGetComponent(out meshCollider)) 
+            if (entranceTile.TryGetComponent(out meshCollider))
             {
                 meshCollider.enabled = false;
             }
@@ -1282,7 +1285,7 @@ public class LevelGenerator : MonoBehaviour
                 }
             }
         }
-            
+
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);
