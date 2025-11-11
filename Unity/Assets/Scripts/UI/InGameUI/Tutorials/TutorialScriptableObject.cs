@@ -11,5 +11,6 @@ public class TutorialScriptableObject : ScriptableObject
     public string TutorialControllerText;
     public Sprite KeyboardImage;
     public Sprite ControllerImage;
+    public bool TutorialCompleted = false;
 
 }

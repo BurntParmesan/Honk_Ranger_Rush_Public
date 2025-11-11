@@ -520,6 +520,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
         }
         movementInput = context.ReadValue<Vector2>();
+
+        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -642,7 +644,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         if (myCameraController != null)
+        {
             myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
+        }
+
     }
 
     public void OnAim(InputAction.CallbackContext context)

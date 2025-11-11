@@ -14,7 +14,6 @@ using static UnityEngine.GraphicsBuffer;
 
 public class TutorialUI : MonoBehaviour
 {
-
     private GameManager gameManager;
 
     private int tutorialIndex = 0;
@@ -34,7 +33,6 @@ public class TutorialUI : MonoBehaviour
 
     private Button closeTutorial;
 
-    private List<TutorialScriptableObject> tutorialScriptableObjects;
     private TutorialScriptableObject currentScriptableObject;
 
     void OnEnable()
@@ -43,8 +41,6 @@ public class TutorialUI : MonoBehaviour
         try
         {
             gameManager = GameManager.Instance;
-            tutorialScriptableObjects = GameManager.Instance.tutorialScriptableObjects;
-
         }
         catch (Exception e)
         {
@@ -62,20 +58,22 @@ public class TutorialUI : MonoBehaviour
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
 
-            closeTutorial = container.Q<Button>("CloseTutorial");
-            if (closeTutorial != null)
-                Debug.Log("weoop");
-      
-            closeTutorial.RegisterCallback<ClickEvent>(CloseCurrentTutorial);
-
             SetActive(true);
             SetControllerType();
-            SetCurrentObject(tutorialScriptableObjects[0]);
+            SetCurrentObject(GameManager.Instance.tutorialScriptableObjects[0]);
         }
     }
     // Update is called once per frame
     void LateUpdate()
     {
+        if (tutorialsFinished)
+            TutorialDisappear();
+
+        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
+        {
+            TutorialDisappear();
+        }
+
         SetControllerType();
     }
 
@@ -96,21 +94,21 @@ public class TutorialUI : MonoBehaviour
 
     void CloseCurrentTutorial(ClickEvent clickEvent)
     {
-        Debug.Log("weoo222p");
         TutorialDisappear();
     }
 
     void TutorialAppear()
     {
-        //container.RemoveFromClassList("tutorialInvisible");
-        //container.AddToClassList("tutorialVisible");
+        container.RemoveFromClassList("tutorialInvisible");
+        container.AddToClassList("tutorialVisible");
     }
 
     void TutorialDisappear()
     {
-        tutorialScriptableObjects.Remove(currentScriptableObject);
-        if (tutorialScriptableObjects.Count > 0)
-            currentScriptableObject = tutorialScriptableObjects[0];
+        if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count)
+            tutorialIndex++;
+        currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
+        Invoke("TutorialAppear", 1.0f);
 
         container.RemoveFromClassList("tutorialVisible");
         container.AddToClassList("tutorialInvisible");
@@ -140,7 +138,7 @@ public class TutorialUI : MonoBehaviour
         }
 
         sprite.style.unityBackgroundImageTintColor = Color.black;
-        TutorialAppear();
+        //TutorialAppear();
     }
 
     //ripped from the UI controller
