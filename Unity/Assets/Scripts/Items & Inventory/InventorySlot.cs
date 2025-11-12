@@ -181,7 +181,8 @@ public class InventorySlot
             {
                 WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
                 equippedWeapon.weaponHolder = myHand.honkEntity;
-                equippedWeapon.honkObject.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
+                itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
+                //equippedWeapon.honkObject.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
             }
         }
     }
