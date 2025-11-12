@@ -1,7 +1,8 @@
 using NUnit.Framework;
+using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
-using System.Collections.Generic;
+using UnityEngine.UIElements;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -54,10 +55,15 @@ using System.Collections.Generic;
 //
 // Ver. 0.14: 11/11/2025: Samuel Hogan
 // + added worldPos.y being set when tiles are being positioned, still broken, using exaggerated values for the time being
+//
+// Ver 0.15: 12/11/2025: Samuel Hogan
+// + Filled in SetTileHeights, currently working, slow to process, can be optimized
 
 
 public class Level : MonoBehaviour
 {
+    public GameObject TEMP_TEST_PREFAB;
+
     //public LevelTile[] Tiles;
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
 
@@ -71,6 +77,9 @@ public class Level : MonoBehaviour
 
     public int TileSpaceCacheRootSize;
 
+    Terrain terrain;
+    public void SetTerrain(Terrain ter) { terrain = ter; }
+
     //public float tileScale = 1.0f;
 
     //int tileSize = 6;
@@ -82,7 +91,7 @@ public class Level : MonoBehaviour
         TileSpaceCacheRootSize = (tileCount + 2) * 2;
         TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
 
-        for(int x = 0; x < TileSpaceCacheRootSize; x++)
+        for (int x = 0; x < TileSpaceCacheRootSize; x++)
         {
             for (int y = 0; y < TileSpaceCacheRootSize; y++)
             {
@@ -116,9 +125,9 @@ public class Level : MonoBehaviour
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
             //worldPos.y += 0.2f;
-            worldPos.y = worldPos.y + ((Tile.GetMapYPos() * 100) * (Tile.GetMapYPos() * 100));//(Tile.GetMapYPos() + 10)/** tileSize * tileScale*/);
+            worldPos.y = worldPos.y + Tile.GetMapYPos(); //((Tile.GetMapYPos() * 100) * (Tile.GetMapYPos() * 100));//(Tile.GetMapYPos() + 10)/** tileSize * tileScale*/);
             //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            if(DEBUG_LOAD_TEST_LEVEL)
+            if (DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
         }
@@ -137,7 +146,7 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        if(x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
+        if (x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
         {
             int temp_ohNoBadThing = 4;
             temp_ohNoBadThing += 1;
@@ -146,7 +155,7 @@ public class Level : MonoBehaviour
 
         x += TileSpaceCacheRootSize / 2;
         y += TileSpaceCacheRootSize / 2;
-        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
+        if (x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
         {
             int bp = 5;
             bp += 74;
@@ -157,21 +166,21 @@ public class Level : MonoBehaviour
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
-        switch(direction)
+        switch (direction)
         {
             case ETileJointDirection.North:
                 {
                     return CheckPosition(x, y + 1);
                 }
-                case ETileJointDirection.East:
-                { 
+            case ETileJointDirection.East:
+                {
                     return CheckPosition(x + 1, y);
                 }
-                case ETileJointDirection.South:
+            case ETileJointDirection.South:
                 {
                     return CheckPosition(x, y - 1);
                 }
-                case ETileJointDirection.West:
+            case ETileJointDirection.West:
                 {
                     return CheckPosition(x - 1, y);
                 }
@@ -193,7 +202,7 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y, ETileJointDirection direction)
     {
-        switch(direction)
+        switch (direction)
         {
             case ETileJointDirection.North:
                 {
@@ -226,11 +235,64 @@ public class Level : MonoBehaviour
     public int SetTileHeights(float[,] heightMap)
     {
         //int increment = (TileSpaceCacheRootSize / 2);
+        float tileSize = Tiles[0].TileSize; //TODO this needs more testing
+
+        float tileScale = 1.0f;
+
+        float Offset = tileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
+
         for (int i = 0; i < Tiles.Count; i++)
         {
             int xPos = Tiles[i].GetMapXPos();
             int zPos = Tiles[i].GetMapZPos();
-            Tiles[i].SetMapYPos(heightMap[Tiles[i].GetMapXPos()/* + increment*/, Tiles[i].GetMapZPos()/* + increment*/]);
+
+            int worldXPos = (int)((xPos * tileSize * tileScale) - Offset)/* - 250*/;
+            int worldZPos = (int)((zPos * tileSize * tileScale) - Offset)/* - 250*/;
+
+            //TerrainData terrainData = terrain.terrainData;
+            //int alphamapWidth = terrainData.alphamapWidth;
+            //int alphamapHeight = terrainData.alphamapHeight;
+
+            //Vector3 startTerrainLocalPOS = terrain.transform.InverseTransformPoint(new Vector3(worldXPos, 0, worldZPos));
+            //Vector2Int startPOS = new Vector2Int
+            //(
+            //    (int)(startTerrainLocalPOS.x / terrainData.size.x * alphamapWidth),
+            //    (int)(startTerrainLocalPOS.z / terrainData.size.z * alphamapHeight)
+            //);
+
+
+            //Vector3 terrainPos = terrain.transform.position;
+            //Vector3 terrainSize = terrain.terrainData.size;
+            //Vector2 terrainPointWorldPosition = new Vector2
+            // (
+            //     ((float)worldXPos / (terrain.terrainData.heightmapResolution - 1) * terrainSize.x + terrainPos.x) + 500 + 256,
+            //     (float)worldZPos / (terrain.terrainData.heightmapResolution - 1) * terrainSize.z + terrainPos.z + 500 + 256
+            // );
+
+
+            //int mapResolution = terrain.terrainData.heightmapResolution;
+            //Vector3 terrainPos = terrain.transform.position;
+            //Vector3 terrainSize = terrain.terrainData.size;
+
+
+            //Vector2 terrainPointWorldPosition = new Vector2
+            //(
+            //    (float)worldXPos / (mapResolution - 1) * terrainSize.x,// - terrainPos.x / 2,
+            //    (float)worldZPos / (mapResolution - 1) * terrainSize.z// - terrainPos.z / 2
+            //);
+
+
+
+
+            float mapHeight = terrain.SampleHeight(new Vector3(worldXPos, 0, worldZPos)) + terrain.transform.position.y;//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
+
+            //if (i == 0)
+            //{
+            //GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(terrainPointWorldPosition.x, mapHeight - 1.42f, terrainPointWorldPosition.y), new Quaternion());
+            GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(worldXPos, mapHeight/* - 1.42f*/, worldZPos), new Quaternion());
+            //}
+
+            Tiles[i].SetMapYPos(mapHeight);
         }
         return 0;
     }

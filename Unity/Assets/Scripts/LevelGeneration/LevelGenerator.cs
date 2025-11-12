@@ -627,7 +627,8 @@ public class LevelGenerator : MonoBehaviour
         if (DEBUG_loadInitialTerrain)
         {
             // fill heightMap
-            m_terrainGenerator.CreateInitalTerrain(ref heightMap, level.TileSpaceCacheRootSize);
+            Terrain terrain = m_terrainGenerator.CreateInitalTerrain(ref heightMap, level.TileSpaceCacheRootSize);
+            level.SetTerrain(terrain);
             level.SetTileHeights(heightMap);
         }
 
@@ -662,7 +663,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
+        //m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath); // TODO: uncomment this probably
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);

@@ -39,6 +39,10 @@ using Random = UnityEngine.Random;
 // Ver. 0.07: 10/11/2025: Samuel Hogan
 // + added int rootSize argument to CreateInitalTerrain and set to -1 by default, added check if a number is provided to avoid going out of bounds on an array
 //
+// Ver. 0.08: 12/11/2025: Samuel Hogan
+// + added LoadTerrain() function to CreateInitalTerrain() function
+//
+//
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -205,7 +209,7 @@ public class TerrainGenerator : MonoBehaviour
         }
         return null;
     }
-    public void CreateInitalTerrain(ref float[,] heightMap, int rootSize = -1)
+    public Terrain CreateInitalTerrain(ref float[,] heightMap, int rootSize = -1)
     {
 
         hillMultiplier = initialTerrainData.terrainScriptableObject.hillMultiplier;
@@ -218,8 +222,9 @@ public class TerrainGenerator : MonoBehaviour
         else
         {
             Debug.Log("TerrainGenerator: CreateInitalTerrain did not find terrainPrefab");
-            return;
+            return null;
         }
+        LoadTerrain();
         SProceduralData proceduralData = new SProceduralData();
         //*****CreateHillsAndBumpMap*****//
         proceduralData.initialHeight = 20f;
@@ -253,6 +258,7 @@ public class TerrainGenerator : MonoBehaviour
         currentTerrain.terrainData.SetHeights(0, 0, heightMap);
         currentTerrain.Flush();
         initialTerrainLoaded = true;
+        return currentTerrain;
     }
     void LoadTerrain()
     {
