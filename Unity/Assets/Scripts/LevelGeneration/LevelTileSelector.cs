@@ -149,7 +149,7 @@ public class LevelTileSelector : MonoBehaviour
             List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
 
             roomTilesDataList[0].Add(LT.CreateTileBoundary(levelTile));
-            rtg.Init(tile.biome, level.transform.position, roomTilesDataList, level.currentTerrain, forceObjectToSpawn, objectToSpawn);
+            rtg.Init(tile.biome, level.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn);
         }
 
         if (DEBUG_LOAD_TEST_LEVEL)
@@ -237,7 +237,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, level.currentTerrain, true);//true will make it not spawn any unique objects on the map
+            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true);//true will make it not spawn any unique objects on the map
         }
 
         return returnTileList;

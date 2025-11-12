@@ -77,7 +77,7 @@ public class Level : MonoBehaviour
 
     public int TileSpaceCacheRootSize;
 
-    Terrain terrain;
+    public Terrain terrain;
     public void SetTerrain(Terrain ter) { terrain = ter; }
 
     //public float tileScale = 1.0f;

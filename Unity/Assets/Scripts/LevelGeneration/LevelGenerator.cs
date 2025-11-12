@@ -606,13 +606,7 @@ public class LevelGenerator : MonoBehaviour
         }
 
 
-        for (int i = 0; i < level.Tiles.Count; i++)
-        {
-            level.Tiles[i].CorrectTileType();
-            level.Tiles[i].biome = currentBiome;
-            level.Tiles[i].TileScale = m_tileScale;
-            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
-        }
+        // initialize terrain if applicable
 
         // apply heightmap
         // generate a "dummy" terrain to use as a heightmap
@@ -622,15 +616,32 @@ public class LevelGenerator : MonoBehaviour
         //heightMap.Init(currentBiome, currentLevelType);
         float[,] heightMap = new float[level.TileSpaceCacheRootSize, level.TileSpaceCacheRootSize];
 
-        //heightMap[(level.TileSpaceCacheRootSize), (level.TileSpaceCacheRootSize)] = 1.5f;
-
         if (DEBUG_loadInitialTerrain)
         {
             // fill heightMap
             Terrain terrain = m_terrainGenerator.CreateInitalTerrain(ref heightMap, level.TileSpaceCacheRootSize);
             level.SetTerrain(terrain);
+        }
+
+
+
+            for (int i = 0; i < level.Tiles.Count; i++)
+        {
+            level.Tiles[i].CorrectTileType();
+            level.Tiles[i].biome = currentBiome;
+            level.Tiles[i].TileScale = m_tileScale;
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
+        }
+
+
+        //heightMap[(level.TileSpaceCacheRootSize), (level.TileSpaceCacheRootSize)] = 1.5f;
+
+        if (DEBUG_loadInitialTerrain)
+        {
             level.SetTileHeights(heightMap);
         }
+
+
 
         //m_terrainGenerator.yTerrainPOS = -1.42f;
 
