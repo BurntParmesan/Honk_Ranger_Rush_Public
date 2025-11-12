@@ -22,6 +22,7 @@ public class TutorialUI : MonoBehaviour
     private bool isActive = true;
     private bool tutorialsFinished = false;
     private bool usingKeyboard = true;
+    private bool changingTutorial = false;
 
     private Vector2 startingPosition;
     private UIDocument ControlsUI;
@@ -35,6 +36,14 @@ public class TutorialUI : MonoBehaviour
     private Button closeTutorial;
 
     private TutorialScriptableObject currentScriptableObject;
+
+    private void Start()
+    {
+        foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
+        {
+            obj.TutorialCompleted = false;
+        }
+    }
 
     void OnEnable()
     {
@@ -59,29 +68,29 @@ public class TutorialUI : MonoBehaviour
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
 
+            SetActive(true);
             SetControllerType();
             SetCurrentObject(GameManager.Instance.tutorialScriptableObjects[0]);
         }
 
-        SetActive(false);
-
-        foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
-        {
-            if (!obj.TutorialCompleted)
-                SetActive(true);
-        }
+        //foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
+        //{
+        //    if (!obj.TutorialCompleted)
+        //        SetActive(true);
+        //}
     }
     // Update is called once per frame
     void LateUpdate()
     {
-
-
-
         if (tutorialsFinished)
-            TutorialDisappear();
-
-        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
         {
+            DisableUI();
+            return;
+        }
+
+        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
+        {
+            changingTutorial = true;
             TutorialDisappear();
         }
 
@@ -106,41 +115,39 @@ public class TutorialUI : MonoBehaviour
     void IncrementTutorial()
     {
         if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+        {
             tutorialIndex++;
+        }
         else
         {
-            Debug.Log("tutorialDone");
             tutorialsFinished = true;
+            Debug.Log("TutorialDone");
         }
-
         currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
+        Invoke("TutorialAppear", 0.1f);
     }
 
     void TutorialAppear()
     {
-        if (tutorialsFinished)
-            IncrementTutorial();
-
         container.RemoveFromClassList("tutorialInvisible");
-        if (!tutorialsFinished)
-            container.AddToClassList("tutorialVisible");
+        container.AddToClassList("tutorialVisible");
+        changingTutorial = false;
     }
 
     void TutorialDisappear()
     {
         if (!tutorialsFinished)
-            Invoke("TutorialAppear", 1.0f);
-        else
-            Invoke("DisableUI", 1.0f);
+            Invoke("IncrementTutorial", 1.0f);
 
         container.RemoveFromClassList("tutorialVisible");
-        if (!tutorialsFinished)
-            container.AddToClassList("tutorialInvisible");
+        container.AddToClassList("tutorialInvisible");
     }
 
     void DisableUI()
     {
         Debug.Log("DisabledUI");
+        container.RemoveFromClassList("tutorialVisible");
+        container.AddToClassList("tutorialInvisible");
         SetActive(false);
     }
 
