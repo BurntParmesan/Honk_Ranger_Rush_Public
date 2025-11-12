@@ -15,7 +15,8 @@ using Unity.Properties;
 [NodeDescription(name: "UseAttack", story: "Uses selected [Attack]", category: "Action/Combat", id: "bfaf1aa1edf66fede07a0d58672f2fe9")]
 public partial class UseAttackAction : Action
 {
-    [SerializeReference] public BlackboardVariable<WeaponObject> Attack;
+    [SerializeReference] public BlackboardVariable<GameObject> Attack;
+    //[SerializeReference] public BlackboardVariable<WeaponObject> Attack;
 
     protected override Status OnStart()
     {
@@ -24,7 +25,8 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        Attack.Value.honkEntity.Use();
+        Attack.Value.GetComponent<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
+        //Attack.Value.honkEntity.Use();
         return Status.Success;
     }
 

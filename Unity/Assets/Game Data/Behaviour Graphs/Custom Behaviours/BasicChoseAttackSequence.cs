@@ -16,7 +16,8 @@ using Unity.Properties;
 public partial class ChoseAttackSequence : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-    [SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
+    [SerializeReference] public BlackboardVariable<GameObject> SelectedAttack;
+    //[SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
     [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
 
     private Inventory enemyAttacks;
@@ -59,7 +60,7 @@ public partial class ChoseAttackSequence : Action
                     }
             }
 
-            SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject as WeaponObject;
+            SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject.gameObject;
         }
         
         Attacks.Value = attack;

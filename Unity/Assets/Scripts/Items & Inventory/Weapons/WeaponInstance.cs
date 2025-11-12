@@ -295,6 +295,55 @@ public class WeaponInstance : ItemInstance
         //state = newState;
     }
 
+    public void UseWeapon(Vector3 colliderSize)
+    {
+        Collider[] hitObject = null;
+
+        //Center of attack checkbox
+        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
+            (weaponHolder.honkObject.transform.forward * colliderSize.z * 0.5f);
+
+        Vector3 halfExtents = colliderSize / 2;
+
+        hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
+
+        if ((damageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
+        {
+            (damageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);
+        }
+
+        if (hitObject == null) { return; }
+
+        HonkObject? validHit = null;
+
+        //Returns all colliders in range, we filter for hit entities and send damage data
+        foreach (Collider hit in hitObject)
+        {
+            if (hit.gameObject != weaponHolder.honkObject.gameObject)
+            {
+                if (hit.gameObject == this.honkObject)
+                {
+                    continue;
+                }
+
+                validHit = hit.gameObject.GetComponent<HonkObject>();
+
+                if (validHit && weaponHolder.honkObject.honkEntity is EnemyInstance)
+                {
+                    if (validHit.honkEntity is PlayerInstance)
+                    {
+                        validHit.honkEntity.ReceiveAttack(damageData);
+                    }
+                }
+
+                else if (validHit)
+                {
+                    validHit.honkEntity.ReceiveAttack(damageData);
+                }
+            }
+        }
+    }
+
     public override void Use(GameObject target = null)
     {
         //Debug.Log("Use()");

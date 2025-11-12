@@ -176,11 +176,14 @@ public class InventorySlot
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
-        }
 
-        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
-        //equippedWeapon.weaponHolder = myHand.honkEntity;
-        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
+            if(itemInstance as WeaponInstance != null)
+            {
+                WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+                equippedWeapon.weaponHolder = myHand.honkEntity;
+                equippedWeapon.honkObject.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
+            }
+        }
     }
 
     //Destroy everything in the player's hand, includng this item's world object
