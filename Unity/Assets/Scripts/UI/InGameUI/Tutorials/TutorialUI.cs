@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -19,7 +20,7 @@ public class TutorialUI : MonoBehaviour
     private int tutorialIndex = 0;
 
     private bool isActive = true;
-    private bool tutorialsFinished;
+    private bool tutorialsFinished = false;
     private bool usingKeyboard = true;
 
     private Vector2 startingPosition;
@@ -58,14 +59,24 @@ public class TutorialUI : MonoBehaviour
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
 
-            SetActive(true);
             SetControllerType();
             SetCurrentObject(GameManager.Instance.tutorialScriptableObjects[0]);
+        }
+
+        SetActive(false);
+
+        foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
+        {
+            if (!obj.TutorialCompleted)
+                SetActive(true);
         }
     }
     // Update is called once per frame
     void LateUpdate()
     {
+
+
+
         if (tutorialsFinished)
             TutorialDisappear();
 
@@ -92,26 +103,45 @@ public class TutorialUI : MonoBehaviour
         }
     }
 
-    void CloseCurrentTutorial(ClickEvent clickEvent)
+    void IncrementTutorial()
     {
-        TutorialDisappear();
+        if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+            tutorialIndex++;
+        else
+        {
+            Debug.Log("tutorialDone");
+            tutorialsFinished = true;
+        }
+
+        currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
     }
 
     void TutorialAppear()
     {
+        if (tutorialsFinished)
+            IncrementTutorial();
+
         container.RemoveFromClassList("tutorialInvisible");
-        container.AddToClassList("tutorialVisible");
+        if (!tutorialsFinished)
+            container.AddToClassList("tutorialVisible");
     }
 
     void TutorialDisappear()
     {
-        if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count)
-            tutorialIndex++;
-        currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
-        Invoke("TutorialAppear", 1.0f);
+        if (!tutorialsFinished)
+            Invoke("TutorialAppear", 1.0f);
+        else
+            Invoke("DisableUI", 1.0f);
 
         container.RemoveFromClassList("tutorialVisible");
-        container.AddToClassList("tutorialInvisible");
+        if (!tutorialsFinished)
+            container.AddToClassList("tutorialInvisible");
+    }
+
+    void DisableUI()
+    {
+        Debug.Log("DisabledUI");
+        SetActive(false);
     }
 
     public void SetCurrentObject(TutorialScriptableObject tutorial)
