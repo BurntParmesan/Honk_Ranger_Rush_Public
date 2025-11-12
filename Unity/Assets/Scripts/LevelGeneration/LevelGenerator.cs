@@ -602,7 +602,11 @@ public class LevelGenerator : MonoBehaviour
             m_tileScale = new Vector3(1, 1, 1);
         }
 
-
+        // apply heightmap
+        m_terrainGenerator.yTerrainPOS = -1.42f;
+        float[,] test = new float[513, 513];
+        if (DEBUG_loadInitialTerrain)
+            level.currentTerrain = m_terrainGenerator.CreateInitalTerrain(ref test);
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
@@ -611,16 +615,12 @@ public class LevelGenerator : MonoBehaviour
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
-        // apply heightmap
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        float[,] test = new float[513, 513];
-        if(DEBUG_loadInitialTerrain)
-            m_terrainGenerator.CreateInitalTerrain(ref test);
+        
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
         m_terrainGenerator.yTerrainPOS = -1.42f;
-        m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
+        //level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);

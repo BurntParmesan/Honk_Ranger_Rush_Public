@@ -70,7 +70,7 @@ public class Level : MonoBehaviour
     //public float tileScale = 1.0f;
 
     //int tileSize = 6;
-
+    public Terrain currentTerrain;
     public void InitializeLevel(int tileCount)
     {
         //Tiles = new LevelTile[tileCount];

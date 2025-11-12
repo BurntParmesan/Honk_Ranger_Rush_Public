@@ -139,13 +139,13 @@ public class TerrainGenerator : MonoBehaviour
     public bool initialTerrainLoaded = false;
     
 
-    public void Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
+    public Terrain Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
         TerrainScriptableObject data = SelectTerrainScriptableObject(biome, nodeType);
         if (data == null)
         {
             Debug.Log("TerrainGenerator: did not find TerrainScriptableObject");
-            return;
+            return null;
         }
         terrainLayerList.Clear();
         terrainLayerList.AddRange(data.terrainLayersData);
@@ -179,6 +179,8 @@ public class TerrainGenerator : MonoBehaviour
         //initialTerrainLoaded = false;//TESTING
         if (loadTerrain)
             ChooseProcedureForLevelType();
+
+        return currentTerrain;
     }
     TerrainScriptableObject SelectTerrainScriptableObject(EBiome biome, ENodeType nodeType)
     {
@@ -196,7 +198,7 @@ public class TerrainGenerator : MonoBehaviour
         }
         return null;
     }
-    public void CreateInitalTerrain(ref float[,] heightMap)
+    public Terrain CreateInitalTerrain(ref float[,] heightMap)
     {
 
         hillMultiplier = initialTerrainData.terrainScriptableObject.hillMultiplier;
@@ -209,10 +211,12 @@ public class TerrainGenerator : MonoBehaviour
         else
         {
             Debug.Log("TerrainGenerator: CreateInitalTerrain did not find terrainPrefab");
-            return;
+            return null;
         }
+        LoadTerrain();
         SProceduralData proceduralData = new SProceduralData();
         //*****CreateHillsAndBumpMap*****//
+        float[,] heightMap2 = new float[mapResolution, mapResolution];
         proceduralData.initialHeight = 20f;
         //offset to randomize perline noise seed
         proceduralData.offsetX = Random.Range(0f, 100f);
@@ -224,12 +228,13 @@ public class TerrainGenerator : MonoBehaviour
             {
                 proceduralData.x = x;
                 proceduralData.y = y;
-                CreateHillsAndBumpMap(ref heightMap, proceduralData, true);
+                CreateHillsAndBumpMap(ref heightMap2, proceduralData, true);
             }
         }
-        currentTerrain.terrainData.SetHeights(0, 0, heightMap);
+        currentTerrain.terrainData.SetHeights(0, 0, heightMap2);
         currentTerrain.Flush();
         initialTerrainLoaded = true;
+        return currentTerrain;
     }
     void LoadTerrain()
     {
