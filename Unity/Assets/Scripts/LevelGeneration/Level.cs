@@ -232,65 +232,29 @@ public class Level : MonoBehaviour
         return CachePosition(x, y);
     }
 
-    public int SetTileHeights(float[,] heightMap)
+    public int SetTileHeights()
     {
         //int increment = (TileSpaceCacheRootSize / 2);
         float tileSize = Tiles[0].TileSize; //TODO this needs more testing
 
-        float tileScale = 1.0f;
+    
 
-        float Offset = tileSize * TileSpaceCacheRootSize * tileScale / 2; // truncating is intentional
+        float Offset = tileSize * TileSpaceCacheRootSize * Tiles[0].TileScale.x / 2; // truncating is intentional
 
         for (int i = 0; i < Tiles.Count; i++)
         {
             int xPos = Tiles[i].GetMapXPos();
             int zPos = Tiles[i].GetMapZPos();
 
-            int worldXPos = (int)((xPos * tileSize * tileScale) - Offset)/* - 250*/;
-            int worldZPos = (int)((zPos * tileSize * tileScale) - Offset)/* - 250*/;
-
-            //TerrainData terrainData = terrain.terrainData;
-            //int alphamapWidth = terrainData.alphamapWidth;
-            //int alphamapHeight = terrainData.alphamapHeight;
-
-            //Vector3 startTerrainLocalPOS = terrain.transform.InverseTransformPoint(new Vector3(worldXPos, 0, worldZPos));
-            //Vector2Int startPOS = new Vector2Int
-            //(
-            //    (int)(startTerrainLocalPOS.x / terrainData.size.x * alphamapWidth),
-            //    (int)(startTerrainLocalPOS.z / terrainData.size.z * alphamapHeight)
-            //);
-
-
-            //Vector3 terrainPos = terrain.transform.position;
-            //Vector3 terrainSize = terrain.terrainData.size;
-            //Vector2 terrainPointWorldPosition = new Vector2
-            // (
-            //     ((float)worldXPos / (terrain.terrainData.heightmapResolution - 1) * terrainSize.x + terrainPos.x) + 500 + 256,
-            //     (float)worldZPos / (terrain.terrainData.heightmapResolution - 1) * terrainSize.z + terrainPos.z + 500 + 256
-            // );
-
-
-            //int mapResolution = terrain.terrainData.heightmapResolution;
-            //Vector3 terrainPos = terrain.transform.position;
-            //Vector3 terrainSize = terrain.terrainData.size;
-
-
-            //Vector2 terrainPointWorldPosition = new Vector2
-            //(
-            //    (float)worldXPos / (mapResolution - 1) * terrainSize.x,// - terrainPos.x / 2,
-            //    (float)worldZPos / (mapResolution - 1) * terrainSize.z// - terrainPos.z / 2
-            //);
-
-
+            int worldXPos = (int)((xPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
+            int worldZPos = (int)((zPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
 
 
             float mapHeight = terrain.SampleHeight(new Vector3(worldXPos, 0, worldZPos)) + terrain.transform.position.y;//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
 
-            //if (i == 0)
-            //{
-            //GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(terrainPointWorldPosition.x, mapHeight - 1.42f, terrainPointWorldPosition.y), new Quaternion());
+           
             GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(worldXPos, mapHeight/* - 1.42f*/, worldZPos), new Quaternion());
-            //}
+
 
             Tiles[i].SetMapYPos(mapHeight);
         }

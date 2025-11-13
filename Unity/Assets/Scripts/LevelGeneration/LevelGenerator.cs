@@ -604,54 +604,42 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = new Vector3(1, 1, 1);
         }
-/*
-       // apply heightmap
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        float[,] test = new float[513, 513];
-        if (DEBUG_loadInitialTerrain)
-            level.currentTerrain = m_terrainGenerator.CreateInitalTerrain(ref test);
         for (int i = 0; i < level.Tiles.Count; i++)
-
-*/
-        // initialize terrain if applicable
-
-        // apply heightmap
-        // generate a "dummy" terrain to use as a heightmap
-
-        //TerrainGenerator heightMap = new TerrainGenerator();
-        //heightMap.Init(currentBiome, currentLevelType);
-        float[,] heightMap = new float[level.TileSpaceCacheRootSize, level.TileSpaceCacheRootSize];
-
+        {
+            level.Tiles[i].CorrectTileType();
+            level.Tiles[i].biome = currentBiome;
+            level.Tiles[i].TileScale = m_tileScale;
+        }
+        
+        //Terrain
+        m_terrainGenerator.yTerrainPOS = -1.42f;
         if (DEBUG_loadInitialTerrain)
         {
-            // fill heightMap
             Terrain terrain = m_terrainGenerator.CreateInitalTerrain();
             level.SetTerrain(terrain);
         }
 
         for (int i = 0; i < level.Tiles.Count; i++)
         {
-            level.Tiles[i].CorrectTileType();
-            level.Tiles[i].biome = currentBiome;
-            level.Tiles[i].TileScale = m_tileScale;
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
         if (DEBUG_loadInitialTerrain)
         {
-            level.SetTileHeights(heightMap);
+            //level.SetTileHeights();
         }
-
-        //m_terrainGenerator.yTerrainPOS = -1.42f;
 
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
-        //Generate terrain
-        m_terrainGenerator.yTerrainPOS = -1.42f;
+        foreach (var tile in level.Tiles)
+        {
+            TileSelector.CallTileGenerator(tile.gameObject);
+        }
+        
 
+        //Generate terrain
         //level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
- 
-        //m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath); // TODO: uncomment this probably
+
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);

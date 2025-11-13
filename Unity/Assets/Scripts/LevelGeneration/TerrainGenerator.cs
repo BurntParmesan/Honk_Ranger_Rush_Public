@@ -229,7 +229,9 @@ public class TerrainGenerator : MonoBehaviour
         LoadTerrain();
         SProceduralData proceduralData = new SProceduralData();
         //*****CreateHillsAndBumpMap*****//
-        float[,] heightMap2 = new float[mapResolution, mapResolution];
+        TerrainData terrainData = currentTerrain.terrainData;
+        mapResolution = terrainData.heightmapResolution;
+        float[,] heightMap = new float[mapResolution, mapResolution];
         proceduralData.initialHeight = 20f;
         //offset to randomize perline noise seed
         proceduralData.offsetX = Random.Range(0f, 100f);
@@ -237,9 +239,6 @@ public class TerrainGenerator : MonoBehaviour
 
         for (int y = 0; y < mapResolution; y++)
         {
-            proceduralData.x = x;
-            proceduralData.y = y;
-            CreateHillsAndBumpMap(ref heightMap2, proceduralData, true);
             for (int x = 0; x < mapResolution; x++)
             {
                 proceduralData.x = x;
@@ -248,7 +247,7 @@ public class TerrainGenerator : MonoBehaviour
             }
         }
   
-        currentTerrain.terrainData.SetHeights(0, 0, heightMap2);
+        currentTerrain.terrainData.SetHeights(0, 0, heightMap);
         currentTerrain.Flush();
         initialTerrainLoaded = true;
         return currentTerrain;
