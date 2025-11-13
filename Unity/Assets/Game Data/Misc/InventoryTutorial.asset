@@ -15,8 +15,10 @@ MonoBehaviour:
   WidgetWidth: 200
   WidgetHeight: 200
   TutorialTitle: Inventory
-  TutorialKeyboardText: Press I to open the inventory.
+  TutorialKeyboardText: Press {0} to open the inventory.
   TutorialControllerText: Press the top face button to open the inventory.
+  InputActionTexts:
+  - OpenInventory
   KeyboardImage: {fileID: 1783522202, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   ControllerImage: {fileID: 1961285541, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   TutorialCompleted: 0

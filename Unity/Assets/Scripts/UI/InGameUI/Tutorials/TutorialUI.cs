@@ -28,7 +28,7 @@ public class TutorialUI : MonoBehaviour
     private UIDocument ControlsUI;
     private VisualElement container;
     private VisualElement bodyContainer;
-    private VisualElement sprite;
+    //private VisualElement sprite;
 
     private Label TitleText;
     private Label BodyText;
@@ -63,7 +63,7 @@ public class TutorialUI : MonoBehaviour
             container.dataSource = this;
             startingPosition = container.transform.position;
             bodyContainer = container.Q("BodyContainer");
-            sprite = container.Q("TutorialImage");
+            //sprite = container.Q("TutorialImage");
 
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
@@ -130,7 +130,7 @@ public class TutorialUI : MonoBehaviour
                 break;
             }
         }
-       
+
         currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
         Invoke("TutorialAppear", 0.1f);
     }
@@ -171,19 +171,64 @@ public class TutorialUI : MonoBehaviour
 
         TitleText.text = currentScriptableObject.TutorialTitle;
 
-        if (usingKeyboard)
+        if (currentScriptableObject.InputActionTexts.Count <= 1)
         {
-            BodyText.text = currentScriptableObject.TutorialKeyboardText;
-            sprite.style.backgroundImage = new StyleBackground(currentScriptableObject.KeyboardImage);
+            string keyBind = GetKeybind(currentScriptableObject.InputActionTexts[0]);
+
+            if (usingKeyboard)
+            {
+                BodyText.text = string.Format(currentScriptableObject.TutorialKeyboardText, keyBind);
+            }
+            else
+            {
+                BodyText.text = string.Format(currentScriptableObject.TutorialControllerText, keyBind);
+            }
         }
-        else
+        else if (currentScriptableObject.InputActionTexts.Count == 2)
         {
-            BodyText.text = currentScriptableObject.TutorialControllerText;
-            sprite.style.backgroundImage = new StyleBackground(currentScriptableObject.ControllerImage);
+            string keyBind = GetKeybind(currentScriptableObject.InputActionTexts[0]);
+            string keyBind2 = GetKeybind(currentScriptableObject.InputActionTexts[1]);
+
+            if (usingKeyboard)
+            {
+                BodyText.text = string.Format(currentScriptableObject.TutorialKeyboardText, keyBind, keyBind2);
+            }
+            else
+            {
+                BodyText.text = string.Format(currentScriptableObject.TutorialControllerText, keyBind, keyBind2);
+            }
+
         }
 
-        sprite.style.unityBackgroundImageTintColor = Color.black;
-        //TutorialAppear();
+        //sprite.style.unityBackgroundImageTintColor = Color.black;
+    }
+
+    public string GetKeybind(string inputAction)
+    {
+        if (inputAction == "")
+            return "";
+
+        if (GameManager.Instance.PlayerInstance != null)
+        {
+            if (GameManager.Instance.PlayerInstance?.honkObject?.controls != null)
+            {
+                var controls = GameManager.Instance.PlayerInstance.honkObject.controls;
+                var InteractAction = controls.asset[inputAction];
+                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(GameManager.Instance.GetPlayer.controllerType.ToString()));
+                if (InteractAction != null)
+                {
+                    string deviceLayout = "";
+                    string controlPath = "";
+                    var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+                    if (controlPath != null)
+                    {
+                        string text = $"<sprite name=\"{controlPath}\" tint=1>";
+                        return text;
+                    }
+                }
+            }
+        }
+        return "";
     }
 
     //ripped from the UI controller
