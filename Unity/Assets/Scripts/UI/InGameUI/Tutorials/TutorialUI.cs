@@ -114,15 +114,23 @@ public class TutorialUI : MonoBehaviour
 
     void IncrementTutorial()
     {
-        if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+        while (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
         {
-            tutorialIndex++;
+            if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+            {
+                if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex++].TutorialCompleted)
+                    continue;
+                else
+                    break;
+            }
+            else
+            {
+                tutorialsFinished = true;
+                Debug.Log("TutorialDone");
+                break;
+            }
         }
-        else
-        {
-            tutorialsFinished = true;
-            Debug.Log("TutorialDone");
-        }
+       
         currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
         Invoke("TutorialAppear", 0.1f);
     }
