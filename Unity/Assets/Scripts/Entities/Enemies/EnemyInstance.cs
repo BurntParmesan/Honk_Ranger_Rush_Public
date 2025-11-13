@@ -40,7 +40,7 @@ public class EnemyInstance : HonkInstance
     public override void InitInventory()
     {
         //Initialize the inventory based on how many attacks we have
-        base.inventory = new Inventory(myDefinition.attacks.Count);
+        base.inventory = new Inventory(myDefinition.attacks.Count);        
     }
 
     ///                 Additional Enemy Data           ///

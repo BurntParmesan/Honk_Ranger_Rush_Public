@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using AudioEnums;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -116,6 +117,7 @@ public class MainMenu_Ui : MonoBehaviour
 
         //Initializing Animations
         AddAnimations();
+
     }
     //https://www.youtube.com/watch?v=uT6xzj6CWIc
     //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
@@ -155,6 +157,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void OpenClassSelector(ClickEvent evt) //play button
     {
+        AudioManager.AudioInstance.StopMusic(true);
         ToggleOnScreenAnimation();
     }
     private void CloseClassSelector(ClickEvent evt)

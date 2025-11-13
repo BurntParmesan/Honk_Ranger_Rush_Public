@@ -73,6 +73,9 @@
 // Ver 0.1.6: 31/10/2025: Felix Turgeon
 // +Moved creation of playerInventory to be above the class creation
 
+// Ver 0.1.7: 06/11/2025: Thomas Rozon
+// + Removed AssignWeaponHolder
+
 using UnityEngine;
 using System;
 
@@ -128,10 +131,10 @@ public class PlayerInstance : HonkInstance
     {
         //Initialize the inventory
         base.inventory = new Inventory();
-        this.playerInventory.slotA = new InventorySlot();
-        this.playerInventory.slotB = new InventorySlot();
-        this.playerInventory.slotStamina = new InventorySlot(8);
-        this.playerInventory.slotHealth = new InventorySlot(8);
+        this.playerInventory.slotA = new InventorySlot(this);
+        this.playerInventory.slotB = new InventorySlot(this);
+        this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth = new InventorySlot(this, 8);
     }
 
     //Override the Die method in base class
@@ -152,17 +155,9 @@ public class PlayerInstance : HonkInstance
     public void SetPrimaryEquipped(ItemInstance primary)
     {
         primaryEquipped = primary;
-        if (primaryEquipped is WeaponInstance)
-        {
-            (primaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
     public void SetSecondaryEquipped(ItemInstance secondary)
     {
         secondaryEquipped = secondary;
-        if (secondaryEquipped is WeaponInstance)
-        {
-            (secondaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
 }
