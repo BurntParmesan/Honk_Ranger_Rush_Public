@@ -111,6 +111,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.28: 12/11/2025: Felix Turgeon
 // + Added call to unpause game when quitting to menu
+//
+// Ver 0.29: 13/11/2025: Felix Turgeon
+// + Added ability to swap pages using controller bumpers
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -285,6 +288,9 @@ public class GameUIController : MonoBehaviour
 
     public void OnInventoryTabClicked()
     {
+        if (!OptionsMenuController.isActive)
+        {
+
         if (!IsInventoryOpen)
         {
             OpenSideMenu();
@@ -306,6 +312,7 @@ public class GameUIController : MonoBehaviour
             }
         }
         CheckIfShouldBePaused();
+        }
 
     }
     public void OnStatusTabClicked()
@@ -602,6 +609,7 @@ public class GameUIController : MonoBehaviour
         {
             InventoryPageLeft.RemoveFromClassList("PageInactive");
             InventoryPageLeft.AddToClassList("PageActive");
+            InventoryPageLeft.Focus();
         }).ExecuteLater(delayTime);
         InventoryPageRight.schedule.Execute(() =>
         {
@@ -634,6 +642,7 @@ public class GameUIController : MonoBehaviour
         {
             StatusPageLeft.RemoveFromClassList("PageInactive");
             StatusPageLeft.AddToClassList("PageActive");
+            StatusPageLeft.Focus();
         }).ExecuteLater(delayTime);
 
         StatusPageRight.schedule.Execute(() =>
@@ -668,7 +677,10 @@ public class GameUIController : MonoBehaviour
             PausePageRight.RemoveFromClassList("PageInactive");
             PausePageRight.AddToClassList("PageActive");
         }).ExecuteLater(delayTime / 2);
-
+        PausePageRight.schedule.Execute(() =>
+        {
+            PausePageRight.Q("OptionsButton").Focus();
+        }).ExecuteLater((delayTime)+1);
         ActivePage = SideMenuPages.Pause;
     }
     public void HidePausePage()
@@ -970,4 +982,43 @@ public class GameUIController : MonoBehaviour
         OptionsMenuController?.SetActive(true);
     }
 
+    public void SwapTab(float direction)
+    {
+        Debug.Log(direction);
+        if(GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller)
+        {
+            if (IsInventoryOpen)
+            {
+                if(direction < 0.0f)
+                {
+                    switch (ActivePage)
+                    {
+                        case SideMenuPages.Pause:
+                            OnStatusTabClicked();
+                            break;
+                        case SideMenuPages.Inventory:
+                            OnPauseTabClicked();
+                            break;
+                        case SideMenuPages.Status:
+                            OnInventoryTabClicked();
+                            break;
+                    }
+                } else if(direction > 0.0f)
+                {
+                    switch (ActivePage)
+                    {
+                        case SideMenuPages.Pause:
+                            OnInventoryTabClicked();
+                            break;
+                        case SideMenuPages.Inventory:
+                            OnStatusTabClicked();
+                            break;
+                        case SideMenuPages.Status:
+                            OnPauseTabClicked();
+                            break;
+                    }
+                }
+            }
+        }
+    }
 }

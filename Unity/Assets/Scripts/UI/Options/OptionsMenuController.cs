@@ -1,5 +1,6 @@
 using HonkSettings;
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static HonkSettings.RuntimeGameSettings;
@@ -9,7 +10,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.01: 12/11/2025: Felix Turgeon
 // + added several manual bindings, as the editor ones weren't working
-
+//
+// Ver 0.02: 13/11/2025: Felix Turgeon
+// + added navigation event handling, for controller supports
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -23,9 +26,25 @@ public class OptionsMenuController : MonoBehaviour
         {
             container = OptionsUI.rootVisualElement.Q("ScaleContainer");
             ((Button)container.Q("GraphicsButton")).clicked += delegate { OnGraphicsButtonPressed(); };
+            ((Button)container.Q("GraphicsButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnGraphicsButtonPressed(); });
+            ((Button)container.Q("GraphicsButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+            ((Button)container.Q("GraphicsButton")).RegisterCallback<FocusEvent>(delegate { OnGraphicsButtonFocus(); });
+
             ((Button)container.Q("AudioButton")).clicked += delegate { OnAudioButtonPressed(); };
+            ((Button)container.Q("AudioButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAudioButtonPressed(); });
+            ((Button)container.Q("AudioButton")).RegisterCallback<FocusEvent>(delegate { OnAudioButtonFocus(); });
+            ((Button)container.Q("AudioButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
             ((Button)container.Q("DifficultyButton")).clicked += delegate { OnDifficultyButtonPressed(); };
+            ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnDifficultyButtonPressed(); });
+            ((Button)container.Q("DifficultyButton")).RegisterCallback<FocusEvent>(delegate { OnDifficultyButtonFocus(); });
+            ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
             ((Button)container.Q("AccessibliltyButton")).clicked += delegate { OnAccessibilityButtonPressed(); };
+            ((Button)container.Q("AccessibliltyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAccessibilityButtonPressed(); });
+            ((Button)container.Q("AccessibliltyButton")).RegisterCallback<FocusEvent>(delegate { OnAccessibilityButtonFocus(); });
+            ((Button)container.Q("AccessibliltyButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
             ((Button)container.Q("CancelButton")).clicked += delegate { CloseMenu(); };
             ((Button)container.Q("SaveButton")).clicked += delegate { CloseMenu(true); };
             container.dataSource = mySettings;
@@ -59,6 +78,24 @@ public class OptionsMenuController : MonoBehaviour
             {
                 mySettings.DisplayMode = (HonkSettings.RuntimeGameSettings.EDisplayMode)evt.newValue;
             });
+            
+            
+            foreach(VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
+            {
+                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("GraphicsButton").Focus(); });
+            }
+            foreach (VisualElement v in container.Q("AudioSettingsList").Query("List").ToList())
+            {
+                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AudioButton").Focus(); });
+            }
+            foreach (VisualElement v in container.Q("DifficultySettingsList").Query("List").ToList())
+            {
+                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("DifficultyButton").Focus(); });
+            }
+            foreach (VisualElement v in container.Q("AccessibilitySettingsList").Query("List").ToList())
+            {
+                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AccessibliltyButton").Focus(); });
+            }
             SetActive(false);
         }
     }
@@ -96,6 +133,8 @@ public class OptionsMenuController : MonoBehaviour
                 }
                     container.AddToClassList("Active");
                 ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
+                ((Button)container.Q("GraphicsButton")).Focus();
+
             }
             else
             {
@@ -104,38 +143,51 @@ public class OptionsMenuController : MonoBehaviour
         }
     }
 
-    void OnGraphicsButtonPressed()
+    void OnGraphicsButtonFocus()
     {
         container.Q("GraphicsSettingsList").AddToClassList("ActiveCategory");
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
     }
+    void OnGraphicsButtonPressed()
+    {
+        container.Q("GraphicsSettingsList").Q("List").Children().First().Focus();
+    }
 
-    void OnAudioButtonPressed()
+    void OnAudioButtonFocus()
     {
         container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AudioSettingsList").AddToClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
     }
-
-    void OnDifficultyButtonPressed()
+    void OnAudioButtonPressed()
+    {
+        container.Q("AudioSettingsList").Q("List").Children().First().Focus();
+    }
+    void OnDifficultyButtonFocus()
     {
         container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").AddToClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
     }
-
-    void OnAccessibilityButtonPressed()
+    void OnDifficultyButtonPressed()
+    {
+        //container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
+    }
+    void OnAccessibilityButtonFocus()
     {
         container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").AddToClassList("ActiveCategory");
     }
-
+    void OnAccessibilityButtonPressed()
+    {
+        container.Q("AccessibilitySettingsList").Q("List").Children().First().Focus();
+    }
     void CloseMenu(bool saveSettings = false)
     {
         //apply changes, do you need to apply changes?
