@@ -2,12 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
-using UnityEngine.UIElements;
-using static UnityEditor.PlayerSettings;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -1037,7 +1033,8 @@ public class TileGenerator : MonoBehaviour
         foreach (var direction in directionList)
         {
             data.tileBoundaryDictionary[direction] = boundSpline;
-            cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
+            if(data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab.Count>0 && data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0] != null)
+                cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
         }
         if (capStart && cornerCapPrefab!=null)
         {

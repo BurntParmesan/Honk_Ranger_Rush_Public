@@ -207,15 +207,24 @@
 // Ver 0.1.11: 03/11/2025: Felix Turgeon
 // +Added check to equip what's in slotA at spawn if it's occupied
 //
-// Ver 0.1.12: 06/11/2025: Thomas Rozon
+// Ver 0.1.12: 04/11/2025: Patrick McLaren
+// + Added audio source and listener for player SFX
+//
+// Ver 0.1.13: 06/11/2025: Thomas Rozon
 // + Now assigning honkEntity
-
-// Ver 0.1.9: 30/10/2025: Daniel Azevedo
+//
+// Ver 0.1.13: 30/10/2025: Daniel Azevedo
 // +Merged RefreshItemInteraction functions into one
 // +Refactored RefreshItemInteraction function so that it's not one nested if statement
 // +Removed nested if statements and refactored OnInteract()
 // +Fixed item duplication glitch when collecting items
-
+//
+// Ver 0.1.14: 03/11/2025: Felix Turgeon
+// +Added call to SetPrimaryEquipped if something is in slot A
+//
+// Ver 0.1.15: 08/11/2025: Filipe Botelho
+// + moved moveVector from update to fixedupdate to match camera fixedupdate
+//
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -298,12 +307,21 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
     VFXConnector vfxConnector;
 
+    //TEMP 
+    public float Stamina { get { return stamina; } set { stamina = value; } }
+    private float stamina = 100.0f;
+    private float speedPercentage = 1.0f;
+
+
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
+
+    ///                 Variables - Audio               ///
+    public AudioSource playerAudioSource;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -350,6 +368,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerHand = gameObject.GetComponentInChildren<Hand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
+        playerAudioSource = GetComponent<AudioSource>();
 
         //Initialize everything
         honkEntity.inventory.Init(this.honkEntity);
@@ -358,10 +377,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
 
+        //Spawn Class Object 
+        honkEntity.playerClass.SpawnClassObject(this);
+
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(playerHand);
+            honkEntity.SetPrimaryEquipped(honkEntity.playerInventory.slotA.StoredItem());
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
@@ -388,7 +411,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         CallHoldableButtonActions();
-        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
+        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
         {
@@ -401,7 +424,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (myCameraController == null)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
         playerVelocity = playerRigidbody.linearVelocity;
 
         // Check Ground Info
@@ -468,7 +491,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
 
             moveAccel *= GroundMoveAccel;
-            localVelocity += moveAccel * Time.fixedDeltaTime;
+            localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
             localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
             playerVelocity = localVelocity;
         }
@@ -545,24 +568,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
     }
 
-    public void OnDash(InputAction.CallbackContext context)
+    public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
         {
+            honkEntity.playerClass.EndAbility();
             return;
         }
-        if (!context.ReadValueAsButton())
-            return;
 
         if (context.performed)
         {
             honkEntity.playerClass.UseAbility();
         }
-    }
-
-    public void OnShield(InputAction.CallbackContext context)
-    {
-        holdingShield = context.ReadValueAsButton();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -911,6 +928,24 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
     }
+    //TEMP DRAIN STAMINA FUNCTION
+    public void DrainStamina(float amount)
+    {
+        stamina -= amount;
+
+        if (stamina <= 0)
+        {
+            Debug.Log("Stamina ran out");
+            //stamina = 100.0f;
+        }
+    }
+
+    public void SlowPlayer(float slowAmount = 1.0f)
+    {
+        speedPercentage = slowAmount;
+    }
+
+
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///

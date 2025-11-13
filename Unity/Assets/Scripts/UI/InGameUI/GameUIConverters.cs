@@ -15,10 +15,15 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.03: 26/10/2025: Michael Vogl
 // +Replaced GetHealth and GetMaxHealth with entityStats.whatever
+//
+// Ver. 0.04: 07/11/2025: Felix Turgeon
+// +Added build specific attribute for coverters
 public class GameUIConverters
 {
 #if UNITY_EDITOR
     [InitializeOnLoadMethod]
+#else
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 #endif
     public static void InitConverters()
     {
