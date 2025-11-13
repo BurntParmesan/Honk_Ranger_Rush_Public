@@ -316,6 +316,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
+    public TutorialUI tutorialUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
@@ -519,6 +520,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
         }
         movementInput = context.ReadValue<Vector2>();
+
+        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -546,7 +549,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (playerUI != null)
         {
             playerUI.OnSlotA(context);
+            
         }
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -566,6 +571,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             playerUI.OnSlotB(context);
         }
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
     public void OnAbility(InputAction.CallbackContext context)
@@ -580,6 +586,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerClass.UseAbility();
         }
+        GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -602,6 +609,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 playerUI.ToggleInventory();
             }
         }
+        GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -641,7 +649,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         if (myCameraController != null)
+        {
             myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
+        }
+
     }
 
     public void OnAim(InputAction.CallbackContext context)

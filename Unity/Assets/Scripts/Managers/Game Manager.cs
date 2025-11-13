@@ -154,6 +154,10 @@ public class GameManager : MonoBehaviour
     public Options_Ui optionsUI;
 
 
+    //Tutorials
+    [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
+    public List<TutorialScriptableObject> tutorialScriptableObjects;
+    public bool disableTutorials;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
