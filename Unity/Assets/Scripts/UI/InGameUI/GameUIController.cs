@@ -108,7 +108,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.27: 10/11/2025: Felix Turgeon
 // + Added functionality to manage Options UI
-
+//
+// Ver 0.28: 12/11/2025: Felix Turgeon
+// + Added call to unpause game when quitting to menu
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -251,6 +253,7 @@ public class GameUIController : MonoBehaviour
 
             ((Button)PausePageRight.Q("QuitButton")).clicked += delegate
             {
+                GameManager.Instance.UnpauseGame();
                 GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
             };
             UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");

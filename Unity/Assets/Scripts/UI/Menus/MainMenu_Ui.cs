@@ -35,6 +35,8 @@ using UnityEngine.UIElements;
 // 2/11/2025: Filipe Botelho
 // + Destory map if found to create a new one in the manager
 //
+// 12/11/2025: Felix Turgeon
+// + Added reference to new options screen
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -69,11 +71,14 @@ public class MainMenu_Ui : MonoBehaviour
     public PlayerClassScriptableObject ShieldPreset;
     public PlayerClassScriptableObject StealthPreset;
     public PlayerClassScriptableObject ParryPreset;
+    //options UI
+    private OptionsMenuController OptionsMenuController;
 
     void Start()
     {
         //Register Doc
         mainMenuDoc = GetComponent<UIDocument>();
+        OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
 
         //Registering Buttons
 
@@ -96,6 +101,7 @@ public class MainMenu_Ui : MonoBehaviour
         class4Button.RegisterCallback<ClickEvent>(Class4Select);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
+        optionsButton.RegisterCallback<ClickEvent>(ShowOptionsPanel);
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
@@ -205,7 +211,10 @@ public class MainMenu_Ui : MonoBehaviour
         GameManager.Instance.currentPlayerClass = ParryPreset;
         SceneTransition();
     }
-
+    private void ShowOptionsPanel(ClickEvent evt)
+    {
+        OptionsMenuController.SetActive(true);
+    }
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
@@ -221,6 +230,7 @@ public class MainMenu_Ui : MonoBehaviour
     {
         Application.Quit();
     }
+
 }
 
 //Referenced videos/files

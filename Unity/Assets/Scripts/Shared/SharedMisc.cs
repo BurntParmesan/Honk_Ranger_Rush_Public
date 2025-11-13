@@ -63,6 +63,9 @@
 // Ver 0.0.16: 29/10/2025: Thomas Rozon
 // + Added public struct EnemySpawningData
 
+// Ver 0.0.15: 12/11/2025: Felix Turgeon
+// +Added static list of supported resolutions
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -435,6 +438,20 @@ namespace HonkSceneTools
 
 namespace HonkSettings
 {
+    //A static class to store a list of supported resolutions to use anywhere, but probably just the settings ui
+    public static class ScreenResolutions
+    {
+        public static List<Vector2> SupportedResolutions = new List<Vector2>()
+    {
+        new Vector2(1280, 720),
+        new Vector2(1920, 1080),
+        new Vector2(2560, 1440),
+        new Vector2(3840, 2160)
+    };
+    }
+    
+
+
     //A struct to store game settings at runtime
     [System.Serializable]
     public struct RuntimeGameSettings

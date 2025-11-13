@@ -1,9 +1,15 @@
 using HonkSettings;
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static HonkSettings.RuntimeGameSettings;
 // File Created: 10/11/2025
 // Author: Félix Turgeon
 // Handles the Options UI
+//
+// Ver 0.01: 12/11/2025: Felix Turgeon
+// + added several manual bindings, as the editor ones weren't working
+
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -24,31 +30,47 @@ public class OptionsMenuController : MonoBehaviour
             ((Button)container.Q("SaveButton")).clicked += delegate { CloseMenu(true); };
             container.dataSource = mySettings;
 
-            //I can't get the databinding to work, so I'm manually binding them - FT
-            ((Slider)container.Q("MasterVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+            //I can't get the databinding to work with the sliders, so I'm manually binding them - FT
+            ((Slider)container.Q("MasterVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
                 mySettings.VolumeMaster = evt.newValue;
             });
 
-            ((Slider)container.Q("MusicVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+            ((Slider)container.Q("MusicVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
                 mySettings.VolumeMusic = evt.newValue;
             });
 
-            ((Slider)container.Q("SFXVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) => {
+            ((Slider)container.Q("SFXVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
                 mySettings.VolumeSFX = evt.newValue;
             });
+            DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
+            foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
+            {
+                ResSelector.choices.Add(res.ToString("F0"));
+            }
+            ResSelector.RegisterCallback<ChangeEvent<string>>((evt) =>
+            {
+                mySettings.DisplayResolution = HonkSettings.ScreenResolutions.SupportedResolutions[ResSelector.choices.IndexOf(evt.newValue)];
+            });
 
+            ((EnumField)container.Q("WindowModeSelector")).RegisterCallback<ChangeEvent<Enum>>((evt) =>
+            {
+                mySettings.DisplayMode = (HonkSettings.RuntimeGameSettings.EDisplayMode)evt.newValue;
+            });
             SetActive(false);
         }
     }
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     public void SetActive(bool active)
@@ -59,10 +81,21 @@ public class OptionsMenuController : MonoBehaviour
             if (isActive)
             {
                 mySettings = GameManager.Instance.gameSettings;
-            ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
-            ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
-            ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
-                container.AddToClassList("Active");
+                ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
+                ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
+                ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
+                
+                //check to see if current resolution is one of he supported ones
+                if(HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
+                {
+                    ((DropdownField)container.Q("WindowResolutionSelector")).index = HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution);
+                }
+                else
+                {
+                    ((DropdownField)container.Q("WindowResolutionSelector")).index = 1;
+                }
+                    container.AddToClassList("Active");
+                ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
             }
             else
             {
@@ -108,6 +141,7 @@ public class OptionsMenuController : MonoBehaviour
         //apply changes, do you need to apply changes?
         if (saveSettings)
         {
+            mySettings.CameraFOV = 60;
             GameManager.Instance.gameSettings = mySettings;
             GameManager.Instance.ReloadSettings(false);
         }
