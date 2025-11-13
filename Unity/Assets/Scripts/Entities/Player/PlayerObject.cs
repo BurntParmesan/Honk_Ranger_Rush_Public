@@ -222,9 +222,19 @@
 // Ver 0.1.14: 03/11/2025: Felix Turgeon
 // +Added call to SetPrimaryEquipped if something is in slot A
 //
-// Ver 0.1.15: 08/11/2025: Filipe Botelho
-// + moved moveVector from update to fixedupdate to match camera fixedupdate
 //
+// Ver 0.1.15: 04/11/2025: Felix Turgeon
+// +Added call to open pause menu when escape is pressed (or exit the game if the ui isn't accessible)
+//
+// Ver 0.1.16: 08/11/2025: Filipe Botelho
+// + moved moveVector from update to fixedupdate to match camera fixedupdate
+
+//
+// Ver 0.1.17: 08/11/2025: Felix Turgeon
+// +Restricted movement when menu is open
+//
+// Ver 0.1.18: 13/11/2025: Felix Turgeon
+// +Updated ui related input functions
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -517,6 +527,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (playerUI?.IsInventoryOpen == true)
         {
+            movementInput = Vector2.zero;
             return;
         }
         movementInput = context.ReadValue<Vector2>();
@@ -531,6 +542,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
         if (playerUI?.IsInventoryOpen == true)
         {
+            if (playerUI != null)
+            {
+                playerUI.OnSlotA(context);
+            }
             return;
         }
         //Debug.Log("melee weapon");
@@ -546,11 +561,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
 
-        if (playerUI != null)
-        {
-            playerUI.OnSlotA(context);
-            
-        }
+  
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
@@ -559,6 +570,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Debug.Log("ranged weapon");
         if (playerUI?.IsInventoryOpen == true)
         {
+            if (playerUI != null)
+            {
+                playerUI.OnSlotB(context);
+            }
             return;
         }
         if (honkEntity.secondaryEquipped != null)
@@ -567,10 +582,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         holdingFireRanged = context.ReadValueAsButton();
-        if (playerUI != null)
-        {
-            playerUI.OnSlotB(context);
-        }
+
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
@@ -606,7 +618,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (playerUI != null)
             {
                 Debug.Log("OpenInventory");
-                playerUI.ToggleInventory();
+                playerUI.OnInventoryTabClicked();
             }
         }
         GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
@@ -616,8 +628,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (!context.ReadValueAsButton())
             return;
-
-        Application.Quit();
+        if (context.performed)
+        {
+            if (playerUI != null)
+            {
+                playerUI.OnPauseTabClicked();
+            }
+            else
+            {
+                Application.Quit();
+            }
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
@@ -638,9 +659,29 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (context.performed)
         {
-            return;
+            if (playerUI?.IsInventoryOpen == true)
+            {
+                if (controllerType == ControllerType.Controller)
+                {
+                    playerUI?.SwapTab(context.ReadValue<float>());
+                }
+                return;
+            }
+            if (myCameraController == null)
+            {
+                Debug.Log("Camera was null, not anymore");
+                myCameraController = GameObject.FindFirstObjectByType<CameraController>();
+            }
+            if (controllerType == ControllerType.Controller)
+            {
+                myCameraController.RotateAxisY(context.ReadValue<float>());
+            }
+            else
+            {
+                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            }
         }
         if (myCameraController == null)
         {

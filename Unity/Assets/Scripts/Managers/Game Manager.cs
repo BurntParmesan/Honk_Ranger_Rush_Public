@@ -116,7 +116,10 @@ using HonkSceneTools;
 //Ver 0.18 04/11/2025: Patrick McLaren
 // + Added Audio Manager
 
-//Ver 0.19 09/11/2025: Filipe Botelho
+//Ver. 0.19 08/11/2025: Felix Turgeon
+// + Added ability to pause and unpause
+
+//Ver 0.20 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
 
 //Enum which tracks the game state
@@ -171,6 +174,10 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+    //Pausing and unpausing
+    //anything should be allowed to access this, but only the manager should modify it
+    public bool isPaused { get; private set; }
+
     [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
@@ -185,6 +192,9 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        //shouldn't be paused, but you never know
+        UnpauseGame();
+
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
@@ -524,6 +534,18 @@ public class GameManager : MonoBehaviour
             }
             yield return new WaitForSeconds(1);
         }
+    }
+
+    public void PauseGame()
+    {
+        isPaused = true;
+        Time.timeScale = 0.0f;
+    }
+
+    public void UnpauseGame()
+    {
+        isPaused = false;
+        Time.timeScale = 1.0f;
     }
 }
 #if UNITY_EDITOR
