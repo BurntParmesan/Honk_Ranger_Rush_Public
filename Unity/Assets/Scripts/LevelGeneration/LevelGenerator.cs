@@ -613,7 +613,7 @@ public class LevelGenerator : MonoBehaviour
         
         //Terrain
         m_terrainGenerator.yTerrainPOS = -1.42f;
-        if (DEBUG_loadInitialTerrain)
+        //if (DEBUG_loadInitialTerrain)
         {
             Terrain terrain = m_terrainGenerator.CreateInitalTerrain();
             level.SetTerrain(terrain);
@@ -638,7 +638,7 @@ public class LevelGenerator : MonoBehaviour
         
 
         //Generate terrain
-        //level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
+        level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
 
         //create wind stream trail leading to the exit tile
         if (enableWindStream)

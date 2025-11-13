@@ -226,7 +226,7 @@ public class TerrainGenerator : MonoBehaviour
             Debug.Log("TerrainGenerator: CreateInitalTerrain did not find terrainPrefab");
             return null;
         }
-        LoadTerrain();
+        //LoadTerrain();
         SProceduralData proceduralData = new SProceduralData();
         //*****CreateHillsAndBumpMap*****//
         TerrainData terrainData = currentTerrain.terrainData;
