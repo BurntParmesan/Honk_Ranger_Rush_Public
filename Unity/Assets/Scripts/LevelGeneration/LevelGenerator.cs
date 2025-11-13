@@ -164,6 +164,9 @@ using UnityEngine.Splines;
 // Ver. 0.38: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
+// Ver. 0.39: 11/11/2025: Samuel Hogan
+// + fixed arguments passed into CreateInitalTerrain() and size of 2D float array
+//
 //TODO boss terrain
 public struct SBranch
 {
@@ -268,7 +271,7 @@ public class LevelGenerator : MonoBehaviour
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        //if (levelData == null) // only if levelData has not already been set
+        if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
         }
@@ -601,12 +604,31 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = new Vector3(1, 1, 1);
         }
-
-        // apply heightmap
+/*
+       // apply heightmap
         m_terrainGenerator.yTerrainPOS = -1.42f;
         float[,] test = new float[513, 513];
         if (DEBUG_loadInitialTerrain)
             level.currentTerrain = m_terrainGenerator.CreateInitalTerrain(ref test);
+        for (int i = 0; i < level.Tiles.Count; i++)
+
+*/
+        // initialize terrain if applicable
+
+        // apply heightmap
+        // generate a "dummy" terrain to use as a heightmap
+
+        //TerrainGenerator heightMap = new TerrainGenerator();
+        //heightMap.Init(currentBiome, currentLevelType);
+        float[,] heightMap = new float[level.TileSpaceCacheRootSize, level.TileSpaceCacheRootSize];
+
+        if (DEBUG_loadInitialTerrain)
+        {
+            // fill heightMap
+            Terrain terrain = m_terrainGenerator.CreateInitalTerrain();
+            level.SetTerrain(terrain);
+        }
+
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
@@ -615,12 +637,21 @@ public class LevelGenerator : MonoBehaviour
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
-        
+        if (DEBUG_loadInitialTerrain)
+        {
+            level.SetTileHeights(heightMap);
+        }
+
+        //m_terrainGenerator.yTerrainPOS = -1.42f;
+
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
         //Generate terrain
         m_terrainGenerator.yTerrainPOS = -1.42f;
+
         //level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
+ 
+        //m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath); // TODO: uncomment this probably
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);
@@ -1191,7 +1222,7 @@ public class LevelGenerator : MonoBehaviour
         //BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
         //if (bossRoomData == null)
         //    return 1;
-        if(currentBiome == EBiome.Tundra)
+        if (currentBiome == EBiome.Tundra)
             m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
         else
             m_terrainGenerator.yTerrainPOS = -1.42f;
@@ -1204,11 +1235,11 @@ public class LevelGenerator : MonoBehaviour
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(1 + (int)m_maxRoomWidth* (int)m_maxRoomLength);
+        level.InitializeLevel(1 + (int)m_maxRoomWidth * (int)m_maxRoomLength);
         TileSelector.SetLevel(level);
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross:ETileType.Entrance);
+        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross : ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
 
@@ -1218,7 +1249,7 @@ public class LevelGenerator : MonoBehaviour
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
-        
+
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
@@ -1231,7 +1262,7 @@ public class LevelGenerator : MonoBehaviour
         if (currentBiome == EBiome.Tundra)
         {
             MeshCollider meshCollider;
-            if (entranceTile.TryGetComponent(out meshCollider)) 
+            if (entranceTile.TryGetComponent(out meshCollider))
             {
                 meshCollider.enabled = false;
             }
@@ -1243,7 +1274,7 @@ public class LevelGenerator : MonoBehaviour
                 }
             }
         }
-            
+
         //find center point of room and spawn boss
         Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
         //spawnBoss(bossPrefab, bossPOS);
@@ -1454,7 +1485,7 @@ public class LevelGenerator : MonoBehaviour
             SWindStreamData sw = windStreamList[w];
             GameObject windObj = Instantiate(windStreamList[w].windStreamPrefab, knotPOS, Quaternion.identity);
             windObj.transform.SetParent(windStreamContainer.transform);
-            
+
             sw.splineAnimate = windObj.GetComponent<SplineAnimate>();
             sw.splineAnimate.Container = splineContianerToUse;
             sw.splineAnimate.MaxSpeed = sw.speed;
