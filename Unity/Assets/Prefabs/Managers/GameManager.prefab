@@ -57,16 +57,24 @@ MonoBehaviour:
     displayMode: 0
     colourBlindnessMode: 0
     cameraFOV: 0
+    volumeMaster: 0
     volumeMusic: 0
     volumeSFX: 0
     volumeGameplay: 0
     highContrastMode: 0
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
+  tutorialScriptableObjects:
+  - {fileID: 11400000, guid: 21b615e740b4f6b4c8660d90647baa70, type: 2}
+  - {fileID: 11400000, guid: d83353d71dcb26c409b65af0326fa8a4, type: 2}
+  - {fileID: 11400000, guid: b5f865eb978d0544d92ef13ebea74a2b, type: 2}
+  - {fileID: 11400000, guid: f3457448c80e0f343be1546496b3769f, type: 2}
+  - {fileID: 11400000, guid: 1b0d3a1db4ed5aa478cf68ebaaebe80c, type: 2}
+  disableTutorials: 0
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: e243eae67f6a5cc498b3e202ca0e33a5, type: 3}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 2200851b363ba8e4d88bbf4fe75f364e, type: 3}
   DEBUG_loadTestLevel: 0
-  DEBUG_biomeForTesting: 0
+  DEBUG_biomeForTesting: 1
   DEBUG_LevelTypeForTesting: 5
 --- !u!114 &3400571695747868228
 MonoBehaviour:
