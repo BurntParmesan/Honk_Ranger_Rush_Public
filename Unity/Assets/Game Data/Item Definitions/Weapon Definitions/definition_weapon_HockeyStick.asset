@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: Hockey Stick
+  m_Name: definition_weapon_HockeyStick
   m_EditorClassIdentifier: 
   entityName: Hockey Stick
   icon: {fileID: 21300000, guid: db198daacbe779241ba65fd06fb0c849, type: 3}
@@ -18,7 +18,7 @@ MonoBehaviour:
   itemDescription: A hockey stick from the ranger cabin. I've used this to swat away
     rabbid raccoons before.
   isStackable: 0
-  weaponRangeType: 2
+  weaponRangeType: 3
   rangeLength: 2
   damagePerHit: 9
   attackIntervalLength: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
   canParry: 1
   canBlock: 1
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 7341874545272942014, guid: 93e10d1a1bfa886429ee19e991d9c744, type: 3}
+  ammoPrefab: {fileID: 2910864529092862811, guid: 37a7e95bf7848ba4eab7c0c15cf7e87f, type: 3}
   equipedPosition: {x: -0.017, y: 0, z: 1.118}
   equipedRotation: {x: -90, y: 0, z: 0}
   equipedScale: {x: 1, y: 1, z: 1}
