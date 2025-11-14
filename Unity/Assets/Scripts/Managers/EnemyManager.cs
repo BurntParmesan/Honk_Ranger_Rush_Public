@@ -42,6 +42,9 @@
 // + Figured out why the loop to fill the level wasn't working. Now we good
 // + Added methods for each combat node type
 
+// Ver 0.13: 14/11/2025: Michael Vogl
+// +Cleaned up indented code
+
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
@@ -78,12 +81,6 @@ public class EnemyManager : MonoBehaviour
     List<EnemySpawningTemplates> templates;
 
     private Level level = null;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {

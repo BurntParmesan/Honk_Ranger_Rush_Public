@@ -1,3 +1,10 @@
+// File Created: 10/19/2025
+// Author: Filipe Botelho
+// oneWayBoxCollider for the bridge
+//
+// Ver. 0.0.1: 10/19/2025: Filipe Botelho
+// +OneWayBoxCollider
+
 using UnityEngine;
 using UnityEngine.Splines;
 
@@ -19,7 +26,6 @@ public class BridgeTigger : MonoBehaviour
         {
             gameObject.layer = LayerMask.NameToLayer("Obstruct");
             gameObject.tag = "Boundary";
-            //bridge.SetActive(false);
             SplineAnimate splineAnim = new SplineAnimate();
             if (tree1.TryGetComponent(out splineAnim))
             {

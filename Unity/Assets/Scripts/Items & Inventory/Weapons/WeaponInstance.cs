@@ -63,8 +63,8 @@ using UnityEngine.UIElements;
 // + Removed the function to set the weapon origin/holder and migrated it to EquipItem
 // + Removed argument to set weaponOrigin in OnJab, OnSwing and OnAllTheThings becuase we already had a local reference to it
 
-
-public class WeaponInstance : ItemInstance
+// Ver. 0.13: 14/11/2025: Michael Vogl
+// +Cleaned up code for code reviewpublic class WeaponInstance : ItemInstance
 {
     public new WeaponDefinition myDefinition
     {
@@ -91,31 +91,30 @@ public class WeaponInstance : ItemInstance
         unknown = 0,
         Charging = 1,
         Attacking = 2,
-        Resting = 3,    // Equipped but not attacking   
+        Resting = 3,
         Switching = 4
     }
-
 
     public override ItemInstance Data()
     {
         return new WeaponInstance(this.myDefinition as WeaponDefinition)
         {
-            myDefinition = this.myDefinition,
-            itemDurability = this.itemDurability,
-            itemType = (EItemType)this.itemType,
-            state = this.state,
-            damageData = this.damageData,
-            projectile = this.projectile,
-            weaponHolder = this.weaponHolder,
-            chargeTimeLength = this.chargeTimeLength,
-            chargeTimer = this.chargeTimer,
-            switchTimer = this.switchTimer,
-            attackTimer = this.attackTimer,
-            startTransform = this.startTransform,
-            endTransform = this.endTransform,
-            jabAnimationCurve = this.jabAnimationCurve,
-            animationAttack = this.animationAttack,
-            animationIdle = this.animationIdle
+            myDefinition                    = this.myDefinition,
+            itemDurability                  = this.itemDurability,
+            itemType                        = (EItemType)this.itemType,
+            state                           = this.state,
+            damageData                      = this.damageData,
+            projectile                      = this.projectile,
+            weaponHolder                    = this.weaponHolder,
+            chargeTimeLength                = this.chargeTimeLength,
+            chargeTimer                     = this.chargeTimer,
+            switchTimer                     = this.switchTimer,
+            attackTimer                     = this.attackTimer,
+            startTransform                  = this.startTransform,
+            endTransform                    = this.endTransform,
+            jabAnimationCurve               = this.jabAnimationCurve,
+            animationAttack                 = this.animationAttack,
+            animationIdle                   = this.animationIdle
         };
     }
 
@@ -173,10 +172,8 @@ public class WeaponInstance : ItemInstance
 
     override public void UpdateItem()
     {
-        //Debug.Log("Update");
         if (state == EWeaponState.Resting)
         {
-            //Debug.Log("Rest");
             if (attackTriggered)
             {
                 SetState(EWeaponState.Charging);
@@ -237,7 +234,6 @@ public class WeaponInstance : ItemInstance
 
         if (newState == EWeaponState.Charging)
         {
-            //Debug.Log("Setstate Charging");
             attackTriggered = false;
             chargeTimer = 0;
             //TODO: charging animation

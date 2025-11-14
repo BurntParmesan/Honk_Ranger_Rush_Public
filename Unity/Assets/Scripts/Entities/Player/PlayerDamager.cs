@@ -9,7 +9,7 @@ public class PlayerDamager : MonoBehaviour
     DamageData damageData;
     public WeaponDefinition weaponDef;
     WeaponInstance instance; 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         instance = new WeaponInstance(weaponDef);
@@ -17,15 +17,12 @@ public class PlayerDamager : MonoBehaviour
         damageData = new DamageData(instance);
     }
 
-    // Update is called once per frame
     void Update()
     {
         hurtTimer -= Time.deltaTime;
         if (hurtTimer <= 0.0f)
         {
             hurtTimer = 20000.0f;
-            Debug.Log("Damaged lmao");
-            //GameManager.Instance.GetPlayer.honkEntity.ReceiveAttack(damageData.CreateCopy());
             GameManager.Instance.GetPlayer.honkEntity.Die();
         }
     }

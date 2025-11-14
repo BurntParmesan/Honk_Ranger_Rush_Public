@@ -5,10 +5,13 @@
 // Ver. 0.0.1: Patrick McLaren
 // + Initial Implemenation
 
+// Ver. 0.0.2: Michael Vogl
+// + Fixed location of scriptable object
+
 using UnityEngine;
 using AudioEnums;
 
-[CreateAssetMenu(fileName = "AudioClipScriptableObject", menuName = "Scriptable Objects/AudioClipScriptableObject")]
+[CreateAssetMenu(fileName = "AudioClipScriptableObject", menuName = "Game Data/HonkAudio")]
 public class HonkSound : ScriptableObject
 {
     [Header("Audio Information")]

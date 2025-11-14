@@ -76,6 +76,9 @@
 // Ver 0.1.7: 06/11/2025: Thomas Rozon
 // + Removed AssignWeaponHolder
 
+// Ver. 0.1.8: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 using UnityEngine;
 using System;
 
@@ -144,7 +147,6 @@ public class PlayerInstance : HonkInstance
 
         if (honkObject)
         {
-            //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();

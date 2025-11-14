@@ -52,24 +52,18 @@ using System.Collections.Generic;
 // Ver. 0.13: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 
+// Ver. 0.14 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 public class Level : MonoBehaviour
 {
-    //public LevelTile[] Tiles;
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
 
-    public List<LevelTile> Tiles/* = new List<LevelTile>()*/;
-
-    //public LevelTile[] Branches;
-
-    //public List<LevelTile> BranchTiles = new List<LevelTile>();
+    public List<LevelTile> Tiles;
 
     bool[,] TileSpaceCache;
 
     public int TileSpaceCacheRootSize;
-
-    //public float tileScale = 1.0f;
-
-    //int tileSize = 6;
 
     public void InitializeLevel(int tileCount)
     {
@@ -92,9 +86,7 @@ public class Level : MonoBehaviour
         tile.SetMapXPos(mapXPos + (int)(TileSpaceCacheRootSize / 2));
         tile.SetMapZPos(mapZPos + (int)(TileSpaceCacheRootSize / 2));
 
-
         Tiles.Add(tile);
-
 
         return true;
     }
@@ -128,8 +120,6 @@ public class Level : MonoBehaviour
         }
     }
 
-
-
     public bool CheckPosition(int x, int y)
     {
         if(x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
@@ -138,9 +128,9 @@ public class Level : MonoBehaviour
             temp_ohNoBadThing += 1;
         }
 
-
         x += TileSpaceCacheRootSize / 2;
         y += TileSpaceCacheRootSize / 2;
+
         if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
         {
             int bp = 5;
@@ -170,8 +160,7 @@ public class Level : MonoBehaviour
                 {
                     return CheckPosition(x - 1, y);
                 }
-        }
-
+            }
         return false;
     }
     public bool CachePosition(int x, int y)
@@ -191,29 +180,29 @@ public class Level : MonoBehaviour
         switch(direction)
         {
             case ETileJointDirection.North:
-                {
-                    y += 1;
-                    break;
-                }
+            {
+                y += 1;
+                break;
+            }
             case ETileJointDirection.East:
-                {
-                    x += 1;
-                    break;
-                }
+            {
+                x += 1;
+                break;
+            }
             case ETileJointDirection.South:
-                {
-                    y -= 1;
-                    break;
-                }
+            {
+                y -= 1;
+                break;
+            }
             case ETileJointDirection.West:
-                {
-                    x -= 1;
-                    break;
-                }
+            {
+                x -= 1;
+                break;
+            }
             default:
-                {
-                    return false;
-                }
+            {
+                return false;
+            }
         }
         return CachePosition(x, y);
     }

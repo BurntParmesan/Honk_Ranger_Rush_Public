@@ -27,6 +27,9 @@
 //
 // Ver. 0.0.7: 04/11/2025: Samuel Hogan
 // + added min and max values for MidLevelRoomCount, RoomWidth, and RoomLength
+
+// Ver. 0.0.8 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "[NodeType]_LevelData", menuName = "Game Data/Level Generation/Level Data")]
@@ -41,6 +44,7 @@ public class LevelData : ScriptableObject
 
     public uint minTurnCount = 0;
     public uint maxTurnCount = 10;
+    
     [Header("Branching Path Settings")]
     public uint minBranchCount = 0;
     public uint maxBranchCount = 3;
@@ -53,6 +57,7 @@ public class LevelData : ScriptableObject
 
     public uint minBranchDepth = 0; // the minimum number of times a branch can subdivide
     public uint maxBranchDepth = 2; // the maximum number of times a branch can subdivide
+    
     [Header("Room Settings")]
     public uint minMidLevelRoomCount = 0;
     public uint maxMidLevelRoomCount = 0;

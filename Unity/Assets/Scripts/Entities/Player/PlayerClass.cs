@@ -35,7 +35,6 @@
 // + Added TODO in dash class and lowered cooldown for test
 // + Moved all dash stuff into dash class
 
-
 // Ver 0.0.10: 27/10/2025: Felix Turgeon
 // + Moved TriggerParryAttack from PlayerObject to this script
 // + Parry checking re-implemented in parry class Update function
@@ -53,6 +52,9 @@
 
 // Ver 0.0.13: 05/11/2025: Patrick McLaren
 // + Sound Effects now play when ability is used.
+
+// Ver. 0.0.14 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 
 using UnityEngine;
 using StatList;
@@ -80,18 +82,19 @@ public abstract class PlayerClass
 
         if (scriptableClass != null)
         {
-            player.entityStats.health += scriptableClass.healthBoost;
-            player.entityStats.attackDamage += scriptableClass.attackBoost;
-            player.entityStats.stamina += scriptableClass.staminaBoost;
-            player.entityStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-            player.entityStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-            player.entityStats.attackSpeed += scriptableClass.attackSpeedBoost;
-            player.entityStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
-            player.entityStats.movementSpeed += scriptableClass.movementSpeedBoost;
-            player.entityStats.defence += scriptableClass.defenceBoost;
+            player.entityStats.health                                           += scriptableClass.healthBoost;
+            player.entityStats.attackDamage                                     += scriptableClass.attackBoost;
+            player.entityStats.stamina                                          += scriptableClass.staminaBoost;
+            player.entityStats.healthRegenRate                                  += scriptableClass.healthRegenRateBoost;
+            player.entityStats.staminaRegenRate                                 += scriptableClass.staminaRegenRateBoost;
+            player.entityStats.attackSpeed                                      += scriptableClass.attackSpeedBoost;
+            player.entityStats.attackCriticalHitChance                          += scriptableClass.criticalHitChance;
+            player.entityStats.movementSpeed                                    += scriptableClass.movementSpeedBoost;
+            player.entityStats.defence                                          += scriptableClass.defenceBoost;
 
-            className = scriptableClass.className;
-            classType = scriptableClass.classType;
+            className                                                           = scriptableClass.className;
+            classType                                                           = scriptableClass.classType;
+
             player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
@@ -309,11 +312,9 @@ public class ParryClass : PlayerClass
                 {
                     foreach (DamageData attack in player.entityStats.activeAttacks)
                     {
-
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
                     }
-                    //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                     if (damageToRemove.Count > 0)
                     {
                         foreach (DamageData removeMe in damageToRemove)
@@ -365,16 +366,16 @@ public class ParryClass : PlayerClass
 
     public void TriggerParryAttack(DamageData data)
     {
-        Debug.Log("Get Parried Bozo");
         //trigger parry effect here
+        
         //this isn't the best approach, but it works for the time being
         GameObject.FindAnyObjectByType<ParryEffectController>()?.TriggerEffect(data.attackOrigin.Owner);
 
-        //push back a lil bit
+        //push back a lil' bit
         Vector3 playerForward = player.honkObject.transform.forward;
         data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 200.0f);
+        
         //send the attack back
-        //do I need to switch the sources n stuff?
         data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
 
     }

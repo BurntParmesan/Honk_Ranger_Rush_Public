@@ -23,6 +23,9 @@
 // Ver 0.0.6 10/27/2025: Felix Turgeon
 // +Added a lateUpdate function and moved calls to UpdateDamageData into there
 
+// Ver. 0.0.7: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 #nullable enable
 using InstanceTools;
 using Unity.VisualScripting;
@@ -99,7 +102,8 @@ public class HonkObjectEditor : Editor
             EditorGUILayout.HelpBox(
                 "Assign a HonkDefinition to define what this world object represents.\n" +
                 "This section is editor-only and disappears in Play Mode.",
-                MessageType.Info);
+                MessageType.Info
+            );
 
             EditorGUILayout.PropertyField(honkEntityProp, new GUIContent("Honk Definition"));
 

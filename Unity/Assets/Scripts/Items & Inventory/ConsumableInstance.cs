@@ -13,6 +13,9 @@ using UnityEngine;
 // +Reworked again! now has Data function
 // +Updated use function to fit rework
 
+// Ver. 0.0.4: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
 {
@@ -28,8 +31,6 @@ public class ConsumableInstance : ItemInstance
     [SerializeField]
     public ConsumableDefinition consumableDefinition;
 
-
-    //Constructor
     public ConsumableInstance(ConsumableDefinition consumableDefinition) : base(consumableDefinition)
     {
         Init(consumableDefinition);
@@ -49,14 +50,9 @@ public class ConsumableInstance : ItemInstance
         if (internalTarget == null)
         {
             if( Owner == null)
-            {
-                Debug.LogWarning("No target or owner!! who am I supposed to use this on!!!");
                 return;
-            }
             else
-            {
                 internalTarget = Owner;
-            }
           
         }
         switch (consumableDefinition.consumableType)
@@ -66,21 +62,14 @@ public class ConsumableInstance : ItemInstance
                 if (obj != null)
                 {
                     obj.honkEntity.SetHealth(obj.honkEntity.GetHealth() + consumableDefinition.consumableValue);
-                    Debug.Log("Get healed " + obj.GetType().Name);
-                }
-                else
-                {
-                    Debug.Log("Not a HonkObject thing!!!" + internalTarget.GetType());
                 }
                 break;
             case E_ConsumableType.Stamina:
                 Debug.LogWarning("Stamina consumable used, but ConsumableInstance hasn't been configured for that yet!");
-
                 break;
             default:
                 Debug.LogError("Consumable used, but has no consumableType set in definition!");
                 break;
-
         }
     }
         public override ItemInstance Data()

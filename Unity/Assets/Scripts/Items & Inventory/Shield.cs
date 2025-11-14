@@ -14,6 +14,9 @@ using UnityEngine.Rendering;
 // + Added test implementations to have the shield show up in front of the player
 // + Added a test animation to demonstrate how the shield will move 
 
+// Ver. 0.0.3 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 public class Shield : MonoBehaviour
 {
     public List<GameObject> overlappingEnemies = new List<GameObject>();
@@ -23,7 +26,7 @@ public class Shield : MonoBehaviour
 
     private PlayerObject player;
     private Animator animator;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -34,7 +37,7 @@ public class Shield : MonoBehaviour
         player = playerScript;
     }
 
-    // Update is called once per frame
+
     void Update()
     {
         if (player.Stamina <= 0)

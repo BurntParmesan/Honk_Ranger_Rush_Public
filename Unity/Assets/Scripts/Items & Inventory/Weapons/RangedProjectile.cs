@@ -19,33 +19,24 @@ using System.Collections;
 // Ver. 0.02: 30/10/2025: Aimee Shields
 // + Projectile now delivers damage to hit entity
 
-
+// Ver. 0.03: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 public class RangedProjectile : MonoBehaviour
 {
     // Variables
     WeaponInstance weaponInstance;
-    private Vector3 direction;  //Travel direction, overridden if we implement homing projectiles as buff
+    private Vector3 direction;                                                  //Travel direction, overridden if we implement homing projectiles as buff
     private float speedPerTick;
-    private float lifespan;     //Time in world before despawning if it doesnt hit
+    private float lifespan;                                                     //Time in world before despawning if it doesnt hit
 
     DamageData damageData;
     public DamageData DamageData { get { return damageData; } }
 
-
-    //Timer
-    float lifeTimer;
-
-    // Here's where stuff like rigidbody goes when that exists
-
-    public RangedProjectile()
-    {
-    }
-
     public void Init(WeaponInstance weapon)
     {
         damageData = new DamageData(weapon);
-        this.direction = weapon.weaponHolder.honkObject.transform.forward; // TODO: fix when aim becomes decoupled from faced direction
-        this.speedPerTick = weapon.weaponDefinition.rangeLength; // projectiles travel range length per tick
+        this.direction = weapon.weaponHolder.honkObject.transform.forward;      // TODO: fix when aim becomes decoupled from faced direction
+        this.speedPerTick = weapon.weaponDefinition.rangeLength;                // projectiles travel range length per tick
         this.lifespan = 5; 
     }
 
@@ -55,11 +46,8 @@ public class RangedProjectile : MonoBehaviour
         Destroy(this.gameObject, lifespan);
     }
 
-    // Update is called once per frame
     void Update()
     {
-        //Vector3 projectilePosition = transform.position;
-        //projectilePosition = projectilePosition + (direction * speedPerTick);
         transform.Translate(transform.forward * Time.deltaTime * speedPerTick);
     }
 
@@ -84,5 +72,4 @@ public class RangedProjectile : MonoBehaviour
 
         DestroyProjectile();
     }
-
 }

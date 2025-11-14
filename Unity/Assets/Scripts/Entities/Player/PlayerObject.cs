@@ -235,6 +235,9 @@
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+
+// Ver. 0.1.19: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -421,9 +424,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.secondaryEquipped.UpdateItem();
         }
 
-        CallHoldableButtonActions();
-        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-
         if (honkEntity?.EntityStats().health <= 0)
         {
             honkEntity.Die();
@@ -449,6 +449,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.LateUpdate();
     }
+
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -473,7 +474,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             groundHitInfo.point,
             transform.position,
             CapsuleCollider.height / 2,
-            CheckForGroundRad);
+            CheckForGroundRad
+        );
+
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
@@ -513,14 +516,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
-    void CallHoldableButtonActions()
-    {
-        //if (holdingShield)
-        //    Debug.Log("HoldingShield");
-
-        //if (holdingFireRanged)
-        //    Debug.Log("range weapon");
-    }
 
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
@@ -548,7 +543,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
             return;
         }
-        //Debug.Log("melee weapon");
         if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
         {
             if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
@@ -567,7 +561,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        //Debug.Log("ranged weapon");
         if (playerUI?.IsInventoryOpen == true)
         {
             if (playerUI != null)
@@ -605,8 +598,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (!context.ReadValueAsButton())
             return;
-
-        Debug.Log("Throw Item");
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
@@ -617,7 +608,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             if (playerUI != null)
             {
-                Debug.Log("OpenInventory");
                 playerUI.OnInventoryTabClicked();
             }
         }
@@ -643,18 +633,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
-        {
-            return;
-        }
-        if (myCameraController == null)
-        {
-            Debug.Log("Camera was null, not anymore");
+        if (!myCameraController)
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-        }
 
-        if (myCameraController != null)
-            myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+        if (playerUI?.IsInventoryOpen == true || !myCameraController)
+            return;
+
+        myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
@@ -713,14 +698,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (device == null)
         {
-            //Debug.Log("ate shit");
             return;
         }
         Debug.Log("Device:" + device + "- change:" + change.ToString());
-        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
+        
         switch (change)
         {
-            case InputUserChange.Added:
+            case InputUserChange.Added: 
             case InputUserChange.DeviceRegained:
             case InputUserChange.ControlsChanged:
             case InputUserChange.ControlSchemeChanged:
@@ -771,8 +755,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 goalRotateDir = CalcMoveAccel(goalRotateDir);
             }
         }
-        else
-            Debug.Log("Controllern't");
 
         if (goalRotateDir != Vector3.zero)
         {
@@ -928,21 +910,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 playerForward = myCameraController.transform.TransformDirection(moveVector);
     }
 
-    public bool CheckWeaponParameters()
-    {
-        try
-        {
-            //WeaponInstance weaponInstance = new WeaponInstance(instance.Definition as WeaponDefinition, instance.Definition as WeaponDefinition);
-            WeaponDefinition attackThing = honkEntity.playerInventory.slotA.StoredItem().myDefinition as WeaponDefinition;
-        }
-        catch
-        {
-            Debug.Log("Weapon Param Invalid");
-            return false;
-        }
-
-        return true;
-    }
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
         if (context.performed)
@@ -950,7 +917,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("Attempted to use health consumable");
             if (honkEntity.playerInventory.slotHealth?.stackSize > 0)
             {
-                //ConsumableInstance item = (ConsumableInstance) honkEntity.playerInventory.slotHealth?.StoredItem();
                 ConsumableInstance item = honkEntity.playerInventory.slotHealth?.StoredItem() as ConsumableInstance;
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
@@ -981,7 +947,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
     }
-    //TEMP DRAIN STAMINA FUNCTION
+
     public void DrainStamina(float amount)
     {
         stamina -= amount;

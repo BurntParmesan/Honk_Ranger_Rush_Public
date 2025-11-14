@@ -1,3 +1,14 @@
+// File Created: 10/16/2025
+// Author: Michael Vogl
+// A script for an object in the game world which an instance inhabits
+
+// Ver 0.0.1: 10/16/2025: Michael Vogl
+// +Base imlpementation after refactor
+// +Migrated damage updating to this class
+
+// Ver. 0.0.2 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 using InstanceTools;
 using UnityEditor;
 using UnityEngine;
@@ -27,8 +38,6 @@ public class WeaponObject : ItemObject
     {
         base.Update();
     }
-
-
 }
 
 #if UNITY_EDITOR

@@ -30,6 +30,9 @@ using UnityEngine.Rendering.HighDefinition;
 // Ver. 0.06: 22/10/2025: Michael Vogl
 // + Renamed this script from CameraControllerII to CameraController after removing the old one
 
+// Ver 0.07: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
+
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -176,13 +179,6 @@ public class CameraController : MonoBehaviour
 
         transform.position = Vector3.Slerp(transform.position + offset, targetPosition, Time.fixedDeltaTime * movementSpeed);
     }
-
-    //////////////////////////////////////////////////////////
-    ///                      Debugging                     ///
-    //////////////////////////////////////////////////////////
-    
-
-
 
     //////////////////////////////////////////////////////////
     ///                        Utilities                   ///

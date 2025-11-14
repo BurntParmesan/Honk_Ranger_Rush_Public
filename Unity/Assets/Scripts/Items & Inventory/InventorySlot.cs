@@ -54,6 +54,8 @@
 // Ver 0.11: 06/11/2025: Thomas Rozon
 // + Assigning weaponHolder to the Hands holder
 
+// Ver. 0.12: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -69,9 +71,10 @@ public class InventorySlot
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
     [SerializeField] public HonkInstance owner;
+    [SerializeField] public int stackSize { get { return itemInstances.Count; } }
+    
     public int maxStack = 1;
-    [SerializeField]
-    public int stackSize { get { return itemInstances.Count; } }
+
     //Constructor for an inventory slot
     public InventorySlot(HonkInstance myOwner, int maxstack = 1)
     {

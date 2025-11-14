@@ -18,6 +18,8 @@ using System;
 // +Removed references to weapon state- if it's sending this,
 // the state will always be 'attacking'
 
+// Ver. 0.0.4 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 
 public struct DamageData
 {
@@ -45,39 +47,39 @@ public struct DamageData
 
     public DamageData(WeaponInstance origin)
     {
-        attackID = Guid.NewGuid();
-        damagePerHit = origin.weaponDefinition.damagePerHit;
-        attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
-        attackDuration = origin.weaponDefinition.attackDuration;            
-        knockBack = origin.weaponDefinition.knockBack;
-        rangeType = (EWeaponRangeType)origin.weaponDefinition.weaponRangeType;
-        weaponName = origin.weaponDefinition.name;
-        canParry = origin.weaponDefinition.canParry;
-        canBlock = origin.weaponDefinition.canBlock;
-        interuptsAnimations = origin.weaponDefinition.interuptsAnimations;
-        debuffData = new List<DebuffData>();
-        attackOrigin = origin;
-        attackIntervalTimer = attackIntervalLength;
-        attackDurationTimer = attackDuration;
+        attackID                    = Guid.NewGuid();
+        damagePerHit                = origin.weaponDefinition.damagePerHit;
+        attackIntervalLength        = origin.weaponDefinition.attackIntervalLength;
+        attackDuration              = origin.weaponDefinition.attackDuration;            
+        knockBack                   = origin.weaponDefinition.knockBack;
+        rangeType                   = (EWeaponRangeType)origin.weaponDefinition.weaponRangeType;
+        weaponName                  = origin.weaponDefinition.name;
+        canParry                    = origin.weaponDefinition.canParry;
+        canBlock                    = origin.weaponDefinition.canBlock;
+        interuptsAnimations         = origin.weaponDefinition.interuptsAnimations;
+        debuffData                  = new List<DebuffData>();
+        attackOrigin                = origin;
+        attackIntervalTimer         = attackIntervalLength;
+        attackDurationTimer         = attackDuration;
     }
 
     //copies data from another DamageData into this one
     DamageData(DamageData original)
     {
-        attackID = Guid.NewGuid();
-        damagePerHit = original.damagePerHit;
-        attackIntervalLength = original.attackIntervalLength;
-        attackDuration = original.attackDuration;
-        knockBack = original.knockBack;
-        rangeType = original.rangeType;
-        weaponName = original.weaponName;
-        canParry = original.canParry;
-        canBlock = original.canBlock;
-        interuptsAnimations = original.interuptsAnimations;
-        debuffData = original.debuffData;
-        attackOrigin = original.attackOrigin;
-        attackIntervalTimer = original.attackIntervalLength;
-        attackDurationTimer = original.attackDuration;
+        attackID                    = Guid.NewGuid();
+        damagePerHit                = original.damagePerHit;
+        attackIntervalLength        = original.attackIntervalLength;
+        attackDuration              = original.attackDuration;
+        knockBack                   = original.knockBack;
+        rangeType                   = original.rangeType;
+        weaponName                  = original.weaponName;
+        canParry                    = original.canParry;
+        canBlock                    = original.canBlock;
+        interuptsAnimations         = original.interuptsAnimations;
+        debuffData                  = original.debuffData;
+        attackOrigin                = original.attackOrigin;
+        attackIntervalTimer         = original.attackIntervalLength;
+        attackDurationTimer         = original.attackDuration;
     }
 
     //returns a new DamageData struct, with the same data but a new attackID

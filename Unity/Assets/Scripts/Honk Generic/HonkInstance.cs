@@ -9,22 +9,23 @@
 // Ver 0.0.1: 10/16/2025: Michael Vogl
 // +Wrote HonkInstance class
 //
-// Ver 0.0.2: 20/10/2025
+// Ver 0.0.2: 20/10/2025: Felix Turgeon
 // +Added inventory as a generic instance trait so enemies can hold stuff
 //
-// Ver 0.0.3: 22/10/2025
+// Ver 0.0.3: 22/10/2025: Michael Vogl
 // +Added myDefinition to mirror the way ItemInstance works
 //
-// Ver 0.0.4: 22/10/2025
+// Ver 0.0.4: 22/10/2025: Michael Vogl
 // +Removed myDefinition and migrated it to HonkCore
 //
-// Ver 0.0.5: 23/10/2025
+// Ver 0.0.5: 23/10/2025: Michael Vogl
 // +Added constructor which initializes myDefinition
 
-
-// Ver 0.0.6: 27/10/2025
+// Ver 0.0.6: 27/10/2025: Felix Turgeon
 // +Added initializer to active attacks, as the entity stats constructor never gets called
-using System.Collections.Generic;
+
+// Ver. 0.0.7: 14/11/2025: Michael Vogl
+// +Cleaned up code for code reviewusing System.Collections.Generic;
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 

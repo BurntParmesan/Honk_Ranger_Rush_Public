@@ -20,7 +20,8 @@
 // Ver. 0.05: 24/10/2025: Michael Vogl
 // +Changed WorldItem to ItemObject
 
-
+// Ver. 0.06: 14/11/2025: Michael Vogl
+// +Cleaned up code for code review
 using UnityEngine;
 
 public class PlayerInteractionTrigger : MonoBehaviour
