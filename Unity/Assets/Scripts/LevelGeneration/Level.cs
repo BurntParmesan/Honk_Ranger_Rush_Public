@@ -235,30 +235,45 @@ public class Level : MonoBehaviour
     public int SetTileHeights()
     {
         //int increment = (TileSpaceCacheRootSize / 2);
-        float tileSize = Tiles[0].TileSize; //TODO this needs more testing
+        //float tileSize = Tiles[0].TileSize; //TODO this needs more testing
 
-    
 
-        float Offset = tileSize * TileSpaceCacheRootSize * Tiles[0].TileScale.x / 2; // truncating is intentional
 
-        for (int i = 0; i < Tiles.Count; i++)
+        //float Offset = tileSize * TileSpaceCacheRootSize * Tiles[0].TileScale.x / 2; // truncating is intentional
+
+        //for (int i = 0; i < Tiles.Count; i++)
+        //{
+        //    int xPos = Tiles[i].GetMapXPos();
+        //    int zPos = Tiles[i].GetMapZPos();
+
+        //    int worldXPos = (int)((xPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
+        //    int worldZPos = (int)((zPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
+
+
+        //    float mapHeight = terrain.SampleHeight(new Vector3(worldXPos, 0, worldZPos)) + terrain.transform.position.y;//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
+
+
+        //    GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(worldXPos, mapHeight/* - 1.42f*/, worldZPos), new Quaternion());
+
+
+        //    Tiles[i].SetMapYPos(mapHeight);
+        //}
+
+        foreach (var tile in Tiles)
         {
-            int xPos = Tiles[i].GetMapXPos();
-            int zPos = Tiles[i].GetMapZPos();
+           // float mapHeight = terrain.SampleHeight(tile.transform.position);//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
 
-            int worldXPos = (int)((xPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
-            int worldZPos = (int)((zPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
-
-
-            float mapHeight = terrain.SampleHeight(new Vector3(worldXPos, 0, worldZPos)) + terrain.transform.position.y;//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
-
-           
-            GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(worldXPos, mapHeight/* - 1.42f*/, worldZPos), new Quaternion());
-
-
-            Tiles[i].SetMapYPos(mapHeight);
+            tile.transform.position = GetTerrainHeight(tile.transform.position);
+            tile.SetMapYPos(tile.transform.position.y);
         }
         return 0;
+    }
+    Vector3 GetTerrainHeight(Vector3 worldPOS)
+    {
+        float height = terrain.SampleHeight(worldPOS);
+        worldPOS.y = height + terrain.transform.position.y;//offset
+
+        return worldPOS;
     }
 
 }

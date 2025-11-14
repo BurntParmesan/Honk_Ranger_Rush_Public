@@ -624,7 +624,7 @@ public class LevelGenerator : MonoBehaviour
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
 
-        if (DEBUG_loadInitialTerrain)
+        //if (DEBUG_loadInitialTerrain)
         {
             //level.SetTileHeights();
         }
