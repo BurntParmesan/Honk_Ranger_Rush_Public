@@ -242,6 +242,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
+using UnityEngine.VFX;
 using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
@@ -380,6 +381,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerHand = gameObject.GetComponentInChildren<Hand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
         playerAudioSource = GetComponent<AudioSource>();
+        honkEntity.hitEffect = GetComponent<VisualEffect>();
 
         //Initialize everything
         honkEntity.inventory.Init(this.honkEntity);
@@ -561,7 +563,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
 
-  
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
