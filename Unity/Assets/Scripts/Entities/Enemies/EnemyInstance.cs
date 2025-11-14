@@ -54,8 +54,6 @@ public class EnemyInstance : HonkInstance
             return;
         }
 
-        hitEffect.enabled = true;
-
         if (myDefinition.entityName.Contains("Bear"))
         {
             Debug.Log("Bear scale");
