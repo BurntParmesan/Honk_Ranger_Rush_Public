@@ -56,8 +56,9 @@ public class EnemyInstance : HonkInstance
 
         if (myDefinition.entityName.Contains("Bear"))
         {
-            Debug.Log("Bear scale");
-            hitEffect.SetFloat("BearScale", 0.3f);
+            //The bear particle effect needs to be scaled a bit higher
+            hitEffect.SetFloat("BearScale", 0.4f);
+            hitEffect.SetFloat("BearHeight", 1.0f);
         }
 
         if (GetHealth() > 0)
