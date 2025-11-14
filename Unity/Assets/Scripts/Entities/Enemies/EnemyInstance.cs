@@ -11,6 +11,7 @@
 // +Inventory is now populated based on how many attacks are in the enemy's definition
 
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class EnemyInstance : HonkInstance
 {
@@ -40,10 +41,33 @@ public class EnemyInstance : HonkInstance
     public override void InitInventory()
     {
         //Initialize the inventory based on how many attacks we have
-        base.inventory = new Inventory(myDefinition.attacks.Count);        
+        base.inventory = new Inventory(myDefinition.attacks.Count);
+    }
+    //Play effect on hit
+    public override void ReceiveAttack(DamageData newAttack)
+    {
+        base.ReceiveAttack(newAttack);
+
+        if (hitEffect == null)
+        {
+            Debug.Log("Enemy hit Effect was null");
+            return;
+        }
+
+        hitEffect.enabled = true;
+
+        if (myDefinition.entityName.Contains("Bear"))
+        {
+            Debug.Log("Bear scale");
+            hitEffect.SetFloat("BearScale", 0.3f);
+        }
+
+        if (GetHealth() > 0)
+            hitEffect.SendEvent("OnPlay");
     }
 
     ///                 Additional Enemy Data           ///
-    public Vector3 HomeLocation         { get; set; }
-    public int AggressionMeter          { get; set; }
+    public Vector3 HomeLocation { get; set; }
+    public int AggressionMeter { get; set; }
+
 }
