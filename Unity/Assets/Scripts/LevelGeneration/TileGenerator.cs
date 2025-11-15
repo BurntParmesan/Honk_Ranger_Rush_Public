@@ -195,10 +195,10 @@ public class TileGenerator : MonoBehaviour
             foreach (var tileBoundaryData in tile)
             {
                 NewGenerateBoundary(tileBoundaryData);
-                CreateEnviromentBox(tileBoundaryData);
-                GenerateEnviroment(tileBoundaryData);
-                SpawnDecorativeProps(tileBoundaryData);
-                SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
+                //CreateEnviromentBox(tileBoundaryData);
+                //GenerateEnviroment(tileBoundaryData);
+                //SpawnDecorativeProps(tileBoundaryData);
+                //SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
             }  
         }
     }
@@ -1438,6 +1438,7 @@ public class TileGenerator : MonoBehaviour
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
                 splineInstantiateComponent.Randomize();
+                splineInstantiateComponent.UpdateInstances();
             }
         }
 
