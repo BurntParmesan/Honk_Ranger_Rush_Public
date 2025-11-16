@@ -167,7 +167,9 @@ using UnityEngine.Splines;
 // Ver. 0.39: 11/11/2025: Samuel Hogan
 // + fixed arguments passed into CreateInitalTerrain() and size of 2D float array
 //
-//TODO boss terrain
+// Ver. 0.40: 16/11/2025: Filipe Botelho
+// + fixed the order of Tile generation terrain generations and positioning 
+// 
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -604,49 +606,36 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = new Vector3(1, 1, 1);
         }
+        //setup tile data and tile prefab
         for (int i = 0; i < level.Tiles.Count; i++)
         {
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i].TileScale = m_tileScale;
-        }
-        
-        //Terrain
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        //if (DEBUG_loadInitialTerrain)
-        {
-            Terrain terrain = m_terrainGenerator.CreateInitalTerrain();
-            level.SetTerrain(terrain);
-        }
-
-        for (int i = 0; i < level.Tiles.Count; i++)
-        {
             level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
-
-        //if (DEBUG_loadInitialTerrain)
-        {
-            //level.SetTileHeights();
-        }
-
+        //generate initial Terrain
+        m_terrainGenerator.yTerrainPOS = -1.42f;//TODO get y from terrain prefab
+        level.terrain = m_terrainGenerator.CreateInitalTerrain();
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
+        //call Tile Generator to place boundaries and assets on tiles
         foreach (var tile in level.Tiles)
         {
             TileSelector.CallTileGenerator(tile.gameObject);
         }
-        
-
-        //Generate terrain
-        level.currentTerrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
-
+        //Generate outer terrain
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);
         //create a trail on the ground leading to the exit tile
         if (enableRoadCriticalPath)
             CreateCriticalPathRoad(level, criticalPath);
+
         level.BakeNavMesh();
+
+        SpawnEnemies();
 
         //if (DebugLogPath)
         //{
@@ -704,7 +693,7 @@ public class LevelGenerator : MonoBehaviour
 
         //    }
         //}
-        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+
 
         return 0;
     }

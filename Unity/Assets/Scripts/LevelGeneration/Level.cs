@@ -58,8 +58,11 @@ using UnityEngine.UIElements;
 //
 // Ver 0.15: 12/11/2025: Samuel Hogan
 // + Filled in SetTileHeights, currently working, slow to process, can be optimized
-
-
+//
+// Ver 0.16: 16/11/2025: Filipe Botelho
+// + playerSpawnPoint getter and setter for the Game manager
+// + GetTerrainHeight(Vector3) to set the Y of each tile
+//
 public class Level : MonoBehaviour
 {
     public GameObject TEMP_TEST_PREFAB;
@@ -77,13 +80,10 @@ public class Level : MonoBehaviour
 
     public int TileSpaceCacheRootSize;
 
-    public Terrain terrain;
-    public void SetTerrain(Terrain ter) { terrain = ter; }
+    public Terrain terrain { get; set; }
 
-    //public float tileScale = 1.0f;
+    Vector3 playerSpawnPoint;
 
-    //int tileSize = 6;
-    public Terrain currentTerrain;
     public void InitializeLevel(int tileCount)
     {
         //Tiles = new LevelTile[tileCount];
@@ -124,12 +124,15 @@ public class Level : MonoBehaviour
             worldPos = origin.transform.position;
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
-            //worldPos.y += 0.2f;
-            worldPos.y = worldPos.y + Tile.GetMapYPos(); //((Tile.GetMapYPos() * 100) * (Tile.GetMapYPos() * 100));//(Tile.GetMapYPos() + 10)/** tileSize * tileScale*/);
-            //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
+            worldPos.y = GetTerrainHeight(worldPos).y; 
+
             if (DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
+            if (Tiles.IndexOf(Tile) == 0)//This assumes the first tile is the starting tile
+            {
+                playerSpawnPoint = Tile.transform.position;
+            }
         }
     }
 
@@ -231,43 +234,6 @@ public class Level : MonoBehaviour
         }
         return CachePosition(x, y);
     }
-
-    public int SetTileHeights()
-    {
-        //int increment = (TileSpaceCacheRootSize / 2);
-        //float tileSize = Tiles[0].TileSize; //TODO this needs more testing
-
-
-
-        //float Offset = tileSize * TileSpaceCacheRootSize * Tiles[0].TileScale.x / 2; // truncating is intentional
-
-        //for (int i = 0; i < Tiles.Count; i++)
-        //{
-        //    int xPos = Tiles[i].GetMapXPos();
-        //    int zPos = Tiles[i].GetMapZPos();
-
-        //    int worldXPos = (int)((xPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
-        //    int worldZPos = (int)((zPos * tileSize * Tiles[0].TileScale.x) - Offset)/* - 250*/;
-
-
-        //    float mapHeight = terrain.SampleHeight(new Vector3(worldXPos, 0, worldZPos)) + terrain.transform.position.y;//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
-
-
-        //    GameObject testObject = Instantiate(TEMP_TEST_PREFAB, new Vector3(worldXPos, mapHeight/* - 1.42f*/, worldZPos), new Quaternion());
-
-
-        //    Tiles[i].SetMapYPos(mapHeight);
-        //}
-
-        foreach (var tile in Tiles)
-        {
-           // float mapHeight = terrain.SampleHeight(tile.transform.position);//terrain.terrainData.GetHeight((int)terrainPointWorldPosition.x, (int)terrainPointWorldPosition.y);
-
-            tile.transform.position = GetTerrainHeight(tile.transform.position);
-            tile.SetMapYPos(tile.transform.position.y);
-        }
-        return 0;
-    }
     Vector3 GetTerrainHeight(Vector3 worldPOS)
     {
         float height = terrain.SampleHeight(worldPOS);
@@ -275,5 +241,8 @@ public class Level : MonoBehaviour
 
         return worldPOS;
     }
-
+    public Vector3 GetPlayerSpawnPoint()
+    { 
+        return playerSpawnPoint;
+    }
 }

@@ -119,6 +119,9 @@ using HonkSceneTools;
 //Ver 0.19 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
 
+//Ver 0.2 16/11/2025: Filipe Botelho
+// + changed the way the player get's it's spawn location from Level 
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -492,20 +495,17 @@ public class GameManager : MonoBehaviour
             Debug.LogError("Level Generation failed! PlayerInstance was null!");
             return;
         }
-
-        //get level generator
-        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
-        if (levelGenerator != null)
+        //Ver 0.2
+        Level level = GameObject.FindFirstObjectByType<Level>();
+        if (level != null)
         {
-            playerRespawnLocation = levelGenerator.transform.position;
-            playerRespawnLocation.y += 0.5f;
+            playerRespawnLocation = level.GetPlayerSpawnPoint();
         }
         else
         {
-            Debug.LogError("Level Generation failed! Could not find level generator");
+            Debug.LogError("get player Respawn Location failed! Could not find Level");
             return;
         }
-
         //Update the skybox
         FindAnyObjectByType<SkyboxManager>().Initialize();
     }
