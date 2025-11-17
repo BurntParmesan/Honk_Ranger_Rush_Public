@@ -38,15 +38,19 @@ using Spline = UnityEngine.Splines.Spline;
 // + SpawnObjects() moved all spawn assets into one function
 // + added SDecorativeProps and SpawnDecorativeProps to place props on tiles
 //
-// Ver. 0.5
+// Ver. 0.05
 // 25/11/04: Filipe B
 // + added interruptPrefab and curvedCornerConnectorPrefab to generate boundary  new spline system
 //
-// Ver. 0.6
+// Ver. 0.06
 // 25/11/12: Filipe B
 // + CheckTerrainPOS to position assets on elevated terrain
 //
-
+// Ver. 0.07
+// 25/11/17: Filipe B
+// + PlaceCornerBoundaryCaps fixed to be placed on spline containers with 2 splines
+// + scaleHeightPOS to get the scale of the tile for splines
+//
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -195,10 +199,10 @@ public class TileGenerator : MonoBehaviour
             foreach (var tileBoundaryData in tile)
             {
                 NewGenerateBoundary(tileBoundaryData);
-                //CreateEnviromentBox(tileBoundaryData);
-                //GenerateEnviroment(tileBoundaryData);
-                //SpawnDecorativeProps(tileBoundaryData);
-                //SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
+                CreateEnviromentBox(tileBoundaryData);
+                GenerateEnviroment(tileBoundaryData);
+                SpawnDecorativeProps(tileBoundaryData);
+                SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
             }  
         }
     }
@@ -248,12 +252,12 @@ public class TileGenerator : MonoBehaviour
             }
 
             int numbToSpawn = Random.Range(objectToSpawn.minSpawnNumber, objectToSpawn.maxSpawnNumber + 1);
-            Vector3 minPOS;
-            Vector3 maxPOS;
-            minPOS = Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
-            minPOS.y = transform.position.y;
-            maxPOS = Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
-            maxPOS.y = transform.position.y;
+            Vector3 minPOS = tile.tile.transform.position;
+            Vector3 maxPOS = tile.tile.transform.position;
+            minPOS += Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
+            minPOS.y = tile.tile.transform.position.y;
+            maxPOS += Vector3.one * Random.Range(-3f, 3f);//TODO get size of tile don't hardcode 3
+            maxPOS.y = tile.tile.transform.position.y;
             SpawnObjects
             (
                 objectToSpawn.objectPrefab,
@@ -425,6 +429,7 @@ public class TileGenerator : MonoBehaviour
     }
     void CreateBoundarySpline(STileBoundaryData data)
     {
+        Vector3 scaleHeightPOS = tileBoundaryDataList[0][0].tileScale;
         Vector3 size = CalculatePrefabSize(tileBoundaryDataList[0][0].tile);
         float edgeDistanceX = ((size.x * 0.25f));
         float edgeDistanceZ = ((size.z * 0.25f));
@@ -442,7 +447,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.z = -edgeDistanceZ;
                 //startPOS.Scale(new Vector3(4f,4f,4f));
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/ heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -451,7 +456,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.x = -(edgeDistanceX * 0.6f);
                 topMidPOS.z = (edgeDistanceZ * 0.44f);
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -460,7 +465,7 @@ public class TileGenerator : MonoBehaviour
 
                 midPOS.z = edgeDistanceZ * 0.6f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -469,7 +474,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX * 0.6f);
                 sideMidPOS.z = (edgeDistanceZ * 0.454f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -478,7 +483,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -492,7 +497,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = -edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -501,7 +506,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.x = (edgeDistanceX * 0.2f);
                 topMidPOS.z = (edgeDistanceZ * 0.8f);
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -509,7 +514,7 @@ public class TileGenerator : MonoBehaviour
                 Vector3 midPOS = new Vector3();
                 midPOS.x = edgeDistanceX * 0.552f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -518,7 +523,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX * 0.36f);
                 sideMidPOS.z = -(edgeDistanceZ * 0.6f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -527,7 +532,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = -edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -541,7 +546,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -550,7 +555,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.z = (edgeDistanceZ * 0.6f);
                 topMidPOS.x = -(edgeDistanceX * 0.44f);
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -559,7 +564,7 @@ public class TileGenerator : MonoBehaviour
 
                 midPOS.x = -edgeDistanceX * 0.6f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -568,7 +573,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.z = -(edgeDistanceZ * 0.6f);
                 sideMidPOS.x = -(edgeDistanceX * 0.454f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -577,7 +582,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -591,7 +596,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = -edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -600,7 +605,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.x = -(edgeDistanceX * 0.6f);
                 topMidPOS.z = -(edgeDistanceZ * 0.44f);
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -609,7 +614,7 @@ public class TileGenerator : MonoBehaviour
 
                 midPOS.z = -edgeDistanceZ * 0.6f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -618,7 +623,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX * 0.6f);
                 sideMidPOS.z = -(edgeDistanceZ * 0.454f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -627,7 +632,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -645,7 +650,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = -edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -655,7 +660,7 @@ public class TileGenerator : MonoBehaviour
                 float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = zVal;
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -664,7 +669,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = (edgeDistanceX * 0.5f);
                 midPOS.z = edgeDistanceZ * 0.5f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -674,7 +679,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = xVal;
                 sideMidPOS.z = -(edgeDistanceZ * 0.3f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -682,7 +687,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                 CreateSpline(data, knotList, directionList);
@@ -694,7 +699,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = -edgeDistanceX;
                 startPOS.z = -edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -704,7 +709,7 @@ public class TileGenerator : MonoBehaviour
                 float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = -zVal;
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -713,7 +718,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = (edgeDistanceX * 0.5f);
                 midPOS.z = -(edgeDistanceZ * 0.5f);
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -723,7 +728,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = xVal;
                 sideMidPOS.z = (edgeDistanceZ * 0.3f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -731,7 +736,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                 CreateSpline(data, knotList, directionList);
@@ -743,7 +748,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -753,7 +758,7 @@ public class TileGenerator : MonoBehaviour
                 float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = zVal;
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -762,7 +767,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = -(edgeDistanceX * 0.5f);
                 midPOS.z = edgeDistanceZ * 0.5f;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -772,7 +777,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = -xVal;
                 sideMidPOS.z = -(edgeDistanceZ * 0.3f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -780,7 +785,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = -edgeDistanceX;
                 endPOS.z = -edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                 CreateSpline(data, knotList, directionList);
@@ -792,7 +797,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = edgeDistanceX;
                 startPOS.z = -edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS, 0, 0, Quaternion.identity));
 
@@ -802,7 +807,7 @@ public class TileGenerator : MonoBehaviour
                 float zVal = Random.Range((edgeDistanceZ * 0.7f), (edgeDistanceZ * 0.84f));
                 topMidPOS.z = -zVal;
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -810,7 +815,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = -(edgeDistanceX * 0.5f);
                 midPOS.z = -(edgeDistanceZ * 0.5f);
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -819,7 +824,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = -xVal;
                 sideMidPOS.z = (edgeDistanceZ * 0.3f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -827,7 +832,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = -edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -841,7 +846,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = -edgeDistanceX;
                 startPOS.z = edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -850,7 +855,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.x = -(edgeDistanceX * 0.5f);
                 topMidPOS.z = edgeDistanceZ;
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -859,7 +864,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = 0;
                 midPOS.z = edgeDistanceZ;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -868,7 +873,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX * 0.5f);
                 sideMidPOS.z = (edgeDistanceZ);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -876,7 +881,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -886,7 +891,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS2.x = -edgeDistanceX;
                 startPOS2.z = -edgeDistanceZ;
                 heightPOS = startPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(startPOS2,0,0,Quaternion.identity));
 
@@ -894,7 +899,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS2.x = -(edgeDistanceX * 0.5f);
                 topMidPOS2.z = -edgeDistanceZ;
                 heightPOS = topMidPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(topMidPOS2,0,0,Quaternion.identity));
 
@@ -903,7 +908,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS2.x = 0;
                 midPOS2.z = -edgeDistanceZ;
                 heightPOS = midPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(midPOS2,0,0,Quaternion.identity));
 
@@ -912,7 +917,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS2.x = (edgeDistanceX * 0.5f);
                 sideMidPOS2.z = -(edgeDistanceZ);
                 heightPOS = sideMidPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(sideMidPOS2,0,0,Quaternion.identity));
 
@@ -920,7 +925,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS2.x = edgeDistanceX;
                 endPOS2.z = -edgeDistanceZ;
                 heightPOS = endPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(endPOS2,0,0,Quaternion.identity));
 
@@ -933,7 +938,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS.x = edgeDistanceX;
                 startPOS.z = -edgeDistanceZ;
                 Vector3 heightPOS = startPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -942,7 +947,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS.x = (edgeDistanceX);
                 topMidPOS.z = -(edgeDistanceZ * 0.5f);
                 heightPOS = topMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -951,7 +956,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS.x = edgeDistanceX;
                 midPOS.z = 0;
                 heightPOS = midPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -960,7 +965,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS.x = (edgeDistanceX);
                 sideMidPOS.z = (edgeDistanceZ * 0.5f);
                 heightPOS = sideMidPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -968,7 +973,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS.x = edgeDistanceX;
                 endPOS.z = edgeDistanceZ;
                 heightPOS = endPOS;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
 
@@ -978,7 +983,7 @@ public class TileGenerator : MonoBehaviour
                 startPOS2.x = -edgeDistanceX;
                 startPOS2.z = -edgeDistanceZ;
                 heightPOS = startPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 startPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(startPOS2,0,0,Quaternion.identity));
 
@@ -987,7 +992,7 @@ public class TileGenerator : MonoBehaviour
                 topMidPOS2.x = -(edgeDistanceX);
                 topMidPOS2.z = -(edgeDistanceZ * 0.5f);
                 heightPOS = topMidPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 topMidPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(topMidPOS2,0,0,Quaternion.identity));
 
@@ -996,7 +1001,7 @@ public class TileGenerator : MonoBehaviour
                 midPOS2.x = -edgeDistanceX;
                 midPOS2.z = 0;
                 heightPOS = midPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 midPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(midPOS2,0,0,Quaternion.identity));
 
@@ -1005,7 +1010,7 @@ public class TileGenerator : MonoBehaviour
                 sideMidPOS2.x = -(edgeDistanceX);
                 sideMidPOS2.z = (edgeDistanceZ * 0.5f);
                 heightPOS = sideMidPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 sideMidPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(sideMidPOS2,0,0,Quaternion.identity));
 
@@ -1013,7 +1018,7 @@ public class TileGenerator : MonoBehaviour
                 endPOS2.x = -edgeDistanceX;
                 endPOS2.z = edgeDistanceZ;
                 heightPOS = endPOS2;
-                heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                heightPOS.Scale(scaleHeightPOS);
                 endPOS2.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                 knotList2.Add(new BezierKnot(endPOS2,0,0,Quaternion.identity));
                 CreateSpline(data, knotList, knotList2, directionList);
@@ -1030,7 +1035,7 @@ public class TileGenerator : MonoBehaviour
                         startPOS.x = -edgeDistanceX;
                         startPOS.z = edgeDistanceZ;
                         Vector3 heightPOS = startPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -1039,7 +1044,7 @@ public class TileGenerator : MonoBehaviour
                         topMidPOS.x = -(edgeDistanceX * 0.5f);
                         topMidPOS.z = edgeDistanceZ;
                         heightPOS = topMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -1048,7 +1053,7 @@ public class TileGenerator : MonoBehaviour
                         midPOS.x = 0;
                         midPOS.z = edgeDistanceZ;
                         heightPOS = midPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -1057,7 +1062,7 @@ public class TileGenerator : MonoBehaviour
                         sideMidPOS.x = (edgeDistanceX * 0.5f);
                         sideMidPOS.z = (edgeDistanceZ);
                         heightPOS = sideMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -1065,7 +1070,7 @@ public class TileGenerator : MonoBehaviour
                         endPOS.x = edgeDistanceX;
                         endPOS.z = edgeDistanceZ;
                         heightPOS = endPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                         CreateSpline(data, knotList, directionList);
@@ -1079,7 +1084,7 @@ public class TileGenerator : MonoBehaviour
                         startPOS.x = -edgeDistanceX;
                         startPOS.z = -edgeDistanceZ;
                         Vector3 heightPOS = startPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
                         //if we don't want a straight line
@@ -1128,7 +1133,7 @@ public class TileGenerator : MonoBehaviour
                         topMidPOS.x = -(edgeDistanceX * 0.5f);
                         topMidPOS.z = -edgeDistanceZ;
                         heightPOS = topMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/topMidPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -1137,7 +1142,7 @@ public class TileGenerator : MonoBehaviour
                         midPOS.x = 0;
                         midPOS.z = -edgeDistanceZ;
                         heightPOS = midPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -1146,7 +1151,7 @@ public class TileGenerator : MonoBehaviour
                         sideMidPOS.x = (edgeDistanceX * 0.5f);
                         sideMidPOS.z = -(edgeDistanceZ);
                         heightPOS = sideMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -1156,7 +1161,7 @@ public class TileGenerator : MonoBehaviour
                         endPOS.x = edgeDistanceX;
                         endPOS.z = -edgeDistanceZ;
                         heightPOS = endPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                         CreateSpline(data, knotList, directionList);
@@ -1169,7 +1174,7 @@ public class TileGenerator : MonoBehaviour
                         startPOS.x = edgeDistanceX;
                         startPOS.z = -edgeDistanceZ;
                         Vector3 heightPOS = startPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -1178,7 +1183,7 @@ public class TileGenerator : MonoBehaviour
                         topMidPOS.x = (edgeDistanceX);
                         topMidPOS.z = -(edgeDistanceZ * 0.5f);
                         heightPOS = topMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -1187,7 +1192,7 @@ public class TileGenerator : MonoBehaviour
                         midPOS.x = edgeDistanceX;
                         midPOS.z = 0;
                         heightPOS = midPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -1196,7 +1201,7 @@ public class TileGenerator : MonoBehaviour
                         sideMidPOS.x = (edgeDistanceX);
                         sideMidPOS.z = (edgeDistanceZ * 0.5f);
                         heightPOS = sideMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -1204,7 +1209,7 @@ public class TileGenerator : MonoBehaviour
                         endPOS.x = edgeDistanceX;
                         endPOS.z = edgeDistanceZ;
                         heightPOS = endPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                         CreateSpline(data, knotList, directionList);
@@ -1217,7 +1222,7 @@ public class TileGenerator : MonoBehaviour
                         startPOS.x = -edgeDistanceX;
                         startPOS.z = -edgeDistanceZ;
                         Vector3 heightPOS = startPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         startPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(startPOS,0,0,Quaternion.identity));
 
@@ -1226,7 +1231,7 @@ public class TileGenerator : MonoBehaviour
                         topMidPOS.x = -(edgeDistanceX);
                         topMidPOS.z = -(edgeDistanceZ * 0.5f);
                         heightPOS = topMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         topMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(topMidPOS,0,0,Quaternion.identity));
 
@@ -1235,7 +1240,7 @@ public class TileGenerator : MonoBehaviour
                         midPOS.x = -edgeDistanceX;
                         midPOS.z = 0;
                         heightPOS = midPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         midPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(midPOS,0,0,Quaternion.identity));
 
@@ -1244,7 +1249,7 @@ public class TileGenerator : MonoBehaviour
                         sideMidPOS.x = -(edgeDistanceX);
                         sideMidPOS.z = (edgeDistanceZ * 0.5f);
                         heightPOS = sideMidPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         sideMidPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(sideMidPOS,0,0,Quaternion.identity));
 
@@ -1252,7 +1257,7 @@ public class TileGenerator : MonoBehaviour
                         endPOS.x = -edgeDistanceX;
                         endPOS.z = edgeDistanceZ;
                         heightPOS = endPOS;
-                        heightPOS.Scale(new Vector3(2f, 2f, 2f));
+                        heightPOS.Scale(scaleHeightPOS);
                         endPOS.y = data.tile.transform.InverseTransformPoint(GetTerrainHeight(/*data.tile.transform.TransformPoint(*/heightPOS + data.tile.transform.position)).y;
                         knotList.Add(new BezierKnot(endPOS,0,0,Quaternion.identity));
                         CreateSpline(data, knotList, directionList);
@@ -1300,7 +1305,7 @@ public class TileGenerator : MonoBehaviour
             PlaceCornerBoundaryCaps(cornerCapPrefab, container);
         }
     }
-    void CreateSpline(STileBoundaryData data, List<BezierKnot> knotListForSpline1, List<BezierKnot> knotListForSpline2, List<ETileBoundaryCardinal> directionList)
+    void CreateSpline(STileBoundaryData data, List<BezierKnot> knotListForSpline1, List<BezierKnot> knotListForSpline2, List<ETileBoundaryCardinal> directionList, bool capStart = true)
     {
         SplineContainer container;
         container = data.tile.GetComponent<SplineContainer>();
@@ -1340,9 +1345,20 @@ public class TileGenerator : MonoBehaviour
         SBoundarySplines boundSpline = new SBoundarySplines();
         boundSpline.boundarySplineContainer = container;
         boundSpline.boundaryData = boundaryDataList;
+        GameObject cornerCapPrefab = null;
+        //foreach (var direction in directionList)
+        //{
+        //    data.tileBoundaryDictionary[direction] = boundSpline;
+        //}
         foreach (var direction in directionList)
         {
             data.tileBoundaryDictionary[direction] = boundSpline;
+            if (data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab.Count > 0 && data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0] != null)
+                cornerCapPrefab = data.tileBoundaryDictionary[direction].boundaryData[0].curvedCornerConnectorPrefab[0];
+        }
+        if (capStart && cornerCapPrefab != null)
+        {
+            PlaceCornerBoundaryCaps(cornerCapPrefab, container);
         }
     }
     void CreateSpline(STileBoundaryData data, ETileBoundaryCardinal direction, Vector3 startPOS, Vector3 endPOS)
@@ -1432,9 +1448,10 @@ public class TileGenerator : MonoBehaviour
                 Vector3 mainBoundaryPrefabSize = CalculatePrefabSize(boundarySplinesData.boundaryData[0].mainBoundaryPrefab);
                 splineInstantiateComponent.InstantiateMethod = (SplineInstantiate.Method)2;
                 float spacing = MathF.Floor(mainBoundaryPrefabSize.x);
-                if (spacing <= 0)
+                spacing += 0.01f;
+                if (spacing <= 0.01f)
                 {
-                    spacing = 1;//maybe set it to 0.1
+                    spacing = 1.01f;//maybe set it to 0.1
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
                 splineInstantiateComponent.Randomize();
@@ -1445,13 +1462,16 @@ public class TileGenerator : MonoBehaviour
     }
     void PlaceCornerBoundaryCaps(GameObject capPrefab, SplineContainer splineContainer)
     {
-        Spline spline = splineContainer.Spline;
-        Vector3 startPOS = spline[0].Position;
-        Vector3 endPOS = spline[^1].Position;
-        startPOS = splineContainer.transform.TransformPoint(startPOS);
-        endPOS = splineContainer.transform.TransformPoint(endPOS);
-        Instantiate(capPrefab, startPOS, Quaternion.identity,transform);
-        Instantiate(capPrefab, endPOS, Quaternion.identity,transform);
+        for (int i =0; i<splineContainer.Splines.Count;i++)
+        {
+            Spline spline = splineContainer.Splines[i];
+            Vector3 startPOS = spline[0].Position;
+            Vector3 endPOS = spline[^1].Position;
+            startPOS = splineContainer.transform.TransformPoint(startPOS);
+            endPOS = splineContainer.transform.TransformPoint(endPOS);
+            Instantiate(capPrefab, startPOS, Quaternion.identity, transform);
+            Instantiate(capPrefab, endPOS, Quaternion.identity, transform);
+        }
     }
     [Obsolete("GenerateBoundary is deprecated. Use NewGenerateBoundary instead.")]
     void GenerateBoundary(STileBoundaryData tile)
