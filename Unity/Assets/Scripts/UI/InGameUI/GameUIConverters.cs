@@ -40,6 +40,16 @@ public class GameUIConverters
 
         ConverterGroups.RegisterConverterGroup(HealthGroup);
 
+        var StaminaGroup = new ConverterGroup("ConvertToStaminaPCT");
+
+        // Add converters to the converter group
+        StaminaGroup.AddConverter((ref PlayerInstance input) =>
+        {
+            return (StyleLength)(Length.Percent(((float)input.entityStats.stamina / (float)input.entityStats.staminaMax) * 100.0f));
+        });
+
+        ConverterGroups.RegisterConverterGroup(StaminaGroup);
+
         var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
 
         // Add converters to the converter group
