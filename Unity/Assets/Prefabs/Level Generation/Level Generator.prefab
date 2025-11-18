@@ -11,9 +11,6 @@ GameObject:
   - component: {fileID: 4681102777267117240}
   - component: {fileID: 2428464777229861820}
   - component: {fileID: -4560493246688507911}
-  - component: {fileID: -7326324148402142972}
-  - component: {fileID: 5386969545438025354}
-  - component: {fileID: -137206157063251311}
   - component: {fileID: -1405700790149371172}
   m_Layer: 0
   m_Name: Level Generator
@@ -53,9 +50,9 @@ MonoBehaviour:
   enableRoadCriticalPath: 0
   levelData: {fileID: 0}
   levelGeneratorPrefabs:
-    TempRestRoomSign: {fileID: 2904162309822590806, guid: db5b63f0464140b4f92ee8f7cf469418, type: 3}
-    TempRestRoomBrigedTile: {fileID: 3781142210735849910, guid: 578e9ed9e3028f04dbeb9fe56e75147f, type: 3}
-    TempExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+    TempRestRoomSign: {fileID: 2904162309822590806, guid: 29edd254588b19c4e83247b994a621a9, type: 3}
+    TempRestRoomBrigedTile: {fileID: 3781142210735849910, guid: ba3a2f6fdbc8d104fbb3b89eda28f86f, type: 3}
+    TempExitPrefab: {fileID: 7292157837568210781, guid: e219cae99ec77b84db262fae2e479fec, type: 3}
     windStreamPrefab: {fileID: 4963991587990197426, guid: 43db1b3e8bbcfd0428e02899143508f2, type: 3}
   levelTypesList:
   - nodeType: 0
@@ -71,7 +68,7 @@ MonoBehaviour:
   m_numberOfTurns: 0
   m_numberOfBranches: 0
   m_numberOfRooms: 0
-  levelPrefab: {fileID: 2891418272575508111, guid: c8050371e30630148b8b17ec9a6bddeb, type: 3}
+  levelPrefab: {fileID: 2891418272575508111, guid: e9e9af2aa19da8a4ba37f98a2d988199, type: 3}
   favourNorth: 0.5
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
@@ -93,99 +90,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   DEBUG_LOAD_TEST_LEVEL: 0
-  TestStraightTile: {fileID: 6497801484112784606, guid: cb1ca6e17ad05c641a6324e7c28e6ce5, type: 3}
-  TestCornerTile: {fileID: 7264823213604620115, guid: e1c20bbe1175aaa42ad663af2a76438a, type: 3}
-  TestTJunctionTile: {fileID: 654011613718907151, guid: a1222e3c29b65504982d19b037eae36b, type: 3}
-  TestCrossTile: {fileID: 276868825442679444, guid: e934497c31ef0ed488071e087221dfba, type: 3}
-  TestDeadEndTile: {fileID: 527815386466472354, guid: 8c47c1ea71768954a9ccaac4d4a456d4, type: 3}
-  TestEntranceTile: {fileID: 6327965108428241773, guid: 4399cbcd47303784699b606a494d6e83, type: 3}
-  TestExitTile: {fileID: 886663370187643757, guid: 13bca782ce8a127458c9dbb27656433d, type: 3}
-  RoomTilePrefab: {fileID: 3262132304608807526, guid: e80ef84df1a4bfa44814a18aa2293d0a, type: 3}
-  LevelExitPrefab: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
---- !u!33 &-7326324148402142972
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8218774814388862732}
-  m_Mesh: {fileID: 0}
---- !u!23 &5386969545438025354
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8218774814388862732}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 0
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: aa90d13c695b90f43a1247e55864aff8, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &-137206157063251311
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8218774814388862732}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 222dc08d484f16869bdd89edd9d368fc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Container: {fileID: 0}
-  m_TargetMesh: {fileID: 0}
-  m_RebuildOnSplineChange: 1
-  m_RebuildFrequency: 30
-  m_UpdateColliders: 0
-  m_Sides: 8
-  m_SegmentsPerUnit: 1
-  m_Capped: 0
-  m_Radius: 2
-  m_Range: {x: 0, y: 1}
-  m_FlipNormals: 0
-  m_Shape:
-    rid: 330143127123001422
-  references:
-    version: 2
-    RefIds:
-    - rid: 330143127123001422
-      type: {class: Road, ns: UnityEngine.Splines.ExtrusionShapes, asm: Unity.Splines}
-      data: 
+  TestStraightTile: {fileID: 6497801484112784606, guid: 0f1f2ed76e17c0f498e7946af0b7307d, type: 3}
+  TestCornerTile: {fileID: 7264823213604620115, guid: 53fdc9077c1482d409edb5b17a6152e0, type: 3}
+  TestTJunctionTile: {fileID: 654011613718907151, guid: fef9c752eebf599438289f5b172dc276, type: 3}
+  TestCrossTile: {fileID: 276868825442679444, guid: d28e3bcada3e05a4498c95264e2e1324, type: 3}
+  TestDeadEndTile: {fileID: 527815386466472354, guid: 148872bf9599e3b47b4be4853f817d23, type: 3}
+  TestEntranceTile: {fileID: 6327965108428241773, guid: fcc1e580f7dcc0943bb49518ae9df716, type: 3}
+  TestExitTile: {fileID: 886663370187643757, guid: dff50e360e414c04e87d42999c46d505, type: 3}
+  RoomTilePrefab: {fileID: 3262132304608807526, guid: 3f29cd0f473c7ba41a9ec7449112d8fe, type: 3}
+  LevelExitPrefab: {fileID: 7292157837568210781, guid: e219cae99ec77b84db262fae2e479fec, type: 3}
 --- !u!65 &-1405700790149371172
 BoxCollider:
   m_ObjectHideFlags: 0
