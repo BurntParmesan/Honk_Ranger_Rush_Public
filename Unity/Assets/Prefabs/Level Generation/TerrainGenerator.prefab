@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1616784060443664326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4675288915279906910}
+  - component: {fileID: 60409736701091238}
+  m_Layer: 0
+  m_Name: TerrainGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4675288915279906910
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616784060443664326}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.85874, y: 0, z: 10.1103}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &60409736701091238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616784060443664326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 568c0833d6063414ca8d7219acf7e89a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  initialTerrainData:
+    nodeTypeList: 
+    biome: 0
+    terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 782d5c6672fd8a44492ff9936f12147f, type: 2}
+  terrainDataList:
+  - nodeTypeList: 0000000001000000030000000400000006000000
+    biome: 0
+    terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
+  - nodeTypeList: 02000000
+    biome: 0
+    terrainPrefab: {fileID: 1318866046202195417, guid: f5ec8ae247ba6544887a1cb396cc8403, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
+  - nodeTypeList: 0000000001000000030000000400000006000000
+    biome: 0
+    terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: ac0fdfa7eafd534449be33206b0d1c14, type: 2}
+  - nodeTypeList: 05000000
+    biome: 0
+    terrainPrefab: {fileID: 9197501729821746219, guid: fe1b66bbb50bac54784263b8a2a47b80, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
+  - nodeTypeList: 05000000
+    biome: 1
+    terrainPrefab: {fileID: 4907829412583743736, guid: dcacb1a68c45b5c4cba7c57e8ea8acae, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: dba4eebd82e8b6643b086ed72c22e540, type: 2}
+  - nodeTypeList: 02000000
+    biome: 1
+    terrainPrefab: {fileID: 4565533011177143197, guid: 11049caa9d6b50d48b190f5b76b85472, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: dba4eebd82e8b6643b086ed72c22e540, type: 2}
+  - nodeTypeList: 0000000001000000030000000400000006000000
+    biome: 1
+    terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: dba4eebd82e8b6643b086ed72c22e540, type: 2}
+  yTerrainPOS: -1.42
+  initialTerrainLoaded: 0

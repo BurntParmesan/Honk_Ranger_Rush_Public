@@ -20,7 +20,7 @@ public class BridgeTigger : MonoBehaviour
             gameObject.layer = LayerMask.NameToLayer("Obstruct");
             gameObject.tag = "Boundary";
             //bridge.SetActive(false);
-            SplineAnimate splineAnim = new SplineAnimate();
+            SplineAnimate splineAnim;
             if (tree1.TryGetComponent(out splineAnim))
             {
                 splineAnim.Play();
