@@ -41,8 +41,11 @@
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
 //
-// Ver 0.05: 05/11/2025: Thomas Rozon
+// Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
+
+// Ver 0.07: 18/11/2025: Patrick McLaren
+// + Added health bar functionality
 
 using InstanceTools;
 using UnityEngine;
@@ -52,6 +55,8 @@ using UnityEngine.VFX;
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
+    public GameObject healthBarPrefab;
+    public GameObject healthBar;
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -89,4 +94,17 @@ public class EnemyObject : HonkObject
     {
         base.LateUpdate();
     }
+
+    public void InstantiateHealthbar()
+    {
+        if (isHealthBarActive == false)
+        {
+            isHealthBarActive = true;
+            Vector3 hpBarTrans = transform.position;
+            hpBarTrans.y += 1.5f;
+            healthBar = GameObject.Instantiate(healthBarPrefab, hpBarTrans, Quaternion.identity, transform);
+        }
+    }
+
+    public bool isHealthBarActive;
 }

@@ -10,7 +10,12 @@
 // +Refactored EnemyInstance to mirror other HonkInstance child classes with proper overrides 
 // +Inventory is now populated based on how many attacks are in the enemy's definition
 
+// Ver 0.0.3: 18/11/2025: Patrick McLaren
+// + Added health bar functionality
+
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.VFX;
 
 public class EnemyInstance : HonkInstance
@@ -62,7 +67,19 @@ public class EnemyInstance : HonkInstance
         }
 
         if (GetHealth() > 0)
+        {
             hitEffect.SendEvent("OnPlay");
+        }
+        float healthPct = (float)(entityStats.health) / (float)(entityStats.healthMax);
+        Debug.Log("Pct: " + healthPct);
+        SetHealthBar(healthPct);
+    }
+    
+    public void SetHealthBar(float pct)
+    {
+        honkObject.InstantiateHealthbar();
+        EnemyHealthbar healthBar = HonkObject.FindFirstObjectByType<EnemyHealthbar>();
+        healthBar.SetHealthBar(pct);
     }
 
     ///                 Additional Enemy Data           ///
