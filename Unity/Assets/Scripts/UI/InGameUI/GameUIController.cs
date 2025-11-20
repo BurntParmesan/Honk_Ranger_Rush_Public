@@ -117,7 +117,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.30: 13/11/2025: Felix Turgeon
 // + Added ability to swap pages using controller bumpers
-
+//
+// Ver 0.31: 20/11/2025: Felix Turgeon
+// - Removed all references to AreaInfo
 
 public class GameUIController : MonoBehaviour
 {
@@ -942,13 +944,6 @@ public class GameUIController : MonoBehaviour
         BuildAbilitySlots();
     }
 
-    public DummyAreaInfo AreaInfo;
-
-    void Awake()
-    {
-
-        AreaInfo = GetComponent<DummyAreaInfo>();
-    }
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
     public void OnSlotA(CallbackContext context)
     {
