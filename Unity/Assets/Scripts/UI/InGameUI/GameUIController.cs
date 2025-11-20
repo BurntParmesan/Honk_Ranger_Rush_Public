@@ -205,6 +205,21 @@ public class GameUIController : MonoBehaviour
         //configuring health bar
         StatusBar.dataSource = gameManager.PlayerInstance;
         //gameManager.PlayerInstance.honkObject.playerUI = this;
+        var healthBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("ConvertToHealthPCT", out var healthConverter)){
+            healthBinding.ApplyConverterGroupToUI(healthConverter);
+        }
+        healthBinding.dataSource = gameManager.PlayerInstance;
+        HealthBar.Q("mask").SetBinding("style.width", healthBinding);
+
+        var staminaBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("ConvertToStaminaPCT", out var staminaConverter))
+        {
+            staminaBinding.ApplyConverterGroupToUI(staminaConverter);
+        }
+        staminaBinding.dataSource = gameManager.PlayerInstance;
+        StaminaBar.Q("mask").SetBinding("style.width", staminaBinding);
+
         //configuring abilities
         SlotA.dataSource = gameManager.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = gameManager.PlayerInstance.playerInventory.slotB;
