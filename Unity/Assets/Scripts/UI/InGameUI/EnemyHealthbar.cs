@@ -16,6 +16,10 @@ public class EnemyHealthbar : MonoBehaviour
     
     public void SetHealthBar(float pct)
     {
-        slider.value = pct;
+        slider.value = Mathf.Clamp(pct, 0.0f, 1.0f);
+        if (pct <= 0.0f)
+        {
+            Destroy(gameObject);
+        }
     }
 }

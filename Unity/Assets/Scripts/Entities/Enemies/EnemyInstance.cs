@@ -79,7 +79,8 @@ public class EnemyInstance : HonkInstance
     {
         honkObject.InstantiateHealthbar();
         EnemyHealthbar healthBar = HonkObject.FindFirstObjectByType<EnemyHealthbar>();
-        healthBar.SetHealthBar(pct);
+        if (healthBar)
+            healthBar.SetHealthBar(pct);
     }
 
     ///                 Additional Enemy Data           ///
