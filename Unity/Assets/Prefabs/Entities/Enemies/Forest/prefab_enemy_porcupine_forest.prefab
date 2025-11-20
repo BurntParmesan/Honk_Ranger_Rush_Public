@@ -97,13 +97,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: 0}
-  m_BlackboardVariableOverridesList: []
+  m_Graph: {fileID: -7084761519422618778, guid: ae468775f7246c1419fefab890923ca0, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 5097184625448714317
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 5097184625448714317
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 244484418615509377}
 --- !u!195 &5000877897614561561
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -123,7 +132,7 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 1.0554034
-  m_BaseOffset: 0.5277017
+  m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
 --- !u!54 &3915112063599885976
@@ -187,4 +196,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
-  cleansedVariant: {fileID: 0}
+  cleansedVariant: {fileID: 7628602245780970703, guid: 8acb64176e90f7b4bab884ce8a43fb0e, type: 3}
