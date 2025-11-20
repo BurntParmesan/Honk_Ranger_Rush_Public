@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5042308996759950957}
   - component: {fileID: 7396143938976747643}
+  - component: {fileID: 4350578548702958989}
   m_Layer: 0
   m_Name: prefab_weapon_Slingshot
   m_TagString: Untagged
@@ -26,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 5464403923266548681}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.08624, y: 0, z: 3.04455}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -47,6 +48,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 1ba6f6c331b5b794abef87d54e738ec4, type: 2}
   myAnimator: {fileID: 0}
+--- !u!65 &4350578548702958989
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5464403923266548681}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.24, y: 0.2, z: 0.56}
+  m_Center: {x: 0, y: 0, z: -0.12}
 --- !u!1001 &5507803947568096463
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57,7 +79,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 29d71b3798b7d434dbb638fe7aba7bce, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.21008992
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 29d71b3798b7d434dbb638fe7aba7bce, type: 3}
       propertyPath: m_LocalPosition.y
@@ -65,7 +87,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 29d71b3798b7d434dbb638fe7aba7bce, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.21009016
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 29d71b3798b7d434dbb638fe7aba7bce, type: 3}
       propertyPath: m_LocalRotation.w
