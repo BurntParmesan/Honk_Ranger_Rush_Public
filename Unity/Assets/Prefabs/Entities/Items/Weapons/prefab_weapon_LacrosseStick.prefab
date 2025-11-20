@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5367491345433682813}
   - component: {fileID: 7096161590769390895}
+  - component: {fileID: 2549776210263338763}
   m_Layer: 0
   m_Name: prefab_weapon_LacrosseStick
   m_TagString: Untagged
@@ -26,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 3528029534116453174}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.29665, y: -0.2128, z: 3.52584}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -47,6 +48,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: e1e99391cb6826a40b977558fc2d86c3, type: 2}
   myAnimator: {fileID: 0}
+--- !u!65 &2549776210263338763
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3528029534116453174}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.32, y: 1.97, z: 0.27}
+  m_Center: {x: 0, y: 0.93, z: 0}
 --- !u!1001 &212151652219523736
 PrefabInstance:
   m_ObjectHideFlags: 0

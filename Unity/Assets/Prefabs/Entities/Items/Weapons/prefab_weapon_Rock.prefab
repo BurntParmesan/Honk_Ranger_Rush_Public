@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8579775940249427882}
   - component: {fileID: -5310199987605859661}
+  - component: {fileID: 216038386231721917}
   m_Layer: 0
   m_Name: prefab_weapon_Rock
   m_TagString: Untagged
@@ -26,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 8534282102874343504}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.48544, y: 0, z: -4.89175}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -47,6 +48,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: e16b3c7a8127ac64e927ab8b23c362d5, type: 2}
   myAnimator: {fileID: 0}
+--- !u!65 &216038386231721917
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8534282102874343504}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 0.3, z: 0.3}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &211428895613194263
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57,7 +79,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 4eefb31238dffcb4aba36422a5d67aef, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.10649991
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4eefb31238dffcb4aba36422a5d67aef, type: 3}
       propertyPath: m_LocalPosition.y
@@ -65,7 +87,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4eefb31238dffcb4aba36422a5d67aef, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.2185998
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4eefb31238dffcb4aba36422a5d67aef, type: 3}
       propertyPath: m_LocalRotation.w
