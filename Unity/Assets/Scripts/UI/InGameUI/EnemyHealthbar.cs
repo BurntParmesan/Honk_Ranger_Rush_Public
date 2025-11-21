@@ -31,6 +31,10 @@ public class EnemyHealthbar : MonoBehaviour
     void Start()
     {
         Debug.Log("starting healthbar");
+        if (HealthBarSpeed <= 0.0f)
+        {
+            HealthBarSpeed = MathUtils.CompareEpsilon;
+        }
     }
 
     void FixedUpdate()
