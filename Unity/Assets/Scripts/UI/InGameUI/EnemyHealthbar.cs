@@ -8,6 +8,9 @@
 // Ver 0.0.2: 20/11/2025: Patrick McLaren
 // + Added SetHealthBarVisible to control the healthbar's visibility
 
+// Ver 0.0.3: 21/11/2025: Patrick McLaren
+// + Added FixedUpdate to handle linear interpolation of the healthbar if needed
+
 using TMPro;
 using Unity.AppUI.UI;
 using UnityEditor;
@@ -19,14 +22,31 @@ public class EnemyHealthbar : MonoBehaviour
     public GameObject enemyHealthBar;
     public GameObject enemyHealthBarCanvas;
     public Slider slider;
+
+    public bool IsHealthBarAnimated = false;
+    public float HealthBarSpeed = 0.2f;
+
+    private float targetValue;
     
     void Start()
     {
         Debug.Log("starting healthbar");
     }
+
+    void FixedUpdate()
+    {
+        if (IsHealthBarAnimated)
+        {
+            slider.value = Mathf.Lerp(slider.value, targetValue, Time.fixedDeltaTime * (1 / HealthBarSpeed));
+        }
+        else
+        {
+            slider.value = targetValue;
+        }
+    }
     public void SetHealthBar(float pct)
     {
-        slider.value = Mathf.Clamp(pct, 0.0f, 1.0f);
+        targetValue = Mathf.Clamp(pct, 0.0f, 1.0f);
         if (pct <= 0.0f)
         {
             SetHealthBarVisible(false);
