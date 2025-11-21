@@ -17,14 +17,10 @@ public class Billboard : MonoBehaviour
     void Start()
     {
         cam = Camera.main;
-        if (!cam)
-        {
-            cam = Camera.current;
-        }
+        if (!cam) { cam = Camera.current;}
     }
 
-    // Update is called once per frame
-    void Update()
+    void LateUpdate()
     {
         transform.forward = cam.transform.forward;
     }
