@@ -13,6 +13,9 @@
 // Ver 0.0.3: 18/11/2025: Patrick McLaren
 // + Added health bar functionality
 
+// Ver 0.0.4: 20/11/2025: Patrick McLaren
+// + Moved healthbar code to be above the return statement to prevent desyncs
+
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,6 +56,10 @@ public class EnemyInstance : HonkInstance
     {
         base.ReceiveAttack(newAttack);
 
+        float healthPct = (float)(entityStats.health) / (float)(entityStats.healthMax);
+        Debug.Log("Pct: " + healthPct);
+        SetHealthBar(healthPct);
+
         if (hitEffect == null)
         {
             Debug.Log("Enemy hit Effect was null");
@@ -70,15 +77,12 @@ public class EnemyInstance : HonkInstance
         {
             hitEffect.SendEvent("OnPlay");
         }
-        float healthPct = (float)(entityStats.health) / (float)(entityStats.healthMax);
-        Debug.Log("Pct: " + healthPct);
-        SetHealthBar(healthPct);
     }
     
     public void SetHealthBar(float pct)
     {
         honkObject.InstantiateHealthbar();
-        EnemyHealthbar healthBar = HonkObject.FindFirstObjectByType<EnemyHealthbar>();
+        EnemyHealthbar healthBar = honkObject.healthBarComponent;
         if (healthBar)
             healthBar.SetHealthBar(pct);
     }

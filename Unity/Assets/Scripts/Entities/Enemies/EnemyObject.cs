@@ -47,16 +47,20 @@
 // Ver 0.07: 18/11/2025: Patrick McLaren
 // + Added health bar functionality
 
+// Ver 0.08: 20/11/2025: Patrick McLaren
+// + Healthbar prefab is now automatically a child of the enemy instead of being instantiated when the enemy first gets hit
+// + isHealthBarActive is now private
+
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.VFX;
+using UnityEngine.UIElements;
 
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
-    public GameObject healthBarPrefab;
-    public GameObject healthBar;
+    public EnemyHealthbar healthBarComponent;
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -89,6 +93,7 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
+        healthBarComponent.SetHealthBarVisible(false);
     }
     public override void LateUpdate()
     {
@@ -100,11 +105,9 @@ public class EnemyObject : HonkObject
         if (isHealthBarActive == false)
         {
             isHealthBarActive = true;
-            Vector3 hpBarTrans = transform.position;
-            hpBarTrans.y += 1.5f;
-            healthBar = GameObject.Instantiate(healthBarPrefab, hpBarTrans, Quaternion.identity, transform);
+            healthBarComponent.SetHealthBarVisible(true);
         }
     }
 
-    public bool isHealthBarActive;
+    private bool isHealthBarActive;
 }
