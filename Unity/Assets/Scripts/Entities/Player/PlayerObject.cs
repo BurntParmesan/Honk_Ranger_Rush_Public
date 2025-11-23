@@ -225,6 +225,9 @@
 // Ver 0.1.15: 08/11/2025: Filipe Botelho
 // + moved moveVector from update to fixedupdate to match camera fixedupdate
 //
+// Ver 0.1.16: 23/11/2025: Samuel Hogan
+// + added InstantRotateToFacePosition function for auto attack purposes
+//
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -739,6 +742,34 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Set the player's rotation
             transform.rotation = Quaternion.LookRotation(newRotateDir);
             transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+        }
+    }
+
+    public void InstantRotateToFacePosition(Vector3 goalTargetPos)
+    {
+        if (goalTargetPos != this.transform.position)
+        {
+
+            Vector3 direction = goalTargetPos - this.transform.position;
+
+            direction.y = 0.0f;
+
+            transform.rotation = Quaternion.LookRotation(direction);
+
+
+            /*
+            Vector3 direction = this.transform.position - goalTargetPos;
+
+            direction.y = 0.0f;
+            transform.forward = direction.normalized;
+            //Set new rotate dir
+            Vector3 newRotateDir = goalTargetPos;
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
+            transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+
+            Debug.DrawLine(transform.position, goalTargetPos);
+            */
         }
     }
 
