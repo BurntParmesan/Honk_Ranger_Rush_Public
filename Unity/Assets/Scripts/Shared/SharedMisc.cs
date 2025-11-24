@@ -69,6 +69,9 @@
 // Ver 0.0.18: 12/11/2025: Felix Turgeon
 // +Added static list of supported resolutions
 
+// Ver 0.0.19: 24/11/2025: Daniel Azevedo
+// +Adding buffs to stats namespace
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -254,19 +257,19 @@ namespace StatList
 
         //Default constructor
         public EntityStats(
-            int startAttackDamage = PlayerDefaultStats.baseAttackDamage,
-            int startAttackExtraDamage = PlayerDefaultStats.baseAttackExtraDamage,
-            int startAttackSpeed = PlayerDefaultStats.baseAttackSpeed,
-            int startCriticalHitChance = PlayerDefaultStats.baseAttackCritChance,
-            int startDefence = PlayerDefaultStats.baseDefence,
-            int startHealth = PlayerDefaultStats.baseHealthMax,
-            int startHealthMax = PlayerDefaultStats.baseHealthMax,
-            int startHealthExtra = PlayerDefaultStats.baseHealthExtra,
-            int startHealthRegenRate = PlayerDefaultStats.baseHealthRegenRate,
-            int startMovementSpeed = PlayerDefaultStats.baseMovementSpeed,
-            int startStamina = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaMax = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate
+            int startAttackDamage =         PlayerDefaultStats.baseAttackDamage,
+            int startAttackExtraDamage =    PlayerDefaultStats.baseAttackExtraDamage,
+            int startAttackSpeed =          PlayerDefaultStats.baseAttackSpeed,
+            int startCriticalHitChance =    PlayerDefaultStats.baseAttackCritChance,
+            int startDefence =              PlayerDefaultStats.baseDefence,
+            int startHealth =               PlayerDefaultStats.baseHealthMax,
+            int startHealthMax =            PlayerDefaultStats.baseHealthMax,
+            int startHealthExtra =          PlayerDefaultStats.baseHealthExtra,
+            int startHealthRegenRate =      PlayerDefaultStats.baseHealthRegenRate,
+            int startMovementSpeed =        PlayerDefaultStats.baseMovementSpeed,
+            int startStamina =              PlayerDefaultStats.baseStaminaMax,
+            int startStaminaMax =           PlayerDefaultStats.baseStaminaMax,
+            int startStaminaRegenRate =     PlayerDefaultStats.baseStaminaRegenRate
             )
         {
             attackDamage = startAttackDamage;
@@ -285,6 +288,8 @@ namespace StatList
 
             activeAttacks = new List<DamageData>();
         }
+
+
 
         //Updates the damage data. Called by owner on Update()
         public void UpdateDamageData()
@@ -315,19 +320,44 @@ namespace StatList
             }
         }
     }
+    //Enum of stats for stat buff implementation
+    public enum Stats
+    {
+        AttackDamage,
+        AttackExtraDamage,
+        AttackSpeed,
+        AttackCriticalHitChance,
+        Defence,
+        Health,
+        HealthMax,
+        HealthExtra,
+        HealthRegenRate,
+        MovementSpeed,
+        Stamina,
+        StaminaMax,
+        StaminaRegenRate,
+        Default,
+    }
+
+    public struct StatBuffs
+    {
+        //Dictionary of stats and how much they buff them
+        public Dictionary<Stats, int> buffList;
+        public string pickUpName;
+    }
     public static class PlayerDefaultStats
     {
-        public const int baseAttackDamage = 100;//Scalar for the player's base damage at a baseline of 100%
-        public const int baseAttackExtraDamage = 0;//The player's extra damage on top of base damage as a full number
-        public const int baseAttackSpeed = 100;//Scalar for the player's attack speed at a baseline of 100%
-        public const int baseAttackCritChance = 30;//Chance out of 100% that the player will land a critical hit
-        public const int baseDefence = 100;//Scalar for the player's base defense at a baseline of 100%
-        public const int baseHealthMax = 100;//Scalar for the player's maximum health at a baseline of 100%
-        public const int baseHealthExtra = 0;//The player's extra health on top of base health as a full number
-        public const int baseHealthRegenRate = 100;//Scalar for the speed at which the player's health regenerates at a baseline of 100%
-        public const int baseMovementSpeed = 100;//Scalar for the player's movement speed at a baseline of 100%
-        public const int baseStaminaMax = 100;//The player's maximum stamina at runtime
-        public const int baseStaminaRegenRate = 100;//Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+        public const int baseAttackDamage = 100;        //Scalar for the player's base damage at a baseline of 100%
+        public const int baseAttackExtraDamage = 0;     //The player's extra damage on top of base damage as a full number
+        public const int baseAttackSpeed = 100;         //Scalar for the player's attack speed at a baseline of 100%
+        public const int baseAttackCritChance = 30;     //Chance out of 100% that the player will land a critical hit
+        public const int baseDefence = 100;             //Scalar for the player's base defense at a baseline of 100%
+        public const int baseHealthMax = 100;           //Scalar for the player's maximum health at a baseline of 100%
+        public const int baseHealthExtra = 0;           //The player's extra health on top of base health as a full number
+        public const int baseHealthRegenRate = 100;     //Scalar for the speed at which the player's health regenerates at a baseline of 100%
+        public const int baseMovementSpeed = 100;       //Scalar for the player's movement speed at a baseline of 100%
+        public const int baseStaminaMax = 100;          //The player's maximum stamina at runtime
+        public const int baseStaminaRegenRate = 100;    //Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
     }
 
     [System.Serializable]
@@ -339,6 +369,9 @@ namespace StatList
         public int dangerValue;
     }
 }
+
+
+
 
 //Namespace for item types
 namespace ItemsGeneric

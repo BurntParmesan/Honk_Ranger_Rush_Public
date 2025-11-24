@@ -20,18 +20,23 @@
 //
 // Ver 0.0.5: 23/10/2025
 // +Added constructor which initializes myDefinition
-
-
+//
 // Ver 0.0.6: 27/10/2025
 // +Added initializer to active attacks, as the entity stats constructor never gets called
+//
+// Ver 0.0.7: 24/11/2025: Daniel Azevedo
+// + Added stat buff implementation (the add and remove function can be moved to sharedMisc, the jira task just said to put them here)
+
+using StatList;
 using System.Collections.Generic;
 using UnityEngine.VFX;
+
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
-    public HonkObject? honkObject                       { get; set; } = null;
-    public HonkInstance(HonkDefinition newDefinition)   
-    { 
+    public HonkObject? honkObject { get; set; } = null;
+    public HonkInstance(HonkDefinition newDefinition)
+    {
         base.myDefinition = newDefinition;
         base.entityStats = myDefinition.defaultStats;
         base.entityStats.activeAttacks = new List<DamageData>();
@@ -41,4 +46,115 @@ public class HonkInstance : HonkEntity
     public Inventory inventory;
     public VisualEffect hitEffect;
     public virtual void InitInventory() { }
+
+    // Buffs
+    List<StatBuffs> statBuffs;
+
+    public virtual void AddBuff(StatBuffs buffs)
+    {
+        //Add to list of stat buffs
+        statBuffs.Add(buffs);
+
+        //Add stat buff
+        foreach (var buff in buffs.buffList)
+        {
+            switch (buff.Key)
+            {
+                case Stats.AttackDamage:
+                    entityStats.attackDamage += buff.Value;
+                    break;
+                case Stats.AttackExtraDamage:
+                    entityStats.attackExtraDamage += buff.Value;
+                    break;
+                case Stats.AttackSpeed:
+                    entityStats.attackSpeed += buff.Value;
+                    break;
+                case Stats.AttackCriticalHitChance:
+                    entityStats.attackCriticalHitChance += buff.Value;
+                    break;
+                case Stats.Defence:
+                    entityStats.defence += buff.Value;
+                    break;
+                case Stats.Health:
+                    entityStats.health += buff.Value;
+                    break;
+                case Stats.HealthMax:
+                    entityStats.healthMax += buff.Value;
+                    break;
+                case Stats.HealthExtra:
+                    entityStats.healthExtra += buff.Value;
+                    break;
+                case Stats.HealthRegenRate:
+                    entityStats.healthRegenRate += buff.Value;
+                    break;
+                case Stats.MovementSpeed:
+                    entityStats.movementSpeed += buff.Value;
+                    break;
+                case Stats.Stamina:
+                    entityStats.stamina += buff.Value;
+                    break;
+                case Stats.StaminaMax:
+                    entityStats.staminaMax += buff.Value;
+                    break;
+                case Stats.StaminaRegenRate:
+                    entityStats.staminaRegenRate += buff.Value;
+                    break;
+            }
+        }
+
+    }
+    public virtual void RemoveBuff(StatBuffs buffs)
+    {
+        //Check if player has the buff
+        if (!statBuffs.Contains(buffs))
+            return;
+
+        //Remove stat buff
+        foreach (var buff in buffs.buffList)
+        {
+            switch (buff.Key)
+            {
+                case Stats.AttackDamage:
+                    entityStats.attackDamage -= buff.Value;
+                    break;
+                case Stats.AttackExtraDamage:
+                    entityStats.attackExtraDamage -= buff.Value;
+                    break;
+                case Stats.AttackSpeed:
+                    entityStats.attackSpeed -= buff.Value;
+                    break;
+                case Stats.AttackCriticalHitChance:
+                    entityStats.attackCriticalHitChance -= buff.Value;
+                    break;
+                case Stats.Defence:
+                    entityStats.defence -= buff.Value;
+                    break;
+                case Stats.Health:
+                    entityStats.health -= buff.Value;
+                    break;
+                case Stats.HealthMax:
+                    entityStats.healthMax -= buff.Value;
+                    break;
+                case Stats.HealthExtra:
+                    entityStats.healthExtra -= buff.Value;
+                    break;
+                case Stats.HealthRegenRate:
+                    entityStats.healthRegenRate -= buff.Value;
+                    break;
+                case Stats.MovementSpeed:
+                    entityStats.movementSpeed -= buff.Value;
+                    break;
+                case Stats.Stamina:
+                    entityStats.stamina -= buff.Value;
+                    break;
+                case Stats.StaminaMax:
+                    entityStats.staminaMax -= buff.Value;
+                    break;
+                case Stats.StaminaRegenRate:
+                    entityStats.staminaRegenRate -= buff.Value;
+                    break;
+            }
+        }
+        statBuffs.Remove(buffs);
+    }
 }
