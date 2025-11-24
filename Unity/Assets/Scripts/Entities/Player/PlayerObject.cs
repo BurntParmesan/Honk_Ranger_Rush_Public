@@ -225,6 +225,9 @@
 // Ver 0.1.15: 08/11/2025: Filipe Botelho
 // + moved moveVector from update to fixedupdate to match camera fixedupdate
 //
+// Ver 0.1.16: 24/11/2025: Michael Vogl
+// + Removed primaryEquipped and secondaryEquipped since they seemd like redundant references to SlotA and SlotB
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -384,7 +387,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(playerHand);
-            honkEntity.SetPrimaryEquipped(honkEntity.playerInventory.slotA.StoredItem());
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
@@ -401,14 +403,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         base.Update();
         honkEntity.playerClass.Update();
 
-        if (honkEntity.primaryEquipped != null)
-        {
-            honkEntity.primaryEquipped.UpdateItem();
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.UpdateItem();
-        }
+        if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
+        if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
         CallHoldableButtonActions();
         //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
@@ -523,42 +519,48 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
+        //If button isn't currently being clicked due to late update but function got called
         if (!context.ReadValueAsButton())
             return;
+
+        //Prevent the player from attacking while the inventory is open
         if (playerUI?.IsInventoryOpen == true)
-        {
             return;
-        }
-        //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotA == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotA.StoredItem().honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
-            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
-            {
-                (honkEntity.primaryEquipped as WeaponInstance).Use();
-            }
-            else
-            {
-                honkEntity.primaryEquipped.Use();
-            }
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotA.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
         }
 
-        if (playerUI != null)
-        {
-            playerUI.OnSlotA(context);
-        }
+        if (!playerUI)
+            return;
+      
+        playerUI.OnSlotA(context);
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        //Debug.Log("ranged weapon");
         if (playerUI?.IsInventoryOpen == true)
         {
             return;
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.Use();
         }
 
         holdingFireRanged = context.ReadValueAsButton();

@@ -103,6 +103,9 @@ using static UnityEngine.InputSystem.InputAction;
 //Ver 0.25 05/11/2025: Daniel Azevedo
 //+Changed name 'Dash' to 'Ability'
 
+//Ver 0.26 24/11/2025: Michael Vogl
+//+Removed references to primary equipped and secondary equipped
+
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -586,15 +589,6 @@ public class GameUIController : MonoBehaviour
         if (destinationSlotItem != null)
         {
             originSlot.StoreItem(destinationSlotItem);
-        }
-
-        if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotA)
-        {
-            gameManager.PlayerInstance.SetPrimaryEquipped(destinationSlot.StoredItem());
-        }
-        else if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotB)
-        {
-            gameManager.PlayerInstance.SetSecondaryEquipped(destinationSlot.StoredItem());
         }
 
         //Re-Initialize UI
