@@ -321,7 +321,7 @@ namespace StatList
         }
     }
     //Enum of stats for stat buff implementation
-    public enum Stats
+    public enum EStats
     {
         AttackDamage,
         AttackExtraDamage,
