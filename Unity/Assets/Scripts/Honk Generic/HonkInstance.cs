@@ -60,43 +60,43 @@ public class HonkInstance : HonkEntity
         {
             switch (buff.Key)
             {
-                case Stats.AttackDamage:
+                case EStats.AttackDamage:
                     entityStats.attackDamage += buff.Value;
                     break;
-                case Stats.AttackExtraDamage:
+                case EStats.AttackExtraDamage:
                     entityStats.attackExtraDamage += buff.Value;
                     break;
-                case Stats.AttackSpeed:
+                case EStats.AttackSpeed:
                     entityStats.attackSpeed += buff.Value;
                     break;
-                case Stats.AttackCriticalHitChance:
+                case EStats.AttackCriticalHitChance:
                     entityStats.attackCriticalHitChance += buff.Value;
                     break;
-                case Stats.Defence:
+                case EStats.Defence:
                     entityStats.defence += buff.Value;
                     break;
-                case Stats.Health:
+                case EStats.Health:
                     entityStats.health += buff.Value;
                     break;
-                case Stats.HealthMax:
+                case EStats.HealthMax:
                     entityStats.healthMax += buff.Value;
                     break;
-                case Stats.HealthExtra:
+                case EStats.HealthExtra:
                     entityStats.healthExtra += buff.Value;
                     break;
-                case Stats.HealthRegenRate:
+                case EStats.HealthRegenRate:
                     entityStats.healthRegenRate += buff.Value;
                     break;
-                case Stats.MovementSpeed:
+                case EStats.MovementSpeed:
                     entityStats.movementSpeed += buff.Value;
                     break;
-                case Stats.Stamina:
+                case EStats.Stamina:
                     entityStats.stamina += buff.Value;
                     break;
-                case Stats.StaminaMax:
+                case EStats.StaminaMax:
                     entityStats.staminaMax += buff.Value;
                     break;
-                case Stats.StaminaRegenRate:
+                case EStats.StaminaRegenRate:
                     entityStats.staminaRegenRate += buff.Value;
                     break;
             }
@@ -114,43 +114,43 @@ public class HonkInstance : HonkEntity
         {
             switch (buff.Key)
             {
-                case Stats.AttackDamage:
+                case EStats.AttackDamage:
                     entityStats.attackDamage -= buff.Value;
                     break;
-                case Stats.AttackExtraDamage:
+                case EStats.AttackExtraDamage:
                     entityStats.attackExtraDamage -= buff.Value;
                     break;
-                case Stats.AttackSpeed:
+                case EStats.AttackSpeed:
                     entityStats.attackSpeed -= buff.Value;
                     break;
-                case Stats.AttackCriticalHitChance:
+                case EStats.AttackCriticalHitChance:
                     entityStats.attackCriticalHitChance -= buff.Value;
                     break;
-                case Stats.Defence:
+                case EStats.Defence:
                     entityStats.defence -= buff.Value;
                     break;
-                case Stats.Health:
+                case EStats.Health:
                     entityStats.health -= buff.Value;
                     break;
-                case Stats.HealthMax:
+                case EStats.HealthMax:
                     entityStats.healthMax -= buff.Value;
                     break;
-                case Stats.HealthExtra:
+                case EStats.HealthExtra:
                     entityStats.healthExtra -= buff.Value;
                     break;
-                case Stats.HealthRegenRate:
+                case EStats.HealthRegenRate:
                     entityStats.healthRegenRate -= buff.Value;
                     break;
-                case Stats.MovementSpeed:
+                case EStats.MovementSpeed:
                     entityStats.movementSpeed -= buff.Value;
                     break;
-                case Stats.Stamina:
+                case EStats.Stamina:
                     entityStats.stamina -= buff.Value;
                     break;
-                case Stats.StaminaMax:
+                case EStats.StaminaMax:
                     entityStats.staminaMax -= buff.Value;
                     break;
-                case Stats.StaminaRegenRate:
+                case EStats.StaminaRegenRate:
                     entityStats.staminaRegenRate -= buff.Value;
                     break;
             }
