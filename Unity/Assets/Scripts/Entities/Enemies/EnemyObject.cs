@@ -56,6 +56,7 @@ using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.VFX;
 using UnityEngine.UIElements;
+using StatList;
 
 public class EnemyObject : HonkObject
 {
@@ -109,5 +110,5 @@ public class EnemyObject : HonkObject
         }
     }
 
-    private bool isHealthBarActive;
+    private bool isHealthBarActive = false;
 }

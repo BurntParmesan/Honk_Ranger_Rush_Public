@@ -49,7 +49,7 @@
 // +Added an extra spiffy getter for class type scripts
 // +Modified player constructor in CreatePlayerInstance to take in a PlayerClassScriptableObject
 // +Migrated settings struct to new namespace, HonkSettings
-// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file is—it makes me extraordinarily happy)
+// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file isï¿½it makes me extraordinarily happy)
 // +Adjusted the tab stops of the settings getter setters so they're neat
 // +Made switch statements really good-looking and neat by adding default and making them inline
 // +Relaigned everything

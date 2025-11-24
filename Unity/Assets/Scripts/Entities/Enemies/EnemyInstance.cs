@@ -16,6 +16,10 @@
 // Ver 0.0.4: 20/11/2025: Patrick McLaren
 // + Moved healthbar code to be above the return statement to prevent desyncs
 
+// Ver 0.0.5: 24/11/2025: Patrick McLaren
+// + Instead of doing the healthbar logic here, the logic has been moved to EnemyHealthbar.cs
+
+using System.Net.Http.Headers;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
@@ -55,10 +59,7 @@ public class EnemyInstance : HonkInstance
     public override void ReceiveAttack(DamageData newAttack)
     {
         base.ReceiveAttack(newAttack);
-
-        float healthPct = (float)(entityStats.health) / (float)(entityStats.healthMax);
-        Debug.Log("Pct: " + healthPct);
-        SetHealthBar(healthPct);
+        SetHealthBar();
 
         if (hitEffect == null)
         {
@@ -79,12 +80,13 @@ public class EnemyInstance : HonkInstance
         }
     }
     
-    public void SetHealthBar(float pct)
+    public void SetHealthBar()
     {
         honkObject.InstantiateHealthbar();
         EnemyHealthbar healthBar = honkObject.healthBarComponent;
         if (healthBar)
-            healthBar.SetHealthBar(pct);
+            healthBar.SetEntityStats(entityStats);
+            healthBar.SetHealthBarVisible(true);
     }
 
     ///                 Additional Enemy Data           ///

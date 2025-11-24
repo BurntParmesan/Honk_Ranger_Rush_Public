@@ -11,6 +11,10 @@
 // Ver 0.0.3: 21/11/2025: Patrick McLaren
 // + Added FixedUpdate to handle linear interpolation of the healthbar if needed
 
+// Ver 0.0.4: 24/11/2025: Patrick McLaren
+// + EnemyHealthbar now has a reference to EntityStats
+
+using StatList;
 using TMPro;
 using Unity.AppUI.UI;
 using UnityEditor;
@@ -19,6 +23,7 @@ using UnityEngine.UI;
 
 public class EnemyHealthbar : MonoBehaviour
 {
+    public EntityStats? entityStats;
     public GameObject enemyHealthBar;
     public GameObject enemyHealthBarCanvas;
     public Slider slider;
@@ -31,6 +36,7 @@ public class EnemyHealthbar : MonoBehaviour
     void Start()
     {
         Debug.Log("starting healthbar");
+        targetValue = 1.0f;
         if (HealthBarSpeed <= 0.0f)
         {
             HealthBarSpeed = MathUtils.CompareEpsilon;
@@ -39,27 +45,32 @@ public class EnemyHealthbar : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (IsHealthBarAnimated)
+        if (entityStats != null)
         {
-            slider.value = Mathf.Lerp(slider.value, targetValue, Time.fixedDeltaTime * (1 / HealthBarSpeed));
+            targetValue = (float)(entityStats.health) / (float)(entityStats.healthMax);
+            if (IsHealthBarAnimated)
+            {
+                slider.value = Mathf.Lerp(slider.value, targetValue, Time.fixedDeltaTime * (1 / HealthBarSpeed));
+            }
+            else
+            {
+                slider.value = targetValue;
+            }
         }
-        else
-        {
-            slider.value = targetValue;
-        }
-    }
-    public void SetHealthBar(float pct)
-    {
-        targetValue = Mathf.Clamp(pct, 0.0f, 1.0f);
-        if (pct <= 0.0f)
+
+        if (slider.value <= 0.0f)
         {
             SetHealthBarVisible(false);
         }
     }
 
+    public void SetEntityStats(EntityStats stats)
+    {
+        entityStats = stats;
+    }
+
     public void SetHealthBarVisible(bool visible)
     {
-        Debug.Log("enabled = " + visible);
         gameObject.SetActive(visible);
     }
 }
