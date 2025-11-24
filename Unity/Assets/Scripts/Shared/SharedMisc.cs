@@ -342,7 +342,7 @@ namespace StatList
     public struct StatBuffs
     {
         //Dictionary of stats and how much they buff them
-        public Dictionary<Stats, int> buffList;
+        public Dictionary<EStats, int> buffList;
         public string pickUpName;
     }
     public static class PlayerDefaultStats
