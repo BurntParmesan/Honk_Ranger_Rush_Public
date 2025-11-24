@@ -14,13 +14,11 @@ public class BuffDefinition : HonkDefinition
 {
     [SerializeField]
     public List<BuffInitalization> buffInitalizations = new List<BuffInitalization>();
-    //Name?
-    public string pickUpName;
-    public int test;
 }
 
 [Serializable]
 public struct BuffInitalization
 {
-    
+    EStats stats;
+    int buffAmount;
 }
