@@ -451,6 +451,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.LateUpdate();
     }
+
+    void OnDestroy()
+    {
+        DisableControls();
+    }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
