@@ -9,6 +9,8 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will assign the "Target" blackboard value to be the nearest enemy
 // 
+// Ver. 0.02: 25/11/2025: Samuel Hogan
+// - removed enemies GameObject List, now using EnemyManager
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]
@@ -17,20 +19,25 @@ public partial class FindNearestEnemyAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
 
-    List<GameObject> enemies = new List<GameObject>();
+    //List<GameObject> enemies = new List<GameObject>();
+
+    EnemyManager enemyManager;
 
     protected override Status OnStart()
     {
 
         // get list of enemies
-        enemies = GameObject.FindFirstObjectByType<EnemyManager>().Enemies;
+        //enemies = GameObject.FindFirstObjectByType<EnemyManager>().Enemies;
+
+        // get enemy manager
+        enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
 
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if (enemies.Count == 0)
+        if (enemyManager.Enemies.Count == 0)
         {
             Debug.LogError("EnemyManager not found");
             return Status.Failure;
@@ -42,9 +49,13 @@ public partial class FindNearestEnemyAction : Action
 
             float shortestDistance = float.MaxValue;
             int closestEnemyIndex = 0;
-            for (int i = 0; i < enemies.Count; i++)
+            for (int i = 0; i < enemyManager.Enemies.Count; i++)
             {
-                float distanceSqr = (selfPosition - enemies[i].transform.position).sqrMagnitude;
+                if (enemyManager.Enemies[i] == null)
+                {
+                    continue;
+                }
+                float distanceSqr = (selfPosition - enemyManager.Enemies[i].transform.position).sqrMagnitude;
                 if (distanceSqr < shortestDistance)
                 {
                     shortestDistance = distanceSqr;
@@ -52,7 +63,7 @@ public partial class FindNearestEnemyAction : Action
                 }
             }
             // set target
-            Target.Value = enemies[closestEnemyIndex];
+            Target.Value = enemyManager.Enemies[closestEnemyIndex];
 
         }
         return Status.Success;

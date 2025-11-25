@@ -228,6 +228,10 @@
 // Ver 0.1.16: 23/11/2025: Samuel Hogan
 // + added InstantRotateToFacePosition function for auto attack purposes
 //
+// Ver. 0.1.17: 25/11/2025: Samuel Hogan
+// + Moved OnSlotA attack functionality to new UsePrimaryWeapon() public void function, should only have fromButton bool argument set to true if called from player input through OnSlotA()
+//
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -527,8 +531,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton()) // forceExecution should only be true if this method is called programatically with intent to have SlotA used
             return;
+        UsePrimaryWeapon(context, true);
+    }
+
+    public void UsePrimaryWeapon(InputAction.CallbackContext context, bool fromButton = false)
+    {
         if (playerUI?.IsInventoryOpen == true)
         {
             return;
@@ -546,7 +555,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
 
-        if (playerUI != null)
+        if (playerUI != null && fromButton)
         {
             playerUI.OnSlotA(context);
         }
