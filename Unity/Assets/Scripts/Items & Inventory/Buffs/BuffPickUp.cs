@@ -7,14 +7,35 @@
 // +Creating the class
 
 
+using StatList;
+using System.Collections.Generic;
 using UnityEngine;
 
 
 public class BuffPickUp : MonoBehaviour
 {
+    [SerializeField]
+    public BuffDefinition myBuffDefinition;
 
+    private BuffInstance myInstance;
     private Rigidbody rb;
     private BoxCollider boxCollider;
+
+    Dictionary<EStats, int> buffValue = new Dictionary<EStats, int>();
+
+    private void Start()
+    {
+        if (myInstance == null)
+            myInstance = new BuffInstance();
+
+        if (myBuffDefinition)
+        {
+
+        }
+
+
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
         

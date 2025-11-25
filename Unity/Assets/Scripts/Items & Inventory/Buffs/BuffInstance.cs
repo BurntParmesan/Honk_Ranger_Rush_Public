@@ -17,4 +17,6 @@ public class BuffInstance : HonkCore
         get => (BuffDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
+
+ 
 }
