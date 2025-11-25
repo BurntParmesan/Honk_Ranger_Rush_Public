@@ -20,6 +20,13 @@ public class BuffPickUp : MonoBehaviour
 
     private Dictionary<EStats, int> buffValue = new Dictionary<EStats, int>();
     private string buffName;
+    
+    //Pickup movement
+    private float startingYPos = 0.0f;
+    private float pickupSpeed = 3.0f;
+    private float pickupVariance = 0.5f;
+    
+    private float rotationSpeed = 100.0f;
 
     private void Start()
     {
@@ -27,6 +34,8 @@ public class BuffPickUp : MonoBehaviour
             myInstance = new BuffInstance();
 
         boxCollider = GetComponent<BoxCollider>();
+
+        startingYPos = transform.position.y;
 
         if (myBuffDefinition)
         {
@@ -39,27 +48,31 @@ public class BuffPickUp : MonoBehaviour
 
     private void FixedUpdate()
     {
+        //Sin movement and rotation for the pickup
         Vector3 pos = transform.position;
-        pos.y = Mathf.Sin(5 * Time.fixedDeltaTime);
+        pos.y = Mathf.Sin(pickupSpeed * Time.time) * pickupVariance + startingYPos;
         transform.position = pos;
 
         Vector3 rot = transform.rotation.eulerAngles;
-        rot.y += Time.fixedDeltaTime * 100;
+        rot.y += Time.fixedDeltaTime * rotationSpeed;
         transform.rotation = Quaternion.Euler(rot);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider overlaper)
     {
-        if (collision.collider.CompareTag("Player"))
+        if (overlaper.tag == "Player")
         {
             PlayerObject player = GameManager.Instance.GetPlayer;
-
+            Debug.Log("player here");
             if (player != null)
             {
                 StatBuffs statBuffs = new StatBuffs();
                 statBuffs.buffList = buffValue;
                 player.honkEntity.AddBuff(statBuffs);
+
+                Debug.Log("Destray");
+                Destroy(this);
             }
         }
-    }
+    }    
 }
