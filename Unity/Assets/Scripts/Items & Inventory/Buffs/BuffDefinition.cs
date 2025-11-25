@@ -19,6 +19,6 @@ public class BuffDefinition : HonkDefinition
 [Serializable]
 public struct BuffInitalization
 {
-    public EStats stats;
+    public EStats statToBuff;
     public int buffAmount;
 }

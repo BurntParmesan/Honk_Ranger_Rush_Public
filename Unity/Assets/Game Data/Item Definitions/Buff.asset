@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8773f1fea778395409f376698194a354, type: 3}
   m_Name: Buff
   m_EditorClassIdentifier: 
-  entityName: 
+  entityName: AttackSpeed and Health Buff
   icon: {fileID: 0}
   prefab: {fileID: 0}
-  buffInitalizations: []
+  buffInitalizations:
+  - statToBuff: 2
+    buffAmount: 30
+  - statToBuff: 5
+    buffAmount: 50
