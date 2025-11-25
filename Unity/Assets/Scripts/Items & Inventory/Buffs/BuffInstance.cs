@@ -6,17 +6,70 @@
 // +Creating the class
 
 
+using StatList;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class BuffInstance : HonkCore
+public class BuffInstance : ItemInstance
 {
-    ///                 Base Class Overrides            ///
-    //Automatically cast myDefinition as an ItemDefinition
+    public BuffDefinition buffDefinition;
+    private Dictionary<EStats, int> buffValue = new Dictionary<EStats, int>();
+
+    //Item instance functions
     public new BuffDefinition myDefinition
     {
         get => (BuffDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
 
- 
+    public BuffInstance(BuffDefinition definition) : base(definition)
+    {
+        Init(definition);
+    }
+
+    public void Init(BuffDefinition definition)
+    {
+        base.Init(definition);
+
+        if (buffDefinition)
+        {
+            foreach (BuffInitalization buff in buffDefinition.buffInitalizations)
+            {
+                buffValue.Add(buff.statToBuff, buff.buffAmount);
+            }
+        }
+    }
+
+    public override ItemInstance Data()
+    {
+        return new BuffInstance(this.myDefinition as BuffDefinition)
+        {
+            buffDefinition = this.buffDefinition,
+            buffValue = this.buffValue,
+        };
+    }
+
+    override public ItemObject Spawn()
+    {
+        BuffObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<BuffObject>();
+
+        newItemObject.Init(this);
+
+        //newItemObject.honkEntity = this; FIX THIS
+        this.honkObject = newItemObject;
+
+        return newItemObject;
+    }
+
+    //Buff specific functions
+
+    public void OnBuffPickUp(PlayerInstance player)
+    {
+        StatBuffs statBuffs = new StatBuffs();
+        statBuffs.buffList = buffValue;
+        player.AddBuff(statBuffs);
+    }
+
+
+
 }

@@ -10,7 +10,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 [CreateAssetMenu(fileName = "Buff", menuName = "Game Data/Item Definitions/Buff")]
-public class BuffDefinition : HonkDefinition
+public class BuffDefinition : ItemDefinition
 {
     [SerializeField]
     public List<BuffInitalization> buffInitalizations = new List<BuffInitalization>();

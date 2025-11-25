@@ -6,19 +6,15 @@
 // Ver. 0.01: 24/11/2025: Daniel Azevedo
 // +Creating the class
 
+using InstanceTools;
 using StatList;
 using System.Collections.Generic;
 using UnityEngine;
 
 
-public class BuffPickUp : MonoBehaviour
+public class BuffObject : ItemObject
 {
-    public BuffDefinition myBuffDefinition;
 
-    private BuffInstance myInstance;
-    private BoxCollider boxCollider;
-
-    private Dictionary<EStats, int> buffValue = new Dictionary<EStats, int>();
     private string buffName;
     
     //Pickup movement
@@ -28,22 +24,26 @@ public class BuffPickUp : MonoBehaviour
     
     private float rotationSpeed = 100.0f;
 
-    private void Start()
+    //Override base class stuff
+    public new WeaponInstance honkEntity
     {
-        if (myInstance == null)
-            myInstance = new BuffInstance();
+        get => (WeaponInstance)base.honkEntity;
+        set => base.honkEntity = value;
+    }
 
-        boxCollider = GetComponent<BoxCollider>();
+    public override void Start()
+    {
+        this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
+    }
 
+    public void Init(BuffDefinition myBuffDefinition)
+    {
         startingYPos = transform.position.y;
+    }
 
-        if (myBuffDefinition)
-        {
-            foreach (BuffInitalization buff in myBuffDefinition.buffInitalizations)
-            {
-                buffValue.Add(buff.statToBuff, buff.buffAmount);
-            }
-        }
+    public override void Update()
+    {
+        base.Update();
     }
 
     private void FixedUpdate()
@@ -62,16 +62,12 @@ public class BuffPickUp : MonoBehaviour
     {
         if (overlaper.tag == "Player")
         {
-            PlayerObject player = GameManager.Instance.GetPlayer;
-            Debug.Log("player here");
+            PlayerInstance player = GameManager.Instance.PlayerInstance;
             if (player != null)
             {
-                StatBuffs statBuffs = new StatBuffs();
-                statBuffs.buffList = buffValue;
-                player.honkEntity.AddBuff(statBuffs);
+                
 
-                Debug.Log("Destray");
-                Destroy(this);
+                Destroy(this.gameObject);
             }
         }
     }    

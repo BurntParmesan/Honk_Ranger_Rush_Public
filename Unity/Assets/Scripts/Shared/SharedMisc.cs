@@ -142,6 +142,10 @@ namespace InstanceTools
             return new ItemInstance(itemDefinition);
         }
 
+        public static BuffInstance CreateBuffInstance(BuffDefinition buffDefinition)
+        {
+            return new BuffInstance(buffDefinition);
+        }
         public static WeaponInstance CreateWeaponInstance(WeaponDefinition weaponDefinition)
         {
             return new WeaponInstance(weaponDefinition);
