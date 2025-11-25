@@ -235,6 +235,9 @@
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+
+// Ver 0.1.19: 24/11/2025: Felix Turgeon
+// +Added call to disable controls when player is destroyed
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
