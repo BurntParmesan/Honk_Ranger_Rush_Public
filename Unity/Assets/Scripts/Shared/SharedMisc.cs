@@ -49,7 +49,7 @@
 // +Added an extra spiffy getter for class type scripts
 // +Modified player constructor in CreatePlayerInstance to take in a PlayerClassScriptableObject
 // +Migrated settings struct to new namespace, HonkSettings
-// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file is—it makes me extraordinarily happy)
+// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file isï¿½it makes me extraordinarily happy)
 // +Adjusted the tab stops of the settings getter setters so they're neat
 // +Made switch statements really good-looking and neat by adding default and making them inline
 // +Relaigned everything
@@ -63,8 +63,15 @@
 // Ver 0.0.16: 29/10/2025: Thomas Rozon
 // + Added public struct EnemySpawningData
 
-// Ver 0.0.17: 08/11/2025: Félix Turgeon
+
+// Ver 0.0.17: 05/11/2025: Patrick McLaren
+// + Added AudioEnums
+
+// Ver 0.0.18: 08/11/2025: Fï¿½lix Turgeon
 // + Made private EntityStat members serializable
+
+// Ver 0.0.19: 12/11/2025: Felix Turgeon
+// +Added static list of supported resolutions
 
 using System;
 using System.Collections;
@@ -451,6 +458,20 @@ namespace HonkSceneTools
 
 namespace HonkSettings
 {
+    //A static class to store a list of supported resolutions to use anywhere, but probably just the settings ui
+    public static class ScreenResolutions
+    {
+        public static List<Vector2> SupportedResolutions = new List<Vector2>()
+    {
+        new Vector2(1280, 720),
+        new Vector2(1920, 1080),
+        new Vector2(2560, 1440),
+        new Vector2(3840, 2160)
+    };
+    }
+    
+
+
     //A struct to store game settings at runtime
     [System.Serializable]
     public struct RuntimeGameSettings
@@ -486,20 +507,22 @@ namespace HonkSettings
         [SerializeField] private EDisplayMode displayMode;
         [SerializeField] private EColourBlindnessMode colourBlindnessMode;
         [SerializeField] private float cameraFOV;
+        [SerializeField] private float volumeMaster;
         [SerializeField] private float volumeMusic;
         [SerializeField] private float volumeSFX;
         [SerializeField] private float volumeGameplay;
         [SerializeField] private bool highContrastMode;
 
         //Public getters and setters
-        public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
-        public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
-        public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
-        public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
-        public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
+        [SerializeField]public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
+        [SerializeField]public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
+        [SerializeField]public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField]public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+        [SerializeField]public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField]public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField]public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField]public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
@@ -526,6 +549,7 @@ namespace HonkSettings
             this.cameraFOV = 60.0f;
             this.volumeMusic = 0.75f;
             this.volumeSFX = 0.85f;
+            this.volumeMaster = 1.0f;
             this.volumeGameplay = 1.0f;
             this.highContrastMode = false;
         }
@@ -538,6 +562,7 @@ namespace HonkSettings
             float defaultVolumeMusic = 0.75f,
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
+            float defaultVolumeMaster = 1.0f,
             bool defaultHighContrastMode = false)
         {
             settingsChanged = false;
@@ -546,6 +571,7 @@ namespace HonkSettings
             this.colourBlindnessMode = defaultColourBlindnessMode;
             this.cameraFOV = defaultFOV;
             this.volumeMusic = defaultVolumeMusic;
+            this.volumeMaster = defaultVolumeMaster;
             this.volumeSFX = defaultVolumeSFX;
             this.volumeGameplay = defaultVolumeGameplay;
             this.highContrastMode = defaultHighContrastMode;
@@ -553,3 +579,57 @@ namespace HonkSettings
     }
 }
 
+namespace AudioEnums
+{
+    // this is fun hell -Patrick M.
+    public enum EAudioType
+    {
+        PlayerHurt,
+        PlayerDeath,
+        PlayerDash,
+        PlayerShield,
+        PlayerStealth,
+        PlayerParry,
+        PlayerAttackMelee,
+        PlayerAttackRanged,
+        PlayerStepGrass,
+        PlayerStepLeaves,
+        PlayerStepSnow,
+        PlayerStepConcrete,
+        BearAttack,
+        BearDamage,
+        BearDeath,
+        BearStepGrass,
+        BearStepLeaves,
+        BearStepSnow,
+        BearStepConcrete,
+        BunnyAttack,
+        BunnyDamage,
+        BunnyDeath,
+        BunnyStepGrass,
+        BunnyStepLeaves,
+        BunnyStepSnow,
+        BunnyStepConcrete,
+        PorcupineAttack,
+        PorcupineDamage,
+        PorcupineDeath,
+        PorcupineStepGrass,
+        PorcupineStepLeaves,
+        PorcupineStepSnow,
+        PorcupineStepConcrete,
+        GooseAttack,
+        GooseDamage,
+        GooseDeath,
+        GooseStepGrass,
+        GooseStepLeaves,
+        GooseStepSnow,
+        GooseStepConcrete,
+        EquipItem,
+        MoveItem,
+        PickupItem,
+        UIButton,
+
+
+        MUS_Test
+    }
+}

@@ -1,3 +1,13 @@
+// File created: 01/11/2025:
+// Author: Thomas Rozon
+// This script handles initialization of the enemy.
+//
+// Ver 0.01: 01/11/2025: Thomas Rozon
+// + Creation of script
+//
+// Ver 0.02: 06/11/2025: Thomas Rozon
+// + Now assigns self to hand
+
 using System;
 using System.Collections.Generic;
 using Unity.Behavior;
@@ -24,11 +34,12 @@ public partial class InitEnemyAction : Action
             for (int j = 0; j < self.honkEntity.myDefinition.attacks.Count; j++)
             {
                 Hand hand = Hands.Value[i].GetComponent<Hand>();
+                hand.honkEntity = self.honkEntity;
                 if (hand.attack == self.honkEntity.myDefinition.attacks[j])
                 {
                     self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
                     self.honkEntity.inventory.Contents[i].EquipItem(hand);
-                    (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).AssignWeaponHolder(self.honkEntity);
+                    (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).damageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
         }

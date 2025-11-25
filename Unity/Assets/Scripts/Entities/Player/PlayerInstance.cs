@@ -73,7 +73,10 @@
 // Ver 0.1.6: 31/10/2025: Felix Turgeon
 // +Moved creation of playerInventory to be above the class creation
 
-// Ver 0.1.7: 08/11/2025: Felix Turgeon
+// Ver 0.1.7: 06/11/2025: Thomas Rozon
+// + Removed AssignWeaponHolder
+
+// Ver 0.1.8: 08/11/2025: Felix Turgeon
 // +Updated ApplyDifficultyModifiers to apply to more stats
 using UnityEngine;
 using System;
@@ -152,22 +155,25 @@ public class PlayerInstance : HonkInstance
         }
     }
 
+    //Play hit effect on hit
+    public override void ReceiveAttack(DamageData newAttack)
+    {
+        base.ReceiveAttack(newAttack);
+
+        if (hitEffect != null && GetHealth() > 0)
+            hitEffect.SendEvent("OnPlay");
+        else
+            Debug.Log("Player hit Effect was null");
+    }
+
     ///                 Item/Hand Functions             ///
     public void SetPrimaryEquipped(ItemInstance primary)
     {
         primaryEquipped = primary;
-        if (primaryEquipped is WeaponInstance)
-        {
-            (primaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
     public void SetSecondaryEquipped(ItemInstance secondary)
     {
         secondaryEquipped = secondary;
-        if (secondaryEquipped is WeaponInstance)
-        {
-            (secondaryEquipped as WeaponInstance).AssignWeaponHolder(this);
-        }
     }
     private void ApplyDifficultyModifiers()
     {

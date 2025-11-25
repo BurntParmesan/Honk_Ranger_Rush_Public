@@ -113,8 +113,17 @@ using HonkSceneTools;
 //Ver. 0.17 02/11/2025: Filipe Botelho
 // + moved availableBiomeList generation from Enabled into ResetBiomeList()
 
-//Ver. 0.18 05/11/2025: Felix Turgeon
+//Ver 0.18 04/11/2025: Patrick McLaren
+// + Added Audio Manager
+
+//Ver. 0.19 05/11/2025: Felix Turgeon
 // + Added Difficulty Manager
+
+//Ver. 0.20 08/11/2025: Felix Turgeon
+// + Added ability to pause and unpause
+
+//Ver 0.21 09/11/2025: Filipe Botelho
+// + Updated the debug functionality to make it easier to pick which level and biome to test
 
 //Enum which tracks the game state
 public enum EGameState
@@ -130,7 +139,7 @@ public enum EGameState
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
-
+    public AudioManager audioManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassScriptableObject currentPlayerClass;
 
@@ -149,6 +158,12 @@ public class GameManager : MonoBehaviour
     public GameUIController UI;
     public Options_Ui optionsUI;
 
+
+    //Tutorials
+    [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
+    public List<TutorialScriptableObject> tutorialScriptableObjects;
+    public bool disableTutorials;
+
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
@@ -165,6 +180,14 @@ public class GameManager : MonoBehaviour
     public DifficultyManager DifficultyManager { get; private set; }
     public DifficultyDefinitionScriptableObject DebugDifficulty;
 
+    //Pausing and unpausing
+    //anything should be allowed to access this, but only the manager should modify it
+    public bool isPaused { get; private set; }
+
+    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
+    [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
+    [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
+    [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -183,6 +206,10 @@ public class GameManager : MonoBehaviour
             Debug.Log(DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
         }
 
+        //shouldn't be paused, but you never know
+        UnpauseGame();
+
+        audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
         {
@@ -425,14 +452,14 @@ public class GameManager : MonoBehaviour
         
         if (map != null)
         {
-            currentBiome = PickBiomeFromAvailableBiomes();
+            currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
         }
         else
         {
             map = Instantiate(overworldMapPrefab);
             ResetBiomeList();
-            currentBiome = PickBiomeFromAvailableBiomes();
+            currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.Init(currentBiome);
         }
     }
@@ -479,8 +506,8 @@ public class GameManager : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
 
         if (map != null)
-        {
-            map.StartNewLevel();
+        {       
+            map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
         }
         else
         {
@@ -521,6 +548,18 @@ public class GameManager : MonoBehaviour
             }
             yield return new WaitForSeconds(1);
         }
+    }
+
+    public void PauseGame()
+    {
+        isPaused = true;
+        Time.timeScale = 0.0f;
+    }
+
+    public void UnpauseGame()
+    {
+        isPaused = false;
+        Time.timeScale = 1.0f;
     }
 }
 #if UNITY_EDITOR

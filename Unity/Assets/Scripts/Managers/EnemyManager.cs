@@ -196,7 +196,7 @@ public class EnemyManager : MonoBehaviour
                                 && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
                                 && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
                             {
-                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity);
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity,transform);
                                 tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
                                 enemies.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;

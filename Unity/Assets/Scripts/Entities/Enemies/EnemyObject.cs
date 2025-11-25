@@ -40,11 +40,19 @@
 
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
+//
+// Ver 0.05: 05/11/2025: Thomas Rozon
+// + Added cleansedVariant GameObject and instantiate it
+
 using InstanceTools;
+using UnityEngine;
 using NUnit.Framework;
+using UnityEngine.VFX;
 
 public class EnemyObject : HonkObject
 {
+    public GameObject cleansedVariant;
+
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -60,6 +68,13 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
+        honkEntity.hitEffect = GetComponent<VisualEffect>();
+
+        if (cleansedVariant)
+        {
+            cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
+            cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+        }
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);

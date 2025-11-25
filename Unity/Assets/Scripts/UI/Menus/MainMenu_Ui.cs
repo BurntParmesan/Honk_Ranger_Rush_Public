@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using AudioEnums;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -35,6 +36,8 @@ using UnityEngine.UIElements;
 // 2/11/2025: Filipe Botelho
 // + Destory map if found to create a new one in the manager
 //
+// 12/11/2025: Felix Turgeon
+// + Added reference to new options screen
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -69,11 +72,14 @@ public class MainMenu_Ui : MonoBehaviour
     public PlayerClassScriptableObject ShieldPreset;
     public PlayerClassScriptableObject StealthPreset;
     public PlayerClassScriptableObject ParryPreset;
+    //options UI
+    private OptionsMenuController OptionsMenuController;
 
     void Start()
     {
         //Register Doc
         mainMenuDoc = GetComponent<UIDocument>();
+        OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
 
         //Registering Buttons
 
@@ -96,6 +102,7 @@ public class MainMenu_Ui : MonoBehaviour
         class4Button.RegisterCallback<ClickEvent>(Class4Select);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
+        optionsButton.RegisterCallback<ClickEvent>(ShowOptionsPanel);
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
@@ -110,6 +117,7 @@ public class MainMenu_Ui : MonoBehaviour
 
         //Initializing Animations
         AddAnimations();
+
     }
     //https://www.youtube.com/watch?v=uT6xzj6CWIc
     //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
@@ -149,6 +157,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void OpenClassSelector(ClickEvent evt) //play button
     {
+        AudioManager.AudioInstance.StopMusic(true);
         ToggleOnScreenAnimation();
     }
     private void CloseClassSelector(ClickEvent evt)
@@ -205,7 +214,10 @@ public class MainMenu_Ui : MonoBehaviour
         GameManager.Instance.currentPlayerClass = ParryPreset;
         SceneTransition();
     }
-
+    private void ShowOptionsPanel(ClickEvent evt)
+    {
+        OptionsMenuController.SetActive(true);
+    }
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
@@ -221,6 +233,7 @@ public class MainMenu_Ui : MonoBehaviour
     {
         Application.Quit();
     }
+
 }
 
 //Referenced videos/files

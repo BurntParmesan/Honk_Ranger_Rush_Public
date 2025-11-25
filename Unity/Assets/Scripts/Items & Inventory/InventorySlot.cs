@@ -50,6 +50,10 @@
 
 // Ver 0.10: 31/10/2025: Michael Vogl
 // +Turned the player hand into a generalized hand in EquipItem and UnequipItem
+//
+// Ver 0.11: 06/11/2025: Thomas Rozon
+// + Assigning weaponHolder to the Hands holder
+
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -173,6 +177,10 @@ public class InventorySlot
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
         }
+
+        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+        //equippedWeapon.weaponHolder = myHand.honkEntity;
+        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
     }
 
     //Destroy everything in the player's hand, includng this item's world object

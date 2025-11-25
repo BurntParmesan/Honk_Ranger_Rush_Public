@@ -16,6 +16,7 @@
 // Ver 0.0.4: 08/11/2025: Felix Turgeon
 // +Expanded ApplyDifficultyModifiers
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class EnemyInstance : HonkInstance
 {
@@ -46,7 +47,28 @@ public class EnemyInstance : HonkInstance
     public override void InitInventory()
     {
         //Initialize the inventory based on how many attacks we have
-        base.inventory = new Inventory(myDefinition.attacks.Count);        
+        base.inventory = new Inventory(myDefinition.attacks.Count);
+    }
+    //Play effect on hit
+    public override void ReceiveAttack(DamageData newAttack)
+    {
+        base.ReceiveAttack(newAttack);
+
+        if (hitEffect == null)
+        {
+            Debug.Log("Enemy hit Effect was null");
+            return;
+        }
+
+        if (myDefinition.entityName.Contains("Bear"))
+        {
+            //The bear particle effect needs to be scaled a bit higher
+            hitEffect.SetFloat("BearScale", 0.4f);
+            hitEffect.SetFloat("BearHeight", 1.0f);
+        }
+
+        if (GetHealth() > 0)
+            hitEffect.SendEvent("OnPlay");
     }
 
     ///                 Additional Enemy Data           ///

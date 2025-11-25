@@ -254,8 +254,10 @@ public class OverworldMapHandler : MonoBehaviour
         return null;
     }
     //called to generate a new level using the current node type set in the OnNodeClickHandler
-    public void StartNewLevel()
+    public void StartNewLevel(ENodeType forceLoadNodeType= ENodeType.MAX)
     {
+        if(forceLoadNodeType!=ENodeType.MAX)
+            currentNodeType = forceLoadNodeType;
         GenerateNewLevel(currentNodeType);
         mainScreenArea.RemoveFromClassList("FadeOut");
     }
