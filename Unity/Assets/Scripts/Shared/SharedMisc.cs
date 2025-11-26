@@ -243,7 +243,7 @@ namespace StatList
         [SerializeField]
         public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
         [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax); } }               //The player's current health in game
         [SerializeField]
         public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
         [SerializeField]
