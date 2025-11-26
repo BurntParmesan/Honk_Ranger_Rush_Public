@@ -13,6 +13,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.02: 13/11/2025: Felix Turgeon
 // + added navigation event handling, for controller supports
+//
+// Ver 0.03: 25/11/2025: Felix Turgeon
+// + added support for new difficulty Override controls
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -135,6 +138,8 @@ public class OptionsMenuController : MonoBehaviour
                 ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
                 ((Button)container.Q("GraphicsButton")).Focus();
 
+                container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
+
             }
             else
             {
@@ -196,6 +201,11 @@ public class OptionsMenuController : MonoBehaviour
             mySettings.CameraFOV = 60;
             GameManager.Instance.gameSettings = mySettings;
             GameManager.Instance.ReloadSettings(false);
+
+            //setting difficulty overrides;
+
+            GameManager.Instance.DifficultyManager.ClearOverrides();
+            container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x=> x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
         }
         SetActive(false);
     }

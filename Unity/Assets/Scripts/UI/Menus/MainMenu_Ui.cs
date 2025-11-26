@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using AudioEnums;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -38,6 +39,9 @@ using AudioEnums;
 //
 // 12/11/2025: Felix Turgeon
 // + Added reference to new options screen
+//
+// 25/11/2025: Felix Turgeon
+// + Added reference to new options screen
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -58,6 +62,9 @@ public class MainMenu_Ui : MonoBehaviour
     private Button class3Button; //Class 1 selector
     private Button class4Button; //Class 1 selector
 
+    private RadioButton easyButton;
+    private RadioButton standardButton;
+    private RadioButton hardButton;
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
     private Dictionary<VisualElement, string> initialState = new Dictionary<VisualElement, string>();
@@ -106,9 +113,44 @@ public class MainMenu_Ui : MonoBehaviour
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
-        
-        //TODO Implement options menu
 
+        easyButton= mainMenuDoc.rootVisualElement.Q("EasyButton") as RadioButton;
+        easyButton.RegisterCallback<ChangeEvent<bool>>((evt) =>
+        {
+            if (evt.newValue)
+            {
+                DifficultyDefinitionScriptableObject diff = GameManager.Instance.Difficulties.Where(x => x.DifficultyName == "Easy").FirstOrDefault();
+                if (diff != null)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(diff);
+                }
+            }
+        });
+        standardButton= mainMenuDoc.rootVisualElement.Q("StandardButton") as RadioButton;
+        standardButton.RegisterCallback<ChangeEvent<bool>>((evt) =>
+        {
+            if (evt.newValue)
+            {
+                DifficultyDefinitionScriptableObject diff = GameManager.Instance.Difficulties.Where(x => x.DifficultyName == "Standard").FirstOrDefault();
+                if (diff != null)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(diff);
+                }
+            }
+        });
+        standardButton.value = true;
+        hardButton = mainMenuDoc.rootVisualElement.Q("HardButton") as RadioButton;
+        hardButton.RegisterCallback<ChangeEvent<bool>>((evt) =>
+        {
+            if (evt.newValue)
+            {
+                DifficultyDefinitionScriptableObject diff = GameManager.Instance.Difficulties.Where(x => x.DifficultyName == "Hard").FirstOrDefault();
+                if (diff != null)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(diff);
+                }
+            }
+        });
         //Registering VisualElements
 
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");

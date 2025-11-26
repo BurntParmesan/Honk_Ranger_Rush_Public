@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc5aca9bdaffe2044b880224cafec52e, type: 3}
   m_Name: Easy Difficulty
   m_EditorClassIdentifier: 
+  DifficultyName: Easy
   Difficulty:
     OverworldDifficultySettings:
       GooseWallSpeed: 0.75
@@ -36,7 +37,7 @@ MonoBehaviour:
       AttackSpeed: 1
       AttackCriticalHitChance: 1.1
       Defence: 1.1
-      HealthMax: 1.25
+      HealthMax: 100000
       HealthRegenRate: 1.25
       StaminaMax: 1
       StaminaRegenRate: 1

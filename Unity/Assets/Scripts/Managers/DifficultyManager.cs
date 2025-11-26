@@ -1,8 +1,11 @@
-using UnityEngine;
-using System.Reflection;
-using System;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEditor.MemoryProfiler;
+using UnityEngine;
+using static UnityEditor.Profiling.FrameDataView;
 // File Created: 05/11/2025
 // Author: Felix Turgeon
 // A manager that stores the difficulty settings, and exposes them to other systems
@@ -10,23 +13,26 @@ using System.Collections.Generic;
 // Ver 0.01: 06/11/2025: Felix Turgeon
 // + Added OverrideValue function
 // + Reworked how the manager checks if a value is overridden
+//
+// Ver 0.02: 25/11/2025: Felix Turgeon
+// + Reworked overall structure to fit new UI design
+// + Added difficulty name to OverriddenValues to keep track of what difficulty the value comes from
+// + Added OverrideValueFromDifficulty, ClearOverrides, and CheckIfOverridden functions to be called by options UI
 public class DifficultyManager
 {
-    protected DifficultyDefinition BaseDifficultyDefinition;
+    public DifficultyDefinition BaseDifficultyDefinition { get; private set; }
     protected DifficultyDefinition OverriddenDifficultyDefinition;
-    protected List<Tuple<string, string>> OverriddenValues;
+    //Category, name, source
+    protected List<Tuple<string, string, string>> OverriddenValues;
 
     public DifficultyManager()
     {
-        OverriddenValues = new List<Tuple<string, string>>();
+        OverriddenValues = new List<Tuple<string, string, string>>();
     }
     public void SelectDifficulty(DifficultyDefinitionScriptableObject difficulty)
     {
         BaseDifficultyDefinition = difficulty.Difficulty;
-        //Testing stuff here oopsies
-        BaseDifficultyDefinition.OverworldDifficultySettings.GooseWallSpeed = 1000;
-        OverriddenDifficultyDefinition = new DifficultyDefinition();
-        this.OverrideValue<float>("OverworldDifficultySettings", "GooseWallSpeed", 50);
+        //OverriddenDifficultyDefinition = new DifficultyDefinition();
     }
     /// <summary>
     /// Searches OverriddenDifficultyDefinition and BaseDifficultyDefinition for a difficulty setting within the specified category
@@ -50,7 +56,7 @@ public class DifficultyManager
             if (!IgnoreOverride)
             {
                 //check the overridden settings
-                if (OverriddenValues.Contains(new Tuple<string, string>(CategoryName, ValueName)))
+                if (CheckIfOverridden(CategoryName,ValueName,out string source))
                 {
                     //Get the category
                     var Ocategory = CategoryInfo.GetValue(OverriddenDifficultyDefinition);
@@ -62,7 +68,7 @@ public class DifficultyManager
                         if (ValueInfo != null)
                         {
                             T value = (T)ValueInfo.GetValue(Ocategory);
-                                return value;
+                            return value;
                         }
                     }
                 }
@@ -76,7 +82,7 @@ public class DifficultyManager
                 if (ValueInfo != null)
                 {
                     T value = (T)ValueInfo.GetValue(Bcategory);
-                        return value;
+                    return value;
                 }
             }
         }
@@ -90,8 +96,9 @@ public class DifficultyManager
     /// <param name="CategoryName">The category property name within BaseDifficultyDefinition</param>
     /// <param name="ValueName">The value property name within the category</param>
     /// <param name="value">The value to set to the ValueName</param>
+    /// <param name="SourceDifficulty">The source of the overridden value</param>
     /// <returns>True if successful, false if not</returns>
-    public bool OverrideValue<T>(string CategoryName, string ValueName, T value) where T : struct
+    public bool OverrideValue<T>(string CategoryName, string ValueName, T value, string SourceDifficulty = "Other") where T : struct
     {
         //Search for that category within the struct
         Type DifficultyDefinitionType = typeof(DifficultyDefinition);
@@ -112,10 +119,11 @@ public class DifficultyManager
                     ValueInfo.SetValue(Ocategory, value);
                     TypedReference structRef = __makeref(OverriddenDifficultyDefinition);
                     CategoryInfo.SetValueDirect(structRef, Ocategory);
-                    if(!OverriddenValues.Contains(new Tuple<string,string>(CategoryName, ValueName)))
-                    {
-                        OverriddenValues.Add(new Tuple<string, string>(CategoryName, ValueName));
-                    }
+                    //clear any existing entries
+                    OverriddenValues.RemoveAll(x => x.Item1 == CategoryName && x.Item2 == ValueName);
+
+                    //add new one
+                    OverriddenValues.Add(new Tuple<string, string, string>(CategoryName, ValueName, SourceDifficulty));
                     return true;
                 }
             }
@@ -123,4 +131,48 @@ public class DifficultyManager
         return false;
     }
 
+    public void OverrideValueFromDifficulty(DifficultyDefinitionScriptableObject source, string CategoryName, string ValueName)
+    {
+        //Search for that category within the struct
+        Type DifficultyDefinitionType = typeof(DifficultyDefinition);
+        FieldInfo CategoryInfo = DifficultyDefinitionType.GetField(CategoryName);
+        if (CategoryInfo != null)
+        {
+            var Bcategory = CategoryInfo.GetValue(source.Difficulty);
+            if (Bcategory != null)
+            {
+                //Search for value in category
+                Type CategoryDefinitionType = Bcategory.GetType();
+                FieldInfo ValueInfo = CategoryDefinitionType.GetField(ValueName);
+                if (ValueInfo != null)
+                {
+                    var value = ValueInfo.GetValue(Bcategory);
+                    Type valType = value.GetType();
+                    //we don't know what the value is, so the templated method can't be called directly
+                    //this works around that limitation
+                    var overrideMethod = typeof(DifficultyManager).GetMethod("OverrideValue");
+                    var typedOverrideMethod = overrideMethod.MakeGenericMethod(valType);
+                    typedOverrideMethod.Invoke(this, new object[] { CategoryName, ValueName, value, source.DifficultyName });
+
+                }
+            }
+        }
+    }
+
+    public void ClearOverrides()
+    {
+        OverriddenDifficultyDefinition = new DifficultyDefinition();
+    }
+
+    public bool CheckIfOverridden(string optionCategoryName, string optionName, out string sourceName)
+    {
+        var searchResults = OverriddenValues.Where(x => x.Item1 == optionCategoryName && x.Item2 == optionName);
+        if (searchResults.Any())
+        {
+            sourceName = searchResults.First().Item3;
+            return true;
+        }
+        sourceName = "";
+        return false;
+    }
 }

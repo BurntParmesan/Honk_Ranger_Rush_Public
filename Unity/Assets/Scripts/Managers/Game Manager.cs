@@ -12,6 +12,7 @@ using UnityEngine.InputSystem;
 using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
 using HonkSceneTools;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -125,6 +126,9 @@ using HonkSceneTools;
 //Ver 0.21 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
 
+//Ver. 0.22 25/11/2025: Felix Turgeon
+// + Added Difficulties to be populated in prefab
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -178,7 +182,7 @@ public class GameManager : MonoBehaviour
 
     //Difficulty manager
     public DifficultyManager DifficultyManager { get; private set; }
-    public DifficultyDefinitionScriptableObject DebugDifficulty;
+    public List<DifficultyDefinitionScriptableObject> Difficulties;
 
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
@@ -202,8 +206,10 @@ public class GameManager : MonoBehaviour
         if(DifficultyManager == null)
         {
             DifficultyManager = new DifficultyManager();
-            DifficultyManager.SelectDifficulty(DebugDifficulty);
-            Debug.Log(DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
+            if (Difficulties.Any())
+            {
+                DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
+            }
         }
 
         //shouldn't be paused, but you never know
