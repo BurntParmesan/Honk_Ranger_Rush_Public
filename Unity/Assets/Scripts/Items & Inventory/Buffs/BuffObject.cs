@@ -7,16 +7,12 @@
 // +Creating the class
 
 using InstanceTools;
-using StatList;
 using System.Collections.Generic;
 using UnityEngine;
 
 
 public class BuffObject : ItemObject
 {
-
-    private string buffName;
-    
     //Pickup movement
     private float startingYPos = 0.0f;
     private float pickupSpeed = 3.0f;
@@ -24,15 +20,19 @@ public class BuffObject : ItemObject
     
     private float rotationSpeed = 100.0f;
 
+    //TEMP
+    public BuffDefinition TEMP_BUFF_OBJECT;
+
     //Override base class stuff
-    public new WeaponInstance honkEntity
+    public new BuffInstance honkEntity
     {
-        get => (WeaponInstance)base.honkEntity;
+        get => (BuffInstance)base.honkEntity;
         set => base.honkEntity = value;
     }
 
     public override void Start()
     {
+        _InitDefinition = TEMP_BUFF_OBJECT;
         this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
     }
 
@@ -65,8 +65,7 @@ public class BuffObject : ItemObject
             PlayerInstance player = GameManager.Instance.PlayerInstance;
             if (player != null)
             {
-                
-
+                honkEntity.OnBuffPickUp(player);
                 Destroy(this.gameObject);
             }
         }

@@ -72,6 +72,9 @@
 // Ver 0.0.19: 24/11/2025: Daniel Azevedo
 // +Adding buffs to stats namespace
 
+// Ver 0.0.20: 25/11/2025: Daniel Azevedo
+// +Adding buff instance tools
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -386,7 +389,8 @@ namespace ItemsGeneric
         None,
         Generic,
         Weapon,
-        Consumable
+        Consumable,
+        Buff,
     }
 
     // Range Type, can add more if needed

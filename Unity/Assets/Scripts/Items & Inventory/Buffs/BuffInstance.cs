@@ -31,6 +31,9 @@ public class BuffInstance : ItemInstance
     {
         base.Init(definition);
 
+        itemType = ItemsGeneric.EItemType.Buff;
+        this.buffDefinition = definition;
+
         if (buffDefinition)
         {
             foreach (BuffInitalization buff in buffDefinition.buffInitalizations)
@@ -61,8 +64,8 @@ public class BuffInstance : ItemInstance
         return newItemObject;
     }
 
-    //Buff specific functions
 
+    //Buff specific functions
     public void OnBuffPickUp(PlayerInstance player)
     {
         StatBuffs statBuffs = new StatBuffs();
