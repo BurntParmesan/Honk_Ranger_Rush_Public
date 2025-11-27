@@ -235,6 +235,12 @@
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+
+// Ver 0.1.19: 24/11/2025: Felix Turgeon
+// +Added call to disable controls when player is destroyed
+//
+// Ver 0.1.20: 24/11/2025: Patrick McLaren
+// + Updated movement system so that the player does not move in the air
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -287,6 +293,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float CheckForGroundRad = 0.5f;
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
+
+    public float MinAllowedSurfaceAngle = 45.0f;
+
+    private bool IsInAir = false;
 
     //Rigidbody
     private Rigidbody playerRigidbody;
@@ -471,6 +481,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.LateUpdate();
     }
+
+    void OnDestroy()
+    {
+        DisableControls();
+    }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -489,7 +504,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 rayDir = Vector3.down;
         float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
 
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+
         RaycastHit groundHitInfo = new RaycastHit();
+        //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
+
+        bool validGroundFound = false;
+        float minGroundDist = float.MaxValue;
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            //Check the surface angle to see if it's acceptable to walk on.  
+            //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
+            //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
+            //case. 
+            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            {
+                continue;
+            }
+
+            if (hitInfo.distance < minGroundDist)
+            {
+                minGroundDist = hitInfo.distance;
+
+                groundHitInfo = hitInfo;
+
+                validGroundFound = true;
+            }
+        }
+
+        IsInAir = !validGroundFound;
 
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
@@ -499,16 +544,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
+
     }
     void MoveRigidbodyOnGround()
     {
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon && !IsInAir)
         {
             // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
-            Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
+            Vector3 groundTangent = moveAccel - Vector3.Project(moveAccel, GroundNormal);
             groundTangent.Normalize();
             moveAccel = groundTangent;
 
@@ -516,11 +562,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
             if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
             }
             else
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
             }
 
             moveAccel *= GroundMoveAccel;
@@ -531,7 +577,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         ApplyVelocity();
     }
-
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -547,7 +592,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || IsInAir)
         {
             movementInput = Vector2.zero;
             return;

@@ -1,7 +1,8 @@
 using NUnit.Framework;
+using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
-using System.Collections.Generic;
+using UnityEngine.UIElements;
 
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -51,9 +52,21 @@ using System.Collections.Generic;
 //
 // Ver. 0.13: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
-
+//
+// Ver. 0.14: 11/11/2025: Samuel Hogan
+// + added worldPos.y being set when tiles are being positioned, still broken, using exaggerated values for the time being
+//
+// Ver 0.15: 12/11/2025: Samuel Hogan
+// + Filled in SetTileHeights, currently working, slow to process, can be optimized
+//
+// Ver 0.16: 16/11/2025: Filipe Botelho
+// + playerSpawnPoint getter and setter for the Game manager
+// + GetTerrainHeight(Vector3) to set the Y of each tile
+//
 public class Level : MonoBehaviour
 {
+    public GameObject TEMP_TEST_PREFAB;
+
     //public LevelTile[] Tiles;
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
 
@@ -67,9 +80,9 @@ public class Level : MonoBehaviour
 
     public int TileSpaceCacheRootSize;
 
-    //public float tileScale = 1.0f;
+    public Terrain terrain { get; set; }
 
-    //int tileSize = 6;
+    Vector3 playerSpawnPoint;
 
     public void InitializeLevel(int tileCount)
     {
@@ -78,7 +91,7 @@ public class Level : MonoBehaviour
         TileSpaceCacheRootSize = (tileCount + 2) * 2;
         TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
 
-        for(int x = 0; x < TileSpaceCacheRootSize; x++)
+        for (int x = 0; x < TileSpaceCacheRootSize; x++)
         {
             for (int y = 0; y < TileSpaceCacheRootSize; y++)
             {
@@ -111,11 +124,15 @@ public class Level : MonoBehaviour
             worldPos = origin.transform.position;
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
-            worldPos.y += 0.2f;
-            //Tile.transform.localScale = new Vector3(tileScale, tileScale, tileScale);
-            if(DEBUG_LOAD_TEST_LEVEL)
+            worldPos.y = GetTerrainHeight(worldPos).y; 
+
+            if (DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
+            if (Tiles.IndexOf(Tile) == 0)//This assumes the first tile is the starting tile
+            {
+                playerSpawnPoint = Tile.transform.position;
+            }
         }
     }
 
@@ -132,7 +149,7 @@ public class Level : MonoBehaviour
 
     public bool CheckPosition(int x, int y)
     {
-        if(x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
+        if (x == 0 && y == 0 && TileSpaceCache[TileSpaceCacheRootSize / 2, TileSpaceCacheRootSize / 2])
         {
             int temp_ohNoBadThing = 4;
             temp_ohNoBadThing += 1;
@@ -141,7 +158,7 @@ public class Level : MonoBehaviour
 
         x += TileSpaceCacheRootSize / 2;
         y += TileSpaceCacheRootSize / 2;
-        if(x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
+        if (x >= TileSpaceCacheRootSize || y >= TileSpaceCacheRootSize || x < 0 || y < 0)
         {
             int bp = 5;
             bp += 74;
@@ -152,21 +169,21 @@ public class Level : MonoBehaviour
     }
     public bool CheckPosition(int x, int y, ETileJointDirection direction)
     {
-        switch(direction)
+        switch (direction)
         {
             case ETileJointDirection.North:
                 {
                     return CheckPosition(x, y + 1);
                 }
-                case ETileJointDirection.East:
-                { 
+            case ETileJointDirection.East:
+                {
                     return CheckPosition(x + 1, y);
                 }
-                case ETileJointDirection.South:
+            case ETileJointDirection.South:
                 {
                     return CheckPosition(x, y - 1);
                 }
-                case ETileJointDirection.West:
+            case ETileJointDirection.West:
                 {
                     return CheckPosition(x - 1, y);
                 }
@@ -188,7 +205,7 @@ public class Level : MonoBehaviour
     }
     public bool CachePosition(int x, int y, ETileJointDirection direction)
     {
-        switch(direction)
+        switch (direction)
         {
             case ETileJointDirection.North:
                 {
@@ -216,5 +233,16 @@ public class Level : MonoBehaviour
                 }
         }
         return CachePosition(x, y);
+    }
+    Vector3 GetTerrainHeight(Vector3 worldPOS)
+    {
+        float height = terrain.SampleHeight(worldPOS);
+        worldPOS.y = height + terrain.transform.position.y;//offset
+
+        return worldPOS;
+    }
+    public Vector3 GetPlayerSpawnPoint()
+    { 
+        return playerSpawnPoint;
     }
 }

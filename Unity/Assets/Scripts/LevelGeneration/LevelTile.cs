@@ -133,7 +133,7 @@ public class LevelTile : MonoBehaviour
     ETileType TileType;
 
     int MapXPos;
-    int MapYPos;
+    float MapYPos;
     int MapZPos;
 
     int Orientation;
@@ -276,8 +276,8 @@ public class LevelTile : MonoBehaviour
     }
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
-    public void SetMapYPos(int y) { MapYPos = y; }
-    public int GetMapYPos() { return MapYPos; }
+    public void SetMapYPos(float y) { MapYPos = y; }
+    public float GetMapYPos() { return MapYPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
