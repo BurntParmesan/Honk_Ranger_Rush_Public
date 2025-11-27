@@ -122,6 +122,9 @@ using HonkSceneTools;
 //Ver 0.20 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
 
+//Ver 0.21 24/11/2025: Felix Turgeon
+// + Added call to destroy Overworld map when returning to the main menu
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -320,6 +323,11 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case (EGameState.MainMenu):
+                    GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                        if (map != null)
+                        {
+                            Destroy(map);
+                        }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
@@ -435,7 +443,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        
         if (map != null)
         {
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
@@ -490,7 +497,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
