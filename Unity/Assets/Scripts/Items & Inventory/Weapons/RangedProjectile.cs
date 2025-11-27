@@ -75,11 +75,14 @@ public class RangedProjectile : MonoBehaviour
      * -Proc buff-related code          */
     public void OnCollisionEnter(UnityEngine.Collision other)
     {
-        HonkEntity? hitEntity = null;
+        HonkObject? hitEntity = null;
 
-        if (other.gameObject.TryGetComponent<HonkEntity>(out hitEntity))
+        if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
-            hitEntity.ReceiveAttack(originWeapon.DamageData);
+            if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
+                return;
+
+            hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
         }
 
         DestroyProjectile();

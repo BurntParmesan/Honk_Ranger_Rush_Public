@@ -10,7 +10,7 @@ using UnityEngine;
 public class WeaponObject : ItemObject
 {
     [Header("Projectile Configuration")]
-    public Transform? firePosition { get; }
+    public Transform? firePosition;
     [Header("Debug Values")]
     [Range(0.0f, 1.0f)]
     public float alpha = 0.5f;

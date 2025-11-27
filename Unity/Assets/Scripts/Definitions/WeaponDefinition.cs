@@ -32,6 +32,9 @@ using UnityEngine;
 // +Converted weaponRange to a Vector3
 // +Added projectileSpeed
 // +Added inspector headers to make configuration more clear
+//
+// Ver. 0.08: 27/11/2025: Michael Vogl
+// +Added attack stamina cost
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
@@ -55,6 +58,7 @@ public class WeaponDefinition : ItemDefinition
     public float attackDuration = 0.0f;                         //The amount of time this attack stays alive
     public float attackKnockback = 1.0f;                        //The amount of knockback this attack does on hit
     public float attackChargeTime = 0.0f;                       //The amount of time it takes for this attack to charge
+    public int attackStaminaCost = 5;                           //The amount of stamina this attack costs to use
 
     [Header("Flags")]
     public bool canBeParried;                                   //Can this attack be parried?
