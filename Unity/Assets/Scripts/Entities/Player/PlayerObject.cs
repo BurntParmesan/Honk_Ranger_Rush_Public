@@ -310,11 +310,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Every x seconds HPRegen function is called
     private const float TimeToRegenHp = 10.0f;
     private const float TimeToRegenStamina = 0.75f;
+    private const float TimeAttackCooldown = 0.5f;
 
     private float hpRegenTimer = TimeToRegenHp;
     private float staminaRegenTimer = TimeToRegenStamina;
-
-
+    private float attackSpeedTimer = 0.0f;
 
     ///             Variables - Item Interaction        ///
 
@@ -458,10 +458,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         honkEntity.playerClass.FixedUpdate();
         UpdatePlayerPosVFX();
 
-        //Regen
+        //Regen / Cooldowns
         HealthRegen();
         StaminaRegen();
 
+        attackSpeedTimer -= Time.fixedDeltaTime;
     }
     public override void LateUpdate()
     {
@@ -556,8 +557,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (!context.ReadValueAsButton() || honkEntity.entityStats.stamina <= 10)
+        if (!context.ReadValueAsButton() || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
+
         if (playerUI?.IsInventoryOpen == true)
         {
             if (playerUI != null)
@@ -575,7 +577,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
-                DrainStamina(20);
+
+                attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+                Debug.Log(attackSpeedTimer);
+                DrainStamina(20);  //Replace 20 with weapon stamina
             }
             else
             {
@@ -734,7 +739,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (device == null)
         {
-            //Debug.Log("ate shit");
             return;
         }
         Debug.Log("Device:" + device + "- change:" + change.ToString());

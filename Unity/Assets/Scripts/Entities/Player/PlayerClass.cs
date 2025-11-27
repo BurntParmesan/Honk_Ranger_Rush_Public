@@ -80,6 +80,7 @@ public abstract class PlayerClass
 
         if (scriptableClass != null)
         {
+            player.entityStats.healthMax += scriptableClass.healthBoost;
             player.entityStats.health += scriptableClass.healthBoost;
             player.entityStats.attackDamage += scriptableClass.attackBoost;
             player.entityStats.stamina += scriptableClass.staminaBoost;

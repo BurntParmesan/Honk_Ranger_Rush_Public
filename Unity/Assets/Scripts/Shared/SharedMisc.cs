@@ -243,7 +243,7 @@ namespace StatList
         [SerializeField]
         public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
         [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100 + _healthExtra); } }               //The player's current health in game
         [SerializeField]
         public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
         [SerializeField]
@@ -319,6 +319,29 @@ namespace StatList
                 if (attack.AttackIntervalTick())
                 {
                     //Accounting for entity's defence
+                    int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                    int defenderDefence = this.defence;
+
+                    //Zero checking
+                    if (attackerAttack == 0)
+                        {
+                            Debug.Log("Attack was 0? it is now default scalar value");
+                            attackerAttack = scalarDivider;
+                        }
+                    if (defenderDefence == 0)
+                    {
+                        Debug.Log("Defence was 0? it is now default scalar value");
+                        defenderDefence = scalarDivider;
+                    }
+
+                    int calculatedDamage = (attackerAttack / defenderDefence);
+
+                    //Crit chance
+                    bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                    if (crit)
+                        calculatedDamage *= 3;
+
+                    //this.health = Mathf.Clamp(this.health - attack.damagePerHit * calculatedDamage, 0, this.healthMax);
 
                     this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
                 }
