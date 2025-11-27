@@ -116,13 +116,16 @@ using HonkSceneTools;
 //Ver 0.18 04/11/2025: Patrick McLaren
 // + Added Audio Manager
 
-//Ver 0.19 09/11/2025: Filipe Botelho
-// + Updated the debug functionality to make it easier to pick which level and biome to test
-
-//Ver. 0.2 08/11/2025: Felix Turgeon
+//Ver. 0.19 08/11/2025: Felix Turgeon
 // + Added ability to pause and unpause
 
-//Ver 0.21 16/11/2025: Filipe Botelho
+//Ver 0.20 09/11/2025: Filipe Botelho
+// + Updated the debug functionality to make it easier to pick which level and biome to test
+
+//Ver 0.21 24/11/2025: Felix Turgeon
+// + Added call to destroy Overworld map when returning to the main menu
+
+//Ver 0.22 16/11/2025: Filipe Botelho
 // + changed the way the player get's it's spawn location from Level 
 
 //Enum which tracks the game state
@@ -139,9 +142,7 @@ public enum EGameState
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
-
     public AudioManager audioManager { get; private set; }
-
     public PlayerDefinition playerDefinition;
     public PlayerClassScriptableObject currentPlayerClass;
 
@@ -185,7 +186,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
-
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -196,12 +196,10 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
-
         //shouldn't be paused, but you never know
         UnpauseGame();
 
         audioManager = GetComponent<AudioManager>();
-
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
         {
@@ -326,6 +324,11 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case (EGameState.MainMenu):
+                    GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                        if (map != null)
+                        {
+                            Destroy(map);
+                        }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
@@ -441,7 +444,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        
         if (map != null)
         {
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
@@ -451,9 +453,7 @@ public class GameManager : MonoBehaviour
         {
             map = Instantiate(overworldMapPrefab);
             ResetBiomeList();
-
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-
             map.Init(currentBiome);
         }
     }
@@ -497,11 +497,9 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
-
         }
         else
         {

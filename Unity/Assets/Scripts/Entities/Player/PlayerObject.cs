@@ -235,8 +235,11 @@
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+
+// Ver 0.1.19: 24/11/2025: Felix Turgeon
+// +Added call to disable controls when player is destroyed
 //
-// Ver 0.1.19: 24/11/2025: Patrick McLaren
+// Ver 0.1.20: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
 using EditorStyles;
 using UnityEditor;
@@ -457,6 +460,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public override void LateUpdate()
     {
         base.LateUpdate();
+    }
+
+    void OnDestroy()
+    {
+        DisableControls();
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
