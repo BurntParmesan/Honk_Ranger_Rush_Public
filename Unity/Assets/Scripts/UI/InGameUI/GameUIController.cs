@@ -401,7 +401,7 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            if (ActivePage == SideMenuPages.Pause)
+            if (ActivePage == SideMenuPages.Pause || GameManager.Instance.DifficultyManager.GetValue<bool>("AccessibilityDifficultySettings", "InventoryPausesGame") == true)
             {
                 GameManager.Instance.PauseGame();
 

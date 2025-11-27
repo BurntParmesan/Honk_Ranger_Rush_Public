@@ -112,6 +112,12 @@ public class OptionsMenuController : MonoBehaviour
                 container.Q("DifficultySettingsList").SetEnabled(false);
             }
 
+            var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
+
+            invPausesGameToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame = evt.newValue;
+            });
             SetActive(false);
         }
     }
@@ -164,6 +170,7 @@ public class OptionsMenuController : MonoBehaviour
 
                 if (IsDifficultyDirty || container.Q("MasterDifficultyOptionsContainer").childCount == 0)
                 {
+                    newDifficulty = GameManager.Instance.DifficultyManager.BaseDifficultyDefinition;
                     container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
 
                     var masterDiffContainer = container.Q("MasterDifficultyOptionsContainer");
@@ -180,6 +187,10 @@ public class OptionsMenuController : MonoBehaviour
                         }
                         masterDiffContainer.Add(b);
                     }
+                    var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
+                    invPausesGameToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame;
+
+
                 }
 
             }
@@ -222,7 +233,7 @@ public class OptionsMenuController : MonoBehaviour
     }
     void OnDifficultyButtonPressed()
     {
-        //container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
+        container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
     }
     void OnAccessibilityButtonFocus()
     {

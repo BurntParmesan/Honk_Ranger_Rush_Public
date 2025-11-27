@@ -35,7 +35,7 @@ public struct LevelGenerationDifficultyDefinition
     public float BranchFrequency;
     public float BranchLength;
     public float EnemiesPerLevel;
-    public float EnemiesPerRoom;//not applied, unsure where / how to apply
+    //public float EnemiesPerRoom;//Not implemented / not possible yet
     public float ConsumableSpawnFrequency; //Not implemented yet
     public float StageHazardFrequency; //Not implemented yet
 }
@@ -52,7 +52,6 @@ public struct EntityStatDifficultyDefinition
     public float HealthRegenRate;
     public float StaminaMax;
     public float StaminaRegenRate;
-
 }
 
 [System.Serializable]
@@ -75,4 +74,3 @@ public struct AccessibilityDifficultyDefinition
     public bool AutoUseStaminaConsumable;//not implemented yet 
     public bool deathForgiveness;//not implemented yet 
 }
-//It hit me just now, but the entity stats don't actually affect the combat yet
