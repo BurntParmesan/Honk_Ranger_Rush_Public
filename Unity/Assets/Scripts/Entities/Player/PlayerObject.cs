@@ -222,16 +222,31 @@
 // Ver 0.1.14: 03/11/2025: Felix Turgeon
 // +Added call to SetPrimaryEquipped if something is in slot A
 //
-// Ver 0.1.15: 08/11/2025: Filipe Botelho
-// + moved moveVector from update to fixedupdate to match camera fixedupdate
 //
-// Ver 0.1.16: 23/11/2025: Samuel Hogan
+// Ver 0.1.15: 04/11/2025: Felix Turgeon
+// +Added call to open pause menu when escape is pressed (or exit the game if the ui isn't accessible)
+//
+// Ver 0.1.16: 08/11/2025: Filipe Botelho
+// + moved moveVector from update to fixedupdate to match camera fixedupdate
+
+//
+// Ver 0.1.17: 23/11/2025: Samuel Hogan
 // + added InstantRotateToFacePosition function for auto attack purposes
 //
-// Ver. 0.1.17: 25/11/2025: Samuel Hogan
+// Ver. 0.1.18: 25/11/2025: Samuel Hogan
 // + Moved OnSlotA attack functionality to new UsePrimaryWeapon() public void function, should only have fromButton bool argument set to true if called from player input through OnSlotA()
 //
+// Ver 0.1.19: 08/11/2025: Felix Turgeon
+// +Restricted movement when menu is open
+//
+// Ver 0.1.20: 13/11/2025: Felix Turgeon
+// +Updated ui related input functions
 
+// Ver 0.1.21: 24/11/2025: Felix Turgeon
+// +Added call to disable controls when player is destroyed
+//
+// Ver 0.1.22: 24/11/2025: Patrick McLaren
+// + Updated movement system so that the player does not move in the air
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -239,6 +254,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
+using UnityEngine.VFX;
 using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
@@ -284,6 +300,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
 
+    public float MinAllowedSurfaceAngle = 45.0f;
+
+    private bool IsInAir = false;
+
     //Rigidbody
     private Rigidbody playerRigidbody;
 
@@ -323,6 +343,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - UI                  ///
     public GameUIController playerUI;
     public InteractionUIController InteractionUI;
+    public TutorialUI tutorialUI;
 
     ///                 Variables - Camera              ///
     public CameraController myCameraController;
@@ -376,6 +397,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerHand = gameObject.GetComponentInChildren<Hand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
         playerAudioSource = GetComponent<AudioSource>();
+        honkEntity.hitEffect = GetComponent<VisualEffect>();
 
         //Initialize everything
         honkEntity.inventory.Init(this.honkEntity);
@@ -445,6 +467,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.LateUpdate();
     }
+
+    void OnDestroy()
+    {
+        DisableControls();
+    }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -463,7 +490,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 rayDir = Vector3.down;
         float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
 
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+
         RaycastHit groundHitInfo = new RaycastHit();
+        //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
+
+        bool validGroundFound = false;
+        float minGroundDist = float.MaxValue;
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            //Check the surface angle to see if it's acceptable to walk on.  
+            //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
+            //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
+            //case. 
+            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            {
+                continue;
+            }
+
+            if (hitInfo.distance < minGroundDist)
+            {
+                minGroundDist = hitInfo.distance;
+
+                groundHitInfo = hitInfo;
+
+                validGroundFound = true;
+            }
+        }
+
+        IsInAir = !validGroundFound;
 
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
@@ -473,16 +530,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
+
     }
     void MoveRigidbodyOnGround()
     {
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon && !IsInAir)
         {
             // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
-            Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
+            Vector3 groundTangent = moveAccel - Vector3.Project(moveAccel, GroundNormal);
             groundTangent.Normalize();
             moveAccel = groundTangent;
 
@@ -490,11 +548,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
             if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
             }
             else
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
             }
 
             moveAccel *= GroundMoveAccel;
@@ -505,7 +563,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         ApplyVelocity();
     }
-
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -521,11 +578,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || IsInAir)
         {
+            movementInput = Vector2.zero;
             return;
         }
         movementInput = context.ReadValue<Vector2>();
+
+        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -540,6 +600,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         if (playerUI?.IsInventoryOpen == true)
         {
+            if (playerUI != null)
+            {
+                playerUI.OnSlotA(context);
+            }
             return;
         }
         //Debug.Log("melee weapon");
@@ -559,6 +623,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             playerUI.OnSlotA(context);
         }
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
@@ -566,6 +631,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Debug.Log("ranged weapon");
         if (playerUI?.IsInventoryOpen == true)
         {
+            if (playerUI != null)
+            {
+                playerUI.OnSlotB(context);
+            }
             return;
         }
         if (honkEntity.secondaryEquipped != null)
@@ -574,10 +643,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         holdingFireRanged = context.ReadValueAsButton();
-        if (playerUI != null)
-        {
-            playerUI.OnSlotB(context);
-        }
+
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
     public void OnAbility(InputAction.CallbackContext context)
@@ -592,6 +659,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerClass.UseAbility();
         }
+        GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -611,17 +679,27 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (playerUI != null)
             {
                 Debug.Log("OpenInventory");
-                playerUI.ToggleInventory();
+                playerUI.OnInventoryTabClicked();
             }
         }
+        GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
         if (!context.ReadValueAsButton())
             return;
-
-        Application.Quit();
+        if (context.performed)
+        {
+            if (playerUI != null)
+            {
+                playerUI.OnPauseTabClicked();
+            }
+            else
+            {
+                Application.Quit();
+            }
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
@@ -642,9 +720,29 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (context.performed)
         {
-            return;
+            if (playerUI?.IsInventoryOpen == true)
+            {
+                if (controllerType == ControllerType.Controller)
+                {
+                    playerUI?.SwapTab(context.ReadValue<float>());
+                }
+                return;
+            }
+            if (myCameraController == null)
+            {
+                Debug.Log("Camera was null, not anymore");
+                myCameraController = GameObject.FindFirstObjectByType<CameraController>();
+            }
+            if (controllerType == ControllerType.Controller)
+            {
+                myCameraController.RotateAxisY(context.ReadValue<float>());
+            }
+            else
+            {
+                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            }
         }
         if (myCameraController == null)
         {
@@ -653,7 +751,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         if (myCameraController != null)
+        {
             myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
+        }
+
     }
 
     public void OnAim(InputAction.CallbackContext context)
