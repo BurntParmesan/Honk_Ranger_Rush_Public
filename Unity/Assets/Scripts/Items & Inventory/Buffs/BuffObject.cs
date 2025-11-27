@@ -17,7 +17,7 @@ public class BuffObject : ItemObject
     private float startingYPos = 0.0f;
     private float pickupSpeed = 3.0f;
     private float pickupVariance = 0.5f;
-    
+    private float yIncrease = 1.5f;
     private float rotationSpeed = 100.0f;
 
     //TEMP
@@ -33,7 +33,7 @@ public class BuffObject : ItemObject
     public override void Start()
     {
         _InitDefinition = TEMP_BUFF_OBJECT;
-        startingYPos = transform.position.y;
+        startingYPos = transform.position.y + yIncrease;
         this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
     }
 
