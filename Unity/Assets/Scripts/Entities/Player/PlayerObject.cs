@@ -417,7 +417,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
 
     ///////////////////////////////////////////////////////
-    ///             Update (Two Different Kinds)        ///
+    ///           Update (Three Different Kinds)        ///
     ///////////////////////////////////////////////////////
 
     public override void Update()
