@@ -532,7 +532,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem().honkObject == null)
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
             return;
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)

@@ -18,19 +18,20 @@ MonoBehaviour:
   itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
     powerful, but fast and has a wide range.
   isStackable: 0
-  weaponRangeType: 2
-  rangeLength: 1
-  damagePerHit: 8
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 5, y: 5, z: 5}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0.5
-  duration: 2
-  switchingDelay: 0.8
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 63.819992, y: -0.0000019351485, z: 336.7}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

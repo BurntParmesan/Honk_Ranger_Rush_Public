@@ -149,6 +149,7 @@ MonoBehaviour:
   m_BlackboardVariableOverridesList:
   - rid: 2511094588924756189
   - rid: 2511094588924756190
+  - rid: 3069908546589294861
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -171,6 +172,14 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 5007683615831229908}
+    - rid: 3069908546589294861
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 15155295932146032232
+          m_Value1: 2717726159500736301
+        Name: SelectedAttack
+        m_Value: {fileID: 5007683615831229908}
 --- !u!54 &-6628386819195329130
 Rigidbody:
   m_ObjectHideFlags: 0

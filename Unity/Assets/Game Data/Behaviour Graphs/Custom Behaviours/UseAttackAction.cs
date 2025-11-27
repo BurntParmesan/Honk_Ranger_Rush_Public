@@ -25,7 +25,7 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        Attack.Value.GetComponent<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
+        Attack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
         //Attack.Value.honkEntity.Use();
         return Status.Success;
     }
@@ -34,4 +34,3 @@ public partial class UseAttackAction : Action
     {
     }
 }
-
