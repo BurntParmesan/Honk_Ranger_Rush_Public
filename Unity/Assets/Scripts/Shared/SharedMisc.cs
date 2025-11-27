@@ -318,32 +318,32 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
-                    //Accounting for entity's defence
-                    int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
-                    int defenderDefence = this.defence;
+                    ////Accounting for entity's defence
+                    //int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                    //int defenderDefence = this.defence;
 
-                    //Zero checking
-                    if (attackerAttack == 0)
-                        {
-                            Debug.Log("Attack was 0? it is now default scalar value");
-                            attackerAttack = scalarDivider;
-                        }
-                    if (defenderDefence == 0)
-                    {
-                        Debug.Log("Defence was 0? it is now default scalar value");
-                        defenderDefence = scalarDivider;
-                    }
+                    ////Zero checking
+                    //if (attackerAttack == 0)
+                    //    {
+                    //        Debug.Log("Attack was 0? it is now default scalar value");
+                    //        attackerAttack = scalarDivider;
+                    //    }
+                    //if (defenderDefence == 0)
+                    //{
+                    //    Debug.Log("Defence was 0? it is now default scalar value");
+                    //    defenderDefence = scalarDivider;
+                    //}
 
-                    int calculatedDamage = (attackerAttack / defenderDefence);
+                    //int calculatedDamage = (attackerAttack / defenderDefence);
 
-                    //Crit chance
-                    bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
-                    if (crit)
-                        calculatedDamage *= 3;
+                    ////Crit chance
+                    //bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                    //if (crit)
+                    //    calculatedDamage *= 3;
 
                     //this.health = Mathf.Clamp(this.health - attack.damagePerHit * calculatedDamage, 0, this.healthMax);
 
-                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
+                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax + this.healthExtra);
                 }
 
                 if (attack.AttackDurationTick())

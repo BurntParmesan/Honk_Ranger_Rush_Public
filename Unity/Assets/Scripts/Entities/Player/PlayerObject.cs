@@ -330,7 +330,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     VFXConnector vfxConnector;
 
     //TEMP 
-    public float Stamina { get { return honkEntity.entityStats.stamina; }}
+    public float Stamina { get { return honkEntity.entityStats.stamina; } }
 
     private float speedPercentage = 1.0f;
 
@@ -459,6 +459,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         UpdatePlayerPosVFX();
 
         //Regen / Cooldowns
+
         HealthRegen();
         StaminaRegen();
 
@@ -574,13 +575,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
             {
                 (honkEntity.primaryEquipped as WeaponInstance).Use();
-                
+
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                Debug.Log(attackSpeedTimer);
-                DrainStamina(20);  //Replace 20 with weapon stamina
+                DrainStamina(10);  //Replace 10 with weapon stamina
             }
             else
             {
@@ -1007,15 +1007,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
     }
-    //TEMP DRAIN STAMINA FUNCTION
     public void DrainStamina(int amount)
     {
         honkEntity.entityStats.stamina -= amount;
-
-        if (honkEntity.entityStats.stamina <= 0)
-        {
-            Debug.Log("Stamina ran out");
-        }
     }
 
     public void SlowPlayer(float slowAmount = 1.0f)
@@ -1023,6 +1017,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         speedPercentage = slowAmount;
     }
 
+    private void OverHeal()
+    {
+        if (honkEntity.entityStats.healthExtra <= 0)
+            return;
+
+        int curHealth = honkEntity.GetHealth();
+        honkEntity.SetHealth(curHealth + honkEntity.entityStats.healthExtra);
+        honkEntity.entityStats.healthExtra = 0;
+    }
     private void HealthRegen()
     {
         //Return if dead
