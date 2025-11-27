@@ -317,7 +317,14 @@ namespace StatList
 
         public void RemoveAttack(DamageData attack)
         {
-            activeAttacks.Remove(attack);
+            for (int x = 0; x < activeAttacks.Count; x++)
+            {
+                if (attack.attackID == activeAttacks[x].attackID)
+                {
+                    activeAttacks.RemoveAt(x);
+                    return;
+                }    
+            }
         }
     }
     public static class PlayerDefaultStats

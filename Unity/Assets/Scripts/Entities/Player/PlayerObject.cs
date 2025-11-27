@@ -432,6 +432,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count != 0)
+        {
+            Debug.Log("death...he cometh");
+        }
         base.LateUpdate();
     }
     //////////////////////////////////////////////////////////

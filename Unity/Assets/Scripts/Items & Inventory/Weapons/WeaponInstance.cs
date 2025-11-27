@@ -79,6 +79,9 @@ using UnityEngine.UIElements;
 // - Replaced redundant public damageData and DamageData with Damage Data { get; set; }
 // + Moved EWeaponState definition out of WeaponInstance
 // + Weapon will now panic and refuse to work without a holder
+//
+// Ver. 0.16: 27/11/25: Thomas Rozon
+// + Added check for if the weapon is on cooldown
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -113,7 +116,7 @@ public class WeaponInstance : ItemInstance
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
     //////////////////////////////////////////////////////////
-   
+
     public new WeaponDefinition myDefinition
     {
         get => (WeaponDefinition)base.myDefinition;
@@ -172,7 +175,7 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime) 
+                if (chargeTimer >= myDefinition.attackChargeTime)
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -203,15 +206,15 @@ public class WeaponInstance : ItemInstance
     {
         return new WeaponInstance(this.myDefinition as WeaponDefinition)
         {
-            myDefinition                    = this.myDefinition,
-            itemDurability                  = this.itemDurability,
-            itemType                        = (EItemType)this.itemType,
-            weaponState                     = this.weaponState,
-            DamageData                      = this.DamageData,
-            weaponHolder                    = this.weaponHolder,
-            chargeTimer                     = this.chargeTimer,
-            equipTimer                      = this.equipTimer,
-            attackTimer                     = this.attackTimer,
+            myDefinition = this.myDefinition,
+            itemDurability = this.itemDurability,
+            itemType = (EItemType)this.itemType,
+            weaponState = this.weaponState,
+            DamageData = this.DamageData,
+            weaponHolder = this.weaponHolder,
+            chargeTimer = this.chargeTimer,
+            equipTimer = this.equipTimer,
+            attackTimer = this.attackTimer,
         };
     }
 
@@ -259,9 +262,6 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Cooling:
-                if (myDefinition.weaponCooldownTime <= 0)
-                    newState = EWeaponState.Resting;
-
                 break;
         }
 
@@ -273,22 +273,17 @@ public class WeaponInstance : ItemInstance
         attackTimer = 0;
     }
 
-    //THOMAS: PLEASE REMOVE THIS FUNCTION ONCE YOU'VE PATCHED THE REFERENCE
-    //Depricated! Use Use() instead.
-    public void UseWeapon(Vector3 colliderSize)
-    {
-        Debug.LogWarning("UseWeapon() Depricated! Use Use() instead");
-        Use();
-        return;
-    }
-
     /* Attempt to use the weapon
      * -Make sure that we're not setting the state to charging while already attacking  */
     public override void Use(GameObject target = null)
     {
+        //if (weaponState == EWeaponState.Cooling) Debug.LogAssertion("weesa coolin'");
+
         if (weaponState == EWeaponState.Attacking)
             return;
-        
+        else if (weaponState == EWeaponState.Cooling)
+            return;
+
         SetState(EWeaponState.Charging);
         weaponTarget = target;
     }
@@ -318,7 +313,7 @@ public class WeaponInstance : ItemInstance
             (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, weaponHolder.honkObject.transform.rotation);
         }
 
-        if (hitObject == null) 
+        if (hitObject == null)
             return;
 
         //Returns all colliders in range, we filter for hit entities and send damage data
@@ -340,8 +335,8 @@ public class WeaponInstance : ItemInstance
         Vector3 holderForward = weaponHolder.honkObject.transform.forward;
 
         RangedProjectile firedProjectile = GameObject.Instantiate(
-            myDefinition.projectilePrefab, 
-            (honkObject as WeaponObject).firePosition.position, 
+            myDefinition.projectilePrefab,
+            (honkObject as WeaponObject).firePosition.position,
             weaponHolder.honkObject.transform.rotation
         ).GetComponent<RangedProjectile>();
 
@@ -370,12 +365,12 @@ public class WeaponInstance : ItemInstance
         Vector3 leftSide = attackPoint - (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.x * 0.5f);
         Vector3 rightSide = attackPoint + (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.x * 0.5f);
         Debug.DrawLine(leftSide, rightSide, Color.red, 5.0f);
-        
+
         //Debug Lines- sideways range
         leftSide = attackPoint - (weaponHolder.honkObject.transform.right * halfExtents.x);
         rightSide = attackPoint + (weaponHolder.honkObject.transform.right * halfExtents.x);
         Debug.DrawLine(leftSide, rightSide, Color.blue, 5.0f);
-        
+
         if (weaponTarget)
         {
             Vector3 attackDirection = weaponTarget.transform.position - attackPoint;
@@ -383,10 +378,10 @@ public class WeaponInstance : ItemInstance
             Vector3 attackEndPoint = attackDirection * myDefinition.weaponRange.z;
             attackEndPoint += attackPoint;
             halfExtents.y = attackEndPoint.magnitude * 0.5f;
-        
+
             hitObject = Physics.OverlapBox(attackPoint, halfExtents, weaponHolder.honkObject.transform.rotation);
             //Debug.DrawLine(attackPoint, attackEndPoint, Color.white, 15.0f);
-        
+
             if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
             {
                 (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);

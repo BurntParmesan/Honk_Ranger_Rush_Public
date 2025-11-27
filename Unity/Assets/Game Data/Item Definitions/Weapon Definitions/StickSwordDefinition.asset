@@ -21,15 +21,16 @@ MonoBehaviour:
   weaponType: 1
   weaponRange: {x: 5, y: 5, z: 5}
   weaponEquipTime: 1
-  weaponCooldownTime: 0.5
+  weaponCooldownTime: 3
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 5
+  attackDamage: 500
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 1
   attackChargeTime: 0
+  attackStaminaCost: 5
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0

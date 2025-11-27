@@ -39,6 +39,7 @@ public struct DamageData
     private float attackIntervalTimer;                          //Runtime timer for the time between damage dealt for this attack
     private float attackDurationTimer;                          //Runtime timer for the time left until this attack dies
     public WeaponInstance attackOrigin;                         //Runtime variable to store the origin of this attack
+    public int attackID { get; private set; }
 
     public DamageData(WeaponInstance origin)
     {
@@ -51,6 +52,7 @@ public struct DamageData
         canBeParried                                            = origin.myDefinition.canBeParried;
         canBeBlocked                                            = origin.myDefinition.canBeBlocked;
 
+        attackID                                                = Random.Range(0, 32768);
         attackOrigin                                            = origin;
     }
 
@@ -83,6 +85,16 @@ public struct DamageData
         }
 
         return false;
+    }
+
+    public static bool operator ==(DamageData c1, DamageData c2)
+    {
+        return c1.Equals(c2);
+    }
+
+    public static bool operator !=(DamageData c1, DamageData c2)
+    {
+        return !c1.Equals(c2);
     }
 }
 
