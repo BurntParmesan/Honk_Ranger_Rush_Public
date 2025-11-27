@@ -243,7 +243,7 @@ namespace StatList
         [SerializeField]
         public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
         [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax); } }               //The player's current health in game
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100); } }               //The player's current health in game
         [SerializeField]
         public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
         [SerializeField]
@@ -258,6 +258,15 @@ namespace StatList
         public int staminaMax { get { return _staminaMax; } set { _staminaMax = value; } }                            //The player's maximum stamina at runtime
         [SerializeField]
         public int staminaRegenRate { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                //How fast the player's stamina regernates in game
+
+        //Stat Calculation Values
+        private const int scalarDivider = 100; //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
+        private const int healthRegenBase = 1; //Value added to health after every x amount of seconds
+        private const int staminaRegenBase = 20; //Value added to Stamina after every x amount of seconds
+
+        public int ScalarDivider { get { return scalarDivider; } }
+        public int HealthRegenBase { get { return healthRegenBase; } }
+        public int StaminaRegenBase { get { return staminaRegenBase; } }
 
         //Other variables for entities to keep track of
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
@@ -309,6 +318,8 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
+                    //Accounting for entity's defence
+
                     this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
                 }
 

@@ -281,7 +281,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Vector3 GroundNormal { get; private set; }
 
     public float GroundMoveAccel = 10.0f;
-    public float GroundMaxSpeed = 10.0f;
+    public float GroundMaxSpeed = 20.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
     public float CheckForGroundRad = 0.5f;
@@ -297,6 +297,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private Vector3 controllerAim;
 
+    ///             Variables - Stat Interactions        ///
+
     //Speed Variables
     private float movementSpeed = 7.5f;
     private float rotationSpeed = 5.0f;
@@ -304,6 +306,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     private Vector3 moveVector;
     private Vector3 playerVelocity;
     private float centerHeight;
+
+    //Every x seconds HPRegen function is called
+    private const float TimeToRegenHp = 10.0f;
+    private const float TimeToRegenStamina = 0.75f;
+
+    private float hpRegenTimer = TimeToRegenHp;
+    private float staminaRegenTimer = TimeToRegenStamina;
+
+
 
     ///             Variables - Item Interaction        ///
 
@@ -319,8 +330,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     VFXConnector vfxConnector;
 
     //TEMP 
-    public float Stamina { get { return stamina; } set { stamina = value; } }
-    private float stamina = 100.0f;
+    public float Stamina { get { return honkEntity.entityStats.stamina; }}
+
     private float speedPercentage = 1.0f;
 
 
@@ -446,6 +457,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         honkEntity.playerClass.FixedUpdate();
         UpdatePlayerPosVFX();
+
+        //Regen
+        HealthRegen();
+        StaminaRegen();
+
     }
     public override void LateUpdate()
     {
@@ -540,7 +556,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || honkEntity.entityStats.stamina <= 10)
             return;
         if (playerUI?.IsInventoryOpen == true)
         {
@@ -556,6 +572,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
             {
                 (honkEntity.primaryEquipped as WeaponInstance).Use();
+                
+                //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
+                staminaRegenTimer = TimeToRegenStamina;
+                DrainStamina(20);
             }
             else
             {
@@ -702,7 +722,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         controllerAim = context.ReadValue<Vector2>();
     }
-    
+
     public void DisableControls()
     {
         controls.PlayerControls.Disable();
@@ -754,14 +774,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (controllerType == ControllerType.KeyboardMouse)
         {
-                Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-                int layerMask = LayerMask.GetMask("Ground");
-                if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
-                {
-                    //Get the dir from point to player
-                    Vector3 targetPoint = hit.point;
-                    goalRotateDir = targetPoint - transform.position;
-                }
+            Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            int layerMask = LayerMask.GetMask("Ground");
+            if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+            {
+                //Get the dir from point to player
+                Vector3 targetPoint = hit.point;
+                goalRotateDir = targetPoint - transform.position;
+            }
         }
         else if (controllerType == ControllerType.Controller)
         {
@@ -799,6 +819,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void ApplyVelocity()
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
+        float playerMoveSpeed = movementSpeed * (honkEntity.entityStats.movementSpeed / honkEntity.entityStats.ScalarDivider);
         playerRigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
@@ -983,20 +1004,58 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
     }
     //TEMP DRAIN STAMINA FUNCTION
-    public void DrainStamina(float amount)
+    public void DrainStamina(int amount)
     {
-        stamina -= amount;
+        honkEntity.entityStats.stamina -= amount;
 
-        if (stamina <= 0)
+        if (honkEntity.entityStats.stamina <= 0)
         {
             Debug.Log("Stamina ran out");
-            //stamina = 100.0f;
         }
     }
 
     public void SlowPlayer(float slowAmount = 1.0f)
     {
         speedPercentage = slowAmount;
+    }
+
+    private void HealthRegen()
+    {
+        //Return if dead
+        if (honkEntity.GetHealth() <= 0)
+            return;
+
+        //Timer - Decrease only if hp is less than max
+        if (honkEntity.GetHealth() != honkEntity.entityStats.healthMax)
+            hpRegenTimer -= Time.fixedDeltaTime;
+
+        if (hpRegenTimer <= 0.0f)
+        {
+            //Reset Timer
+            hpRegenTimer = TimeToRegenHp;
+            //Regen Hp base * regenRate / scalarDivder (100)
+            int healthRegen = honkEntity.entityStats.HealthRegenBase * (honkEntity.entityStats.healthRegenRate / honkEntity.entityStats.ScalarDivider);
+            honkEntity.SetHealth(honkEntity.GetHealth() + healthRegen);
+        }
+    }
+    private void StaminaRegen()
+    {
+        //Return if dead
+        if (honkEntity.GetHealth() <= 0)
+            return;
+
+        //Timer - Decrease only if stamina is less than max
+        if (honkEntity.entityStats.stamina != honkEntity.entityStats.staminaMax)
+            staminaRegenTimer -= Time.fixedDeltaTime;
+
+        if (staminaRegenTimer <= 0.0f)
+        {
+            //Reset Timer
+            staminaRegenTimer = TimeToRegenStamina;
+            //Regen staminaBase * regenRate / scalarDivder (100)
+            int staminaRegen = honkEntity.entityStats.StaminaRegenBase * (honkEntity.entityStats.staminaRegenRate / honkEntity.entityStats.ScalarDivider);
+            honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + staminaRegen, 0, honkEntity.entityStats.staminaMax);
+        }
     }
 
 

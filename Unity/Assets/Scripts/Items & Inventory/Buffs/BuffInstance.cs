@@ -21,6 +21,17 @@ public class BuffInstance : ItemInstance
         get => (BuffDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
+    override public ItemObject Spawn()
+    {
+        BuffObject newBuffObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<BuffObject>();
+
+        newBuffObject.Init(this);
+
+        newBuffObject.honkEntity = this;
+        this.honkObject = newBuffObject;
+
+        return newBuffObject;
+    }
 
     public BuffInstance(BuffDefinition definition) : base(definition)
     {
@@ -51,19 +62,6 @@ public class BuffInstance : ItemInstance
             buffValue = this.buffValue,
         };
     }
-
-    override public ItemObject Spawn()
-    {
-        BuffObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<BuffObject>();
-
-        newItemObject.Init(this);
-
-        //newItemObject.honkEntity = this; FIX THIS
-        this.honkObject = newItemObject;
-
-        return newItemObject;
-    }
-
 
     //Buff specific functions
     public void OnBuffPickUp(PlayerInstance player)

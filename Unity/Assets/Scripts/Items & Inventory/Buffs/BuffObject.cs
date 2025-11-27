@@ -33,12 +33,13 @@ public class BuffObject : ItemObject
     public override void Start()
     {
         _InitDefinition = TEMP_BUFF_OBJECT;
+        startingYPos = transform.position.y;
         this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
     }
 
-    public void Init(BuffDefinition myBuffDefinition)
+    public void Init(BuffInstance myBuffInstance)
     {
-        startingYPos = transform.position.y;
+        base.Init(myBuffInstance);
     }
 
     public override void Update()
