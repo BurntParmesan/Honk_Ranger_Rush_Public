@@ -4,9 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
-using static TreeEditor.TreeEditorHelper;
-using static UnityEngine.Rendering.HighDefinition.ScalableSettingLevelParameter;
 using Random = UnityEngine.Random;
 
 // File Created: 25/10/25
