@@ -51,6 +51,9 @@
 // + Healthbar prefab is now automatically a child of the enemy instead of being instantiated when the enemy first gets hit
 // + isHealthBarActive is now private
 
+// Ver 0.09: 27/11/2025: Patrick McLaren
+// - Removed healthbar functionality due to causing bugs regarding the health bar status
+
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
@@ -100,15 +103,4 @@ public class EnemyObject : HonkObject
     {
         base.LateUpdate();
     }
-
-    public void InstantiateHealthbar()
-    {
-        if (isHealthBarActive == false)
-        {
-            isHealthBarActive = true;
-            healthBarComponent.SetHealthBarVisible(true);
-        }
-    }
-
-    private bool isHealthBarActive = false;
 }

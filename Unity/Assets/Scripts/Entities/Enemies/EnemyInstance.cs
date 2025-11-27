@@ -19,6 +19,9 @@
 // Ver 0.0.5: 24/11/2025: Patrick McLaren
 // + Instead of doing the healthbar logic here, the logic has been moved to EnemyHealthbar.cs
 
+// Ver 0.0.6: 27/11/2025: Patrick McLaren
+// + Fixed bug where the health bar would suddenly appear and disappear when the enemy is hit in its cleansed state.
+
 using System.Net.Http.Headers;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -82,15 +85,18 @@ public class EnemyInstance : HonkInstance
     
     public void SetHealthBar()
     {
-        honkObject.InstantiateHealthbar();
         EnemyHealthbar healthBar = honkObject.healthBarComponent;
-        if (healthBar)
+        if (healthBar && !hasSetHealthBar)
+        {
             healthBar.SetEntityStats(entityStats);
             healthBar.SetHealthBarVisible(true);
+            hasSetHealthBar = true;
+        }
     }
 
     ///                 Additional Enemy Data           ///
     public Vector3 HomeLocation { get; set; }
     public int AggressionMeter { get; set; }
 
+    private bool hasSetHealthBar = false;
 }
