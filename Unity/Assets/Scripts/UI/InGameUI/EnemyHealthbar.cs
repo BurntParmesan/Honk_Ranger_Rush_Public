@@ -50,7 +50,14 @@ public class EnemyHealthbar : MonoBehaviour
             targetValue = (float)(entityStats.health) / (float)(entityStats.healthMax);
             if (IsHealthBarAnimated)
             {
-                slider.value = Mathf.Lerp(slider.value, targetValue, Time.fixedDeltaTime * (1 / HealthBarSpeed));
+                if (slider.value <= targetValue + 0.01f)
+                {
+                    slider.value = targetValue;
+                }
+                else
+                {                    
+                    slider.value = Mathf.Lerp(slider.value, targetValue, Time.fixedDeltaTime * (1 / HealthBarSpeed));
+                }
             }
             else
             {
