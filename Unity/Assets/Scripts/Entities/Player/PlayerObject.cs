@@ -937,6 +937,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
         else if (playerInteractionTrigger.ItemPresent())
         {
+            if (playerInteractionTrigger.activeObject is BuffObject)
+                return;
+
             InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
             InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
         }

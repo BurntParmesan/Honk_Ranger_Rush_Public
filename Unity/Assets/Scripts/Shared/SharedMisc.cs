@@ -217,18 +217,31 @@ namespace StatList
     [System.Serializable]
     public class EntityStats
     {
+        [SerializeField]
         private int _attackDamage;
+        [SerializeField]
         private int _attackExtraDamage;
+        [SerializeField]
         private int _attackSpeed;
+        [SerializeField]
         private int _attackCriticalHitChance;
+        [SerializeField]
         private int _defence;
+        [SerializeField]
         private int _health;
+        [SerializeField]
         private int _healthMax;
+        [SerializeField]
         private int _healthExtra;
+        [SerializeField]
         private int _healthRegenRate;
+        [SerializeField]
         private int _movementSpeed;
+        [SerializeField]
         private int _stamina;
+        [SerializeField]
         private int _staminaMax;
+        [SerializeField]
         private int _staminaRegenRate;
 
         //Stats
