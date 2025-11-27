@@ -70,7 +70,4 @@ public class BuffInstance : ItemInstance
         statBuffs.buffList = buffValue;
         player.AddBuff(statBuffs);
     }
-
-
-
 }

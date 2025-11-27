@@ -228,19 +228,22 @@
 //
 // Ver 0.1.16: 08/11/2025: Filipe Botelho
 // + moved moveVector from update to fixedupdate to match camera fixedupdate
-
+//
 //
 // Ver 0.1.17: 08/11/2025: Felix Turgeon
 // +Restricted movement when menu is open
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
-
+//
 // Ver 0.1.19: 24/11/2025: Felix Turgeon
 // +Added call to disable controls when player is destroyed
 //
 // Ver 0.1.20: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
+//
+// Ver 0.1.20: 27/11/2025: Daniel Azevedo
+// + Added player health/stamina regeneration and hooked up the player's stats
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
