@@ -281,7 +281,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public Vector3 GroundNormal { get; private set; }
 
     public float GroundMoveAccel = 10.0f;
-    public float GroundMaxSpeed = 20.0f;
+    public float GroundMaxSpeed = 100.0f;
     public float GroundStopEaseSpeed = 10.0f;
 
     public float CheckForGroundRad = 0.5f;
@@ -464,6 +464,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
+
+        Debug.Log(honkEntity.entityStats.movementSpeed);
     }
     public override void LateUpdate()
     {
@@ -824,7 +826,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
         float playerMoveSpeed = movementSpeed * (honkEntity.entityStats.movementSpeed / honkEntity.entityStats.ScalarDivider);
-        playerRigidbody.AddForce(velocityDiff * movementSpeed, ForceMode.VelocityChange);
+        playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
 
