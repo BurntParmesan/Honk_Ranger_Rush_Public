@@ -4,6 +4,10 @@
 //
 // Ver 0.01: 10/10/2025: Thomas Rozon
 // + Creation of script
+//
+// Ver 0.02: 27/11/2025: Michael Vogl
+// + Rebirth of script
+// + Hijacked this script and turned it into the attack node due to values not being passed to UseAttackAction
 
 using System;
 using Unity.Behavior;
@@ -60,7 +64,12 @@ public partial class ChoseAttackSequence : Action
                     }
             }
 
+            WeaponInstance selectedWeapon = (WeaponInstance)enemyAttacks.Contents[temp].StoredItem();
+            selectedWeapon.Use();
+
+            //THOMAS: I don't know what Attack does or how SelectedAttack gets passed to UseAttackAction
             SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject.gameObject;
+            //SelectedAttack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
         }
         
         Attacks.Value = attack;

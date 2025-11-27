@@ -4,6 +4,10 @@
 //
 // Ver 0.01: 10/10/2025: Thomas Rozon
 // + Creation of script
+//
+// Ver 0.02: 27/11/2025: Michael Vogl
+// + Purported demise of script
+// + Fixed combat by disabling whatever this was trying to call which was always null
 
 using System;
 using Unity.Behavior;
@@ -25,7 +29,7 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        Attack.Value.GetComponent<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
+        //Attack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
         //Attack.Value.honkEntity.Use();
         return Status.Success;
     }
@@ -34,4 +38,3 @@ public partial class UseAttackAction : Action
     {
     }
 }
-

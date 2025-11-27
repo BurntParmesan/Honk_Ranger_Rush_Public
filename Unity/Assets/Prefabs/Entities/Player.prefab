@@ -437,7 +437,7 @@ GameObject:
   - component: {fileID: 4810814388125089962}
   - component: {fileID: 8689438520327456258}
   - component: {fileID: 2718441721690650708}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -483,11 +483,12 @@ MonoBehaviour:
   CheckForGroundRad: 0.5
   GroundResOverlap: 0.05
   GroundCheckStartOffsetY: 0.5
-  playerHand: {fileID: 4399293232181317872}
+  playerHand: {fileID: 0}
   heldItem: {fileID: 0}
   playerUI: {fileID: 0}
   InteractionUI: {fileID: 0}
   myCameraController: {fileID: 0}
+  playerAudioSource: {fileID: 0}
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0

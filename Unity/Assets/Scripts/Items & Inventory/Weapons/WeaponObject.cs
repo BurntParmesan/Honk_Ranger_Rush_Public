@@ -1,16 +1,23 @@
+
+// Ver. 0.02: 26/11/2025: Michael Vogl
+// +Added inspector header for debug objects
+// +Added Transform for fire position
+
 using InstanceTools;
 using UnityEditor;
 using UnityEngine;
 
 public class WeaponObject : ItemObject
 {
-    // Debug Values
+    [Header("Projectile Configuration")]
+    public Transform? firePosition;
+    [Header("Debug Values")]
     [Range(0.0f, 1.0f)]
     public float alpha = 0.5f;
+    public bool gizmosEnabled = true;
     Vector3 size;
     Vector3 pos;
     Quaternion rot = Quaternion.identity;
-    public bool gizmosEnabled = true;
 
     //Override base class stuff
     public new WeaponInstance honkEntity
