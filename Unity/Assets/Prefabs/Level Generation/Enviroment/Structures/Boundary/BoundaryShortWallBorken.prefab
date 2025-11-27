@@ -14,7 +14,7 @@ GameObject:
   m_TagString: Boundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &7156340044053102395
 Transform:
@@ -95,6 +95,10 @@ PrefabInstance:
     - target: {fileID: 7867873328790831767, guid: 98e9a3c289abf63468941eb36671065e, type: 3}
       propertyPath: m_TagString
       value: Boundary
+      objectReference: {fileID: 0}
+    - target: {fileID: 7867873328790831767, guid: 98e9a3c289abf63468941eb36671065e, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

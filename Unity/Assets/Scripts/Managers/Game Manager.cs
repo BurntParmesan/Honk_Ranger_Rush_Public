@@ -125,6 +125,9 @@ using HonkSceneTools;
 //Ver 0.21 24/11/2025: Felix Turgeon
 // + Added call to destroy Overworld map when returning to the main menu
 
+//Ver 0.22 16/11/2025: Filipe Botelho
+// + changed the way the player get's it's spawn location from Level 
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -146,7 +149,6 @@ public class GameManager : MonoBehaviour
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
 
-
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
@@ -158,7 +160,6 @@ public class GameManager : MonoBehaviour
     //UI
     public GameUIController UI;
     public Options_Ui optionsUI;
-
 
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
@@ -476,7 +477,6 @@ public class GameManager : MonoBehaviour
             returnBiome = availableBiomeList[0];
             availableBiomeList.Remove(returnBiome);
         }
-        //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
     void ResetBiomeList()
@@ -513,16 +513,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        //get level generator
-        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
-        if (levelGenerator != null)
+        //Ver 0.21
+        Level level = GameObject.FindFirstObjectByType<Level>();
+        if (level != null)
         {
-            playerRespawnLocation = levelGenerator.transform.position;
-            playerRespawnLocation.y += 0.5f;
+            playerRespawnLocation = level.GetPlayerSpawnPoint();
         }
         else
         {
-            Debug.LogError("Level Generation failed! Could not find level generator");
+            Debug.LogError("get player Respawn Location failed! Could not find Level");
             return;
         }
 
@@ -541,7 +540,6 @@ public class GameManager : MonoBehaviour
             yield return new WaitForSeconds(1);
         }
     }
-
     public void PauseGame()
     {
         isPaused = true;
