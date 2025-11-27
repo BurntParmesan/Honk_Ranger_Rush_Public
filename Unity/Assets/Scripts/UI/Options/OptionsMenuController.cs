@@ -16,13 +16,18 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.03: 25/11/2025: Felix Turgeon
 // + added support for new difficulty Override controls
+//
+// Ver 0.04: 26/11/2025: Felix Turgeon
+// + added overall difficulty buttons
+// + Updated how difficulty override controls are managed
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
     private VisualElement container;
     public bool isActive = false;
     private RuntimeGameSettings mySettings;
-
+    private bool IsDifficultyDirty;
+    private DifficultyDefinitionScriptableObject newDifficulty;
     private void OnEnable()
     {
         if (TryGetComponent<UIDocument>(out OptionsUI))
@@ -81,9 +86,9 @@ public class OptionsMenuController : MonoBehaviour
             {
                 mySettings.DisplayMode = (HonkSettings.RuntimeGameSettings.EDisplayMode)evt.newValue;
             });
-            
-            
-            foreach(VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
+
+
+            foreach (VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
             {
                 v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("GraphicsButton").Focus(); });
             }
@@ -99,9 +104,23 @@ public class OptionsMenuController : MonoBehaviour
             {
                 v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AccessibliltyButton").Focus(); });
             }
+
+            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyChanged);
+
+            if(GameManager.Instance.GameState != EGameState.MainMenu) 
+            {
+                container.Q("DifficultySettingsList").SetEnabled(false);
+            }
+
             SetActive(false);
         }
     }
+
+    void OnDifficultyChanged()
+    {
+        IsDifficultyDirty = true;
+    }
+
     void Start()
     {
 
@@ -111,6 +130,11 @@ public class OptionsMenuController : MonoBehaviour
     void Update()
     {
 
+    }
+
+    private void OnDestroy()
+    {
+            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyChanged);
     }
 
     public void SetActive(bool active)
@@ -124,9 +148,9 @@ public class OptionsMenuController : MonoBehaviour
                 ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
                 ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
                 ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
-                
+
                 //check to see if current resolution is one of he supported ones
-                if(HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
+                if (HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
                 {
                     ((DropdownField)container.Q("WindowResolutionSelector")).index = HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution);
                 }
@@ -134,11 +158,29 @@ public class OptionsMenuController : MonoBehaviour
                 {
                     ((DropdownField)container.Q("WindowResolutionSelector")).index = 1;
                 }
-                    container.AddToClassList("Active");
+                container.AddToClassList("Active");
                 ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
                 ((Button)container.Q("GraphicsButton")).Focus();
 
-                container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
+                if (IsDifficultyDirty || container.Q("MasterDifficultyOptionsContainer").childCount == 0)
+                {
+                    container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
+
+                    var masterDiffContainer = container.Q("MasterDifficultyOptionsContainer");
+                    masterDiffContainer.Clear();
+                    foreach (DifficultyDefinitionScriptableObject d in GameManager.Instance.Difficulties)
+                    {
+                        Button b = new Button();
+                        b.text = d.DifficultyName;
+                        b.clicked += delegate { newDifficulty = d; masterDiffContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty"); };
+
+                        if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+                        {
+                            b.AddToClassList("SelectedDifficulty");
+                        }
+                        masterDiffContainer.Add(b);
+                    }
+                }
 
             }
             else
@@ -202,10 +244,14 @@ public class OptionsMenuController : MonoBehaviour
             GameManager.Instance.gameSettings = mySettings;
             GameManager.Instance.ReloadSettings(false);
 
+            if(newDifficulty != null)
+            {
+                GameManager.Instance.DifficultyManager.SelectDifficulty(newDifficulty);
+            }
             //setting difficulty overrides;
 
             GameManager.Instance.DifficultyManager.ClearOverrides();
-            container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x=> x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
+            container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
         }
         SetActive(false);
     }

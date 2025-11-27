@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -95,7 +97,11 @@ public partial class DifficultyOptionOverriderControl : VisualElement
         OptionOverrideToggle = new Toggle();
         OptionOverrideToggle.name = "OptionOverrideToggle";
         OptionOverrideToggle.label = "Override?";
-        OptionOverrideToggle.RegisterValueChangedCallback(evt => { DifficultyButtonContainer.SetEnabled(evt.newValue); _IsOverridden = evt.newValue; });
+        OptionOverrideToggle.RegisterValueChangedCallback(evt => {
+            DifficultyButtonContainer.SetEnabled(evt.newValue);
+            _IsOverridden = evt.newValue;
+            PullGameData(!_IsOverridden);
+        });
 
         Add(OptionOverrideToggle);
 
@@ -105,40 +111,67 @@ public partial class DifficultyOptionOverriderControl : VisualElement
         Add(DifficultyButtonContainer);
     }
 
-    public void PullGameData()
+    public void PullGameData(bool OverrideIsOverridden = false)
     {
         DifficultyButtonContainer.Clear();
-        //need to check if is overridden idk
 
         if (GameManager.Instance)
         {
-            bool alreadyOverridden = GameManager.Instance.DifficultyManager.CheckIfOverridden(_OptionCategoryName, _OptionName,out string sourceName);
-            if (alreadyOverridden)
+            if (OverrideIsOverridden)
             {
-                OptionOverrideToggle.value = true;
+                foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
+                {
+                    var btn = new Button();
+                    btn.text = diff.DifficultyName;
+                        if (diff == SelectedDifficulty)
+                        {
+                            btn.AddToClassList("SelectedDifficulty");
+                        }
+                    DifficultyButtonContainer.Add(btn);
+                }
             }
-
-            foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
+            else
             {
-                //create button
-                var btn = new Button();
-                //bind difficulty name to button label
-                btn.text = diff.DifficultyName;
-                //bind event to press
-                btn.RegisterCallback<ClickEvent>((evt) =>
+                bool alreadyOverridden = GameManager.Instance.DifficultyManager.CheckIfOverridden(_OptionCategoryName, _OptionName, out string sourceName);
+                if (alreadyOverridden)
                 {
-                    SelectedDifficulty = diff;
-                });
-                //eventually add style to show which is selected
-
-                //and specify which is the current difficulty
-
-                //add button
-                DifficultyButtonContainer.Add(btn);
-
-                if(diff.name == sourceName)
+                    OptionOverrideToggle.value = true;
+                }
+                else
                 {
-                    SelectedDifficulty = diff;
+                    SelectedDifficulty = GameManager.Instance.DifficultyManager.BaseDifficultyDefinition;
+                }
+
+                foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
+                {
+                    //create button
+                    var btn = new Button();
+                    //bind difficulty name to button label
+                    btn.text = diff.DifficultyName;
+                    //bind event to press
+                    btn.RegisterCallback<ClickEvent>((evt) =>
+                    {
+                        SelectedDifficulty = diff;
+                        DifficultyButtonContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty"));
+                        btn.AddToClassList("SelectedDifficulty");
+                    });
+                    if (alreadyOverridden)
+                    {
+                        if (diff.DifficultyName == sourceName)
+                        {
+                            SelectedDifficulty = diff;
+                            btn.AddToClassList("SelectedDifficulty");
+                        }
+                    }
+                    else
+                    {
+                        if (diff == SelectedDifficulty)
+                        {
+                            btn.AddToClassList("SelectedDifficulty");
+                        }
+                    }
+
+                    DifficultyButtonContainer.Add(btn);
                 }
             }
         }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEditor.MemoryProfiler;
 using UnityEngine;
+using UnityEngine.Events;
 using static UnityEditor.Profiling.FrameDataView;
 // File Created: 05/11/2025
 // Author: Felix Turgeon
@@ -18,20 +19,32 @@ using static UnityEditor.Profiling.FrameDataView;
 // + Reworked overall structure to fit new UI design
 // + Added difficulty name to OverriddenValues to keep track of what difficulty the value comes from
 // + Added OverrideValueFromDifficulty, ClearOverrides, and CheckIfOverridden functions to be called by options UI
-public class DifficultyManager
+//
+// Ver 0.03: 26/11/2025: Felix Turgeon
+// + Created event that gets fired when difficulty settings change
+// + Converted class into MonoBehavior, as it was needed for the event 
+// + minor bugfixes
+public class DifficultyManager : MonoBehaviour
 {
-    public DifficultyDefinition BaseDifficultyDefinition { get; private set; }
+    public DifficultyDefinitionScriptableObject BaseDifficultyDefinition { get; private set; }
     protected DifficultyDefinition OverriddenDifficultyDefinition;
     //Category, name, source
-    protected List<Tuple<string, string, string>> OverriddenValues;
+    protected List<Tuple<string, string, string>> OverriddenValues = new();
 
-    public DifficultyManager()
+    public UnityEvent DifficultyUpdatedEvent;
+
+    void Start()
     {
         OverriddenValues = new List<Tuple<string, string, string>>();
+
+        if (DifficultyUpdatedEvent == null) DifficultyUpdatedEvent = new UnityEvent();
+
     }
+
     public void SelectDifficulty(DifficultyDefinitionScriptableObject difficulty)
     {
-        BaseDifficultyDefinition = difficulty.Difficulty;
+        BaseDifficultyDefinition = difficulty;
+        DifficultyUpdatedEvent.Invoke();
         //OverriddenDifficultyDefinition = new DifficultyDefinition();
     }
     /// <summary>
@@ -73,7 +86,7 @@ public class DifficultyManager
                     }
                 }
             }
-            var Bcategory = CategoryInfo.GetValue(BaseDifficultyDefinition);
+            var Bcategory = CategoryInfo.GetValue(BaseDifficultyDefinition.Difficulty);
             if (Bcategory != null)
             {
                 //Search for value in category
@@ -124,6 +137,7 @@ public class DifficultyManager
 
                     //add new one
                     OverriddenValues.Add(new Tuple<string, string, string>(CategoryName, ValueName, SourceDifficulty));
+                    DifficultyUpdatedEvent.Invoke();
                     return true;
                 }
             }
@@ -162,6 +176,7 @@ public class DifficultyManager
     public void ClearOverrides()
     {
         OverriddenDifficultyDefinition = new DifficultyDefinition();
+        OverriddenValues.Clear();
     }
 
     public bool CheckIfOverridden(string optionCategoryName, string optionName, out string sourceName)

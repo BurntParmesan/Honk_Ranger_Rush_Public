@@ -129,6 +129,9 @@ using System.Linq;
 //Ver. 0.22 25/11/2025: Felix Turgeon
 // + Added Difficulties to be populated in prefab
 
+//Ver. 0.23 26/11/2025: Felix Turgeon
+// + Updated DifficultyManager initialization 
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -203,9 +206,9 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
-        if(DifficultyManager == null)
+        DifficultyManager = GetComponent<DifficultyManager>();
+        if(DifficultyManager != null)
         {
-            DifficultyManager = new DifficultyManager();
             if (Difficulties.Any())
             {
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());

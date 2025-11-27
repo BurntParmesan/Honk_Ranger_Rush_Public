@@ -5,7 +5,6 @@
         <ui:Button text=" " name="Play__button" class="playButtonOnScreen mainMenuButtons" style="transition-duration: 0; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/MainScreen/Play@4x%201.png?fileID=2800000&amp;guid=555e30d9e2c2cbf4c8a0bd894eb6c4da&amp;type=3#Play@4x 1&quot;); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; background-color: rgba(0, 0, 0, 0);" />
         <ui:VisualElement name="ClassMenu" enabled="true" picking-mode="Ignore" style="flex-grow: 1; background-color: rgba(0, 0, 0, 0); translate: 0 0%; position: absolute; width: 100%; height: 100%; flex-direction: column-reverse;">
             <ui:VisualElement name="ClassSelect" class="ClassSelectOffScreen ClassSelectOnScreen" style="flex-grow: 1; background-color: rgba(75, 75, 75, 0); align-items: center; width: 100%; height: 100%; align-self: center; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/Class%20Select/UI_Class%20Select-01.png?fileID=2800000&amp;guid=4e1af917c39580948b973bc4e7deedfc&amp;type=3#UI_Class Select-01&quot;); position: absolute;">
-                <ui:Button text="X" name="Back__button" style="width: 5%; height: 5%; position: absolute; top: auto; translate: -900% 35%;" />
                 <ui:VisualElement name="ClassSelectContainer" style="flex-grow: 1; left: 0; right: 0; align-self: stretch;">
                     <ui:Button name="class1__button" enable-rich-text="true" class="classSelectButton" style="left: 25%; top: 37%; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/Class%20Select/Class1.png?fileID=2800000&amp;guid=c7f253b6951f79c4bb9d4b753288d106&amp;type=3#Class1&quot;);">
                         <ui:Label text="Spring Breeze" picking-mode="Ignore" name="class1__name" style="-unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=3d876a2c7b2441d44ba2f56c8b77a49a&amp;type=3#Goosette-Regular&quot;); font-size: 30px; -unity-font-style: normal; translate: -14% -2px; letter-spacing: -8px; word-spacing: 10px; -unity-paragraph-spacing: 0; text-shadow: 0 1.8px 0 rgba(0, 0, 0, 0.24);" />
@@ -26,12 +25,9 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="DifficultySelectContainer" picking-mode="Ignore" style="flex-grow: 1; right: 0; left: 0; align-self: stretch; position: absolute; bottom: 0; top: 0; flex-direction: column-reverse; align-content: center; justify-content: flex-start; align-items: center;">
                     <ui:RadioButtonGroup label="Difficulty" name="DifficultySelectRadioButtonGroup" style="flex-direction: column; top: auto; bottom: auto;">
-                        <ui:VisualElement name="HorizContainer" style="flex-grow: 1; flex-direction: row;">
-                            <ui:RadioButton label="Easy" name="EasyButton" />
-                            <ui:RadioButton label="Standard" name="StandardButton" />
-                            <ui:RadioButton label="Hard" name="HardButton" />
-                        </ui:VisualElement>
+                        <ui:VisualElement name="HorizContainer" style="flex-grow: 1; flex-direction: row;" />
                     </ui:RadioButtonGroup>
+                    <ui:Button text="X" name="Back__button" style="width: 5%; height: 5%; position: absolute; top: 0; translate: -900% 35%;" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

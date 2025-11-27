@@ -72,3 +72,31 @@
     -unity-font-style: bold;
     font-size: 40px;
 }
+
+Button.SelectedDifficulty:focus {
+    background-color: rgba(38, 38, 38, 0.52);
+}
+
+#DifficultySettingsList Button.SelectedDifficulty {
+    background-image: url("project://database/Assets/Textures/UI/HUD/Inventory/PencilBorder.png?fileID=2800000&guid=6afd8b6671891b841b1e3fc0fc953639&type=3#PencilBorder");
+    -unity-slice-type: tiled;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-bottom: 1%;
+    padding-right: 7px;
+    padding-top: 1%;
+    padding-left: 7px;
+    -unity-background-image-tint-color: rgb(36, 36, 115);
+    display: flex;
+    -unity-slice-scale: 0.6px;
+    -unity-slice-left: 27;
+    -unity-slice-top: 27;
+    -unity-slice-right: 27;
+    -unity-slice-bottom: 27;
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=3d876a2c7b2441d44ba2f56c8b77a49a&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 40px;
+    background-color: rgba(36, 36, 115, 0.5);
+}
