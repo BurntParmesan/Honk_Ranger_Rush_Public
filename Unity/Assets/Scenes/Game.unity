@@ -183,6 +183,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 48690f9042e558344b7ec6ad0d64e962, type: 2}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (2)
@@ -274,6 +278,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 48690f9042e558344b7ec6ad0d64e962, type: 2}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (3)
@@ -400,6 +408,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 48690f9042e558344b7ec6ad0d64e962, type: 2}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (4)
@@ -498,7 +510,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: da33bbffc22ab6949a9e1f4f6422f39c, type: 2}
+      objectReference: {fileID: 2100000, guid: 33ff5b9c4a862d04f925c6bae8b24815, type: 2}
     - target: {fileID: -5754084199372789682, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -582,6 +594,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -63.881
       objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 48d7e5cc33f2ad44bbe390a65c73f7aa, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 48d7e5cc33f2ad44bbe390a65c73f7aa, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -600,9 +616,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 48d7e5cc33f2ad44bbe390a65c73f7aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 313127464}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 48d7e5cc33f2ad44bbe390a65c73f7aa, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1548974659}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 48d7e5cc33f2ad44bbe390a65c73f7aa, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28587054}
@@ -645,8 +658,6 @@ MonoBehaviour:
   layers:
   - layerObject: {fileID: 313127463}
     rotationSpeed: 5
-  - layerObject: {fileID: 1548974658}
-    rotationSpeed: 2
   - layerObject: {fileID: 28587053}
     rotationSpeed: 0.1
   - layerObject: {fileID: 44134595}
@@ -1382,93 +1393,6 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
---- !u!1001 &1548974657
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 325518413}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 4.3869
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 5.7212405
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 4.3869
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.102
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071067
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_Name
-      value: Skybox Layer (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 7f14d56a74a903743bb4ceb1aa8054c8, type: 2}
-    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 3179843465779848431, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
---- !u!1 &1548974658 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-  m_PrefabInstance: {fileID: 1548974657}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1548974659 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-  m_PrefabInstance: {fileID: 1548974657}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1607409700
 GameObject:
   m_ObjectHideFlags: 0
@@ -1927,6 +1851,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 79522dd84bcd785429c6a0d504431b42, type: 2}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (5)

@@ -122,9 +122,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: ae468775f7246c1419fefab890923ca0, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 992157027564781569
+  - rid: 3069908566606872650
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -138,3 +139,12 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 539657339769114560}
+    - rid: 3069908566606872650
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 18358788549881811524
+          m_Value1: 8228519350390061178
+        Name: Hands
+        m_Value:
+        - {fileID: 0}

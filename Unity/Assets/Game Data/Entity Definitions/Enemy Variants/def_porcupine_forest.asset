@@ -10,10 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: Forest_Boss_Moose
+  m_Name: def_porcupine_forest
   m_EditorClassIdentifier: 
-  entityName: Moose
+  entityName: Porcupine
   icon: {fileID: 0}
-  prefab: {fileID: 8523058114891739485, guid: 0faf98c1d088d6543ae77ec775c34358, type: 3}
-  attacks: []
-  dropTable: {fileID: 0}
+  prefab: {fileID: 244484418615509377, guid: 37dd0dd54fc54d74ba905be99c4ec412, type: 3}
+  attacks:
+  - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}
+  dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
