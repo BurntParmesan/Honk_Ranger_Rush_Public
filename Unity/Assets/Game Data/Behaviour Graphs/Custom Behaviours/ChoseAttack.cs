@@ -20,7 +20,9 @@ using Unity.Properties;
 public partial class ChoseAttack : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<int> AttackIndex;
     [SerializeReference] public BlackboardVariable<GameObject> SelectedAttack;
+
     //[SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
     [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
 
@@ -64,11 +66,12 @@ public partial class ChoseAttack : Action
                     }
             }
 
-            WeaponInstance selectedWeapon = (WeaponInstance)enemyAttacks.Contents[temp].StoredItem();
-            selectedWeapon.Use();
+            //WeaponInstance selectedWeapon = (WeaponInstance)enemyAttacks.Contents[temp].StoredItem();
+            //selectedWeapon.Use();
 
             //THOMAS: I don't know what Attack does or how SelectedAttack gets passed to UseAttackAction
-            SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject.gameObject;
+            //SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject.gameObject;
+            AttackIndex.Value = temp;
             //SelectedAttack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
         }
         

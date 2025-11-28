@@ -20,7 +20,6 @@ using Unity.Properties;
 public partial class UseAttackAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Attack;
-    //[SerializeReference] public BlackboardVariable<WeaponObject> Attack;
 
     protected override Status OnStart()
     {
@@ -29,8 +28,8 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        //Attack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
-        //Attack.Value.honkEntity.Use();
+        Attack.Value.GetComponent<WeaponObject>().honkEntity.Use();
+
         return Status.Success;
     }
 
