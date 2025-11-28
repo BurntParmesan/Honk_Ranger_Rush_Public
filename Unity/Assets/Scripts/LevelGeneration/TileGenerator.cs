@@ -1,11 +1,8 @@
-using Mono.Cecil.Cil;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
@@ -51,6 +48,10 @@ using Spline = UnityEngine.Splines.Spline;
 // + PlaceCornerBoundaryCaps fixed to be placed on spline containers with 2 splines
 // + scaleHeightPOS to get the scale of the tile for splines
 //
+//
+// Ver. 0.08
+// 28/11/17: Felix Turgeon
+// -Removed unnessary headers
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var

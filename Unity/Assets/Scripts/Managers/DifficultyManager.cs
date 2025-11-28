@@ -3,10 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.Events;
-using static UnityEditor.Profiling.FrameDataView;
 // File Created: 05/11/2025
 // Author: Felix Turgeon
 // A manager that stores the difficulty settings, and exposes them to other systems
@@ -24,6 +22,10 @@ using static UnityEditor.Profiling.FrameDataView;
 // + Created event that gets fired when difficulty settings change
 // + Converted class into MonoBehavior, as it was needed for the event 
 // + minor bugfixes
+//
+// Ver 0.04: 28/11/2025: Felix Turgeon
+// -Removed Unneeded headers 
+
 public class DifficultyManager : MonoBehaviour
 {
     public DifficultyDefinitionScriptableObject BaseDifficultyDefinition { get; private set; }

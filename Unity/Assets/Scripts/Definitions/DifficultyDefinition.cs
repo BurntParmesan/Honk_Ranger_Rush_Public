@@ -1,4 +1,5 @@
 using EditorStyles;
+using System.Runtime.ConstrainedExecution;
 using UnityEditor;
 using UnityEngine;
 // File Created: 05/11/2025
@@ -10,6 +11,10 @@ using UnityEngine;
 //
 // Ver 0.02: 08/11/2025: Felix Turgeon
 // + Split combat settings into two structs for combat and entity stats, and then added two entity settings for the player and enemies
+//
+// Ver 0.03: 28/11/2025: Felix Turgeon
+// + Added DisplayHealthBarNumbers option
+
 [System.Serializable]
 public struct DifficultyDefinition
 {
@@ -67,10 +72,11 @@ public struct CombatDifficultyDefinition
 [System.Serializable]
 public struct AccessibilityDifficultyDefinition
 {
-    public bool InventoryPausesGame; // not implemented yet
-    public bool AutoAttack; // not implemented yet
+    public bool InventoryPausesGame;
+    public bool AutoAttack;
     public bool AutoAim; //not implemented yet 
     public bool AutoUseHealthConsumable; //not implemented yet 
     public bool AutoUseStaminaConsumable;//not implemented yet 
     public bool deathForgiveness;//not implemented yet 
+    public bool DisplayHealthBarNumbers;
 }

@@ -23,6 +23,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.05: 27/11/2025: Felix Turgeon
 // + added inventory pauses game, auto aim, and auto attack checks
+//
+// Ver 0.05: 28/11/2025: Felix Turgeon
+// + added setting for displaying health and stamina value text 
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -113,6 +116,7 @@ public class OptionsMenuController : MonoBehaviour
             if(GameManager.Instance.GameState != EGameState.MainMenu) 
             {
                 container.Q("DifficultySettingsList").SetEnabled(false);
+                container.Q("AccessibilitySettingsList").SetEnabled(false);
             }
 
             var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
@@ -134,7 +138,13 @@ public class OptionsMenuController : MonoBehaviour
             {
                 newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim = evt.newValue;
             });
+            //DisplayHealthBarNumbersToggle
 
+            var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
+            DisplayHealthBarNumbersToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                newDifficulty.Difficulty.AccessibilityDifficultySettings.DisplayHealthBarNumbers = evt.newValue;
+            });
             SetActive(false);
         }
     }
@@ -214,6 +224,8 @@ public class OptionsMenuController : MonoBehaviour
                     var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
                     AutoAimToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim;
 
+                    var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
+                    DisplayHealthBarNumbersToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.DisplayHealthBarNumbers;
                 }
 
             }

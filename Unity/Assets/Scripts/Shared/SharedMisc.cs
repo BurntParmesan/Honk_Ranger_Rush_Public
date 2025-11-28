@@ -73,6 +73,8 @@
 // Ver 0.0.19: 12/11/2025: Felix Turgeon
 // +Added static list of supported resolutions
 
+// Ver 0.0.20: 28/11/2025: Felix Turgeon
+// +Added check to see current window mode in settings
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -536,6 +538,24 @@ namespace HonkSettings
             }
         }
 
+        //Returns DisplayMode as a bool compatible with Screen.SetResolution
+        public static EDisplayMode ScreenModeToDisplayMode()
+        {
+            if (Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen)
+            {
+                return EDisplayMode.Fullscreen;
+            }
+            else if(Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
+            {
+                return EDisplayMode.Borderless;
+            }
+            else
+            {
+                return EDisplayMode.Windowed;
+
+            }
+        }
+
         //Store a public controller mapping, starting with the default
         //public ControllerMappingThing controlMap;
 
@@ -544,7 +564,8 @@ namespace HonkSettings
         {
             settingsChanged = false;
             this.displayResolution = new Vector2(Display.main.systemWidth, Display.main.systemHeight);
-            this.displayMode = EDisplayMode.Fullscreen;
+
+            this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = EColourBlindnessMode.None;
             this.cameraFOV = 60.0f;
             this.volumeMusic = 0.75f;
@@ -567,7 +588,7 @@ namespace HonkSettings
         {
             settingsChanged = false;
             this.displayResolution = defaultResolution;
-            this.displayMode = defaultDisplayMode;
+            this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = defaultColourBlindnessMode;
             this.cameraFOV = defaultFOV;
             this.volumeMusic = defaultVolumeMusic;

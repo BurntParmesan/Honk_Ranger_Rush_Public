@@ -139,6 +139,9 @@ using System.Linq;
 //Ver. 0.25 26/11/2025: Felix Turgeon
 // + Updated DifficultyManager initialization 
 
+//Ver. 0.25 28/11/2025: Felix Turgeon
+// + Initialized gameSettings in Init()
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -211,7 +214,7 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
-
+        gameSettings = new RuntimeGameSettings(false);
         DifficultyManager = GetComponent<DifficultyManager>();
         if(DifficultyManager != null)
         {
