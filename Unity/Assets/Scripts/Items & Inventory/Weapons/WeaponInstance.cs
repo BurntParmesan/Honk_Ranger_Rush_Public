@@ -62,11 +62,15 @@ using UnityEngine.UIElements;
 // Ver. 0.12: 06/11/25: Michael Vogl
 // + Removed the function to set the weapon origin/holder and migrated it to EquipItem
 // + Removed argument to set weaponOrigin in OnJab, OnSwing and OnAllTheThings becuase we already had a local reference to it
-
+//
 // Ver 0.0.12: 06/11/2025: Felix Turgeon
 // +Added ApplyDifficultyModifiers function to apply difficulty settings to weapon
 // Ver 0.0.13: 08/11/2025: Felix Turgeon
 // +removed ApplyDifficultyModifiers function
+
+// Ver. 0.14: 23/11/2025: Samuel Hogan
+// + added GetState function
+
 public class WeaponInstance : ItemInstance
 {
     public new WeaponDefinition myDefinition
@@ -296,6 +300,10 @@ public class WeaponInstance : ItemInstance
         //state = newState;
     }
 
+    public EWeaponState GetState()
+    {
+        return state;
+    }
     public override void Use(GameObject target = null)
     {
         //Debug.Log("Use()");

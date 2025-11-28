@@ -439,6 +439,7 @@ GameObject:
   - component: {fileID: 2718441721690650708}
   - component: {fileID: 8103724373332472580}
   - component: {fileID: 2307400205440094289}
+  - component: {fileID: -8236505728679849198}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -485,7 +486,8 @@ MonoBehaviour:
   CheckForGroundRad: 0.5
   GroundResOverlap: 0.05
   GroundCheckStartOffsetY: 0.5
-  playerHand: {fileID: 4399293232181317872}
+  MinAllowedSurfaceAngle: 45
+  playerHand: {fileID: 0}
   heldItem: {fileID: 0}
   playerUI: {fileID: 0}
   InteractionUI: {fileID: 0}
@@ -554,7 +556,7 @@ Rigidbody:
   m_GameObject: {fileID: 5210014877443932760}
   serializedVersion: 5
   m_Mass: 100
-  m_LinearDamping: 5
+  m_LinearDamping: 1
   m_AngularDamping: 5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
@@ -859,6 +861,34 @@ VFXRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+--- !u!114 &-8236505728679849198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5210014877443932760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Graph: {fileID: -3401489316050557179, guid: db23d0753132acf48bf7a8b4825e1143, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 290762080913981517
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 290762080913981517
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 5210014877443932760}
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0

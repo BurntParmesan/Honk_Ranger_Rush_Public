@@ -230,11 +230,23 @@
 // + moved moveVector from update to fixedupdate to match camera fixedupdate
 
 //
-// Ver 0.1.17: 08/11/2025: Felix Turgeon
+// Ver 0.1.17: 23/11/2025: Samuel Hogan
+// + added InstantRotateToFacePosition function for auto attack purposes
+//
+// Ver. 0.1.18: 25/11/2025: Samuel Hogan
+// + Moved OnSlotA attack functionality to new UsePrimaryWeapon() public void function, should only have fromButton bool argument set to true if called from player input through OnSlotA()
+//
+// Ver 0.1.19: 08/11/2025: Felix Turgeon
 // +Restricted movement when menu is open
 //
-// Ver 0.1.18: 13/11/2025: Felix Turgeon
+// Ver 0.1.20: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+
+// Ver 0.1.21: 24/11/2025: Felix Turgeon
+// +Added call to disable controls when player is destroyed
+//
+// Ver 0.1.22: 24/11/2025: Patrick McLaren
+// + Updated movement system so that the player does not move in the air
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -287,6 +299,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public float CheckForGroundRad = 0.5f;
     public float GroundResOverlap = 0.05f;
     public float GroundCheckStartOffsetY = 0.5f;
+
+    public float MinAllowedSurfaceAngle = 45.0f;
+
+    private bool IsInAir = false;
 
     //Rigidbody
     private Rigidbody playerRigidbody;
@@ -451,6 +467,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.LateUpdate();
     }
+
+    void OnDestroy()
+    {
+        DisableControls();
+    }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -469,7 +490,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 rayDir = Vector3.down;
         float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
 
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+
         RaycastHit groundHitInfo = new RaycastHit();
+        //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
+
+        bool validGroundFound = false;
+        float minGroundDist = float.MaxValue;
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            //Check the surface angle to see if it's acceptable to walk on.  
+            //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
+            //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
+            //case. 
+            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            {
+                continue;
+            }
+
+            if (hitInfo.distance < minGroundDist)
+            {
+                minGroundDist = hitInfo.distance;
+
+                groundHitInfo = hitInfo;
+
+                validGroundFound = true;
+            }
+        }
+
+        IsInAir = !validGroundFound;
 
         Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
             groundHitInfo.point,
@@ -479,16 +530,17 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
         centerHeight += stepUpAmount - GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
+
     }
     void MoveRigidbodyOnGround()
     {
-        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon && !IsInAir)
         {
             // Find the angle based on the ground's normal vector, and change velocity accordingly.
             Vector3 localVelocity = playerVelocity;
             Vector3 moveAccel = CalcMoveAccel(moveVector);
 
-            Vector3 groundTangent = moveAccel - Vector3.Project(localVelocity, GroundNormal);
+            Vector3 groundTangent = moveAccel - Vector3.Project(moveAccel, GroundNormal);
             groundTangent.Normalize();
             moveAccel = groundTangent;
 
@@ -496,11 +548,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
             if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
             }
             else
             {
-                MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
             }
 
             moveAccel *= GroundMoveAccel;
@@ -511,7 +563,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         ApplyVelocity();
     }
-
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -527,7 +578,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //This is the Input actions function
     public void OnMovement(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true)
+        if (playerUI?.IsInventoryOpen == true || IsInAir)
         {
             movementInput = Vector2.zero;
             return;
@@ -540,8 +591,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton()) // forceExecution should only be true if this method is called programatically with intent to have SlotA used
             return;
+        UsePrimaryWeapon(context, true);
+    }
+
+    public void UsePrimaryWeapon(InputAction.CallbackContext context, bool fromButton = false)
+    {
         if (playerUI?.IsInventoryOpen == true)
         {
             if (playerUI != null)
@@ -563,6 +619,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
         }
 
+        if (playerUI != null && fromButton)
+        {
+            playerUI.OnSlotA(context);
+        }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
@@ -793,6 +853,34 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Set the player's rotation
             transform.rotation = Quaternion.LookRotation(newRotateDir);
             transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+        }
+    }
+
+    public void InstantRotateToFacePosition(Vector3 goalTargetPos)
+    {
+        if (goalTargetPos != this.transform.position)
+        {
+
+            Vector3 direction = goalTargetPos - this.transform.position;
+
+            direction.y = 0.0f;
+
+            transform.rotation = Quaternion.LookRotation(direction);
+
+
+            /*
+            Vector3 direction = this.transform.position - goalTargetPos;
+
+            direction.y = 0.0f;
+            transform.forward = direction.normalized;
+            //Set new rotate dir
+            Vector3 newRotateDir = goalTargetPos;
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
+            transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+
+            Debug.DrawLine(transform.position, goalTargetPos);
+            */
         }
     }
 

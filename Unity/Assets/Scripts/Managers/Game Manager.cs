@@ -126,10 +126,17 @@ using System.Linq;
 //Ver 0.21 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
 
-//Ver. 0.22 25/11/2025: Felix Turgeon
+//Ver 0.22 16/11/2025: Filipe Botelho
+// + changed the way the player get's it's spawn location from Level 
+
+//Ver 0.23 24/11/2025: Felix Turgeon
+// + Added call to destroy Overworld map when returning to the main menu
+
+//Ver. 0.24 25/11/2025: Felix Turgeon
 // + Added Difficulties to be populated in prefab
 
-//Ver. 0.23 26/11/2025: Felix Turgeon
+
+//Ver. 0.25 26/11/2025: Felix Turgeon
 // + Updated DifficultyManager initialization 
 
 //Enum which tracks the game state
@@ -164,7 +171,6 @@ public class GameManager : MonoBehaviour
     //UI
     public GameUIController UI;
     public Options_Ui optionsUI;
-
 
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
@@ -343,6 +349,11 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case (EGameState.MainMenu):
+                    GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                        if (map != null)
+                        {
+                            Destroy(map);
+                        }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
@@ -458,7 +469,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        
         if (map != null)
         {
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
@@ -492,7 +502,6 @@ public class GameManager : MonoBehaviour
             returnBiome = availableBiomeList[0];
             availableBiomeList.Remove(returnBiome);
         }
-        //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
     void ResetBiomeList()
@@ -513,7 +522,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
@@ -530,16 +538,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        //get level generator
-        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
-        if (levelGenerator != null)
+        //Ver 0.21
+        Level level = GameObject.FindFirstObjectByType<Level>();
+        if (level != null)
         {
-            playerRespawnLocation = levelGenerator.transform.position;
-            playerRespawnLocation.y += 0.5f;
+            playerRespawnLocation = level.GetPlayerSpawnPoint();
         }
         else
         {
-            Debug.LogError("Level Generation failed! Could not find level generator");
+            Debug.LogError("get player Respawn Location failed! Could not find Level");
             return;
         }
 
@@ -558,7 +565,6 @@ public class GameManager : MonoBehaviour
             yield return new WaitForSeconds(1);
         }
     }
-
     public void PauseGame()
     {
         isPaused = true;
