@@ -19,17 +19,13 @@ using Unity.Properties;
 [NodeDescription(name: "ChoseAttack", story: "Decides which attack to use", category: "Action/Combat", id: "17dcaa40dc7439a9d33e4cf54057e8a3")]
 public partial class ChoseAttack : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Self;
-    [SerializeReference] public BlackboardVariable<int> AttackIndex;
-    [SerializeReference] public BlackboardVariable<GameObject> SelectedAttack;
-
-    //[SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
-    [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
+    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<int> Index;
 
     private Inventory enemyAttacks;
     protected override Status OnStart()
     {
-        enemyAttacks = Self.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         return Status.Running;
     }
 
@@ -41,41 +37,8 @@ public partial class ChoseAttack : Action
         {
             int temp = UnityEngine.Random.Range(0, enemyAttacks.InventorySize);
 
-            //switch (temp)
-            //{
-            //    case 0:
-            //        {
-            //            attack = EBaseEnemyAttacks.Attack1;
-                        
-            //            break;
-            //        }
-            //    case 1:
-            //        {
-            //            attack = EBaseEnemyAttacks.Attack2;
-            //            break;
-            //        }
-            //    case 2:
-            //        {
-            //            attack = EBaseEnemyAttacks.Special;
-            //            break;
-            //        }
-            //    default:
-            //        {
-            //            attack = EBaseEnemyAttacks.Invalid;
-            //            break;
-            //        }
-            //}
-
-            //WeaponInstance selectedWeapon = (WeaponInstance)enemyAttacks.Contents[temp].StoredItem();
-            //selectedWeapon.Use();
-
-            //THOMAS: I don't know what Attack does or how SelectedAttack gets passed to UseAttackAction
-            //SelectedAttack.Value = enemyAttacks.Contents[temp].StoredItem().honkObject.gameObject;
-            AttackIndex.Value = temp;
-            //SelectedAttack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
+            Index.Value = temp;
         }
-        
-        Attacks.Value = attack;
 
         return Status.Success;
     }

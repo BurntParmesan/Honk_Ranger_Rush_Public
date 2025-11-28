@@ -29,7 +29,7 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        //Attack.Value.GetComponent<WeaponObject>().honkEntity.Use();
+        Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory.Contents[Index.Value].StoredItem().Use();
 
         return Status.Success;
     }
