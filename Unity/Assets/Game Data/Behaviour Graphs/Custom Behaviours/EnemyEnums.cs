@@ -13,7 +13,10 @@ using Unity.Behavior;
 // 
 // Ver 0.03: 05/11/2025: Thomas Rozon
 // + Renamed Dead to Defeated and added Cleansed state to EEnemyState
-
+// 
+// Ver 0.04: 06/11/2025: Thomas Rozon
+// + Added attacks to EMooseAttacks
+// + Created EGooseCaptainAttacks
 
 [BlackboardEnum]
 public enum EEnemyState
@@ -42,7 +45,21 @@ public enum EBaseEnemyAttacks
     Special
 }
 
-public enum EBossAttacks
+[BlackboardEnum]
+public enum EMooseAttacks
 {
-    // TODO: fill in moose attack list
+    Invalid,
+    Combo,
+    Headbutt,
+    Buck,
+    Charge
+}
+
+[BlackboardEnum]
+public enum EGooseCaptainAttacks
+{
+    Invalid,
+    FireGarbage,
+    FireMushroom,
+    CallDroneStrike
 }

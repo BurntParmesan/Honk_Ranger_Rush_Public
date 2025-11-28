@@ -5,11 +5,11 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "ChoseAttack", story: "Decides which attack to use", category: "Action/Combat", id: "17dcaa40dc7439a9d33e4cf54057e8a3")]
-public partial class ChoseAttackSequence : Action
+[NodeDescription(name: "MooseChooseAttack", story: "Chooses the Mooses next Attack", category: "Action/Combat", id: "4c471ada69c9784f7399311c725ed565")]
+public partial class MooseChooseAttackSequence : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
+    [SerializeReference] public BlackboardVariable<EMooseAttacks> Attacks;
 
     private Inventory enemyAttacks;
     protected override Status OnStart()
@@ -19,8 +19,8 @@ public partial class ChoseAttackSequence : Action
     }
 
     protected override Status OnUpdate()
-    {        
-        EBaseEnemyAttacks attack = EBaseEnemyAttacks.Invalid;
+    {
+        EMooseAttacks attack = EMooseAttacks.Invalid;
 
         if (enemyAttacks != null)
         {
@@ -30,27 +30,43 @@ public partial class ChoseAttackSequence : Action
             {
                 case 0:
                     {
-                        attack = EBaseEnemyAttacks.Attack1;
+                        attack = EMooseAttacks.Headbutt;
                         break;
                     }
                 case 1:
                     {
-                        attack = EBaseEnemyAttacks.Attack2;
+                        attack = EMooseAttacks.Combo;
                         break;
                     }
                 case 2:
                     {
-                        attack = EBaseEnemyAttacks.Special;
+                        attack = EMooseAttacks.Combo;
+                        break;
+                    }
+                case 3:
+                    {
+                        attack = EMooseAttacks.Combo;
+                        break;
+                    }
+
+                case 4:
+                    {
+                        attack = EMooseAttacks.Buck;
+                        break;
+                    }
+                case 5:
+                    {
+                        attack = EMooseAttacks.Charge;
                         break;
                     }
                 default:
                     {
-                        attack = EBaseEnemyAttacks.Invalid;
+                        attack = EMooseAttacks.Invalid;
                         break;
                     }
-            }            
+            }
         }
-        
+
         Attacks.Value = attack;
 
         return Status.Success;

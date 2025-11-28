@@ -14,22 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entityName: BasicAttack
   icon: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 2669595210154915591, guid: 32398ccf68afbe9498c3c078612d7e5e, type: 3}
   itemDescription: Bites
   isStackable: 0
-  weaponRangeType: 1
-  rangeLength: 1
-  damagePerHit: 10
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 2, y: 2, z: 2}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0.5
-  duration: 2
-  switchingDelay: 0.8
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 1
+  canBeBlocked: 1
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

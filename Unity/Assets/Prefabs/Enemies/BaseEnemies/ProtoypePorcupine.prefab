@@ -151,16 +151,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 519855c4d3e3a5b4dbac07bcf7c99d6c, type: 2}
   m_BlackboardVariableOverridesList:
-  - rid: 8297860838979010634
-  - rid: 1713080518236963183
+  - rid: 2511094588924756189
+  - rid: 2511094588924756190
+  - rid: 3069908546589294861
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
-    - rid: 1713080518236963183
+    - rid: 2511094588924756189
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 7381177234535820692}
+    - rid: 2511094588924756190
       type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -169,14 +178,14 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 5007683615831229908}
-    - rid: 8297860838979010634
+    - rid: 3069908546589294861
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 7381177234535820692}
+          m_Value0: 15155295932146032232
+          m_Value1: 2717726159500736301
+        Name: SelectedAttack
+        m_Value: {fileID: 5007683615831229908}
 --- !u!54 &-6628386819195329130
 Rigidbody:
   m_ObjectHideFlags: 0

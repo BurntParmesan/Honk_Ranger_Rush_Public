@@ -16,73 +16,75 @@ using System.Collections;
 // Ver. 0.02: 20/10/2025: Aimee Shields
 // + Projectile now inherits damagedata from weapon
 //
-// Ver. 0.02: 30/10/2025: Aimee Shields
+// Ver. 0.03: 30/10/2025: Aimee Shields
 // + Projectile now delivers damage to hit entity
-
+//
+// Ver. 0.04: 26/11/2025: Michael Vogl
+// + Removed Start()
+// + Migrated Destroy call to Init()
+// - Removed unused direction
+// - Removed redundant speed
+// - Made lifespan public as projecileLifespan
+// + Converted damageData and DamageData to DamageData { get; private set; }
+// - Removed damageData since it already comes from the origin weapon
+// + Added placeholder variable for destroyParticlePrefab
 
 public class RangedProjectile : MonoBehaviour
 {
-    // Variables
-    WeaponInstance weaponInstance;
-    private Vector3 direction;  //Travel direction, overridden if we implement homing projectiles as buff
-    private float speedPerTick;
-    private float lifespan;     //Time in world before despawning if it doesnt hit
+    //                  Projectile Configuration                //
+    [Header("Projectile Configuration")]
+    public float projectileLifespan;
+    //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
-    DamageData damageData;
-    public DamageData DamageData { get { return damageData; } }
+    //                      Runtime Variables                   //
+    WeaponInstance originWeapon;
+    float speedPerTick;
 
-
-    //Timer
-    float lifeTimer;
-
-    // Here's where stuff like rigidbody goes when that exists
-
-    public RangedProjectile()
-    {
-    }
-
+    /* Initialize the projectile using the data from the weapon which fired it
+    * -Move the projectile each frame, locked to deltaTime
+    * -Destroy the projectile if it exceeds its range          */
     public void Init(WeaponInstance weapon)
     {
-        damageData = new DamageData(weapon);
-        this.direction = weapon.weaponHolder.honkObject.transform.forward; // TODO: fix when aim becomes decoupled from faced direction
-        this.speedPerTick = weapon.weaponDefinition.rangeLength; // projectiles travel range length per tick
-        this.lifespan = 5; 
+        originWeapon = weapon;
+        speedPerTick = originWeapon.myDefinition.projectileSpeed;
+
+        Destroy(this.gameObject, projectileLifespan);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        Destroy(this.gameObject, lifespan);
-    }
-
-    // Update is called once per frame
+    /* Update the projectile
+     * -Move the projectile each frame, locked to deltaTime
+     * -Destroy the projectile if it exceeds its range          */
     void Update()
     {
-        //Vector3 projectilePosition = transform.position;
-        //projectilePosition = projectilePosition + (direction * speedPerTick);
         transform.Translate(transform.forward * Time.deltaTime * speedPerTick);
+
+        if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
+            DestroyProjectile();
     }
 
-    void DestroyProjectile()
+    /* Utility function to destroy this projectile
+     * -Any cleanup and/or particle effect triggers (for explosions, etc) go here   */
+    public void DestroyProjectile()
     {
-        //Any cleanup and/or particle effects like explosions go here
         Destroy(this.gameObject);
     }
 
+    /* Hit things and damage them
+     * -Send damage stats to hit enemy
+     * -Destroy projectile
+     * -Proc buff-related code          */
     public void OnCollisionEnter(UnityEngine.Collision other)
     {
-        //send damage stats to hit enemy
-        //destroy projectile
-        //can be conditional if piercing bullets buff implemented
+        HonkObject? hitEntity = null;
 
-        HonkEntity? hitEntity = null;
-
-        if (other.gameObject.TryGetComponent<HonkEntity>(out hitEntity))
+        if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
-            hitEntity.ReceiveAttack(damageData);
+            if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
+                return;
+
+            hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
         }
 
         DestroyProjectile();
     }
-
 }

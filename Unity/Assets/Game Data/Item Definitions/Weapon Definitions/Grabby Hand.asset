@@ -18,19 +18,21 @@ MonoBehaviour:
   itemDescription: 'A plastic grabber left on the path by a negligant child. Todo:
     review camera footage and sue child'
   isStackable: 0
-  weaponRangeType: 2
-  rangeLength: 1.5
-  damagePerHit: 10
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 1, y: 1, z: 1}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0.2
-  duration: 1
-  switchingDelay: 0.8
-  knockBack: 0.5
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 3086536236947875912, guid: 67a0bd86bde3da449b6ed6e441e6d377, type: 3}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: -85.92, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1
