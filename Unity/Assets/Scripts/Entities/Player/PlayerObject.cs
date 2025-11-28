@@ -626,14 +626,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
+            case ItemsGeneric.EItemType.Weapon:
+                int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
+
+                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
                 DrainStamina(10);  //Replace 10 with weapon stamina
-
-            case ItemsGeneric.EItemType.Weapon:
-                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
@@ -677,6 +678,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             case ItemsGeneric.EItemType.Weapon:
                 (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
+                //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
+                staminaRegenTimer = TimeToRegenStamina;
+
+                attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+                DrainStamina(10);  //Replace 10 with weapon stamina
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
