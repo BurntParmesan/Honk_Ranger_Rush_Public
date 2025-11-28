@@ -25,6 +25,18 @@
     rotate: 10deg;
 }
 
+.creditsTransition {
+    transition-duration: 0.5s;
+    translate: 0 -110%;
+    background-size: 100% 100%;
+}
+
+.creditsTransitionUndo {
+    transition-duration: 0.5s;
+    translate: 0 100%;
+    height: 50%;
+}
+
 .backGroundDimOff {
     background-color: rgba(0, 0, 0, 0);
     transition-duration: 0.5s;
@@ -44,6 +56,19 @@
 }
 
 .optionsButtonOffScreen {
+    translate: -110% 0;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
+}
+
+.creditsButtonOnScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 57%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
+}
+
+.creditsButtonOffScreen {
     translate: -110% 0;
     -unity-background-image-tint-color: rgb(137, 102, 69);
 }
