@@ -20,6 +20,9 @@ using static HonkSettings.RuntimeGameSettings;
 // Ver 0.04: 26/11/2025: Felix Turgeon
 // + added overall difficulty buttons
 // + Updated how difficulty override controls are managed
+//
+// Ver 0.05: 27/11/2025: Felix Turgeon
+// + added inventory pauses game, auto aim, and auto attack checks
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -118,6 +121,20 @@ public class OptionsMenuController : MonoBehaviour
             {
                 newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame = evt.newValue;
             });
+
+            var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+
+            AutoAttackToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAttack = evt.newValue;
+            });
+
+            var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+            AutoAimToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim = evt.newValue;
+            });
+
             SetActive(false);
         }
     }
@@ -187,9 +204,15 @@ public class OptionsMenuController : MonoBehaviour
                         }
                         masterDiffContainer.Add(b);
                     }
+
                     var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
                     invPausesGameToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame;
 
+                    var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+                    AutoAttackToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAttack;
+
+                    var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+                    AutoAimToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim;
 
                 }
 

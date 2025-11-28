@@ -117,7 +117,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 // Ver 0.30: 13/11/2025: Felix Turgeon
 // + Added ability to swap pages using controller bumpers
-
+//
+// Ver 0.31: 27/11/2025: Felix Turgeon
+// + expanded pausing to include pause in inventory accessiblity check
 
 public class GameUIController : MonoBehaviour
 {
