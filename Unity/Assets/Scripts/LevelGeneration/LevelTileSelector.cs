@@ -62,7 +62,12 @@ using UnityEngine;
 // Ver. 0.15: 03/11/2025: Samuel Hogan
 // + added check for Room TileType in ChooseLevelTIlePrefab
 //
-
+// Ver. 0.16: 12/11/2025: Filipe Botelho
+// + added parameter to TileGenerator to pass in terrain from level
+//
+// Ver. 0.17: 16/11/2025: Filipe Botelho
+// + put TileGenerator into it's own function
+//
 public class LevelTileSelector : MonoBehaviour
 {
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
@@ -81,9 +86,7 @@ public class LevelTileSelector : MonoBehaviour
     public Level GetLevel () { return level; }
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
-        bool forceObjectToSpawn = false;
         GameObject levelTilePrefab = null;
-        GameObject objectToSpawn = null;
         switch (tile.GetTileType())
         {
             case ETileType.Straight:
@@ -113,14 +116,11 @@ public class LevelTileSelector : MonoBehaviour
                 }
             case ETileType.Entrance:
                 {
-                    forceObjectToSpawn = true;
                     levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestEntranceTile;
                     break;
                 }
             case ETileType.Exit:
                 {
-                    forceObjectToSpawn = true;
-                    objectToSpawn = LevelExitPrefab;
                     levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestExitTile;
                     break;
                 }
@@ -138,15 +138,6 @@ public class LevelTileSelector : MonoBehaviour
         {
             tile.TileSize = CalculatePrefabSize(levelTilePrefab).x;//can be moved to Start if load time is to long
             LT.SetTile(tile);
-        }
-
-        TileGenerator rtg;
-        if (levelTile.TryGetComponent<TileGenerator>(out rtg))
-        {
-            List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
-
-            roomTilesDataList[0].Add(LT.CreateTileBoundary(levelTile));
-            rtg.Init(tile.biome, level.transform.position, roomTilesDataList, forceObjectToSpawn, objectToSpawn);
         }
 
         if (DEBUG_LOAD_TEST_LEVEL)
@@ -234,12 +225,11 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, true);//true will make it not spawn any unique objects on the map
+            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true);//true will make it not spawn any unique objects on the map
         }
 
         return returnTileList;
     }
-
     public void UpdateOpeningList(ref Dictionary<Vector2, List<ETileBoundaryCardinal>> dictionaryToAddTO, Vector2 tileIndexfrom2DList, ETileBoundaryCardinal cardinalToOpen)
     {
         if (dictionaryToAddTO == null)
@@ -273,5 +263,65 @@ public class LevelTileSelector : MonoBehaviour
         size = prefabRenderer.bounds.size;
         Destroy(tempGO);
         return size;
+    }
+    public void CallTileGenerator(GameObject tile)
+    {
+        bool forceObjectToSpawn = false;
+        GameObject objectToSpawn = null;
+        LevelTile lt;
+        if (tile.TryGetComponent<LevelTile>(out lt))
+        {
+            switch (lt.GetTileType())
+            {
+                case ETileType.Straight:
+                    {
+                        
+                        break;
+                    }
+                case ETileType.Corner:
+                    {
+                        
+                        break;
+                    }
+                case ETileType.TJunction:
+                    {
+                        
+                        break;
+                    }
+                case ETileType.Cross:
+                    {
+                        
+                        break;
+                    }
+                case ETileType.DeadEnd:
+                    {
+                        
+                        break;
+                    }
+                case ETileType.Entrance:
+                    {
+                        forceObjectToSpawn = true;
+                        break;
+                    }
+                case ETileType.Exit:
+                    {
+                        forceObjectToSpawn = true;
+                        objectToSpawn = LevelExitPrefab;
+                        break;
+                    }
+                case ETileType.Room:
+                    {
+                        break;
+                    }
+            }
+            TileGenerator rtg;
+            if (tile.TryGetComponent<TileGenerator>(out rtg))
+            {
+                List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
+
+                roomTilesDataList[0].Add(lt.CreateTileBoundary(tile));
+                rtg.Init(lt.biome, tile.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn);
+            }
+        } 
     }
 }

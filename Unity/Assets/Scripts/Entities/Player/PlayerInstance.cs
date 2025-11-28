@@ -76,6 +76,9 @@
 // Ver 0.1.7: 06/11/2025: Thomas Rozon
 // + Removed AssignWeaponHolder
 
+// Ver 0.1.8: 24/11/2025: Michael Vogl
+// - Removed references to primary equipped and secondary equipped
+
 using UnityEngine;
 using System;
 
@@ -86,10 +89,6 @@ public class PlayerInstance : HonkInstance
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassScriptableObject classScript;
-
-    ///         Player Additional Hand Data             ///
-    public ItemInstance primaryEquipped;
-    public ItemInstance secondaryEquipped;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -151,13 +150,14 @@ public class PlayerInstance : HonkInstance
         }
     }
 
-    ///                 Item/Hand Functions             ///
-    public void SetPrimaryEquipped(ItemInstance primary)
+    //Play hit effect on hit
+    public override void ReceiveAttack(DamageData newAttack)
     {
-        primaryEquipped = primary;
-    }
-    public void SetSecondaryEquipped(ItemInstance secondary)
-    {
-        secondaryEquipped = secondary;
+        base.ReceiveAttack(newAttack);
+
+        if (hitEffect != null && GetHealth() > 0)
+            hitEffect.SendEvent("OnPlay");
+        else
+            Debug.Log("Player hit Effect was null");
     }
 }

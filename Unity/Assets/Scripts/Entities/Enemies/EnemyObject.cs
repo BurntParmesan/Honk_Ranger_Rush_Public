@@ -47,6 +47,7 @@
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
+using UnityEngine.VFX;
 
 public class EnemyObject : HonkObject
 {
@@ -67,6 +68,7 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
+        honkEntity.hitEffect = GetComponent<VisualEffect>();
 
         if (cleansedVariant)
         {

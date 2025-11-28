@@ -25,8 +25,12 @@ public partial class CleanseSelfAction : Action
     protected override Status OnUpdate()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
-        self.GetComponent<MeshRenderer>().enabled = false;
-        self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+
+        if (self.cleansedVariant)
+        {
+            self.GetComponent<MeshRenderer>().enabled = false;
+            self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+        }
 
         return Status.Success;
     }

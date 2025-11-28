@@ -33,7 +33,7 @@
 
 // Ver 0.0.10: 22/10/2025: Michael Vogl
 // +Migrated E_WeaponRangeType from WeaponInstance to SharedMisc.cs
-// +Removed the underscore in EWeaponRangeType
+// +Removed the underscore in EWeaponType
 
 // Ver 0.0.11: 23/10/2025: Michael Vogl
 // +Added CreateEnemyInstance function to SharedTools
@@ -66,7 +66,10 @@
 // Ver 0.0.17: 05/11/2025: Patrick McLaren
 // + Added AudioEnums
 
-// Ver 0.0.18: 12/11/2025: Felix Turgeon
+// Ver 0.0.18: 05/11/2025: Michael Vogl
+// + Added function to remove damage data
+
+// Ver 0.0.19: 12/11/2025: Felix Turgeon
 // +Added static list of supported resolutions
 
 using System;
@@ -297,7 +300,7 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
-                    this.health = Mathf.Clamp(this.health - attack.damagePerHit, 0, this.healthMax);
+                    this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                 }
 
                 if (attack.AttackDurationTick())
@@ -310,8 +313,20 @@ namespace StatList
             {
                 foreach(DamageData removeMe in damageToRemove)
                 {
-                    activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                    RemoveAttack(removeMe);
                 }
+            }
+        }
+
+        public void RemoveAttack(DamageData attack)
+        {
+            for (int x = 0; x < activeAttacks.Count; x++)
+            {
+                if (attack.attackID == activeAttacks[x].attackID)
+                {
+                    activeAttacks.RemoveAt(x);
+                    return;
+                }    
             }
         }
     }
@@ -354,12 +369,12 @@ namespace ItemsGeneric
 
     // Range Type, can add more if needed
     [System.Serializable]
-    public enum EWeaponRangeType
+    public enum EWeaponType
     {
         Unknown = 0,
-        Jab = 1,    //ie. brass knuckles, knives. direct hits. high risk high reward
-        Swing = 2,    //hatchets, swords, street signs. knockback and range is nice but not as powerful
-        Ranged = 3,    //guns, bows, rocks. ejecting anything from your inventory temporarily gives it this property.
+        Jab = 1,        //Direct Hits
+        Swing = 2,      //Damage Via Swing
+        Ranged = 3,     //Damage Via Projectile
     }
 }
 

@@ -10,26 +10,28 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_attack_rabbitHeadbutt
+  m_Name: Rabbit Headbutt
   m_EditorClassIdentifier: 
   entityName: BasicAttack
   icon: {fileID: 0}
-  prefab: {fileID: 0}
+  prefab: {fileID: 2669595210154915591, guid: 87013380c7dcb0f4abcb9d9be12acaac, type: 3}
   itemDescription: 
   isStackable: 0
-  weaponRangeType: 2
-  rangeLength: 1
-  damagePerHit: 10
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 2, y: 2, z: 2}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0.5
-  duration: 2
-  switchingDelay: 0.8
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 1
+  canBeBlocked: 1
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

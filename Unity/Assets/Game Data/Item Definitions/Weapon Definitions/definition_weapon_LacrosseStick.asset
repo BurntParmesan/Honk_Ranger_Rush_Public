@@ -10,27 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_weapon_LacrosseStick
+  m_Name: Lacrosse Stick
   m_EditorClassIdentifier: 
   entityName: Lacrosse Stick
   icon: {fileID: 21300000, guid: 634351424d0ce6545a2a5a9dc8a28491, type: 3}
-  prefab: {fileID: 3528029534116453174, guid: 37097049a6764e14b83422c76d66a8de, type: 3}
+  prefab: {fileID: 8810701594508285325, guid: 127bcc9d877a3b7448b433001b0878e1, type: 3}
   itemDescription: A lacrosse stick that I used back in high school. It has not been
     touched in a loooong time.
   isStackable: 0
-  weaponRangeType: 2
-  rangeLength: 1
-  damagePerHit: 8
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 1, y: 1, z: 1}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0.5
-  duration: 2
-  switchingDelay: 0.8
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 3528029534116453174, guid: 37097049a6764e14b83422c76d66a8de, type: 3}
-  equipedPosition: {x: 0.012, y: -0.025, z: -0.19}
-  equipedRotation: {x: 281.59998, y: 180, z: 0}
-  equipedScale: {x: 0.5, y: 0.5, z: 0.5}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

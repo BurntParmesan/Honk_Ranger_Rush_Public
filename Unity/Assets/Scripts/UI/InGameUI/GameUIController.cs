@@ -121,6 +121,9 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.31: 20/11/2025: Felix Turgeon
 // - Removed all references to AreaInfo
 
+//Ver 0.26 24/11/2025: Michael Vogl
+//+Removed references to primary equipped and secondary equipped
+
 public class GameUIController : MonoBehaviour
 {
     public GameManager gameManager;
@@ -207,6 +210,21 @@ public class GameUIController : MonoBehaviour
         //configuring health bar
         StatusBar.dataSource = gameManager.PlayerInstance;
         //gameManager.PlayerInstance.honkObject.playerUI = this;
+        var healthBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("ConvertToHealthPCT", out var healthConverter)){
+            healthBinding.ApplyConverterGroupToUI(healthConverter);
+        }
+        healthBinding.dataSource = gameManager.PlayerInstance;
+        HealthBar.Q("mask").SetBinding("style.width", healthBinding);
+
+        var staminaBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("ConvertToStaminaPCT", out var staminaConverter))
+        {
+            staminaBinding.ApplyConverterGroupToUI(staminaConverter);
+        }
+        staminaBinding.dataSource = gameManager.PlayerInstance;
+        StaminaBar.Q("mask").SetBinding("style.width", staminaBinding);
+
         //configuring abilities
         SlotA.dataSource = gameManager.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = gameManager.PlayerInstance.playerInventory.slotB;
@@ -818,15 +836,6 @@ public class GameUIController : MonoBehaviour
         if (destinationSlotItem != null)
         {
             originSlot.StoreItem(destinationSlotItem);
-        }
-
-        if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotA)
-        {
-            gameManager.PlayerInstance.SetPrimaryEquipped(destinationSlot.StoredItem());
-        }
-        else if (destinationSlot == gameManager.PlayerInstance.playerInventory.slotB)
-        {
-            gameManager.PlayerInstance.SetSecondaryEquipped(destinationSlot.StoredItem());
         }
 
         //Re-Initialize UI
