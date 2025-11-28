@@ -59,7 +59,9 @@ using Random = UnityEngine.Random;
 // 26/10/13: Michael Vogl
 // + Replaced old scene loading interface with new one after merge
 //
-
+// 25/11/24: Felix Turgeon
+// + added OnDestroy function to ensure instance is properly cleared
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -168,6 +170,13 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+    void OnDestroy()
+    {
+        if (Instance != null && Instance == this)
+        {
+          Instance = null;
+        }    
     }
     //initialize overworld map
     public void Init(EBiome biome)

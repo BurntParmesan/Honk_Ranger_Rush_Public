@@ -14,7 +14,7 @@ GameObject:
   m_TagString: Boundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &1617743235048218997
 Transform:
@@ -84,6 +84,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3138852728308812994, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 68ec95b278a91324fbde3d1a1c559295, type: 2}
     - target: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
       propertyPath: m_Name
       value: Wall(Straight)
@@ -95,6 +99,10 @@ PrefabInstance:
     - target: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
       propertyPath: m_TagString
       value: Boundary
+      objectReference: {fileID: 0}
+    - target: {fileID: 3725505904335845406, guid: 8ae83b97b1cd5084796b5ae24b3470e9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

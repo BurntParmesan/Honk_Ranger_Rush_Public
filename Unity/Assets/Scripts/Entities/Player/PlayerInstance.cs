@@ -149,4 +149,15 @@ public class PlayerInstance : HonkInstance
             ResultScreen?.ShowDeathScreen();
         }
     }
+
+    //Play hit effect on hit
+    public override void ReceiveAttack(DamageData newAttack)
+    {
+        base.ReceiveAttack(newAttack);
+
+        if (hitEffect != null && GetHealth() > 0)
+            hitEffect.SendEvent("OnPlay");
+        else
+            Debug.Log("Player hit Effect was null");
+    }
 }
