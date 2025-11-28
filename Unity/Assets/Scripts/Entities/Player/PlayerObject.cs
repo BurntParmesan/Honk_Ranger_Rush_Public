@@ -313,7 +313,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Stat Interactions        ///
 
     //Speed Variables
-    private float movementSpeed = 7.5f;
+    private float movementSpeed = 5.0f;
     private float rotationSpeed = 5.0f;
 
     private Vector3 moveVector;
@@ -504,7 +504,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         Vector3 rayStart = transform.position;
         rayStart.y += GroundCheckStartOffsetY;
 
-        Vector3 rayDir = Vector3.down;
+        Vector3 rayDir = -Vector3.up;
         float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
 
         RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
