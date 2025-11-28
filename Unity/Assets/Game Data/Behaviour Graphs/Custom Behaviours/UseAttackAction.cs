@@ -16,10 +16,11 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "UseAttack", story: "Uses selected [Attack]", category: "Action/Combat", id: "bfaf1aa1edf66fede07a0d58672f2fe9")]
+[NodeDescription(name: "UseAttack", story: "Uses selected Attack", category: "Action/Combat", id: "bfaf1aa1edf66fede07a0d58672f2fe9")]
 public partial class UseAttackAction : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Attack;
+    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<int> Index;
 
     protected override Status OnStart()
     {
@@ -28,7 +29,7 @@ public partial class UseAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        Attack.Value.GetComponent<WeaponObject>().honkEntity.Use();
+        //Attack.Value.GetComponent<WeaponObject>().honkEntity.Use();
 
         return Status.Success;
     }

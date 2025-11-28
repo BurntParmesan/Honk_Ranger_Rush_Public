@@ -41,30 +41,30 @@ public partial class ChoseAttack : Action
         {
             int temp = UnityEngine.Random.Range(0, enemyAttacks.InventorySize);
 
-            switch (temp)
-            {
-                case 0:
-                    {
-                        attack = EBaseEnemyAttacks.Attack1;
+            //switch (temp)
+            //{
+            //    case 0:
+            //        {
+            //            attack = EBaseEnemyAttacks.Attack1;
                         
-                        break;
-                    }
-                case 1:
-                    {
-                        attack = EBaseEnemyAttacks.Attack2;
-                        break;
-                    }
-                case 2:
-                    {
-                        attack = EBaseEnemyAttacks.Special;
-                        break;
-                    }
-                default:
-                    {
-                        attack = EBaseEnemyAttacks.Invalid;
-                        break;
-                    }
-            }
+            //            break;
+            //        }
+            //    case 1:
+            //        {
+            //            attack = EBaseEnemyAttacks.Attack2;
+            //            break;
+            //        }
+            //    case 2:
+            //        {
+            //            attack = EBaseEnemyAttacks.Special;
+            //            break;
+            //        }
+            //    default:
+            //        {
+            //            attack = EBaseEnemyAttacks.Invalid;
+            //            break;
+            //        }
+            //}
 
             //WeaponInstance selectedWeapon = (WeaponInstance)enemyAttacks.Contents[temp].StoredItem();
             //selectedWeapon.Use();
