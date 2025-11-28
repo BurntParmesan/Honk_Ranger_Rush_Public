@@ -242,8 +242,11 @@
 // Ver 0.1.20: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
 //
-// Ver 0.1.20: 27/11/2025: Daniel Azevedo
+// Ver 0.1.21: 24/11/2025: Michael Vogl
+// + Removed primaryEquipped and secondaryEquipped since they seemd like redundant references to SlotA and SlotB
+// Ver 0.1.22: 27/11/2025: Daniel Azevedo
 // + Added player health/stamina regeneration and hooked up the player's stats
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -421,7 +424,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(playerHand);
-            honkEntity.SetPrimaryEquipped(honkEntity.playerInventory.slotA.StoredItem());
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
@@ -438,14 +440,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         base.Update();
         honkEntity.playerClass.Update();
 
-        if (honkEntity.primaryEquipped != null)
-        {
-            honkEntity.primaryEquipped.UpdateItem();
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.UpdateItem();
-        }
+        if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
+        if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
         CallHoldableButtonActions();
         //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
@@ -482,6 +478,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count != 0)
+        {
+            Debug.Log("death...he cometh");
+        }
         base.LateUpdate();
     }
 
@@ -611,55 +611,89 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (!context.ReadValueAsButton() || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
-        if (playerUI?.IsInventoryOpen == true)
-        {
-            if (playerUI != null)
-            {
-                playerUI.OnSlotA(context);
-            }
-            return;
-        }
-        //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
-        {
-            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
-            {
-                (honkEntity.primaryEquipped as WeaponInstance).Use();
+        //Prevent the player from attacking while the inventory is open
 
+        if (playerUI?.IsInventoryOpen == true)
+            return;
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotA == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
+        {
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
                 DrainStamina(10);  //Replace 10 with weapon stamina
-            }
-            else
-            {
-                honkEntity.primaryEquipped.Use();
-            }
+
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotA.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
         }
 
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+      
+        playerUI.OnSlotA(context);
     }
+
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        //Debug.Log("ranged weapon");
-        if (playerUI?.IsInventoryOpen == true)
-        {
-            if (playerUI != null)
-            {
-                playerUI.OnSlotB(context);
-            }
-            return;
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.Use();
-        }
 
-        holdingFireRanged = context.ReadValueAsButton();
+        //If button isn't currently being clicked due to late update but function got called
+        if (!context.ReadValueAsButton())
+            return;
+
+        //Prevent the player from attacking while the inventory is open
+        if (playerUI?.IsInventoryOpen == true)
+            return;
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotB == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotB.StoredItem()?.honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotB.StoredItem().itemType)
+        {
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotB.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
+        }
 
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+
+        playerUI.OnSlotB(context);
     }
 
     public void OnAbility(InputAction.CallbackContext context)

@@ -333,7 +333,7 @@ public class LevelGenerator : MonoBehaviour
             GenerateLevel();
         }
     }
-    void SpawnEnemies()
+    public void SpawnEnemies()
     {
 
         ////TODO spawn enemies bassed on node type and difficulty

@@ -151,10 +151,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 519855c4d3e3a5b4dbac07bcf7c99d6c, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 2535530428922331136
   - rid: 1713080517826969980
+  - rid: 3069908546589294860
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -177,6 +178,14 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 5110400162468073152}
+    - rid: 3069908546589294860
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 15155295932146032232
+          m_Value1: 2717726159500736301
+        Name: SelectedAttack
+        m_Value: {fileID: 2631602238754366824}
 --- !u!54 &-7590989166585867463
 Rigidbody:
   m_ObjectHideFlags: 0

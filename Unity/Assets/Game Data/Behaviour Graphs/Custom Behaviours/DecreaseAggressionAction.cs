@@ -32,7 +32,7 @@ public partial class DecreaseAggressionAction : Action
     {
         if (instance != null)
         {
-            if (instance.AggressionMeter + Value.Value > 0)
+            if (instance.AggressionMeter - Value.Value > 0)
             {
                 instance.AggressionMeter -= Value.Value;
             }

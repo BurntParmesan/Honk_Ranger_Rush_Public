@@ -17,19 +17,21 @@ MonoBehaviour:
   prefab: {fileID: 8614881349901966877, guid: 9b28d90b052e566448bd92771958182f, type: 3}
   itemDescription: It's an Axe...not a hatchet
   isStackable: 0
-  weaponRangeType: 1
-  rangeLength: 0
-  damagePerHit: 10
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 1, y: 1, z: 1}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0
-  duration: 0
-  switchingDelay: 1
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1
