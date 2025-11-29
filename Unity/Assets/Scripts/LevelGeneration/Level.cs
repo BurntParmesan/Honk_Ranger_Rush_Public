@@ -63,6 +63,9 @@ using UnityEngine.UIElements;
 // + playerSpawnPoint getter and setter for the Game manager
 // + GetTerrainHeight(Vector3) to set the Y of each tile
 //
+// Ver 0.17: 29/11/2025: Filipe Botelho
+// + add setter for player spawn point
+//
 public class Level : MonoBehaviour
 {
     public GameObject TEMP_TEST_PREFAB;
@@ -244,5 +247,9 @@ public class Level : MonoBehaviour
     public Vector3 GetPlayerSpawnPoint()
     { 
         return playerSpawnPoint;
+    }
+    public void SetPlayerSpawnPoint(Vector3 POS)
+    {
+        playerSpawnPoint = POS;
     }
 }

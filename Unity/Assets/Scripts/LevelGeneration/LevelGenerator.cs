@@ -173,6 +173,9 @@ using UnityEngine.Splines;
 // 
 // Ver. 0.41: 28/11/2025: Thomas Rozon
 // + Removed redundant SpawnEnemy() calls
+//
+// Ver. 0.42: 29/11/2025: Filipe Botelho
+// + Added setter for player spawn point for boss level
 
 public struct SBranch
 {
@@ -1218,6 +1221,7 @@ public class LevelGenerator : MonoBehaviour
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
+        level.SetPlayerSpawnPoint(new Vector3(x,5,z));
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
