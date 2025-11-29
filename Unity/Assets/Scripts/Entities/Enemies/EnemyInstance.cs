@@ -48,6 +48,8 @@ public class EnemyInstance : HonkInstance
     {
         base.ReceiveAttack(newAttack);
 
+        honkObject.ReceiveDamage(newAttack.attackDamage);
+
         if (hitEffect == null)
         {
             Debug.Log("Enemy hit Effect was null");
