@@ -56,7 +56,7 @@ public class RangedProjectile : MonoBehaviour
      * -Destroy the projectile if it exceeds its range          */
     void Update()
     {
-        transform.Translate(transform.forward * Time.deltaTime * speedPerTick);
+        transform.Translate(Vector3.forward * Time.deltaTime * speedPerTick);
 
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();

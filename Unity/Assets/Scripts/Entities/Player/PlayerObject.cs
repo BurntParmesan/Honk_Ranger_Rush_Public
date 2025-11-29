@@ -284,8 +284,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///             Variables - Movement                ///
 
     //Movement-adjacent components
-    public GameObject playerModel;
-    public CapsuleCollider CapsuleCollider;
+    [HideInInspector] public CapsuleCollider CapsuleCollider;
 
     // Ground Movement Variables
     public Vector3 GroundNormal { get; private set; }
@@ -324,8 +323,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
-    public Hand playerHand;
-    public ItemObject heldItem;
+    [HideInInspector] public Hand playerHand;
+    [HideInInspector] public ItemObject heldItem;
 
     //Visual Effects Player Interaction
     const int maxNumVFXConectorsPerLevel = 10;
@@ -339,15 +338,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
 
     ///                 Variables - UI                  ///
-    public GameUIController playerUI;
-    public InteractionUIController InteractionUI;
-    public TutorialUI tutorialUI;
+    [HideInInspector] public GameUIController playerUI;
+    [HideInInspector] public InteractionUIController InteractionUI;
+    [HideInInspector] public TutorialUI tutorialUI;
 
     ///                 Variables - Camera              ///
-    public CameraController myCameraController;
+    [HideInInspector] public CameraController myCameraController;
 
     ///                 Variables - Audio               ///
-    public AudioSource playerAudioSource;
+    [HideInInspector] public AudioSource playerAudioSource;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -586,7 +585,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked due to late update but function got called
-        if (!context.ReadValueAsButton())
+        if (context.phase != InputActionPhase.Started)
             return;
 
         //Prevent the player from attacking while the inventory is open
@@ -629,7 +628,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
 
         //If button isn't currently being clicked due to late update but function got called
-        if (!context.ReadValueAsButton())
+        if (context.phase != InputActionPhase.Started)
             return;
 
         //Prevent the player from attacking while the inventory is open

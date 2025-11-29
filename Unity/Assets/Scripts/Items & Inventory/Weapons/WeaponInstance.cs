@@ -237,8 +237,6 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                if (myDefinition.attackChargeTime <= 0)
-                    SetState(EWeaponState.Attacking);
 
                 break;
 
@@ -257,8 +255,6 @@ public class WeaponInstance : ItemInstance
                         break;
                 }
 
-                if (myDefinition.attackDuration <= 0)
-                    SetState(EWeaponState.Cooling);
                 break;
 
             case EWeaponState.Cooling:
@@ -284,8 +280,8 @@ public class WeaponInstance : ItemInstance
         else if (weaponState == EWeaponState.Cooling)
             return;
 
-        SetState(EWeaponState.Charging);
         weaponTarget = target;
+        SetState(EWeaponState.Charging);
     }
 
     /* Attacks directly using a swing or jab 
@@ -328,16 +324,13 @@ public class WeaponInstance : ItemInstance
 
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
-     * -Get the position of the weapon holder
-     */
+     * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
-        Vector3 holderForward = weaponHolder.honkObject.transform.forward;
-
         RangedProjectile firedProjectile = GameObject.Instantiate(
             myDefinition.projectilePrefab,
             (honkObject as WeaponObject).firePosition.position,
-            weaponHolder.honkObject.transform.rotation
+            (honkObject as WeaponObject).firePosition.rotation
         ).GetComponent<RangedProjectile>();
 
         firedProjectile.Init(this);
