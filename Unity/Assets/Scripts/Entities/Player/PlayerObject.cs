@@ -235,6 +235,9 @@
 //
 // Ver 0.1.18: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
+//
+// Ver 0.1.19: 20/11/2025: Felix Turgeon
+// -Removed call to quit application if ui does not exist, as it's causing issues
 
 // Ver 0.1.19: 24/11/2025: Felix Turgeon
 // +Added call to disable controls when player is destroyed
@@ -714,10 +717,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (playerUI != null)
             {
                 playerUI.OnPauseTabClicked();
-            }
-            else
-            {
-                Application.Quit();
             }
         }
     }
