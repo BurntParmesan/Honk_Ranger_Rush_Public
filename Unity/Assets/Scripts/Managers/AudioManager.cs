@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using AudioEnums;
+using HonkSettings;
 using UnityEngine;
 
 // File Created: November 4th, 2025
@@ -58,8 +59,12 @@ public class AudioManager : MonoBehaviour
         {
             AudioInstance = this;
         }
-        gameSettings = GameManager.Instance.gameSettings;
         Debug.Log("Created audio manager");
+    }
+
+    private void Start()
+    {
+        gameSettings = GameManager.Instance.gameSettings;
     }
 
     private void Update()
