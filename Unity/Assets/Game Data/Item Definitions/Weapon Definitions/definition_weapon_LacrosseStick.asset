@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entityName: Lacrosse Stick
   icon: {fileID: 21300000, guid: 634351424d0ce6545a2a5a9dc8a28491, type: 3}
-  prefab: {fileID: 8810701594508285325, guid: 127bcc9d877a3b7448b433001b0878e1, type: 3}
+  prefab: {fileID: 3528029534116453174, guid: 37097049a6764e14b83422c76d66a8de, type: 3}
   itemDescription: A lacrosse stick that I used back in high school. It has not been
     touched in a loooong time.
   isStackable: 0
   weaponType: 1
-  weaponRange: {x: 1, y: 1, z: 1}
+  weaponRange: {x: 2, y: 0.1, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 3
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 5
+  weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackDamage: 10
   attackIntervalTime: 0
-  attackDuration: 0
+  attackDuration: 0.25
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5

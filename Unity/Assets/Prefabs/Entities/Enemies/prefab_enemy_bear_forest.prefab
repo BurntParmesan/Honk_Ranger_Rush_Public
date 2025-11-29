@@ -55,7 +55,7 @@ PrefabInstance:
     - target: {fileID: 8162253938062656469, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
       propertyPath: attack
       value: 
-      objectReference: {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
+      objectReference: {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -139,6 +139,9 @@ PrefabInstance:
       addedObject: {fileID: 5361035227792695971}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
       insertIndex: -1
+      addedObject: {fileID: -5689555306218610384}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 6749992702608265295}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
       insertIndex: -1
@@ -166,7 +169,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 519855c4d3e3a5b4dbac07bcf7c99d6c, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 992157027564781568
   - rid: 3069908566606872649
@@ -192,6 +195,27 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 7674049268259095918}
+--- !u!65 &-5689555306218610384
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7810417111313087414}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.3231857, y: 3.224476, z: 2.393252}
+  m_Center: {x: -0.034089565, y: 1.620098, z: 0.00000047683716}
 --- !u!195 &6749992702608265295
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -21,10 +21,10 @@ public partial class ChoseAttack : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<int> AttackIndex;
-    [SerializeReference] public BlackboardVariable<GameObject> SelectedAttack;
+    //[SerializeReference] public BlackboardVariable<GameObject> SelectedAttack;
 
     //[SerializeReference] public BlackboardVariable<WeaponObject> SelectedAttack;
-    [SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
+    //[SerializeReference] public BlackboardVariable<EBaseEnemyAttacks> Attacks;
 
     private Inventory enemyAttacks;
     protected override Status OnStart()
@@ -35,7 +35,7 @@ public partial class ChoseAttack : Action
 
     protected override Status OnUpdate()
     {        
-        EBaseEnemyAttacks attack = EBaseEnemyAttacks.Invalid;
+        //EBaseEnemyAttacks attack = EBaseEnemyAttacks.Invalid;
 
         if (enemyAttacks != null)
         {
@@ -75,7 +75,7 @@ public partial class ChoseAttack : Action
             //SelectedAttack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
         }
         
-        Attacks.Value = attack;
+        //Attacks.Value = attack;
 
         return Status.Success;
     }

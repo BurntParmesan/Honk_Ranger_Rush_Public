@@ -66,11 +66,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2929278209121056778, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
   m_PrefabInstance: {fileID: 3434570252274242939}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2735021045525553332 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 747232865039332815, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
-  m_PrefabInstance: {fileID: 3434570252274242939}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7087708802612908470
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -172,16 +167,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 519855c4d3e3a5b4dbac07bcf7c99d6c, type: 2}
   m_BlackboardVariableOverridesList:
-  - rid: 4975852433561092175
-  - rid: 4975852433561092176
+  - rid: 5612532527032172633
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
-    - rid: 4975852433561092175
+    - rid: 5612532527032172633
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -189,15 +183,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 7970791122294009063}
-    - rid: 4975852433561092176
-      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 18358788549881811524
-          m_Value1: 8228519350390061178
-        Name: Hands
-        m_Value:
-        - {fileID: 2735021045525553332}
 --- !u!195 &308587925163213008
 NavMeshAgent:
   m_ObjectHideFlags: 0

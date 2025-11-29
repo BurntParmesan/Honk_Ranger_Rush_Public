@@ -14,22 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entityName: Slingshot
   icon: {fileID: 0}
-  prefab: {fileID: 5464403923266548681, guid: 368bac643039cf74384840ea0fc24028, type: 3}
+  prefab: {fileID: 2355169907802719716, guid: cdabbe142a6ff074b8907b3d41cc3150, type: 3}
   itemDescription: Beloved tool of annoying younger siblings worldwide.
   isStackable: 0
-  weaponRangeType: 3
-  rangeLength: 0
-  damagePerHit: 5
-  attackIntervalLength: 0
+  weaponType: 0
+  weaponRange: {x: 0, y: 0, z: 0}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 0, y: 0, z: 0}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0
-  duration: 0
-  switchingDelay: 1
-  knockBack: 1
-  canParry: 0
-  canBlock: 0
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 8231340464075647533, guid: 7350a1462b935c24eb8683da0e128b7f, type: 3}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

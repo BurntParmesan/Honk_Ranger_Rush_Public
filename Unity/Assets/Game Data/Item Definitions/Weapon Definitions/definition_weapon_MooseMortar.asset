@@ -13,23 +13,25 @@ MonoBehaviour:
   m_Name: definition_weapon_MooseMortar
   m_EditorClassIdentifier: 
   entityName: Moose Mortar
-  icon: {fileID: 21300000, guid: c4fc3e37e05e68e4aa9224e837a55326, type: 3}
-  prefab: {fileID: 3260764083900849718, guid: 9a5e4d7fc844715469f989b9e5b22862, type: 3}
+  icon: {fileID: -1114238684, guid: acbcadd999bd3844393efc45a72b4b5e, type: 3}
+  prefab: {fileID: 5800855924899735837, guid: 3793072e976a9154ea959862d3836c16, type: 3}
   itemDescription: Run for cover!
   isStackable: 0
-  weaponRangeType: 3
-  rangeLength: 0
-  damagePerHit: 10
-  attackIntervalLength: 0
+  weaponType: 0
+  weaponRange: {x: 0, y: 0, z: 0}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 0, y: 0, z: 0}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 5
-  duration: 1
-  switchingDelay: 1
-  knockBack: 1
-  canParry: 1
-  canBlock: 1
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

@@ -82,6 +82,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e2493d17c1973894f85027a973719527, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3908548653337141099}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e2493d17c1973894f85027a973719527, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -3196075419804256610}
   m_SourcePrefab: {fileID: 100100000, guid: e2493d17c1973894f85027a973719527, type: 3}
 --- !u!1 &244484418615509377 stripped
 GameObject:
@@ -100,16 +103,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 819b19209dd8da146a36fe81c13df8c3, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 519855c4d3e3a5b4dbac07bcf7c99d6c, type: 2}
   m_BlackboardVariableOverridesList:
-  - rid: 5097184625448714317
-  - rid: 4975852433561092172
+  - rid: 5612532527032172632
+  - rid: 5612532527032172637
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
-    - rid: 4975852433561092172
+    - rid: 5612532527032172632
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 244484418615509377}
+    - rid: 5612532527032172637
       type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         GUID:
@@ -118,14 +129,6 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 5061323121871081248}
-    - rid: 5097184625448714317
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 244484418615509377}
 --- !u!195 &5000877897614561561
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -210,6 +213,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
   cleansedVariant: {fileID: 7628602245780970703, guid: e3d4cc5daa323ba46ae2ef80fcbed7c9, type: 3}
+--- !u!65 &-3196075419804256610
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244484418615509377}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6391404, y: 0.6053635, z: 1.1179173}
+  m_Center: {x: -0.0025748909, y: 0.22501995, z: -0.025995165}
 --- !u!4 &589766922132937531 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e2493d17c1973894f85027a973719527, type: 3}
