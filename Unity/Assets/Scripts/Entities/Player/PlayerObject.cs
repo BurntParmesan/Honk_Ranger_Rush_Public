@@ -341,11 +341,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public ItemObject heldItem;
 
     //Visual Effects Player Interaction
-    const int maxNumVFXConectorsPerLevel = 10;
+    private const int maxNumVFXConectorsPerLevel = 10;
     VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
     VFXConnector vfxConnector;
 
-    //TEMP 
     public float Stamina { get { return honkEntity.entityStats.stamina; } }
 
     private float speedPercentage = 1.0f;
