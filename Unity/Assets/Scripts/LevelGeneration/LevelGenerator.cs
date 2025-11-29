@@ -177,6 +177,7 @@ using UnityEngine.Splines;
 // Ver. 0.42: 29/11/2025: Filipe Botelho
 // + Added setter for player spawn point for boss level
 // + Added STileGeneratorOptions for more customisation of level tiles
+// + Added SRestRoomPrefabs to place assets needed for rest room levels
 
 public struct SBranch
 {
@@ -185,8 +186,6 @@ public struct SBranch
     public List<bool> branchPositions;
     public List<LevelTile> tiles;
 }
-
-
 public class LevelGenerator : MonoBehaviour
 {
     //data for the node type and the SO LevelData
@@ -197,11 +196,6 @@ public class LevelGenerator : MonoBehaviour
         public LevelData levelData;
     }
     [System.Serializable]
-    //struct SBossRoomData
-    //{
-    //    public EBiome BiomeBoss;
-    //    public BossRoomScriptableObject bossRoomScriptableObject;
-    //}
     struct SWindStreamData
     {
         public GameObject windStreamPrefab;
@@ -209,20 +203,21 @@ public class LevelGenerator : MonoBehaviour
         public SplineAnimate splineAnimate;
     }
     [System.Serializable]
-    struct SLevelGeneratorPrefabs
+    struct SRestRoomPrefabs
     {
-        public GameObject TempRestRoomSign;
-        public GameObject TempRestRoomBrigedTile;
-        public GameObject TempExitPrefab;
-        public GameObject windStreamPrefab;
+        public EBiome biome;
+        public GameObject RestRoomSign;
+        public GameObject RestRoomBridge;
+        public GameObject ExitLevelPrefab;
     }
+
     [SerializeField] bool enableWindStream = true;
+    [SerializeField] GameObject windStreamPrefab;
 
     public LevelData levelData;
 
-    [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
+    [SerializeField] List<SRestRoomPrefabs> restRoomPrefabList = new List<SRestRoomPrefabs>();
     [SerializeField] List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
-    //[SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
     uint m_minTileCount;
@@ -615,10 +610,10 @@ public class LevelGenerator : MonoBehaviour
         //setup tile data and tile prefab
         for (int i = 0; i < level.Tiles.Count; i++)
         {
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i].TileScale = m_tileScale;
-            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
         //generate initial Terrain
         m_terrainGenerator.yTerrainPOS = -1.42f;//TODO get y from terrain prefab
@@ -1250,6 +1245,16 @@ public class LevelGenerator : MonoBehaviour
     }
     int GenerateRestLevel()
     {
+
+        SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
+        foreach (var data in restRoomPrefabList)
+        {
+            if (data.biome == currentBiome)
+            {
+                restRoomPrefabsToUse = data;
+                break;
+            }
+        }
         //Level init
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
@@ -1286,7 +1291,7 @@ public class LevelGenerator : MonoBehaviour
         //create room
         List<LevelTile> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
         Vector3 signPOS = entranceRoomTileList[1].transform.position;
-        GameObject signObj = Instantiate(levelGeneratorPrefabs.TempRestRoomSign, signPOS, Quaternion.identity);
+        GameObject signObj = Instantiate(restRoomPrefabsToUse.RestRoomSign, signPOS, Quaternion.identity);
 
         //items
         {
@@ -1304,7 +1309,7 @@ public class LevelGenerator : MonoBehaviour
 
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1320,7 +1325,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
-            GameObject itemExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject itemExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
 
         //healing
@@ -1340,7 +1345,7 @@ public class LevelGenerator : MonoBehaviour
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
 
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f); ;
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1357,7 +1362,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
-            GameObject healingExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
         return 0;
     }
@@ -1374,7 +1379,7 @@ public class LevelGenerator : MonoBehaviour
         for (int iWind = 0; iWind < criticalPathTiles.Count; iWind++)
         {
             SWindStreamData windStreamData = new SWindStreamData();
-            windStreamData.windStreamPrefab = levelGeneratorPrefabs.windStreamPrefab;
+            windStreamData.windStreamPrefab = windStreamPrefab;
             windStreamData.speed = UnityEngine.Random.Range(2f, 4f); ;
             windStreamList.Add(windStreamData);
         }
