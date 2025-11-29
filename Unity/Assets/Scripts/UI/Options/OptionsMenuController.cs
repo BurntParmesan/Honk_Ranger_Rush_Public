@@ -30,6 +30,8 @@ using static HonkSettings.RuntimeGameSettings;
 // Ver 0.06: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+// Ver 0.07: 29/11/2025: Felix Turgeon
+// + added gameplay volume slider
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -81,6 +83,10 @@ public class OptionsMenuController : MonoBehaviour
             ((Slider)container.Q("SFXVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeSFX = evt.newValue;
+            });
+            ((Slider)container.Q("GameplayVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
+                mySettings.VolumeGameplay = evt.newValue;
             });
             DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
             foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
@@ -185,6 +191,7 @@ public class OptionsMenuController : MonoBehaviour
                 ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
                 ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
                 ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
+                ((Slider)container.Q("GameplayVolumeSlider")).value = mySettings.VolumeGameplay;
 
                 //check to see if current resolution is one of he supported ones
                 if (HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
