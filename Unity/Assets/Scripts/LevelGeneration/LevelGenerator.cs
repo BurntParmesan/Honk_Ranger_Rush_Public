@@ -171,6 +171,9 @@ using UnityEngine.Splines;
 // + fixed the order of Tile generation terrain generations and positioning 
 // + fixed windstream y position
 // 
+// Ver. 0.41: 28/11/2025: Thomas Rozon
+// + Removed redundant SpawnEnemy() calls
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -335,7 +338,6 @@ public class LevelGenerator : MonoBehaviour
     }
     public void SpawnEnemies()
     {
-
         ////TODO spawn enemies bassed on node type and difficulty
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
@@ -631,8 +633,6 @@ public class LevelGenerator : MonoBehaviour
             CreateWindStreamTrailForCriticalPath(level, criticalPath);
 
         level.BakeNavMesh();
-
-        SpawnEnemies();
 
         //if (DebugLogPath)
         //{
@@ -1225,8 +1225,6 @@ public class LevelGenerator : MonoBehaviour
         List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
-        //spawn boss
-        SpawnEnemies();
         return 0;
     }
     int GenerateRestLevel()
