@@ -51,10 +51,10 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 4d6f933624a139445808c88f9354d8a2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 2b21dd31d2adfb14a9ad2922655f65fd, type: 2}
+      objectReference: {fileID: 2100000, guid: b5b9d61b871b6bb43b551cc8451876e5, type: 2}
     - target: {fileID: 919132149155446097, guid: 4d6f933624a139445808c88f9354d8a2, type: 3}
       propertyPath: m_Name
-      value: Acorn
+      value: TempSpeed
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -84,9 +84,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2123276a39e89d14b988091c473f47e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _InitDefinition: {fileID: 11400000, guid: 809b0013ffbf69d4cb0b1dc8fa65119d, type: 2}
+  _InitDefinition: {fileID: 11400000, guid: a56917e5bf516c848b4c03d889f940f6, type: 2}
   myAnimator: {fileID: 0}
-  TEMP_BUFF_OBJECT: {fileID: 11400000, guid: 809b0013ffbf69d4cb0b1dc8fa65119d, type: 2}
 --- !u!65 &3045315727640659082
 BoxCollider:
   m_ObjectHideFlags: 0
