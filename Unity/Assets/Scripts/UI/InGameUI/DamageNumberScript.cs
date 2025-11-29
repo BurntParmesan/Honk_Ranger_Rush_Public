@@ -4,8 +4,13 @@
 // Ver 0.0.1: 29/11/2025:
 // + Created
 
+// Ver 0.0.2: 29/11/2025:
+// + Damage numbers now randomly appear around the enemy
+
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 
 public class DamageNumberScript : MonoBehaviour
 {
@@ -18,6 +23,11 @@ public class DamageNumberScript : MonoBehaviour
 
     private float visTimer;
 
+    public void Init(int damage)
+    {
+        text.text = damage.ToString();
+    }
+
     private void Start()
     {
         startPos = text.transform.position;
@@ -26,12 +36,11 @@ public class DamageNumberScript : MonoBehaviour
 
     private void Update()
     {
-        text.transform.position = Vector3.Lerp(offset + transform.position, targetPos, Time.deltaTime);
-
+        transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * (1 / TextVisibilityDuration));
         visTimer -= Time.deltaTime;
         if (visTimer <= 0.0f)
         {
-            ResetDamageText();
+            DestroyNumber();
         }
     }
 
@@ -40,14 +49,8 @@ public class DamageNumberScript : MonoBehaviour
         text.text = "";
     }
 
-    public void SetDamageText(int damage)
+    private void DestroyNumber()
     {
-        Debug.Log("Set Damage: " + damage);
-        text.text = damage.ToString();
-
-        Vector3 apply = new Vector3(Random.Range(-10.0f, 10.0f), Random.Range(-1.0f, 1.0f), Random.Range(-10.0f, 10.0f));
-        targetPos = apply + offset + transform.position;
-
-        visTimer = TextVisibilityDuration;
+        GameObject.Destroy(gameObject);
     }
 }

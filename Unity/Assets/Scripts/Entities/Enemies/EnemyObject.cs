@@ -52,7 +52,7 @@ using UnityEngine.VFX;
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
-    public DamageNumberScript damageNumberScript;
+    public GameObject damageNumber;
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -76,21 +76,19 @@ public class EnemyObject : HonkObject
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
             cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
         }
-
-        damageNumberScript = GetComponent<DamageNumberScript>();
     }
 
     public void ReceiveDamage(int damage)
     {
         Debug.Log("Enemy hit for: " + damage);
 
-        if (damageNumberScript)
+        Vector3 offset = transform.position;
+        offset += new Vector3(Random.Range(-1.0f, 1.0f), Random.Range(1.0f, 2.0f), Random.Range(-1.0f, 1.0f));
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
+        DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
+        if (script)
         {
-            damageNumberScript.SetDamageText(damage);
-        }
-        else
-        {
-            Debug.Log("There's no damn damage number script!");
+            script.Init(damage);
         }
     }
 
@@ -101,11 +99,6 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
-
-        if (damageNumberScript)
-        {
-            damageNumberScript.ResetDamageText();
-        }
     }
     public override void LateUpdate()
     {
