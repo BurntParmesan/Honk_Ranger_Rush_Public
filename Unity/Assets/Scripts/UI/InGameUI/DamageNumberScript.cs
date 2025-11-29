@@ -36,6 +36,7 @@ public class DamageNumberScript : MonoBehaviour
 
     private void Update()
     {
+        transform.forward = Camera.main.transform.forward;
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * (1 / TextVisibilityDuration));
         visTimer -= Time.deltaTime;
         if (visTimer <= 0.0f)
