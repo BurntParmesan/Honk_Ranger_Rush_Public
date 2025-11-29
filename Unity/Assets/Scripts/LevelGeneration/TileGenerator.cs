@@ -1452,7 +1452,7 @@ public class TileGenerator : MonoBehaviour
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
                 splineInstantiateComponent.Randomize();
-                splineInstantiateComponent.UpdateInstances();
+                //splineInstantiateComponent.UpdateInstances(); //TODO fix this, does not work in build version
             }
         }
 
