@@ -124,6 +124,10 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.32: 28/11/2025: Felix Turgeon
 // - Removed GameManager variable, now refrences instance directly
 // +Added health and stamina text, toggled through difficulty
+//
+// Ver 0.33: 29/11/2025: Felix Turgeon
+// + Moved accessibility settings to game settings
+//
 public class GameUIController : MonoBehaviour
 {
 
@@ -406,7 +410,7 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
-            if (ActivePage == SideMenuPages.Pause || GameManager.Instance.DifficultyManager.GetValue<bool>("AccessibilityDifficultySettings", "InventoryPausesGame") == true)
+            if (ActivePage == SideMenuPages.Pause || GameManager.Instance.gameSettings.InventoryPausesGame)
             {
                 GameManager.Instance.PauseGame();
 
@@ -1051,6 +1055,6 @@ public class GameUIController : MonoBehaviour
 
     void OnDifficultyUpdated()
     {
-        StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = (bool)GameManager.Instance.DifficultyManager.GetValue<bool>("AccessibilityDifficultySettings", "DisplayHealthBarNumbers"));
+        StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
     }
 }

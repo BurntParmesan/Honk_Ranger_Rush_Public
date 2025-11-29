@@ -514,6 +514,10 @@ namespace HonkSettings
         [SerializeField] private float volumeSFX;
         [SerializeField] private float volumeGameplay;
         [SerializeField] private bool highContrastMode;
+        [SerializeField] private bool inventoryPausesGame;
+        [SerializeField] private bool autoAttack;
+        [SerializeField] private bool displayHealthBarNumbers;
+        [SerializeField] private bool autoAim;
 
         //Public getters and setters
         [SerializeField]public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
@@ -525,6 +529,10 @@ namespace HonkSettings
         [SerializeField]public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField]public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
+        [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
+        [SerializeField] public bool DisplayHealthBarNumbers { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAim { get { return autoAim; } set { autoAim = value; settingsChanged = true; } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
@@ -573,6 +581,10 @@ namespace HonkSettings
             this.volumeMaster = 1.0f;
             this.volumeGameplay = 1.0f;
             this.highContrastMode = false;
+            this.inventoryPausesGame = true;
+            this.autoAttack = false;
+            this.displayHealthBarNumbers = false;
+            this.autoAim = false;
         }
 
         //Another constructor with arguments
@@ -584,7 +596,11 @@ namespace HonkSettings
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
             float defaultVolumeMaster = 1.0f,
-            bool defaultHighContrastMode = false)
+            bool defaultHighContrastMode = false,
+            bool defaultInventorypausesGame = true,
+            bool defaultAutoAttack = false,
+            bool defaultDisplayHealthBarNumbers = false,
+            bool defaultAutoAim = false)
         {
             settingsChanged = false;
             this.displayResolution = defaultResolution;
@@ -596,6 +612,10 @@ namespace HonkSettings
             this.volumeSFX = defaultVolumeSFX;
             this.volumeGameplay = defaultVolumeGameplay;
             this.highContrastMode = defaultHighContrastMode;
+            this.inventoryPausesGame = defaultInventorypausesGame;
+            this.autoAttack = defaultAutoAttack;
+            this.displayHealthBarNumbers = defaultDisplayHealthBarNumbers;
+            this.autoAim = defaultAutoAim;
         }
     }
 }

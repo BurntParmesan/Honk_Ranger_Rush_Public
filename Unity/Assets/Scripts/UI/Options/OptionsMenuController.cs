@@ -26,6 +26,10 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.05: 28/11/2025: Felix Turgeon
 // + added setting for displaying health and stamina value text 
+//
+// Ver 0.06: 29/11/2025: Felix Turgeon
+// + Moved accessibility settings to game settings
+//
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -116,34 +120,34 @@ public class OptionsMenuController : MonoBehaviour
             if(GameManager.Instance.GameState != EGameState.MainMenu) 
             {
                 container.Q("DifficultySettingsList").SetEnabled(false);
-                container.Q("AccessibilitySettingsList").SetEnabled(false);
+                //container.Q("AccessibilitySettingsList").SetEnabled(false);
             }
 
             var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
 
             invPausesGameToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
-                newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame = evt.newValue;
+                mySettings.InventoryPausesGame = evt.newValue;
             });
 
             var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
 
             AutoAttackToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
-                newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAttack = evt.newValue;
+                mySettings.AutoAttack = evt.newValue;
             });
 
             var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
             AutoAimToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
-                newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim = evt.newValue;
+                    mySettings.AutoAim = evt.newValue;
             });
             //DisplayHealthBarNumbersToggle
 
             var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
             DisplayHealthBarNumbersToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
-                newDifficulty.Difficulty.AccessibilityDifficultySettings.DisplayHealthBarNumbers = evt.newValue;
+                mySettings.DisplayHealthBarNumbers = evt.newValue;
             });
             SetActive(false);
         }
@@ -216,18 +220,17 @@ public class OptionsMenuController : MonoBehaviour
                     }
 
                     var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
-                    invPausesGameToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.InventoryPausesGame;
+                    invPausesGameToggle.value = mySettings.InventoryPausesGame;
 
                     var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
-                    AutoAttackToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAttack;
+                    AutoAttackToggle.value = mySettings.AutoAttack;
 
                     var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
-                    AutoAimToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.AutoAim;
+                    AutoAimToggle.value = mySettings.AutoAim;
 
                     var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
-                    DisplayHealthBarNumbersToggle.value = newDifficulty.Difficulty.AccessibilityDifficultySettings.DisplayHealthBarNumbers;
+                    DisplayHealthBarNumbersToggle.value = mySettings.DisplayHealthBarNumbers;
                 }
-
             }
             else
             {

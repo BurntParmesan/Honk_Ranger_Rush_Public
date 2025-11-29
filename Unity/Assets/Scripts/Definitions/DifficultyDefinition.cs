@@ -17,6 +17,9 @@ using UnityEngine;
 //
 // Ver 0.04: 28/11/2025: Felix Turgeon
 // + Applied goose wall speed
+//
+// Ver 0.05: 29/11/2025: Felix Turgeon
+// - Moved accessibility settings to game settings
 [System.Serializable]
 public struct DifficultyDefinition
 {
@@ -25,7 +28,6 @@ public struct DifficultyDefinition
     public CombatDifficultyDefinition CombatDifficultySettings;
     public EntityStatDifficultyDefinition PlayerEntityStatSettings;
     public EntityStatDifficultyDefinition EnemyEntityStatSettings;
-    public AccessibilityDifficultyDefinition AccessibilityDifficultySettings;
 }
 [System.Serializable]
 public struct OverworldDifficultyDefinition
@@ -68,17 +70,4 @@ public struct CombatDifficultyDefinition
     public float EnemyAggressionDecreaseRate;
     public float HealthConsumableStrength;
     public float StaminaConsumableStrength;
-}
-
-//This struct is less about difficulty, and more accessibility focused gameplay changes 
-[System.Serializable]
-public struct AccessibilityDifficultyDefinition
-{
-    public bool InventoryPausesGame;
-    public bool AutoAttack;
-    public bool AutoAim; //not implemented yet 
-    public bool AutoUseHealthConsumable; //not implemented yet 
-    public bool AutoUseStaminaConsumable;//not implemented yet 
-    public bool deathForgiveness;//not implemented yet 
-    public bool DisplayHealthBarNumbers;
 }

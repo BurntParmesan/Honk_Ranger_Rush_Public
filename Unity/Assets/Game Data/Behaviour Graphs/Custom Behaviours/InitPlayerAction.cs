@@ -10,7 +10,9 @@ using System.Collections.Generic;
 // Ver 0.01: 027/11/2025: Felix Turgeon
 // + added ShouldAutoAttack and ShouldAutoAim properties
 //
-
+// Ver 0.02: 29/11/2025: Felix Turgeon
+// + Moved accessibility settings to game settings
+//
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitPlayer", story: "Initializes [Self]", category: "Action", id: "eb0e597cf6fc3dd2430c7c064f6b5d87")]
 public partial class InitPlayerAction : Action
@@ -22,8 +24,8 @@ public partial class InitPlayerAction : Action
     protected override Status OnStart()
     {
         PlayerObject self = Self.Value.GetComponent<PlayerObject>();
-        ShouldAutoAttack.Value = (bool) GameManager.Instance.DifficultyManager.GetValue<bool>("AccessibilityDifficultySettings", "AutoAttack");
-        ShouldAutoAim.Value = (bool) GameManager.Instance.DifficultyManager.GetValue<bool>("AccessibilityDifficultySettings", "AutoAim");
+        ShouldAutoAttack.Value = (bool)GameManager.Instance.gameSettings.AutoAttack;
+        ShouldAutoAim.Value = (bool) GameManager.Instance.gameSettings.AutoAim;
         return Status.Running;
     }
 
