@@ -70,6 +70,9 @@ using Random = UnityEngine.Random;
 // 25/11/24: Felix Turgeon
 // + added OnDestroy function to ensure instance is properly cleared
 //
+// 28/11/24: Felix Turgeon
+// + Added Goose wall difficulty modifier
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -208,7 +211,7 @@ public class OverworldMapHandler : MonoBehaviour
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
         defaultGooseLineWeight = gooseLine.style.width;
-        defaultGooseLineMovementDelay = (int)(gooseLineMovementDelay * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
+        defaultGooseLineMovementDelay = (int)(GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;

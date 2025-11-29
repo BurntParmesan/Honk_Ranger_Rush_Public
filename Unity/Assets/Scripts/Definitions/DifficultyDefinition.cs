@@ -14,7 +14,9 @@ using UnityEngine;
 //
 // Ver 0.03: 28/11/2025: Felix Turgeon
 // + Added DisplayHealthBarNumbers option
-
+//
+// Ver 0.04: 28/11/2025: Felix Turgeon
+// + Applied goose wall speed
 [System.Serializable]
 public struct DifficultyDefinition
 {
@@ -28,7 +30,7 @@ public struct DifficultyDefinition
 [System.Serializable]
 public struct OverworldDifficultyDefinition
 {
-    public float GooseWallSpeed; //not applied, unsure where / how to apply
+    public float GooseWallSpeed;
     public float RestLevelFrequency;
     public float EliteLevelFrequency;
 }
