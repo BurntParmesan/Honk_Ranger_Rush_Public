@@ -38,6 +38,9 @@ using AudioEnums;
 //
 // 12/11/2025: Felix Turgeon
 // + Added reference to new options screen
+//
+// 24/11/2025: Felix Turgeon
+// - Removed call to destroy overwoorld map
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -221,11 +224,7 @@ public class MainMenu_Ui : MonoBehaviour
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        if (map != null)
-        {
-            Destroy(map);
-        }
+
         GameManager.Instance.LoadScene(HonkScenes.Game,true);
     }
 

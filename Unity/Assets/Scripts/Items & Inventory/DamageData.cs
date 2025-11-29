@@ -1,9 +1,5 @@
-using ItemsGeneric;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
-using static WeaponInstance;
-using System;
 
 // File created: 11/10/2025:
 // Author: F�lix Turgeon
@@ -18,72 +14,46 @@ using System;
 // +Removed references to weapon state- if it's sending this,
 // the state will always be 'attacking'
 
+// Ver 0.0.4: 24/10/2025: Michael Vogl
+// +Refactored script with renamed variables
+// -Trimmed unused and redundant variables
+// -Trimmed unused includes
+
+// Ver 0.0.5: 26/10/2025: Michael
+// +Added warning for null attack origin
+// + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
 public struct DamageData
 {
-    public System.Guid attackID;
-    public int damagePerHit;
-    //The delay between attack hits
-    public float attackIntervalLength;  
+    //Attack Data
+    public int attackDamage;                                    //The amount of damage this weapon does per hit
+    public float attackIntervalLength;                          //The amount of time between hits
+    public float attackDuration;                                //The amount of time this attack stays alive
+    public float attackKnockback;                               //The amount of knockback this attack does on hit
 
-    //The total amount of time this attack is alive
-    public float attackDuration;
-
-    //Attack parameters
-    public float knockBack;
-    public EWeaponRangeType rangeType;
-    public string weaponName;
-    public bool canParry;
-    public bool canBlock;
-    public bool interuptsAnimations;
+    //Flags
+    public bool canBeParried;                                   //Can this attack be parried?
+    public bool canBeBlocked;                                   //Can this attack be blocked?
 
     //Runtime variables
-    private float attackIntervalTimer;
-    private float attackDurationTimer;
-    public List<DebuffData> debuffData;
-    public WeaponInstance attackOrigin;
+    private float attackIntervalTimer;                          //Runtime timer for the time between damage dealt for this attack
+    private float attackDurationTimer;                          //Runtime timer for the time left until this attack dies
+    public WeaponInstance attackOrigin;                         //Runtime variable to store the origin of this attack
+    public int attackID { get; private set; }
 
     public DamageData(WeaponInstance origin)
     {
-        attackID = Guid.NewGuid();
-        damagePerHit = origin.weaponDefinition.damagePerHit;
-        attackIntervalLength = origin.weaponDefinition.attackIntervalLength;
-        attackDuration = origin.weaponDefinition.attackDuration;            
-        knockBack = origin.weaponDefinition.knockBack;
-        rangeType = (EWeaponRangeType)origin.weaponDefinition.weaponRangeType;
-        weaponName = origin.weaponDefinition.name;
-        canParry = origin.weaponDefinition.canParry;
-        canBlock = origin.weaponDefinition.canBlock;
-        interuptsAnimations = origin.weaponDefinition.interuptsAnimations;
-        debuffData = new List<DebuffData>();
-        attackOrigin = origin;
-        attackIntervalTimer = attackIntervalLength;
-        attackDurationTimer = attackDuration;
-    }
+        attackDamage                                            = origin.myDefinition.attackDamage;
+        attackIntervalLength                                    = origin.myDefinition.attackIntervalTime;
+        attackDuration                                          = origin.myDefinition.attackDuration;
+        attackIntervalTimer                                     = origin.myDefinition.attackIntervalTime;
+        attackDurationTimer                                     = origin.myDefinition.attackDuration;
+        attackKnockback                                         = origin.myDefinition.attackKnockback;
+        canBeParried                                            = origin.myDefinition.canBeParried;
+        canBeBlocked                                            = origin.myDefinition.canBeBlocked;
 
-    //copies data from another DamageData into this one
-    DamageData(DamageData original)
-    {
-        attackID = Guid.NewGuid();
-        damagePerHit = original.damagePerHit;
-        attackIntervalLength = original.attackIntervalLength;
-        attackDuration = original.attackDuration;
-        knockBack = original.knockBack;
-        rangeType = original.rangeType;
-        weaponName = original.weaponName;
-        canParry = original.canParry;
-        canBlock = original.canBlock;
-        interuptsAnimations = original.interuptsAnimations;
-        debuffData = original.debuffData;
-        attackOrigin = original.attackOrigin;
-        attackIntervalTimer = original.attackIntervalLength;
-        attackDurationTimer = original.attackDuration;
-    }
-
-    //returns a new DamageData struct, with the same data but a new attackID
-    public DamageData CreateCopy()
-    {
-        return new DamageData(this);
+        attackID                                                = Random.Range(0, 32768);
+        attackOrigin                                            = origin;
     }
 
     //Function to tick the attack interval timer
@@ -109,10 +79,22 @@ public struct DamageData
         {
             return true;
         }
-        else
+        if (attackOrigin == null)
         {
-            return false;
+            Debug.LogAssertion("Attack Origin is null");
         }
+
+        return false;
+    }
+
+    public static bool operator ==(DamageData c1, DamageData c2)
+    {
+        return c1.Equals(c2);
+    }
+
+    public static bool operator !=(DamageData c1, DamageData c2)
+    {
+        return !c1.Equals(c2);
     }
 }
 

@@ -101,5 +101,4 @@ public class PlayerInteractionTrigger : MonoBehaviour
     {
         myPlayer.RefreshItemInteraction();
     }
-
 }
