@@ -1,6 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// File Created: 10/11/2025
+// Author: Daniel Azevedo
+// Creates the scriptable object for the tutorials
+
+//Ver. 0.0.1 10/11/2025: Daniel Azevedo
+// + Setup the tutorials objects with everything they might need
+
+
 [CreateAssetMenu(fileName = "TutorialScriptableObject", menuName = "Game Data/Misc/Tutorials")]
 public class TutorialScriptableObject : ScriptableObject
 {

@@ -1,11 +1,8 @@
-using Mono.Cecil.Cil;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
@@ -1455,7 +1452,7 @@ public class TileGenerator : MonoBehaviour
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
                 splineInstantiateComponent.Randomize();
-                splineInstantiateComponent.UpdateInstances();
+                //splineInstantiateComponent.UpdateInstances(); //TODO fix this, does not work in build version
             }
         }
 
