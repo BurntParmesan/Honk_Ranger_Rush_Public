@@ -1,11 +1,8 @@
-using Mono.Cecil.Cil;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Splines;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
@@ -51,7 +48,10 @@ using Spline = UnityEngine.Splines.Spline;
 // + PlaceCornerBoundaryCaps fixed to be placed on spline containers with 2 splines
 // + scaleHeightPOS to get the scale of the tile for splines
 //
-
+// Ver. 0.08
+// 25/11/29: Filipe B
+// + Added STileGeneratorOptions for more customisation of level tiles
+//
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
 //TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
@@ -145,6 +145,20 @@ public struct SDecorativeProps
     [Range(0, 100)]
     public int spawnProbabilityWeight;
 }
+public struct STileGeneratorOptions
+{
+    bool? spawnBoundary;
+    bool? spawnUniqueEnviromentAssets;
+    bool? spawnDecorativeAssets;
+    bool? spawnEnviromentAssets;
+
+    public bool SpawnBoundary { get { return spawnBoundary ?? true; } set { spawnBoundary = value; } }
+    public bool SpawnUniqueEnviromentAssets { get { return spawnUniqueEnviromentAssets ?? true; } set { spawnUniqueEnviromentAssets = value; } }
+    public bool SpawnDecorativeAssets { get { return spawnDecorativeAssets ?? true; } set { spawnDecorativeAssets = value; } }
+    public bool SpawnEnviromentAssets { get { return spawnEnviromentAssets ?? true; } set { spawnEnviromentAssets = value; } }
+
+
+}
 public class TileGenerator : MonoBehaviour
 {
     //area where to enviroment assests will spawn
@@ -177,7 +191,7 @@ public class TileGenerator : MonoBehaviour
     ETileBoundaryCardinal tileOpening = ETileBoundaryCardinal.MAX;
     Terrain currentTerrain;
     //init for tiles, for tileInitializationData look at CreateSingleTileBoundary in LevelTile for an exaple how to setup
-    public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, Terrain terrain, bool forceObjectToSpawn = false, GameObject forceObject = null)
+    public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, Terrain terrain, bool forceObjectToSpawn = false, GameObject forceObject = null, STileGeneratorOptions generatorOptions = new STileGeneratorOptions())
     {
         TileScriptableObject data = SelectTileScriptableObject(biome);
         if (data == null)
@@ -185,10 +199,11 @@ public class TileGenerator : MonoBehaviour
             Debug.Log("TileGenerator did not find TileScriptableObject");
             return;
         }
-        enviromentDataList = data.enviromentData;
-        boundaryDataList = data.boundaryData;
-        uniqueEnviromentDataList = data.uniqueObjectData;
-        decorativePropsList = data.decorativePropsData;
+        
+        enviromentDataList = (generatorOptions.SpawnEnviromentAssets)? data.enviromentData : new List<SEnviromentData>();
+        boundaryDataList = (generatorOptions.SpawnBoundary) ? data.boundaryData: new List<SBoundaryData>();
+        uniqueEnviromentDataList = (generatorOptions.SpawnUniqueEnviromentAssets) ? data.uniqueObjectData : new List<SUniqueObjectData>();
+        decorativePropsList = (generatorOptions.SpawnDecorativeAssets) ? data.decorativePropsData : new List<SDecorativeProps>();
         tileBoundaryDataList = tileInitializationData;
         currentTerrain = terrain;
         GenerateTile();
@@ -1455,7 +1470,7 @@ public class TileGenerator : MonoBehaviour
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
                 splineInstantiateComponent.Randomize();
-                splineInstantiateComponent.UpdateInstances();
+                //splineInstantiateComponent.UpdateInstances(); //TODO fix this, does not work in build version
             }
         }
 

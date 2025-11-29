@@ -35,10 +35,15 @@ public partial class BasicAttackAction : Action
 
     protected override Status OnUpdate()
     {
-        //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
-        (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
-        //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
-        return Status.Success;
+        if (Target.Value)
+        {
+            //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
+            (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
+            //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
+            return Status.Success;
+        }
+
+        return Status.Failure;
     }
 
     protected override void OnEnd()
