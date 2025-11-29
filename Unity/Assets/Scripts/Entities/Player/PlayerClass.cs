@@ -51,11 +51,14 @@
 // + added on ability finish
 // + added shield code
 
-// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// Ver 0.0.14: 05/11/2025: Patrick McLaren
 // + Sound Effects now play when ability is used.
 
-// Ver 0.0.14: 08/11/2025: Felix Turgeon
-// + Changed health boost to apply to max health instead of regular health
+// Ver 0.0.15: 08/11/2025: Felix Turgeon
+// + Changed health boost to apply to max health instead of regular health// Ver 0.0.16: 26/11/2025: Michael Vogl
+// + Removed references to AttackID since it was never actually being used to check for duplicate attacks
+
+
 using UnityEngine;
 using StatList;
 using System.Collections.Generic;
@@ -208,7 +211,7 @@ public class ShieldClass : PlayerClass
                 {
                     foreach (DamageData removeMe in damageToRemove)
                     {
-                        player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                        player.entityStats.RemoveAttack(removeMe);
                     }
                 }
             }
@@ -311,7 +314,6 @@ public class ParryClass : PlayerClass
                 {
                     foreach (DamageData attack in player.entityStats.activeAttacks)
                     {
-
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
                     }
@@ -320,11 +322,10 @@ public class ParryClass : PlayerClass
                     {
                         foreach (DamageData removeMe in damageToRemove)
                         {
-                            player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                            player.entityStats.RemoveAttack(removeMe);
                         }
                     }
                 }
-
             }
         }
         else
@@ -377,7 +378,7 @@ public class ParryClass : PlayerClass
         data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 200.0f);
         //send the attack back
         //do I need to switch the sources n stuff?
-        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
+        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data);
 
     }
 }

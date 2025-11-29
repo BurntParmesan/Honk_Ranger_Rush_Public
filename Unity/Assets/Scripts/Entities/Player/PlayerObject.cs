@@ -241,12 +241,21 @@
 //
 // Ver 0.1.20: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
-
+//
+// Ver 0.1.19: 20/11/2025: Felix Turgeon
+// -Removed call to quit application if ui does not exist, as it's causing issues
+//
 // Ver 0.1.21: 24/11/2025: Felix Turgeon
 // +Added call to disable controls when player is destroyed
 //
 // Ver 0.1.22: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
+//
+// Ver 0.1.21: 24/11/2025: Michael Vogl
+// + Removed primaryEquipped and secondaryEquipped since they seemd like redundant references to SlotA and SlotB
+//
+// Ver 0.1.23: 29/11/2025: Felix Turgeon
+// +Updated ui related input functions
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -413,7 +422,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
             honkEntity.playerInventory.slotA.EquipItem(playerHand);
-            honkEntity.SetPrimaryEquipped(honkEntity.playerInventory.slotA.StoredItem());
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
@@ -430,14 +438,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         base.Update();
         honkEntity.playerClass.Update();
 
-        if (honkEntity.primaryEquipped != null)
-        {
-            honkEntity.primaryEquipped.UpdateItem();
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.UpdateItem();
-        }
+        if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
+        if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
         CallHoldableButtonActions();
         //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
@@ -465,6 +467,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count != 0)
+        {
+            Debug.Log("death...he cometh");
+        }
         base.LateUpdate();
     }
 
@@ -590,61 +596,90 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
+        //If button isn't currently being clicked due to late update but function got called
         if (!context.ReadValueAsButton()) // forceExecution should only be true if this method is called programatically with intent to have SlotA used
             return;
-        UsePrimaryWeapon(context, true);
-    }
 
-    public void UsePrimaryWeapon(InputAction.CallbackContext context, bool fromButton = false)
-    {
+        //Prevent the player from attacking while the inventory is open
         if (playerUI?.IsInventoryOpen == true)
-        {
-            if (playerUI != null)
-            {
-                playerUI.OnSlotA(context);
-            }
             return;
-        }
-        //Debug.Log("melee weapon");
-        if (honkEntity.primaryEquipped != null && honkEntity.primaryEquipped.honkObject)
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotA == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
-            if (honkEntity.primaryEquipped.itemType == ItemsGeneric.EItemType.Weapon)
-            {
-                (honkEntity.primaryEquipped as WeaponInstance).Use();
-            }
-            else
-            {
-                honkEntity.primaryEquipped.Use();
-            }
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotA.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
         }
 
-        if (playerUI != null && fromButton)
+        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
         {
             playerUI.OnSlotA(context);
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+      
+        playerUI.OnSlotA(context);
     }
+
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        //Debug.Log("ranged weapon");
-        if (playerUI?.IsInventoryOpen == true)
-        {
-            if (playerUI != null)
-            {
-                playerUI.OnSlotB(context);
-            }
-            return;
-        }
-        if (honkEntity.secondaryEquipped != null)
-        {
-            honkEntity.secondaryEquipped.Use();
-        }
 
-        holdingFireRanged = context.ReadValueAsButton();
+        //If button isn't currently being clicked due to late update but function got called
+        if (!context.ReadValueAsButton())
+            return;
+
+        //Prevent the player from attacking while the inventory is open
+        if (playerUI?.IsInventoryOpen == true)
+            return;
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotB == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotB.StoredItem()?.honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotB.StoredItem().itemType)
+        {
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotB.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
+        }
 
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+
+        playerUI.OnSlotB(context);
     }
 
     public void OnAbility(InputAction.CallbackContext context)
@@ -694,10 +729,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (playerUI != null)
             {
                 playerUI.OnPauseTabClicked();
-            }
-            else
-            {
-                Application.Quit();
             }
         }
     }
@@ -1128,91 +1159,99 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
             EditorGUILayout.Space();
 
-            EditorGUILayout.LabelField("Runtime Info", editorStyles.headerTwo);
+            
 
-            //Only bother drawing the debug stuff when the editor is running
-            if (EditorApplication.isPlaying || EditorApplication.isPaused)
+            if (PrefabUtility.GetPrefabInstanceStatus(target) == PrefabInstanceStatus.NotAPrefab && PrefabUtility.GetPrefabAssetType(target) == PrefabAssetType.Regular)
             {
-                EditorGUILayout.LabelField("The Debugginator", EditorStyles.editorStyles.headerOne);
-
-                //Show the active object in the Inspector at runtime
-                EditorGUILayout.LabelField("Item Interaction", EditorStyles.editorStyles.headerTwo);
-
-                if (myPlayer.PlayerInteractionTrigger.ItemPresent())
-                {
-                    label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
-                    EditorGUILayout.LabelField(label);
-
-                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
-                }
-                else
-                {
-                    EditorGUILayout.LabelField("No active object", EditorStyles.editorStyles.italic);
-                }
-
-                EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
-
-                for (int x = 0; x < myPlayer.honkEntity.inventory.Contents.Count; x++)
-                {
-                    if (myPlayer.honkEntity.inventory.Contents[x].StoredItem() != null)
-                    {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.honkEntity.inventory.Contents[x].StoredItem().myDefinition.name);
-                    }
-                    else
-                    {
-                        GUILayout.Label("Inventory Slot " + x.ToString() + ": Empty");
-                    }
-                }
-
-                //Show item slots A and B
-                EditorGUILayout.BeginHorizontal();
-
-                //Item Slot A
-                EditorGUILayout.BeginVertical();
-                EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayer.honkEntity.playerInventory.slotA.isOccupied())
-                {
-                    GUILayout.Label(myPlayer.honkEntity.playerInventory.slotA.StoredItem().myDefinition.name);
-                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.honkEntity.playerInventory.slotA.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
-                }
-                else
-                {
-                    EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
-                }
-                EditorGUILayout.EndVertical();
-
-                //Item Slot B
-                EditorGUILayout.BeginVertical();
-
-                EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
-                if (myPlayer.honkEntity.playerInventory.slotB.isOccupied())
-                {
-                    EditorGUILayout.LabelField(myPlayer.honkEntity.playerInventory.slotB.StoredItem().myDefinition.name, GUILayout.Width(200));
-                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                    GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.honkEntity.playerInventory.slotB.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
-                }
-                else
-                {
-                    EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
-                }
-                EditorGUILayout.EndVertical();
-
-                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.HelpBox("Debugging info will be displayed here when this object is placed in the world", MessageType.Info);
             }
             else
             {
-                EditorGUILayout.HelpBox("Debugging info will be displayed here at runtme", MessageType.Info);
-            }
+                //Only bother drawing the debug stuff when the editor is running
+                if ((EditorApplication.isPlaying || EditorApplication.isPaused))
+                {
+                    EditorGUILayout.LabelField("Runtime Info", editorStyles.headerTwo);
+                    EditorGUILayout.LabelField("The Debugginator", EditorStyles.editorStyles.headerOne);
 
-            //Redraw the inspector at runtime each frame
-            if (EditorApplication.isPlaying)
-            {
-                Repaint();
-            }
+                    //Show the active object in the Inspector at runtime
+                    EditorGUILayout.LabelField("Item Interaction", EditorStyles.editorStyles.headerTwo);
 
-            serializedObject.ApplyModifiedProperties();
+                    if (myPlayer.PlayerInteractionTrigger.ItemPresent())
+                    {
+                        label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
+                        EditorGUILayout.LabelField(label);
+
+                        Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                        GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
+                    }
+                    else
+                    {
+                        EditorGUILayout.LabelField("No active object", EditorStyles.editorStyles.italic);
+                    }
+
+                    EditorGUILayout.LabelField("Inventory", EditorStyles.editorStyles.headerTwo);
+
+                    for (int x = 0; x < myPlayer.honkEntity.inventory.Contents.Count; x++)
+                    {
+                        if (myPlayer.honkEntity.inventory.Contents[x].StoredItem() != null)
+                        {
+                            GUILayout.Label("Inventory Slot " + x.ToString() + ": " + myPlayer.honkEntity.inventory.Contents[x].StoredItem().myDefinition.name);
+                        }
+                        else
+                        {
+                            GUILayout.Label("Inventory Slot " + x.ToString() + ": Empty");
+                        }
+                    }
+
+                    //Show item slots A and B
+                    EditorGUILayout.BeginHorizontal();
+
+                    //Item Slot A
+                    EditorGUILayout.BeginVertical();
+                    EditorGUILayout.LabelField("Slot A", editorStyles.bold, GUILayout.Width(50));
+                    if (myPlayer.honkEntity.playerInventory.slotA.isOccupied())
+                    {
+                        GUILayout.Label(myPlayer.honkEntity.playerInventory.slotA.StoredItem().myDefinition.name);
+                        Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                        GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.honkEntity.playerInventory.slotA.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
+                    }
+                    else
+                    {
+                        EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
+                    }
+                    EditorGUILayout.EndVertical();
+
+                    //Item Slot B
+                    EditorGUILayout.BeginVertical();
+
+                    EditorGUILayout.LabelField("Slot B", editorStyles.bold, GUILayout.Width(50));
+                    if (myPlayer.honkEntity.playerInventory.slotB.isOccupied())
+                    {
+                        EditorGUILayout.LabelField(myPlayer.honkEntity.playerInventory.slotB.StoredItem().myDefinition.name, GUILayout.Width(200));
+                        Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
+                        GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.honkEntity.playerInventory.slotB.StoredItem().myDefinition.icon), ScaleMode.ScaleToFit);
+                    }
+                    else
+                    {
+                        EditorGUILayout.LabelField("Nada!", editorStyles.italic, GUILayout.Width(200));
+                    }
+                    EditorGUILayout.EndVertical();
+
+                    EditorGUILayout.EndHorizontal();
+                }
+                else
+                {
+                    EditorGUILayout.HelpBox("Debugging info will be displayed here at runtme", MessageType.Info);
+                }
+
+                //Redraw the inspector at runtime each frame
+                if (EditorApplication.isPlaying)
+                {
+                    Repaint();
+                }
+
+                serializedObject.ApplyModifiedProperties();
+            }
         }
     }
 #endif

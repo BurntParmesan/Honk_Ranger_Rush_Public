@@ -118,6 +118,13 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.30: 13/11/2025: Felix Turgeon
 // + Added ability to swap pages using controller bumpers
 //
+// Ver 0.31: 20/11/2025: Felix Turgeon
+// - Removed all references to AreaInfo
+
+//Ver 0.26 24/11/2025: Michael Vogl
+//+Removed references to primary equipped and secondary equipped
+
+//
 // Ver 0.31: 27/11/2025: Felix Turgeon
 // + expanded pausing to include pause in inventory accessiblity check
 //
@@ -126,6 +133,9 @@ using static UnityEngine.InputSystem.InputAction;
 // +Added health and stamina text, toggled through difficulty
 //
 // Ver 0.33: 29/11/2025: Felix Turgeon
+// + Moved accessibility settings to game settings
+//
+// Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
 public class GameUIController : MonoBehaviour
@@ -844,15 +854,6 @@ public class GameUIController : MonoBehaviour
             originSlot.StoreItem(destinationSlotItem);
         }
 
-        if (destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotA)
-        {
-            GameManager.Instance.PlayerInstance.SetPrimaryEquipped(destinationSlot.StoredItem());
-        }
-        else if (destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB)
-        {
-            GameManager.Instance.PlayerInstance.SetSecondaryEquipped(destinationSlot.StoredItem());
-        }
-
         //Re-Initialize UI
         BuildInventoryGrid();
         BuildAbilitySlots();
@@ -968,13 +969,6 @@ public class GameUIController : MonoBehaviour
         BuildAbilitySlots();
     }
 
-    public DummyAreaInfo AreaInfo;
-
-    void Awake()
-    {
-
-        AreaInfo = GetComponent<DummyAreaInfo>();
-    }
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
     public void OnSlotA(CallbackContext context)
     {

@@ -42,7 +42,10 @@
 // + Figured out why the loop to fill the level wasn't working. Now we good
 // + Added methods for each combat node type
 //
-// Ver. 0.13: 06/11/25: Felix Turgeon
+// Ver 0.13: 06/11/2025: Thomas Rozon
+// + Figured out why the loop to fill the level wasn't working. Now we good
+//
+// Ver. 0.14: 06/11/25: Felix Turgeon
 // + added ApplyDifficultyModifiers function to modify enemy density in levels
 using NUnit.Framework;
 using StatList;
@@ -51,6 +54,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UIElements;
 using static EnemyData;
 using static InstanceTools.SharedTools;
 
@@ -220,7 +224,17 @@ public class EnemyManager : MonoBehaviour
     private void SpawnBossLevel()
     {
         // TODO: Implement spawning of boss level
-        SpawnNormalLevel();
+        level = GameObject.FindFirstObjectByType<Level>();
+        Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
+
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, bossPOS, Quaternion.identity, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
+            enemies.Add(tempGO);
+        }
+
+        //SpawnNormalLevel();
     }
 
     public void DespawnEnemies()

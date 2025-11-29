@@ -178,6 +178,13 @@ using UnityEngine.Splines;
 // + fixed the order of Tile generation terrain generations and positioning 
 // + fixed windstream y position
 // 
+// Ver. 0.41: 28/11/2025: Thomas Rozon
+// + Removed redundant SpawnEnemy() calls
+//
+// Ver. 0.42: 29/11/2025: Filipe Botelho
+// + Added setter for player spawn point for boss level
+// + Added STileGeneratorOptions for more customisation of level tiles
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -341,9 +348,8 @@ public class LevelGenerator : MonoBehaviour
             GenerateLevel();
         }
     }
-    void SpawnEnemies()
+    public void SpawnEnemies()
     {
-
         ////TODO spawn enemies bassed on node type and difficulty
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
@@ -639,8 +645,6 @@ public class LevelGenerator : MonoBehaviour
             CreateWindStreamTrailForCriticalPath(level, criticalPath);
 
         level.BakeNavMesh();
-
-        SpawnEnemies();
 
         //if (DebugLogPath)
         //{
@@ -1218,23 +1222,38 @@ public class LevelGenerator : MonoBehaviour
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross : ETileType.Entrance);
+        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
-        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();  
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
+        {
+            playerSpawnPoint.z -= 10;
+            playerSpawnPoint.y += 3;
+        }
+        else
+        {
+            TileSelector.CallTileGenerator(entranceTile.gameObject);
+        }
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
+        
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
         //create room
-        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
+        STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
+        generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnDecorativeAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnEnviromentAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnUniqueEnviromentAssets = (currentBiome != EBiome.Tundra);
+
+        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, generatorOptions);
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
-        //spawn boss
-        SpawnEnemies();
         return 0;
     }
     int GenerateRestLevel()

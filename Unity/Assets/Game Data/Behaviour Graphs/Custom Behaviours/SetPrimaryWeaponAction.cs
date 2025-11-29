@@ -8,7 +8,9 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will assign the "PrimaryWeapon" blackboard value to be the weapon equipped in the primary weapon slot
 // 
-
+// Ver 0.1: 29/11/2025: Felix Turgeon
+// + Replaced calls to nonexistent playerInstanceProperties
+//
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetPrimaryWeapon", story: "Sets PrimaryWeapon to be the primary weapon.", category: "Action", id: "eead9cd9bc199dd8cab86a46798d0077")]
 public partial class SetPrimaryWeaponAction : Action
@@ -23,7 +25,7 @@ public partial class SetPrimaryWeaponAction : Action
 
     protected override Status OnUpdate()
     {
-        WeaponInstance weaponInstance = (WeaponInstance)Self.Value.GetComponent<PlayerInstance>().primaryEquipped;
+        WeaponInstance weaponInstance = (WeaponInstance)Self.Value.GetComponent<PlayerInstance>().playerInventory.slotA.StoredItem();
 
         if (weaponInstance != null)
         {

@@ -15,12 +15,11 @@ using UnityEngine.AI;
 
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "NavigateHome", story: "[Agent] Navigtes to [Home]", category: "Action/Navigation", id: "e50c313d0682d7ba37cc76ca2a499f5d")]
+[NodeDescription(name: "NavigateHome", story: "[Agent] Navigates to [Home]", category: "Action/Navigation", id: "e50c313d0682d7ba37cc76ca2a499f5d")]
 public partial class NavigateHomeAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<Vector3> Home;
-
     //private NavMeshWorld navMesh;
     private NavMeshAgent navAgent;
 

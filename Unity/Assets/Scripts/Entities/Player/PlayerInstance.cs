@@ -78,6 +78,9 @@
 
 // Ver 0.1.8: 08/11/2025: Felix Turgeon
 // +Updated ApplyDifficultyModifiers to apply to more stats
+// Ver 0.1.9: 24/11/2025: Michael Vogl
+// - Removed references to primary equipped and secondary equipped
+
 using UnityEngine;
 using System;
 
@@ -88,10 +91,6 @@ public class PlayerInstance : HonkInstance
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassScriptableObject classScript;
-
-    ///         Player Additional Hand Data             ///
-    public ItemInstance primaryEquipped;
-    public ItemInstance secondaryEquipped;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -164,16 +163,6 @@ public class PlayerInstance : HonkInstance
             hitEffect.SendEvent("OnPlay");
         else
             Debug.Log("Player hit Effect was null");
-    }
-
-    ///                 Item/Hand Functions             ///
-    public void SetPrimaryEquipped(ItemInstance primary)
-    {
-        primaryEquipped = primary;
-    }
-    public void SetSecondaryEquipped(ItemInstance secondary)
-    {
-        secondaryEquipped = secondary;
     }
     private void ApplyDifficultyModifiers()
     {

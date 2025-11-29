@@ -109,9 +109,6 @@ public class LevelTile : MonoBehaviour
     public ETileJointType GetSouthSide() { return SouthSide; }
     public ETileJointType GetWestSide() { return WestSide; }
 
-
-
-    bool SpawnsEnemies = true;
     public void SetNorthSide(ETileJointType type)
     {
         NorthSide = type;
