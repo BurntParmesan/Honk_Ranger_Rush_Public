@@ -8,6 +8,7 @@
 
 using InstanceTools;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 
@@ -20,9 +21,6 @@ public class BuffObject : ItemObject
     private float yIncrease = 1.5f;
     private float rotationSpeed = 100.0f;
 
-    //TEMP
-    public BuffDefinition TEMP_BUFF_OBJECT;
-
     //Override base class stuff
     public new BuffInstance honkEntity
     {
@@ -32,7 +30,6 @@ public class BuffObject : ItemObject
 
     public override void Start()
     {
-        _InitDefinition = TEMP_BUFF_OBJECT;
         startingYPos = transform.position.y + yIncrease;
         this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
     }
@@ -72,3 +69,34 @@ public class BuffObject : ItemObject
         }
     }    
 }
+
+#if UNITY_EDITOR
+[CustomEditor(typeof(BuffObject))]
+public class BuffObjectEditor : ItemObjectEditor
+{
+    SerializedProperty honkEntityProp;
+
+    protected virtual void OnEnable()
+    {
+        honkEntityProp = serializedObject.FindProperty("_honkEntity");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+
+        base.OnInspectorGUI();
+
+        BuffObject myObj = (BuffObject)target;
+
+        if (!EditorApplication.isPlaying)
+        {
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("Weapon Configuration", EditorStyles.editorStyles.bold);
+
+            EditorGUILayout.HelpBox("When dropped into the world, this item will initialize using the defined WeaponDefinition.", MessageType.Info);
+        }
+        serializedObject.ApplyModifiedProperties();
+    }
+}
+#endif

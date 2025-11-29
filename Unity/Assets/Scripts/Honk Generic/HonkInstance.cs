@@ -48,7 +48,7 @@ public class HonkInstance : HonkEntity
     public virtual void InitInventory() { }
 
     // Buffs
-    List<StatBuffs> statBuffs = new List<StatBuffs>();
+    private List<StatBuffs> statBuffs = new List<StatBuffs>();
 
     public virtual void AddBuff(StatBuffs buffs)
     {

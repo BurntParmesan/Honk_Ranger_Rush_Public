@@ -413,7 +413,6 @@ namespace StatList
     {
         //Dictionary of stats and how much they buff them
         public Dictionary<EStats, int> buffList;
-        public string pickUpName;
     }
     public static class PlayerDefaultStats
     {
