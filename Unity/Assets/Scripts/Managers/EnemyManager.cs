@@ -88,7 +88,7 @@ public class EnemyManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
@@ -122,22 +122,22 @@ public class EnemyManager : MonoBehaviour
         switch (nodeType)
         {
             case ENodeType.NormalCombat:
-            {
-                SpawnNormalLevel();
-                break;
-            }
+                {
+                    SpawnNormalLevel();
+                    break;
+                }
 
             case ENodeType.EliteCombat:
-            {
-                SpawnEliteLevel();
-                break;
-            }
+                {
+                    SpawnEliteLevel();
+                    break;
+                }
 
             case ENodeType.Boss:
-            {
-                SpawnBossLevel();
-                break;
-            }
+                {
+                    SpawnBossLevel();
+                    break;
+                }
         }
 
         Debug.Log("Enemies Spawned");
@@ -200,7 +200,7 @@ public class EnemyManager : MonoBehaviour
                                 && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
                                 && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
                             {
-                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity,transform);
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, level.Tiles[i].transform.position, Quaternion.identity, transform);
                                 tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
                                 enemies.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
@@ -248,7 +248,7 @@ public class EnemyManager : MonoBehaviour
 
     public void ResetAggression()
     {
-        foreach(GameObject enemy in enemies)
+        foreach (GameObject enemy in enemies)
         {
             enemy.GetComponent<EnemyInstance>().AggressionMeter = 0;
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
@@ -256,8 +256,10 @@ public class EnemyManager : MonoBehaviour
     }
     void ApplyDifficultyModifiers()
     {
-        enemyData.enemyMinCoveragePercentage = (uint)(((float)enemyData.enemyMinCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
-        enemyData.enemyMaxCoveragePercentage = (uint)(((float)enemyData.enemyMaxCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
-
+        if (enemyData != null)
+        {
+            enemyData.enemyMinCoveragePercentage = (uint)(((float)enemyData.enemyMinCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
+            enemyData.enemyMaxCoveragePercentage = (uint)(((float)enemyData.enemyMaxCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
+        }
     }
 }
