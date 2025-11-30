@@ -230,24 +230,32 @@
 // + moved moveVector from update to fixedupdate to match camera fixedupdate
 
 //
-// Ver 0.1.17: 08/11/2025: Felix Turgeon
+// Ver 0.1.17: 23/11/2025: Samuel Hogan
+// + added InstantRotateToFacePosition function for auto attack purposes
+//
+// Ver. 0.1.18: 25/11/2025: Samuel Hogan
+// + Moved OnSlotA attack functionality to new UsePrimaryWeapon() public void function, should only have fromButton bool argument set to true if called from player input through OnSlotA()
+//
+// Ver 0.1.19: 08/11/2025: Felix Turgeon
 // +Restricted movement when menu is open
 //
-// Ver 0.1.18: 13/11/2025: Felix Turgeon
+// Ver 0.1.20: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
 //
 // Ver 0.1.19: 20/11/2025: Felix Turgeon
 // -Removed call to quit application if ui does not exist, as it's causing issues
-
-// Ver 0.1.19: 24/11/2025: Felix Turgeon
+//
+// Ver 0.1.21: 24/11/2025: Felix Turgeon
 // +Added call to disable controls when player is destroyed
 //
-// Ver 0.1.20: 24/11/2025: Patrick McLaren
+// Ver 0.1.22: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
 //
 // Ver 0.1.21: 24/11/2025: Michael Vogl
 // + Removed primaryEquipped and secondaryEquipped since they seemd like redundant references to SlotA and SlotB
-
+//
+// Ver 0.1.23: 29/11/2025: Felix Turgeon
+// +Updated ui related input functions
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -589,7 +597,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnSlotA(InputAction.CallbackContext context)
     {
         //If button isn't currently being clicked due to late update but function got called
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton()) // forceExecution should only be true if this method is called programatically with intent to have SlotA used
             return;
 
         //Prevent the player from attacking while the inventory is open
@@ -619,6 +627,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 break;
         }
 
+        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
+        {
+            playerUI.OnSlotA(context);
+        }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
         if (!playerUI)
@@ -872,6 +884,34 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Set the player's rotation
             transform.rotation = Quaternion.LookRotation(newRotateDir);
             transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+        }
+    }
+
+    public void InstantRotateToFacePosition(Vector3 goalTargetPos)
+    {
+        if (goalTargetPos != this.transform.position)
+        {
+
+            Vector3 direction = goalTargetPos - this.transform.position;
+
+            direction.y = 0.0f;
+
+            transform.rotation = Quaternion.LookRotation(direction);
+
+
+            /*
+            Vector3 direction = this.transform.position - goalTargetPos;
+
+            direction.y = 0.0f;
+            transform.forward = direction.normalized;
+            //Set new rotate dir
+            Vector3 newRotateDir = goalTargetPos;
+            //Set the player's rotation
+            transform.rotation = Quaternion.LookRotation(newRotateDir);
+            transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+
+            Debug.DrawLine(transform.position, goalTargetPos);
+            */
         }
     }
 

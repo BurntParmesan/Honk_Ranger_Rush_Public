@@ -11,6 +11,8 @@
 // Ver. 0.0.3: 22/10/2025: Michael Vogl
 // + Unified menuName with other scriptable objects
 
+// Ver. 0.0.4: 08/11/2025: Felix Turgeon
+// + Made default stats not nullable
 #nullable enable
 using StatList;
 using UnityEngine;
@@ -21,5 +23,5 @@ public class HonkDefinition : ScriptableObject
     public string entityName;
     public Sprite? icon;
     public GameObject? prefab;
-    public EntityStats? defaultStats;
+    public EntityStats defaultStats;
 }

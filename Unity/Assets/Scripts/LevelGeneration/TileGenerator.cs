@@ -52,6 +52,10 @@ using Spline = UnityEngine.Splines.Spline;
 // 25/11/29: Filipe B
 // + Added STileGeneratorOptions for more customisation of level tiles
 //
+// Ver. 0.09
+// 28/11/17: Felix Turgeon
+// -Removed unnessary headers
+
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
 //TODO spawning unique objects on specific tile if a list is passed in. example spawn exit on tile [3,4]
