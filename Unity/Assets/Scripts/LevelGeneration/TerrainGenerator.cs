@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -39,6 +40,10 @@ using Random = UnityEngine.Random;
 // Ver. 0.08: 12/11/2025: Samuel Hogan
 // + added LoadTerrain() function to CreateInitalTerrain() function
 //
+// Ver. 0.09
+// 25/11/29: Filipe B
+// + added snowfall prefab for tundra levels
+// - removed deprecated code
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -122,6 +127,7 @@ public class TerrainGenerator : MonoBehaviour
     }
     //REF tuples :D
     //(int x, int y, float offsetX, float offsetY, List<Vector3> tileAreaList, float initialHeight, float minHeightForLevelArea) ProceduralData;
+    [SerializeField] GameObject SnowFallPrefab;
     [SerializeField] STerrainData initialTerrainData = new STerrainData();
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
     //Dictionary<ENodeType, Terrain> terrainDictionary = new Dictionary<ENodeType, Terrain>();
@@ -188,7 +194,14 @@ public class TerrainGenerator : MonoBehaviour
         currentCriticalPath = criticalPath;
         //initialTerrainLoaded = false;//TESTING
         if (loadTerrain)
+        {
             ChooseProcedureForLevelType();
+            if (biome == EBiome.Tundra)
+            {
+                Instantiate(SnowFallPrefab);
+            }
+        }
+            
 
         return currentTerrain;
     }
