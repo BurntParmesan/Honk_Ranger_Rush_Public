@@ -44,6 +44,7 @@ using Random = UnityEngine.Random;
 // 25/11/29: Filipe B
 // + added snowfall prefab for tundra levels
 // - removed deprecated code
+// + added terrainData.treeInstances = new TreeInstance[0] to clear existing trees on terrain
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -332,6 +333,7 @@ public class TerrainGenerator : MonoBehaviour
         {
             proceduralData.enviromentTerrainData = new List<SEnviromentTerrainData>();
             //terrainData.treePrototypes = new TreePrototype[0];//clear layers
+            terrainData.treeInstances = new TreeInstance[0];//clear trees
             foreach (var envAssest in enviromentDataList)
             {
                 SEnviromentTerrainData data = new SEnviromentTerrainData();
