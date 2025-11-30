@@ -15,6 +15,20 @@ MonoBehaviour:
   entityName: Bear
   icon: {fileID: 0}
   prefab: {fileID: 6502097320534427149, guid: 80de1704ff20b464499574b9cfdf204d, type: 3}
+  defaultStats:
+    _attackDamage: 100
+    _attackExtraDamage: 0
+    _attackSpeed: 100
+    _attackCriticalHitChance: 30
+    _defence: 100
+    _health: 100
+    _healthMax: 100
+    _healthExtra: 0
+    _healthRegenRate: 100
+    _movementSpeed: 100
+    _stamina: 100
+    _staminaMax: 100
+    _staminaRegenRate: 100
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

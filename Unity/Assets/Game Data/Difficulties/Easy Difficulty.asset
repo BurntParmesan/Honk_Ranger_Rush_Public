@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc5aca9bdaffe2044b880224cafec52e, type: 3}
+  m_Name: Easy Difficulty
+  m_EditorClassIdentifier: 
+  DifficultyName: Easy
+  Difficulty:
+    OverworldDifficultySettings:
+      GooseWallSpeed: 3
+      RestLevelFrequency: 1.5
+      EliteLevelFrequency: 0.75
+    LevelGenerationDifficultySettings:
+      LevelLength: 0.75
+      BranchFrequency: 0.5
+      BranchLength: 0.5
+      EnemiesPerLevel: 1
+      ConsumableSpawnFrequency: 1.3
+      StageHazardFrequency: 0.75
+    CombatDifficultySettings:
+      EnemyAggressionIncreaseRate: 0.8
+      EnemyAggressionDecreaseRate: 1.2
+      HealthConsumableStrength: 1.5
+      StaminaConsumableStrength: 1.5
+    PlayerEntityStatSettings:
+      AttackDamage: 1
+      AttackExtraDamage: 1
+      AttackSpeed: 1
+      AttackCriticalHitChance: 1.1
+      Defence: 1.1
+      HealthMax: 1.2
+      HealthRegenRate: 1.25
+      StaminaMax: 1
+      StaminaRegenRate: 1
+    EnemyEntityStatSettings:
+      AttackDamage: 0.8
+      AttackExtraDamage: 1
+      AttackSpeed: 0.9
+      AttackCriticalHitChance: 0.75
+      Defence: 0.9
+      HealthMax: 0.8
+      HealthRegenRate: 1
+      StaminaMax: 1
+      StaminaRegenRate: 1
+    AccessibilityDifficultySettings:
+      InventoryPausesGame: 1
+      AutoAttack: 0
+      AutoAim: 0
+      AutoUseHealthConsumable: 0
+      AutoUseStaminaConsumable: 0
+      deathForgiveness: 0
+      DisplayHealthBarNumbers: 1

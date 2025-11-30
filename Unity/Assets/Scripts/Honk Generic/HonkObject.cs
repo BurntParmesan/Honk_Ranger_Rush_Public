@@ -23,6 +23,9 @@
 // Ver 0.0.6 10/27/2025: Felix Turgeon
 // +Added a lateUpdate function and moved calls to UpdateDamageData into there
 
+// Ver 0.0.7 11/08/2025: Felix Turgeon
+// +Removed initialization of instance entity stats in Init
+
 #nullable enable
 using InstanceTools;
 using Unity.VisualScripting;
@@ -45,13 +48,6 @@ public class HonkObject : MonoBehaviour
     {
         honkEntity = (HonkEntity)mySoul;
 
-        honkEntity.entityStats = new StatList.EntityStats();
-
-        if (_InitDefinition)
-        {
-            honkEntity.myDefinition = _InitDefinition;
-            honkEntity.entityStats = honkEntity.myDefinition.defaultStats;
-        }
     }
 
     public virtual void Start()
