@@ -1,11 +1,14 @@
 // File Created: 29/11/2025: Patrick McLaren
 // This script handles the logic for the damage numbers.
 
-// Ver 0.0.1: 29/11/2025:
+// Ver 0.0.1: 29/11/2025: Patrick McLaren
 // + Created
 
-// Ver 0.0.2: 29/11/2025:
+// Ver 0.0.2: 29/11/2025: Patrick McLaren
 // + Damage numbers now randomly appear around the enemy
+
+// Ver 0.0.3: 30/11/2025: Patrick McLaren
+// + Damage numbers now have proper animation
 
 using TMPro;
 using Unity.VisualScripting;
