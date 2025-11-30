@@ -49,7 +49,7 @@
 // +Added an extra spiffy getter for class type scripts
 // +Modified player constructor in CreatePlayerInstance to take in a PlayerClassScriptableObject
 // +Migrated settings struct to new namespace, HonkSettings
-// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file is—it makes me extraordinarily happy)
+// +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file is?it makes me extraordinarily happy)
 // +Adjusted the tab stops of the settings getter setters so they're neat
 // +Made switch statements really good-looking and neat by adding default and making them inline
 // +Relaigned everything
@@ -63,19 +63,26 @@
 // Ver 0.0.16: 29/10/2025: Thomas Rozon
 // + Added public struct EnemySpawningData
 
+
 // Ver 0.0.17: 05/11/2025: Patrick McLaren
 // + Added AudioEnums
 
 // Ver 0.0.18: 05/11/2025: Michael Vogl
 // + Added function to remove damage data
 
+// Ver 0.0.18: 08/11/2025: F?lix Turgeon
+// + Made private EntityStat members serializable
+
 // Ver 0.0.19: 12/11/2025: Felix Turgeon
 // +Added static list of supported resolutions
 
-// Ver 0.0.19: 24/11/2025: Daniel Azevedo
+// Ver 0.0.20: 28/11/2025: Felix Turgeon
+// +Added check to see current window mode in settings
+
+// Ver 0.0.21: 24/11/2025: Daniel Azevedo
 // +Adding buffs to stats namespace
 
-// Ver 0.0.20: 25/11/2025: Daniel Azevedo
+// Ver 0.0.22: 25/11/2025: Daniel Azevedo
 // +Adding buff instance tools
 
 using System;
@@ -259,7 +266,7 @@ namespace StatList
         [SerializeField]
         public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
         [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, 100 + _healthExtra); } }               //The player's current health in game
+        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }               //The player's current health in game
         [SerializeField]
         public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
         [SerializeField]
@@ -598,6 +605,10 @@ namespace HonkSettings
         [SerializeField] private float volumeSFX;
         [SerializeField] private float volumeGameplay;
         [SerializeField] private bool highContrastMode;
+        [SerializeField] private bool inventoryPausesGame;
+        [SerializeField] private bool autoAttack;
+        [SerializeField] private bool displayHealthBarNumbers;
+        [SerializeField] private bool autoAim;
 
         //Public getters and setters
         [SerializeField]public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
@@ -609,6 +620,10 @@ namespace HonkSettings
         [SerializeField]public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField]public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
+        [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
+        [SerializeField] public bool DisplayHealthBarNumbers { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAim { get { return autoAim; } set { autoAim = value; settingsChanged = true; } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
@@ -622,6 +637,24 @@ namespace HonkSettings
             }
         }
 
+        //Returns DisplayMode as a bool compatible with Screen.SetResolution
+        public static EDisplayMode ScreenModeToDisplayMode()
+        {
+            if (Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen)
+            {
+                return EDisplayMode.Fullscreen;
+            }
+            else if(Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
+            {
+                return EDisplayMode.Borderless;
+            }
+            else
+            {
+                return EDisplayMode.Windowed;
+
+            }
+        }
+
         //Store a public controller mapping, starting with the default
         //public ControllerMappingThing controlMap;
 
@@ -630,7 +663,8 @@ namespace HonkSettings
         {
             settingsChanged = false;
             this.displayResolution = new Vector2(Display.main.systemWidth, Display.main.systemHeight);
-            this.displayMode = EDisplayMode.Fullscreen;
+
+            this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = EColourBlindnessMode.None;
             this.cameraFOV = 60.0f;
             this.volumeMusic = 0.75f;
@@ -638,6 +672,10 @@ namespace HonkSettings
             this.volumeMaster = 1.0f;
             this.volumeGameplay = 1.0f;
             this.highContrastMode = false;
+            this.inventoryPausesGame = true;
+            this.autoAttack = false;
+            this.displayHealthBarNumbers = false;
+            this.autoAim = false;
         }
 
         //Another constructor with arguments
@@ -649,11 +687,15 @@ namespace HonkSettings
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
             float defaultVolumeMaster = 1.0f,
-            bool defaultHighContrastMode = false)
+            bool defaultHighContrastMode = false,
+            bool defaultInventorypausesGame = true,
+            bool defaultAutoAttack = false,
+            bool defaultDisplayHealthBarNumbers = false,
+            bool defaultAutoAim = false)
         {
             settingsChanged = false;
             this.displayResolution = defaultResolution;
-            this.displayMode = defaultDisplayMode;
+            this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = defaultColourBlindnessMode;
             this.cameraFOV = defaultFOV;
             this.volumeMusic = defaultVolumeMusic;
@@ -661,6 +703,10 @@ namespace HonkSettings
             this.volumeSFX = defaultVolumeSFX;
             this.volumeGameplay = defaultVolumeGameplay;
             this.highContrastMode = defaultHighContrastMode;
+            this.inventoryPausesGame = defaultInventorypausesGame;
+            this.autoAttack = defaultAutoAttack;
+            this.displayHealthBarNumbers = defaultDisplayHealthBarNumbers;
+            this.autoAim = defaultAutoAim;
         }
     }
 }

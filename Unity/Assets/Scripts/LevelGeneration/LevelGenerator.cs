@@ -132,6 +132,7 @@ using UnityEngine.Splines;
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
+
 // Ver. 0.31: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
@@ -149,19 +150,25 @@ using UnityEngine.Splines;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-// Ver. 0.35: 07/11/2025: Samuel Hogan
+// Ver. 0.35: 06/11/25: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
+//
+// Ver. 0.36: 06/11/25: Felix Turgeon
+// + Updated ApplyDifficultyModifiers to properly apply modifiers
+//
+// Ver. 0.37: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.36: 08/11/2025: Filipe Botelho
+// Ver. 0.38: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
-// Ver. 0.37: 10/11/2025: Samuel Hogan
+// Ver. 0.39: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.38: 11/11/2025: Filipe Botelho
+// Ver. 0.40: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
 // Ver. 0.39: 11/11/2025: Samuel Hogan
@@ -317,6 +324,7 @@ public class LevelGenerator : MonoBehaviour
             m_minRoomLength = levelData.minRoomLength;
             m_maxRoomLength = levelData.maxRoomLength;
 
+            ApplyDifficultyModifiers();
         }
     }
 
@@ -1493,6 +1501,18 @@ public class LevelGenerator : MonoBehaviour
         return size;
     }
 
+    void ApplyDifficultyModifiers()
+    {
+        m_minTileCount = (uint)(((float)m_minTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+        m_maxTileCount = (uint)(((float)m_maxTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+
+        m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+        m_maxBranchCount = (uint)(((float)m_maxBranchCount) *  GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+
+        m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
+    }
     int GenerateMidLevelRoom(ref List<SBranch> branches, ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
     {
         // check for errors

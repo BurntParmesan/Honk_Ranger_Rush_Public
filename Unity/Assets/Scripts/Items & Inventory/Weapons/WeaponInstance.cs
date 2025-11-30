@@ -64,13 +64,22 @@ using UnityEngine.UIElements;
 // + Removed the function to set the weapon origin/holder and migrated it to EquipItem
 // + Removed argument to set weaponOrigin in OnJab, OnSwing and OnAllTheThings becuase we already had a local reference to it
 //
-// Ver. 0.13: 10/11/25: Thomas Rozon
+// Ver 0.0.13: 06/11/2025: Felix Turgeon
+// +Added ApplyDifficultyModifiers function to apply difficulty settings to weapon
+//
+// Ver 0.0.14: 08/11/2025: Felix Turgeon
+// +removed ApplyDifficultyModifiers function
+//
+// Ver. 0.15: 10/11/25: Thomas Rozon
 // + Added Debugging cube and commented out the target stuff
 //
-// Ver. 0.14: 24/11/25: Michael Vogl
+// Ver. 0.16: 23/11/2025: Samuel Hogan
+// + added GetState function
+//
+// Ver. 0.17: 24/11/25: Michael Vogl
 // + Trimmed unused variables according to the weapons and DamageData refactor
 //
-// Ver. 0.15: 26/11/25: Michael Vogl
+// Ver. 0.18: 26/11/25: Michael Vogl
 // + Simplified weapon hit branching by removing redundant if statements
 // + Radically optimized hit branching
 // + Depricated UseAttack()
@@ -80,9 +89,11 @@ using UnityEngine.UIElements;
 // + Moved EWeaponState definition out of WeaponInstance
 // + Weapon will now panic and refuse to work without a holder
 //
-// Ver. 0.16: 27/11/25: Thomas Rozon
+// Ver. 0.19: 27/11/25: Thomas Rozon
 // + Added check for if the weapon is on cooldown
-
+//
+// Ver  0.20: 29/11/2025: Felix Turgeon
+// +Minor changes to merge into dev
 //An enum to track the state of the weapon
 public enum EWeaponState
 {
@@ -326,10 +337,10 @@ public class WeaponInstance : ItemInstance
         }
     }
 
-    /* Instantiates a projectile
-     * -Get the forward vector of the weapon holder
-     * -Get the position of the weapon holder
-     */
+    public EWeaponState GetState()
+    {
+        return weaponState;
+    }
     void OnFireProjectile()
     {
         Vector3 holderForward = weaponHolder.honkObject.transform.forward;
