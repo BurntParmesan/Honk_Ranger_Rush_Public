@@ -11,5 +11,6 @@ public class OverworldMapScriptableObject : ScriptableObject
     [ColorUsage(true, true)]
     public Color imageTint;
     public Sprite bossNodeIcon;
+    [SerializeField]
     public List<SFloor> floorData;
 }

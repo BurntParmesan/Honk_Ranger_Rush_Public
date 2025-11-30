@@ -132,6 +132,7 @@ using UnityEngine.Splines;
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
+
 // Ver. 0.31: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
@@ -149,19 +150,25 @@ using UnityEngine.Splines;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-// Ver. 0.35: 07/11/2025: Samuel Hogan
+// Ver. 0.35: 06/11/25: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
+//
+// Ver. 0.36: 06/11/25: Felix Turgeon
+// + Updated ApplyDifficultyModifiers to properly apply modifiers
+//
+// Ver. 0.37: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.36: 08/11/2025: Filipe Botelho
+// Ver. 0.38: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
-// Ver. 0.37: 10/11/2025: Samuel Hogan
+// Ver. 0.39: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.38: 11/11/2025: Filipe Botelho
+// Ver. 0.40: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
 // Ver. 0.39: 11/11/2025: Samuel Hogan
@@ -173,6 +180,10 @@ using UnityEngine.Splines;
 // 
 // Ver. 0.41: 28/11/2025: Thomas Rozon
 // + Removed redundant SpawnEnemy() calls
+//
+// Ver. 0.42: 29/11/2025: Filipe Botelho
+// + Added setter for player spawn point for boss level
+// + Added STileGeneratorOptions for more customisation of level tiles
 
 public struct SBranch
 {
@@ -313,6 +324,7 @@ public class LevelGenerator : MonoBehaviour
             m_minRoomLength = levelData.minRoomLength;
             m_maxRoomLength = levelData.maxRoomLength;
 
+            ApplyDifficultyModifiers();
         }
     }
 
@@ -1210,19 +1222,36 @@ public class LevelGenerator : MonoBehaviour
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross : ETileType.Entrance);
+        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
-        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();  
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
+        {
+            playerSpawnPoint.z -= 10;
+            playerSpawnPoint.y += 3;
+        }
+        else
+        {
+            TileSelector.CallTileGenerator(entranceTile.gameObject);
+        }
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
+        
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
         //create room
-        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
+        STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
+        generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnDecorativeAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnEnviromentAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnUniqueEnviromentAssets = (currentBiome != EBiome.Tundra);
+
+        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, generatorOptions);
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
         return 0;
@@ -1472,6 +1501,18 @@ public class LevelGenerator : MonoBehaviour
         return size;
     }
 
+    void ApplyDifficultyModifiers()
+    {
+        m_minTileCount = (uint)(((float)m_minTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+        m_maxTileCount = (uint)(((float)m_maxTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+
+        m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+        m_maxBranchCount = (uint)(((float)m_maxBranchCount) *  GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+
+        m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
+    }
     int GenerateMidLevelRoom(ref List<SBranch> branches, ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
     {
         // check for errors
