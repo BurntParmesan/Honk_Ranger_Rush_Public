@@ -11,6 +11,12 @@ using Unity.Properties;
 // Ver. 0.01: 30/11/2025: Samuel Hogan
 // - removed previous size check
 // + uses WeaponRangeSquared, as it is being set appropriately
+//
+// Ver. 0.02: 30/11/2025: Samuel Hogan
+// + added back enemy size detection
+//
+// Ver. 0.03: 30/11/2025: Samuel Hogan
+// - removed enemy size detection, will be subtracted from distance to enemy
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfTargetIsWithinRange", story: "Sets [TargetIsWithinRange] appropriately, using weapon range and [target] size.", category: "Action", id: "6983451d6532bf7f9b01e38b0384295d")]
@@ -29,7 +35,7 @@ public partial class CheckIfTargetIsWithinRangeAction : Action
     protected override Status OnUpdate()
     {
         //BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
-        //if(targetBox == null)
+        //if (targetBox == null)
         //{
         //    return Status.Failure;
         //}

@@ -28,7 +28,6 @@ public partial class PlayerBasicAttackAction : Action
 
     protected override Status OnUpdate()
     {
-
         Self.Value.GetComponent<PlayerObject>().OnSlotAForceUse();
 
         return Status.Success;

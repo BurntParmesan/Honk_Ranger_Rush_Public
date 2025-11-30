@@ -24,7 +24,19 @@ public partial class SetDistanceSquaredAction : Action
 
     protected override Status OnUpdate()
     {
+        BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
+        if (targetBox == null)
+        {
+            return Status.Failure;
+        }
         float distSquared = (Self.Value.transform.position - Target.Value.transform.position).sqrMagnitude;
+        distSquared -= (targetBox.size.x / 2.0f) * (targetBox.size.z / 2.0f);
+
+        float targetX = targetBox.size.x;
+        float targetY = targetBox.size.y;
+        float targetZ = targetBox.size.z;
+
+
         DistanceToTargetSquared.Value = distSquared;
         return Status.Success;
     }
