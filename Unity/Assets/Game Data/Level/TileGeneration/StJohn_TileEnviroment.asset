@@ -12,7 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aef02531dfbebdf4ab2791b7992213dc, type: 3}
   m_Name: StJohn_TileEnviroment
   m_EditorClassIdentifier: 
-  enviromentData: []
+  enviromentData:
+  - enviromentPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
+    minSpawnNumber: 0
+    maxSpawnNumber: 0
+    minScale: 0
+    maxScale: 0
   boundaryData:
   - mainBoundaryPrefab: {fileID: 3676236208444223219, guid: 87b0822261f2cb44da5163f18aa24642, type: 3}
     mainBoundaryProbabilityWeight: 100

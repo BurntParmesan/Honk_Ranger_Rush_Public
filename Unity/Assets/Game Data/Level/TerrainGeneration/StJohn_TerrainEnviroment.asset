@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: StJohn_TerrainEnviroment
   m_EditorClassIdentifier: 
   enviromentDensity: 0
-  enviromentData: []
+  enviromentData:
+  - enviromentPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
+    probabilityWeight: 0
+    minScale: 0
+    maxScale: 0
   decorativePropsDensity: 1
   decorativePropsData:
   - propPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
@@ -41,14 +45,23 @@ MonoBehaviour:
     maxScale: 1
     spawnProbabilityWeight: 20
   uniqueAssetProbability: 0
-  uniqueEnviromentData: []
-  boundaryShrubberyData: []
+  uniqueEnviromentData:
+  - enviromentPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
+    probabilityWeight: 0
+    minScale: 0
+    maxScale: 0
+    radius: 0.39415577
+  boundaryShrubberyData:
+  - enviromentPrefab: {fileID: 1624691669633185654, guid: a7535d3fb94c356478f95cc39763c51f, type: 3}
+    probabilityWeight: 0
+    minScale: 0
+    maxScale: 0
   hillSlopes:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.1
+      value: 0.55
       inSlope: 0
       outSlope: 0
       tangentMode: 34
@@ -57,7 +70,7 @@ MonoBehaviour:
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 1
-      value: 0.1
+      value: 0.55
       inSlope: 0
       outSlope: 0
       tangentMode: 34
