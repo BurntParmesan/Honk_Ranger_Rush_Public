@@ -8,6 +8,9 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will set TargetIsWithinRange blackboard value to be true if the distance between the target and self 
 // 
+// Ver. 0.01: 30/11/2025: Samuel Hogan
+// - removed previous size check
+// + uses WeaponRangeSquared, as it is being set appropriately
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfTargetIsWithinRange", story: "Sets [TargetIsWithinRange] appropriately, using weapon range and [target] size.", category: "Action", id: "6983451d6532bf7f9b01e38b0384295d")]
@@ -25,13 +28,13 @@ public partial class CheckIfTargetIsWithinRangeAction : Action
 
     protected override Status OnUpdate()
     {
-        BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
-        if(targetBox == null)
-        {
-            return Status.Failure;
-        }
+        //BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
+        //if(targetBox == null)
+        //{
+        //    return Status.Failure;
+        //}
         // uses squared values for computation time
-        if (DistanceToTargetSquared.Value <= WeaponRangeSquared.Value + ((targetBox.size.x / 2) * targetBox.size.z / 2)) // uses the corner "radius" of the Target's box collider
+        if (DistanceToTargetSquared.Value <= WeaponRangeSquared.Value)// + ((targetBox.size.x / 2) * targetBox.size.z / 2)) // uses the corner "radius" of the Target's box collider
         {
             TargetIsWithinRange.Value = true;
         }

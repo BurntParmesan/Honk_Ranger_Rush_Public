@@ -242,20 +242,23 @@
 // Ver 0.1.20: 13/11/2025: Felix Turgeon
 // +Updated ui related input functions
 //
-// Ver 0.1.19: 20/11/2025: Felix Turgeon
+// Ver 0.1.21: 20/11/2025: Felix Turgeon
 // -Removed call to quit application if ui does not exist, as it's causing issues
 //
-// Ver 0.1.21: 24/11/2025: Felix Turgeon
+// Ver 0.1.22: 24/11/2025: Felix Turgeon
 // +Added call to disable controls when player is destroyed
 //
-// Ver 0.1.22: 24/11/2025: Patrick McLaren
+// Ver 0.1.23: 24/11/2025: Patrick McLaren
 // + Updated movement system so that the player does not move in the air
 //
-// Ver 0.1.21: 24/11/2025: Michael Vogl
+// Ver 0.1.24: 24/11/2025: Michael Vogl
 // + Removed primaryEquipped and secondaryEquipped since they seemd like redundant references to SlotA and SlotB
 //
-// Ver 0.1.23: 29/11/2025: Felix Turgeon
+// Ver 0.1.25: 29/11/2025: Felix Turgeon
 // +Updated ui related input functions
+//
+// Ver 0.1.26: 30/11/2025: Samuel Hogan
+// + added OnSlotAForceUse() function to force player to use primary weapon even if a button was not pressed
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -639,6 +642,52 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         playerUI.OnSlotA(context);
     }
 
+
+    public void OnSlotAForceUse(/*InputAction.CallbackContext context*/) // this function forces the attack to be used and does not require a button to be pressed
+    {
+        ////If button isn't currently being clicked due to late update but function got called
+        //if (!context.ReadValueAsButton()) // forceExecution should only be true if this method is called programatically with intent to have SlotA used
+        //    return;
+
+        //Prevent the player from attacking while the inventory is open
+        if (playerUI?.IsInventoryOpen == true)
+            return;
+
+        //Prevent a null item slot from being used
+        if (honkEntity.playerInventory.slotA == null)
+            return;
+
+        //Prevent an item that has no honk object from being used
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
+            return;
+
+        switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
+        {
+            case ItemsGeneric.EItemType.Weapon:
+                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+                (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
+                break;
+            case ItemsGeneric.EItemType.Generic:
+                honkEntity.playerInventory.slotA.StoredItem().Use();
+                break;
+            case ItemsGeneric.EItemType.None:
+                break;
+        }
+
+        //if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
+        //{
+        //    playerUI.OnSlotA(context);
+        //}
+        //GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+      
+        //playerUI.OnSlotA(context);
+
+    }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {

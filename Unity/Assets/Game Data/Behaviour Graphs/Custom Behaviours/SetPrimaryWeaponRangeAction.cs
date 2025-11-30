@@ -3,7 +3,10 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-//no header!!
+// File created: 23/11/2025
+// Author: Samuel Hogan
+// This script will set the PrimaryWeaponRangeSquared blackboard value to be equal to the z size of the primary weapon squared
+//
 // Ver 0.1: 29/11/2025: Felix Turgeon
 // + Replaced calls to nonexistent playerInstanceProperties,
 // however I don't think PrimaryWeaponRangeSquared is properly switched over.
@@ -34,7 +37,7 @@ public partial class SetPrimaryWeaponRangeAction : Action
             WeaponInstance primaryWeapon = (WeaponInstance)playerInstance.playerInventory.slotA.StoredItem();
             if (primaryWeapon != null)
             {
-                PrimaryWeaponRangeSquared.Value = primaryWeapon.myDefinition.weaponRange.sqrMagnitude; // range length is currently radius, not length
+                PrimaryWeaponRangeSquared.Value = primaryWeapon.myDefinition.weaponRange.z * primaryWeapon.myDefinition.weaponRange.z; // range length is currently radius, not length
                 Debug.Log("weapon range set successfully");
                 return Status.Success;
             }
