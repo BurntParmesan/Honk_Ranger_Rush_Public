@@ -104,7 +104,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
         if (enabled)
         {
             //checking if overlapping with inventory slots
-            List<VisualElement> Slots = root.Q("InventoryContainer").Q("InventoryGrid").Children().ToList();
+            List<VisualElement> Slots = root.Q("InventoryGrid").Children().ToList();
             List<VisualElement> overlappingSlots = Slots.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot = FindClosestSlot(overlappingSlots);
             if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)

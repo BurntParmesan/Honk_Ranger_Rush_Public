@@ -20,23 +20,27 @@
 //
 // Ver 0.0.5: 23/10/2025
 // +Added constructor which initializes myDefinition
-
-
 // Ver 0.0.6: 27/10/2025
 // +Added initializer to active attacks, as the entity stats constructor never gets called
+
+// Ver 0.0.7: 08/11/2025: Felix Turgeon
+// +Changed initialization of myDefinition to use instance of scriptable obj.
 using System.Collections.Generic;
+using UnityEngine.VFX;
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
     public HonkObject? honkObject                       { get; set; } = null;
     public HonkInstance(HonkDefinition newDefinition)   
     { 
-        base.myDefinition = newDefinition;
+        //creating new instance of definition, to avoid modifying the actual scriptableObject asset -FT
+        base.myDefinition =HonkDefinition.Instantiate(newDefinition);
         base.entityStats = myDefinition.defaultStats;
         base.entityStats.activeAttacks = new List<DamageData>();
     }
 
     // Inventory
     public Inventory inventory;
+    public VisualEffect hitEffect;
     public virtual void InitInventory() { }
 }

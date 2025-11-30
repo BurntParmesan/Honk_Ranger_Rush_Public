@@ -25,11 +25,20 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
 
+    private Inventory enemyAttacks;
+
     protected override Status OnStart()
     {
         AggressionMeter.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.AggressionMeter;
         Health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
         HomeLocation.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.HomeLocation;
+
+        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+
+        for(int i = 0; i < enemyAttacks.Contents.Count; i++)
+        {
+            (enemyAttacks.Contents[i].StoredItem() as WeaponInstance).UpdateItem();
+        }
 
         return Status.Success;
     }

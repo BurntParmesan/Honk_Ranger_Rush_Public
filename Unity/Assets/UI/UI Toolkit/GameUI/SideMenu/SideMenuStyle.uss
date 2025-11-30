@@ -1,0 +1,202 @@
+:root {
+}
+
+.Inactive {
+    translate: -34% 0;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    transition-property: translate;
+    transition-duration: 0.5s;
+}
+
+.Active {
+    translate: 33% 0;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    transition-property: translate;
+    transition-duration: 0.5s;
+}
+
+.Inactive > #LeftSide {
+    max-width: 0%;
+    transition-property: max-width;
+    transition-duration: 0.5s;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    transition-delay: 0s;
+}
+
+.Active > #LeftSide {
+    max-width: 40%;
+    transition-property: max-width;
+    transition-duration: 0.5s;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    transition-delay: 0.3s;
+}
+
+.Inactive #RightSide > #FrontCover {
+    max-width: 100%;
+    transition-property: max-width;
+    transition-duration: 0.5s;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    transition-delay: 0.25s;
+}
+
+.Active #RightSide > #FrontCover {
+    max-width: 0%;
+    transition-duration: 0.4s;
+    transition-property: max-width;
+    max-height: 100%;
+    min-height: 100%;
+    height: 100%;
+}
+
+#LeftSide > #Page > VisualElement {
+    scale: -1 1;
+    padding-left: 74px;
+    padding-right: 15px;
+}
+
+#Page > VisualElement {
+    padding-top: 41px;
+    padding-left: 29px;
+    padding-right: 67px;
+    padding-bottom: 35px;
+}
+
+.Inactive #Page > VisualElement {
+    display: none;
+}
+
+.Active #Page > VisualElement {
+    display: flex;
+    transition-property: display;
+    transition-delay: 0.7s;
+}
+
+.PageInactive {
+    display: none;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.5s;
+    transition-delay: 0s;
+    visibility: hidden;
+}
+
+.PageActive {
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.5s;
+    transition-delay: 0s;
+    display: flex;
+    visibility: visible;
+}
+
+.TabInactive {
+    translate: 0% 0;
+    transition-property: translate;
+    transition-duration: 0.25s;
+    transition-delay: 0.25s;
+}
+
+.TabActive {
+    translate: 30% 0;
+    transition-property: translate;
+    transition-duration: 0.25s;
+    transition-delay: 0.25s;
+}
+
+.Header {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 32px;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    color: rgb(105, 97, 76);
+}
+
+.SubHeader {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 26px;
+    color: rgb(80, 74, 58);
+}
+
+.ValueText {
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    align-self: flex-end;
+    align-content: auto;
+    justify-content: flex-start;
+    align-items: auto;
+    font-size: 20px;
+    -unity-font-style: normal;
+    color: rgb(29, 27, 21);
+}
+
+Button:focus {
+    background-color: rgba(107, 107, 107, 0.38);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    background-image: url("project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&guid=a6d9cb3961015954c81d962582ad8a14&type=3#texture_UI_Shared_Pencil_Border");
+    -unity-slice-type: tiled;
+    -unity-slice-left: 33;
+    -unity-slice-top: 33;
+    -unity-slice-right: 33;
+    -unity-slice-bottom: 33;
+    -unity-slice-scale: 0.6px;
+    -unity-background-image-tint-color: rgba(43, 37, 37, 0.62);
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
+Button {
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    background-image: url("project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&guid=a6d9cb3961015954c81d962582ad8a14&type=3#texture_UI_Shared_Pencil_Border");
+    -unity-slice-type: tiled;
+    -unity-slice-left: 33;
+    -unity-slice-top: 33;
+    -unity-slice-right: 33;
+    -unity-slice-bottom: 33;
+    -unity-slice-scale: 0.6px;
+    -unity-background-image-tint-color: rgba(84, 84, 84, 0.62);
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
+Button:active {
+    background-color: rgba(107, 107, 107, 0.38);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    background-image: url("project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&guid=a6d9cb3961015954c81d962582ad8a14&type=3#texture_UI_Shared_Pencil_Border");
+    -unity-slice-type: tiled;
+    -unity-slice-left: 33;
+    -unity-slice-top: 33;
+    -unity-slice-right: 33;
+    -unity-slice-bottom: 33;
+    -unity-slice-scale: 0.6px;
+    -unity-background-image-tint-color: rgba(43, 37, 37, 0.62);
+    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.ttf?fileID=12800000&guid=f31f5fb26ceb86a4488a3edcbd5089bc&type=3#Goosette-Regular");
+    font-size: 40px;
+    -unity-font-style: bold;
+}
