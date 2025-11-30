@@ -17,11 +17,10 @@ public class DamageNumberScript : MonoBehaviour
     public TextMeshProUGUI text;
     public float TextVisibilityDuration = 0.5f;
     public Vector3 offset = Vector3.zero;
-
-    private Vector3 startPos;
-    private Vector3 targetPos;
+    public float scaleLimit = 0.02f;
 
     private float visTimer;
+    private float halfDuration;
 
     public void Init(int damage)
     {
@@ -30,14 +29,24 @@ public class DamageNumberScript : MonoBehaviour
 
     private void Start()
     {
-        startPos = text.transform.position;
         visTimer = TextVisibilityDuration;
+        halfDuration = TextVisibilityDuration / 2;
+        transform.localScale = Vector3.zero;
     }
 
     private void Update()
     {
         transform.forward = Camera.main.transform.forward;
-        transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * (1 / TextVisibilityDuration));
+
+
+        if (visTimer <= halfDuration && visTimer > 0.0f)
+        {
+            transform.localScale = Vector3.Lerp(Vector3.zero, Vector3.one * scaleLimit, visTimer);
+        }
+        else
+        {
+            transform.localScale = Vector3.Lerp(Vector3.one * scaleLimit, Vector3.zero, visTimer);
+        }
         visTimer -= Time.deltaTime;
         if (visTimer <= 0.0f)
         {
