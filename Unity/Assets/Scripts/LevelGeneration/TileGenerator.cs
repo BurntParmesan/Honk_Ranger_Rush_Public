@@ -57,9 +57,12 @@ using Spline = UnityEngine.Splines.Spline;
 // -Removed unnessary headers
 //
 // Ver. 0.1
+// 28/11/30: Filipe B
+// BUGFIX for build Version
+// + moved splineInstantiateComponent.Randomize() and splineInstantiateComponent.UpdateInstances() to be the last step to be done for a tile.
 // 25/11/30: Filipe B
 // + PlaceCornerBoundaryCaps uses spline container as the parent when Instantiated
-//
+
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -228,6 +231,15 @@ public class TileGenerator : MonoBehaviour
                 SpawnDecorativeProps(tileBoundaryData);
                 SpawnUniqueObject(tileBoundaryData, forceObjectToSpawn, forceObject);
             }  
+        }
+        foreach (var tile in tileBoundaryDataList)
+        {
+            foreach (var tileBoundaryData in tile)
+            {
+                SplineInstantiate splineInstantiateComponent = tileBoundaryData.tile.GetComponent<SplineInstantiate>();
+                splineInstantiateComponent.Randomize();
+                splineInstantiateComponent.UpdateInstances();
+            }   
         }
     }
     void TransformTile(Vector3 startingPOS)
@@ -1478,8 +1490,6 @@ public class TileGenerator : MonoBehaviour
                     spacing = 1.01f;//maybe set it to 0.1
                 }
                 splineInstantiateComponent.MinSpacing = spacing;
-                splineInstantiateComponent.Randomize();
-                //splineInstantiateComponent.UpdateInstances(); //TODO fix this, does not work in build version
             }
         }
 
