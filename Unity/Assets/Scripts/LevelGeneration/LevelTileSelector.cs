@@ -145,7 +145,7 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, bool noWalls=false)
+    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, STileGeneratorOptions generatorOptions = new STileGeneratorOptions())
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         List<LevelTile> returnTileList = new List<LevelTile>(); 
@@ -169,7 +169,7 @@ public class LevelTileSelector : MonoBehaviour
                     LT.SetSouthSide(ETileJointType.TileToTile);
                     LT.SetEastSide(ETileJointType.TileToTile);
                     LT.SetWestSide(ETileJointType.TileToTile);
-                    if (!noWalls)
+                    if (generatorOptions.SpawnBoundary)
                     {
                         if (x == 0) //left side
                         {
@@ -225,7 +225,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true);//true will make it not spawn any unique objects on the map
+            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true,null,generatorOptions);//true will make it not spawn any unique objects on the map
         }
 
         return returnTileList;

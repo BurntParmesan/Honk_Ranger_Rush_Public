@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2129402839803727784}
   - component: {fileID: 8863070228656966771}
   - component: {fileID: 2168835760247668220}
+  - component: {fileID: -7697822051779471177}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -62,6 +63,10 @@ MonoBehaviour:
     volumeSFX: 0
     volumeGameplay: 0
     highContrastMode: 0
+    inventoryPausesGame: 0
+    autoAttack: 0
+    displayHealthBarNumbers: 0
+    autoAim: 0
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
   tutorialScriptableObjects:
@@ -73,9 +78,13 @@ MonoBehaviour:
   disableTutorials: 0
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 580d850c870aad04a8027b388cc5e1ea, type: 3}
+  Difficulties:
+  - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
+  - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
+  - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
-  DEBUG_LevelTypeForTesting: 2
+  DEBUG_LevelTypeForTesting: 0
 --- !u!114 &3400571695747868228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,3 +453,18 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &-7697822051779471177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28fb5465fa24fc44ca9ac25106582ebd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  DifficultyUpdatedEvent:
+    m_PersistentCalls:
+      m_Calls: []

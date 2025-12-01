@@ -178,6 +178,10 @@ GameObject:
   - component: {fileID: 3497952584051237768}
   - component: {fileID: 940971051511226112}
   - component: {fileID: 5867541434104837017}
+  - component: {fileID: 5245933830810883018}
+  - component: {fileID: 5967151768586389793}
+  - component: {fileID: 2666662243701633244}
+  - component: {fileID: 7600489648136629097}
   m_Layer: 9
   m_Name: RocksWallLeft
   m_TagString: Untagged
@@ -334,6 +338,90 @@ MonoBehaviour:
   m_DeprecatedInstances: []
   m_AutoRefresh: 1
   m_Seed: -785888
+--- !u!65 &5245933830810883018
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435679674757794754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 17.22172, y: 50, z: 32.370506}
+  m_Center: {x: -14.248824, y: 0, z: -1.9472227}
+--- !u!65 &5967151768586389793
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435679674757794754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 17.22172, y: 50, z: 32.370506}
+  m_Center: {x: 14.68, y: 0, z: -1.9472227}
+--- !u!65 &2666662243701633244
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435679674757794754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.3, y: 50, z: 46.62}
+  m_Center: {x: -20.2, y: 0, z: 1.1}
+--- !u!65 &7600489648136629097
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435679674757794754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.3, y: 50, z: 46.62}
+  m_Center: {x: 20.4, y: 0, z: 1.1}
 --- !u!1 &2209649983329878686
 GameObject:
   m_ObjectHideFlags: 0
@@ -764,7 +852,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7397463739266172035}
   m_Layer: 0
-  m_Name: TempTestWater
+  m_Name: Forest_RestRoomBridge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
