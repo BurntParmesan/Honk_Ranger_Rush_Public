@@ -296,19 +296,19 @@ namespace StatList
 
         //Default constructor
         public EntityStats(
-            int startAttackDamage =         PlayerDefaultStats.baseAttackDamage,
-            int startAttackExtraDamage =    PlayerDefaultStats.baseAttackExtraDamage,
-            int startAttackSpeed =          PlayerDefaultStats.baseAttackSpeed,
-            int startCriticalHitChance =    PlayerDefaultStats.baseAttackCritChance,
-            int startDefence =              PlayerDefaultStats.baseDefence,
-            int startHealth =               PlayerDefaultStats.baseHealthMax,
-            int startHealthMax =            PlayerDefaultStats.baseHealthMax,
-            int startHealthExtra =          PlayerDefaultStats.baseHealthExtra,
-            int startHealthRegenRate =      PlayerDefaultStats.baseHealthRegenRate,
-            int startMovementSpeed =        PlayerDefaultStats.baseMovementSpeed,
-            int startStamina =              PlayerDefaultStats.baseStaminaMax,
-            int startStaminaMax =           PlayerDefaultStats.baseStaminaMax,
-            int startStaminaRegenRate =     PlayerDefaultStats.baseStaminaRegenRate
+            int startAttackDamage = PlayerDefaultStats.baseAttackDamage,
+            int startAttackExtraDamage = PlayerDefaultStats.baseAttackExtraDamage,
+            int startAttackSpeed = PlayerDefaultStats.baseAttackSpeed,
+            int startCriticalHitChance = PlayerDefaultStats.baseAttackCritChance,
+            int startDefence = PlayerDefaultStats.baseDefence,
+            int startHealth = PlayerDefaultStats.baseHealthMax,
+            int startHealthMax = PlayerDefaultStats.baseHealthMax,
+            int startHealthExtra = PlayerDefaultStats.baseHealthExtra,
+            int startHealthRegenRate = PlayerDefaultStats.baseHealthRegenRate,
+            int startMovementSpeed = PlayerDefaultStats.baseMovementSpeed,
+            int startStamina = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaMax = PlayerDefaultStats.baseStaminaMax,
+            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate
             )
         {
             attackDamage = startAttackDamage;
@@ -341,33 +341,43 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
-                    //Accounting for entity's defence
-                    int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
-                    int defenderDefence = this.defence;
-
-                    //Zero checking
-                    if (attackerAttack == 0)
+                    if (attack.attackOrigin.weaponHolder != null)
                     {
-                        Debug.Log("Attack was 0? it is now default scalar value");
-                        attackerAttack = scalarDivider;
+
+                        //Accounting for entity's defence
+                        int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                        int defenderDefence = this.defence;
+
+                        //Zero checking
+                        if (attackerAttack == 0)
+                        {
+                            Debug.Log("Attack was 0? it is now default scalar value");
+                            attackerAttack = scalarDivider;
+                        }
+                        if (defenderDefence == 0)
+                        {
+                            Debug.Log("Defence was 0? it is now default scalar value");
+                            defenderDefence = scalarDivider;
+                        }
+
+                        int calculatedDamage = (attackerAttack / defenderDefence);
+
+                        //Crit chance
+                        bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                        if (crit)
+                        {
+                            calculatedDamage *= 3;
+                            Debug.Log(crit);
+                        }
+
+                        this.health = Mathf.Clamp(this.health - attack.attackDamage * calculatedDamage, 0, this.healthMax);
                     }
-                    if (defenderDefence == 0)
+                    else
                     {
-                        Debug.Log("Defence was 0? it is now default scalar value");
-                        defenderDefence = scalarDivider;
+                        Debug.Log("WeaponHolder was null ;-; ");
+                        this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                     }
 
-                    int calculatedDamage = (attackerAttack / defenderDefence);
-
-                    //Crit chance
-                    bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
-                    if (crit)
-                    {
-                        calculatedDamage *= 3;
-                        Debug.Log(crit);
-                    }
-
-                    this.health = Mathf.Clamp(this.health - attack.attackDamage * calculatedDamage, 0, this.healthMax);
                 }
 
                 if (attack.AttackDurationTick())
@@ -376,9 +386,9 @@ namespace StatList
                 }
             }
             //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
-            if(damageToRemove.Count > 0)
+            if (damageToRemove.Count > 0)
             {
-                foreach(DamageData removeMe in damageToRemove)
+                foreach (DamageData removeMe in damageToRemove)
                 {
                     RemoveAttack(removeMe);
                 }
@@ -393,7 +403,7 @@ namespace StatList
                 {
                     activeAttacks.RemoveAt(x);
                     return;
-                }    
+                }
             }
         }
     }
@@ -562,7 +572,7 @@ namespace HonkSettings
         new Vector2(3840, 2160)
     };
     }
-    
+
 
 
     //A struct to store game settings at runtime
@@ -611,14 +621,14 @@ namespace HonkSettings
         [SerializeField] private bool autoAim;
 
         //Public getters and setters
-        [SerializeField]public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
-        [SerializeField]public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
-        [SerializeField]public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
-        [SerializeField]public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
-        [SerializeField]public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
+        [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
+        [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+        [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
         [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
         [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
@@ -644,7 +654,7 @@ namespace HonkSettings
             {
                 return EDisplayMode.Fullscreen;
             }
-            else if(Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
+            else if (Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
             {
                 return EDisplayMode.Borderless;
             }
