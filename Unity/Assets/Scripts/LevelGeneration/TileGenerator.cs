@@ -55,6 +55,11 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.09
 // 28/11/17: Felix Turgeon
 // -Removed unnessary headers
+//
+// Ver. 0.1
+// 25/11/30: Filipe B
+// + PlaceCornerBoundaryCaps uses spline container as the parent when Instantiated
+//
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1488,8 +1493,8 @@ public class TileGenerator : MonoBehaviour
             Vector3 endPOS = spline[^1].Position;
             startPOS = splineContainer.transform.TransformPoint(startPOS);
             endPOS = splineContainer.transform.TransformPoint(endPOS);
-            Instantiate(capPrefab, startPOS, Quaternion.identity, transform);
-            Instantiate(capPrefab, endPOS, Quaternion.identity, transform);
+            Instantiate(capPrefab, startPOS, Quaternion.identity, splineContainer.transform);
+            Instantiate(capPrefab, endPOS, Quaternion.identity, splineContainer.transform);
         }
     }
     [Obsolete("GenerateBoundary is deprecated. Use NewGenerateBoundary instead.")]
