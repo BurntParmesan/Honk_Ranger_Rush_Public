@@ -48,6 +48,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: f7dc49e967ddc2d48b363e2c7df69810, type: 2}
   myAnimator: {fileID: 0}
+  firePosition: {fileID: 0}
+  alpha: 0.5
+  gizmosEnabled: 1
 --- !u!65 &2762476330012661197
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -68,7 +71,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.38, y: 0.77, z: 0.38}
-  m_Center: {x: 0, y: -0.29, z: 0}
+  m_Center: {x: 0, y: 0.42, z: 0}
 --- !u!1001 &3947700673916863839
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -83,7 +86,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 597560dc39f3a364f828fb3d47c4744e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 597560dc39f3a364f828fb3d47c4744e, type: 3}
       propertyPath: m_LocalPosition.z
