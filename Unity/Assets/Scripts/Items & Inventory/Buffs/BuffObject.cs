@@ -78,6 +78,7 @@ public class BuffObjectEditor : ItemObjectEditor
 
     protected virtual void OnEnable()
     {
+        base.OnEnable();
         honkEntityProp = serializedObject.FindProperty("_honkEntity");
     }
 
