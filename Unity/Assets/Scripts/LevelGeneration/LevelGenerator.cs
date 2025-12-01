@@ -184,6 +184,9 @@ using UnityEngine.Splines;
 // Ver. 0.42: 29/11/2025: Filipe Botelho
 // + Added setter for player spawn point for boss level
 // + Added STileGeneratorOptions for more customisation of level tiles
+//
+// Ver. 0.43: 30/11/2025: Samuel Hogan
+// + Fixed a bug where an East side was being set when a West side should have been set
 
 public struct SBranch
 {
@@ -1224,7 +1227,7 @@ public class LevelGenerator : MonoBehaviour
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();  
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         Vector3 playerSpawnPoint = entranceTile.transform.position;
         if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
         {
@@ -1240,7 +1243,7 @@ public class LevelGenerator : MonoBehaviour
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
-        
+
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
@@ -1265,7 +1268,7 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         m_terrainGenerator.yTerrainPOS = -1.42f;
-        level.terrain=m_terrainGenerator.Init(currentBiome, currentLevelType);
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
 
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3, 2);
@@ -1507,7 +1510,7 @@ public class LevelGenerator : MonoBehaviour
         m_maxTileCount = (uint)(((float)m_maxTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
 
         m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
-        m_maxBranchCount = (uint)(((float)m_maxBranchCount) *  GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+        m_maxBranchCount = (uint)(((float)m_maxBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
 
         m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
         m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
@@ -1638,40 +1641,52 @@ public class LevelGenerator : MonoBehaviour
                 newTile.SetTileType(ETileType.Room);
 
                 // set joint types as needed
-                if (newTile.GetNorthSide() == ETileJointType.None)
+                if (newTile.GetNorthSide() == ETileJointType.None/* || newTile.GetNorthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetNorthSide(ETileJointType.RoomToRoom);
                     if (y == roomTopRight.y)
                     {
                         // tile is on top of room
                         newTile.SetNorthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetNorthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetEastSide() == ETileJointType.None)
+                if (newTile.GetEastSide() == ETileJointType.None /*|| newTile.GetEastSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetEastSide(ETileJointType.RoomToRoom);
                     if (x == roomTopRight.x)
                     {
                         // tile is on far right of room
                         newTile.SetEastSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetEastSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetSouthSide() == ETileJointType.None)
+                if (newTile.GetSouthSide() == ETileJointType.None/* || newTile.GetSouthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetSouthSide(ETileJointType.RoomToRoom);
                     if (y == roomBottomLeft.y)
                     {
                         // tile is on bottom of room
                         newTile.SetSouthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetSouthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetWestSide() == ETileJointType.None)
+                if (newTile.GetWestSide() == ETileJointType.None /*|| newTile.GetWestSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetWestSide(ETileJointType.RoomToRoom);
                     if (x == roomBottomLeft.x)
                     {
                         // tile is on far left of room
                         newTile.SetWestSide(ETileJointType.None);
+                    }
+                    else
+                    {
+                        newTile.SetWestSide(ETileJointType.RoomToRoom);
                     }
                 }
 
@@ -1819,7 +1834,7 @@ public class LevelGenerator : MonoBehaviour
                     if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
-                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToRoom);
                     }
                     else
                     {
