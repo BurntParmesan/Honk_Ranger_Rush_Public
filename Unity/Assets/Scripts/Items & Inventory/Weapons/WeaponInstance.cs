@@ -122,6 +122,8 @@ public class WeaponInstance : ItemInstance
     EWeaponState weaponState;
     GameObject weaponTarget;
 
+    public Hand myHand = null;
+
     public DamageData DamageData;
 
     //////////////////////////////////////////////////////////
@@ -315,12 +317,23 @@ public class WeaponInstance : ItemInstance
     {
         Collider[] hitObject = null;
 
-        //Calculate the origin of the attack hitbox
-        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
-            (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        Vector3 attackPoint;
 
-        //Check for the attack
-        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
+        //Calculate the origin of the attack hitbox
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position +
+                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+        else
+        {
+            attackPoint = myHand.transform.position +
+                (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+            //Check for the attack
+            hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
 
         //Draw debug if needed
         if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
