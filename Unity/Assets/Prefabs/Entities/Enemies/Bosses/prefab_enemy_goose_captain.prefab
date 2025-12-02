@@ -62,10 +62,55 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 392676affdc8fc4488afc840ce8006c6, type: 2}
     - target: {fileID: 919132149155446097, guid: 8b27f9412fbd36846aa9a9f95cf714fe, type: 3}
       propertyPath: m_Name
-      value: GooseCaptain
+      value: prefab_enemy_goose_captain
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b27f9412fbd36846aa9a9f95cf714fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -241989169886491784}
   m_SourcePrefab: {fileID: 100100000, guid: 8b27f9412fbd36846aa9a9f95cf714fe, type: 3}
+--- !u!1 &4809742694078404546 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8b27f9412fbd36846aa9a9f95cf714fe, type: 3}
+  m_PrefabInstance: {fileID: 5656181033408653971}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-241989169886491784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4809742694078404546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Graph: {fileID: -7084761519422618778, guid: b59339bafbd27774ea6da6bfbb5e987b, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 2852172321841479682
+  - rid: 2852172321841479767
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 2852172321841479682
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 4809742694078404546}
+    - rid: 2852172321841479767
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 18358788549881811524
+          m_Value1: 8228519350390061178
+        Name: Hands
+        m_Value: []

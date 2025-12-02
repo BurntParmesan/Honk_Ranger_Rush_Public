@@ -17,19 +17,21 @@ MonoBehaviour:
   prefab: {fileID: 4738844293792525907, guid: 9481d454bd1a03346826837ad7229251, type: 3}
   itemDescription: Nada!
   isStackable: 0
-  weaponRangeType: 0
-  rangeLength: 0
-  damagePerHit: 0
-  attackIntervalLength: 0
+  weaponType: 1
+  weaponRange: {x: 3, y: 3, z: 3}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 0, y: 0, z: 0}
+  attackDamage: 5
+  attackIntervalTime: 0
   attackDuration: 0
-  cooldown: 0
-  duration: 0
-  switchingDelay: 0
-  knockBack: 0
-  canParry: 0
-  canBlock: 0
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
   interuptsAnimations: 0
-  ammoPrefab: {fileID: 0}
-  equipedPosition: {x: 0, y: 0, z: 0}
-  equipedRotation: {x: 0, y: 0, z: 0}
-  equipedScale: {x: 1, y: 1, z: 1}
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1
