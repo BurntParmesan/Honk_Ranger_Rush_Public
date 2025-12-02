@@ -146,7 +146,8 @@ public class TerrainGenerator : MonoBehaviour
     List<Material> skyboxMatList = new List<Material>();
     GameObject[] parallaxSkyboxList;
     GameObject[] parallaxBGList;
-
+    //HonkGPUInstancing honkGPUInstancing;
+    List<GameObject> shrubToRenderList = new List<GameObject>();
     Material mainSkyboxMat;
     ENodeType currentLevelType;
     Level currentLevel;
@@ -174,6 +175,7 @@ public class TerrainGenerator : MonoBehaviour
             return null;
         }
         terrainLayerList.Clear();
+        shrubToRenderList.Clear();
         terrainLayerList.AddRange(data.terrainLayersData);
         hillMultiplier = data.hillMultiplier;
         hillSlopes = data.hillSlopes;
@@ -448,7 +450,8 @@ public class TerrainGenerator : MonoBehaviour
 
             }
         }
-
+        currentLevel.honkGPUInstancing.objectToRenderList = (shrubToRenderList);
+       
         terrainData.SetTreeInstances(treeInstanceList.ToArray(), true);
         CreateCriticalPathRoad(ref splatmapData, proceduralData);
         terrainData.SetAlphamaps(0, 0, splatmapData);
@@ -844,7 +847,7 @@ public class TerrainGenerator : MonoBehaviour
         );
 
         CheckForbinddenZone(terrainPointWorldPosition, boundaryShrubberyStart, ref inTheRadius, ref inTheZone);
-
+        
         if (inTheRadius && !inTheZone)
         {
 
@@ -875,12 +878,17 @@ public class TerrainGenerator : MonoBehaviour
                     terrainPointWorldPosition.y = height + yTerrainPOS;//offset
                     terrainPointWorldPosition.x += Random.Range(-x - .5f, x + .5f);
                     terrainPointWorldPosition.z += Random.Range(-z - .5f, z + .5f);
-                    GameObject envObject = Instantiate(shrubberyDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryShrubberyTerrainObjectContainer.transform);
+                    GameObject envObject=Instantiate(shrubberyDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryShrubberyTerrainObjectContainer.transform);
+                    //envObject = shrubberyDataToUse.enviromentPrefab.gameObject;
+                    //envObject.transform.SetParent(boundaryShrubberyTerrainObjectContainer.transform);
+                    //envObject.transform.position = terrainPointWorldPosition;
                     envObject.transform.localScale = Vector3.one * Random.Range(shrubberyDataToUse.minScale, shrubberyDataToUse.maxScale);
                     envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+                    
+                    shrubToRenderList.Add(envObject);
                 }
             }
-
+            
 
         }
     }

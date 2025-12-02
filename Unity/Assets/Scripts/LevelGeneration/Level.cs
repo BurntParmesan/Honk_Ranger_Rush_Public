@@ -86,9 +86,15 @@ public class Level : MonoBehaviour
     public Terrain terrain { get; set; }
 
     Vector3 playerSpawnPoint;
-
+    [HideInInspector]
+    public HonkGPUInstancing honkGPUInstancing { get; set; }
+    private void Awake()
+    {
+        honkGPUInstancing = GetComponent<HonkGPUInstancing>();
+    }
     public void InitializeLevel(int tileCount)
     {
+        
         //Tiles = new LevelTile[tileCount];
         Tiles = new List<LevelTile>();
         TileSpaceCacheRootSize = (tileCount + 2) * 2;
