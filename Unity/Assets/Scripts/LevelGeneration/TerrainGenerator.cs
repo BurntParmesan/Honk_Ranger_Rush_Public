@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -45,6 +46,10 @@ using Random = UnityEngine.Random;
 // + added snowfall prefab for tundra levels
 // - removed deprecated code
 // + added terrainData.treeInstances = new TreeInstance[0] to clear existing trees on terrain
+//
+// Ver. 0.1
+// 25/12/01: Filipe B
+// + GenerateSkybox(), GenerateParallaxBG()
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -131,14 +136,18 @@ public class TerrainGenerator : MonoBehaviour
     [SerializeField] GameObject SnowFallPrefab;
     [SerializeField] STerrainData initialTerrainData = new STerrainData();
     [SerializeField] List<STerrainData> terrainDataList = new List<STerrainData>();
-    //Dictionary<ENodeType, Terrain> terrainDictionary = new Dictionary<ENodeType, Terrain>();
     List<STerrainLayerData> terrainLayerList = new List<STerrainLayerData>();
     List<STerrainEnviroment> enviromentDataList = new List<STerrainEnviroment>();
     List<STerrainUniqueEnviroment> uniqueEnviromentList = new List<STerrainUniqueEnviroment>();
     List<SDecorativeProps> decorativePropsList = new List<SDecorativeProps>();
     List<STerrainEnviroment> boundaryShrubberyDataList = new List<STerrainEnviroment>();
     List<STileArea> forbiddenZoneList = new List<STileArea>();
+    List<Material> parallaxBGMatList = new List<Material>();
+    List<Material> skyboxMatList = new List<Material>();
+    GameObject[] parallaxSkyboxList;
+    GameObject[] parallaxBGList;
 
+    Material mainSkyboxMat;
     ENodeType currentLevelType;
     Level currentLevel;
     SBranch currentCriticalPath;
@@ -175,6 +184,9 @@ public class TerrainGenerator : MonoBehaviour
         decorativePropsList = data.decorativePropsData;
         decorativePropsDensity = data.decorativePropsDensity;
         boundaryShrubberyDataList = data.boundaryShrubberyData;
+        mainSkyboxMat = data.MainSkyboxMat;
+        parallaxBGMatList = data.ParallaxBGMats;
+        skyboxMatList = data.SkyboxMats;
         foreach (var terrainType in terrainDataList)
         {
             Terrain terrainToInsert;
@@ -193,7 +205,9 @@ public class TerrainGenerator : MonoBehaviour
         currentLevelType = nodeType;
         currentLevel = level;
         currentCriticalPath = criticalPath;
-        //initialTerrainLoaded = false;//TESTING
+        parallaxSkyboxList = GameObject.FindGameObjectsWithTag("ParallaxSkybox");
+        parallaxBGList = GameObject.FindGameObjectsWithTag("ParallaxBG");
+        DisableSkybox();
         if (loadTerrain)
         {
             ChooseProcedureForLevelType();
@@ -285,14 +299,18 @@ public class TerrainGenerator : MonoBehaviour
             case ENodeType.Goosed:
                 LoadTerrain();
                 ProceduralLevelTerrainGenerator();
+                GenerateSkybox();
+                GenerateParallaxBG();
                 break;
             case ENodeType.Rest:
                 LoadTerrain();
                 LoadTerrainTextures();
+                GenerateSkybox();
                 break;
             case ENodeType.Boss:
                 LoadTerrain();
                 LoadTerrainTextures();
+                GenerateSkybox();
                 break;
             case ENodeType.Closed:
                 break;
@@ -1008,6 +1026,64 @@ public class TerrainGenerator : MonoBehaviour
                     }
                 }
             }
+        }
+    }
+    void GenerateParallaxBG()
+    {
+        if (parallaxBGMatList == null || parallaxBGMatList.Count <= 0)
+        {
+            foreach (var bg in parallaxBGList)
+            {
+                bg.SetActive(false);
+            }
+        }
+        else
+        {
+            int matIndex = 0;
+            foreach (var bg in parallaxBGList)
+            {
+                bg.SetActive(true);
+                bg.GetComponent<MeshRenderer>().material = parallaxBGMatList[matIndex];
+                matIndex = (matIndex < parallaxBGMatList.Count() - 1) ? matIndex + 1 : 0;
+            }
+        }
+    }
+    void GenerateSkybox()
+    {
+        GameObject theSky = FindAnyObjectByType<SkyboxManager>().gameObject;
+        if (theSky)
+        {
+            theSky.GetComponent<MeshRenderer>().material = mainSkyboxMat;
+        }
+        if (skyboxMatList == null || skyboxMatList.Count <= 0)
+        {
+            foreach (var skyStuff in parallaxSkyboxList)
+            {
+                skyStuff.SetActive(false);
+            }
+        }
+        else
+        {
+            int matIndex = 0;
+            foreach (var skyStuff in parallaxSkyboxList)
+            {
+                skyStuff.SetActive(true);
+                skyStuff.GetComponent<MeshRenderer>().material = skyboxMatList[matIndex];
+                matIndex = (matIndex < skyboxMatList.Count() - 1) ? matIndex + 1 : 0;
+            }
+        }
+    }
+    void DisableSkybox()
+    {
+        
+        foreach (var skyStuff in parallaxSkyboxList)
+        {
+            skyStuff.SetActive(false);
+        }
+        
+        foreach (var bg in parallaxBGList)
+        {
+            bg.SetActive(false);
         }
     }
 }
