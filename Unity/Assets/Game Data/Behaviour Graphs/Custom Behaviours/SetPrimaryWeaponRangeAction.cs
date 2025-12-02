@@ -37,7 +37,7 @@ public partial class SetPrimaryWeaponRangeAction : Action
             WeaponInstance primaryWeapon = (WeaponInstance)playerInstance.playerInventory.slotA.StoredItem();
             if (primaryWeapon != null)
             {
-                PrimaryWeaponRangeSquared.Value = primaryWeapon.myDefinition.weaponRange.z * primaryWeapon.myDefinition.weaponRange.z; // range length is currently radius, not length
+                PrimaryWeaponRangeSquared.Value = primaryWeapon.myDefinition.weaponRange.z * primaryWeapon.myDefinition.weaponRange.z;
                 //Debug.Log("weapon range set successfully");
                 return Status.Success;
             }

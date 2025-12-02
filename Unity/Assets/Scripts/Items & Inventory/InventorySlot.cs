@@ -182,6 +182,7 @@ public class InventorySlot
             {
                 WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
                 equippedWeapon.weaponHolder = myHand.honkEntity;
+                equippedWeapon.myHand = myHand;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)
                 {

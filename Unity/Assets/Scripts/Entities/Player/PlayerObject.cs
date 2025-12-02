@@ -635,9 +635,35 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
             return;
 
+        UseSlotA();
+
+        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
+        {
+            playerUI.OnSlotA(context);
+        }
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        if (!playerUI)
+            return;
+      
+        playerUI.OnSlotA(context);
+    }
+
+    public void UseSlotA(bool OnlyIfHit = false)// DO NOT CALL THIS FUNCTION TO ATTACK WHEN USING A BUTTON
+    {
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
+
+                if(OnlyIfHit)
+                {
+
+
+
+                }
+
+
+
                 int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
 
                 (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
@@ -656,18 +682,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             case ItemsGeneric.EItemType.None:
                 break;
         }
-
-        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
-        {
-            playerUI.OnSlotA(context);
-        }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
-
-        if (!playerUI)
-            return;
-      
-        playerUI.OnSlotA(context);
     }
+
 
 
     public void OnSlotAForceUse(/*InputAction.CallbackContext context*/) // this function forces the attack to be used and does not require a button to be pressed

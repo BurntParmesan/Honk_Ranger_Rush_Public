@@ -29,13 +29,31 @@ public partial class SetDistanceSquaredAction : Action
         {
             return Status.Failure;
         }
-        float distSquared = (Self.Value.transform.position - Target.Value.transform.position).sqrMagnitude;
+        float distSquared = (Self.Value.transform.position - Target.Value.transform.position)/*.magnitude;*/.sqrMagnitude;
         distSquared -= (targetBox.size.x / 2.0f) * (targetBox.size.z / 2.0f);
+
+        //distSquared -= (targetBox.size.z / 2.0f);// * (targetBox.size.z / 2.0f);
 
         float targetX = targetBox.size.x;
         float targetY = targetBox.size.y;
         float targetZ = targetBox.size.z;
 
+
+        if (Target.Value.GetComponent<iamabear>())
+        {
+            int bp = 1;
+            bp++;
+        }
+        if(Target.Value.GetComponent<iamaporcupine>())
+        {
+            int bp = 1;
+            bp++;
+        }
+        if(Target.Value.GetComponent<iamarabbit>())
+        {
+            int bp = 1;
+            bp++;
+        }
 
         DistanceToTargetSquared.Value = distSquared;
         return Status.Success;
