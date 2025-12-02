@@ -24,6 +24,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<int> AggressionMeter;
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
+    [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
 
     private Inventory enemyAttacks;
 
@@ -39,6 +40,17 @@ public partial class UpdateEnemyAction : Action
         {
             (enemyAttacks.Contents[i].StoredItem() as WeaponInstance).UpdateItem();
         }
+
+        if(WeaponCooldown > 0)
+        {
+            WeaponCooldown.Value -= Time.deltaTime;
+            if(WeaponCooldown.Value < 0)
+            {
+                WeaponCooldown.Value = 0;
+            }
+
+        }
+        
 
         return Status.Success;
     }
