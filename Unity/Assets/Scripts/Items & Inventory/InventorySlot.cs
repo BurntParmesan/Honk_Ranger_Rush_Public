@@ -177,6 +177,7 @@ public class InventorySlot
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            
 
             if (itemInstance.itemType == EItemType.Weapon)
             {
@@ -188,6 +189,8 @@ public class InventorySlot
                     Debug.LogWarning("WeaponHolder was null a second time!");
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
+
+                equippedWeapon.RegenerateDamageData();
             }
         }
     }

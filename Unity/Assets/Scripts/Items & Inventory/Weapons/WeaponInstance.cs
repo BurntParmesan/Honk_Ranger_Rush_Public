@@ -139,6 +139,16 @@ public class WeaponInstance : ItemInstance
         Init(weaponDefinition);
     }
 
+    /* Function to regenerate damageData */
+    public void RegenerateDamageData()
+    {
+        Debug.Log("pre-regen WEAPONHOLDER for "+this.myDefinition.name+" is "+weaponHolder.ToString()+" in INSTANCE, "+this.DamageData.attackOrigin.weaponHolder.ToString()+" in DAMAGEDATA");
+        DamageData = new DamageData(this);
+        Debug.Log("post-regen WEAPONHOLDER for "+this.myDefinition.name+" is "+weaponHolder.ToString()+" in INSTANCE, "+this.DamageData.attackOrigin.weaponHolder.ToString()+" in DAMAGEDATA");
+
+        int b = 1;
+    }
+
     /* Initialize the weapon using the provided definition
     * -Call base class constructors/inits
     * -Create damage data
@@ -147,7 +157,6 @@ public class WeaponInstance : ItemInstance
     {
         base.Init(weaponDefinition);
 
-        DamageData = new DamageData(this);
         weaponState = EWeaponState.Resting;
 
         equipTimer = 0;
@@ -165,7 +174,7 @@ public class WeaponInstance : ItemInstance
         if (weaponHolder == null)
         {
             weaponState = EWeaponState.Unknown;
-            Debug.LogWarning("WeaponHolder is null!");
+            Debug.LogAssertion("WeaponHolder is null!");
             return;
         }
 
@@ -329,6 +338,8 @@ public class WeaponInstance : ItemInstance
             if (hit.gameObject == weaponHolder.honkObject.gameObject)
                 continue;
 
+            if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
+
             hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
         }
     }
@@ -340,7 +351,7 @@ public class WeaponInstance : ItemInstance
     
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
-     * -Get the position of the weapon holder           */1
+     * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
         RangedProjectile firedProjectile = GameObject.Instantiate(
@@ -357,6 +368,8 @@ public class WeaponInstance : ItemInstance
     {
         WeaponObject newWeaponObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<WeaponObject>();
 
+        this.RegenerateDamageData();
+
         newWeaponObject.Init(this);
 
         newWeaponObject.honkEntity = this;
@@ -364,7 +377,7 @@ public class WeaponInstance : ItemInstance
 
         this.DamageData.attackOrigin.honkObject = newWeaponObject;
 
-        return newWeaponObject;
+        return newWeaponObject as ItemObject;
     }
 
     /* Utility function to draw the debug bounds of the attack */

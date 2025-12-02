@@ -227,69 +227,45 @@ namespace StatList
     [System.Serializable]
     public class EntityStats
     {
-        [SerializeField]
-        private int _attackDamage;
-        [SerializeField]
-        private int _attackExtraDamage;
-        [SerializeField]
-        private int _attackSpeed;
-        [SerializeField]
-        private int _attackCriticalHitChance;
-        [SerializeField]
-        private int _defence;
-        [SerializeField]
-        private int _health;
-        [SerializeField]
-        private int _healthMax;
-        [SerializeField]
-        private int _healthExtra;
-        [SerializeField]
-        private int _healthRegenRate;
-        [SerializeField]
-        private int _movementSpeed;
-        [SerializeField]
-        private int _stamina;
-        [SerializeField]
-        private int _staminaMax;
-        [SerializeField]
-        private int _staminaRegenRate;
+
+        //Stat backing fields
+        [SerializeField] private int _attackDamage;
+        [SerializeField] private int _attackExtraDamage;
+        [SerializeField] private int _attackSpeed;
+        [SerializeField] private int _attackCriticalHitChance;
+        [SerializeField] private int _defence;
+        [SerializeField] private int _health;
+        [SerializeField] private int _healthMax;
+        [SerializeField] private int _healthExtra;
+        [SerializeField] private int _healthRegenRate;
+        [SerializeField] private int _movementSpeed;
+        [SerializeField] private int _stamina;
+        [SerializeField] private int _staminaMax;
+        [SerializeField] private int _staminaRegenRate;
 
         //Stats
-        [SerializeField]
-        public int attackDamage { get { return _attackDamage; } set { _attackDamage = value; } }                        //The player's damage multiplier in game
-        [SerializeField]
-        public int attackExtraDamage { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }              //The player's extra damage on top of base damage at runtime
-        [SerializeField]
-        public int attackSpeed { get { return _attackSpeed; } set { _attackSpeed = value; } }                          //Scalar for how fast the player's attacks happen
-        [SerializeField]
-        public int attackCriticalHitChance { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }  //Chance out of 100 the player will score a critical hit
-        [SerializeField]
-        public int defence { get { return _defence; } set { _defence = value; } }                                  //The player's defense multiplier in game
-        [SerializeField]
-        public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }               //The player's current health in game
-        [SerializeField]
-        public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                              //The player's maximum health at runtime
-        [SerializeField]
-        public int healthExtra { get { return _healthExtra; } set { _healthExtra = value; } }                          //The player's extra health on top of base health at runtime
-        [SerializeField]
-        public int healthRegenRate { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                  //How fast the player's health regenerates in game
-        [SerializeField]
-        public int movementSpeed { get { return _movementSpeed; } set { _movementSpeed = value; } }                      //The player's speed multiplier in game
-        [SerializeField]
-        public int stamina { get { return _stamina; } set { _stamina = value; } }                                  //The player's current stamina in game
-        [SerializeField]
-        public int staminaMax { get { return _staminaMax; } set { _staminaMax = value; } }                            //The player's maximum stamina at runtime
-        [SerializeField]
-        public int staminaRegenRate { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                //How fast the player's stamina regernates in game
+        [SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
+        [SerializeField] public int attackExtraDamage        { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }                      //The player's extra damage on top of base damage at runtime
+        [SerializeField] public int attackSpeed              { get { return _attackSpeed; } set { _attackSpeed = value; } }                                  //Scalar for how fast the player's attacks happen
+        [SerializeField] public int attackCriticalHitChance  { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }          //Chance out of 100 the player will score a critical hit
+        [SerializeField] public int defence                  { get { return _defence; } set { _defence = value; } }                                          //The player's defense multiplier in game
+        [SerializeField] public int health                   { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }  //The player's current health in game
+        [SerializeField] public int healthMax                { get { return _healthMax; } set { _healthMax = value; } }                                      //The player's maximum health at runtime
+        [SerializeField] public int healthExtra              { get { return _healthExtra; } set { _healthExtra = value; } }                                  //The player's extra health on top of base health at runtime
+        [SerializeField] public int healthRegenRate          { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                          //How fast the player's health regenerates in game
+        [SerializeField] public int movementSpeed            { get { return _movementSpeed; } set { _movementSpeed = value; } }                              //The player's speed multiplier in game
+        [SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
+        [SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
+        [SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
 
         //Stat Calculation Values
-        private const int scalarDivider = 100; //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
-        private const int healthRegenBase = 1; //Value added to health after every x amount of seconds
-        private const int staminaRegenBase = 20; //Value added to Stamina after every x amount of seconds
+        private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
+        private const int healthRegenBase = 1;              //Value added to health after every x amount of seconds
+        private const int staminaRegenBase = 20;            //Value added to Stamina after every x amount of seconds
 
-        public int ScalarDivider { get { return scalarDivider; } }
-        public int HealthRegenBase { get { return healthRegenBase; } }
-        public int StaminaRegenBase { get { return staminaRegenBase; } }
+        public int ScalarDivider                            { get { return scalarDivider; } }
+        public int HealthRegenBase                          { get { return healthRegenBase; } }
+        public int StaminaRegenBase                         { get { return staminaRegenBase; } }
 
         //Other variables for entities to keep track of
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
@@ -328,8 +304,6 @@ namespace StatList
             activeAttacks = new List<DamageData>();
         }
 
-
-
         //Updates the damage data. Called by owner on Update()
         public void UpdateDamageData()
         {
@@ -341,6 +315,12 @@ namespace StatList
             {
                 if (attack.AttackIntervalTick())
                 {
+                    if (attack.attackOrigin.weaponHolder == null)
+                    {
+                        damageToRemove.Add(attack);
+                        return;
+                    }
+
                     //Accounting for entity's defence
                     int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                     int defenderDefence = this.defence;
@@ -423,17 +403,17 @@ namespace StatList
     }
     public static class PlayerDefaultStats
     {
-        public const int baseAttackDamage = 100;        //Scalar for the player's base damage at a baseline of 100%
-        public const int baseAttackExtraDamage = 0;     //The player's extra damage on top of base damage as a full number
-        public const int baseAttackSpeed = 100;         //Scalar for the player's attack speed at a baseline of 100%
-        public const int baseAttackCritChance = 30;     //Chance out of 100% that the player will land a critical hit
-        public const int baseDefence = 100;             //Scalar for the player's base defense at a baseline of 100%
-        public const int baseHealthMax = 100;           //Scalar for the player's maximum health at a baseline of 100%
-        public const int baseHealthExtra = 0;           //The player's extra health on top of base health as a full number
-        public const int baseHealthRegenRate = 100;     //Scalar for the speed at which the player's health regenerates at a baseline of 100%
-        public const int baseMovementSpeed = 100;       //Scalar for the player's movement speed at a baseline of 100%
-        public const int baseStaminaMax = 100;          //The player's maximum stamina at runtime
-        public const int baseStaminaRegenRate = 100;    //Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+        public const int baseAttackDamage = 100;            //Scalar for the player's base damage at a baseline of 100%
+        public const int baseAttackExtraDamage = 0;         //The player's extra damage on top of base damage as a full number
+        public const int baseAttackSpeed = 100;             //Scalar for the player's attack speed at a baseline of 100%
+        public const int baseAttackCritChance = 30;         //Chance out of 100% that the player will land a critical hit
+        public const int baseDefence = 100;                 //Scalar for the player's base defense at a baseline of 100%
+        public const int baseHealthMax = 100;               //Scalar for the player's maximum health at a baseline of 100%
+        public const int baseHealthExtra = 0;               //The player's extra health on top of base health as a full number
+        public const int baseHealthRegenRate = 100;         //Scalar for the speed at which the player's health regenerates at a baseline of 100%
+        public const int baseMovementSpeed = 100;           //Scalar for the player's movement speed at a baseline of 100%
+        public const int baseStaminaMax = 100;              //The player's maximum stamina at runtime
+        public const int baseStaminaRegenRate = 100;        //Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
     }
 
     [System.Serializable]
@@ -611,19 +591,19 @@ namespace HonkSettings
         [SerializeField] private bool autoAim;
 
         //Public getters and setters
-        [SerializeField]public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
-        [SerializeField]public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
-        [SerializeField]public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
-        [SerializeField]public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
-        [SerializeField]public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField]public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
-        [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
-        [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
-        [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
-        [SerializeField] public bool DisplayHealthBarNumbers { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true; } }
-        [SerializeField] public bool AutoAim { get { return autoAim; } set { autoAim = value; settingsChanged = true; } }
+        [SerializeField] public Vector2 DisplayResolution                   { get { return displayResolution; }         set { displayResolution = value; settingsChanged = true;                        } }
+        [SerializeField] public EDisplayMode DisplayMode                    { get { return displayMode; }               set { displayMode = value; settingsChanged = true;                              } }
+        [SerializeField] public EColourBlindnessMode ColourBlindnessMode    { get { return colourBlindnessMode; }       set { colourBlindnessMode = value; settingsChanged = true;                      } }
+        [SerializeField] public float CameraFOV                             { get { return cameraFOV; }                 set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true;   } }
+        [SerializeField] public float VolumeMaster                          { get { return volumeMaster; }              set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;    } }
+        [SerializeField] public float VolumeMusic                           { get { return volumeMusic; }               set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;     } }
+        [SerializeField] public float VolumeSFX                             { get { return volumeSFX; }                 set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;       } }
+        [SerializeField] public float VolumeGameplay                        { get { return volumeGameplay; }            set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;  } }
+        [SerializeField] public bool HighContrastMode                       { get { return highContrastMode; }          set { highContrastMode = value; settingsChanged = true;                         } }
+        [SerializeField] public bool InventoryPausesGame                    { get { return inventoryPausesGame; }       set { inventoryPausesGame = value; settingsChanged = true;                      } }
+        [SerializeField] public bool AutoAttack                             { get { return autoAttack; }                set { autoAttack = value; settingsChanged = true;                               } }
+        [SerializeField] public bool DisplayHealthBarNumbers                { get { return displayHealthBarNumbers; }   set { displayHealthBarNumbers = value; settingsChanged = true;                  } }
+        [SerializeField] public bool AutoAim                                { get { return autoAim; }                   set { autoAim = value; settingsChanged = true;                                  } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
