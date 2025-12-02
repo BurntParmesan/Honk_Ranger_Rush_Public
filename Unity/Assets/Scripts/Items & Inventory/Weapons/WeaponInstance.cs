@@ -111,7 +111,7 @@ public class WeaponInstance : ItemInstance
     ///                     Variables                      ///
     //////////////////////////////////////////////////////////
     //Owner
-    public HonkInstance weaponHolder;
+    public HonkInstance? weaponHolder = null;
 
     //Timing Data
     float chargeTimer;
@@ -156,7 +156,7 @@ public class WeaponInstance : ItemInstance
     * -Create damage data
     * -Set runtime state machine variables to their default values  */
     public void Init(WeaponDefinition weaponDefinition)
-    {
+    {   
         base.Init(weaponDefinition);
 
         weaponState = EWeaponState.Resting;
@@ -173,6 +173,9 @@ public class WeaponInstance : ItemInstance
      * -Advance states when appropriate                                 */
     override public void UpdateItem()
     {
+        if (isDropped)
+            return;
+
         if (weaponHolder == null)
         {
             weaponState = EWeaponState.Unknown;
@@ -247,6 +250,15 @@ public class WeaponInstance : ItemInstance
      * -Skip charge and cooldown timers when appropriate        */
     void SetState(EWeaponState newState)
     {
+        if (isDropped)
+            return;
+
+        if (weaponHolder == null)
+        {
+            Debug.LogError("SetState used while weaponHolder is null");
+            return;
+        }
+
         if (weaponState == newState)
             return;
 
@@ -295,7 +307,14 @@ public class WeaponInstance : ItemInstance
      * -Make sure that we're not setting the state to charging while already attacking  */
     public override void Use(GameObject target = null)
     {
-        //if (weaponState == EWeaponState.Cooling) Debug.LogAssertion("weesa coolin'");
+        if (isDropped)
+            return;
+
+        if (weaponHolder == null)
+        {
+            Debug.LogError("WeaponInstance used when weaponHolder is null");
+            return;
+        }
 
         if (weaponState == EWeaponState.Attacking)
             return;
@@ -377,18 +396,19 @@ public class WeaponInstance : ItemInstance
     }
 
     /* Drop this item into the world */
-    override public ItemObject Spawn()
+    override public ItemObject Spawn(bool dropped = true)
     {
         WeaponObject newWeaponObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<WeaponObject>();
 
-        this.RegenerateDamageData();
+        if (dropped)
+            this.RegenerateDamageData();
 
         newWeaponObject.Init(this);
 
         newWeaponObject.honkEntity = this;
         this.honkObject = newWeaponObject;
 
-        this.DamageData.attackOrigin.honkObject = newWeaponObject;
+        this.DamageData.attackOrigin = newWeaponObject.honkEntity;
 
         return newWeaponObject as ItemObject;
     }

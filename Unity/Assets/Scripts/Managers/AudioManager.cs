@@ -94,25 +94,25 @@ public class AudioManager : MonoBehaviour
     {
         source.volume = Mathf.Lerp(0.0f, maxVolume, pct);
     }
-    public void PlaySoundEffect(HonkSound audio, AudioSource otherSource = null, float volume = 1)
+    public void PlaySoundEffect(HonkSound audio, AudioSource audioSource = null, float volume = 1)
     {
         Debug.Log("Start Sound Efffect");
         // First check if an audio source was passed into the function. If not, use the default source.
-        if (!otherSource)
+        if (!audioSource)
         {
-            otherSource = sfxSource;
+            audioSource = sfxSource;
             Debug.Log("Using Default Audio Source");
         }
         // Play the sound effect
-        otherSource.enabled = true;
-        otherSource.volume = volume;
+        audioSource.enabled = true;
+        audioSource.volume = volume;
         sfxFadeState = EFadeState.Playing;
-        otherSource.clip = audio.AudioClip;
-        otherSource.Play();
+        audioSource.clip = audio.audioClip;
+        audioSource.Play();
         Debug.Log("Played Sound Effect");
     }
 
-    public void PlaySoundEffect(EAudioType audioType, AudioSource otherSource = null, float volume = 1, bool fadeIn = false)
+    public void PlaySoundEffect(EAudioType audioType, AudioSource audioSource = null, float volume = 1, bool fadeIn = false)
     {
         HonkSound audio = LookupAudio(audioType, sfxList);
         if (audio)
@@ -121,7 +121,7 @@ public class AudioManager : MonoBehaviour
             {
                 sfxFadeState = EFadeState.FadeIn;
             }
-            PlaySoundEffect(audio, otherSource, volume * audio.defaultVolume);
+            PlaySoundEffect(audio, audioSource, volume * audio.defaultVolume);
         }
         else
         {

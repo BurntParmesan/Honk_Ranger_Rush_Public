@@ -539,12 +539,12 @@ namespace HonkSettings
     public static class ScreenResolutions
     {
         public static List<Vector2> SupportedResolutions = new List<Vector2>()
-    {
-        new Vector2(1280, 720),
-        new Vector2(1920, 1080),
-        new Vector2(2560, 1440),
-        new Vector2(3840, 2160)
-    };
+        {
+            new Vector2(1280, 720),
+            new Vector2(1920, 1080),
+            new Vector2(2560, 1440),
+            new Vector2(3840, 2160)
+        };
     }
 
 
@@ -697,54 +697,46 @@ namespace HonkSettings
 
 namespace AudioEnums
 {
-    // this is fun hell -Patrick M.
-    public enum EAudioType
+    public enum EAudioCategory
     {
-        PlayerHurt,
-        PlayerDeath,
-        PlayerDash,
-        PlayerShield,
-        PlayerStealth,
-        PlayerParry,
-        PlayerAttackMelee,
-        PlayerAttackRanged,
-        PlayerStepGrass,
-        PlayerStepLeaves,
-        PlayerStepSnow,
-        PlayerStepConcrete,
-        BearAttack,
-        BearDamage,
-        BearDeath,
-        BearStepGrass,
-        BearStepLeaves,
-        BearStepSnow,
-        BearStepConcrete,
-        BunnyAttack,
-        BunnyDamage,
-        BunnyDeath,
-        BunnyStepGrass,
-        BunnyStepLeaves,
-        BunnyStepSnow,
-        BunnyStepConcrete,
-        PorcupineAttack,
-        PorcupineDamage,
-        PorcupineDeath,
-        PorcupineStepGrass,
-        PorcupineStepLeaves,
-        PorcupineStepSnow,
-        PorcupineStepConcrete,
-        GooseAttack,
-        GooseDamage,
-        GooseDeath,
-        GooseStepGrass,
-        GooseStepLeaves,
-        GooseStepSnow,
-        GooseStepConcrete,
+        SFX,
+        UI,
+        Music
+    }
+
+    public enum EAudioEntity
+    {
+        None,
+        Player,
+        Bear,
+        Bunny,
+        Porcupine,
+        Goose,
+        UI,
+        Music
+    }
+
+    public enum EAudioAction
+    {
+        None,
+
+        Attack,
+        Death,
+        Parry,
+        Shield,
+        Dash,
+        Stealth,
+
+        StepGrass,
+        StepLeaves,
+        StepSnow,
+        StepConcrete,
+
         EquipItem,
         MoveItem,
         PickupItem,
-        UIButton,
 
+        UIButton,
 
         MUS_Test
     }

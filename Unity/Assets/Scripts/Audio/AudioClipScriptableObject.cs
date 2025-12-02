@@ -8,11 +8,13 @@
 using UnityEngine;
 using AudioEnums;
 
-[CreateAssetMenu(fileName = "AudioClipScriptableObject", menuName = "Scriptable Objects/AudioClipScriptableObject")]
+[CreateAssetMenu(fileName = "HonkSound", menuName = "Game Data/HonkSound")]
 public class HonkSound : ScriptableObject
 {
     [Header("Audio Information")]
-    public AudioClip AudioClip;
-    public EAudioType AudioType;
+    public AudioClip audioClip;
+    public EAudioAction audioTagAction;
+    public EAudioCategory audioTagCategory;
+    public EAudioEntity audioTagEntity;
     public float defaultVolume = 1.0f;
 }

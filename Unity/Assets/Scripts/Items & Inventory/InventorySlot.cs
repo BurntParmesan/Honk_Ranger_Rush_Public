@@ -167,7 +167,7 @@ public class InventorySlot
         //Attach the item to the equipped's hand, instantiate it      
         if (itemInstance.myDefinition.prefab != null)
         {
-            ItemObject equippedItem = itemInstance.Spawn();
+            ItemObject equippedItem = itemInstance.Spawn(false);
             equippedItem.honkEntity = this.itemInstance;
             equippedItem.transform.SetParent(myHand.transform, false);
             equippedItem.transform.SetLocalPositionAndRotation(
@@ -189,7 +189,7 @@ public class InventorySlot
                     Debug.LogWarning("WeaponHolder was null a second time!");
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
-
+                
                 equippedWeapon.RegenerateDamageData();
             }
         }
