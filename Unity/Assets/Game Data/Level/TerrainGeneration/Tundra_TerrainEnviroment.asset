@@ -30,22 +30,6 @@ MonoBehaviour:
     probabilityWeight: 15
     minScale: 2
     maxScale: 5
-  - enviromentPrefab: {fileID: 7276938864204886188, guid: 4a15912cab9fa454dbbabad2e84e4530, type: 3}
-    probabilityWeight: 15
-    minScale: 2
-    maxScale: 5
-  - enviromentPrefab: {fileID: 3259063142516209057, guid: a7527ac7e78271848ae159c74a82f460, type: 3}
-    probabilityWeight: 15
-    minScale: 2
-    maxScale: 5
-  - enviromentPrefab: {fileID: 6568684122399740256, guid: 2f34eb3a3eaed9e4fbb02c20df6af93d, type: 3}
-    probabilityWeight: 15
-    minScale: 2
-    maxScale: 5
-  - enviromentPrefab: {fileID: 144201418088572420, guid: 184c018cf408f574d90f7a1536134fd6, type: 3}
-    probabilityWeight: 15
-    minScale: 2
-    maxScale: 5
   decorativePropsDensity: 100
   decorativePropsData:
   - propPrefab: {fileID: 780665469457003838, guid: 1d504b912477c8a45bd904c20093cefb, type: 3}
@@ -72,78 +56,18 @@ MonoBehaviour:
     minScale: 1
     maxScale: 2
     spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 6321826467294455679, guid: 88158812862a4da4fa55f1380c5f5c99, type: 3}
-    distanceCheck: 1
-    randomRotation: 1
-    minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 1
-    maxScale: 2
-    spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 1993005120912980294, guid: 36f158c69139caf4f8469f5e997fed69, type: 3}
-    distanceCheck: 1
-    randomRotation: 1
-    minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 1
-    maxScale: 2
-    spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 8973103957168234785, guid: 59b97a5a132bfd9438e5499293b01adf, type: 3}
-    distanceCheck: 1
-    randomRotation: 1
-    minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 1
-    maxScale: 2
-    spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 3147006231358226759, guid: 1d3fc6a96b2737249ad06e590c43b1c5, type: 3}
-    distanceCheck: 1
-    randomRotation: 1
-    minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 1
-    maxScale: 2
-    spawnProbabilityWeight: 20
   uniqueAssetProbability: 0
   uniqueEnviromentData: []
   boundaryShrubberyData:
-  - enviromentPrefab: {fileID: 6321826467294455679, guid: 88158812862a4da4fa55f1380c5f5c99, type: 3}
+  - enviromentPrefab: {fileID: 96976119780513279, guid: bf3d84f0f76a1894fbd095594fbe93db, type: 3}
     probabilityWeight: 80
     minScale: 2
     maxScale: 3
-  - enviromentPrefab: {fileID: 1993005120912980294, guid: 36f158c69139caf4f8469f5e997fed69, type: 3}
+  - enviromentPrefab: {fileID: 8796592059110694103, guid: c851c872e6fafec44ab7471145582324, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
-  - enviromentPrefab: {fileID: 8973103957168234785, guid: 59b97a5a132bfd9438e5499293b01adf, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 2661325450171926806, guid: f09ff78bd15b0ab4980324b43c0c952d, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 107182760499192584, guid: 13b560d19b14d9940983b14abb0e6dab, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 2048785617411231282, guid: 874346a60e5385a40aa52782c5d65426, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 3147006231358226759, guid: 1d3fc6a96b2737249ad06e590c43b1c5, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 7276938864204886188, guid: 4a15912cab9fa454dbbabad2e84e4530, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 3259063142516209057, guid: a7527ac7e78271848ae159c74a82f460, type: 3}
-    probabilityWeight: 43
-    minScale: 2
-    maxScale: 3
-  - enviromentPrefab: {fileID: 6568684122399740256, guid: 2f34eb3a3eaed9e4fbb02c20df6af93d, type: 3}
+  - enviromentPrefab: {fileID: 920060667535673140, guid: ffeb08104f7b80949bcae38fb88190fa, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
@@ -185,3 +109,6 @@ MonoBehaviour:
   - terrainLayer: {fileID: 8574412962073106934, guid: d6cb7375fb10f1c42bbb35d10e2b6bf7, type: 2}
     modifier: 2
     value: 0
+  MainSkyboxMat: {fileID: 2100000, guid: c9c23473823b83e428c85ab5c61867b1, type: 2}
+  SkyboxMats: []
+  ParallaxBGMats: []
