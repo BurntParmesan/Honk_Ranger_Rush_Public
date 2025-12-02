@@ -13,6 +13,7 @@
 
 using NUnit.Framework;
 using System.Collections.Generic;
+using UnityEditor.Purchasing;
 using UnityEngine;
 using UnityEngine.Accessibility;
 using UnityEngine.InputSystem;
@@ -45,7 +46,7 @@ public class ButtonRemapping : MonoBehaviour
         optionsUi = GetComponent<Options_Ui>();
         gameManager = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameManager>();
         inputActions = optionsUi.inputActions;
-        controls = gameManager.GetPlayer.controls;
+        //controls = gameManager.GetPlayer.Controls;
         //Debug.Log(slotBAction.bindings[0].effectivePath);
         SetupActionList();
     }
@@ -56,36 +57,58 @@ public class ButtonRemapping : MonoBehaviour
 
         //SlotA
         tempInputAction = inputActions.FindAction("SlotA");
-        InitializeDictionaries(tempInputAction);
+        actionList.Add(tempInputAction);
+
         //SlotB
         tempInputAction = inputActions.FindAction("SlotB");
-        InitializeDictionaries(tempInputAction);
+        actionList.Add(tempInputAction);
 
         //Interact
+        tempInputAction = inputActions.FindAction("Interact");
+        actionList.Add(tempInputAction);
 
         //Dash
+        tempInputAction = inputActions.FindAction("Dash");
+        actionList.Add(tempInputAction);
+
         //Shield
+        tempInputAction = inputActions.FindAction("Shield");
+        actionList.Add(tempInputAction);
+
         //ThrowItem
+        tempInputAction = inputActions.FindAction("ThrowItem");
+        actionList.Add(tempInputAction);
+
         //OpenInventory
+        tempInputAction = inputActions.FindAction("OpenInventory");
+        actionList.Add(tempInputAction);
+
         //Open Menu
+        tempInputAction = inputActions.FindAction("OpenMenu");
+        actionList.Add(tempInputAction);
 
         //Initialize default inputs
+        InitializeDictionaries();
         KeyBoardCurrentInputs = KeyBoardDefaultInputs;
         GamePadCurrentInputs = GamePadDefaultInputs;
     }
 
-    private void InitializeDictionaries(InputAction inputAction)
+    private void InitializeDictionaries()
     {
-        KeyBoardDefaultInputs.Add(inputAction, inputAction.bindings[0].effectivePath);
-        GamePadDefaultInputs.Add(inputAction, inputAction.bindings[1].effectivePath);
-        actionList.Add(inputAction);
+        //If check to see if there are any duplicate bindings?
+
+        foreach (var action in actionList)
+        {
+            KeyBoardDefaultInputs.Add(action, action.bindings[0].effectivePath);
+            GamePadDefaultInputs.Add(action, action.bindings[1].effectivePath);
+        }
     }
 
     public void Rebind()
     {
         //Disable the action map to swap buttons
         inputActions.FindActionMap("PlayerControls").Disable();
-        
+
         //Call rebind complete when rebinding is done
         rebindingOperation = slotBAction.PerformInteractiveRebinding().OnComplete(operation => RebindComplete());
         rebindingOperation.Start();
@@ -96,8 +119,22 @@ public class ButtonRemapping : MonoBehaviour
         //TODO make a Dictionary of <action, string> default path to reset defaults
         //if controller index = 1; if keyboard index = 0;
         // if index == 1 and path contains keyboard/mouse stap it don't do that
-        
-        controls.PlayerControls.Movement.ChangeBinding(0).WithPath(slotBAction.bindings[0].effectivePath);
+
+        //PlayerScript.ControllerType controllerType = gameManager.GetPlayer.CurrentController;
+        //int bindingIndex = -1;
+
+        //if (controllerType == PlayerScript.ControllerType.MouseKeyboard)
+        //{
+        //    bindingIndex = 0;
+        //}
+        //else if (controllerType == PlayerScript.ControllerType.Controller)
+        //{
+        //    bindingIndex = 1;
+        //}
+
+        //TODO: .Movement swap to different functions
+        //TODO: swap slotBAction to InputAction actionToRebind;
+        //controls.PlayerControls.Movement.ChangeBinding(bindingIndex).WithPath(slotBAction.bindings[bindingIndex].effectivePath);
 
         //Dipose of old bindings
         rebindingOperation.Dispose();

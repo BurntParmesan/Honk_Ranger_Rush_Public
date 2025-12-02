@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using AudioEnums;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -41,7 +42,13 @@ using AudioEnums;
 //
 // 24/11/2025: Felix Turgeon
 // - Removed call to destroy overwoorld map
-//
+
+// 25/11/2025: Felix Turgeon
+// + Added difficulty settings
+
+// 26/11/2025: Felix Turgeon
+// + Updated how difficulty setting buttons are created and managed
+
 // 28/11/2025: Patrick McLaren
 // + Added credits button and the ability to show them
 public class MainMenu_Ui : MonoBehaviour
@@ -179,6 +186,27 @@ public class MainMenu_Ui : MonoBehaviour
     private void OpenClassSelector(ClickEvent evt) //play button
     {
         AudioManager.AudioInstance.StopMusic(true);
+        var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
+        difficultyGroup.Clear();
+
+        foreach(var d in GameManager.Instance.Difficulties)
+        {
+            RadioButton b = new();
+            b.text = d.DifficultyName;
+            if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+            {
+                b.value = true;
+            }
+            b.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                if (evt.newValue)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(d);
+                }
+            });
+            difficultyGroup.Add(b);
+        }
+
         ToggleOnScreenAnimation();
     }
     private void CloseClassSelector(ClickEvent evt)

@@ -16,21 +16,25 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "UseAttack", story: "Uses selected [Attack]", category: "Action/Combat", id: "bfaf1aa1edf66fede07a0d58672f2fe9")]
+[NodeDescription(name: "UseAttack", story: "Uses selected Attack", category: "Action/Combat", id: "bfaf1aa1edf66fede07a0d58672f2fe9")]
 public partial class UseAttackAction : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Attack;
-    //[SerializeReference] public BlackboardVariable<WeaponObject> Attack;
+    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<int> Index;
+    [SerializeReference] public BlackboardVariable<float> Cooldown;
+
+    Inventory enemyAttacks;
 
     protected override Status OnStart()
     {
+        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        //Attack.Value.GetComponentInChildren<WeaponObject>().honkEntity.UseWeapon(new Vector3(1.0f, 1.0f, 1.0f));
-        //Attack.Value.honkEntity.Use();
+        enemyAttacks.Contents[Index.Value].StoredItem().Use();
+        Cooldown.Value = (enemyAttacks.Contents[Index.Value].StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
         return Status.Success;
     }
 

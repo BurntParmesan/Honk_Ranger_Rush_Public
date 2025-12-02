@@ -63,6 +63,9 @@ using UnityEngine.UIElements;
 // + playerSpawnPoint getter and setter for the Game manager
 // + GetTerrainHeight(Vector3) to set the Y of each tile
 //
+// Ver 0.17: 29/11/2025: Filipe Botelho
+// + add setter for player spawn point
+// + change set spawnpoint in PositionTiles to use tile type VS using first index
 public class Level : MonoBehaviour
 {
     public GameObject TEMP_TEST_PREFAB;
@@ -129,7 +132,7 @@ public class Level : MonoBehaviour
             if (DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
             Tile.transform.position = worldPos;
-            if (Tiles.IndexOf(Tile) == 0)//This assumes the first tile is the starting tile
+            if (Tile.GetTileType() == ETileType.Entrance)
             {
                 playerSpawnPoint = Tile.transform.position;
             }
@@ -244,5 +247,9 @@ public class Level : MonoBehaviour
     public Vector3 GetPlayerSpawnPoint()
     { 
         return playerSpawnPoint;
+    }
+    public void SetPlayerSpawnPoint(Vector3 POS)
+    {
+        playerSpawnPoint = POS;
     }
 }

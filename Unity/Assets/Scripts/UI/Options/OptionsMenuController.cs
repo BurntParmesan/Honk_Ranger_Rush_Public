@@ -13,13 +13,33 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.02: 13/11/2025: Felix Turgeon
 // + added navigation event handling, for controller supports
+//
+// Ver 0.03: 25/11/2025: Felix Turgeon
+// + added support for new difficulty Override controls
+//
+// Ver 0.04: 26/11/2025: Felix Turgeon
+// + added overall difficulty buttons
+// + Updated how difficulty override controls are managed
+//
+// Ver 0.05: 27/11/2025: Felix Turgeon
+// + added inventory pauses game, auto aim, and auto attack checks
+//
+// Ver 0.05: 28/11/2025: Felix Turgeon
+// + added setting for displaying health and stamina value text 
+//
+// Ver 0.06: 29/11/2025: Felix Turgeon
+// + Moved accessibility settings to game settings
+//
+// Ver 0.07: 29/11/2025: Felix Turgeon
+// + added gameplay volume slider
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
     private VisualElement container;
     public bool isActive = false;
     private RuntimeGameSettings mySettings;
-
+    private bool IsDifficultyDirty;
+    private DifficultyDefinitionScriptableObject newDifficulty;
     private void OnEnable()
     {
         if (TryGetComponent<UIDocument>(out OptionsUI))
@@ -64,6 +84,10 @@ public class OptionsMenuController : MonoBehaviour
             {
                 mySettings.VolumeSFX = evt.newValue;
             });
+            ((Slider)container.Q("GameplayVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
+                mySettings.VolumeGameplay = evt.newValue;
+            });
             DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
             foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
             {
@@ -78,9 +102,9 @@ public class OptionsMenuController : MonoBehaviour
             {
                 mySettings.DisplayMode = (HonkSettings.RuntimeGameSettings.EDisplayMode)evt.newValue;
             });
-            
-            
-            foreach(VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
+
+
+            foreach (VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
             {
                 v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("GraphicsButton").Focus(); });
             }
@@ -96,9 +120,50 @@ public class OptionsMenuController : MonoBehaviour
             {
                 v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AccessibliltyButton").Focus(); });
             }
+
+            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyChanged);
+
+            if(GameManager.Instance.GameState != EGameState.MainMenu) 
+            {
+                container.Q("DifficultySettingsList").SetEnabled(false);
+                //container.Q("AccessibilitySettingsList").SetEnabled(false);
+            }
+
+            var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
+
+            invPausesGameToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                mySettings.InventoryPausesGame = evt.newValue;
+            });
+
+            var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+
+            AutoAttackToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                mySettings.AutoAttack = evt.newValue;
+            });
+
+            var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+            AutoAimToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                    mySettings.AutoAim = evt.newValue;
+            });
+            //DisplayHealthBarNumbersToggle
+
+            var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
+            DisplayHealthBarNumbersToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                mySettings.DisplayHealthBarNumbers = evt.newValue;
+            });
             SetActive(false);
         }
     }
+
+    void OnDifficultyChanged()
+    {
+        IsDifficultyDirty = true;
+    }
+
     void Start()
     {
 
@@ -108,6 +173,11 @@ public class OptionsMenuController : MonoBehaviour
     void Update()
     {
 
+    }
+
+    private void OnDestroy()
+    {
+            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyChanged);
     }
 
     public void SetActive(bool active)
@@ -121,9 +191,10 @@ public class OptionsMenuController : MonoBehaviour
                 ((Slider)container.Q("SFXVolumeSlider")).value = mySettings.VolumeSFX;
                 ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
                 ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
-                
+                ((Slider)container.Q("GameplayVolumeSlider")).value = mySettings.VolumeGameplay;
+
                 //check to see if current resolution is one of he supported ones
-                if(HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
+                if (HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
                 {
                     ((DropdownField)container.Q("WindowResolutionSelector")).index = HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution);
                 }
@@ -131,10 +202,42 @@ public class OptionsMenuController : MonoBehaviour
                 {
                     ((DropdownField)container.Q("WindowResolutionSelector")).index = 1;
                 }
-                    container.AddToClassList("Active");
+                container.AddToClassList("Active");
                 ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
                 ((Button)container.Q("GraphicsButton")).Focus();
 
+                if (IsDifficultyDirty || container.Q("MasterDifficultyOptionsContainer").childCount == 0)
+                {
+                    newDifficulty = GameManager.Instance.DifficultyManager.BaseDifficultyDefinition;
+                    container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
+
+                    var masterDiffContainer = container.Q("MasterDifficultyOptionsContainer");
+                    masterDiffContainer.Clear();
+                    foreach (DifficultyDefinitionScriptableObject d in GameManager.Instance.Difficulties)
+                    {
+                        Button b = new Button();
+                        b.text = d.DifficultyName;
+                        b.clicked += delegate { newDifficulty = d; masterDiffContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty"); };
+
+                        if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+                        {
+                            b.AddToClassList("SelectedDifficulty");
+                        }
+                        masterDiffContainer.Add(b);
+                    }
+
+                    var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
+                    invPausesGameToggle.value = mySettings.InventoryPausesGame;
+
+                    var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+                    AutoAttackToggle.value = mySettings.AutoAttack;
+
+                    var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+                    AutoAimToggle.value = mySettings.AutoAim;
+
+                    var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
+                    DisplayHealthBarNumbersToggle.value = mySettings.DisplayHealthBarNumbers;
+                }
             }
             else
             {
@@ -175,7 +278,7 @@ public class OptionsMenuController : MonoBehaviour
     }
     void OnDifficultyButtonPressed()
     {
-        //container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
+        container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
     }
     void OnAccessibilityButtonFocus()
     {
@@ -196,6 +299,15 @@ public class OptionsMenuController : MonoBehaviour
             mySettings.CameraFOV = 60;
             GameManager.Instance.gameSettings = mySettings;
             GameManager.Instance.ReloadSettings(false);
+
+            if(newDifficulty != null)
+            {
+                GameManager.Instance.DifficultyManager.SelectDifficulty(newDifficulty);
+            }
+            //setting difficulty overrides;
+
+            GameManager.Instance.DifficultyManager.ClearOverrides();
+            container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
         }
         SetActive(false);
     }

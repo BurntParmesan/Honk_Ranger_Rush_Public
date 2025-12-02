@@ -51,11 +51,13 @@
 // + added on ability finish
 // + added shield code
 
-// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// Ver 0.0.14: 05/11/2025: Patrick McLaren
 // + Sound Effects now play when ability is used.
 
-// Ver 0.0.14: 26/11/2025: Michael Vogl
+// Ver 0.0.15: 08/11/2025: Felix Turgeon
+// + Changed health boost to apply to max health instead of regular health// Ver 0.0.16: 26/11/2025: Michael Vogl
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
+
 
 using UnityEngine;
 using StatList;
@@ -83,6 +85,7 @@ public abstract class PlayerClass
 
         if (scriptableClass != null)
         {
+            player.entityStats.healthMax += scriptableClass.healthBoost;
             player.entityStats.health += scriptableClass.healthBoost;
             player.entityStats.attackDamage += scriptableClass.attackBoost;
             player.entityStats.stamina += scriptableClass.staminaBoost;

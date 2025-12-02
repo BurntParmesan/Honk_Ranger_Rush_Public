@@ -18,6 +18,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.04: 07/11/2025: Felix Turgeon
 // +Added build specific attribute for coverters
+//
+// Ver. 0.05: 28/11/2025: Felix Turgeon
+// +Added converters for text in status bar
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -49,6 +52,26 @@ public class GameUIConverters
         });
 
         ConverterGroups.RegisterConverterGroup(StaminaGroup);
+
+        var ConvertHealthToStringGroup = new ConverterGroup("ConvertHealthToString");
+
+        // Add converters to the converter group
+        ConvertHealthToStringGroup.AddConverter((ref PlayerInstance input) =>
+        {
+            return $"{input.entityStats.health}/{input.entityStats.healthMax}";
+        });
+
+        ConverterGroups.RegisterConverterGroup(ConvertHealthToStringGroup);
+
+        var ConvertStaminaToStringGroup = new ConverterGroup("ConvertStaminaToString");
+
+        // Add converters to the converter group
+        ConvertStaminaToStringGroup.AddConverter((ref PlayerInstance input) =>
+        {
+            return $"{input.entityStats.stamina}/{input.entityStats.staminaMax}";
+        });
+
+        ConverterGroups.RegisterConverterGroup(ConvertStaminaToStringGroup);
 
         var LoadingScreenAsyncOperationGroup = new ConverterGroup("ConvertAsyncOperationProgressToPCT");
 

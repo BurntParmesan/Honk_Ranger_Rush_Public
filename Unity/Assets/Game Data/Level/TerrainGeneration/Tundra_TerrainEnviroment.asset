@@ -14,41 +14,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enviromentDensity: 24
   enviromentData:
-  - enviromentPrefab: {fileID: 4045248852271504324, guid: 4b095ed0d4b790141acbf6a36dde8ad4, type: 3}
+  - enviromentPrefab: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
+    probabilityWeight: 50
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 224734067762095171, guid: 5316990792466614187aebf009aeeec7, type: 3}
     probabilityWeight: 20
     minScale: 2
     maxScale: 5
-  decorativePropsDensity: 0
-  decorativePropsData: []
+  - enviromentPrefab: {fileID: 6425174700166720104, guid: 3c2cd47cb774ed64aa402fe5d08f40a6, type: 3}
+    probabilityWeight: 15
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 5568268462875528889, guid: dc8ed801564058b409691d2f2e5618da, type: 3}
+    probabilityWeight: 15
+    minScale: 2
+    maxScale: 5
+  decorativePropsDensity: 100
+  decorativePropsData:
+  - propPrefab: {fileID: 780665469457003838, guid: 1d504b912477c8a45bd904c20093cefb, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 1745762388058318442, guid: 23fa5fea0c7e38745acf4b91641277fa, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7938908155077863026, guid: 1ce030b55475d7c4d9066684a51a570d, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
   uniqueAssetProbability: 0
   uniqueEnviromentData: []
   boundaryShrubberyData:
-  - enviromentPrefab: {fileID: 9127778052601712950, guid: 3d226836d6c789148b65e4c065091539, type: 3}
+  - enviromentPrefab: {fileID: 96976119780513279, guid: bf3d84f0f76a1894fbd095594fbe93db, type: 3}
     probabilityWeight: 80
     minScale: 2
     maxScale: 3
-  - enviromentPrefab: {fileID: 3078037039699169852, guid: 4c97f139a59d94c4c8e7bb7c326d95b8, type: 3}
+  - enviromentPrefab: {fileID: 8796592059110694103, guid: c851c872e6fafec44ab7471145582324, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
-  - enviromentPrefab: {fileID: 3940210569326821495, guid: 80e3868b7e7aacd428d5f8d409b35911, type: 3}
+  - enviromentPrefab: {fileID: 920060667535673140, guid: ffeb08104f7b80949bcae38fb88190fa, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
   hillSlopes:
     serializedVersion: 2
-    m_Curve: []
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.49166667
+      value: 0.1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  hillMultiplier: 0
+  hillMultiplier: 10
   terrainLayersData:
-  - terrainLayer: {fileID: 8574412962073106934, guid: 5f60e7b78314f3e4da63f6a88b0f90fb, type: 2}
+  - terrainLayer: {fileID: 8574412962073106934, guid: e77bbaae492dbc54485d5b3871adca89, type: 2}
     modifier: 1
     value: 40
-  - terrainLayer: {fileID: 8574412962073106934, guid: bc82074a9f58045409994e1d6172b3d8, type: 2}
+  - terrainLayer: {fileID: 8574412962073106934, guid: d6cb7375fb10f1c42bbb35d10e2b6bf7, type: 2}
     modifier: 0
     value: 1.48
-  - terrainLayer: {fileID: 8574412962073106934, guid: 18fddc8861a84cb4289418bd4a5a8222, type: 2}
+  - terrainLayer: {fileID: 8574412962073106934, guid: 1279387ee6e08934eb285c9aa2bfeb89, type: 2}
     modifier: 3
     value: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: d6cb7375fb10f1c42bbb35d10e2b6bf7, type: 2}
+    modifier: 2
+    value: 0
+  MainSkyboxMat: {fileID: 2100000, guid: c9c23473823b83e428c85ab5c61867b1, type: 2}
+  SkyboxMats: []
+  ParallaxBGMats: []

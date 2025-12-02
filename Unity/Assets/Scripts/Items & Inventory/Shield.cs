@@ -18,8 +18,8 @@ public class Shield : MonoBehaviour
 {
     public List<GameObject> overlappingEnemies = new List<GameObject>();
     private bool holdingShield = false;
-    private float staminaDrainAmount = 0.05f;
-    private float staminaDrainOnHitAmount = 10;
+    private int staminaDrainAmount = 1;
+    private int staminaDrainOnHitAmount = 10;
 
     private PlayerObject player;
     private Animator animator;
