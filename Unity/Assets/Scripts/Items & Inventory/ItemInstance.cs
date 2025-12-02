@@ -38,6 +38,9 @@
 // +Added comments to mirror other instance structures
 // +Enabled nullable for this script
 
+// Ver. 0.0.10: 02/12/2025: Thomas Rozon
+// + Added GroundEffect VisualEffect
+
 #nullable enable
 using UnityEngine;
 using ItemsGeneric;
@@ -108,11 +111,6 @@ public class ItemInstance : HonkCore
 
         newItemObject.honkEntity = this;
         this.honkObject = newItemObject;
-
-        if (groundEffect)
-        {
-            groundEffect.SendEvent("OnStart");
-        }
 
         return newItemObject;
     }

@@ -258,6 +258,10 @@
 // +Updated ui related input functions
 // Ver 0.1.24: 27/11/2025: Daniel Azevedo
 // + Added player health/stamina regeneration and hooked up the player's stats
+//
+// Ver 0.1.25: 02/12/2025: Thomas Rozon
+// + Added an event call to stop GroundItem effect
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -1012,6 +1016,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
                 {
                     playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                    playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isLerp = false;
                 }
 
                 RefreshItemInteraction(true);

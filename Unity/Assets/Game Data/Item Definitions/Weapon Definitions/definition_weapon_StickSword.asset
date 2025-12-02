@@ -15,6 +15,20 @@ MonoBehaviour:
   entityName: Stick Sword
   icon: {fileID: 21300000, guid: 586e77e1044b42d44adc0aa9907a6a99, type: 3}
   prefab: {fileID: 4762844545387622941, guid: 5f0d8f8a8a1ccf047ab6d812866ce119, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
   itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
     powerful, but fast and has a wide range.
   isStackable: 0
@@ -25,7 +39,7 @@ MonoBehaviour:
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 10
+  attackDamage: 100
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 1

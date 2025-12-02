@@ -4,12 +4,16 @@
 //
 // Ver 0.01: 4/11/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 2/12/2025: Thomas Rozon
+// + Added an event call for dropped items
 
 using System;
 using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEngine.VFX;
 
 
 [Serializable, GeneratePropertyBag]
@@ -39,7 +43,13 @@ public partial class DropItemAction : Action
                 {                    
                     if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
                     {
-                        GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        GameObject go = GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        
+                        if (go.GetComponent<VisualEffect>())
+                        {
+                            go.GetComponent<VisualEffect>().SendEvent("OnStart");
+                            go.GetComponent<GroundItem>().isLerp = true;
+                        }
                         return Status.Success;
                     }
 

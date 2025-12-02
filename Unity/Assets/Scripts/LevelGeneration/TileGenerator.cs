@@ -4,6 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Splines;
+using UnityEngine.VFX;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -62,7 +63,10 @@ using Spline = UnityEngine.Splines.Spline;
 // + moved splineInstantiateComponent.Randomize() and splineInstantiateComponent.UpdateInstances() to be the last step to be done for a tile.
 // 25/11/30: Filipe B
 // + PlaceCornerBoundaryCaps uses spline container as the parent when Instantiated
-
+//
+// Ver. 0.11
+// 25/12/02: Thomas R
+// + Added an event call to start GroundItem effect
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1800,6 +1804,15 @@ public class TileGenerator : MonoBehaviour
             placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
             if(randomRotation)
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+
+            if (spawnedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+            {
+                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                {
+                    visualEffect.SendEvent("OnStart");
+                    spawnedObject.GetComponent<GroundItem>().isLerp = true;
+                }
+            }
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
