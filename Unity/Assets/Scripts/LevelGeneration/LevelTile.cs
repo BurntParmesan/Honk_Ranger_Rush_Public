@@ -61,6 +61,14 @@ using UnityEngine;
 // Ver. 0.16: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
+// Ver. 0.17: 30/11/2025: Samuel Hogan
+// + added Undefined to ETileJointType
+// + changed side defaults from None to Undefined
+// + added correction in CorrectTileType to set all undefined sides to be None
+//
+// Ver. 0.18: 30/11/2025: Samuel Hogan
+// - removed all instances of Undefined ETileJointType, as it should not actually be needed
+//
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z
@@ -77,7 +85,8 @@ public enum ETileJointType : int
     Exit,
     TileToRoom,
     RoomToRoom,
-    RoomToTile
+    RoomToTile//,
+    //Undefined
 }
 
 public enum ETileType : int
@@ -99,19 +108,16 @@ public class LevelTile : MonoBehaviour
     public float TileSize { get; set; }
     public Vector3 TileScale { get; set; }
 
-    /*public*/ ETileJointType NorthSide = ETileJointType.None;
-    /*public*/ ETileJointType EastSide = ETileJointType.None;
-    /*public*/ ETileJointType SouthSide = ETileJointType.None;
-    /*public*/ ETileJointType WestSide = ETileJointType.None;
+    public ETileJointType NorthSide = ETileJointType.None;
+    public ETileJointType EastSide = ETileJointType.None;
+    public ETileJointType SouthSide = ETileJointType.None;
+    public ETileJointType WestSide = ETileJointType.None;
 
     public ETileJointType GetNorthSide() { return NorthSide; }
     public ETileJointType GetEastSide() { return EastSide; }
     public ETileJointType GetSouthSide() { return SouthSide; }
     public ETileJointType GetWestSide() { return WestSide; }
 
-
-
-    bool SpawnsEnemies = true;
     public void SetNorthSide(ETileJointType type)
     {
         NorthSide = type;
@@ -130,10 +136,10 @@ public class LevelTile : MonoBehaviour
     }
 
 
-    ETileType TileType;
+    public ETileType TileType;
 
     int MapXPos;
-    int MapYPos;
+    float MapYPos;
     int MapZPos;
 
     int Orientation;
@@ -276,8 +282,8 @@ public class LevelTile : MonoBehaviour
     }
     public void SetMapXPos(int x) { MapXPos = x; }
     public int GetMapXPos() { return MapXPos; }
-    public void SetMapYPos(int y) { MapYPos = y; }
-    public int GetMapYPos() { return MapYPos; }
+    public void SetMapYPos(float y) { MapYPos = y; }
+    public float GetMapYPos() { return MapYPos; }
     public void SetMapZPos(int z) { MapZPos = z; }
     public int GetMapZPos() { return MapZPos; }
 
@@ -321,7 +327,25 @@ public class LevelTile : MonoBehaviour
 
     public ETileType CorrectTileType()
     {
-        if(NorthSide == ETileJointType.RoomToRoom || NorthSide == ETileJointType.RoomToTile ||
+        //// if any sides are still marked as undefined, set them to be None
+        //if(NorthSide == ETileJointType.Undefined)
+        //{
+        //    NorthSide = ETileJointType.None;
+        //}
+        //if(EastSide == ETileJointType.Undefined)
+        //{
+        //    EastSide = ETileJointType.None;
+        //}
+        //if (SouthSide == ETileJointType.Undefined)
+        //{
+        //    SouthSide = ETileJointType.None;
+        //}
+        //if (WestSide == ETileJointType.Undefined)
+        //{
+        //    WestSide = ETileJointType.None;
+        //}
+
+        if (NorthSide == ETileJointType.RoomToRoom || NorthSide == ETileJointType.RoomToTile ||
             EastSide == ETileJointType.RoomToRoom || EastSide == ETileJointType.RoomToTile ||
             SouthSide == ETileJointType.RoomToRoom || SouthSide == ETileJointType.RoomToTile ||
             WestSide == ETileJointType.RoomToRoom || WestSide == ETileJointType.RoomToTile)

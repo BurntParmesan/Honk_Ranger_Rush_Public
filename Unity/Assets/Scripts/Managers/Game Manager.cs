@@ -12,6 +12,7 @@ using UnityEngine.InputSystem;
 using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
 using HonkSceneTools;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -116,11 +117,30 @@ using HonkSceneTools;
 //Ver 0.18 04/11/2025: Patrick McLaren
 // + Added Audio Manager
 
-//Ver. 0.19 08/11/2025: Felix Turgeon
+//Ver. 0.19 05/11/2025: Felix Turgeon
+// + Added Difficulty Manager
+
+//Ver. 0.20 08/11/2025: Felix Turgeon
 // + Added ability to pause and unpause
 
-//Ver 0.20 09/11/2025: Filipe Botelho
+//Ver 0.21 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
+
+//Ver 0.22 16/11/2025: Filipe Botelho
+// + changed the way the player get's it's spawn location from Level 
+
+//Ver 0.23 24/11/2025: Felix Turgeon
+// + Added call to destroy Overworld map when returning to the main menu
+
+//Ver. 0.24 25/11/2025: Felix Turgeon
+// + Added Difficulties to be populated in prefab
+
+
+//Ver. 0.25 26/11/2025: Felix Turgeon
+// + Updated DifficultyManager initialization 
+
+//Ver. 0.25 28/11/2025: Felix Turgeon
+// + Initialized gameSettings in Init()
 
 //Enum which tracks the game state
 public enum EGameState
@@ -143,7 +163,6 @@ public class GameManager : MonoBehaviour
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
 
-
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
     //Temporary Stuff
@@ -155,7 +174,6 @@ public class GameManager : MonoBehaviour
     //UI
     public GameUIController UI;
     public Options_Ui optionsUI;
-
 
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
@@ -173,6 +191,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
+
+    //Difficulty manager
+    public DifficultyManager DifficultyManager { get; private set; }
+    public List<DifficultyDefinitionScriptableObject> Difficulties;
 
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
@@ -192,6 +214,16 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        gameSettings = new RuntimeGameSettings(false);
+        DifficultyManager = GetComponent<DifficultyManager>();
+        if(DifficultyManager != null)
+        {
+            if (Difficulties.Any())
+            {
+                DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
+            }
+        }
+
         //shouldn't be paused, but you never know
         UnpauseGame();
 
@@ -320,6 +352,11 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case (EGameState.MainMenu):
+                    GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                        if (map != null)
+                        {
+                            Destroy(map);
+                        }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings(true);
@@ -435,7 +472,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        
         if (map != null)
         {
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
@@ -469,7 +505,6 @@ public class GameManager : MonoBehaviour
             returnBiome = availableBiomeList[0];
             availableBiomeList.Remove(returnBiome);
         }
-        //return EBiome.StJohn;//TODO FOR TESTING BOSS MAP **REMOVE**
         return returnBiome;
     }
     void ResetBiomeList()
@@ -490,7 +525,6 @@ public class GameManager : MonoBehaviour
     {
         SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
@@ -507,16 +541,15 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        //get level generator
-        GameObject levelGenerator = GameObject.FindGameObjectWithTag("LevelGenerator");
-        if (levelGenerator != null)
+        //Ver 0.21
+        Level level = GameObject.FindFirstObjectByType<Level>();
+        if (level != null)
         {
-            playerRespawnLocation = levelGenerator.transform.position;
-            playerRespawnLocation.y += 0.5f;
+            playerRespawnLocation = level.GetPlayerSpawnPoint();
         }
         else
         {
-            Debug.LogError("Level Generation failed! Could not find level generator");
+            Debug.LogError("get player Respawn Location failed! Could not find Level");
             return;
         }
 
@@ -535,7 +568,6 @@ public class GameManager : MonoBehaviour
             yield return new WaitForSeconds(1);
         }
     }
-
     public void PauseGame()
     {
         isPaused = true;

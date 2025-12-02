@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using AudioEnums;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -38,6 +39,15 @@ using AudioEnums;
 //
 // 12/11/2025: Felix Turgeon
 // + Added reference to new options screen
+
+// 26/11/2025: Felix Turgeon
+// + Updated how difficulty setting buttons are created and managed
+//
+// 25/11/2025: Felix Turgeon
+// + Added difficulty settings
+//
+// 24/11/2025: Felix Turgeon
+// - Removed call to destroy overwoorld map
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -106,8 +116,6 @@ public class MainMenu_Ui : MonoBehaviour
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
-        
-        //TODO Implement options menu
 
         //Registering VisualElements
 
@@ -158,6 +166,27 @@ public class MainMenu_Ui : MonoBehaviour
     private void OpenClassSelector(ClickEvent evt) //play button
     {
         AudioManager.AudioInstance.StopMusic(true);
+        var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
+        difficultyGroup.Clear();
+
+        foreach(var d in GameManager.Instance.Difficulties)
+        {
+            RadioButton b = new();
+            b.text = d.DifficultyName;
+            if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+            {
+                b.value = true;
+            }
+            b.RegisterCallback<ChangeEvent<bool>>((evt) =>
+            {
+                if (evt.newValue)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(d);
+                }
+            });
+            difficultyGroup.Add(b);
+        }
+
         ToggleOnScreenAnimation();
     }
     private void CloseClassSelector(ClickEvent evt)
@@ -221,11 +250,7 @@ public class MainMenu_Ui : MonoBehaviour
     private void SceneTransition()
     {
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
-        if (map != null)
-        {
-            Destroy(map);
-        }
+
         GameManager.Instance.LoadScene(HonkScenes.Game,true);
     }
 

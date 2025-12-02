@@ -53,7 +53,9 @@
 //
 // Ver 0.11: 06/11/2025: Thomas Rozon
 // + Assigning weaponHolder to the Hands holder
-
+//
+// Ver 0.12: 26/11/2025: Michael Vogl
+// + Swapped "equiped" variables with renamed variables to align with refactor
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -168,19 +170,26 @@ public class InventorySlot
             ItemObject equippedItem = itemInstance.Spawn();
             equippedItem.honkEntity = this.itemInstance;
             equippedItem.transform.SetParent(myHand.transform, false);
-            equippedItem.transform.SetLocalPositionAndRotation
-            (
-             (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
-             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+            equippedItem.transform.SetLocalPositionAndRotation(
+             (itemInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
+             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
             );
-            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
+            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
-        }
 
-        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
-        //equippedWeapon.weaponHolder = myHand.honkEntity;
-        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
+            if (itemInstance.itemType == EItemType.Weapon)
+            {
+                WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+                equippedWeapon.weaponHolder = myHand.honkEntity;
+
+                if ((itemInstance as WeaponInstance).weaponHolder == null)
+                {
+                    Debug.LogWarning("WeaponHolder was null a second time!");
+                    itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
+                }
+            }
+        }
     }
 
     //Destroy everything in the player's hand, includng this item's world object

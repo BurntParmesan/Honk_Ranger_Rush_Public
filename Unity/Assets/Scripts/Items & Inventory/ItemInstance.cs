@@ -42,6 +42,7 @@
 using UnityEngine;
 using ItemsGeneric;
 using static PlayerObject;
+using UnityEngine.VFX;
 [System.Serializable]
 public class ItemInstance : HonkCore
 {
@@ -108,6 +109,13 @@ public class ItemInstance : HonkCore
         newItemObject.honkEntity = this;
         this.honkObject = newItemObject;
 
+        if (groundEffect)
+        {
+            groundEffect.SendEvent("OnStart");
+        }
+
         return newItemObject;
     }
+
+    public VisualEffect groundEffect;
 }

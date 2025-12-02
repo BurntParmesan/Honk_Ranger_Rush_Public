@@ -7,6 +7,9 @@
 //
 // Ver 0.02: 06/11/2025: Thomas Rozon
 // + Now assigns self to hand
+//
+// Ver 0.03: 26/11/2025: Michael Vogl
+// + Swapped damageData to newly consolidated DamageData variable
 
 using System;
 using System.Collections.Generic;
@@ -39,7 +42,7 @@ public partial class InitEnemyAction : Action
                 {
                     self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
                     self.honkEntity.inventory.Contents[i].EquipItem(hand);
-                    (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).damageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
+                    (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
         }
