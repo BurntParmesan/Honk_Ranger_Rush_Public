@@ -480,7 +480,7 @@ MonoBehaviour:
   playerModel: {fileID: 0}
   CapsuleCollider: {fileID: 0}
   GroundMoveAccel: 10
-  GroundMaxSpeed: 10
+  GroundMaxSpeed: 100
   GroundStopEaseSpeed: 10
   CheckForGroundRad: 0.5
   GroundResOverlap: 0.05
@@ -554,7 +554,7 @@ Rigidbody:
   m_GameObject: {fileID: 5210014877443932760}
   serializedVersion: 5
   m_Mass: 100
-  m_LinearDamping: 1
+  m_LinearDamping: 5
   m_AngularDamping: 5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
