@@ -213,6 +213,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
         DifficultyManager = GetComponent<DifficultyManager>();
@@ -223,6 +224,9 @@ public class GameManager : MonoBehaviour
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
+
+        gameSettings.SetBrightness(gameSettings.Brightness);
+
 
         //shouldn't be paused, but you never know
         UnpauseGame();
