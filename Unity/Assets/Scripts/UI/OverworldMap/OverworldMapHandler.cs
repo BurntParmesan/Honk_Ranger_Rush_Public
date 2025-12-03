@@ -140,6 +140,9 @@ public enum EBiome
 }
 public class OverworldMapHandler : MonoBehaviour
 {
+    [Header("Debug Settings")]
+    [SerializeField] bool DEBUG_OPEN_MAP = false;
+    [SerializeField] EBiome DEBUG_BIOME;
     //used as a singleton
     public static OverworldMapHandler Instance { get; private set; }
     //UXML
@@ -149,11 +152,13 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement nodeArea;         //the area where the nodes and lines will spawn
     VisualElement gooseLine;        //the goose line that moves acros the map
     Button playerLocationNode;      //Track the players current node
+    
     [SerializeField] public LevelGenerator levelGeneratorPrefab;
     [Header("Biome Settings")]
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
     //Setup Data
     [Header("Nodes Settings")]
+    [SerializeField] Sprite rangerHat;
     [SerializeField] public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
     //Containers
     List<SFloor> floorData = new List<SFloor>();     //ref SFloor
@@ -181,6 +186,11 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         Instance = this;
+        if (DEBUG_OPEN_MAP)
+        {
+            Init(DEBUG_BIOME);
+            ShowMap();
+        }
     }
     void OnDestroy()
     {
@@ -199,7 +209,8 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         floorData = data.floorData;
-        ApplyDifficultyModifiers();
+        if(!DEBUG_OPEN_MAP)
+            ApplyDifficultyModifiers();
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
         currentBossNodeIcon = data.bossNodeIcon;
@@ -211,7 +222,8 @@ public class OverworldMapHandler : MonoBehaviour
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
         defaultGooseLineWeight = gooseLine.style.width;
-        defaultGooseLineMovementDelay = (int)(GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
+        if (!DEBUG_OPEN_MAP)
+            defaultGooseLineMovementDelay = (int)(GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;
@@ -225,6 +237,7 @@ public class OverworldMapHandler : MonoBehaviour
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
         GenerateLineConnecters();
+        
     }
     //Reset and load a new map based on Biome param
     public void LoadNewMap(EBiome biome)
@@ -570,6 +583,9 @@ public class OverworldMapHandler : MonoBehaviour
         {
             if (noded.nodeType == ENodeType.Ranger)
             {
+
+
+                node.Add(new Button(rangerHat.texture));
                 node.iconImage = noded.nodeIcon.texture;
                 rangerActive= true;
                 playerLocationNode = node;
@@ -595,7 +611,8 @@ public class OverworldMapHandler : MonoBehaviour
             //}
             MoveGooseLine(false);
         }
-        HideMap();
+        if(!DEBUG_OPEN_MAP)
+            HideMap();
         //load level
         StartCoroutine(LoadLevel(nodeType));
     }
@@ -751,5 +768,19 @@ public class OverworldMapHandler : MonoBehaviour
                 }
             }
         }
+    }
+    Button RangerHatSetup()
+    {
+        Button button = new Button();
+        button.style.backgroundColor = new Color(0, 0, 0, 0);
+        button.style.borderLeftWidth = 0;
+        button.style.borderRightWidth = 0;
+        button.style.borderTopWidth = 0;
+        button.style.borderBottomWidth = 0;
+        button.style.flexGrow = 1;
+        button.style.position = new StyleEnum<Position>(Position.Relative);
+        button.pickingMode = PickingMode.Position;
+        
+        return button;
     }
 }
