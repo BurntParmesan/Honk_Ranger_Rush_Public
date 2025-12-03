@@ -85,6 +85,9 @@
 // Ver 0.0.22: 25/11/2025: Daniel Azevedo
 // +Adding buff instance tools
 
+// Ver 0.0.23: 03/12/2025: Daniel Azevedo
+// +Adding brightness changes
+
 // Ver 0.23: 03/12/2025: Felix Turgeon
 // + added camera sensitivity setting
 
@@ -94,6 +97,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace EditorStyles
@@ -621,6 +626,7 @@ namespace HonkSettings
         [SerializeField] private float volumeMusic;
         [SerializeField] private float volumeSFX;
         [SerializeField] private float volumeGameplay;
+        [SerializeField] private float brightness;
         [SerializeField] private bool highContrastMode;
         [SerializeField] private bool inventoryPausesGame;
         [SerializeField] private bool autoAttack;
@@ -637,6 +643,7 @@ namespace HonkSettings
         [SerializeField] public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float Brightness { get { return brightness; } set { brightness = Mathf.Clamp(value, -0.9f, 2.0f); settingsChanged = true; } }
         [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
         [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
         [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
@@ -653,6 +660,16 @@ namespace HonkSettings
                 case EDisplayMode.Borderless: return false;
                 default: return false;
             }
+        }
+
+        public void SetBrightness(float value)
+        {
+            float brightnessValue = Mathf.Clamp(value, -0.9f, 2.0f);
+            Brightness = brightnessValue;
+            Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+            LiftGammaGain lift;
+            volumeProfile.profile.TryGet<LiftGammaGain>(out lift);
+            lift.gain.Override(new Vector4(brightnessValue, brightnessValue, brightnessValue, brightnessValue));
         }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
@@ -689,6 +706,7 @@ namespace HonkSettings
             this.volumeSFX = 0.85f;
             this.volumeMaster = 1.0f;
             this.volumeGameplay = 1.0f;
+            this.brightness = 0.0f;
             this.highContrastMode = false;
             this.inventoryPausesGame = true;
             this.autoAttack = false;
@@ -706,6 +724,7 @@ namespace HonkSettings
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
             float defaultVolumeMaster = 1.0f,
+            float defaultBrightness = 0.0f,
             bool defaultHighContrastMode = false,
             bool defaultInventorypausesGame = true,
             bool defaultAutoAttack = false,
@@ -722,6 +741,7 @@ namespace HonkSettings
             this.volumeMaster = defaultVolumeMaster;
             this.volumeSFX = defaultVolumeSFX;
             this.volumeGameplay = defaultVolumeGameplay;
+            this.brightness = defaultBrightness;
             this.highContrastMode = defaultHighContrastMode;
             this.inventoryPausesGame = defaultInventorypausesGame;
             this.autoAttack = defaultAutoAttack;

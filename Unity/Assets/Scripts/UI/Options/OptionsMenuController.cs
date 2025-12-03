@@ -39,6 +39,10 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.09: 03/12/2025: Felix Turgeon
 // + added camera sensitivity slider
+
+// Ver 0.10: 03/12/2025: Felix Turgeon
+// + added brightnesss slider
+
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -103,6 +107,10 @@ public class OptionsMenuController : MonoBehaviour
             ((Slider)container.Q("CameraSensitivitySlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.CameraSensitivity = evt.newValue;
+            });
+            ((Slider)container.Q("BrightnessSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
+                mySettings.Brightness = evt.newValue;
             });
             DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
             foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
@@ -209,6 +217,7 @@ public class OptionsMenuController : MonoBehaviour
                 ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
                 ((Slider)container.Q("GameplayVolumeSlider")).value = mySettings.VolumeGameplay;
                 ((Slider)container.Q("CameraSensitivitySlider")).value = mySettings.CameraSensitivity;
+                ((Slider)container.Q("BrightnessSlider")).value = mySettings.Brightness;
 
                 //check to see if current resolution is one of he supported ones
                 if (HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
