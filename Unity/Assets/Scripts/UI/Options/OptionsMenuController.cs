@@ -36,7 +36,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.08: 02/12/2025: Felix Turgeon
 // + added control layout images
-
+//
+// Ver 0.09: 03/12/2025: Felix Turgeon
+// + added camera sensitivity slider
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -340,6 +342,7 @@ public class OptionsMenuController : MonoBehaviour
             container.Q("ControllerLayoutImage").style.display = DisplayStyle.None;
             container.Q("ControllerLayoutImage").style.visibility = Visibility.Hidden;
         }
+        container.Q("ControlsSettingsList").Q("List").Children().First().Focus();
 
     }
 
