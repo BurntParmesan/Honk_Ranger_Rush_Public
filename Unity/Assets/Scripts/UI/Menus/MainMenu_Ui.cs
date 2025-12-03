@@ -132,7 +132,7 @@ public class MainMenu_Ui : MonoBehaviour
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
         gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
-        credits = mainMenuDoc.rootVisualElement.Q("Credits");
+        credits = mainMenuDoc.rootVisualElement.Q("CreditsScreen");
 
         //Initializing Animations
         AddAnimations();
@@ -178,8 +178,8 @@ public class MainMenu_Ui : MonoBehaviour
         visualElements.Add(gameTitle);
 
         //Credit state animations
-        initialState.Add(credits, "creditsTransitionUndo");
-        animatedState.Add(credits, "creditsTransition");
+        initialState.Add(credits, "creditsTransition");
+        animatedState.Add(credits, "creditsTransitionUndo");
  
     }
 

@@ -25,18 +25,6 @@
     rotate: 10deg;
 }
 
-.creditsTransition {
-    transition-duration: 0.5s;
-    translate: -50% 0%;
-    background-size: 100% 100%;
-}
-
-.creditsTransitionUndo {
-    transition-duration: 0.5s;
-    translate: 50% 0%;
-    height: auto;
-}
-
 .backGroundDimOff {
     background-color: rgba(0, 0, 0, 0);
     transition-duration: 0.5s;
@@ -148,4 +136,14 @@
 }
 
 .unity-disabled {
+}
+
+.creditsTransitionUndo {
+    translate: 100% 0%;
+    transition-duration: 0.5s;
+}
+
+.creditsTransition {
+    translate: 300% 0%;
+    transition-duration: 0.5s;
 }
