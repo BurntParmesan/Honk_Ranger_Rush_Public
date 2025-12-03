@@ -2,10 +2,11 @@ using HonkSettings;
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static HonkSettings.RuntimeGameSettings;
 // File Created: 10/11/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles the Options UI
 //
 // Ver 0.01: 12/11/2025: Felix Turgeon
@@ -32,6 +33,10 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.07: 29/11/2025: Felix Turgeon
 // + added gameplay volume slider
+//
+// Ver 0.08: 02/12/2025: Felix Turgeon
+// + added control layout images
+
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -59,6 +64,11 @@ public class OptionsMenuController : MonoBehaviour
             ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnDifficultyButtonPressed(); });
             ((Button)container.Q("DifficultyButton")).RegisterCallback<FocusEvent>(delegate { OnDifficultyButtonFocus(); });
             ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
+            ((Button)container.Q("ControlsButton")).clicked += delegate { OnControlsButtonPressed(); };
+            ((Button)container.Q("ControlsButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnControlsButtonPressed(); });
+            ((Button)container.Q("ControlsButton")).RegisterCallback<FocusEvent>(delegate { OnControlsButtonFocus(); });
+            ((Button)container.Q("ControlsButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
 
             ((Button)container.Q("AccessibliltyButton")).clicked += delegate { OnAccessibilityButtonPressed(); };
             ((Button)container.Q("AccessibliltyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAccessibilityButtonPressed(); });
@@ -252,6 +262,8 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnGraphicsButtonPressed()
     {
@@ -264,6 +276,8 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").AddToClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnAudioButtonPressed()
     {
@@ -275,22 +289,70 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").AddToClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnDifficultyButtonPressed()
     {
         container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
     }
+
+    void OnControlsButtonFocus()
+    {
+        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").AddToClassList("ActiveCategory");
+        if(Gamepad.current != null)
+        {
+                    container.Q("ControllerLayoutImage").style.display = DisplayStyle.Flex;
+                    container.Q("ControllerLayoutImage").style.visibility = Visibility.Visible;
+                    container.Q("KeyboardayoutImage").style.display = DisplayStyle.None;
+                    container.Q("KeyboardayoutImage").style.visibility = Visibility.Hidden;
+        }
+        else
+        {
+                    container.Q("KeyboardayoutImage").style.display = DisplayStyle.Flex;
+                    container.Q("KeyboardayoutImage").style.visibility = Visibility.Visible;
+                    container.Q("ControllerLayoutImage").style.display = DisplayStyle.None;
+                    container.Q("ControllerLayoutImage").style.visibility = Visibility.Hidden;
+        }
+    }
+    void OnControlsButtonPressed()
+    {
+        if(Gamepad.current != null)
+        {
+                    container.Q("ControllerLayoutImage").style.display = DisplayStyle.Flex;
+                    container.Q("ControllerLayoutImage").style.visibility = Visibility.Visible;
+                    container.Q("KeyboardayoutImage").style.display = DisplayStyle.None;
+                    container.Q("KeyboardayoutImage").style.visibility = Visibility.Hidden;
+        }
+        else
+        {
+                    container.Q("KeyboardayoutImage").style.display = DisplayStyle.Flex;
+                    container.Q("KeyboardayoutImage").style.visibility = Visibility.Visible;
+                    container.Q("ControllerLayoutImage").style.display = DisplayStyle.None;
+                    container.Q("ControllerLayoutImage").style.visibility = Visibility.Hidden;
+        }
+        
+    }
+
     void OnAccessibilityButtonFocus()
     {
         container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").AddToClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnAccessibilityButtonPressed()
     {
         container.Q("AccessibilitySettingsList").Q("List").Children().First().Focus();
     }
+
+    
     void CloseMenu(bool saveSettings = false)
     {
         //apply changes, do you need to apply changes?
