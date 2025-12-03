@@ -141,15 +141,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0000000025475693
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0000000011920929
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.010000001
+      value: 0.04467
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -186,10 +186,18 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: da33bbffc22ab6949a9e1f4f6422f39c, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_Name
       value: Slanted Skybox Layer
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
+      propertyPath: m_TagString
+      value: ParallaxSkybox
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -235,7 +243,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.01
+      value: 0.015
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -272,10 +280,14 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 48690f9042e558344b7ec6ad0d64e962, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: m_TagString
+      value: ParallaxBG
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -357,7 +369,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.010000001
+      value: 0.016
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -394,10 +406,14 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 33ff5b9c4a862d04f925c6bae8b24815, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: m_TagString
+      value: ParallaxBG
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -412,92 +428,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
   m_PrefabInstance: {fileID: 136937407}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &313127462
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 325518413}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.016
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071067
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-      propertyPath: m_Name
-      value: Skybox Layer (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e5f044bcdb44caa428b128b5d2676695, type: 2}
-    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
---- !u!4 &313127464 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
-  m_PrefabInstance: {fileID: 313127462}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &319093753
 GameObject:
@@ -681,6 +611,10 @@ PrefabInstance:
       value: -63.881
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 9e748617a30da09468fdc8f4d8708d30, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 9e748617a30da09468fdc8f4d8708d30, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c9c23473823b83e428c85ab5c61867b1, type: 2}
@@ -705,9 +639,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9e748617a30da09468fdc8f4d8708d30, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28587054}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9e748617a30da09468fdc8f4d8708d30, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 313127464}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9e748617a30da09468fdc8f4d8708d30, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1769004876}
@@ -745,9 +676,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   layers:
-  - layerObject: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+  - layerObject: {fileID: 1426937784}
     rotationSpeed: 5
-  - layerObject: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+  - layerObject: {fileID: 520101061}
     rotationSpeed: 2
   - layerObject: {fileID: 0}
     rotationSpeed: 0.1
@@ -758,6 +689,11 @@ MonoBehaviour:
   - layerObject: {fileID: 0}
     rotationSpeed: 0.1
   skyboxScale: 7
+--- !u!1 &520101061 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+  m_PrefabInstance: {fileID: 1548974657}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &605639608
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1090,7 +1026,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameManager: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
@@ -1363,6 +1298,11 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
+--- !u!1 &1426937784 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
+  m_PrefabInstance: {fileID: 28587052}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1548974657
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1430,6 +1370,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -1711,7 +1655,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.010000001
+      value: 0.017
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1748,10 +1692,14 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 79522dd84bcd785429c6a0d504431b42, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_Name
       value: Skybox Layer (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
+      propertyPath: m_TagString
+      value: ParallaxBG
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
