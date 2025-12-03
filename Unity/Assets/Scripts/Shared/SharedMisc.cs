@@ -85,6 +85,9 @@
 // Ver 0.0.22: 25/11/2025: Daniel Azevedo
 // +Adding buff instance tools
 
+// Ver 0.0.23: 03/12/2025: Daniel Azevedo
+// +Adding brightness changes
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

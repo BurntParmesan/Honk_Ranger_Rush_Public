@@ -142,6 +142,9 @@ using System.Linq;
 //Ver. 0.25 28/11/2025: Felix Turgeon
 // + Initialized gameSettings in Init()
 
+//Ver. 0.26 03/12/2025: Daniel Azevedo
+// + setting Brightness settings At the Beginning of Onenabled
+
 //Enum which tracks the game state
 public enum EGameState
 {
