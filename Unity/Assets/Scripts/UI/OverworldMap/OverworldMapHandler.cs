@@ -158,7 +158,7 @@ public class OverworldMapHandler : MonoBehaviour
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
     //Setup Data
     [Header("Nodes Settings")]
-    [SerializeField] Sprite rangerHat;
+    [SerializeField] SpriteRenderer rangerHat;
     [SerializeField] public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
     //Containers
     List<SFloor> floorData = new List<SFloor>();     //ref SFloor
@@ -585,7 +585,7 @@ public class OverworldMapHandler : MonoBehaviour
             {
 
 
-                node.Add(new Button(rangerHat.texture));
+                node.Add(RangerHatSetup());
                 node.iconImage = noded.nodeIcon.texture;
                 rangerActive= true;
                 playerLocationNode = node;
@@ -772,13 +772,16 @@ public class OverworldMapHandler : MonoBehaviour
     Button RangerHatSetup()
     {
         Button button = new Button();
+        rangerHat.color = paperImageTint;
+        button.iconImage = rangerHat.sprite.texture;
         button.style.backgroundColor = new Color(0, 0, 0, 0);
+        //button.style.unityBackgroundImageTintColor = paperImageTint;
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
         button.style.borderBottomWidth = 0;
         button.style.flexGrow = 1;
-        button.style.position = new StyleEnum<Position>(Position.Relative);
+        button.style.position = new StyleEnum<Position>(Position.Absolute);
         button.pickingMode = PickingMode.Position;
         
         return button;
