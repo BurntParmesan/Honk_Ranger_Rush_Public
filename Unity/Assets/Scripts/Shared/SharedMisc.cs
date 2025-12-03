@@ -586,6 +586,9 @@ namespace HonkSettings
         [SerializeField] private const float fovMax = 120.0f;
         [SerializeField] private const float fovMin = 50.0f;
 
+        [SerializeField] private const float cameraSensitivityMax = 1.5f;
+        [SerializeField] private const float cameraSensitivityMin = 0.5f;
+
         //Enum for application display mode
         [System.Serializable]
         public enum EDisplayMode
@@ -610,6 +613,7 @@ namespace HonkSettings
         [SerializeField] private EDisplayMode displayMode;
         [SerializeField] private EColourBlindnessMode colourBlindnessMode;
         [SerializeField] private float cameraFOV;
+        [SerializeField] private float cameraSensitivity;
         [SerializeField] private float volumeMaster;
         [SerializeField] private float volumeMusic;
         [SerializeField] private float volumeSFX;
@@ -625,6 +629,7 @@ namespace HonkSettings
         [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
         [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
         [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+        [SerializeField] public float CameraSensitivity { get { return cameraSensitivity; } set { cameraSensitivity = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
         [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
         [SerializeField] public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
@@ -686,6 +691,7 @@ namespace HonkSettings
             this.autoAttack = false;
             this.displayHealthBarNumbers = false;
             this.autoAim = false;
+            this.cameraSensitivity = 1.0f;
         }
 
         //Another constructor with arguments
@@ -701,7 +707,8 @@ namespace HonkSettings
             bool defaultInventorypausesGame = true,
             bool defaultAutoAttack = false,
             bool defaultDisplayHealthBarNumbers = false,
-            bool defaultAutoAim = false)
+            bool defaultAutoAim = false,
+            float defaultCameraSensitivity = 1.0f)
         {
             settingsChanged = false;
             this.displayResolution = defaultResolution;
@@ -717,6 +724,7 @@ namespace HonkSettings
             this.autoAttack = defaultAutoAttack;
             this.displayHealthBarNumbers = defaultDisplayHealthBarNumbers;
             this.autoAim = defaultAutoAim;
+            this.cameraSensitivity = defaultCameraSensitivity;
         }
     }
 }

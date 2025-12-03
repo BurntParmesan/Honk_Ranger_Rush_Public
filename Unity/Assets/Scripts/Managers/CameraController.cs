@@ -149,7 +149,7 @@ public class CameraController : MonoBehaviour
         Quaternion GimbalTargetRotation = GimbalArm.rotation;
         Quaternion desiredRotation = Quaternion.Euler(new Vector3(adjustedXRotation, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
 
-        GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
+        GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed * GameManager.Instance.gameSettings.CameraSensitivity);
 
     }
 
