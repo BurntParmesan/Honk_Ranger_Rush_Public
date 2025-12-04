@@ -7,6 +7,8 @@ using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static UnityEditor.Rendering.FilterWindow;
+using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 
@@ -73,6 +75,10 @@ using Random = UnityEngine.Random;
 // 28/11/24: Felix Turgeon
 // + Added Goose wall difficulty modifier
 //
+// 25/12/03: Filipe B
+// + connectedNodes.connectingLine.SendToBack(); make lines draw behind the nodes
+// + RangerHatSetup() change the ranger hat colour based on class
+// 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -158,7 +164,6 @@ public class OverworldMapHandler : MonoBehaviour
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
     //Setup Data
     [Header("Nodes Settings")]
-    [SerializeField] SpriteRenderer rangerHat;
     [SerializeField] public List<SNodeData> nodeData = new List<SNodeData>();//ref SNodeData
     //Containers
     List<SFloor> floorData = new List<SFloor>();     //ref SFloor
@@ -411,7 +416,7 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
 
-        button.style.backgroundColor = new Color(0, 0, 0, 0);
+        button.style.backgroundColor = new Color(0 , 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
@@ -419,8 +424,9 @@ public class OverworldMapHandler : MonoBehaviour
         button.style.flexGrow = 1;
         button.style.position = new StyleEnum<Position>(Position.Relative);
         button.pickingMode = PickingMode.Position;
+        
         nodeArea.Q<VisualElement>("Floor"+ floorNumber).Add(button);
-
+        
         return button;
     }
     //move nodes around the map within the floor area to make it less grid like
@@ -480,6 +486,7 @@ public class OverworldMapHandler : MonoBehaviour
         {
             connectedNodes.connectingLine.AddToClassList("LineHidden");
             paperMap.Add(connectedNodes.connectingLine);
+            connectedNodes.connectingLine.SendToBack();
         }
     }
     // if the player is on the map, all connected nodes will become active and start the pulse effect
@@ -772,15 +779,28 @@ public class OverworldMapHandler : MonoBehaviour
     Button RangerHatSetup()
     {
         Button button = new Button();
-        rangerHat.color = paperImageTint;
-        button.iconImage = rangerHat.sprite.texture;
         button.style.backgroundColor = new Color(0, 0, 0, 0);
-        //button.style.unityBackgroundImageTintColor = paperImageTint;
+        switch (GameManager.Instance.currentPlayerClass.classType.type)
+        {
+            case StatList.PlayerClassType.EPlayerClassType.Dash:
+                button.AddToClassList("DashClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Shield:
+                button.AddToClassList("ShieldClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Stealth:
+                button.AddToClassList("StealthClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Parry:
+                button.AddToClassList("ParryClass");
+                break;
+            default:
+                break;
+        }
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
         button.style.borderBottomWidth = 0;
-        button.style.flexGrow = 1;
         button.style.position = new StyleEnum<Position>(Position.Absolute);
         button.pickingMode = PickingMode.Position;
         
