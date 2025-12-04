@@ -482,8 +482,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
-
-        Debug.Log(honkEntity.entityStats.movementSpeed);
     }
     public override void LateUpdate()
     {

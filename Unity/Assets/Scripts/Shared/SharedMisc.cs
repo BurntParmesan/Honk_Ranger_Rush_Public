@@ -89,12 +89,20 @@
 // +Rewrote enums as three separate categories so that they're modular as originally intended
 // +Created AudioLookupData struct and wrote switch statement to look up audio data categories
 
+// Ver 0.0.24: 03/12/2025: Daniel Azevedo
+// +Adding brightness changes
+
+// Ver 0.0.25: 03/12/2025: Felix Turgeon
+// + added camera sensitivity setting
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace EditorStyles
@@ -564,6 +572,9 @@ namespace HonkSettings
         [SerializeField] private const float fovMax = 120.0f;
         [SerializeField] private const float fovMin = 50.0f;
 
+        [SerializeField] private const float cameraSensitivityMax = 1.5f;
+        [SerializeField] private const float cameraSensitivityMin = 0.5f;
+
         //Enum for application display mode
         [System.Serializable]
         public enum EDisplayMode
@@ -588,10 +599,12 @@ namespace HonkSettings
         [SerializeField] private EDisplayMode displayMode;
         [SerializeField] private EColourBlindnessMode colourBlindnessMode;
         [SerializeField] private float cameraFOV;
+        [SerializeField] private float cameraSensitivity;
         [SerializeField] private float volumeMaster;
         [SerializeField] private float volumeMusic;
         [SerializeField] private float volumeSFX;
         [SerializeField] private float volumeGameplay;
+        [SerializeField] private float brightness;
         [SerializeField] private bool highContrastMode;
         [SerializeField] private bool inventoryPausesGame;
         [SerializeField] private bool autoAttack;
@@ -599,19 +612,21 @@ namespace HonkSettings
         [SerializeField] private bool autoAim;
 
         //Public getters and setters
-        [SerializeField] public Vector2 DisplayResolution                   { get { return displayResolution; }         set { displayResolution = value; settingsChanged = true;                        } }
-        [SerializeField] public EDisplayMode DisplayMode                    { get { return displayMode; }               set { displayMode = value; settingsChanged = true;                              } }
-        [SerializeField] public EColourBlindnessMode ColourBlindnessMode    { get { return colourBlindnessMode; }       set { colourBlindnessMode = value; settingsChanged = true;                      } }
-        [SerializeField] public float CameraFOV                             { get { return cameraFOV; }                 set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true;   } }
-        [SerializeField] public float VolumeMaster                          { get { return volumeMaster; }              set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;    } }
-        [SerializeField] public float VolumeMusic                           { get { return volumeMusic; }               set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;     } }
-        [SerializeField] public float VolumeSFX                             { get { return volumeSFX; }                 set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;       } }
-        [SerializeField] public float VolumeGameplay                        { get { return volumeGameplay; }            set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;  } }
-        [SerializeField] public bool HighContrastMode                       { get { return highContrastMode; }          set { highContrastMode = value; settingsChanged = true;                         } }
-        [SerializeField] public bool InventoryPausesGame                    { get { return inventoryPausesGame; }       set { inventoryPausesGame = value; settingsChanged = true;                      } }
-        [SerializeField] public bool AutoAttack                             { get { return autoAttack; }                set { autoAttack = value; settingsChanged = true;                               } }
-        [SerializeField] public bool DisplayHealthBarNumbers                { get { return displayHealthBarNumbers; }   set { displayHealthBarNumbers = value; settingsChanged = true;                  } }
-        [SerializeField] public bool AutoAim                                { get { return autoAim; }                   set { autoAim = value; settingsChanged = true;                                  } }
+        [SerializeField] public Vector2 DisplayResolution                   { get { return displayResolution;       } set { displayResolution = value; settingsChanged = true;                                                          } }
+        [SerializeField] public EDisplayMode DisplayMode                    { get { return displayMode;             } set { displayMode = value; settingsChanged = true;                                                                } }
+        [SerializeField] public EColourBlindnessMode ColourBlindnessMode    { get { return colourBlindnessMode;     } set { colourBlindnessMode = value; settingsChanged = true;                                                        } }
+        [SerializeField] public float CameraFOV                             { get { return cameraFOV;               } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true;                                     } }
+        [SerializeField] public float CameraSensitivity                     { get { return cameraSensitivity;       } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
+        [SerializeField] public float VolumeMaster                          { get { return volumeMaster;            } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                      } }
+        [SerializeField] public float VolumeMusic                           { get { return volumeMusic;             } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                       } }
+        [SerializeField] public float VolumeSFX                             { get { return volumeSFX;               } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                         } }
+        [SerializeField] public float VolumeGameplay                        { get { return volumeGameplay;          } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                    } }
+        [SerializeField] public float Brightness                            { get { return brightness;              } set { brightness = Mathf.Clamp(value, -0.9f, 2.0f); settingsChanged = true;                                       } }
+        [SerializeField] public bool HighContrastMode                       { get { return highContrastMode;        } set { highContrastMode = value; settingsChanged = true;                                                           } }
+        [SerializeField] public bool InventoryPausesGame                    { get { return inventoryPausesGame;     } set { inventoryPausesGame = value; settingsChanged = true;                                                        } }
+        [SerializeField] public bool AutoAttack                             { get { return autoAttack;              } set { autoAttack = value; settingsChanged = true;                                                                 } }
+        [SerializeField] public bool DisplayHealthBarNumbers                { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true;                                                    } }
+        [SerializeField] public bool AutoAim                                { get { return autoAim;                 } set { autoAim = value; settingsChanged = true;                                                                    } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
@@ -623,6 +638,16 @@ namespace HonkSettings
                 case EDisplayMode.Borderless: return false;
                 default: return false;
             }
+        }
+
+        public void SetBrightness(float value)
+        {
+            float brightnessValue = Mathf.Clamp(value, -0.9f, 2.0f);
+            Brightness = brightnessValue;
+            Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+            LiftGammaGain lift;
+            volumeProfile.profile.TryGet<LiftGammaGain>(out lift);
+            lift.gain.Override(new Vector4(brightnessValue, brightnessValue, brightnessValue, brightnessValue));
         }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
@@ -639,7 +664,6 @@ namespace HonkSettings
             else
             {
                 return EDisplayMode.Windowed;
-
             }
         }
 
@@ -659,11 +683,13 @@ namespace HonkSettings
             this.volumeSFX = 0.85f;
             this.volumeMaster = 1.0f;
             this.volumeGameplay = 1.0f;
+            this.brightness = 0.0f;
             this.highContrastMode = false;
             this.inventoryPausesGame = true;
             this.autoAttack = false;
             this.displayHealthBarNumbers = false;
             this.autoAim = false;
+            this.cameraSensitivity = 1.0f;
         }
 
         //Another constructor with arguments
@@ -675,11 +701,13 @@ namespace HonkSettings
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
             float defaultVolumeMaster = 1.0f,
+            float defaultBrightness = 0.0f,
             bool defaultHighContrastMode = false,
             bool defaultInventorypausesGame = true,
             bool defaultAutoAttack = false,
             bool defaultDisplayHealthBarNumbers = false,
-            bool defaultAutoAim = false)
+            bool defaultAutoAim = false,
+            float defaultCameraSensitivity = 1.0f)
         {
             settingsChanged = false;
             this.displayResolution = defaultResolution;
@@ -690,11 +718,13 @@ namespace HonkSettings
             this.volumeMaster = defaultVolumeMaster;
             this.volumeSFX = defaultVolumeSFX;
             this.volumeGameplay = defaultVolumeGameplay;
+            this.brightness = defaultBrightness;
             this.highContrastMode = defaultHighContrastMode;
             this.inventoryPausesGame = defaultInventorypausesGame;
             this.autoAttack = defaultAutoAttack;
             this.displayHealthBarNumbers = defaultDisplayHealthBarNumbers;
             this.autoAim = defaultAutoAim;
+            this.cameraSensitivity = defaultCameraSensitivity;
         }
     }
 }

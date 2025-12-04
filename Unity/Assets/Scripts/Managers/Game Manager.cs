@@ -142,6 +142,12 @@ using System.Linq;
 //Ver. 0.25 28/11/2025: Felix Turgeon
 // + Initialized gameSettings in Init()
 
+//Ver. 0.26 03/12/2025: Daniel Azevedo
+// + setting Brightness settings At the Beginning of Onenabled
+
+// Ver 0.27: 03/12/2025: Felix Turgeon
+// + added call to setBrightness in reload game settings
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -213,6 +219,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
         DifficultyManager = GetComponent<DifficultyManager>();
@@ -223,6 +230,9 @@ public class GameManager : MonoBehaviour
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
+
+        gameSettings.SetBrightness(gameSettings.Brightness);
+
 
         //shouldn't be paused, but you never know
         UnpauseGame();
@@ -442,6 +452,7 @@ public class GameManager : MonoBehaviour
         //Set the resolution
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
+        gameSettings.SetBrightness(gameSettings.Brightness);
 
         //Set the volume for things
         audioManager.volumeMusic = gameSettings.VolumeMusic;
