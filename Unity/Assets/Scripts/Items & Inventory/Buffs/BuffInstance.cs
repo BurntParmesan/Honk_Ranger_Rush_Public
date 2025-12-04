@@ -21,7 +21,7 @@ public class BuffInstance : ItemInstance
         get => (BuffDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
-    override public ItemObject Spawn()
+    override public ItemObject Spawn(bool dropped = true)
     {
         BuffObject newBuffObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<BuffObject>();
 
@@ -29,6 +29,8 @@ public class BuffInstance : ItemInstance
 
         newBuffObject.honkEntity = this;
         this.honkObject = newBuffObject;
+
+        isDropped = dropped;
 
         return newBuffObject;
     }
