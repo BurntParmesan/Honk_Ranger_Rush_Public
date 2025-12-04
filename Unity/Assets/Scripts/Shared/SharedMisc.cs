@@ -85,6 +85,10 @@
 // Ver 0.0.22: 25/11/2025: Daniel Azevedo
 // +Adding buff instance tools
 
+// Ver 0.0.23: 03/12/2025: Michael Vogl
+// +Rewrote enums as three separate categories so that they're modular as originally intended
+// +Created AudioLookupData struct and wrote switch statement to look up audio data categories
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -697,6 +701,43 @@ namespace HonkSettings
 
 namespace AudioEnums
 {
+    public struct AudioLookupData
+    {
+        public AudioLookupData(EAudioEntity b, EAudioAction c)
+        {
+            switch (b)
+            {
+                case EAudioEntity.UI:
+                    this.audioCategory = EAudioCategory.UI;
+                    break;
+                case EAudioEntity.Music:
+                    this.audioCategory = EAudioCategory.Music;
+                    break;
+                case EAudioEntity.Player:
+                case EAudioEntity.Bear:
+                case EAudioEntity.Bunny:
+                case EAudioEntity.Porcupine:
+                case EAudioEntity.Goose:
+                case EAudioEntity.None:
+                default:
+                    this.audioCategory = EAudioCategory.SFX;
+                    break;
+            }
+
+            audioEntity = b;
+            audioAction = c;
+        }
+
+        public override readonly string ToString()
+        {
+            return audioCategory.ToString() + " " + audioEntity.ToString() + " " + audioAction.ToString();
+        }
+
+        public EAudioCategory audioCategory;
+        public EAudioEntity audioEntity;
+        public EAudioAction audioAction;
+    }
+
     public enum EAudioCategory
     {
         SFX,
@@ -721,6 +762,7 @@ namespace AudioEnums
         None,
 
         Attack,
+        Damage,
         Death,
         Parry,
         Shield,
@@ -736,6 +778,9 @@ namespace AudioEnums
         MoveItem,
         PickupItem,
 
+        UIEquip,
+        UIMove,
+        UIPickup,
         UIButton,
 
         MUS_Test

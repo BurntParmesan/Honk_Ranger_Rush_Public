@@ -444,9 +444,9 @@ public class GameManager : MonoBehaviour
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
 
         //Set the volume for things
-        audioManager.musicSource.volume = gameSettings.VolumeMusic;
-        audioManager.sfxSource.volume = gameSettings.VolumeSFX;
-        audioManager.uiSource.volume = gameSettings.VolumeGameplay;
+        audioManager.volumeMusic = gameSettings.VolumeMusic;
+        audioManager.volumeSFX = gameSettings.VolumeSFX;
+        audioManager.volumeUI = gameSettings.VolumeGameplay;
 
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;

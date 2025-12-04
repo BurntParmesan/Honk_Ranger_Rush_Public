@@ -59,11 +59,13 @@
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
 
-using UnityEngine;
+using AudioEnums;
 using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine;
+using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
 public abstract class PlayerClass
@@ -158,7 +160,7 @@ public class DashClass : PlayerClass
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
 
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
         }
     }
 
@@ -227,7 +229,7 @@ public class ShieldClass : PlayerClass
     {
         holdingShield = true;
         shield.Enable();
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
     }
     public override void EndAbility()
     {
@@ -271,7 +273,7 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
     public override void EndAbility()
@@ -356,7 +358,7 @@ public class ParryClass : PlayerClass
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
     }
     public override void EndAbility()

@@ -144,11 +144,7 @@ public class WeaponInstance : ItemInstance
     /* Function to regenerate damageData */
     public void RegenerateDamageData()
     {
-        Debug.Log("pre-regen WEAPONHOLDER for "+this.myDefinition.name+" is "+weaponHolder.ToString()+" in INSTANCE, "+this.DamageData.attackOrigin.weaponHolder.ToString()+" in DAMAGEDATA");
         DamageData = new DamageData(this);
-        Debug.Log("post-regen WEAPONHOLDER for "+this.myDefinition.name+" is "+weaponHolder.ToString()+" in INSTANCE, "+this.DamageData.attackOrigin.weaponHolder.ToString()+" in DAMAGEDATA");
-
-        int b = 1;
     }
 
     /* Initialize the weapon using the provided definition

@@ -165,7 +165,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     private void OpenClassSelector(ClickEvent evt) //play button
     {
-        AudioManager.AudioInstance.StopMusic(true);
+        //AudioManager.AudioInstance.StopMusic(true);
         var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
         difficultyGroup.Clear();
 
