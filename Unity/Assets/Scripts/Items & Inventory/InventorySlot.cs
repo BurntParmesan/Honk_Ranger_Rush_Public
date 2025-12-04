@@ -56,12 +56,16 @@
 //
 // Ver 0.12: 26/11/2025: Michael Vogl
 // + Swapped "equiped" variables with renamed variables to align with refactor
+//
+// Ver 0.13: 04/12/2025: Thomas Rozon
+// + Set isDropped when item is dropped
 
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.VFX;
 
 [System.Serializable]
 public class InventorySlot
@@ -167,7 +171,7 @@ public class InventorySlot
         //Attach the item to the equipped's hand, instantiate it      
         if (itemInstance.myDefinition.prefab != null)
         {
-            ItemObject equippedItem = itemInstance.Spawn();
+            ItemObject equippedItem = itemInstance.Spawn(false);
             equippedItem.honkEntity = this.itemInstance;
             equippedItem.transform.SetParent(myHand.transform, false);
             equippedItem.transform.SetLocalPositionAndRotation(
@@ -177,6 +181,7 @@ public class InventorySlot
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            
 
             if (itemInstance.itemType == EItemType.Weapon)
             {
@@ -188,6 +193,8 @@ public class InventorySlot
                     Debug.LogWarning("WeaponHolder was null a second time!");
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
+                
+                equippedWeapon.RegenerateDamageData();
             }
         }
     }
@@ -223,7 +230,16 @@ public class InventorySlot
             if (dropItem)
             {
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation, GroundItemContainer.Instance.transform);
+                
+                if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                {
+                    if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                    {
+                        visualEffect.SendEvent("OnStart");
+                        droppedObject.GetComponent<GroundItem>().isDropped = true;
+                    }
+                }
 
                 //Try to throw the object
                 try

@@ -10,7 +10,7 @@ using UnityEngine;
 public class GroundItem : MonoBehaviour
 {
     //Pickup movement
-    public bool isLerp = false;
+    public bool isDropped;
     private float startingYPos = 0.0f;
     private float pickupSpeed = 2.0f;
     private float pickupVariance = 0.5f;
@@ -27,7 +27,7 @@ public class GroundItem : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isLerp)
+        if (isDropped)
         {
             //Sin movement and rotation for the pickup          
             Vector3 pos = GetComponentInChildren<MeshFilter>().gameObject.transform.position;

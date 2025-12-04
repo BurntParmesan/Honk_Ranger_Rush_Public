@@ -67,6 +67,10 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.11
 // 25/12/02: Thomas R
 // + Added an event call to start GroundItem effect
+//
+// Ver. 0.12
+// 25/12/04: Thomas R
+// + Items are added to GroundItemContainer
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1799,7 +1803,20 @@ public class TileGenerator : MonoBehaviour
                 }
                 attempts++;
             } while (!positionIsValid && attempts < maxAttempts);
-            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, tile.tile.transform);
+
+            GameObject parent;
+
+            if(objectToSpawn.GetComponent<ItemObject>())
+            {
+                parent = GroundItemContainer.Instance.gameObject;
+            }
+
+            else
+            {
+                parent = tile.tile;
+            }
+
+            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
             placedObjectList.Add(spawnedObject);
             placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
             if(randomRotation)
@@ -1810,7 +1827,7 @@ public class TileGenerator : MonoBehaviour
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
                 {
                     visualEffect.SendEvent("OnStart");
-                    spawnedObject.GetComponent<GroundItem>().isLerp = true;
+                    spawnedObject.GetComponent<GroundItem>().isDropped = true;
                 }
             }
         }

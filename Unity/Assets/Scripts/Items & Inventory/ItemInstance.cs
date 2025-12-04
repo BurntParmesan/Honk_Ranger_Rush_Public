@@ -38,7 +38,10 @@
 // +Added comments to mirror other instance structures
 // +Enabled nullable for this script
 
-// Ver. 0.0.10: 02/12/2025: Thomas Rozon
+// Ver. 0.0.10: 02/12/2025: Michael Vogl
+// +Added isDropped bool
+
+// Ver. 0.0.11: 02/12/2025: Thomas Rozon
 // + Added GroundEffect VisualEffect
 
 #nullable enable
@@ -66,6 +69,7 @@ public class ItemInstance : HonkCore
     public GameObject? Owner;
 
     public int itemId;
+    public bool isDropped;
  
     virtual public void Use(GameObject? target = null) 
     { 
@@ -103,7 +107,7 @@ public class ItemInstance : HonkCore
         };
     }
 
-    virtual public ItemObject Spawn()
+    virtual public ItemObject Spawn(bool dropped = true)
     {
         ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
 
@@ -111,6 +115,8 @@ public class ItemInstance : HonkCore
 
         newItemObject.honkEntity = this;
         this.honkObject = newItemObject;
+
+        isDropped = dropped;
 
         return newItemObject;
     }
