@@ -41,7 +41,7 @@
 // + Parry checking re-implemented in parry class Update function
 
 // Ver 0.0.11: 27/10/2025: Felix Turgeon
-// + Added starting weapon defined in PlayerClassScriptableObject
+// + Added starting weapon defined in PlayerClassDefinition
 
 // Ver 0.0.12: 01/11/2025: Felix Turgeon
 // + added call to parry effect controller in triggerParryAttack
@@ -59,11 +59,13 @@
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
 
-using UnityEngine;
+using AudioEnums;
 using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine;
+using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
 public abstract class PlayerClass
@@ -72,13 +74,13 @@ public abstract class PlayerClass
 
     public string className;
     public PlayerClassType classType;
-    public PlayerClassScriptableObject scriptableObject;
-    public PlayerClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public PlayerClassDefinition scriptableObject;
+    public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
 
-    public void Init(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         scriptableObject = scriptableClass;
         player = myPlayer;
@@ -119,7 +121,7 @@ public class DashClass : PlayerClass
 
     private LayerMask dashIgnoreMask;
 
-    public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public DashClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
@@ -158,7 +160,7 @@ public class DashClass : PlayerClass
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
 
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
         }
     }
 
@@ -174,7 +176,7 @@ public class DashClass : PlayerClass
 
 public class ShieldClass : PlayerClass
 {
-    public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ShieldClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         shieldPrefab = scriptableClass.ClassObjectPrefab;
@@ -227,7 +229,7 @@ public class ShieldClass : PlayerClass
     {
         holdingShield = true;
         shield.Enable();
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
     }
     public override void EndAbility()
     {
@@ -255,7 +257,7 @@ public class ShieldClass : PlayerClass
 }
 public class StealthClass : PlayerClass
 {
-    public StealthClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public StealthClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
@@ -271,7 +273,7 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
         GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
     }
     public override void EndAbility()
@@ -285,7 +287,7 @@ public class StealthClass : PlayerClass
 
 public class ParryClass : PlayerClass
 {
-    public ParryClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ParryClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
@@ -356,7 +358,7 @@ public class ParryClass : PlayerClass
             canParry = false;
             isParryActive = true;
             parryTimer = parryWindowLength;
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
     }
     public override void EndAbility()
