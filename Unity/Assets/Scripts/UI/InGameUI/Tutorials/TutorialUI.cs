@@ -85,6 +85,7 @@ public class TutorialUI : MonoBehaviour
         if (tutorialsFinished)
         {
             DisableUI();
+            Destroy(this);
             return;
         }
 

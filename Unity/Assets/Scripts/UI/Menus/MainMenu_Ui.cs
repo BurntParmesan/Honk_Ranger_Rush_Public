@@ -83,10 +83,10 @@ public class MainMenu_Ui : MonoBehaviour
     private bool isCreditsPlaying = false;
 
     //ScriptableObject
-    public PlayerClassScriptableObject DashPreset;
-    public PlayerClassScriptableObject ShieldPreset;
-    public PlayerClassScriptableObject StealthPreset;
-    public PlayerClassScriptableObject ParryPreset;
+    public PlayerClassDefinition DashPreset;
+    public PlayerClassDefinition ShieldPreset;
+    public PlayerClassDefinition StealthPreset;
+    public PlayerClassDefinition ParryPreset;
     //options UI
     private OptionsMenuController OptionsMenuController;
 
@@ -190,7 +190,6 @@ public class MainMenu_Ui : MonoBehaviour
             ShowCredits();
         }
 
-        AudioManager.AudioInstance.StopMusic(true);
         var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
         difficultyGroup.Clear();
 
