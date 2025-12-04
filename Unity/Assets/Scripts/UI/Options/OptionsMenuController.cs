@@ -2,10 +2,11 @@ using HonkSettings;
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static HonkSettings.RuntimeGameSettings;
 // File Created: 10/11/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles the Options UI
 //
 // Ver 0.01: 12/11/2025: Felix Turgeon
@@ -32,6 +33,16 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.07: 29/11/2025: Felix Turgeon
 // + added gameplay volume slider
+//
+// Ver 0.08: 02/12/2025: Felix Turgeon
+// + added control layout images
+//
+// Ver 0.09: 03/12/2025: Felix Turgeon
+// + added camera sensitivity slider
+
+// Ver 0.10: 03/12/2025: Felix Turgeon
+// + added brightnesss slider
+
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -60,6 +71,11 @@ public class OptionsMenuController : MonoBehaviour
             ((Button)container.Q("DifficultyButton")).RegisterCallback<FocusEvent>(delegate { OnDifficultyButtonFocus(); });
             ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
 
+            ((Button)container.Q("ControlsButton")).clicked += delegate { OnControlsButtonPressed(); };
+            ((Button)container.Q("ControlsButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnControlsButtonPressed(); });
+            ((Button)container.Q("ControlsButton")).RegisterCallback<FocusEvent>(delegate { OnControlsButtonFocus(); });
+            ((Button)container.Q("ControlsButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
             ((Button)container.Q("AccessibliltyButton")).clicked += delegate { OnAccessibilityButtonPressed(); };
             ((Button)container.Q("AccessibliltyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAccessibilityButtonPressed(); });
             ((Button)container.Q("AccessibliltyButton")).RegisterCallback<FocusEvent>(delegate { OnAccessibilityButtonFocus(); });
@@ -87,6 +103,14 @@ public class OptionsMenuController : MonoBehaviour
             ((Slider)container.Q("GameplayVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeGameplay = evt.newValue;
+            });
+            ((Slider)container.Q("CameraSensitivitySlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
+                mySettings.CameraSensitivity = evt.newValue;
+            });
+            ((Slider)container.Q("BrightnessSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
+            {
+                mySettings.Brightness = evt.newValue;
             });
             DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
             foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
@@ -123,7 +147,7 @@ public class OptionsMenuController : MonoBehaviour
 
             GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyChanged);
 
-            if(GameManager.Instance.GameState != EGameState.MainMenu) 
+            if (GameManager.Instance.GameState != EGameState.MainMenu)
             {
                 container.Q("DifficultySettingsList").SetEnabled(false);
                 //container.Q("AccessibilitySettingsList").SetEnabled(false);
@@ -146,7 +170,7 @@ public class OptionsMenuController : MonoBehaviour
             var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
             AutoAimToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
-                    mySettings.AutoAim = evt.newValue;
+                mySettings.AutoAim = evt.newValue;
             });
             //DisplayHealthBarNumbersToggle
 
@@ -177,7 +201,7 @@ public class OptionsMenuController : MonoBehaviour
 
     private void OnDestroy()
     {
-            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyChanged);
+        GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyChanged);
     }
 
     public void SetActive(bool active)
@@ -192,6 +216,8 @@ public class OptionsMenuController : MonoBehaviour
                 ((Slider)container.Q("MusicVolumeSlider")).value = mySettings.VolumeMusic;
                 ((Slider)container.Q("MasterVolumeSlider")).value = mySettings.VolumeMaster;
                 ((Slider)container.Q("GameplayVolumeSlider")).value = mySettings.VolumeGameplay;
+                ((Slider)container.Q("CameraSensitivitySlider")).value = mySettings.CameraSensitivity;
+                ((Slider)container.Q("BrightnessSlider")).value = mySettings.Brightness;
 
                 //check to see if current resolution is one of he supported ones
                 if (HonkSettings.ScreenResolutions.SupportedResolutions.IndexOf(mySettings.DisplayResolution) != -1)
@@ -219,7 +245,7 @@ public class OptionsMenuController : MonoBehaviour
                         b.text = d.DifficultyName;
                         b.clicked += delegate { newDifficulty = d; masterDiffContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty"); };
 
-                        if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+                        if (d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
                         {
                             b.AddToClassList("SelectedDifficulty");
                         }
@@ -252,6 +278,8 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnGraphicsButtonPressed()
     {
@@ -264,6 +292,8 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").AddToClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnAudioButtonPressed()
     {
@@ -275,22 +305,71 @@ public class OptionsMenuController : MonoBehaviour
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").AddToClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnDifficultyButtonPressed()
     {
         container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
     }
+
+    void OnControlsButtonFocus()
+    {
+        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").AddToClassList("ActiveCategory");
+        if (Gamepad.current != null)
+        {
+            container.Q("ControllerLayoutImage").style.display = DisplayStyle.Flex;
+            container.Q("ControllerLayoutImage").style.visibility = Visibility.Visible;
+            container.Q("KeyboardayoutImage").style.display = DisplayStyle.None;
+            container.Q("KeyboardayoutImage").style.visibility = Visibility.Hidden;
+        }
+        else
+        {
+            container.Q("KeyboardayoutImage").style.display = DisplayStyle.Flex;
+            container.Q("KeyboardayoutImage").style.visibility = Visibility.Visible;
+            container.Q("ControllerLayoutImage").style.display = DisplayStyle.None;
+            container.Q("ControllerLayoutImage").style.visibility = Visibility.Hidden;
+        }
+    }
+    void OnControlsButtonPressed()
+    {
+        if (Gamepad.current != null)
+        {
+            container.Q("ControllerLayoutImage").style.display = DisplayStyle.Flex;
+            container.Q("ControllerLayoutImage").style.visibility = Visibility.Visible;
+            container.Q("KeyboardayoutImage").style.display = DisplayStyle.None;
+            container.Q("KeyboardayoutImage").style.visibility = Visibility.Hidden;
+        }
+        else
+        {
+            container.Q("KeyboardayoutImage").style.display = DisplayStyle.Flex;
+            container.Q("KeyboardayoutImage").style.visibility = Visibility.Visible;
+            container.Q("ControllerLayoutImage").style.display = DisplayStyle.None;
+            container.Q("ControllerLayoutImage").style.visibility = Visibility.Hidden;
+        }
+        container.Q("ControlsSettingsList").Q("List").Children().First().Focus();
+
+    }
+
     void OnAccessibilityButtonFocus()
     {
         container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").AddToClassList("ActiveCategory");
+        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
+
     }
     void OnAccessibilityButtonPressed()
     {
         container.Q("AccessibilitySettingsList").Q("List").Children().First().Focus();
     }
+
+
     void CloseMenu(bool saveSettings = false)
     {
         //apply changes, do you need to apply changes?
@@ -300,7 +379,7 @@ public class OptionsMenuController : MonoBehaviour
             GameManager.Instance.gameSettings = mySettings;
             GameManager.Instance.ReloadSettings(false);
 
-            if(newDifficulty != null)
+            if (newDifficulty != null)
             {
                 GameManager.Instance.DifficultyManager.SelectDifficulty(newDifficulty);
             }
