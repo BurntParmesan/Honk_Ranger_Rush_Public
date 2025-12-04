@@ -13,8 +13,22 @@ MonoBehaviour:
   m_Name: definition_weapon_Slingshot
   m_EditorClassIdentifier: 
   entityName: Slingshot
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6f1f840d996344e429a7813f74f525be, type: 3}
   prefab: {fileID: 2355169907802719716, guid: cdabbe142a6ff074b8907b3d41cc3150, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
   itemDescription: Beloved tool of annoying younger siblings worldwide.
   isStackable: 0
   weaponType: 0
