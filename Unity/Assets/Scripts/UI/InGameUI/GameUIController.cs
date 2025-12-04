@@ -1,10 +1,13 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System.Linq;
+using StatList;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.UIElements;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
 
@@ -138,6 +141,8 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+// Ver 0.35: 4/12/2025: Felix Turgeon
+// + Added buffs to buffs page
 public class GameUIController : MonoBehaviour
 {
 
@@ -188,6 +193,8 @@ public class GameUIController : MonoBehaviour
     [HideInInspector] public Length inventorySlotHeight;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
     [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
+    //stats page Configuration
+    public VisualTreeAsset BuffEntryUXML;
 
     //keybind fields
     private VisualElement SlotAKeybind;
@@ -693,6 +700,7 @@ public class GameUIController : MonoBehaviour
         }).ExecuteLater(delayTime / 2);
 
         ActivePage = SideMenuPages.Status;
+        BuildBuffsList();
     }
     public void HideStatusPage()
     {
@@ -1050,5 +1058,42 @@ public class GameUIController : MonoBehaviour
     void OnDifficultyUpdated()
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
+    }
+
+    void BuildBuffsList()
+    {
+        StatusPageRight.Q("BuffsList").Clear();
+        //so stat buffs is a list of statbuffs structs,
+        //that struct contains a dictionary that holds each type and value that this buff changes
+        //with this current implementation, we don't actually know what these buffs are from.
+        //for now, they'll be aggregated by their values, and presented as a summarry,
+        //but later on I'd like to make this menu closer to a risk of rain style thing
+        //where it's a list of icons w/ names and then a list of what they do
+        //-FT
+
+        Dictionary<EStats, int> aggregatedBuffs = new();
+
+        foreach(StatBuffs sb in GameManager.Instance.PlayerInstance.statBuffs)
+        {
+            foreach(var buffKvp in sb.buffList)
+            {
+                if (aggregatedBuffs.ContainsKey(buffKvp.Key))
+                {
+                    aggregatedBuffs[buffKvp.Key] += buffKvp.Value;
+                }
+                else
+                {
+                    aggregatedBuffs.Add(buffKvp.Key,buffKvp.Value);
+                }
+            }
+        }
+        foreach(var buffKvp in aggregatedBuffs)
+        {
+            var buffElement = BuffEntryUXML.Instantiate();
+            (buffElement.Q("BuffName") as Label).text = buffKvp.Key.ToString();
+            (buffElement.Q("BuffAmount") as Label).text = buffKvp.Value.ToString();
+
+            StatusPageRight.Q("BuffsList").Add(buffElement);
+        }
     }
 }

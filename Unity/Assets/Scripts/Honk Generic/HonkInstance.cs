@@ -26,6 +26,8 @@
 // +Changed initialization of myDefinition to use instance of scriptable obj.
 // Ver 0.0.8: 24/11/2025: Daniel Azevedo
 // + Added stat buff implementation (the add and remove function can be moved to sharedMisc, the jira task just said to put them here)
+// Ver 0.0.9: 04/12/2025: Felix Turgeon
+// + Made statBuffs public, with a private set, so the UI can access it
 
 using StatList;
 using System.Collections.Generic;
@@ -49,7 +51,7 @@ public class HonkInstance : HonkEntity
     public virtual void InitInventory() { }
 
     // Buffs
-    private List<StatBuffs> statBuffs = new List<StatBuffs>();
+    public List<StatBuffs> statBuffs { get; private set; } = new List<StatBuffs>();
 
     public virtual void AddBuff(StatBuffs buffs)
     {
