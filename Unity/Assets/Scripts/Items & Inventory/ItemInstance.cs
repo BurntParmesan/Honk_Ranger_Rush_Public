@@ -41,10 +41,14 @@
 // Ver. 0.0.10: 02/12/2025: Michael Vogl
 // +Added isDropped bool
 
+// Ver. 0.0.11: 02/12/2025: Thomas Rozon
+// + Added GroundEffect VisualEffect
+
 #nullable enable
 using UnityEngine;
 using ItemsGeneric;
 using static PlayerObject;
+using UnityEngine.VFX;
 [System.Serializable]
 public class ItemInstance : HonkCore
 {
@@ -116,4 +120,6 @@ public class ItemInstance : HonkCore
 
         return newItemObject;
     }
+
+    public VisualEffect groundEffect;
 }
