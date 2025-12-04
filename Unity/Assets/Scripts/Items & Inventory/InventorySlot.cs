@@ -56,12 +56,16 @@
 //
 // Ver 0.12: 26/11/2025: Michael Vogl
 // + Swapped "equiped" variables with renamed variables to align with refactor
+//
+// Ver 0.13: 04/12/2025: Thomas Rozon
+// + Set isDropped when item is dropped
 
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.VFX;
 
 [System.Serializable]
 public class InventorySlot
@@ -226,7 +230,16 @@ public class InventorySlot
             if (dropItem)
             {
                 Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation, GroundItemContainer.Instance.transform);
+                
+                if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                {
+                    if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                    {
+                        visualEffect.SendEvent("OnStart");
+                        droppedObject.GetComponent<GroundItem>().isDropped = true;
+                    }
+                }
 
                 //Try to throw the object
                 try
