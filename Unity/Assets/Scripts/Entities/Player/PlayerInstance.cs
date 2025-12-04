@@ -90,7 +90,7 @@ public class PlayerInstance : HonkInstance
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
-    public PlayerClassScriptableObject classScript;
+    public PlayerClassDefinition classScript;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -111,7 +111,7 @@ public class PlayerInstance : HonkInstance
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
