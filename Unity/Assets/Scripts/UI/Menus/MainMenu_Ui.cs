@@ -300,7 +300,6 @@ public class MainMenu_Ui : MonoBehaviour
         }
         credits.AddToClassList(addAnimName);
         credits.RemoveFromClassList(removeAnimName);
-        Debug.Log(addAnimName);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
