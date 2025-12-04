@@ -77,6 +77,7 @@ using Random = UnityEngine.Random;
 //
 // 25/12/03: Filipe B
 // + connectedNodes.connectingLine.SendToBack(); make lines draw behind the nodes
+// + gooseLine.SendToBack(); draw lines on top of goose line
 // + RangerHatSetup() change the ranger hat colour based on class
 // 
 // SMapNode
@@ -242,7 +243,7 @@ public class OverworldMapHandler : MonoBehaviour
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
         GenerateLineConnecters();
-        
+        gooseLine.SendToBack();
     }
     //Reset and load a new map based on Biome param
     public void LoadNewMap(EBiome biome)
@@ -578,6 +579,18 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 if (noded.nodeType == ENodeType.Closed)
                 {
+
+                    if (playerLocationNode.childCount >= 1)
+                    {
+                        foreach (var vElement in playerLocationNode.Children())
+                        {
+                            if (vElement.name == "RangerHat")
+                            {
+                                playerLocationNode.Remove(vElement);
+                                break;
+                            }
+                        }
+                    }
                     playerLocationNode.iconImage = noded.nodeIcon.texture;
                     playerLocationNode.name = ENodeType.Closed.ToString();
 
@@ -803,7 +816,7 @@ public class OverworldMapHandler : MonoBehaviour
         button.style.borderBottomWidth = 0;
         button.style.position = new StyleEnum<Position>(Position.Absolute);
         button.pickingMode = PickingMode.Position;
-        
+        button.name = "RangerHat";
         return button;
     }
 }
