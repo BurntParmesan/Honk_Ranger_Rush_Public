@@ -48,6 +48,19 @@
     -unity-background-image-tint-color: rgb(137, 102, 69);
 }
 
+.creditsButtonOnScreen {
+    width: 15%;
+    position: absolute;
+    font-size: 36px;
+    top: 57%;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
+}
+
+.creditsButtonOffScreen {
+    translate: -110% 0;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
+}
+
 .quitButtonOnScreen {
     width: 15%;
     position: absolute;
@@ -123,4 +136,14 @@
 }
 
 .unity-disabled {
+}
+
+.creditsTransitionUndo {
+    translate: 119% -3%;
+    transition-duration: 0.5s;
+}
+
+.creditsTransition {
+    translate: 300% -3%;
+    transition-duration: 0.5s;
 }
