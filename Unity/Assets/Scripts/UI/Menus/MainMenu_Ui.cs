@@ -39,15 +39,18 @@ using System.Linq;
 //
 // 12/11/2025: Felix Turgeon
 // + Added reference to new options screen
-
-// 26/11/2025: Felix Turgeon
-// + Updated how difficulty setting buttons are created and managed
-//
-// 25/11/2025: Felix Turgeon
-// + Added difficulty settings
 //
 // 24/11/2025: Felix Turgeon
 // - Removed call to destroy overwoorld map
+
+// 25/11/2025: Felix Turgeon
+// + Added difficulty settings
+
+// 26/11/2025: Felix Turgeon
+// + Updated how difficulty setting buttons are created and managed
+
+// 28/11/2025: Patrick McLaren
+// + Added credits button and the ability to show them
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -57,11 +60,13 @@ public class MainMenu_Ui : MonoBehaviour
     private VisualElement classSelectMenu;
     private VisualElement backgroundDim;
     private VisualElement gameTitle;
+    private VisualElement credits;
 
     //Buttons
     private Button playButton;
     private Button backButton;
     private Button optionsButton;
+    private Button creditsButton;
     private Button quitButton;
     private Button class1Button; //Class 1 selector
     private Button class2Button; //Class 1 selector
@@ -75,7 +80,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     //Variables
     private bool onScreen = true;
-
+    private bool isCreditsPlaying = false;
 
     //ScriptableObject
     public PlayerClassScriptableObject DashPreset;
@@ -114,14 +119,20 @@ public class MainMenu_Ui : MonoBehaviour
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
         optionsButton.RegisterCallback<ClickEvent>(ShowOptionsPanel);
 
+        creditsButton = mainMenuDoc.rootVisualElement.Q("Credits__button") as Button;
+        creditsButton.RegisterCallback<ClickEvent>(ShowCredits);
+
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
+        
+        //TODO Implement options menu
 
         //Registering VisualElements
 
         classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
         gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
+        credits = mainMenuDoc.rootVisualElement.Q("CreditsScreen");
 
         //Initializing Animations
         AddAnimations();
@@ -140,6 +151,11 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(optionsButton, "optionsButtonOnScreen");
         animatedState.Add(optionsButton, "optionsButtonOffScreen");
         visualElements.Add(optionsButton);
+
+        //Credit button animations
+        initialState.Add(creditsButton, "creditsButtonOnScreen");
+        animatedState.Add(creditsButton, "creditsButtonOffScreen");
+        visualElements.Add(creditsButton);
 
         //Quit button animations
         initialState.Add(quitButton, "quitButtonOnScreen");
@@ -160,11 +176,20 @@ public class MainMenu_Ui : MonoBehaviour
         initialState.Add(gameTitle, "gameNameOnScreen");
         animatedState.Add(gameTitle, "gameNameOffScreen");
         visualElements.Add(gameTitle);
+
+        //Credit state animations
+        initialState.Add(credits, "creditsTransition");
+        animatedState.Add(credits, "creditsTransitionUndo");
  
     }
 
     private void OpenClassSelector(ClickEvent evt) //play button
     {
+        if (isCreditsPlaying)
+        {
+            ShowCredits();
+        }
+
         AudioManager.AudioInstance.StopMusic(true);
         var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
         difficultyGroup.Clear();
@@ -252,6 +277,29 @@ public class MainMenu_Ui : MonoBehaviour
         //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
 
         GameManager.Instance.LoadScene(HonkScenes.Game,true);
+    }
+
+    private void ShowCredits(ClickEvent evt)
+    {
+        ShowCredits();
+    }
+
+    private void ShowCredits()
+    {
+        string addAnimName, removeAnimName;
+        isCreditsPlaying = !isCreditsPlaying;
+        if (isCreditsPlaying)
+        {
+            addAnimName = animatedState[credits];
+            removeAnimName = initialState[credits];
+        }
+        else
+        {
+            addAnimName = initialState[credits];
+            removeAnimName = animatedState[credits];
+        }
+        credits.AddToClassList(addAnimName);
+        credits.RemoveFromClassList(removeAnimName);
     }
 
     private void QuitGame(ClickEvent evt) //quit button
