@@ -47,7 +47,7 @@
 // +Unified ClassColour and EPLayerClassType into one beautiful class
 // +Added a spiffy getter for class colours
 // +Added an extra spiffy getter for class type scripts
-// +Modified player constructor in CreatePlayerInstance to take in a PlayerClassScriptableObject
+// +Modified player constructor in CreatePlayerInstance to take in a PlayerClassDefinition
 // +Migrated settings struct to new namespace, HonkSettings
 // +Added WhereAreWe function to HonkScenes namespace (I really love how much fun this file is?it makes me extraordinarily happy)
 // +Adjusted the tab stops of the settings getter setters so they're neat
@@ -176,7 +176,7 @@ namespace InstanceTools
             return new WeaponInstance(weaponDefinition);
         }
 
-        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition, PlayerClassScriptableObject playerClass)
+        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition, PlayerClassDefinition playerClass)
         {
             return new PlayerInstance(playerDefinition, playerClass);
         }

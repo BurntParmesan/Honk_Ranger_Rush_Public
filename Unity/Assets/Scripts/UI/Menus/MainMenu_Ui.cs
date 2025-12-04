@@ -78,10 +78,10 @@ public class MainMenu_Ui : MonoBehaviour
 
 
     //ScriptableObject
-    public PlayerClassScriptableObject DashPreset;
-    public PlayerClassScriptableObject ShieldPreset;
-    public PlayerClassScriptableObject StealthPreset;
-    public PlayerClassScriptableObject ParryPreset;
+    public PlayerClassDefinition DashPreset;
+    public PlayerClassDefinition ShieldPreset;
+    public PlayerClassDefinition StealthPreset;
+    public PlayerClassDefinition ParryPreset;
     //options UI
     private OptionsMenuController OptionsMenuController;
 

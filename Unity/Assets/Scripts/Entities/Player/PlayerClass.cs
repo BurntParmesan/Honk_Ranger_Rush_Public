@@ -41,7 +41,7 @@
 // + Parry checking re-implemented in parry class Update function
 
 // Ver 0.0.11: 27/10/2025: Felix Turgeon
-// + Added starting weapon defined in PlayerClassScriptableObject
+// + Added starting weapon defined in PlayerClassDefinition
 
 // Ver 0.0.12: 01/11/2025: Felix Turgeon
 // + added call to parry effect controller in triggerParryAttack
@@ -74,13 +74,13 @@ public abstract class PlayerClass
 
     public string className;
     public PlayerClassType classType;
-    public PlayerClassScriptableObject scriptableObject;
-    public PlayerClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public PlayerClassDefinition scriptableObject;
+    public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
 
-    public void Init(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         scriptableObject = scriptableClass;
         player = myPlayer;
@@ -121,7 +121,7 @@ public class DashClass : PlayerClass
 
     private LayerMask dashIgnoreMask;
 
-    public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public DashClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
@@ -176,7 +176,7 @@ public class DashClass : PlayerClass
 
 public class ShieldClass : PlayerClass
 {
-    public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ShieldClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         shieldPrefab = scriptableClass.ClassObjectPrefab;
@@ -257,7 +257,7 @@ public class ShieldClass : PlayerClass
 }
 public class StealthClass : PlayerClass
 {
-    public StealthClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public StealthClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
@@ -287,7 +287,7 @@ public class StealthClass : PlayerClass
 
 public class ParryClass : PlayerClass
 {
-    public ParryClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ParryClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }

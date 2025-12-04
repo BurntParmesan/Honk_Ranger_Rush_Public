@@ -27,13 +27,26 @@ using UnityEngine.Assertions.Must;
 // Ver 0.0.5: 03/12/2025: Michael Vogl
 // + Wrote code to set the volume of the audio source based on the audio category
 // + Fixed bug where audio volume was being recursively set to three different values in three different places per frame
-// + 
 
+// Ver 0.1.0: 04/12/2025: Michael Vogl
+// + Added HonkAudioMixer class
+// + Stripped out old sound source players and duplicated code, amalgamating them into HonkAudioMixer
+// + Rewrote fading logic to take the master volume into account
+// + Changed volumeSFX, volumeMuisc and volumeUI to { get; set; } which set the volume of their respective audio mixers to value * volumeMaster
+// + Switched EFadeState to EPlayState
+// - Removed old UpdateSoundPlayer() function
+// - Removed fadePct from legacy audio manager
+// - Removed SetVolumeBySource
+// - Removed StopUISound, PlayUISound, PlayUISound, StopMusic, PlayMusic, PlayMusic and PlaySoundEffect
+// + Added comments to all new functions
+// + Advanced version number since this is a complete rewrite
+// + Made three AudioSource components required under RequireComponent
+// + Added inspector headers
 
-[RequireComponent(typeof(AudioSource))]
+[RequireComponent(typeof(AudioSource), typeof(AudioSource), typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
-    public enum EFadeState
+    public enum EPlayState
     {
         Mute,
         FadeIn,
@@ -41,62 +54,132 @@ public class AudioManager : MonoBehaviour
         FadeOut
     }
 
-    [SerializeField]private float fadeInDuration = 3.0f;
-    [SerializeField]private float fadeOutDuration = 3.0f;
     public static AudioManager AudioInstance { get; private set; }
 
+    [Header("Sound Definition Lists")]
     public List<HonkSound> sfxList;
     public List<HonkSound> musicList;
     public List<HonkSound> uiList;
 
-    public AudioSource sfxSource;
-    public AudioSource musicSource;
-    public AudioSource uiSource;
+    public float volumeMaster;
+    public float volumeSFX      { get { return sfxMixer.volumeMax;      }   set { sfxMixer.volumeMax = value * volumeMaster;   } }
+    public float volumeMusic    { get { return musicMixer.volumeMax;    }   set { musicMixer.volumeMax = value * volumeMaster; } }
+    public float volumeUI       { get { return uiMixer.volumeMax;       }   set { uiMixer.volumeMax = value * volumeMaster;    } }
 
-    private EFadeState sfxFadeState = EFadeState.Mute;
-    private EFadeState musicFadeState = EFadeState.Mute;
-    private EFadeState uiFadeState = EFadeState.Mute;
+    [Header("Audio Mixers")]
+    public HonkAudioMixer sfxMixer;
+    public HonkAudioMixer musicMixer;
+    public HonkAudioMixer uiMixer;
 
-    public float volumeSFX { get; set; }
-    public float volumeMusic { get; set; }
-    public float volumeUI { get; set; }
-
-    private float fadePct = 0.0f;
-
+    [System.Serializable]
     public class HonkAudioMixer
     {
-        public float volumeCurrent;
-        public float volumeMax;
         public AudioSource audioSource;
 
-        float fadePercent;
-        protected EFadeState fadeState;
-        EAudioCategory audioCategory;
+        [HideInInspector] public EAudioCategory audioCategory { get; set; }
+        [HideInInspector] public float volumeCurrent;
+        
+        public float volumeMax;
 
+        EPlayState myState;
+        bool willFade;
+
+        /* Constructor for an AudioMixer 
+         * -The audioSource and audioCategory are the only things which have to be set in the inspector */
         public HonkAudioMixer(AudioSource newSource)
         {
-            fadeState = EFadeState.Mute;
-            fadePercent = 0.0f;
-            volumeCurrent = 1.0f;
+            myState = EPlayState.Mute;
+            volumeCurrent = 0.0f;
             volumeMax = 1.0f;
             audioSource = newSource;
+            willFade = false;
         }
 
-        void UpdateFadeSate()
+        /* Function to play the sound
+         * -If we're fading the sound in, we've got to set the state to EPlayState.FadeIn so that the volume goes up smoothly
+         * -Otherwise, set the volume to max and go straight to the playings state
+         * *Does not fade by default                                                                                        */
+        public void PlaySound(AudioClip soundToPlay, bool fadeIn = false)
         {
+            if (fadeIn)
+            {
+                myState = EPlayState.FadeIn;
+                willFade = true;
+            }
+            else
+            {
+                myState = EPlayState.Playing;
+                audioSource.volume = volumeMax;
+                willFade = false;
+            }
 
+            audioSource.PlayOneShot(soundToPlay);
         }
 
-        public void SetFadeState(EFadeState newState)
+        /* Function to stop the sound
+         * If the sound currently being played was faded in our the fadeOut flag is set, this sound will be faded out instead of muted */
+        public void StopSound(bool fadeOut = false)
         {
-            
+            if (willFade || fadeOut)
+            {
+                myState = EPlayState.FadeOut;
+            }
+            else
+            {
+                audioSource.Stop();
+                myState = EPlayState.Mute;
+            }
+        }
+
+        /* Primary update function for the Audio Mixer 
+         * -Fade in the Audio Source
+         * -Fade out the Audio Source               */ 
+        public void UpdateAudioMixer()
+        {
+            switch (myState)
+            {
+                //If the audio source's volume is within 5% of the max volume, then just set it to 1 and stop fading
+                case EPlayState.FadeIn:
+
+                    audioSource.volume = Mathf.Lerp(volumeCurrent, volumeMax, Time.deltaTime * 3.0f);
+
+                    if (audioSource.volume > (volumeMax * 0.95f))
+                    {
+                        audioSource.volume = volumeMax;
+                        myState = EPlayState.Playing;
+                    }
+
+                    if (!audioSource.isPlaying)
+                        audioSource.Play();
+
+                    break;
+
+                //If the audio source's volume is within 5% of the min volume, then just set it to 0 and stop fading
+                case EPlayState.FadeOut:
+
+                    audioSource.volume = Mathf.Lerp(volumeCurrent, 0, Time.deltaTime * 3.0f);
+
+                    if (audioSource.volume < 0.05f)
+                    {
+                        audioSource.volume = 0;
+                        myState = EPlayState.Mute;
+
+                        audioSource.Stop();
+                    }
+
+                    break;
+
+                //Do nothing!
+                case EPlayState.Mute:
+                default:
+                    break;
+            }
         }
     }
 
+    /* Awake() runs to prevent duplicate singleton isntances */
     private void Awake()
     {
-        HonkAudioMixer themix = new HonkAudioMixer(sfxSource);
-
         if (AudioInstance != null && AudioInstance != this)
         {
             Destroy(this);
@@ -105,67 +188,22 @@ public class AudioManager : MonoBehaviour
         {
             AudioInstance = this;
         }
+
+        sfxMixer.audioCategory = EAudioCategory.SFX;
+        musicMixer.audioCategory = EAudioCategory.Music;
+        uiMixer.audioCategory = EAudioCategory.UI;
     }
 
+    /* Calls update on each of the audio sources */
     private void Update()
     {
-        UpdateSoundPlayer(sfxFadeState, sfxSource);
-        UpdateSoundPlayer(musicFadeState, musicSource);
-        UpdateSoundPlayer(uiFadeState, uiSource);
-    }
-    private void UpdateSoundPlayer(EFadeState fadeState, AudioSource source)
-    {
-        switch (fadeState)
-        {
-            case EFadeState.Mute:
-                source.Stop();
-                Fade(0.0f, source);
-                break;
-            case EFadeState.FadeIn:
-                if (source.isPlaying == false) { source.Play(); }
-                fadePct = Mathf.Clamp(fadePct, 0.0f, 1.0f);
-                Fade(fadePct, source);
-                fadePct += Time.deltaTime * (1 / fadeInDuration);
-                if (fadePct >= 1.0f) { fadeState = EFadeState.Playing; }
-                break;
-            case EFadeState.FadeOut:
-                fadePct = Mathf.Clamp(fadePct, 0.0f, 1.0f);
-                Fade(fadePct, source);
-                fadePct -= Time.deltaTime * (1 / fadeOutDuration);
-                if (fadePct <= 0.0f) { fadeState = EFadeState.Mute; }
-                break;
-            case EFadeState.Playing:
-                Fade(1.0f, source);
-                break;
-        }
-    }
-
-    private void Fade(float pct, AudioSource source, float maxVolume = 1.0f)
-    {
-        source.volume = Mathf.Lerp(0.0f, maxVolume, pct);
-    }
-
-    public void PlaySoundEffect(HonkSound audio, AudioSource audioSource = null)
-    {
-        Debug.Log("Start Sound Efffect");
-        // First check if an audio source was passed into the function. If not, use the default source.
-        if (!audioSource)
-        {
-            audioSource = sfxSource;
-            Debug.Log("Using Default Audio Source");
-        }
-        // Play the sound effect
-        audioSource.enabled = true;
-        
-        sfxFadeState = EFadeState.Playing;
-        audioSource.clip = audio.audioClip;
-        audioSource.Play();
-        Debug.Log("Played Sound Effect");
+        sfxMixer.UpdateAudioMixer();
+        uiMixer.UpdateAudioMixer();
+        musicMixer.UpdateAudioMixer();
     }
 
     public void PlaySoundEffect(AudioLookupData audioLookupData, bool fadeIn = false)
     {
-        
         HonkSound audio = LookupAudio(audioLookupData, sfxList);
 
         if (!audio)
@@ -174,155 +212,44 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        AudioSource audioSource = GetAudioSource(audioLookupData);
+        HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
 
-        if (!audioSource)
-        {
-            Debug.LogError("Audio Manager Error: No Audio Source found for " + audioLookupData.ToString());
-            return;
-        }
-
-        if (fadeIn)
-        {
-            sfxFadeState = EFadeState.FadeIn;
-        }
-
-        PlaySoundEffect(audio, audioSource);
+        audioSource.PlaySound(audio.audioClip, fadeIn);
     }
 
-    public void StopSoundEffect(bool fadeIn)
+    /* Function to stop a sound from plyaing */
+    public void StopSoundEffect(EAudioCategory audioCategory, bool fadeOut = false)
     {
-        if (fadeIn)
+        switch (audioCategory)
         {
-            sfxFadeState = EFadeState.FadeOut;
-        }
-        else
-        {
-            sfxFadeState = EFadeState.Mute;
+            case EAudioCategory.SFX:
+                sfxMixer.StopSound(fadeOut);
+                break;
+            case EAudioCategory.Music:
+                musicMixer.StopSound(fadeOut);
+                break;
+            case EAudioCategory.UI:
+                uiMixer.StopSound(fadeOut);
+                break;
+            default:
+                break;
         }
     }
 
     //Checks which audio source to use based on the category of sound effect
-    AudioSource GetAudioSource(AudioLookupData audioLookupData)
+    HonkAudioMixer GetAudioSource(AudioLookupData audioLookupData)
     {
         switch (audioLookupData.audioCategory)
         {
             case EAudioCategory.Music:
-                return musicSource;
+                return musicMixer;
             case EAudioCategory.UI:
-                return uiSource;
+                return uiMixer;
             case EAudioCategory.SFX:
             default:
-                return sfxSource;
+                return sfxMixer;
         }
     }
-
-    void SetVolumeBySource(AudioSource audioSource, float audioClipVolume = 1.0f)
-    {
-        if (audioSource == uiSource)
-        {
-            audioSource.volume = audioClipVolume * volumeUI;
-        }
-        else if (audioSource == musicSource)
-        {
-            audioSource.volume = audioClipVolume * volumeMusic;
-        }
-        else
-        {
-            audioSource.volume = audioClipVolume * volumeSFX;
-        }
-    }
-
-    /*
-    public void PlayMusic(HonkSound audio, float volume = 1, bool fadeIn = false)
-    {
-        if (musicSource.isPlaying)
-        {
-            musicSource.Stop();
-        }
-        musicSource.clip = audio.AudioClip;
-        if (fadeIn)
-        {
-            musicFadeState = EFadeState.FadeIn;
-        }
-        else
-        {
-            musicSource.volume = volume * audio.defaultVolume;
-            musicFadeState = EFadeState.Playing;
-        }
-    }
-
-    public void PlayMusic(EAudioType audioType, float volume = 1, bool fadeIn = false)
-    {
-        HonkSound music = LookupAudio(audioType, musicList);
-        if (music)
-        {
-            PlayMusic(music, volume * music.defaultVolume, fadeIn);
-        }
-        else
-        {
-            Debug.LogError("Error: Music Type Not Found");
-        }
-    }
-
-    
-    public void StopMusic(bool fadeOut = false)
-    {
-        if (fadeOut)
-        {
-            musicFadeState = EFadeState.FadeOut;
-        }
-        else
-        {
-            musicFadeState = EFadeState.Mute;
-        }
-    }
-    */
-    /*
-    // there probably won't ever be a time where we have to fade in/out a UI sound but whatever -Patrick M.
-    public void PlayUISound(HonkSound audio, float volume = 1, bool fadeIn = false)
-    {
-        if (uiSource.isPlaying)
-        {
-            uiSource.Stop();
-        }
-        uiSource.clip = audio.AudioClip;
-        if (fadeIn)
-        {
-            uiFadeState = EFadeState.FadeIn;
-        }
-        else
-        {
-            uiSource.volume = volume * audio.defaultVolume;
-            uiFadeState = EFadeState.Playing;
-        }
-    }
-
-    public void PlayUISound(EAudioType audioType, float volume = 1, bool fadeIn = false)
-    {
-        HonkSound ui = LookupAudio(audioType, uiList);
-        if (ui)
-        {
-            PlayMusic(ui, volume * ui.defaultVolume, fadeIn);
-        }
-        else
-        {
-            Debug.LogError("Error: UISFX Type Not Found");
-        }
-    }
-
-    public void StopUISound(bool fadeOut = false)
-    {
-        if (fadeOut)
-        {
-            uiFadeState = EFadeState.FadeOut;
-        }
-        else
-        {
-            uiFadeState = EFadeState.Mute;
-        }
-    }
-    */
 
     private HonkSound? LookupAudio(AudioLookupData audioLookupData, List<HonkSound> sounds)
     {
