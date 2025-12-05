@@ -4,6 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Splines;
+using UnityEngine.VFX;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -62,7 +63,14 @@ using Spline = UnityEngine.Splines.Spline;
 // + moved splineInstantiateComponent.Randomize() and splineInstantiateComponent.UpdateInstances() to be the last step to be done for a tile.
 // 25/11/30: Filipe B
 // + PlaceCornerBoundaryCaps uses spline container as the parent when Instantiated
-
+//
+// Ver. 0.11
+// 25/12/02: Thomas R
+// + Added an event call to start GroundItem effect
+//
+// Ver. 0.12
+// 25/12/04: Thomas R
+// + Items are added to GroundItemContainer
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1795,11 +1803,33 @@ public class TileGenerator : MonoBehaviour
                 }
                 attempts++;
             } while (!positionIsValid && attempts < maxAttempts);
-            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, tile.tile.transform);
+
+            GameObject parent;
+
+            if(objectToSpawn.GetComponent<ItemObject>())
+            {
+                parent = GroundItemContainer.Instance.gameObject;
+            }
+
+            else
+            {
+                parent = tile.tile;
+            }
+
+            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
             placedObjectList.Add(spawnedObject);
             placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
             if(randomRotation)
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+
+            if (spawnedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+            {
+                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                {
+                    visualEffect.SendEvent("OnStart");
+                    spawnedObject.GetComponent<GroundItem>().isDropped = true;
+                }
+            }
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
