@@ -48,7 +48,7 @@ public class Shield : MonoBehaviour
         {
             if (animator != null)
                 animator.SetBool("equipped", true);
-            //player.SlowPlayer(0.3f);
+            player.SlowPlayer(0.3f);
             holdingShield = true;
         }
     }
@@ -56,7 +56,7 @@ public class Shield : MonoBehaviour
     {
         if (animator != null)
             animator.SetBool("equipped", false);
-        //player.SlowPlayer();
+        player.SlowPlayer();
         holdingShield = false;
         overlappingEnemies.Clear();
     }
