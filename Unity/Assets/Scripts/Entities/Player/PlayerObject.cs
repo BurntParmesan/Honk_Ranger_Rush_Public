@@ -258,6 +258,13 @@
 // +Updated ui related input functions
 // Ver 0.1.24: 27/11/2025: Daniel Azevedo
 // + Added player health/stamina regeneration and hooked up the player's stats
+//
+// Ver 0.1.25: 02/12/2025: Thomas Rozon
+// + Added an event call to stop GroundItem effect
+//
+// Ver 0.1.26: 06/12/2025: Thomas Rozon
+// + Changed isLerp to isDropped
+
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
@@ -479,7 +486,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Regen / Cooldowns
 
         HealthRegen();
-        StaminaRegen();
+
+        if (!honkEntity.playerClass.AbilityActive())
+            StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
     }
@@ -1006,6 +1015,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                 playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
 
+                if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                {
+                    playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                    playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                }
+
                 RefreshItemInteraction(true);
 
                 return;
@@ -1188,8 +1203,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Reset Timer
             staminaRegenTimer = TimeToRegenStamina;
             //Regen staminaBase * regenRate / scalarDivder (100)
-            int staminaRegen = honkEntity.entityStats.StaminaRegenBase * (honkEntity.entityStats.staminaRegenRate / honkEntity.entityStats.ScalarDivider);
-            honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + staminaRegen, 0, honkEntity.entityStats.staminaMax);
+            float staminaRegen = (float)honkEntity.entityStats.StaminaRegenBase * ((float)honkEntity.entityStats.staminaRegenRate / (float)honkEntity.entityStats.ScalarDivider);
+            honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
 

@@ -59,10 +59,12 @@ MonoBehaviour:
     displayMode: 0
     colourBlindnessMode: 0
     cameraFOV: 0
-    volumeMaster: 0
-    volumeMusic: 0
-    volumeSFX: 0
-    volumeGameplay: 0
+    cameraSensitivity: 0
+    volumeMaster: 1
+    volumeMusic: 1
+    volumeSFX: 1
+    volumeGameplay: 1
+    brightness: 0
     highContrastMode: 0
     inventoryPausesGame: 0
     autoAttack: 0
@@ -111,8 +113,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 174cd614f3e78524bb1232ace7a4bf99, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fadeInDuration: 3
-  fadeOutDuration: 3
   sfxList:
   - {fileID: 11400000, guid: d0227623c2a437f4cad103b3d22a3da4, type: 2}
   - {fileID: 11400000, guid: 02f0b29217ac831409f82f135826b6b4, type: 2}
@@ -159,10 +159,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5cdafdaf97728ad4d9a61e249195f5ce, type: 2}
   - {fileID: 11400000, guid: 1523f61d387b9744d84a714d6a05015d, type: 2}
   - {fileID: 11400000, guid: 2059d53b8b7d7ad42a997f5d3e0f2494, type: 2}
-  - {fileID: 11400000, guid: 8280c09281d63f34d9acfe2861193d99, type: 2}
-  sfxSource: {fileID: -8352406931412781328}
-  musicSource: {fileID: 8863070228656966771}
-  uiSource: {fileID: 2168835760247668220}
+  - {fileID: 11400000, guid: 10f5cbf7398a23c44bc7c125a8a7427f, type: 2}
+  volumeMaster: 0
+  sfxMixer:
+    audioSource: {fileID: -8352406931412781328}
+    volumeCurrent: 0
+    volumeMax: 0
+  musicMixer:
+    audioSource: {fileID: 8863070228656966771}
+    volumeCurrent: 0
+    volumeMax: 0
+  uiMixer:
+    audioSource: {fileID: 2168835760247668220}
+    volumeCurrent: 0
+    volumeMax: 0
 --- !u!82 &-8352406931412781328
 AudioSource:
   m_ObjectHideFlags: 0
@@ -176,7 +186,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -273,7 +283,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -370,7 +380,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0
   m_Pitch: 1
   Loop: 0
   Mute: 0

@@ -164,7 +164,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
     public PlayerDefinition playerDefinition;
-    public PlayerClassScriptableObject currentPlayerClass;
+    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -369,7 +369,7 @@ public class GameManager : MonoBehaviour
                         }
                 break;
             case (EGameState.GameInactive):
-                ReloadSettings(true);
+                ReloadSettings();
                 //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
                 SetGameState(EGameState.GameActive);
@@ -455,9 +455,10 @@ public class GameManager : MonoBehaviour
         gameSettings.SetBrightness(gameSettings.Brightness);
 
         //Set the volume for things
-        //audioMixerThing = gameSettings.VolumeMusic;
-        //audioMixerThing = gameSettings.VolumeGameplay;
-        //audioMixerThing = gameSettings.VolumeMusic;
+        audioManager.volumeMaster = gameSettings.VolumeMaster;
+        audioManager.volumeMusic = gameSettings.VolumeMusic;
+        audioManager.volumeSFX = gameSettings.VolumeSFX;
+        audioManager.volumeUI = gameSettings.VolumeGameplay;
 
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
