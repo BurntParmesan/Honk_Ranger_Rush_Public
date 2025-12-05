@@ -19,6 +19,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
 using System.Collections.Generic;
+using UnityEngine.VFX;
 
 public class ItemObject : HonkObject
 {
@@ -37,6 +38,11 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
+
+        if (GetComponent<VisualEffect>())
+        {
+            honkEntity.groundEffect = GetComponent<VisualEffect>();
+        }
     }
 
     //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object

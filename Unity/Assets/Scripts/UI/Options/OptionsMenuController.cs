@@ -43,6 +43,9 @@ using static HonkSettings.RuntimeGameSettings;
 // Ver 0.10: 03/12/2025: Felix Turgeon
 // + added brightnesss slider
 
+// Ver 0.11: 04/12/2025: Felix Turgeon
+// + Disabled ability to change auto attack settings when in game
+
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -151,6 +154,8 @@ public class OptionsMenuController : MonoBehaviour
             {
                 container.Q("DifficultySettingsList").SetEnabled(false);
                 //container.Q("AccessibilitySettingsList").SetEnabled(false);
+                container.Q("AccessibilitySettingsList").Q("AutoAttackToggle").SetEnabled(false);
+                container.Q("AccessibilitySettingsList").Q("AutoAimToggle").SetEnabled(false); 
             }
 
             var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
@@ -258,7 +263,7 @@ public class OptionsMenuController : MonoBehaviour
                     var AutoAttackToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
                     AutoAttackToggle.value = mySettings.AutoAttack;
 
-                    var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+                    var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAimToggle") as Toggle;
                     AutoAimToggle.value = mySettings.AutoAim;
 
                     var DisplayHealthBarNumbersToggle = container.Q("AccessibilitySettingsList").Q("DisplayHealthBarNumbersToggle") as Toggle;
