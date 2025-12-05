@@ -58,6 +58,14 @@
 // + Changed health boost to apply to max health instead of regular health// Ver 0.0.16: 26/11/2025: Michael Vogl
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
+// Ver 0.0.16: 05/12/2025: Michael Vogl
+// + Added abilityActive bool for all Player Classes
+// + Replaced holidngShield with abilityActive
+// + Replaced isParryActive with abilityActive
+// + Stamina regen is now casted to floats during math as ints were being rounded to 0
+// + Stamina no longer regenerates when abilities are active
+// + Added a call to drain stamina in the Dash Class
+
 
 using AudioEnums;
 using StatList;
@@ -75,6 +83,7 @@ public abstract class PlayerClass
     public string className;
     public PlayerClassType classType;
     public PlayerClassDefinition scriptableObject;
+    protected bool abilityActive;
     public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         Init(scriptableClass, myPlayer);
@@ -107,6 +116,8 @@ public abstract class PlayerClass
     public abstract void SpawnClassObject(PlayerObject player);
     public abstract void UseAbility();
     public abstract void EndAbility();
+
+    public bool AbilityActive() { return abilityActive; }
 
     //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
     public abstract void Update();
@@ -160,6 +171,8 @@ public class DashClass : PlayerClass
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
 
+            player.honkObject.DrainStamina(20);
+
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
         }
     }
@@ -170,7 +183,6 @@ public class DashClass : PlayerClass
 
     public override void SpawnClassObject(PlayerObject player)
     {
-
     }
 }
 
@@ -183,7 +195,6 @@ public class ShieldClass : PlayerClass
     }
 
     //Class Specific 
-    private bool holdingShield;
     private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
 
     private Shield shield;
@@ -191,7 +202,7 @@ public class ShieldClass : PlayerClass
     private PlayerObject playerObject;
     public override void Update()
     {
-        if (holdingShield && playerObject != null)
+        if (abilityActive && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
@@ -227,13 +238,13 @@ public class ShieldClass : PlayerClass
     }
     public override void UseAbility()
     {
-        holdingShield = true;
+        abilityActive = true;
         shield.Enable();
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
     }
     public override void EndAbility()
     {
-        holdingShield = false;
+        abilityActive = false;
         shield.Disable();
     }
 
@@ -291,7 +302,6 @@ public class ParryClass : PlayerClass
     {
         Init(scriptableClass, myPlayer);
     }
-    public bool isParryActive = false;
     public bool canParry = false;
     float parryWindowLength = 0.25f;
     float parryTimer = 0.0f;
@@ -301,12 +311,12 @@ public class ParryClass : PlayerClass
     public float parryDamageModifier = 0.25f;
     public override void Update()
     {
-        if (isParryActive)
+        if (abilityActive)
         {
             parryTimer -= Time.deltaTime;
             if (parryTimer <= 0.0f)
             {
-                isParryActive = false;
+                abilityActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
             }
@@ -356,7 +366,7 @@ public class ParryClass : PlayerClass
         if (canParry)
         {
             canParry = false;
-            isParryActive = true;
+            abilityActive = true;
             parryTimer = parryWindowLength;
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
