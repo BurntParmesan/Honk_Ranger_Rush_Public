@@ -76,7 +76,9 @@
 // Ver 0.1.7: 06/11/2025: Thomas Rozon
 // + Removed AssignWeaponHolder
 
-// Ver 0.1.8: 24/11/2025: Michael Vogl
+// Ver 0.1.8: 08/11/2025: Felix Turgeon
+// +Updated ApplyDifficultyModifiers to apply to more stats
+// Ver 0.1.9: 24/11/2025: Michael Vogl
 // - Removed references to primary equipped and secondary equipped
 
 using UnityEngine;
@@ -88,7 +90,7 @@ public class PlayerInstance : HonkInstance
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
-    public PlayerClassScriptableObject classScript;
+    public PlayerClassDefinition classScript;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -109,12 +111,14 @@ public class PlayerInstance : HonkInstance
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
         playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+        ApplyDifficultyModifiers();
     }
+
 
     //Initialize the inventory
     [System.Serializable]
@@ -159,5 +163,19 @@ public class PlayerInstance : HonkInstance
             hitEffect.SendEvent("OnPlay");
         else
             Debug.Log("Player hit Effect was null");
+    }
+    private void ApplyDifficultyModifiers()
+    {
+        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
+        entityStats.health = entityStats.healthMax;
+        entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
+        entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
+        entityStats.attackSpeed = (int)(((float)entityStats.attackSpeed) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackSpeed"));
+        entityStats.attackCriticalHitChance = (int)(((float)entityStats.attackCriticalHitChance) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackCriticalHitChance"));
+        entityStats.defence = (int)(((float)entityStats.defence) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "Defence"));
+        entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthRegenRate"));
+        entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaMax"));
+        entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaRegenRate"));
+
     }
 }

@@ -1,0 +1,16 @@
+using UnityEngine;
+// File Created: 05/11/2025
+// Author: Felix Turgeon
+// Stores information for defined difficulties;
+//
+// Ver 0.01: 25/11/2025: Felix Turgeon
+// + Added Difficulty Name field
+//
+// Ver 0.01: 04/12/2025: Michael Vogl
+// + Migrated DifficultyDefinitionScriptableObject asset to Game Data\Misc Asset Submenu
+[CreateAssetMenu(fileName = "Difficulty Definition", menuName = "Game Data/Misc")]
+public class DifficultyDefinitionScriptableObject : ScriptableObject
+{
+    public string DifficultyName;
+    public DifficultyDefinition Difficulty;
+}
