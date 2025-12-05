@@ -23,14 +23,10 @@ public class Shield : MonoBehaviour
 
     private PlayerObject player;
     private Animator animator;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        animator = GetComponent<Animator>();
-    }
 
     public void Init(PlayerObject playerScript)
     {
+        animator = GetComponent<Animator>();
         player = playerScript;
     }
 
@@ -52,7 +48,7 @@ public class Shield : MonoBehaviour
         {
             if (animator != null)
                 animator.SetBool("equipped", true);
-            player.SlowPlayer(0.3f);
+            //player.SlowPlayer(0.3f);
             holdingShield = true;
         }
     }
@@ -60,16 +56,13 @@ public class Shield : MonoBehaviour
     {
         if (animator != null)
             animator.SetBool("equipped", false);
-        player.SlowPlayer();
+        //player.SlowPlayer();
         holdingShield = false;
         overlappingEnemies.Clear();
     }
 
     private void DrainStaminaWhileHeld()
     {
-        if (!holdingShield)
-            return;
-
         player.DrainStamina(staminaDrainAmount);
     }
 
@@ -77,5 +70,4 @@ public class Shield : MonoBehaviour
     {
         player.DrainStamina(staminaDrainOnHitAmount);
     }
-
 }
