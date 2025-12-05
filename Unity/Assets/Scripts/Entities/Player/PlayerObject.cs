@@ -677,7 +677,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
 
         //If button isn't currently being clicked due to late update but function got called
-        if (context.phase != InputActionPhase.Started)
+        if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f)
             return;
 
         //Prevent the player from attacking while the inventory is open
