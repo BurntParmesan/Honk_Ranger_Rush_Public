@@ -95,6 +95,9 @@
 // Ver 0.0.25: 03/12/2025: Felix Turgeon
 // + added camera sensitivity setting
 
+// Ver 0.0.26: 05/12/2025: Patrick McLaren
+// + Attacks will always do at least 1 damage (damage is calculated with an int and divide operation, if the defense is higher than the damage is 0.)
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -347,6 +350,12 @@ namespace StatList
                         }
 
                         int calculatedDamage = (attackerAttack / defenderDefence);
+                        
+                        // Because the damage is an int, if the defense is higher than the attack, the attack will do 0 damage. 
+                        if (calculatedDamage <= 0)
+                        {
+                            calculatedDamage = 1;
+                        }
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
