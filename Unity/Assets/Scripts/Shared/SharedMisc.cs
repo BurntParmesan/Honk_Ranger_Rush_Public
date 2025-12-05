@@ -754,7 +754,7 @@ namespace AudioEnums
                     break;
                 case EAudioEntity.Player:
                 case EAudioEntity.Bear:
-                case EAudioEntity.Bunny:
+                case EAudioEntity.Rabbit:
                 case EAudioEntity.Porcupine:
                 case EAudioEntity.Goose:
                 case EAudioEntity.None:
@@ -789,7 +789,7 @@ namespace AudioEnums
         None,
         Player,
         Bear,
-        Bunny,
+        Rabbit,
         Porcupine,
         Goose,
         UI,
@@ -820,7 +820,7 @@ namespace AudioEnums
         UIEquip,
         UIMove,
         UIPickup,
-        UIButton,
+        UIClick,
 
         MUS_Test
     }

@@ -23,14 +23,10 @@ public class Shield : MonoBehaviour
 
     private PlayerObject player;
     private Animator animator;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        animator = GetComponent<Animator>();
-    }
 
     public void Init(PlayerObject playerScript)
     {
+        animator = GetComponent<Animator>();
         player = playerScript;
     }
 
@@ -67,9 +63,6 @@ public class Shield : MonoBehaviour
 
     private void DrainStaminaWhileHeld()
     {
-        if (!holdingShield)
-            return;
-
         player.DrainStamina(staminaDrainAmount);
     }
 
@@ -77,5 +70,4 @@ public class Shield : MonoBehaviour
     {
         player.DrainStamina(staminaDrainOnHitAmount);
     }
-
 }
