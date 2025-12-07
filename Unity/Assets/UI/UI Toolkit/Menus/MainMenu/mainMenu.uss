@@ -87,8 +87,8 @@
 }
 
 .mainMenuButtons {
-    transition-duration: 0.7s;
-    transition-timing-function: ease-in;
+    transition-duration: 0.5s;
+    transition-timing-function: linear;
     -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
     font-size: 91px;
     color: rgb(255, 255, 255);
@@ -105,10 +105,11 @@
     border-bottom-width: 0;
     border-left-width: 0;
     letter-spacing: 5px;
+    transition-property: color;
 }
 
 .mainMenuButtons:hover {
-    color: rgb(226, 181, 127);
+    color: rgb(185, 155, 118);
 }
 
 .unity-disabled {

@@ -1,11 +1,11 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/UI%20Toolkit/Menus/MainMenu/mainMenu.uss?fileID=7433441132597879392&amp;guid=f556cc59aca2cbe4bb12ee1cd451435d&amp;type=3" />
+    <Style src="project://database/Assets/UI/UI%20Toolkit/Menus/MainMenu/mainMenu.uss?fileID=7433441132597879392&amp;guid=f556cc59aca2cbe4bb12ee1cd451435d&amp;type=3#mainMenu" />
     <ui:VisualElement name="MainMenu" style="flex-grow: 1;">
         <ui:VisualElement name="BackgroundDim" picking-mode="Ignore" class="backGroundDimOff" style="flex-grow: 1; position: absolute; width: 100%; height: 100%; background-image: none;" />
-        <ui:Button text="Play" name="Play__button" class="playButtonOnScreen mainMenuButtons" />
-        <ui:Button name="Options__button" text="Options" class="optionsButtonOnScreen mainMenuButtons" />
-        <ui:Button name="Credits__button" text="Credits" class="mainMenuButtons creditsButtonOnScreen" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
-        <ui:Button name="Quit__button" text="Quit" class="mainMenuButtons quitButtonOnScreen" />
+        <ui:Button text="Play" name="Play__button" class="playButtonOnScreen mainMenuButtons" style="transition-property: color, translate; transition-duration: 0.5s, 0.5s; transition-timing-function: linear, ease-in; transition-delay: 0s, 0s;" />
+        <ui:Button name="Options__button" text="Options" class="optionsButtonOnScreen mainMenuButtons" style="transition-property: color, translate; transition-duration: 0.5s, 0.6s; transition-timing-function: linear, ease-in; transition-delay: 0s, 0s;" />
+        <ui:Button name="Credits__button" text="Credits" class="mainMenuButtons creditsButtonOnScreen" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); transition-property: color, translate; transition-duration: 0.5s, 0.7s; transition-timing-function: linear, ease-in; transition-delay: 0s, 0s;" />
+        <ui:Button name="Quit__button" text="Quit" class="mainMenuButtons quitButtonOnScreen" style="transition-property: color, translate; transition-duration: 0.5s, 0.8s; transition-timing-function: linear, ease-in; transition-delay: 0s, 0s;" />
         <ui:VisualElement name="GameTitle" class="gameNameOnScreen" style="width: 795px; height: 314px; background-color: rgba(67, 67, 67, 0); top: 91px; left: auto; -unity-background-scale-mode: scale-and-crop; background-position-y: bottom 0; flex-direction: row-reverse; position: absolute; background-position-x: right 0; background-size: cover; align-items: center; justify-content: center; max-height: 293px; right: 36px;">
             <ui:VisualElement name="Title" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/texture_UI_Main_Menu_Main_Screen/texture_UI_Main_Menu_Main_Screen_Honk_Title.png?fileID=2800000&amp;guid=172c72c59361dc04c8a14626968510e3&amp;type=3#texture_UI_Main_Menu_Main_Screen_Honk_Title&quot;); -unity-background-scale-mode: stretch-to-fill; background-position-x: center 0; background-position-y: center 0; background-size: contain; position: relative; width: 100%; height: 100%;" />
         </ui:VisualElement>
@@ -37,6 +37,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="CreditsScreen" class="creditsTransitionUndo creditsTransition" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/texture_UI_Main_Menu_Main_Screen/HonkCredits.png?fileID=2800000&amp;guid=17c5ff9ba03155b4d9ca59fe6b8c0e04&amp;type=3#HonkCredits&quot;); width: 50%; height: 100%; flex-basis: auto; -unity-background-scale-mode: stretch-to-fill; background-size: 63% 100%;" />
+        <ui:VisualElement name="CreditsScreen" class="creditsTransitionUndo creditsTransition" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/MainMenu/texture_UI_Main_Menu_Main_Screen/HonkCredits.png?fileID=2800000&amp;guid=17c5ff9ba03155b4d9ca59fe6b8c0e04&amp;type=3#HonkCredits&quot;); width: 50%; height: 0.4s; flex-basis: auto; -unity-background-scale-mode: stretch-to-fill; background-size: 63% 100%;" />
     </ui:VisualElement>
 </ui:UXML>
