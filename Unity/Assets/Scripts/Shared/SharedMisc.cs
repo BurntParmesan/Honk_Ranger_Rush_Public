@@ -95,6 +95,10 @@
 // Ver 0.0.25: 03/12/2025: Felix Turgeon
 // + added camera sensitivity setting
 
+// Ver 0.0.26: 05/12/2025: Felix Turgeon
+// + adjusted how damage mitigation is calculated to use floats instead of ints
+// +changed logic in DisplayModeBool() to count borderless as a fullscreen display mode
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -346,7 +350,8 @@ namespace StatList
                             defenderDefence = scalarDivider;
                         }
 
-                        int calculatedDamage = (attackerAttack / defenderDefence);
+                        //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
+                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
@@ -356,7 +361,7 @@ namespace StatList
                             Debug.Log(crit);
                         }
 
-                        this.health = Mathf.Clamp(this.health - attack.attackDamage * calculatedDamage, 0, this.healthMax);
+                        this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
                     }
                     else
                     {
@@ -635,7 +640,7 @@ namespace HonkSettings
             {
                 case EDisplayMode.Windowed: return false;
                 case EDisplayMode.Fullscreen: return true;
-                case EDisplayMode.Borderless: return false;
+                case EDisplayMode.Borderless: return true;
                 default: return false;
             }
         }
@@ -745,7 +750,7 @@ namespace AudioEnums
                     break;
                 case EAudioEntity.Player:
                 case EAudioEntity.Bear:
-                case EAudioEntity.Bunny:
+                case EAudioEntity.Rabbit:
                 case EAudioEntity.Porcupine:
                 case EAudioEntity.Goose:
                 case EAudioEntity.None:
@@ -780,7 +785,7 @@ namespace AudioEnums
         None,
         Player,
         Bear,
-        Bunny,
+        Rabbit,
         Porcupine,
         Goose,
         UI,
@@ -811,7 +816,7 @@ namespace AudioEnums
         UIEquip,
         UIMove,
         UIPickup,
-        UIButton,
+        UIClick,
 
         MUS_Test
     }

@@ -486,7 +486,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Regen / Cooldowns
 
         HealthRegen();
-        StaminaRegen();
+
+        if (!honkEntity.playerClass.AbilityActive())
+            StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
     }
@@ -955,7 +957,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void ApplyVelocity()
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
-        float playerMoveSpeed = movementSpeed * (honkEntity.entityStats.movementSpeed / honkEntity.entityStats.ScalarDivider);
+        float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
         playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }
@@ -1201,8 +1203,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             //Reset Timer
             staminaRegenTimer = TimeToRegenStamina;
             //Regen staminaBase * regenRate / scalarDivder (100)
-            int staminaRegen = honkEntity.entityStats.StaminaRegenBase * (honkEntity.entityStats.staminaRegenRate / honkEntity.entityStats.ScalarDivider);
-            honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + staminaRegen, 0, honkEntity.entityStats.staminaMax);
+            float staminaRegen = (float)honkEntity.entityStats.StaminaRegenBase * ((float)honkEntity.entityStats.staminaRegenRate / (float)honkEntity.entityStats.ScalarDivider);
+            honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
 
