@@ -6,12 +6,12 @@ using UnityEngine;
 // This script is responsible for defining and storing the characteristics of a given block in
 // a level, it will assist  in level generation and seperate path making
 // 
-// Ver. 0.01: 12/09/2025: Samuel Hogan
+// Ver. 1.1.1: 12/09/2025: Samuel Hogan
 // + added block joint direction, block joint type, and block type enums
 // + added block side struct
 // + some getters and setters in place
 //
-// Ver. 0.02: 21/09/2025: Samuel Hogan
+// Ver. 1.1.2: 21/09/2025: Samuel Hogan
 // + added Orientation member variable
 //
 // Ver. 0.03: 02/10/2025: Samuel Hogan

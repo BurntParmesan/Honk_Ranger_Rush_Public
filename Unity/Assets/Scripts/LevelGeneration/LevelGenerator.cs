@@ -7,47 +7,47 @@ using UnityEngine.Splines;
 // This script is responsible for creating the level by algorythmically generating the blocks
 // of which the level will consist
 // 
-// Ver. 0.01: 12/09/2025: Samuel Hogan
+// Ver. 1.0.1: 12/09/2025: Samuel Hogan
 // + barebones level generation architecture
 //
-// Ver. 0.02: 18/09/2025: Samuel Hogan
+// Ver. 1.1.1: 18/09/2025: Samuel Hogan
 // + Straight block prefab is in place and can now generate a straight line level of any length (within reason)
 //
-// Ver. 0.03: 19/09/2025: Samuel Hogan
+// Ver. 1.1.2: 19/09/2025: Samuel Hogan
 // + added numberOfBlocks public int to test different level lengths more quickly
 // + added block scale options
 //
-// Ver. 0.04: 20/09/2025: Samuel Hogan
+// Ver. 1.1.3: 20/09/2025: Samuel Hogan
 // - removed StraightBlockPrefab
 // + reworked prefab to use a LevelBlockSelector component, the intent was to make the prefab less clunky
 //
-// Ver. 0.05: 21/09/2025: Samuel Hogan
+// Ver. 1.2.1: 21/09/2025: Samuel Hogan
 // + added "snake" level generation
 //
-// Ver. 0.06: 22/09/2025: Samuel Hogan
+// Ver. 1.2.2: 22/09/2025: Samuel Hogan
 // + fixed straight line generation due to changes to functionality while making snake level generator
 //
-// Ver. 0.07: 22/09/2025: Samuel Hogan
+// Ver. 1.2.3: 22/09/2025: Samuel Hogan
 // + fixed rotation on Exit block
 //
-// Ver. 0.08: 23/09/2025: Samuel Hogan
+// Ver. 1.2.4: 23/09/2025: Samuel Hogan
 // + added level as member variable
 // + added comments for clarity
 // + fixed exit rotation
 //
-// Ver. 0.09: 26/09/2025: Samuel Hogan
+// Ver. 1.2.5: 26/09/2025: Samuel Hogan
 // + Modified level bahaviour to instantiate a gameobject as opposed to a member variable
 // + Added NavMesh baking functionality
 // + Added error catch for LevelBlockSelector in case it's empty
 //
-// Ver. 0.10: 29/09/2025: Samuel Hogan
+// Ver. 1.2.6: 29/09/2025: Samuel Hogan
 // + Added FavourNorth member variable to make the level generally generate in the northern direction (positive z)
 //
-// Ver. 0.11: 02/10/2025: Samuel Hogan
+// Ver. 1.2.7: 02/10/2025: Samuel Hogan
 // + added null check to isGenerated test, how isGenerated got here still unclear
 // + replaced all instances of "block" with "tile"
 //
-// Ver. 0.12: 05/10/2025: Samuel Hogan
+// Ver. 1.3.1: 05/10/2025: Samuel Hogan
 // + restructured member variables
 // + renamed GenerateSnakeLevel to GenerateLevel and removed arguments
 // + replaced all use of "length" in GenerateLevel with "m_numberOfTiles"
@@ -55,45 +55,45 @@ using UnityEngine.Splines;
 // + changed GenerateLevel from bool to int and created error codes
 // - removed straight level generation
 //
-// Ver. 0.13: 06/10/2025: Samuel Hogan
+// Ver. 1.3.2: 06/10/2025: Samuel Hogan
 // + Implemented scriptable object checking
 //
-// Ver. 0.14: 07/10/2025: Samuel Hogan
+// Ver. 1.3.3: 07/10/2025: Samuel Hogan
 // - Removed LevelParameters struct
 //
-// Ver. 0.15: 07/10/2025: Samuel Hogan
+// Ver. 1.3.4: 07/10/2025: Samuel Hogan
 // + began new repo branch
 // + added error notification for if level randomization iteration occurs 50 or more times along with displaying parameters that caused it
 // + changed check for if tile being checked is the last in the list to detect correctly that it is the last tile, moved check to an
 // else if statement after checking if it is the first in the series
 //
-// Ver. 0.16: 08/10/2025: Filipe Botelho
+// Ver. 1.3.5: 08/10/2025: Filipe Botelho
 // + Init function that takes in the node type and uses SelectLevelDataScriptableObject to pull the matching SO
 // + moved spawn Enemies logic into it's own function
 //
-// Ver. 0.17: 08/10/2025: Filipe Botelho
+// Ver. 1.3.6: 08/10/2025: Filipe Botelho
 // + added currentBiome var to keep track of currently used biome
 // + added EBiome param to TileSelector.ChooseLevelTilePrefab(path[i], currentBiome, orientation).GetComponent<LevelTile>();
 //
-// Ver. 0.18: 08/10/2025: Filipe Botelho
+// Ver. 1.3.7: 08/10/2025: Filipe Botelho
 // + force the entrance tile to open to the north
 //
-// Ver. 0.19: 12/10/2025: Samuel Hogan
+// Ver. 1.3.8: 12/10/2025: Samuel Hogan
 // + Added basic branch generation *NOTE: IT WAS NOT COMPLETED*
 //
-// Ver. 0.20: 15/10/2025: Filipe Botelho
+// Ver. 1.4.1: 15/10/2025: Filipe Botelho
 // + GenerateBossLevel, SelectBossRoomDataScriptableObject,spawnBoss,CalculatePrefabSize all added to generate the boss level
 //
-// Ver. 0.21: 15/10/2025: Samuel Hogan
+// Ver. 2.1.1: 15/10/2025: Samuel Hogan
 // + Fixed and restructured Level Generation, now uses multiple funcitons
 // + Implemented straight line branches generating from critical path
 // - removed vast swathes of commented out code
 //
-// Ver. 0.22: 16/10/2025: Samuel Hogan
+// Ver. 2.1.2: 16/10/2025: Samuel Hogan
 // + minor bug fixes
 // + corrected logic for arguments send to levelTile.GetOpenJoint function when choosing branch locations
 //
-// Ver. 0.23: 16/10/2025: Filipe Botelho
+// Ver. 2.2.1: 16/10/2025: Filipe Botelho
 // + removed public from memeber variables to ensure we are using the SO data
 // + added m_minBranchLength = levelData.minBranchLength m_maxBranchLength = levelData.maxBranchLength
 // + added init to on start for temp_generateSnakeLevelOnStart
@@ -102,25 +102,25 @@ using UnityEngine.Splines;
 // + added && success to add the exit tile
 // + fixed the create boss room to just pass the tile to ChooseLevelTilePrefab
 //
-// Ver 0.24: 17/10/2025: Samuel Hogan
+// Ver. 2.2.2: 17/10/2025: Samuel Hogan
 // + Added safety catches in case of infinite loop
 // + Changed CacheCriticalPath() function from a void to a bool
 //
-// Ver. 0.25: 18/10/2025: Filipe Botelho
+// Ver. 2.3.1: 18/10/2025: Filipe Botelho
 // + GenerateRestLevel will generate the restroom
 // + Instantiate terrain depending on the level
 //
-// Ver. 0.26: 20/10/2025: Samuel Hogan
+// Ver. 2.3.2: 20/10/2025: Samuel Hogan
 // + Fixed bug where corners did not cache themselves properly
 //
-// Ver. 0.27: 27/10/2025: Samuel Hogan
+// Ver. 2.4.1: 27/10/2025: Samuel Hogan
 // + Implemented turning branches
 //
-// Ver. 0.28: 29/10/2025: Samuel Hogan
+// Ver. 2.4.2: 29/10/2025: Samuel Hogan
 // + Changed "Branch" struct name to "SBranch"
 // + Changed "LevelTypes" struct name to "SLevelTypes"
 //
-// Ver. 0.29: 21/10/2025: Filipe Botelho
+// Ver. 2.5.1: 21/10/2025: Filipe Botelho
 // + CreateWindStreamTrailForCriticalPath will create splines that run along the critical path and create a wind stream pointing to the exit
 // + CreateCriticalPathRoad will create a path along the critical path the create a road leading to the exit
 // + moved most of the structs into the class because they are not doing used in anyother class
@@ -128,65 +128,65 @@ using UnityEngine.Splines;
 // + created a struct for all the prefabs needed for level gen to make the inspector easier to use
 // + added a terrain prefab to the levelData SO
 //
-// Ver. 0.3: 27/10/2025: Filipe Botelho
+// Ver. 2.5.2: 27/10/2025: Filipe Botelho
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
 
-// Ver. 0.31: 02/11/2025: Samuel Hogan
+// Ver. 2.5.3: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
-// Ver 0.32: 03/11/2025: Samuel Hogan
+// Ver. 2.5.4: 03/11/2025: Samuel Hogan
 // + Filled in GenerateMidLevelRoom, yet to test
 // + added null check for levelData, only gets new data if it does not have a levelData set already
 // + added UnityEngine. before each instance of Random.Range as they suddenly became ambiguous
 //
-// Ver. 0.33: 04/11/2025: Samuel Hogan
+// Ver. 2.5.5: 04/11/2025: Samuel Hogan
 // + fixed MidLevelRoomGeneration so that TileJointTypes are being set appropriately for boundary creation
 // + changed ShuffleBoolDeck(...) function to ShuffleBranchBoolDeck(...)
 //
-// Ver. 0.34: 06/11/2025: Samuel Hogan
+// Ver. 2.6.1: 06/11/2025: Samuel Hogan
 // + Fixed room generation location so rooms can no longer generate adjacent to paths exclusively on one side,
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-// Ver. 0.35: 06/11/25: Felix Turgeon
+// Ver. 2.6.2: 06/11/25: Felix Turgeon
 // + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
 //
-// Ver. 0.36: 06/11/25: Felix Turgeon
+// Ver. 2.6.3: 06/11/25: Felix Turgeon
 // + Updated ApplyDifficultyModifiers to properly apply modifiers
 //
-// Ver. 0.37: 07/11/2025: Samuel Hogan
+// Ver. 2.6.4: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.38: 08/11/2025: Filipe Botelho
+// Ver. 2.6.5: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
-// Ver. 0.39: 10/11/2025: Samuel Hogan
+// Ver. 2.6.6: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.40: 11/11/2025: Filipe Botelho
+// Ver. 2.6.7: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
-// Ver. 0.39: 11/11/2025: Samuel Hogan
+// Ver. 2.6.8: 11/11/2025: Samuel Hogan
 // + fixed arguments passed into CreateInitalTerrain() and size of 2D float array
 //
-// Ver. 0.40: 16/11/2025: Filipe Botelho
+// Ver. 2.6.9: 16/11/2025: Filipe Botelho
 // + fixed the order of Tile generation terrain generations and positioning 
 // + fixed windstream y position
 // 
-// Ver. 0.41: 28/11/2025: Thomas Rozon
+// Ver. 2.6.10: 28/11/2025: Thomas Rozon
 // + Removed redundant SpawnEnemy() calls
 //
-// Ver. 0.42: 29/11/2025: Filipe Botelho
+// Ver. 2.6.11: 29/11/2025: Filipe Botelho
 // + Added setter for player spawn point for boss level
 // + Added STileGeneratorOptions for more customisation of level tiles
 // + Added SRestRoomPrefabs to place assets needed for rest room levels
 //
-// Ver. 0.43: 30/11/2025: Samuel Hogan
+// Ver. 2.6.12: 30/11/2025: Samuel Hogan
 // + Fixed a bug where an East side was being set when a West side should have been set
 
 
