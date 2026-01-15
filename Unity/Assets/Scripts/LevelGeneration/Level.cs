@@ -66,6 +66,10 @@ using UnityEngine.UIElements;
 // Ver 1.4.3: 29/11/2025: Filipe Botelho
 // + add setter for player spawn point
 // + change set spawnpoint in PositionTiles to use tile type VS using first index
+//
+// Ver. 1.4.4: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
+//
 public class Level : MonoBehaviour
 {
     public GameObject TEMP_TEST_PREFAB;

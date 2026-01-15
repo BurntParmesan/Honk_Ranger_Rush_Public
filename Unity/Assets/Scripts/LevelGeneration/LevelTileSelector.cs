@@ -7,31 +7,31 @@ using UnityEngine;
 // This script will be responsible for randomly choosing a tile of a given type
 // among a set of modular blocks and rotate it appropriately
 //
-// Ver. 0.01: 12/09/2025: Samuel Hogan
+// Ver. 1.1.1: 12/09/2025: Samuel Hogan
 // + basic architecture in place, no real functionality yet
 //
-// Ver. 0.02: 25/09/22: Filipe Botelho
+// Ver. 1.1.2: 25/09/22: Filipe Botelho
 // + call to GenerateLevelBlock  to generate blocks
 //
 //
-// Ver. 0.03: 26/09/2025: Samuel Hogan
+// Ver. 1.1.3 26/09/2025: Samuel Hogan
 // + Added level member variable
 // + Blocks now instantiate as a child of Level
 //
-// Ver. 0.04: 25/09/27: Filipe Botelho
+// Ver. 1.1.4: 25/09/27: Filipe Botelho
 // ~ switched rotation from prefab to gameobject
 //
-// Ver. 0.05: 02/10/2025: Samuel Hogan
+// Ver. 2.1.1: 02/10/2025: Samuel Hogan
 // + file name changed from "LevelBlockSelector" to "LevelTileSelector"
 // + Replaced all instances of "block" with "tile"
 // 
-// Ver. 0.06: 06/10/2025: Samuel Hogan
+// Ver. 2.1.2: 06/10/2025: Samuel Hogan
 // + fixed ChooseLevelTilePrefab function to set the tile type appropriately
 //
-// Ver. 0.07: 10/10/2025: Filipe Botelho
+// Ver. 3.1.1: 10/10/2025: Filipe Botelho
 // + added EBiome as a param to ChooseLevelTilePrefabto be passed to PlaneLevelTileGenerator
 //
-// Ver. 0.08: 10/10/2025: Filipe Botelho
+// Ver. 3.2.1: 10/10/2025: Filipe Botelho
 // - removed rotation on tile, LevelTile will set the orientation
 // - removed PlaneLevelTileGenerator
 // - removed all other tilePrefabs
@@ -41,32 +41,35 @@ using UnityEngine;
 // + objectToSpawn if null nothing will spawn, forceObjectToSpawn = true and objectToSpawn = null will force nothing to spawn
 // + DEBUG_LOAD_TEST_LEVEL used to load test tiles
 //
-// Ver. 0.09: 10/10/2025: Filipe Botelho
+// Ver. 3.2.2: 10/10/2025: Filipe Botelho
 // + CreateRoom function used to create rooms by roomDimensions
 //
-// Ver. 0.10: 12/10/2025: Samuel Hogan
+// Ver. 3.2.3: 12/10/2025: Samuel Hogan
 // + Added TJuction, Cross, and DeadEnd tile type support to ChooseLevelTilePrefab
 //
-// Ver. 0.11: 16/10/2025: Filipe Botelho
+// Ver. 3.2.4: 16/10/2025: Filipe Botelho
 // - removed overloaded ChooseLevelTilePrefab
 //
-// Ver. 0.12: 18/10/2025: Filipe Botelho
+// Ver. 3.2.5: 18/10/2025: Filipe Botelho
 // + created UpdateOpeningList to make it easier to create a list of openings for room creation
 //
-// Ver. 0.13: 20/10/2025: Samuel Hogan
+// Ver. 3.2.6: 20/10/2025: Samuel Hogan
 // - Removed ChooseLevelTile function as it is no longer used
 //
-// Ver. 0.14: 27/10/2025: Filipe Botelho
+// Ver. 3.2.7: 27/10/2025: Filipe Botelho
 // + CalculatePrefabSize to calculate the tile size vs manualy entering the value
 //
-// Ver. 0.15: 03/11/2025: Samuel Hogan
+// Ver. 3.2.8: 03/11/2025: Samuel Hogan
 // + added check for Room TileType in ChooseLevelTIlePrefab
 //
-// Ver. 0.16: 12/11/2025: Filipe Botelho
+// Ver. 3.2.9: 12/11/2025: Filipe Botelho
 // + added parameter to TileGenerator to pass in terrain from level
 //
-// Ver. 0.17: 16/11/2025: Filipe Botelho
+// Ver. 3.2.10: 16/11/2025: Filipe Botelho
 // + put TileGenerator into it's own function
+//
+// Ver. 3.2.11: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
 //
 public class LevelTileSelector : MonoBehaviour
 {

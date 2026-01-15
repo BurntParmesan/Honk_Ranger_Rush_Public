@@ -2,31 +2,35 @@
 // Author: Samuel Hogan
 // Contains level generation parameters
 //
-// Ver. 0.0.1: 10/05/2025: Samuel Hogan
+// Ver. 1.1.1: 10/05/2025: Samuel Hogan
 // +Changed level generation to generate based on a range, preparting for Scriptable...
 //
-// Ver. 0.02: 17/10/2025: Samuel Hogan
+// Ver. 1.1.2: 17/10/2025: Samuel Hogan
 // + added min and max BranchTurnCount variables
 //
-// Ver. 0.0.2: 10/06/2025: Samuel Hogan
+// Ver. 1.1.3: 10/06/2025: Samuel Hogan
 // +Added scriptable object checking to level generator
 //
-// Ver. 0.0.3: 10/07/2025: Felipe Botelho
+// Ver. 1.1.4: 10/07/2025: Felipe Botelho
 // +map SO, TileGeneration SO, load new maps on boss defeat
 // +added min and max BranchTurnCount variables
 //
-// Ver. 0.0.4 10/08/2025: Felipe Botelho
+// Ver. 1.1.5: 10/08/2025: Felipe Botelho
 // +SO level gen
 //
-// Ver. 0.0.5 10/22/2025: Michael Vogl
+// Ver. 1.1.6: 10/22/2025: Michael Vogl
 // +Added all the header stuff you see above based on Git commit messages
 // +Unified menuName with other scriptable objects
 //
-// Ver. 0.0.6 10/27/2025: Filipe Botelho
+// Ver. 1.1.7 10/27/2025: Filipe Botelho
 // +Added tileScale
 //
-// Ver. 0.0.7: 04/11/2025: Samuel Hogan
+// Ver. 1.1.8: 04/11/2025: Samuel Hogan
 // + added min and max values for MidLevelRoomCount, RoomWidth, and RoomLength
+//
+// Ver. 1.1.9: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
+//
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "[NodeType]_LevelData", menuName = "Game Data/Level Generation/Level Data")]

@@ -5,8 +5,11 @@ using UnityEngine;
 // I got fed up with being unable to see hitboxes in particular and the engine tools
 // don't seem to be behaving quite as hoped.
 //
-// Ver. 0.01: 27/11/2025: Samuel Hogan
+// Ver. 1.1.1: 27/11/2025: Samuel Hogan
 // + Created DrawHitBoxOutline() funciton
+//
+// Ver. 1.1.2: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
 //
 
 public class DebugTools : MonoBehaviour

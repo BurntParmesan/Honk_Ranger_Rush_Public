@@ -14,61 +14,65 @@ using UnityEngine;
 // Ver. 1.1.2: 21/09/2025: Samuel Hogan
 // + added Orientation member variable
 //
-// Ver. 0.03: 02/10/2025: Samuel Hogan
+// Ver. 2.1.1: 02/10/2025: Samuel Hogan
 // + file name changed from "LevelBlock" to "LevelTile"
 // + changed all instances of "block" to "tile"
 //
-// Ver. 0.04: 03/10/2025: Samuel Hogan
+// Ver. 2.1.2: 03/10/2025: Samuel Hogan
 // + added Entrance tile type
 //
-// Ver. 0.05: 07/10/2025: Samuel Hogan
+// Ver. 2.1.3: 07/10/2025: Samuel Hogan
 // + Added CorrectTileType which correctly sets tile types based on their joints
 //
-// Ver. 0.06: 12/10/2025: Samuel Hogan
+// Ver. 2.1.4: 12/10/2025: Samuel Hogan
 // + Added GetOpenJoint method for branching level purposes
 //
-// Ver. 0.07: 13/10/2025: Filipe Botelho
+// Ver. 2.1.5: 13/10/2025: Filipe Botelho
 // + added corner,exit,entrance and deadend in the switch case in SetTileType
 // + CreateTileBoundary will create the data needed for generating a tile
 // + added boundaryData.tileScale = tileScale; to CreateTileBoundary
 //
-// Ver. 0.08: 15/10/2025: Samuel Hogan
+// Ver. 2.1.6: 15/10/2025: Samuel Hogan
 // + Added CalculateConerOrientation function
 //
-// Ver. 0.09: 15/10/2025: Filipe Botelho
+// Ver. 2.1.7: 15/10/2025: Filipe Botelho
 // + added get set to biome variable
 // + added more condition checks for CreateTileBoundary
 //
-// Ver. 0.10: 20/10/2025: Samuel Hogan
+// Ver. 2.2.1: 20/10/2025: Samuel Hogan
 // + Added TileToRoom, RoomToRoom, and RoomToTile TileJointTypes
 //
-// Ver. 0.11: 27/10/2025: Samuel Hogan
+// Ver. 2.3.1: 27/10/2025: Samuel Hogan
 // + Changed NorthSide, EastSide, SouthSide, and WestSide from TileSide to ETileJointType, since JointType was the only value being used
 //
-// Ver. 0.12: 29/10/2025: Samuel Hogan
+// Ver. 2.3.2: 29/10/2025: Samuel Hogan
 // - removed TileSide struct, it was not used
 //
-// Ver. 0.13: 27/10/2025: Filipe Botelho
+// Ver. 2.3.3: 27/10/2025: Filipe Botelho
 // + added TileScale, and changed TileSize to get,set
 //
-// Ver. 0.14: 06/11/2025: Samuel Hogan
+// Ver. 2.3.4: 06/11/2025: Samuel Hogan
 // + Added getters for North, East, South, and WestSide
 // + North, East, South, and WestSide are all currently public for debugging purposes, they will be made private
 //
-// Ver. 0.15: 07/11/2025: Samuel Hogan
+// Ver. 2.4.1: 07/11/2025: Samuel Hogan
 // + Added MapYPos and associated architecture
 //
-// Ver. 0.16: 10/11/2025: Samuel Hogan
+// Ver. 2.4.2: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.17: 30/11/2025: Samuel Hogan
+// Ver. 2.4.3: 30/11/2025: Samuel Hogan
 // + added Undefined to ETileJointType
 // + changed side defaults from None to Undefined
 // + added correction in CorrectTileType to set all undefined sides to be None
 //
-// Ver. 0.18: 30/11/2025: Samuel Hogan
+// Ver. 2.4.4: 30/11/2025: Samuel Hogan
 // - removed all instances of Undefined ETileJointType, as it should not actually be needed
 //
+// Ver. 2.4.5: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
+//
+
 public enum ETileJointDirection : int
 {
     North = 0, // positive Z

@@ -188,7 +188,10 @@ using UnityEngine.Splines;
 //
 // Ver. 2.6.12: 30/11/2025: Samuel Hogan
 // + Fixed a bug where an East side was being set when a West side should have been set
-
+//
+// Ver. 2.6.13: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
+//
 
 public struct SBranch
 {

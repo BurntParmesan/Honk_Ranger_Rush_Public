@@ -9,8 +9,12 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will assign the "Target" blackboard value to be the nearest enemy
 // 
-// Ver. 0.02: 25/11/2025: Samuel Hogan
+// Ver. 1.1.2: 25/11/2025: Samuel Hogan
 // - removed enemies GameObject List, now using EnemyManager
+//
+// Ver. 1.1.3: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
+//
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]

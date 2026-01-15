@@ -8,8 +8,11 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will assign the "CanAttack" blackboard value to be true if the player's primary weapon is in the "Resting" state
 // 
-// Ver 0.1: 29/11/2025: Felix Turgeon
+// Ver 1.1.2: 29/11/2025: Felix Turgeon
 // + Replaced calls to nonexistent playerInstanceProperties
+//
+// Ver. 1.1.3: 15/01/2026: Samuel Hogan
+// + changed version history from 0.#edit number# to #version#.#feature#.#fix#
 //
 
 [Serializable, GeneratePropertyBag]
