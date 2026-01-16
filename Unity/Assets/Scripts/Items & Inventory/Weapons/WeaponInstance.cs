@@ -388,7 +388,7 @@ public class WeaponInstance : ItemInstance
             (honkObject as WeaponObject).firePosition.rotation
         ).GetComponent<RangedProjectile>();
 
-        firedProjectile.Init(this);
+        firedProjectile.Init(this, Vector3.forward);
     }
 
     /* Drop this item into the world */

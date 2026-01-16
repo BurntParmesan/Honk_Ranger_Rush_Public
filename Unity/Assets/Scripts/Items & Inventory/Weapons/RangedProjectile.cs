@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using System.Collections;
+using Unity.VisualScripting;
 
 // File Created: 06/10/2025
 // Author: Aimee Shields
@@ -28,25 +29,52 @@ using System.Collections;
 // + Converted damageData and DamageData to DamageData { get; private set; }
 // - Removed damageData since it already comes from the origin weapon
 // + Added placeholder variable for destroyParticlePrefab
+//
+// Ver. 0.05: 16/01/2026: Michael Vogl
+// + Added Projectile Mode
+// + Added arcing projectiles
 
 public class RangedProjectile : MonoBehaviour
 {
+    protected enum EProjectileMode
+    {
+        None,
+        Straight,
+        Arc
+    }
+
     //                  Projectile Configuration                //
     [Header("Projectile Configuration")]
     public float projectileLifespan;
+    public float gravityAmount = -9.8f;
+    EProjectileMode projectileMode;
+
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
     //                      Runtime Variables                   //
     WeaponInstance originWeapon;
     float speedPerTick;
+    Vector3 myVelocity;
 
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
     * -Destroy the projectile if it exceeds its range          */
-    public void Init(WeaponInstance weapon)
+    public void Init(WeaponInstance weapon, Vector3 velocity = default(Vector3))
     {
         originWeapon = weapon;
         speedPerTick = originWeapon.myDefinition.projectileSpeed;
+
+        if (velocity == default(Vector3))
+        { 
+            velocity = new Vector3(0, 0, 0);
+            projectileMode = EProjectileMode.Straight;
+        }
+        else
+        {
+            projectileMode = EProjectileMode.Arc;
+        }
+
+        myVelocity = velocity;
 
         Destroy(this.gameObject, projectileLifespan);
     }
@@ -56,7 +84,19 @@ public class RangedProjectile : MonoBehaviour
      * -Destroy the projectile if it exceeds its range          */
     void Update()
     {
-        transform.Translate(Vector3.forward * Time.deltaTime * speedPerTick);
+        switch (projectileMode)
+        {
+            case EProjectileMode.Straight:
+                transform.Translate(Vector3.forward * Time.deltaTime * speedPerTick);
+                break;
+            case EProjectileMode.Arc:
+                transform.position += myVelocity * speedPerTick * Time.fixedDeltaTime;
+                myVelocity.y += gravityAmount;
+                break;
+            case EProjectileMode.None:
+            default:
+                break;
+        }
 
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
@@ -85,6 +125,6 @@ public class RangedProjectile : MonoBehaviour
             hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
         }
 
-        DestroyProjectile();
+        //DestroyProjectile();
     }
 }

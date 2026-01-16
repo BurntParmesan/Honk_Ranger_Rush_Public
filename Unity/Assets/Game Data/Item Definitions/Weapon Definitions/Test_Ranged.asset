@@ -14,7 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entityName: test ranged weapon
   icon: {fileID: 761759719, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
-  prefab: {fileID: 4541750158142723777, guid: 1ea479ff0ff4fe7489adbb10e44a2da2, type: 3}
+  prefab: {fileID: 7693883984777425112, guid: 459fa1f3de1d7f541b620863e2da531e, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
   itemDescription: test of the ranged variety
   isStackable: 0
   weaponType: 3
@@ -33,5 +47,5 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 8231340464075647533, guid: 7350a1462b935c24eb8683da0e128b7f, type: 3}
+  projectilePrefab: {fileID: 5478326205288294825, guid: b00a8a830050fa14b84a3b4d71d4bac3, type: 3}
   projectileSpeed: 15
