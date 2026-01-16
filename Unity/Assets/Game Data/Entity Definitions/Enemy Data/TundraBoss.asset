@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: TundraBoss
   m_EditorClassIdentifier: 
   hasElite: 0
-  hasBoss: 0
-  enemyMinCoveragePercentage: 1
-  enemyMaxCoveragePercentage: 5
+  hasBoss: 1
+  enemyMinCoveragePercentage: 0
+  enemyMaxCoveragePercentage: 100
   enemiesToSpawn:
   - definition: {fileID: 11400000, guid: 3a6c13ccb9f4c4b479541f8731bcf4e7, type: 2}
     maxPopulation: 1
     probability: 100
-    dangerValue: 100
+    dangerValue: 0
