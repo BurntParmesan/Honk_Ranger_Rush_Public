@@ -29,6 +29,9 @@ using UnityEngine;
 //
 // Ver 0.06: 03/12/2025: Felix Turgeon
 // + added camera sensitivity pulled from options
+//
+// Ver 0.06: 16/01/2026: Daniel Azevedo
+// + Made default targetZoom to the average between max and min zoom
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -87,6 +90,7 @@ public class CameraController : MonoBehaviour
 
         CameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
+        targetZoom = (zoomLimits.max + zoomLimits.min) / 2.0f;
     }
 
     //Updates the camera
