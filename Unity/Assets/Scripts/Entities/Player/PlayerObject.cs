@@ -957,7 +957,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     void ApplyVelocity()
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
-        float playerMoveSpeed = movementSpeed * (honkEntity.entityStats.movementSpeed / honkEntity.entityStats.ScalarDivider);
+        float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
         playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
         RotateRigidbody();
     }

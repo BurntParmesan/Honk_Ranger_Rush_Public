@@ -155,7 +155,7 @@ public class OptionsMenuController : MonoBehaviour
                 container.Q("DifficultySettingsList").SetEnabled(false);
                 //container.Q("AccessibilitySettingsList").SetEnabled(false);
                 container.Q("AccessibilitySettingsList").Q("AutoAttackToggle").SetEnabled(false);
-                container.Q("AccessibilitySettingsList").Q("AutoAimToggle").SetEnabled(false); 
+                container.Q("AccessibilitySettingsList").Q("AutoAimToggle").SetEnabled(false);
             }
 
             var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
@@ -377,22 +377,26 @@ public class OptionsMenuController : MonoBehaviour
 
     void CloseMenu(bool saveSettings = false)
     {
-        //apply changes, do you need to apply changes?
-        if (saveSettings)
+        if (isActive)
         {
-            mySettings.CameraFOV = 60;
-            GameManager.Instance.gameSettings = mySettings;
-            GameManager.Instance.ReloadSettings(false);
-
-            if (newDifficulty != null)
+            //apply changes, do you need to apply changes?
+            if (saveSettings)
             {
-                GameManager.Instance.DifficultyManager.SelectDifficulty(newDifficulty);
-            }
-            //setting difficulty overrides;
+                mySettings.CameraFOV = 60;
+                GameManager.Instance.gameSettings = mySettings;
+                GameManager.Instance.ReloadSettings(false);
 
-            GameManager.Instance.DifficultyManager.ClearOverrides();
-            container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
+                if (newDifficulty != null)
+                {
+                    GameManager.Instance.DifficultyManager.SelectDifficulty(newDifficulty);
+                }
+                //setting difficulty overrides;
+
+                GameManager.Instance.DifficultyManager.ClearOverrides();
+                container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
+            }
         }
         SetActive(false);
+
     }
 }

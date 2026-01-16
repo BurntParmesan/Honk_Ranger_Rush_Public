@@ -86,7 +86,7 @@ public abstract class PlayerClass
     protected bool abilityActive;
     public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
-        Init(scriptableClass, myPlayer);
+        //Init(scriptableClass, myPlayer);
     }
 
     public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
