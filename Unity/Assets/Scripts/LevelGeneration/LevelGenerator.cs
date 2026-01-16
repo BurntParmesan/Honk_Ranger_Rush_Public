@@ -356,6 +356,12 @@ public class LevelGenerator : MonoBehaviour
             enemyManager.SpawnEnemies(currentLevelType, currentBiome);
         }
     }
+
+    public void GenerateTasks()
+    {
+        // TODO taskList.GenerateTasks(currentLevelType, currentBiome);
+    }
+
     public void AdjustParametersByDifficulty()
     {
         ////Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");

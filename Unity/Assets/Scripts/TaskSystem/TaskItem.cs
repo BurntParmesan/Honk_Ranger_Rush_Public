@@ -1,0 +1,81 @@
+using UnityEngine;
+
+// File Created: 16/01/2026
+// Author: Aimee Shields
+// A basic task item used to track a specific assigned goal
+// given to the player at the start of each level.
+//
+// Ver. 0.01: 16/01/2026: Aimee Shields
+// +Features present in the initial version are listed here.
+//
+
+//Refers to the type of task the player has to execute
+public enum TaskType
+{
+    Unknown,
+    KillQuota,      // eg. 'Cleanse 5 Rabbits', ect.
+    TimeTrial       // eg. 'Beat Level in XYZ seconds'
+}
+
+public enum TaskDifficulty
+{
+    Unknown, 
+    Easy,
+    Medium,
+    Hard
+}
+
+public class TaskItem : MonoBehaviour
+{
+    // Task Components
+    private int goalTracker;                 // Tracks the task's ongoing progress towards completion
+    private int goalQuota;                   // Refers to the target number the goal tracker needs to meet    
+    private string taskObjectiveTarget;      // The relevant object to the task; ie. enemy type
+    private TaskType taskType;
+    private TaskDifficulty taskDifficulty;
+
+    // Setters
+    public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
+    public void AssignQuota(int quota)                      {   goalQuota = quota;              }
+    public void AssignType(TaskType type)                   {   taskType = type;                }
+    public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
+
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+    public void Init()
+    {
+        
+    }
+
+    public void ResetTask()
+    {
+        goalTracker = 0;
+        goalQuota = 0;
+        taskObjectiveTarget = "";
+        taskType = TaskType.Unknown;
+        taskDifficulty = TaskDifficulty.Unknown;
+    }
+
+    public void UpdateProgress(int update)
+    {
+        goalTracker += update;
+    }
+
+
+    private void TriggerComplete()
+    {
+
+    }
+
+
+}
