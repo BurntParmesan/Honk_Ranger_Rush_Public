@@ -302,7 +302,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""74003e12-f235-4398-bc78-60d645329132"",
-                    ""path"": ""<Mouse>/rightButton"",
+                    ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
@@ -313,7 +313,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""8914bf50-d326-4a41-ae85-0e8bfa4eae15"",
-                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Controller"",
