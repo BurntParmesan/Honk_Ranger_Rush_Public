@@ -10,6 +10,7 @@ using UnityEngine.UI;
 
 public enum ECutsceneType
 {
+    Null,
     Intro,
     Forest,
     Tundra,
@@ -32,12 +33,6 @@ public class ComicCutsceneManager : MonoBehaviour
     void Start()
     {
         UpdateCutsceneType(ECutsceneType.Intro);
-    }
-
-    
-    void Update()
-    {
-        
     }
 
     public void UpdateCutsceneType(ECutsceneType newCutsceneType)
@@ -72,7 +67,13 @@ public class ComicCutsceneManager : MonoBehaviour
     public void AdvancePage()
     {
         currentImageIndex++;
-        currentImageIndex = Math.Clamp(currentImageIndex, 0, currentImageList.Count);
+        if (currentImageIndex >= currentImageList.Count) { currentImageIndex = 0; }
+        currentImage = currentImageList[currentImageIndex];
+    }
+
+    public void ResetComic()
+    {
+        currentImageIndex = 0;
         currentImage = currentImageList[currentImageIndex];
     }
 }

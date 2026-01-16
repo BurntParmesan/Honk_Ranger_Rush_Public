@@ -280,8 +280,29 @@ public class GameManager : MonoBehaviour
     public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
     {
         Debug.Log("LoadScene Called");
+        SetupComic(currentBiome);
         LoadingScreen.SetActive(true);
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
+    }
+
+    private void SetupComic(EBiome biome)
+    {
+        ComicCutsceneManager comicManager = GetComponent<ComicCutsceneManager>();
+        switch (biome)
+        {
+            case EBiome.Forest:
+                comicManager.UpdateCutsceneType(ECutsceneType.Intro);
+                break;
+            case EBiome.Tundra:
+                comicManager.UpdateCutsceneType(ECutsceneType.Forest);
+                break;
+            case EBiome.StJohn:
+                comicManager.UpdateCutsceneType(ECutsceneType.Tundra);
+                break;
+            default:
+                comicManager.UpdateCutsceneType(ECutsceneType.City);
+                break;
+        }
     }
 
     private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false)
