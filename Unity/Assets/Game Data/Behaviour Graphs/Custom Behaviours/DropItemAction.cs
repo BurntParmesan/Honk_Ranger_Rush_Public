@@ -4,12 +4,20 @@
 //
 // Ver 0.01: 4/11/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 2/12/2025: Thomas Rozon
+// + Added an event call for dropped items
+//
+// Ver 0.03: 4/12/2025: Thomas Rozon
+// + Made items spawn proper
 
+using InstanceTools;
 using System;
 using Unity.Behavior;
-using UnityEngine;
-using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEngine;
+using UnityEngine.VFX;
+using Action = Unity.Behavior.Action;
 
 
 [Serializable, GeneratePropertyBag]
@@ -39,7 +47,17 @@ public partial class DropItemAction : Action
                 {                    
                     if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
                     {
-                        GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        GameObject spawnedObject = GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation, GroundItemContainer.Instance.transform);
+
+                        if (spawnedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                        {
+                            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                            {
+                                visualEffect.SendEvent("OnStart");
+                                spawnedObject.GetComponent<GroundItem>().isDropped = true;
+                            }
+                        }
+
                         return Status.Success;
                     }
 
