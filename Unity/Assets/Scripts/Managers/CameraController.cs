@@ -181,6 +181,39 @@ public class CameraController : MonoBehaviour
         GameManager.Instance.ZoomLevel = targetZoom;
     }
 
+    public void ControllerZoomCamera()
+    {
+        float avg = (zoomLimits.min + zoomLimits.max) / 2.0f;
+
+        //If zoom is default -> zoom out
+        if (targetZoom == avg)
+        {
+            targetZoom = zoomLimits.min;
+        }
+        //If zoom is zoomed out -> zoom in
+        else if (targetZoom == zoomLimits.min)
+        {
+            targetZoom = zoomLimits.max;
+        }
+        //If zoom is zoomed in -> zoom to default
+        else if (targetZoom == zoomLimits.max)
+        {
+            targetZoom = avg;
+        }
+        else
+        {
+            targetZoom = avg;
+        }
+
+        Vector3 targetZoomPosition = new Vector3(myCamera.transform.localPosition.x, myCamera.transform.localPosition.y, targetZoom);
+
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
+
+        //Set Zoom Level in GM so it persists through loads
+        GameManager.Instance.ZoomLevel = targetZoom;
+
+    }
+
     public void TrackTarget(Vector3 offset = default(Vector3))
     {
         Vector3 targetPosition = activeTarget.position;

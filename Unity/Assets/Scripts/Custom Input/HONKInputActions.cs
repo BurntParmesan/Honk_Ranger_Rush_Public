@@ -532,6 +532,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""90294348-0ba9-4080-8f41-d0d54d540ca7"",
+                    ""path"": ""<Gamepad>/rightStick/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""CameraZoom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""6999bd96-203a-436f-b96c-7088f16d7adf"",
                     ""path"": ""<Keyboard>/1"",
                     ""interactions"": """",
