@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 2168835760247668220}
   - component: {fileID: -7697822051779471177}
   - component: {fileID: 4917766368815308151}
+  - component: {fileID: 1237277613641233225}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -496,3 +497,17 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 8692fa94b6de38c45b6fe8c56bfc669e, type: 2}
+--- !u!114 &1237277613641233225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c52f97fa8387bd84db67c3f5e11e4a7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SavePath: Data
+  SaveFileName: SaveData
