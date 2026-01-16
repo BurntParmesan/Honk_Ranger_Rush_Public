@@ -1,7 +1,4 @@
-using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering.HighDefinition;
 
 // File Created: 25/09/2025
 // Author: Michael Vogl
@@ -29,7 +26,9 @@ using UnityEngine.Rendering.HighDefinition;
 //
 // Ver. 0.06: 22/10/2025: Michael Vogl
 // + Renamed this script from CameraControllerII to CameraController after removing the old one
-
+//
+// Ver 0.06: 03/12/2025: Felix Turgeon
+// + added camera sensitivity pulled from options
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -135,7 +134,7 @@ public class CameraController : MonoBehaviour
 
     public void RotateAxisY(float axisIncrement = 0)
     {
-        targetRotation.y += axisIncrement * rotationSpeed * Time.deltaTime;
+        targetRotation.y += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity)* Time.deltaTime;
         targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
 
         Quaternion desiredRotation = Quaternion.Euler(targetRotation);

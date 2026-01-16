@@ -12,6 +12,7 @@ using UnityEngine.InputSystem;
 using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
 using HonkSceneTools;
+using System.Linq;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -116,17 +117,36 @@ using HonkSceneTools;
 //Ver 0.18 04/11/2025: Patrick McLaren
 // + Added Audio Manager
 
-//Ver. 0.19 08/11/2025: Felix Turgeon
+//Ver. 0.19 05/11/2025: Felix Turgeon
+// + Added Difficulty Manager
+
+//Ver. 0.20 08/11/2025: Felix Turgeon
 // + Added ability to pause and unpause
 
-//Ver 0.20 09/11/2025: Filipe Botelho
+//Ver 0.21 09/11/2025: Filipe Botelho
 // + Updated the debug functionality to make it easier to pick which level and biome to test
-
-//Ver 0.21 24/11/2025: Felix Turgeon
-// + Added call to destroy Overworld map when returning to the main menu
 
 //Ver 0.22 16/11/2025: Filipe Botelho
 // + changed the way the player get's it's spawn location from Level 
+
+//Ver 0.23 24/11/2025: Felix Turgeon
+// + Added call to destroy Overworld map when returning to the main menu
+
+//Ver. 0.24 25/11/2025: Felix Turgeon
+// + Added Difficulties to be populated in prefab
+
+
+//Ver. 0.25 26/11/2025: Felix Turgeon
+// + Updated DifficultyManager initialization 
+
+//Ver. 0.25 28/11/2025: Felix Turgeon
+// + Initialized gameSettings in Init()
+
+//Ver. 0.26 03/12/2025: Daniel Azevedo
+// + setting Brightness settings At the Beginning of Onenabled
+
+// Ver 0.27: 03/12/2025: Felix Turgeon
+// + added call to setBrightness in reload game settings
 
 //Enum which tracks the game state
 public enum EGameState
@@ -144,7 +164,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
     public PlayerDefinition playerDefinition;
-    public PlayerClassScriptableObject currentPlayerClass;
+    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -178,6 +198,10 @@ public class GameManager : MonoBehaviour
     List<EBiome> availableBiomeList = new List<EBiome>();
     EBiome currentBiome;
 
+    //Difficulty manager
+    public DifficultyManager DifficultyManager { get; private set; }
+    public List<DifficultyDefinitionScriptableObject> Difficulties;
+
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
@@ -195,7 +219,21 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+
         Instance = this;
+        gameSettings = new RuntimeGameSettings(false);
+        DifficultyManager = GetComponent<DifficultyManager>();
+        if(DifficultyManager != null)
+        {
+            if (Difficulties.Any())
+            {
+                DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
+            }
+        }
+
+        gameSettings.SetBrightness(gameSettings.Brightness);
+
+
         //shouldn't be paused, but you never know
         UnpauseGame();
 
@@ -331,7 +369,7 @@ public class GameManager : MonoBehaviour
                         }
                 break;
             case (EGameState.GameInactive):
-                ReloadSettings(true);
+                ReloadSettings();
                 //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
                 SetGameState(EGameState.GameActive);
@@ -414,11 +452,13 @@ public class GameManager : MonoBehaviour
         //Set the resolution
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
+        gameSettings.SetBrightness(gameSettings.Brightness);
 
         //Set the volume for things
-        //audioMixerThing = gameSettings.VolumeMusic;
-        //audioMixerThing = gameSettings.VolumeGameplay;
-        //audioMixerThing = gameSettings.VolumeMusic;
+        audioManager.volumeMaster = gameSettings.VolumeMaster;
+        audioManager.volumeMusic = gameSettings.VolumeMusic;
+        audioManager.volumeSFX = gameSettings.VolumeSFX;
+        audioManager.volumeUI = gameSettings.VolumeGameplay;
 
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;

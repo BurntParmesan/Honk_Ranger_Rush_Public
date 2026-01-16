@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
+  m_Name: definition_weapon_HockeyStick
+  m_EditorClassIdentifier: 
+  entityName: Hockey Stick
+  icon: {fileID: 21300000, guid: db198daacbe779241ba65fd06fb0c849, type: 3}
+  prefab: {fileID: 8000550670313161392, guid: 29d418bd7e0d0144f9bac9691242a111, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
+  itemDescription: A hockey stick from the ranger cabin. I've used this to swat away
+    rabbid raccoons before.
+  isStackable: 0
+  weaponType: 1
+  weaponRange: {x: 0.25, y: 1, z: 1}
+  weaponEquipTime: 1
+  weaponCooldownTime: 3
+  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
+  attackDuration: 0
+  attackKnockback: 1
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  canBeParried: 0
+  canBeBlocked: 0
+  interuptsAnimations: 0
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 1

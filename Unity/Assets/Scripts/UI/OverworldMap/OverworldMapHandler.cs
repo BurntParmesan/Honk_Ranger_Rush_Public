@@ -1,6 +1,7 @@
 using HonkSceneTools;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.AppUI.UI;
 using Unity.Mathematics;
 using UnityEngine;
@@ -59,9 +60,23 @@ using Random = UnityEngine.Random;
 // 26/10/13: Michael Vogl
 // + Replaced old scene loading interface with new one after merge
 //
+// 06/11/13: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of rest and elite levels based on the current difficulty 
+//
+// 06/11/13: Felix Turgeon
+// + updated  ApplyDifficultyModifiers to properly modify values
+//
 // 25/11/24: Felix Turgeon
 // + added OnDestroy function to ensure instance is properly cleared
 //
+// 28/11/24: Felix Turgeon
+// + Added Goose wall difficulty modifier
+//
+// 25/12/03: Filipe B
+// + connectedNodes.connectingLine.SendToBack(); make lines draw behind the nodes
+// + gooseLine.SendToBack(); draw lines on top of goose line
+// + RangerHatSetup() change the ranger hat colour based on class
+// 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -129,6 +144,9 @@ public enum EBiome
 }
 public class OverworldMapHandler : MonoBehaviour
 {
+    [Header("Debug Settings")]
+    [SerializeField] bool DEBUG_OPEN_MAP = false;
+    [SerializeField] EBiome DEBUG_BIOME;
     //used as a singleton
     public static OverworldMapHandler Instance { get; private set; }
     //UXML
@@ -138,6 +156,7 @@ public class OverworldMapHandler : MonoBehaviour
     VisualElement nodeArea;         //the area where the nodes and lines will spawn
     VisualElement gooseLine;        //the goose line that moves acros the map
     Button playerLocationNode;      //Track the players current node
+    
     [SerializeField] public LevelGenerator levelGeneratorPrefab;
     [Header("Biome Settings")]
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
@@ -170,6 +189,11 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         Instance = this;
+        if (DEBUG_OPEN_MAP)
+        {
+            Init(DEBUG_BIOME);
+            ShowMap();
+        }
     }
     void OnDestroy()
     {
@@ -188,6 +212,8 @@ public class OverworldMapHandler : MonoBehaviour
             return;
         }
         floorData = data.floorData;
+        if(!DEBUG_OPEN_MAP)
+            ApplyDifficultyModifiers();
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
         currentBossNodeIcon = data.bossNodeIcon;
@@ -199,7 +225,8 @@ public class OverworldMapHandler : MonoBehaviour
         nodeArea = root.Q<VisualElement>("NodeArea");
         gooseLine = root.Q<VisualElement>("GooseLine");
         defaultGooseLineWeight = gooseLine.style.width;
-        defaultGooseLineMovementDelay = gooseLineMovementDelay;
+        if (!DEBUG_OPEN_MAP)
+            defaultGooseLineMovementDelay = (int)(GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "GooseWallSpeed"));
         //Blackout screen while level loads...TODO move this to game manager for a loading screen.
         mainScreenArea.AddToClassList("FadeOut");
         currentNodeType = ENodeType.NormalCombat;
@@ -213,6 +240,7 @@ public class OverworldMapHandler : MonoBehaviour
             floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
         }
         GenerateLineConnecters();
+        gooseLine.SendToBack();
     }
     //Reset and load a new map based on Biome param
     public void LoadNewMap(EBiome biome)
@@ -224,6 +252,7 @@ public class OverworldMapHandler : MonoBehaviour
             Debug.Log("OverworldMapHandler did not find OverworldMapScriptableObject");
             return;
         }
+
         floorData = data.floorData;
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
@@ -248,7 +277,7 @@ public class OverworldMapHandler : MonoBehaviour
         {
             if (data.biome == biome)
             {
-                return data.mapScriptableObject;
+                return OverworldMapScriptableObject.Instantiate(data.mapScriptableObject);
             }
         }
         return null;
@@ -385,7 +414,7 @@ public class OverworldMapHandler : MonoBehaviour
             }
         }
 
-        button.style.backgroundColor = new Color(0, 0, 0, 0);
+        button.style.backgroundColor = new Color(0 , 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
@@ -393,8 +422,9 @@ public class OverworldMapHandler : MonoBehaviour
         button.style.flexGrow = 1;
         button.style.position = new StyleEnum<Position>(Position.Relative);
         button.pickingMode = PickingMode.Position;
+        
         nodeArea.Q<VisualElement>("Floor"+ floorNumber).Add(button);
-
+        
         return button;
     }
     //move nodes around the map within the floor area to make it less grid like
@@ -454,6 +484,7 @@ public class OverworldMapHandler : MonoBehaviour
         {
             connectedNodes.connectingLine.AddToClassList("LineHidden");
             paperMap.Add(connectedNodes.connectingLine);
+            connectedNodes.connectingLine.SendToBack();
         }
     }
     // if the player is on the map, all connected nodes will become active and start the pulse effect
@@ -545,6 +576,18 @@ public class OverworldMapHandler : MonoBehaviour
             {
                 if (noded.nodeType == ENodeType.Closed)
                 {
+
+                    if (playerLocationNode.childCount >= 1)
+                    {
+                        foreach (var vElement in playerLocationNode.Children())
+                        {
+                            if (vElement.name == "RangerHat")
+                            {
+                                playerLocationNode.Remove(vElement);
+                                break;
+                            }
+                        }
+                    }
                     playerLocationNode.iconImage = noded.nodeIcon.texture;
                     playerLocationNode.name = ENodeType.Closed.ToString();
 
@@ -557,6 +600,9 @@ public class OverworldMapHandler : MonoBehaviour
         {
             if (noded.nodeType == ENodeType.Ranger)
             {
+
+
+                node.Add(RangerHatSetup());
                 node.iconImage = noded.nodeIcon.texture;
                 rangerActive= true;
                 playerLocationNode = node;
@@ -582,7 +628,8 @@ public class OverworldMapHandler : MonoBehaviour
             //}
             MoveGooseLine(false);
         }
-        HideMap();
+        if(!DEBUG_OPEN_MAP)
+            HideMap();
         //load level
         StartCoroutine(LoadLevel(nodeType));
     }
@@ -685,5 +732,88 @@ public class OverworldMapHandler : MonoBehaviour
         yield return new WaitForSeconds(animTime);
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         gm.LoadScene(HonkScenes.Game);
+    }
+
+    void ApplyDifficultyModifiers()
+    {
+        //check every node in every floor for rest or elite nodes, and apply the difficulty modifier
+        foreach(SFloor f in floorData)
+        {
+            for(int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+            {
+                SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                if(nodeType.nodeType != ENodeType.Rest && nodeType.nodeType != ENodeType.EliteCombat)
+                {
+                    continue;
+                }
+                int newProbability = nodeType.nodeProbabilityWeight;
+                if(nodeType.nodeType == ENodeType.Rest)
+                {
+                    newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "RestLevelFrequency"));
+                }else if(nodeType.nodeType == ENodeType.EliteCombat)
+                {
+                    newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "EliteLevelFrequency"));
+                }
+
+                nodeType.nodeProbabilityWeight = newProbability;
+                f.nodeTypesForThisFloor[i] = nodeType;
+            }
+            int gap = 100 - f.nodeTypesForThisFloor.Sum(x => x.nodeProbabilityWeight);
+
+            //if the total weights dont make it to 100, add to standard combat
+            //if the total goes over 100, remove it from the ones we just modified
+            if(gap > 0)
+            {
+                for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+                {
+                    SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                    if (f.nodeTypesForThisFloor[i].nodeType == ENodeType.NormalCombat)
+                    {
+                        nodeType.nodeProbabilityWeight += gap;
+                        f.nodeTypesForThisFloor[i] = nodeType;
+                    }
+                }
+            }else if (gap < 0)
+            {
+                //TODO: FIX THIS, IT DOESNT DO WHAT i THINK IT DOES
+                for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+                {
+                    SMapNode nodeType = f.nodeTypesForThisFloor[i];
+                    
+                        nodeType.nodeProbabilityWeight += gap / f.nodeTypesForThisFloor.Count;
+                        f.nodeTypesForThisFloor[i] = nodeType;
+                }
+            }
+        }
+    }
+    Button RangerHatSetup()
+    {
+        Button button = new Button();
+        button.style.backgroundColor = new Color(0, 0, 0, 0);
+        switch (GameManager.Instance.currentPlayerClass.classType.type)
+        {
+            case StatList.PlayerClassType.EPlayerClassType.Dash:
+                button.AddToClassList("DashClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Shield:
+                button.AddToClassList("ShieldClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Stealth:
+                button.AddToClassList("StealthClass");
+                break;
+            case StatList.PlayerClassType.EPlayerClassType.Parry:
+                button.AddToClassList("ParryClass");
+                break;
+            default:
+                break;
+        }
+        button.style.borderLeftWidth = 0;
+        button.style.borderRightWidth = 0;
+        button.style.borderTopWidth = 0;
+        button.style.borderBottomWidth = 0;
+        button.style.position = new StyleEnum<Position>(Position.Absolute);
+        button.pickingMode = PickingMode.Position;
+        button.name = "RangerHat";
+        return button;
     }
 }

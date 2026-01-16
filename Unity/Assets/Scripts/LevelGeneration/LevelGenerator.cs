@@ -132,6 +132,7 @@ using UnityEngine.Splines;
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
+
 // Ver. 0.31: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
@@ -149,19 +150,25 @@ using UnityEngine.Splines;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-// Ver. 0.35: 07/11/2025: Samuel Hogan
+// Ver. 0.35: 06/11/25: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
+//
+// Ver. 0.36: 06/11/25: Felix Turgeon
+// + Updated ApplyDifficultyModifiers to properly apply modifiers
+//
+// Ver. 0.37: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.36: 08/11/2025: Filipe Botelho
+// Ver. 0.38: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
-// Ver. 0.37: 10/11/2025: Samuel Hogan
+// Ver. 0.39: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.38: 11/11/2025: Filipe Botelho
+// Ver. 0.40: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
 // Ver. 0.39: 11/11/2025: Samuel Hogan
@@ -173,6 +180,15 @@ using UnityEngine.Splines;
 // 
 // Ver. 0.41: 28/11/2025: Thomas Rozon
 // + Removed redundant SpawnEnemy() calls
+//
+// Ver. 0.42: 29/11/2025: Filipe Botelho
+// + Added setter for player spawn point for boss level
+// + Added STileGeneratorOptions for more customisation of level tiles
+// + Added SRestRoomPrefabs to place assets needed for rest room levels
+//
+// Ver. 0.43: 30/11/2025: Samuel Hogan
+// + Fixed a bug where an East side was being set when a West side should have been set
+
 
 public struct SBranch
 {
@@ -181,8 +197,6 @@ public struct SBranch
     public List<bool> branchPositions;
     public List<LevelTile> tiles;
 }
-
-
 public class LevelGenerator : MonoBehaviour
 {
     //data for the node type and the SO LevelData
@@ -193,11 +207,6 @@ public class LevelGenerator : MonoBehaviour
         public LevelData levelData;
     }
     [System.Serializable]
-    //struct SBossRoomData
-    //{
-    //    public EBiome BiomeBoss;
-    //    public BossRoomScriptableObject bossRoomScriptableObject;
-    //}
     struct SWindStreamData
     {
         public GameObject windStreamPrefab;
@@ -205,20 +214,21 @@ public class LevelGenerator : MonoBehaviour
         public SplineAnimate splineAnimate;
     }
     [System.Serializable]
-    struct SLevelGeneratorPrefabs
+    struct SRestRoomPrefabs
     {
-        public GameObject TempRestRoomSign;
-        public GameObject TempRestRoomBrigedTile;
-        public GameObject TempExitPrefab;
-        public GameObject windStreamPrefab;
+        public EBiome biome;
+        public GameObject RestRoomSign;
+        public GameObject RestRoomBridge;
+        public GameObject ExitLevelPrefab;
     }
+
     [SerializeField] bool enableWindStream = true;
+    [SerializeField] GameObject windStreamPrefab;
 
     public LevelData levelData;
 
-    [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
+    [SerializeField] List<SRestRoomPrefabs> restRoomPrefabList = new List<SRestRoomPrefabs>();
     [SerializeField] List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
-    //[SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
     uint m_minTileCount;
@@ -313,6 +323,7 @@ public class LevelGenerator : MonoBehaviour
             m_minRoomLength = levelData.minRoomLength;
             m_maxRoomLength = levelData.maxRoomLength;
 
+            ApplyDifficultyModifiers();
         }
     }
 
@@ -611,10 +622,10 @@ public class LevelGenerator : MonoBehaviour
         //setup tile data and tile prefab
         for (int i = 0; i < level.Tiles.Count; i++)
         {
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i].TileScale = m_tileScale;
-            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
         //generate initial Terrain
         m_terrainGenerator.yTerrainPOS = -1.42f;//TODO get y from terrain prefab
@@ -1210,25 +1221,52 @@ public class LevelGenerator : MonoBehaviour
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross : ETileType.Entrance);
+        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
-        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
+        {
+            playerSpawnPoint.z -= 10;
+            playerSpawnPoint.y += 3;
+        }
+        else
+        {
+            TileSelector.CallTileGenerator(entranceTile.gameObject);
+        }
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
+
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
         //create room
-        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
+        STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
+        generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnDecorativeAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnEnviromentAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnUniqueEnviromentAssets = (currentBiome != EBiome.Tundra);
+
+        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, generatorOptions);
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
         return 0;
     }
     int GenerateRestLevel()
     {
+
+        SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
+        foreach (var data in restRoomPrefabList)
+        {
+            if (data.biome == currentBiome)
+            {
+                restRoomPrefabsToUse = data;
+                break;
+            }
+        }
         //Level init
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
@@ -1236,7 +1274,7 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
         m_terrainGenerator.yTerrainPOS = -1.42f;
-        level.terrain=m_terrainGenerator.Init(currentBiome, currentLevelType);
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
 
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3, 2);
@@ -1265,7 +1303,7 @@ public class LevelGenerator : MonoBehaviour
         //create room
         List<LevelTile> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
         Vector3 signPOS = entranceRoomTileList[1].transform.position;
-        GameObject signObj = Instantiate(levelGeneratorPrefabs.TempRestRoomSign, signPOS, Quaternion.identity);
+        GameObject signObj = Instantiate(restRoomPrefabsToUse.RestRoomSign, signPOS, Quaternion.identity);
 
         //items
         {
@@ -1283,7 +1321,7 @@ public class LevelGenerator : MonoBehaviour
 
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1299,7 +1337,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
-            GameObject itemExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject itemExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
 
         //healing
@@ -1319,7 +1357,7 @@ public class LevelGenerator : MonoBehaviour
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
 
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f); ;
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1336,7 +1374,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
-            GameObject healingExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
         return 0;
     }
@@ -1353,7 +1391,7 @@ public class LevelGenerator : MonoBehaviour
         for (int iWind = 0; iWind < criticalPathTiles.Count; iWind++)
         {
             SWindStreamData windStreamData = new SWindStreamData();
-            windStreamData.windStreamPrefab = levelGeneratorPrefabs.windStreamPrefab;
+            windStreamData.windStreamPrefab = windStreamPrefab;
             windStreamData.speed = UnityEngine.Random.Range(2f, 4f); ;
             windStreamList.Add(windStreamData);
         }
@@ -1472,6 +1510,18 @@ public class LevelGenerator : MonoBehaviour
         return size;
     }
 
+    void ApplyDifficultyModifiers()
+    {
+        m_minTileCount = (uint)(((float)m_minTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+        m_maxTileCount = (uint)(((float)m_maxTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+
+        m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+        m_maxBranchCount = (uint)(((float)m_maxBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+
+        m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
+    }
     int GenerateMidLevelRoom(ref List<SBranch> branches, ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
     {
         // check for errors
@@ -1597,40 +1647,52 @@ public class LevelGenerator : MonoBehaviour
                 newTile.SetTileType(ETileType.Room);
 
                 // set joint types as needed
-                if (newTile.GetNorthSide() == ETileJointType.None)
+                if (newTile.GetNorthSide() == ETileJointType.None/* || newTile.GetNorthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetNorthSide(ETileJointType.RoomToRoom);
                     if (y == roomTopRight.y)
                     {
                         // tile is on top of room
                         newTile.SetNorthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetNorthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetEastSide() == ETileJointType.None)
+                if (newTile.GetEastSide() == ETileJointType.None /*|| newTile.GetEastSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetEastSide(ETileJointType.RoomToRoom);
                     if (x == roomTopRight.x)
                     {
                         // tile is on far right of room
                         newTile.SetEastSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetEastSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetSouthSide() == ETileJointType.None)
+                if (newTile.GetSouthSide() == ETileJointType.None/* || newTile.GetSouthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetSouthSide(ETileJointType.RoomToRoom);
                     if (y == roomBottomLeft.y)
                     {
                         // tile is on bottom of room
                         newTile.SetSouthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetSouthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetWestSide() == ETileJointType.None)
+                if (newTile.GetWestSide() == ETileJointType.None /*|| newTile.GetWestSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetWestSide(ETileJointType.RoomToRoom);
                     if (x == roomBottomLeft.x)
                     {
                         // tile is on far left of room
                         newTile.SetWestSide(ETileJointType.None);
+                    }
+                    else
+                    {
+                        newTile.SetWestSide(ETileJointType.RoomToRoom);
                     }
                 }
 
@@ -1778,7 +1840,7 @@ public class LevelGenerator : MonoBehaviour
                     if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
-                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToRoom);
                     }
                     else
                     {

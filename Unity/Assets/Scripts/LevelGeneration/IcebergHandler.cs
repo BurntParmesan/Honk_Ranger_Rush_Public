@@ -2,13 +2,22 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Splines;
+using static UnityEngine.Tilemaps.Tile;
 // File Created: 25/11/08
 // Author: Filipe Botelho
 // This file will handle the movement and currentPhase change logic for the iceberg on the tundra boss level. 
+
+//Ver 0.01: 2025/11/29: Filipe Botelho
+// + added honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Once to start
+// - removed Material crackedIceMat
+
+//Ver 0.02: 2025/12/04: Filipe Botelho
+// + icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger iceberg trigger only happends when the boss enters the center
 public class IcebergHandler : MonoBehaviour
 {
     enum EIcebergSection
     { 
+        Center,
         BottomLeft,
         BottomRight,
         TopLeft,
@@ -23,10 +32,11 @@ public class IcebergHandler : MonoBehaviour
     [SerializeField] SplineContainer TopLeftContainer;
     [SerializeField] SplineContainer TopRightContainer;
     [SerializeField] int animationSpeed;
-    [SerializeField] Material crackedIceMat;
+    [SerializeField] GameObject icebergCore;
+    //[SerializeField] Material crackedIceMat;
     BoxCollider killBox;
     Transform icebergSectionTest;
-    Dictionary<int,Dictionary<EIcebergSection, GameObject>> driftIcebergSections;
+    Dictionary<int, Dictionary<EIcebergSection, GameObject>> driftIcebergSections;
     int bossCurrentHealth = 100;
     int bossMaxHealth = 100;
     int currentPhase = 0;
@@ -34,6 +44,7 @@ public class IcebergHandler : MonoBehaviour
     float phaseChangeHealthPerc = 0.25f;
     List<int> phaseChangeTreshold = new List<int>();
     Renderer renderer;
+    bool triggerBossEnterTrigger = false;
     bool triggerPhaseChange = false;
     Vector3 sectionPosition = new Vector3();
     GameObject player;
@@ -47,16 +58,18 @@ public class IcebergHandler : MonoBehaviour
 
         honkSplineAnim = GetComponent<HonkSplineAnim>();
         honkSplineAnim.Container = startContainer;
+        honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Once;
         honkSplineAnim.MaxSpeed = animationSpeed;
         honkSplineAnim.Play();
         //get all iceberg sections
         for (int i=1;i<=3 ;i++)
         {
             UpdateIcebergDictionary(ref driftIcebergSections, i, EIcebergSection.BottomLeft, GameObject.Find("IcebergPhase" + i + "_BottomLeft"));
-            UpdateIcebergDictionary(ref driftIcebergSections, i, EIcebergSection.BottomRight,GameObject.Find("IcebergPhase"+i+"_BottomRight"));
+            UpdateIcebergDictionary(ref driftIcebergSections, i, EIcebergSection.BottomRight,GameObject.Find("IcebergPhase" + i+"_BottomRight"));
             UpdateIcebergDictionary(ref driftIcebergSections, i, EIcebergSection.TopLeft, GameObject.Find("IcebergPhase" + i + "_TopLeft"));
             UpdateIcebergDictionary(ref driftIcebergSections, i, EIcebergSection.TopRight, GameObject.Find("IcebergPhase" + i + "_TopRight"));
         }
+
         //StartCoroutine(BossHealthTesting());
     }
 
@@ -120,13 +133,15 @@ public class IcebergHandler : MonoBehaviour
         //check if boss health triggers phase change
         if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
         {
-            triggerPhaseChange = true;
-            currentPhase++;
-            icebergSectionTest = transform.Find("IcebergPhase"+currentPhase);//used for testing
+            if(icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
+                triggerPhaseChange = true;
             
-            if (icebergSectionTest != null && icebergSectionTest.TryGetComponent(out renderer))
+            //icebergSectionTest = transform.Find("IcebergPhase"+currentPhase);//used for testing
+            
+            if (triggerPhaseChange)
             {
-                StartCoroutine(BreakIcebergScetion(renderer));
+                currentPhase++;
+                StartCoroutine(BreakIcebergScetion());
             } 
         }  
     }
@@ -138,10 +153,10 @@ public class IcebergHandler : MonoBehaviour
             yield return new WaitForSeconds(1f);
         }
     }
-    IEnumerator BreakIcebergScetion(Renderer renderer)
+    IEnumerator BreakIcebergScetion()
     {
         float totalTime = 0f;
-        renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
+        //renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
         while (totalTime < driftDelay)
         {
             totalTime += Time.deltaTime;
@@ -177,14 +192,14 @@ public class IcebergHandler : MonoBehaviour
             if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
                 iceberg.GetComponent<HonkSplineAnim>().Play();
         }
-        //sink platform, used for testing
-        while (icebergSectionTest.position.y > -10)
-        {
-            sectionPosition = icebergSectionTest.position;
-            sectionPosition.y -= Time.deltaTime;
-            icebergSectionTest.position = sectionPosition;
-            yield return null;
-        }
+        ////sink platform, used for testing
+        //while (icebergSectionTest.position.y > -10)
+        //{
+        //    sectionPosition = icebergSectionTest.position;
+        //    sectionPosition.y -= Time.deltaTime;
+        //    icebergSectionTest.position = sectionPosition;
+        //    yield return null;
+        //}
         triggerPhaseChange = false;
     }
     //killbox in the water near the platform
@@ -194,7 +209,9 @@ public class IcebergHandler : MonoBehaviour
         {
             GameManager.Instance.GetPlayer.honkEntity.Die();
         }
+        
     }
+    
     //add or update to dictionary
     private void UpdateIcebergDictionary(ref Dictionary<int, Dictionary<EIcebergSection, GameObject>> dictionaryToAddTO, int key1, EIcebergSection key2, GameObject gameObjectToAdd)
     {

@@ -9,7 +9,7 @@ using Unity.Properties;
 public partial class MooseChooseAttackSequence : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    [SerializeReference] public BlackboardVariable<EMooseAttacks> Attacks;
+    [SerializeReference] public BlackboardVariable<int> Index;
 
     private Inventory enemyAttacks;
     protected override Status OnStart()
@@ -20,54 +20,12 @@ public partial class MooseChooseAttackSequence : Action
 
     protected override Status OnUpdate()
     {
-        EMooseAttacks attack = EMooseAttacks.Invalid;
-
         if (enemyAttacks != null)
         {
             int temp = UnityEngine.Random.Range(0, enemyAttacks.InventorySize);
 
-            switch (temp)
-            {
-                case 0:
-                    {
-                        attack = EMooseAttacks.Headbutt;
-                        break;
-                    }
-                case 1:
-                    {
-                        attack = EMooseAttacks.Combo;
-                        break;
-                    }
-                case 2:
-                    {
-                        attack = EMooseAttacks.Combo;
-                        break;
-                    }
-                case 3:
-                    {
-                        attack = EMooseAttacks.Combo;
-                        break;
-                    }
-
-                case 4:
-                    {
-                        attack = EMooseAttacks.Buck;
-                        break;
-                    }
-                case 5:
-                    {
-                        attack = EMooseAttacks.Charge;
-                        break;
-                    }
-                default:
-                    {
-                        attack = EMooseAttacks.Invalid;
-                        break;
-                    }
-            }
+            Index.Value = temp;
         }
-
-        Attacks.Value = attack;
 
         return Status.Success;
     }

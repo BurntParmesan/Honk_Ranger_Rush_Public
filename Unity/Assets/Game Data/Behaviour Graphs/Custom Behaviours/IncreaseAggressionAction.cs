@@ -13,7 +13,9 @@ using Unity.Properties;
 //
 // Ver 0.02: 22/10/2025: Michael Vogl
 // + Replaced EnemyInstance with EnemyObject.honkEntity
-
+//
+// Ver 0.03: 06/11/2025: Felix Turgeon
+// + Replaced aggression with AggressionMeterIncreaseRate for difficulty settings
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
 public partial class IncreaseAggressionAction : Action
@@ -32,9 +34,10 @@ public partial class IncreaseAggressionAction : Action
     {
         if (instance != null)
         {
-            if (instance.AggressionMeter + Value.Value < 1000)
+            int aggressionDiff =(int)(((float)Value.Value) * instance.AggressionMeterIncreaseRate);
+            if (instance.AggressionMeter + aggressionDiff < 1000)
             {
-                instance.AggressionMeter += Value.Value;
+                instance.AggressionMeter += aggressionDiff;
             }
 
             else

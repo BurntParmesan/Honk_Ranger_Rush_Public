@@ -5,6 +5,9 @@
 // Ver. 0.0.2: 25/11/04: Filipe Botelho
 // + decorativeProps
 //
+// Ver. 0.0.3: 25/12/01: Filipe Botelho
+// + Skybox Settings
+//
 using System.Collections.Generic;
 using UnityEngine;
 [CreateAssetMenu(fileName = "[BiomeName]_TerrainEnviroment", menuName = "Game Data/Level Generation/Terrain Enviroment Data")]
@@ -28,4 +31,9 @@ public class TerrainScriptableObject : ScriptableObject
     public float hillMultiplier;
     [Header("Terrain Settings")]
     public List<STerrainLayerData> terrainLayersData;
+    [Header("Skybox Settings")]
+    public Material MainSkyboxMat;
+    [Tooltip("The Clouds in the Sky for example")]
+    public List<Material> SkyboxMats;
+    public List<Material> ParallaxBGMats;
 }

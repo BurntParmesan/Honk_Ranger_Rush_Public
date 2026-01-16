@@ -27,7 +27,7 @@ public class HonkEntity : HonkCore, IStats, IHealth
 
     ///                 IStats Implementation              ///
     public EntityStats entityStats                          = new EntityStats();
-    virtual public EntityStats EntityStats()                { return entityStats;                           }
+    virtual public EntityStats EntityStats()                { return entityStats;                           } //Is there a need for this if entityStats is public? 
 
     ///                 IHealth Implementation             ///
     virtual public void SetHealth(int amount)               { entityStats.health = amount;                  }

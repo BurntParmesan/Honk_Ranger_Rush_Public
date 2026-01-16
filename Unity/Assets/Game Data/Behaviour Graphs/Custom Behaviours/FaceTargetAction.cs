@@ -16,10 +16,9 @@ using Action = Unity.Behavior.Action;
 // + Creation and implementation of script
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "FaceTarget", story: "[Agent] faces Target", category: "Action/Transform", id: "d070873dfa908ded6146b80bb7729d81")]
+[NodeDescription(name: "FaceTarget", story: "[Agent] faces [Target]", category: "Action/Navigation", id: "d070873dfa908ded6146b80bb7729d81")]
 public partial class FaceTargetAction : Action
 {
-
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<bool> faceTarget;

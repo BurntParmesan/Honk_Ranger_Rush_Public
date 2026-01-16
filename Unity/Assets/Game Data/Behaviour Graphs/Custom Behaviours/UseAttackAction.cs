@@ -21,16 +21,20 @@ public partial class UseAttackAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<int> Index;
+    [SerializeReference] public BlackboardVariable<float> Cooldown;
+
+    Inventory enemyAttacks;
 
     protected override Status OnStart()
     {
+        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        //Attack.Value.GetComponent<WeaponObject>().honkEntity.Use();
-
+        enemyAttacks.Contents[Index.Value].StoredItem().Use();
+        Cooldown.Value = (enemyAttacks.Contents[Index.Value].StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
         return Status.Success;
     }
 
