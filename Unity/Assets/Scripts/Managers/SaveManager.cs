@@ -2,14 +2,16 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.IO;
+using System.Linq;
+using System.Threading;
 using UnityEngine;
-
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
     protected JObject SaveData;
     public string SavePath;
     public string SaveFileName;
+    protected Mutex savingMutex;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -19,7 +21,7 @@ public class SaveManager : MonoBehaviour
             Destroy(this);
         }
         Instance = this;
-
+        savingMutex = new Mutex(false);
         //check if dont exist
         if (!DoesSaveFileExist(SavePath, SaveFileName))
         {
@@ -27,12 +29,19 @@ public class SaveManager : MonoBehaviour
             CreateSaveFile(SavePath, SaveFileName);
         }
         LoadDataFromSaveFile(SavePath, SaveFileName);
-    }
+        TrySaveData("SaveData.Test.Test2","Test","idk");
+        TrySaveData("SaveData.DummyPlayerData","PuppiesFedToday",1000000);
+        TrySaveData("SaveData.DummyPlayerData","KittensSavedThisWeek","A hundred million");
+        WriteDataToSaveFile(SavePath, SaveFileName);
 
-    // Update is called once per frame
-    void Update()
-    {
-
+        if(TryLoadData("SaveData.DummyPlayerData", "PuppiesFedToday", out int puppiesFed))
+        {
+            Debug.LogWarning(puppiesFed + " PUPPIES FED, PEACE AND LOVE ON EARTH");
+        }
+        else
+        {
+            Debug.LogWarning("COULDNT FIND ANY FED PUPPIES");
+        }
     }
 
     protected bool CreateSaveFile(string path, string filename)
@@ -52,7 +61,7 @@ public class SaveManager : MonoBehaviour
                 file.Close();
 
                 SaveData = new JObject();
-                SaveData.Add(new JProperty("SaveData", null));
+                SaveData.Add(new JProperty("SaveData", new JObject()));
                 WriteDataToSaveFile(path, filename);
 
             }
@@ -99,4 +108,100 @@ public class SaveManager : MonoBehaviour
         }
         return true;
     }
+
+    //will attempt to write provided object to the json data object
+    public bool TrySaveData<T>(string DataPath,string DataName, T Data)
+    {
+        savingMutex.WaitOne();
+
+        try
+        {
+            if (DataPath == null || DataPath.Count() == 0) return false;
+
+            var serializer = JsonSerializer.Create();
+            serializer.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            serializer.NullValueHandling = NullValueHandling.Ignore;
+            
+            var serializedData = JToken.FromObject(Data,serializer);
+            var path = SaveData.SelectToken(DataPath);
+        if (path != null)
+        {
+            if (path.Children().Any())
+            {
+                SaveData.SelectToken(DataPath)[DataName] = serializedData;
+            }
+            else
+            {
+                //no children... yet
+                (SaveData.SelectToken(DataPath) as JObject).Add(new JProperty(DataName, serializedData));
+
+            }
+        }
+        else
+        {
+            JObject posInPath = SaveData;
+            var splitPath = DataPath.Split('.');
+            foreach (var pathEntry in splitPath)
+            {
+                if (posInPath.SelectToken(pathEntry) == null)
+                {
+                    //create entry, move on
+                    posInPath.Add(new JProperty(pathEntry, new JObject()));
+                    posInPath = posInPath[pathEntry] as JObject;
+                }
+                else
+                {
+                    if (posInPath.SelectToken(pathEntry).Children().Any())
+                    {
+                        posInPath = posInPath.SelectToken(pathEntry) as JObject;
+                    }
+                    else
+                    {
+                        //position in path refers to a value and not a directory, overwrite with empty dir
+                        posInPath[pathEntry] = new JObject();
+                        posInPath = posInPath.SelectToken(pathEntry) as JObject;
+                    }
+                }
+            }
+            var p = SaveData.SelectToken(DataPath) as JObject;
+            (SaveData.SelectToken(DataPath) as JObject).Add(new JProperty(DataName, serializedData));
+
+        }
+        return true;
+    }catch(Exception e)
+        {
+            Debug.LogError("Could not save data! Error: " + e.Message);
+            return false;
+        }
+        finally
+        {
+            savingMutex.ReleaseMutex();
+        }
+    }
+    
+
+    public bool TryLoadData<T>(string DataPath, string DataName,out T Data) {
+        try
+        {
+            var path = SaveData.SelectToken(DataPath);
+            if (path != null)
+            {
+                var jsonData = path[DataName];
+                Data = jsonData.ToObject<T>();
+                return true;
+            }
+            else
+            {
+                Data = default(T);
+                return false;
+            }
+        }
+        catch(Exception e)
+        {
+            Data = default(T);
+            return false;
+        }
+    }
+
+
 }
