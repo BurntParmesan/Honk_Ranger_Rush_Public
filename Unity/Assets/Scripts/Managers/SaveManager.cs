@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using UnityEditor;
 using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
@@ -29,10 +30,8 @@ public class SaveManager : MonoBehaviour
             CreateSaveFile(SavePath, SaveFileName);
         }
         LoadDataFromSaveFile(SavePath, SaveFileName);
-        TrySaveData("SaveData.Test.Test2","Test","idk");
         TrySaveData("SaveData.DummyPlayerData","PuppiesFedToday",1000000);
-        TrySaveData("SaveData.DummyPlayerData","KittensSavedThisWeek","A hundred million");
-        WriteDataToSaveFile(SavePath, SaveFileName);
+        TrySaveData("SaveData.DummyPlayerData", "KittensSavedThisWeek", "A hundred million");
 
         if(TryLoadData("SaveData.DummyPlayerData", "PuppiesFedToday", out int puppiesFed))
         {
@@ -42,6 +41,18 @@ public class SaveManager : MonoBehaviour
         {
             Debug.LogWarning("COULDNT FIND ANY FED PUPPIES");
         }
+
+        TrySaveData("SaveData.RealPlayerData", "SlotAWeapon",GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem().Definition);
+        if (TryLoadScriptableObjectData("SaveData.RealPlayerData", "SlotAWeapon", out WeaponDefinition mySavedWeapon))
+        {
+            Debug.LogWarning(mySavedWeapon.entityName + " Loaded from save file!");
+        }
+        else
+        {
+            Debug.LogWarning("Couldnt find a weapon!");
+        }
+        WriteDataToSaveFile(SavePath, SaveFileName);
+
     }
 
     protected bool CreateSaveFile(string path, string filename)
@@ -116,13 +127,22 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            if (DataPath == null || DataPath.Count() == 0) return false;
-
             var serializer = JsonSerializer.Create();
             serializer.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
             serializer.NullValueHandling = NullValueHandling.Ignore;
-            
-            var serializedData = JToken.FromObject(Data,serializer);
+
+            JToken serializedData;
+            if (DataPath == null || DataPath.Count() == 0) return false;
+            if(Data is ScriptableObject SOD)
+            {
+                //we cant serialize a SO, so we're pulling a reference to it instead.
+                serializedData = JToken.FromObject(AssetDatabase.GetAssetPath(SOD), serializer);
+            }
+            else
+            {
+                serializedData = JToken.FromObject(Data, serializer);
+            }
+
             var path = SaveData.SelectToken(DataPath);
         if (path != null)
         {
@@ -202,6 +222,30 @@ public class SaveManager : MonoBehaviour
             return false;
         }
     }
-
-
+    
+    public bool TryLoadScriptableObjectData<T>(string DataPath, string DataName, out T Data) where T: ScriptableObject
+    {
+        try
+        {
+            var path = SaveData.SelectToken(DataPath);
+            if (path != null)
+            {
+                var jsonData = path[DataName];
+                Data = AssetDatabase.LoadAssetAtPath<T>(jsonData.Value<string>());
+                return true;
+            }
+            else
+            {
+                Data = default(T);
+                return false;
+            }
+        }
+        catch (Exception e)
+        {
+            Data = default(T);
+            return false;
+        }
+    }
 }
+//next is to make the ISavable interface, with a save and load function for things to implement.
+//then implementing that 
