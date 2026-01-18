@@ -533,7 +533,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""90294348-0ba9-4080-8f41-d0d54d540ca7"",
-                    ""path"": ""<Gamepad>/rightStick/down"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Controller"",

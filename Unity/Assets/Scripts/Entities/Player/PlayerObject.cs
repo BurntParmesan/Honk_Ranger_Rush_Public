@@ -781,7 +781,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
+        if (playerUI?.IsInventoryOpen == true)
         {
             return;
         }

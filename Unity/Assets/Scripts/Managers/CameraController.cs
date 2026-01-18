@@ -183,6 +183,11 @@ public class CameraController : MonoBehaviour
 
     public void ControllerZoomCamera()
     {
+        if (myCamera == null)// Ver. 0.04
+        {
+            return;
+        }
+
         float avg = (zoomLimits.min + zoomLimits.max) / 2.0f;
 
         //If zoom is default -> zoom out
@@ -211,7 +216,6 @@ public class CameraController : MonoBehaviour
 
         //Set Zoom Level in GM so it persists through loads
         GameManager.Instance.ZoomLevel = targetZoom;
-
     }
 
     public void TrackTarget(Vector3 offset = default(Vector3))
