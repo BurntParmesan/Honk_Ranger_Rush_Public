@@ -10,20 +10,34 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: Grabby Hand
+  m_Name: definition_weapon_GrabbyHand
   m_EditorClassIdentifier: 
   entityName: Grabby Hand
   icon: {fileID: 21300000, guid: 9ab2bc2f876c36040bf0b0caea9e4c7d, type: 3}
   prefab: {fileID: 1685859835018547881, guid: e4e3a779f53c91a4495c7ec71d1a3246, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
   itemDescription: 'A plastic grabber left on the path by a negligant child. Todo:
     review camera footage and sue child'
   isStackable: 0
   weaponType: 1
-  weaponRange: {x: 0.1, y: 0.1, z: 2}
+  weaponRange: {x: 0.1, y: 1, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 3
-  weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: -90, y: 0, z: 0}
+  weaponEquippedPosition: {x: 0, y: 0, z: 1}
+  weaponEquippedRotation: {x: 90, y: 0, z: 0}
   weaponEquippedScale: {x: 1.25, y: 1.25, z: 1.25}
   attackDamage: 5
   attackIntervalTime: 0

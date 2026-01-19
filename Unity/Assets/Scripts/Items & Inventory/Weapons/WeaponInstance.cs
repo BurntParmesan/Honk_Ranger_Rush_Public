@@ -111,7 +111,7 @@ public class WeaponInstance : ItemInstance
     ///                     Variables                      ///
     //////////////////////////////////////////////////////////
     //Owner
-    public HonkInstance weaponHolder;
+    public HonkInstance? weaponHolder = null;
 
     //Timing Data
     float chargeTimer;
@@ -121,6 +121,8 @@ public class WeaponInstance : ItemInstance
 
     EWeaponState weaponState;
     GameObject weaponTarget;
+
+    public Hand myHand = null;
 
     public DamageData DamageData;
 
@@ -139,15 +141,20 @@ public class WeaponInstance : ItemInstance
         Init(weaponDefinition);
     }
 
+    /* Function to regenerate damageData */
+    public void RegenerateDamageData()
+    {
+        DamageData = new DamageData(this);
+    }
+
     /* Initialize the weapon using the provided definition
     * -Call base class constructors/inits
     * -Create damage data
     * -Set runtime state machine variables to their default values  */
     public void Init(WeaponDefinition weaponDefinition)
-    {
+    {   
         base.Init(weaponDefinition);
 
-        DamageData = new DamageData(this);
         weaponState = EWeaponState.Resting;
 
         equipTimer = 0;
@@ -162,10 +169,13 @@ public class WeaponInstance : ItemInstance
      * -Advance states when appropriate                                 */
     override public void UpdateItem()
     {
+        if (isDropped)
+            return;
+
         if (weaponHolder == null)
         {
             weaponState = EWeaponState.Unknown;
-            Debug.LogWarning("WeaponHolder is null!");
+            Debug.LogAssertion("WeaponHolder is null!");
             return;
         }
 
@@ -236,6 +246,15 @@ public class WeaponInstance : ItemInstance
      * -Skip charge and cooldown timers when appropriate        */
     void SetState(EWeaponState newState)
     {
+        if (isDropped)
+            return;
+
+        if (weaponHolder == null)
+        {
+            Debug.LogError("SetState used while weaponHolder is null");
+            return;
+        }
+
         if (weaponState == newState)
             return;
 
@@ -248,8 +267,6 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                if (myDefinition.attackChargeTime <= 0)
-                    SetState(EWeaponState.Attacking);
 
                 break;
 
@@ -268,8 +285,6 @@ public class WeaponInstance : ItemInstance
                         break;
                 }
 
-                if (myDefinition.attackDuration <= 0)
-                    SetState(EWeaponState.Cooling);
                 break;
 
             case EWeaponState.Cooling:
@@ -288,15 +303,22 @@ public class WeaponInstance : ItemInstance
      * -Make sure that we're not setting the state to charging while already attacking  */
     public override void Use(GameObject target = null)
     {
-        //if (weaponState == EWeaponState.Cooling) Debug.LogAssertion("weesa coolin'");
+        if (isDropped)
+            return;
+
+        if (weaponHolder == null)
+        {
+            Debug.LogError("WeaponInstance used when weaponHolder is null");
+            return;
+        }
 
         if (weaponState == EWeaponState.Attacking)
             return;
         else if (weaponState == EWeaponState.Cooling)
             return;
 
-        SetState(EWeaponState.Charging);
         weaponTarget = target;
+        SetState(EWeaponState.Charging);
     }
 
     /* Attacks directly using a swing or jab 
@@ -310,12 +332,23 @@ public class WeaponInstance : ItemInstance
     {
         Collider[] hitObject = null;
 
-        //Calculate the origin of the attack hitbox
-        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
-            (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        Vector3 attackPoint;
 
-        //Check for the attack
-        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
+        //Calculate the origin of the attack hitbox
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position +
+                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+        else
+        {
+            attackPoint = myHand.transform.position +
+                (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+            //Check for the attack
+            hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
 
         //Draw debug if needed
         if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
@@ -333,6 +366,8 @@ public class WeaponInstance : ItemInstance
             if (hit.gameObject == weaponHolder.honkObject.gameObject)
                 continue;
 
+            if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
+
             hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
         }
     }
@@ -341,32 +376,37 @@ public class WeaponInstance : ItemInstance
     {
         return weaponState;
     }
+    
+    /* Instantiates a projectile
+     * -Get the forward vector of the weapon holder
+     * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
-        Vector3 holderForward = weaponHolder.honkObject.transform.forward;
-
         RangedProjectile firedProjectile = GameObject.Instantiate(
             myDefinition.projectilePrefab,
             (honkObject as WeaponObject).firePosition.position,
-            weaponHolder.honkObject.transform.rotation
+            (honkObject as WeaponObject).firePosition.rotation
         ).GetComponent<RangedProjectile>();
 
         firedProjectile.Init(this);
     }
 
     /* Drop this item into the world */
-    override public ItemObject Spawn()
+    override public ItemObject Spawn(bool dropped = true)
     {
         WeaponObject newWeaponObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<WeaponObject>();
+
+        if (dropped)
+            this.RegenerateDamageData();
 
         newWeaponObject.Init(this);
 
         newWeaponObject.honkEntity = this;
         this.honkObject = newWeaponObject;
 
-        this.DamageData.attackOrigin.honkObject = newWeaponObject;
+        this.DamageData.attackOrigin = newWeaponObject.honkEntity;
 
-        return newWeaponObject;
+        return newWeaponObject as ItemObject;
     }
 
     /* Utility function to draw the debug bounds of the attack */

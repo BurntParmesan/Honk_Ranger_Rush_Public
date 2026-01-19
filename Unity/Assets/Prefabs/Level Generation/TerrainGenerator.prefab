@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568c0833d6063414ca8d7219acf7e89a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  SnowFallPrefab: {fileID: 3575983984182520481, guid: 206c421e45ebfbd42b0192f7e959cb4f, type: 3}
   initialTerrainData:
     nodeTypeList: 
     biome: 0
@@ -61,7 +62,7 @@ MonoBehaviour:
   - nodeTypeList: 0000000001000000030000000400000006000000
     biome: 0
     terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
-    terrainScriptableObject: {fileID: 11400000, guid: ac0fdfa7eafd534449be33206b0d1c14, type: 2}
+    terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
   - nodeTypeList: 05000000
     biome: 0
     terrainPrefab: {fileID: 9197501729821746219, guid: fe1b66bbb50bac54784263b8a2a47b80, type: 3}
@@ -78,5 +79,17 @@ MonoBehaviour:
     biome: 1
     terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
     terrainScriptableObject: {fileID: 11400000, guid: dba4eebd82e8b6643b086ed72c22e540, type: 2}
-  yTerrainPOS: -5
-  initialTerrainLoaded: 0
+  - nodeTypeList: 0000000001000000030000000400000006000000
+    biome: 2
+    terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: c1e9090bd9b96a24ebb21710ccbbf7d8, type: 2}
+  - nodeTypeList: 05000000
+    biome: 2
+    terrainPrefab: {fileID: 7375690475040563504, guid: 7510c54c43706b645bed859f93c547e5, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: c1e9090bd9b96a24ebb21710ccbbf7d8, type: 2}
+  - nodeTypeList: 02000000
+    biome: 2
+    terrainPrefab: {fileID: 830626974735021971, guid: e329091032110ea4ab0aba5be719bbe1, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: c1e9090bd9b96a24ebb21710ccbbf7d8, type: 2}
+  yTerrainPOS: -1.42
+  initialTerrainLoaded: 1

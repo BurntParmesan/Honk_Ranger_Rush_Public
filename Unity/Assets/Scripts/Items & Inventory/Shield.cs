@@ -18,19 +18,15 @@ public class Shield : MonoBehaviour
 {
     public List<GameObject> overlappingEnemies = new List<GameObject>();
     private bool holdingShield = false;
-    private float staminaDrainAmount = 0.05f;
-    private float staminaDrainOnHitAmount = 10;
+    private int staminaDrainAmount = 1;
+    private int staminaDrainOnHitAmount = 10;
 
     private PlayerObject player;
     private Animator animator;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        animator = GetComponent<Animator>();
-    }
 
     public void Init(PlayerObject playerScript)
     {
+        animator = GetComponent<Animator>();
         player = playerScript;
     }
 
@@ -67,9 +63,6 @@ public class Shield : MonoBehaviour
 
     private void DrainStaminaWhileHeld()
     {
-        if (!holdingShield)
-            return;
-
         player.DrainStamina(staminaDrainAmount);
     }
 
@@ -77,5 +70,4 @@ public class Shield : MonoBehaviour
     {
         player.DrainStamina(staminaDrainOnHitAmount);
     }
-
 }
