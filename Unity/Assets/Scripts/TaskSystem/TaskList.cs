@@ -11,6 +11,8 @@ using UnityEngine;
 public class TaskList : MonoBehaviour
 {
     // Contained Tasks
+    // Hardcoded temp to ensure one task of each difficulty,
+    // can be reworked to be dynamically generated later
     TaskItem TaskOne;
     TaskItem TaskTwo;
     TaskItem TaskThree;
@@ -35,15 +37,26 @@ public class TaskList : MonoBehaviour
         TaskThree.ResetTask();
 
         // By default, generate one task of each difficulty
+        // can be adjusted later to make easier or harder tasks
+        TaskOne.AssignDifficulty(TaskDifficulty.Easy);
+        TaskTwo.AssignDifficulty(TaskDifficulty.Medium);
+        TaskTwo.AssignDifficulty(TaskDifficulty.Hard);
+
+        GenerateTask(TaskOne);
+        GenerateTask(TaskTwo);
+        GenerateTask(TaskThree);
 
     }
 
     public void GenerateTask(TaskItem task)
     {
+        // note: needs to run AFTER rest of level loads for this to work.
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
 
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        // Get Level Type
+
+        //Auto assign task as kill quota for testing, TODO generate type randomly
+        task.AssignType(TaskType.KillQuota);
 
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
@@ -57,12 +70,30 @@ public class TaskList : MonoBehaviour
         {
             if (enemyManager.Enemies[i].name == targetName)
             {
-
+                numAvailableTargets++;
             }
         }
 
+        // Assign num of targets based on total available in the level and difficulty
+        // Fraction of enemies in quota hardcoded for testing
+        int targetQuota = 0;
 
+        if (task.Difficulty == TaskDifficulty.Easy)
+        {
+            targetQuota = numAvailableTargets / 4; // rounds to nearest even number
+        }
+        else if (task.Difficulty == TaskDifficulty.Medium)
+        {
+            targetQuota = numAvailableTargets / 3;
+        }
+        else
+        {
+            targetQuota = numAvailableTargets / 2;
+        }
 
+        task.AssignQuota(targetQuota);
     }
+
+    
 
 }

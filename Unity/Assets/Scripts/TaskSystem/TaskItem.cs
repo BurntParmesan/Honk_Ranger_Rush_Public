@@ -41,6 +41,13 @@ public class TaskItem : MonoBehaviour
     public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
 
 
+    // Getters
+
+    public string Target                { get   { return taskObjectiveTarget;   } }
+    public int Quota                    { get   { return goalQuota;             } }
+    public TaskType Type                { get   { return taskType;              } }
+    public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

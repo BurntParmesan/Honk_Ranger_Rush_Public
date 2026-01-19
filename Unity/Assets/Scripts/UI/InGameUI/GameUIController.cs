@@ -138,6 +138,9 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+// Ver. 0.35: 19/01/2026: Aimee Shields
+// + Added basic support for a Tasks menu page, including show/hide tasks page functions
+
 public class GameUIController : MonoBehaviour
 {
 
@@ -180,6 +183,9 @@ public class GameUIController : MonoBehaviour
     private VisualElement StatusPageRight;
     private VisualElement PausePageLeft;
     private VisualElement PausePageRight;
+    private VisualElement TasksPageLeft;
+    private VisualElement TasksPageRight;
+
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
     public VisualTreeAsset InventoryItemUXML;
@@ -200,7 +206,8 @@ public class GameUIController : MonoBehaviour
         Unknown,
         Pause,
         Inventory,
-        Status
+        Status,
+        Tasks
     }
     SideMenuPages ActivePage = SideMenuPages.Unknown;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -280,6 +287,7 @@ public class GameUIController : MonoBehaviour
             SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { OnInventoryTabClicked(); });
             SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
+            SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
             InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
             InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
             ItemDescriptionContainer = SideMenu.Q("InventoryPage").Q("ItemDescriptionPanel");
@@ -287,6 +295,8 @@ public class GameUIController : MonoBehaviour
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
+            TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
+            TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -330,27 +340,28 @@ public class GameUIController : MonoBehaviour
         if (!OptionsMenuController.isActive)
         {
 
-        if (!IsInventoryOpen)
-        {
-            OpenSideMenu();
-            ShowInventoryPage(500);
-        }
-        else
-        {
-            if (ActivePage == SideMenuPages.Inventory)
+            if (!IsInventoryOpen)
             {
-                HideInventoryPage();
-                CloseSideMenu();
+                OpenSideMenu();
+                ShowInventoryPage(500);
             }
             else
             {
-                ShowInventoryPage();
-                //hide others here;
-                HideStatusPage();
-                HidePausePage();
+                if (ActivePage == SideMenuPages.Inventory)
+                {
+                    HideInventoryPage();
+                    CloseSideMenu();
+                }
+                else
+                {
+                    ShowInventoryPage();
+                    //hide others here;
+                    HideStatusPage();
+                    HidePausePage();
+                    HideTasksPage();
+                }
             }
-        }
-        CheckIfShouldBePaused();
+            CheckIfShouldBePaused();
         }
 
     }
@@ -374,6 +385,33 @@ public class GameUIController : MonoBehaviour
                 //hide others here;
                 HideInventoryPage();
                 HidePausePage();
+                HideTasksPage();
+            }
+        }
+        CheckIfShouldBePaused();
+    }
+
+    // Ver. 0.35: Tasks Tab
+    public void OnTasksTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowTasksPage(500);
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Tasks)
+            {
+                HideTasksPage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowTasksPage();
+                HideInventoryPage();
+                HidePausePage();
+                HideStatusPage();
             }
         }
         CheckIfShouldBePaused();
@@ -406,6 +444,7 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideInventoryPage();
                     HideStatusPage();
+                    HideTasksPage();
                 }
             }
         }
@@ -734,6 +773,34 @@ public class GameUIController : MonoBehaviour
         PausePageRight.AddToClassList("PageInactive");
     }
 
+    public void ShowTasksPage(long delayTime = 0)
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabActive");
+        TasksPageLeft.schedule.Execute(() =>
+        {
+            TasksPageLeft.RemoveFromClassList("PageInactive");
+            TasksPageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+        TasksPageRight.schedule.Execute(() =>
+        {
+            TasksPageRight.RemoveFromClassList("PageInactive");
+            TasksPageRight.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime / 2);
+
+        ActivePage = SideMenuPages.Tasks;
+    }
+
+    public void HideTasksPage()
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabInactive");
+        TasksPageLeft.RemoveFromClassList("PageActive");
+        TasksPageLeft.AddToClassList("PageInactive");
+        TasksPageRight.RemoveFromClassList("PageActive");
+        TasksPageRight.AddToClassList("PageInactive");
+    }
+
     void OpenSideMenu()
     {
         IsInventoryOpen = true;
@@ -1027,6 +1094,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnInventoryTabClicked();
                             break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked(); 
+                            break;
                     }
                 } else if(direction > 0.0f)
                 {
@@ -1040,6 +1110,9 @@ public class GameUIController : MonoBehaviour
                             break;
                         case SideMenuPages.Status:
                             OnPauseTabClicked();
+                            break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked();
                             break;
                     }
                 }
