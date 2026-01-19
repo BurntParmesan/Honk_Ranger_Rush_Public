@@ -22,6 +22,12 @@ public class LoadingScreenController : MonoBehaviour
     private UIDocument LoadingBarUI;
     private VisualElement LoadingBarMask;
     private VisualElement ComicImage;
+    private VisualElement ComicTopLeft;
+    private VisualElement ComicBottomRight;
+    private VisualElement ComicTopRight;
+    private VisualElement ComicBottomLeft;
+
+    private int comicLoaded;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -34,6 +40,10 @@ public class LoadingScreenController : MonoBehaviour
         {
             LoadingBarMask = LoadingBarUI.rootVisualElement.Q("Mask");
             ComicImage = LoadingBarUI.rootVisualElement.Q("ComicImage");
+            ComicTopLeft = LoadingBarUI.rootVisualElement.Q("ComicTopLeft");
+            ComicTopRight = LoadingBarUI.rootVisualElement.Q("ComicTopRight");
+            ComicBottomLeft = LoadingBarUI.rootVisualElement.Q("ComicBottomLeft");
+            ComicBottomRight = LoadingBarUI.rootVisualElement.Q("ComicBottomRight");
             if (comicManager != null) { comicManager.ResetComic(); }
         }
     }
@@ -45,18 +55,34 @@ public class LoadingScreenController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        UpdateComic();
+        UpdateLoadingScreenComic();
     }
 
-    private void UpdateComic()
+    private void UpdateLoadingScreenComic()
     {
-        if (ComicImage != null && comicManager.currentImage != null && comicManager.shouldImageBeLoaded)
+        if (ComicImage != null && comicManager.shouldImageBeLoaded)
         {
-            ComicImage.style.backgroundImage = comicManager.currentImage;
+            // load first image
+            ComicTopLeft.style.backgroundImage = comicManager.currentImageList[0];
+            if (comicManager.currentImageIndex >= 1)
+            {
+                ComicTopRight.style.backgroundImage= comicManager.currentImageList[1];
+            }
+            if (comicManager.currentImageIndex >= 2)
+            {
+                ComicBottomLeft.style.backgroundImage = comicManager.currentImageList[2];
+            }
+            if (comicManager.currentImageIndex >= 3)
+            {
+                ComicBottomRight.style.backgroundImage = comicManager.currentImageList[3];
+            }
         }
         else if (!comicManager.shouldImageBeLoaded)
         {
-            ComicImage.style.backgroundImage = null;
+            ComicTopLeft.style.backgroundImage = null;
+            ComicTopRight.style.backgroundImage = null;
+            ComicBottomLeft.style.backgroundImage = null;
+            ComicBottomRight.style.backgroundImage = null;
         }
 
         if (interaction.WasPressedThisFrame() && comicManager.shouldImageBeLoaded)

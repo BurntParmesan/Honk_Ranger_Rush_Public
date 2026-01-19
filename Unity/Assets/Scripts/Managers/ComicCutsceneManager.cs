@@ -29,10 +29,10 @@ public class ComicCutsceneManager : MonoBehaviour
     [SerializeField] private List<Texture2D> forestImageList;
     [SerializeField] private List<Texture2D> tundraImageList;
     [SerializeField] private List<Texture2D> cityImageList;
-    private List<Texture2D> currentImageList;
+    public List<Texture2D> currentImageList { get; private set; }
     private ECutsceneType cutsceneType;
     public Texture2D currentImage { get; private set; }
-    private int currentImageIndex;
+    public int currentImageIndex { get; private set; }
     public bool shouldImageBeLoaded { get; private set; } = true;
     
     void Start()
