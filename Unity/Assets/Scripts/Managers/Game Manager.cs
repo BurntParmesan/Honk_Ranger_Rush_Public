@@ -150,6 +150,7 @@ using System.Linq;
 
 // Ver 0.28: 16/01/2026: Daniel Azevedo
 // + Added a zoom level to GM so zoom is persistent between levels
+// + Added a tutorial check to stop rerendering tutorials
 
 
 
@@ -189,7 +190,7 @@ public class GameManager : MonoBehaviour
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool disableTutorials;
+    public bool enableTutorials = true;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
@@ -245,6 +246,9 @@ public class GameManager : MonoBehaviour
 
         //shouldn't be paused, but you never know
         UnpauseGame();
+
+        //Reset Tutorials
+        
 
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist

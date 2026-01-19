@@ -670,7 +670,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             playerUI.OnSlotA(context);
         }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
 
         if (!playerUI)
             return;
@@ -740,7 +740,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerClass.UseAbility();
         }
-        GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -763,7 +763,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -803,6 +803,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                     myCameraController.ControllerZoomCamera();
                 }
             }
+
+            GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
         }
     }
 
