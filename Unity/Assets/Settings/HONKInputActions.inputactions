@@ -122,6 +122,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "DEBUG_EDITOR_BUFF",
+                    "type": "Button",
+                    "id": "a1fd59c1-387b-4be3-9d10-8e1bde59546a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -507,6 +516,28 @@
                     "processors": "",
                     "groups": ";Controller",
                     "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "34816688-e925-4a02-bada-8cf0d842df3d",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2416b61d-18dc-4a13-aff2-5f601265555a",
+                    "path": "<Gamepad>/leftStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "DEBUG_EDITOR_BUFF",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

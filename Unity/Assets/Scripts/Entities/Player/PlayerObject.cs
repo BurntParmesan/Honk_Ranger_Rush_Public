@@ -347,7 +347,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Every x seconds HPRegen function is called
     private const float TimeToRegenHp = 10.0f;
     private const float TimeToRegenStamina = 0.75f;
-    private const float TimeAttackCooldown = 0.5f;
+    private const float TimeAttackCooldown = 0.2f;
 
     private float hpRegenTimer = TimeToRegenHp;
     private float staminaRegenTimer = TimeToRegenStamina;
@@ -653,7 +653,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
-                attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+                //Removed Attackspeed stat for now
+                attackSpeedTimer = TimeAttackCooldown;   //(honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
                 DrainStamina(10);  //Replace 10 with weapon stamina
                 break;
             case ItemsGeneric.EItemType.Consumable:
@@ -851,6 +852,23 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void OnAim(InputAction.CallbackContext context)
     {
         controllerAim = context.ReadValue<Vector2>();
+    }
+
+
+    public void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context)
+    {
+#if UNITY_EDITOR
+        Debug.Log("DevBuffAdded");
+        StatList.StatBuffs huuuugeHp = new StatList.StatBuffs();
+        huuuugeHp.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+        huuuugeHp.buffList.Add(StatList.EStats.HealthMax, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.Health, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.StaminaMax, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.Stamina, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.AttackSpeed, 100);
+        huuuugeHp.buffList.Add(StatList.EStats.AttackDamage, 1000000);
+        honkEntity.AddBuff(huuuugeHp);
+#endif
     }
 
     public void DisableControls()
