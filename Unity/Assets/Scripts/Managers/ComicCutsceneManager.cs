@@ -26,9 +26,11 @@ public class ComicCutsceneManager : MonoBehaviour
     [SerializeField] private List<Texture2D> tundraImageList;
     [SerializeField] private List<Texture2D> cityImageList;
     private List<Texture2D> currentImageList;
+    private List<bool> hasComicBeenLoaded = new List<bool>{ false, false, false, false };
     private ECutsceneType cutsceneType;
     public Texture2D currentImage { get; private set; }
     private int currentImageIndex;
+    public bool shouldImageBeLoaded { get; private set; } = true;
     
     void Start()
     {
@@ -39,6 +41,7 @@ public class ComicCutsceneManager : MonoBehaviour
     {
         if (cutsceneType != newCutsceneType)
         {
+            SetBiomeComicVisible(true);
             cutsceneType = newCutsceneType;
 
             switch (cutsceneType)
@@ -75,5 +78,10 @@ public class ComicCutsceneManager : MonoBehaviour
     {
         currentImageIndex = 0;
         currentImage = currentImageList[currentImageIndex];
+    }
+
+    public void SetBiomeComicVisible(bool visible)
+    {
+        shouldImageBeLoaded = visible;
     }
 }

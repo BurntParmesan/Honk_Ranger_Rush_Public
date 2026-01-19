@@ -280,7 +280,6 @@ public class GameManager : MonoBehaviour
     public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
     {
         Debug.Log("LoadScene Called");
-        SetupComic(currentBiome);
         LoadingScreen.SetActive(true);
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
     }
@@ -357,7 +356,9 @@ public class GameManager : MonoBehaviour
 
     public void OnSceneLoaded()
     {
+        ComicCutsceneManager comicManager = GetComponent<ComicCutsceneManager>();
         Debug.Log("OnSceneLoadedCalled");
+        comicManager.SetBiomeComicVisible(false);
         //perform actions here to clean up loading screen
         LoadingScreen.SetActive(false);
         
@@ -561,6 +562,7 @@ public class GameManager : MonoBehaviour
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
+            SetupComic(currentBiome);
         }
         else
         {

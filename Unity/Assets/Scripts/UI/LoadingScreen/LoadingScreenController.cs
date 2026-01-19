@@ -46,12 +46,16 @@ public class LoadingScreenController : MonoBehaviour
 
     private void UpdateComic()
     {
-        if (ComicImage != null && comicManager.currentImage != null)
+        if (ComicImage != null && comicManager.currentImage != null && comicManager.shouldImageBeLoaded)
         {
             ComicImage.style.backgroundImage = comicManager.currentImage;
         }
+        else if (!comicManager.shouldImageBeLoaded)
+        {
+            ComicImage.style.backgroundImage = null;
+        }
 
-        if (interaction.WasPressedThisFrame())
+        if (interaction.WasPressedThisFrame() && comicManager.shouldImageBeLoaded)
         {
             comicManager.AdvancePage();
         }
