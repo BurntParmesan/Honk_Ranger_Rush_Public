@@ -148,6 +148,9 @@ using System.Linq;
 // Ver 0.27: 03/12/2025: Felix Turgeon
 // + added call to setBrightness in reload game settings
 
+//Ver. 0.28: 19/01/2026: Patrick McLaren
+// + Added functionality to handle the comic panels in loading screens
+
 //Enum which tracks the game state
 public enum EGameState
 {

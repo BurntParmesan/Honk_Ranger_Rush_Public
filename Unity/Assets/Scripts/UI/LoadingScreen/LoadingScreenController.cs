@@ -10,6 +10,10 @@ using UnityEngine.InputSystem;
 // Author: Patrick McLaren
 // Handles the comic panels that appear in the loading screen
 
+// Version 0.0.3: 19/01/2026
+// Author: Patrick McLaren
+// Comics that have already been shown to the player no longer load.
+
 public class LoadingScreenController : MonoBehaviour
 {
     private ComicCutsceneManager comicManager;

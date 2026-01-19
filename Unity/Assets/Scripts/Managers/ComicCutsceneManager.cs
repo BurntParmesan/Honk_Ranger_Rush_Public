@@ -8,6 +8,10 @@ using UnityEngine.UI;
 // Author: Patrick McLaren
 // This file will create and handle the logic for dealing with the comic cutscenes in loading screens.
 
+// Ver 0.0.2: 19/01/2026
+// Author: Patrick McLaren
+// + Added code to unload the comic panels once they have already been seen.
+
 public enum ECutsceneType
 {
     Null,
@@ -26,7 +30,6 @@ public class ComicCutsceneManager : MonoBehaviour
     [SerializeField] private List<Texture2D> tundraImageList;
     [SerializeField] private List<Texture2D> cityImageList;
     private List<Texture2D> currentImageList;
-    private List<bool> hasComicBeenLoaded = new List<bool>{ false, false, false, false };
     private ECutsceneType cutsceneType;
     public Texture2D currentImage { get; private set; }
     private int currentImageIndex;
