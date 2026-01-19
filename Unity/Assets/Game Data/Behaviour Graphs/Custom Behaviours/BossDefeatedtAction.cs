@@ -9,7 +9,7 @@ using Action = Unity.Behavior.Action;
 // Author: Filipe Botelho
 // Spawn Level Exit Billboard at Home Location
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "BossDefeatedtAction", story: "When a Boss Gets Defeated", category: "Action/Combat", id: "35ae17f6b9e2dcd2662af58d47ad747b")]
+[NodeDescription(name: "BossDefeatedtAction", story: "Spawn Exit Level Obj", category: "Action/Combat", id: "35ae17f6b9e2dcd2662af58d47ad747b")]
 public partial class BossDefeatedtAction : Action
 {
     [SerializeReference] public BlackboardVariable<Vector3> Home;
