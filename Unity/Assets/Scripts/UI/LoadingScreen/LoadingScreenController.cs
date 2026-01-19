@@ -12,7 +12,8 @@ using UnityEngine.InputSystem;
 
 // Version 0.0.3: 19/01/2026
 // Author: Patrick McLaren
-// Comics that have already been shown to the player no longer load.
+// + Comics that have already been shown to the player no longer load.
+// + Displays comics in 2x2 instead of one after the other
 
 public class LoadingScreenController : MonoBehaviour
 {
@@ -26,8 +27,6 @@ public class LoadingScreenController : MonoBehaviour
     private VisualElement ComicBottomRight;
     private VisualElement ComicTopRight;
     private VisualElement ComicBottomLeft;
-
-    private int comicLoaded;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
