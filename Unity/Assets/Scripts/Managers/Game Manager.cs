@@ -13,6 +13,7 @@ using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
 using HonkSceneTools;
 using System.Linq;
+using SavingInterfaces;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -159,7 +160,7 @@ public enum EGameState
     GameActive
 }
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
@@ -233,7 +234,6 @@ public class GameManager : MonoBehaviour
 
         gameSettings.SetBrightness(gameSettings.Brightness);
 
-
         //shouldn't be paused, but you never know
         UnpauseGame();
 
@@ -281,6 +281,11 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("LoadScene Called");
         LoadingScreen.SetActive(true);
+
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.TriggerSaveData(true);
+        }
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
     }
 
@@ -404,6 +409,7 @@ public class GameManager : MonoBehaviour
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI)
             optionsUI.enabled = true;
+        LoadAllData();
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
@@ -590,6 +596,17 @@ public class GameManager : MonoBehaviour
     {
         isPaused = false;
         Time.timeScale = 1.0f;
+    }
+
+    public void SaveAllData()
+    {
+        playerInstance?.SaveAllData();
+    }
+
+    public void LoadAllData()
+    {
+        playerInstance?.LoadAllData();
+
     }
 }
 #if UNITY_EDITOR

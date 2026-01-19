@@ -83,9 +83,10 @@
 
 using UnityEngine;
 using System;
+using SavingInterfaces;
 
 [System.Serializable]
-public class PlayerInstance : HonkInstance
+public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
@@ -176,6 +177,29 @@ public class PlayerInstance : HonkInstance
         entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthRegenRate"));
         entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaMax"));
         entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaRegenRate"));
+
+    }
+
+    public void SaveAllData()
+    {
+        Debug.LogWarning("I'm saving my data!");
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
+    }
+
+    public void LoadAllData()
+    {
+        StatList.EntityStats mystats;
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out mystats))
+        {
+            entityStats = mystats;
+            Debug.Log("I have entity stats!" + entityStats.healthMax);
+
+        }
+        else
+        {
+            Debug.Log("oh fuck its so over");
+        }
 
     }
 }

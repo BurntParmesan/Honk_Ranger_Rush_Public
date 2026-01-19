@@ -1,11 +1,18 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PrimordialInterfaces;
+using SavingInterfaces;
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Unity.Jobs;
+using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.SearchService;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
@@ -40,16 +47,6 @@ public class SaveManager : MonoBehaviour
         else
         {
             Debug.LogWarning("COULDNT FIND ANY FED PUPPIES");
-        }
-
-        TrySaveData("SaveData.RealPlayerData", "SlotAWeapon",GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem().Definition);
-        if (TryLoadScriptableObjectData("SaveData.RealPlayerData", "SlotAWeapon", out WeaponDefinition mySavedWeapon))
-        {
-            Debug.LogWarning(mySavedWeapon.entityName + " Loaded from save file!");
-        }
-        else
-        {
-            Debug.LogWarning("Couldnt find a weapon!");
         }
         WriteDataToSaveFile(SavePath, SaveFileName);
 
@@ -246,6 +243,27 @@ public class SaveManager : MonoBehaviour
             return false;
         }
     }
+    //need to find a better name for this, but gets all ISavables in the scene and tells them to ISave
+    //this can be an expensive operation, and shouldn't be done often.
+    //this only works on items that are managed by unity
+    public void TriggerSaveData(bool writeToFile)
+    {
+        foreach (var savable in FindObjectsByType<UnityEngine.Object>(FindObjectsSortMode.None).OfType<ISavable>())
+        {
+            savable.SaveAllData();
+        }
+        if (writeToFile)
+        {
+            WriteDataToSaveFile(SavePath,SaveFileName);
+        }
+    }
+
+    //this only works on items that are managed by unity
+    public void TriggerLoadData()
+    {
+        foreach (var savable in FindObjectsByType<UnityEngine.Object>(FindObjectsSortMode.None).OfType<ISavable>())
+        {
+            savable.LoadAllData();
+        }
+    }
 }
-//next is to make the ISavable interface, with a save and load function for things to implement.
-//then implementing that 
