@@ -13,46 +13,11 @@ MonoBehaviour:
   m_Name: StJohn_TileEnviroment
   m_EditorClassIdentifier: 
   enviromentData:
-  - enviromentPrefab: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 6
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 1857044393221175400, guid: c028d3ef648412e4881aafdf9d099a6c, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 2
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 224734067762095171, guid: 5316990792466614187aebf009aeeec7, type: 3}
-    minSpawnNumber: 2
-    maxSpawnNumber: 4
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 6425174700166720104, guid: 3c2cd47cb774ed64aa402fe5d08f40a6, type: 3}
-    minSpawnNumber: 4
-    maxSpawnNumber: 6
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 929940969680046032, guid: 801a9462f83dca6429529cb292eee02b, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 8
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 929940969680046032, guid: 801a9462f83dca6429529cb292eee02b, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 8
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 7330314538516265708, guid: a55a2d76594715a4786605db93b48abf, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 8
-    minScale: 1
-    maxScale: 2
-  - enviromentPrefab: {fileID: 5568268462875528889, guid: dc8ed801564058b409691d2f2e5618da, type: 3}
-    minSpawnNumber: 6
-    maxSpawnNumber: 8
-    minScale: 1
-    maxScale: 2
+  - enviromentPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
+    minSpawnNumber: 0
+    maxSpawnNumber: 0
+    minScale: 0
+    maxScale: 0
   boundaryData:
   - mainBoundaryPrefab: {fileID: 3676236208444223219, guid: 87b0822261f2cb44da5163f18aa24642, type: 3}
     mainBoundaryProbabilityWeight: 100
@@ -69,35 +34,27 @@ MonoBehaviour:
     maxScale: 1
     spawnProbabilityWeight: 20
   decorativePropsData:
-  - propPrefab: {fileID: 2856591031999974297, guid: 4be7a01a374090e4a85f5c07b4349905, type: 3}
+  - propPrefab: {fileID: 6456530341182232062, guid: 0b09ed3156b8f6b4abc9872120ef12af, type: 3}
     distanceCheck: 1
     randomRotation: 1
     minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 0.5
+    maxSpawnNumber: 2
+    minScale: 1
     maxScale: 1
     spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 780665469457003838, guid: 1d504b912477c8a45bd904c20093cefb, type: 3}
+  - propPrefab: {fileID: 2894306029832715979, guid: 76dc9d4d26848e74983148adb18db73f, type: 3}
     distanceCheck: 1
     randomRotation: 1
     minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 0.5
+    maxSpawnNumber: 1
+    minScale: 1
     maxScale: 1
     spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 1745762388058318442, guid: 23fa5fea0c7e38745acf4b91641277fa, type: 3}
+  - propPrefab: {fileID: 1624691669633185654, guid: a7535d3fb94c356478f95cc39763c51f, type: 3}
     distanceCheck: 1
     randomRotation: 1
     minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 0.5
-    maxScale: 1
-    spawnProbabilityWeight: 20
-  - propPrefab: {fileID: 7938908155077863026, guid: 1ce030b55475d7c4d9066684a51a570d, type: 3}
-    distanceCheck: 1
-    randomRotation: 1
-    minSpawnNumber: 0
-    maxSpawnNumber: 5
-    minScale: 0.5
+    maxSpawnNumber: 1
+    minScale: 1
     maxScale: 1
     spawnProbabilityWeight: 20

@@ -1208,6 +1208,7 @@ public class LevelGenerator : MonoBehaviour
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
+        m_maxRoomWidth = (currentBiome == EBiome.StJohn) ? 3 : m_maxRoomWidth;
         level.InitializeLevel(1 + (int)m_maxRoomWidth * (int)m_maxRoomLength);
         TileSelector.SetLevel(level);
 
@@ -1242,7 +1243,8 @@ public class LevelGenerator : MonoBehaviour
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
-        TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
+        Vector2 onening = (currentBiome == EBiome.StJohn)? new Vector2(1, 0):new Vector2(2, 0);
+        TileSelector.UpdateOpeningList(ref openingsList, onening, ETileBoundaryCardinal.South);
         //create room
         STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
         generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
