@@ -277,27 +277,41 @@ public class GameManager : MonoBehaviour, ISavable
     }
 
     //Loads the given scene
-    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
+    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false)
     {
         Debug.Log("LoadScene Called");
         LoadingScreen.SetActive(true);
 
-        if (SaveManager.Instance != null)
-        {
-            SaveManager.Instance.TriggerSaveData(true);
-        }
-        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData));
     }
 
-    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false)
+    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false)
     {
 
         Debug.Log("LoadSceneAsync Called");
         yield return new WaitForSeconds(1);
 
 
-        //settin' up state things and sceneLoaded events 
+        if (loadSavedData)
+        {
+            SaveManager.Instance.TriggerLoadData();
+        }
+        else
+        {
+            //saving data if needed
+            //going to main menu from a game scene
+            if (sceneToLoad == HonkScene.EHonkScene.Menu && (GameState == EGameState.GameInactive || GameState == EGameState.GameActive))
+            {
+                SaveManager.Instance?.TriggerSaveData(true);
 
+            }
+            //going to a game scene from another game scene
+            else if (sceneToLoad == HonkScene.EHonkScene.Game && GameState != EGameState.MainMenu)
+            {
+                SaveManager.Instance?.TriggerSaveData(true);
+            }
+        }
+        //settin' up state things and sceneLoaded events 
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
         {
             SetGameState(EGameState.MainMenu);
@@ -305,11 +319,12 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
             SceneManager.sceneLoaded += InitializeNewOverworldMap;
-            SetGameState(EGameState.GameInactive);
+            SetGameState(EGameState.GameInactive,loadSavedData);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
-            SetGameState(EGameState.GameInactive);
+            SetGameState(EGameState.GameInactive, loadSavedData);
+
         }
 
         //setting up async load operation
@@ -347,13 +362,16 @@ public class GameManager : MonoBehaviour, ISavable
         
     }
     //Function which sets the game state 
-    public void SetGameState(EGameState newState)
+    public void SetGameState(EGameState newState, bool ignoreReset = false)
     {
         //Actions performed before leaving previous state
         switch (gameState)
         {
             case (EGameState.MainMenu):
-                ResetPlayerInstance();
+                if (!ignoreReset)
+                {
+                    ResetPlayerInstance();
+                }
                 break;
             case (EGameState.GameInactive):
                 break;
@@ -409,7 +427,6 @@ public class GameManager : MonoBehaviour, ISavable
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI)
             optionsUI.enabled = true;
-        LoadAllData();
     }
 
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
@@ -600,13 +617,27 @@ public class GameManager : MonoBehaviour, ISavable
 
     public void SaveAllData()
     {
+        SaveManager.Instance.TrySaveData("SaveData", "RunInProgress",true);
+
+        //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
 
     public void LoadAllData()
     {
-        playerInstance?.LoadAllData();
+        if (playerInstance == null)
+        {
+            if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out currentPlayerClass))
+            {
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+            }
+        }
+        playerInstance.LoadAllData();
+    }
 
+    public bool CanPlayerResumeGame()
+    {
+        return SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg);
     }
 }
 #if UNITY_EDITOR

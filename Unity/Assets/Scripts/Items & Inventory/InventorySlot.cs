@@ -63,6 +63,7 @@
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -70,11 +71,12 @@ using UnityEngine.VFX;
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] private ItemInstance? itemInstance = null;
-    [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
+
+    [Newtonsoft.Json.JsonProperty][SerializeField] private ItemInstance? itemInstance = null;
+    [Newtonsoft.Json.JsonProperty][SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
-    [SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
     public int maxStack = 1;
     [SerializeField]
     public int stackSize { get { return itemInstances.Count; } }

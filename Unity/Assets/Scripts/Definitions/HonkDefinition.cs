@@ -16,7 +16,7 @@
 #nullable enable
 using StatList;
 using UnityEngine;
-
+[System.Serializable]
 [CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
 public class HonkDefinition : ScriptableObject
 {

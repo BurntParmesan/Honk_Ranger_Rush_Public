@@ -24,9 +24,10 @@
 // + Added baseMaterial, classMaterial and skinMaterial to PlayerClassDefinition
 // + Renamed PlayerClassScriptableObject to PlayerClassDefinition
 
+using Newtonsoft.Json;
 using StatList;
 using UnityEngine;
-
+[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
 public class PlayerClassDefinition : ScriptableObject
 {

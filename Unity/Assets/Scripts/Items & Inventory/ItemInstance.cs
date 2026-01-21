@@ -45,11 +45,16 @@
 // + Added GroundEffect VisualEffect
 
 #nullable enable
-using UnityEngine;
 using ItemsGeneric;
-using static PlayerObject;
+using Newtonsoft.Json;
+using System;
+using Unity.Mathematics;
+using UnityEditor;
+using UnityEngine;
 using UnityEngine.VFX;
+using static PlayerObject;
 [System.Serializable]
+[JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class ItemInstance : HonkCore
 {
     ///                 Base Class Overrides            ///
@@ -61,11 +66,13 @@ public class ItemInstance : HonkCore
     }
 
     //ItemObject to maintain parity with other instance types
+    [Newtonsoft.Json.JsonIgnore]
     public ItemObject? honkObject { get; set; } = null;
 
     ///                 Additional item Data            ///
     public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
+    [Newtonsoft.Json.JsonIgnore]
     public GameObject? Owner;
 
     public int itemId;
@@ -89,7 +96,7 @@ public class ItemInstance : HonkCore
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
-        this.itemId = Random.Range(0, 32768);
+        this.itemId = UnityEngine.Random.Range(0, 32768);
     }
     public void SetOwner(GameObject owner)
     {
@@ -122,4 +129,37 @@ public class ItemInstance : HonkCore
     }
 
     public VisualEffect groundEffect;
+}
+
+public class ItemInstanceJsonConverter : JsonConverter
+{
+    public override bool CanConvert(Type objectType)
+    {
+        return objectType == typeof(ItemInstance);
+    }
+
+    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    {
+        if (objectType == typeof(ItemInstance))
+        {
+            return new ItemInstance(AssetDatabase.LoadAssetAtPath<ItemDefinition>(reader.ReadAsString()));
+        }else if(objectType == typeof(WeaponInstance))
+        {
+            return new WeaponInstance(AssetDatabase.LoadAssetAtPath<WeaponDefinition>(reader.ReadAsString()));
+        }else if(objectType == typeof(ConsumableInstance))
+        {
+            return new ConsumableInstance(AssetDatabase.LoadAssetAtPath<ConsumableDefinition>(reader.ReadAsString()));
+        }
+        else
+        {
+            throw new JsonSerializationException("Object is not of type ItemInstance");
+        }
+    }
+
+    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    {
+        var item = (ItemInstance)value;
+        var assetPath = AssetDatabase.GetAssetPath(item.myDefinition);
+        writer.WriteValue(assetPath);
+    }
 }

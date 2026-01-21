@@ -35,7 +35,7 @@ using UnityEngine;
 //
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
-
+[System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
 {

@@ -37,19 +37,6 @@ public class SaveManager : MonoBehaviour
             CreateSaveFile(SavePath, SaveFileName);
         }
         LoadDataFromSaveFile(SavePath, SaveFileName);
-        TrySaveData("SaveData.DummyPlayerData","PuppiesFedToday",1000000);
-        TrySaveData("SaveData.DummyPlayerData", "KittensSavedThisWeek", "A hundred million");
-
-        if(TryLoadData("SaveData.DummyPlayerData", "PuppiesFedToday", out int puppiesFed))
-        {
-            Debug.LogWarning(puppiesFed + " PUPPIES FED, PEACE AND LOVE ON EARTH");
-        }
-        else
-        {
-            Debug.LogWarning("COULDNT FIND ANY FED PUPPIES");
-        }
-        WriteDataToSaveFile(SavePath, SaveFileName);
-
     }
 
     protected bool CreateSaveFile(string path, string filename)
@@ -86,8 +73,8 @@ public class SaveManager : MonoBehaviour
     protected bool DoesSaveFileExist(string path, string filename)
     {
         return System.IO.File.Exists(System.IO.Path.Combine(Application.persistentDataPath, path, (filename + ".json")));
-
     }
+
     private bool LoadDataFromSaveFile(string path, string filename)
     {
         try
@@ -106,6 +93,7 @@ public class SaveManager : MonoBehaviour
     {
         try
         {
+            TrySaveData("SaveData", "LastWriteTime",DateTime.Now);
             System.IO.File.WriteAllText(System.IO.Path.Combine(Application.persistentDataPath, path, (filename + ".json")), SaveData.ToString());
             Debug.Log("save data saved to file: " + (filename + ".json"));
         }
@@ -128,17 +116,8 @@ public class SaveManager : MonoBehaviour
             serializer.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
             serializer.NullValueHandling = NullValueHandling.Ignore;
 
-            JToken serializedData;
             if (DataPath == null || DataPath.Count() == 0) return false;
-            if(Data is ScriptableObject SOD)
-            {
-                //we cant serialize a SO, so we're pulling a reference to it instead.
-                serializedData = JToken.FromObject(AssetDatabase.GetAssetPath(SOD), serializer);
-            }
-            else
-            {
-                serializedData = JToken.FromObject(Data, serializer);
-            }
+            JToken serializedData = JToken.FromObject(Data, serializer);
 
             var path = SaveData.SelectToken(DataPath);
         if (path != null)
@@ -195,7 +174,6 @@ public class SaveManager : MonoBehaviour
             savingMutex.ReleaseMutex();
         }
     }
-    
 
     public bool TryLoadData<T>(string DataPath, string DataName,out T Data) {
         try
@@ -219,30 +197,7 @@ public class SaveManager : MonoBehaviour
             return false;
         }
     }
-    
-    public bool TryLoadScriptableObjectData<T>(string DataPath, string DataName, out T Data) where T: ScriptableObject
-    {
-        try
-        {
-            var path = SaveData.SelectToken(DataPath);
-            if (path != null)
-            {
-                var jsonData = path[DataName];
-                Data = AssetDatabase.LoadAssetAtPath<T>(jsonData.Value<string>());
-                return true;
-            }
-            else
-            {
-                Data = default(T);
-                return false;
-            }
-        }
-        catch (Exception e)
-        {
-            Data = default(T);
-            return false;
-        }
-    }
+
     //need to find a better name for this, but gets all ISavables in the scene and tells them to ISave
     //this can be an expensive operation, and shouldn't be done often.
     //this only works on items that are managed by unity
@@ -265,5 +220,42 @@ public class SaveManager : MonoBehaviour
         {
             savable.LoadAllData();
         }
+    }
+
+    public void ResetSaveFile()
+    {
+        SaveData = new JObject();
+        SaveData.Add(new JProperty("SaveData", new JObject()));
+        WriteDataToSaveFile(SavePath, SaveFileName);
+    }
+}
+
+
+//converts scriptable objects to and from an asset reference path
+public class ScriptableObjectAssetReferenceJsonConverter : JsonConverter
+{
+    public override bool CanConvert(Type objectType)
+    {
+        return objectType == typeof(ScriptableObject) || objectType.IsSubclassOf(typeof(ScriptableObject));
+    }
+
+    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    {
+        if (objectType.IsSubclassOf(typeof(ScriptableObject)))
+        {
+            string value = reader.Value as string;
+            return AssetDatabase.LoadAssetAtPath(value,objectType);
+        }
+        else
+        {
+            throw new JsonSerializationException("Object is not of type ScriptableObject");
+        }
+    }
+
+    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    {
+        var obj = (ScriptableObject)value;
+        var assetPath = AssetDatabase.GetAssetPath(obj);
+        writer.WriteValue(assetPath);
     }
 }

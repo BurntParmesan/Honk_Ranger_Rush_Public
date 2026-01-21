@@ -185,6 +185,8 @@ public class PlayerInstance : HonkInstance, ISavable
         Debug.LogWarning("I'm saving my data!");
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
     }
 
     public void LoadAllData()
@@ -193,12 +195,17 @@ public class PlayerInstance : HonkInstance, ISavable
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out mystats))
         {
             entityStats = mystats;
-            Debug.Log("I have entity stats!" + entityStats.healthMax);
 
         }
-        else
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
         {
-            Debug.Log("oh fuck its so over");
+            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out playerInventory))
+        {
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out inventory))
+        {
         }
 
     }
