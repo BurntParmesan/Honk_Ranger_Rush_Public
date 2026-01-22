@@ -18,6 +18,7 @@ using UnityEngine.InputSystem;
 // Version 0.0.4: 21/01/2026
 // Author: Patrick McLaren
 // + Comics now fade in instead of just appearing
+// + Cleaned up and simplified code, making the panels an array instead of four seperate variables
 
 public class LoadingScreenController : MonoBehaviour
 {
@@ -27,10 +28,6 @@ public class LoadingScreenController : MonoBehaviour
     private UIDocument LoadingBarUI;
     private VisualElement LoadingBarMask;
     private VisualElement ComicImage;
-    private VisualElement ComicTopLeft;
-    private VisualElement ComicBottomRight;
-    private VisualElement ComicTopRight;
-    private VisualElement ComicBottomLeft;
     private VisualElement[] ComicPanels = new VisualElement[4];
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -83,10 +80,10 @@ public class LoadingScreenController : MonoBehaviour
         }
         else if (!comicManager.shouldImageBeLoaded)
         {
-            ComicTopLeft.style.backgroundImage = null;
-            ComicTopRight.style.backgroundImage = null;
-            ComicBottomLeft.style.backgroundImage = null;
-            ComicBottomRight.style.backgroundImage = null;
+            for (int i = 0; i < ComicPanels.Length; i++)
+            {
+                ComicPanels[i].style.backgroundImage = null;
+            }
         }
 
         if (interaction.WasPressedThisFrame() && comicManager.shouldImageBeLoaded)
