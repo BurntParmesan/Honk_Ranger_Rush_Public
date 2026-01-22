@@ -370,11 +370,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private float speedPercentage = 1.0f;
 
+    //DONT FOGET TO REMOVE THIS
+    public GameObject testingCylinder;
 
     ///                 Variables - UI                  ///
     [HideInInspector] public GameUIController playerUI;
     [HideInInspector] public InteractionUIController InteractionUI;
     [HideInInspector] public TutorialUI tutorialUI;
+
 
     ///                 Variables - Camera              ///
     [HideInInspector] public CameraController myCameraController;
@@ -449,6 +452,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
+
+        testingCylinder = GameObject.Find("OpacityTesting");
     }
 
     ///////////////////////////////////////////////////////
@@ -677,6 +682,26 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         playerUI.OnSlotA(context);
+
+        //GameObject treeTest = GameObject.Find("Prefab_OrangemapleTree(Clone)");
+
+        //foreach (Material mat in treeTest.GetComponent<MeshRenderer>().materials)
+        //{
+        //    mat.color = new Color(1.0f, 1.0f, 0.0f, 0.1f);
+        //}
+
+        //GameObject[] trees = GameObject.FindGameObjectsWithTag("Tree");
+
+        //foreach (GameObject tree in trees)
+        //{
+        //    Material[] mat = tree.GetComponent<MeshRenderer>().materials;
+        //    foreach (Material material in mat)
+        //    {
+        //        material.color = new Color(1.0f, 1.0f, 0.0f, 0.5f);
+        //    }
+        //}
+
+        //Debug.Log("ColourSet");
     }
 
 
