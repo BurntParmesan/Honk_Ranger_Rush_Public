@@ -68,4 +68,5 @@ public class WeaponDefinition : ItemDefinition
     [Header("Projectile Weapon Configuration")]
     public GameObject? projectilePrefab;                        //Prefab used by this weapon if it's ranged
     public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
+    public float firingAngle;                                   //Angle at which the projectile is fired, with 0° being the horizon
 }

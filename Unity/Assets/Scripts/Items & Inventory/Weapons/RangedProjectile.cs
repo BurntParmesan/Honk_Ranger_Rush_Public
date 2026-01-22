@@ -56,6 +56,7 @@ public class RangedProjectile : MonoBehaviour
     float speedPerTick;
     Vector3 myVelocity;
 
+
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
     * -Destroy the projectile if it exceeds its range          */
@@ -82,8 +83,9 @@ public class RangedProjectile : MonoBehaviour
     /* Update the projectile
      * -Move the projectile each frame, locked to deltaTime
      * -Destroy the projectile if it exceeds its range          */
-    void Update()
+    void FixedUpdate()
     {
+        /*
         switch (projectileMode)
         {
             case EProjectileMode.Straight:
@@ -97,6 +99,9 @@ public class RangedProjectile : MonoBehaviour
             default:
                 break;
         }
+        */
+
+        transform.position += myVelocity * Time.fixedDeltaTime;
 
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
@@ -106,7 +111,7 @@ public class RangedProjectile : MonoBehaviour
      * -Any cleanup and/or particle effect triggers (for explosions, etc) go here   */
     public void DestroyProjectile()
     {
-        Destroy(this.gameObject);
+        //Destroy(this.gameObject);
     }
 
     /* Hit things and damage them
