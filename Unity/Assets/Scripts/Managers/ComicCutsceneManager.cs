@@ -33,11 +33,13 @@ public class ComicCutsceneManager : MonoBehaviour
     private ECutsceneType cutsceneType;
     public Texture2D currentImage { get; private set; }
     public int currentImageIndex { get; private set; }
+    public float[] imageOpacities { get; private set; } = { 0, 0, 0, 0};
     public bool shouldImageBeLoaded { get; private set; } = true;
     
     void Start()
     {
         UpdateCutsceneType(ECutsceneType.Intro);
+
     }
 
     public void UpdateCutsceneType(ECutsceneType newCutsceneType)
@@ -86,5 +88,10 @@ public class ComicCutsceneManager : MonoBehaviour
     public void SetBiomeComicVisible(bool visible)
     {
         shouldImageBeLoaded = visible;
+    }
+
+    public float AnimateImageOpacity(int panelIndex)
+    {
+        return imageOpacities[panelIndex] = Mathf.Lerp(imageOpacities[panelIndex], 1, Time.deltaTime);
     }
 }

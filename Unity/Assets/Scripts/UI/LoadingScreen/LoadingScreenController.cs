@@ -15,6 +15,10 @@ using UnityEngine.InputSystem;
 // + Comics that have already been shown to the player no longer load.
 // + Displays comics in 2x2 instead of one after the other
 
+// Version 0.0.4: 21/01/2026
+// Author: Patrick McLaren
+// + Comics now fade in instead of just appearing
+
 public class LoadingScreenController : MonoBehaviour
 {
     private ComicCutsceneManager comicManager;
@@ -27,6 +31,7 @@ public class LoadingScreenController : MonoBehaviour
     private VisualElement ComicBottomRight;
     private VisualElement ComicTopRight;
     private VisualElement ComicBottomLeft;
+    private VisualElement[] ComicPanels = new VisualElement[4];
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -39,10 +44,10 @@ public class LoadingScreenController : MonoBehaviour
         {
             LoadingBarMask = LoadingBarUI.rootVisualElement.Q("Mask");
             ComicImage = LoadingBarUI.rootVisualElement.Q("ComicImage");
-            ComicTopLeft = LoadingBarUI.rootVisualElement.Q("ComicTopLeft");
-            ComicTopRight = LoadingBarUI.rootVisualElement.Q("ComicTopRight");
-            ComicBottomLeft = LoadingBarUI.rootVisualElement.Q("ComicBottomLeft");
-            ComicBottomRight = LoadingBarUI.rootVisualElement.Q("ComicBottomRight");
+            ComicPanels[0] = LoadingBarUI.rootVisualElement.Q("ComicTopLeft");
+            ComicPanels[1] = LoadingBarUI.rootVisualElement.Q("ComicTopRight");
+            ComicPanels[2] = LoadingBarUI.rootVisualElement.Q("ComicBottomLeft");
+            ComicPanels[3] = LoadingBarUI.rootVisualElement.Q("ComicBottomRight");
             if (comicManager != null) { comicManager.ResetComic(); }
         }
     }
@@ -62,18 +67,18 @@ public class LoadingScreenController : MonoBehaviour
         if (ComicImage != null && comicManager.shouldImageBeLoaded)
         {
             // load first image
-            ComicTopLeft.style.backgroundImage = comicManager.currentImageList[0];
+            UpdateLoadingScreenPanel(0);
             if (comicManager.currentImageIndex >= 1)
             {
-                ComicTopRight.style.backgroundImage= comicManager.currentImageList[1];
+                UpdateLoadingScreenPanel(1);
             }
             if (comicManager.currentImageIndex >= 2)
             {
-                ComicBottomLeft.style.backgroundImage = comicManager.currentImageList[2];
+                UpdateLoadingScreenPanel(2);
             }
             if (comicManager.currentImageIndex >= 3)
             {
-                ComicBottomRight.style.backgroundImage = comicManager.currentImageList[3];
+                UpdateLoadingScreenPanel(3);
             }
         }
         else if (!comicManager.shouldImageBeLoaded)
@@ -89,4 +94,13 @@ public class LoadingScreenController : MonoBehaviour
             comicManager.AdvancePage();
         }
     }
+
+    private void UpdateLoadingScreenPanel(int panelIndex)
+    {
+        VisualElement panel = ComicPanels[panelIndex];
+        IStyle style = panel.style;
+        style.backgroundImage = comicManager.currentImageList[panelIndex];
+        style.opacity = comicManager.AnimateImageOpacity(panelIndex);
+    }
+
 }
