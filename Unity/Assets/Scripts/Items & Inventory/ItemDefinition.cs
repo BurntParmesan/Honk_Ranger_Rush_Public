@@ -16,11 +16,13 @@
 // Ver. 0.04: 22/10/2025: Michael Vogl
 // +Unified menuName with other scriptable objects
 using ItemsGeneric;
+using Newtonsoft.Json;
 using NUnit.Framework;
 using UnityEngine;
 
 [System.Serializable]
 [CreateAssetMenu(fileName = "Item Definition", menuName = "Game Data/Item Definitions/Item", order = 1)]
+[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
 public class ItemDefinition : HonkDefinition
 {
     public string itemDescription       = "Nada!";

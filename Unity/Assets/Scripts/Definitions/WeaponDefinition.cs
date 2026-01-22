@@ -1,4 +1,5 @@
 using ItemsGeneric;
+using Newtonsoft.Json;
 using UnityEngine;
 
 // File Created: 22/09/2025
@@ -37,6 +38,7 @@ using UnityEngine;
 // +Added attack stamina cost
 [System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
+[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides

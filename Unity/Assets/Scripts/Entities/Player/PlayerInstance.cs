@@ -116,8 +116,8 @@ public class PlayerInstance : HonkInstance, ISavable
     {
         shouldRespawn = true;
         InitInventory();
-        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
-        ApplyDifficultyModifiers();
+            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+            ApplyDifficultyModifiers();
     }
 
 
@@ -182,7 +182,6 @@ public class PlayerInstance : HonkInstance, ISavable
 
     public void SaveAllData()
     {
-        Debug.LogWarning("I'm saving my data!");
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
@@ -191,21 +190,32 @@ public class PlayerInstance : HonkInstance, ISavable
 
     public void LoadAllData()
     {
-        StatList.EntityStats mystats;
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out mystats))
-        {
-            entityStats = mystats;
-
-        }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
         {
             playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
         }
+        StatList.EntityStats mystats;
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out mystats))
+        {
+            entityStats = mystats;
+        }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out playerInventory))
         {
+            Debug.Log("PlayerInventoryWahoo");
+        }
+        else
+        {
+            Debug.Log("No  player inventory!");
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out inventory))
         {
+            Debug.Log("InventoryWahoo");
+
+        }
+        else
+        {
+            Debug.Log("No inventory!");
+
         }
 
     }

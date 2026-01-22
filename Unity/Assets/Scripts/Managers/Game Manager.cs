@@ -395,7 +395,7 @@ public class GameManager : MonoBehaviour, ISavable
                 ReloadSettings();
                 //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
-                SetGameState(EGameState.GameActive);
+                SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
                 StartCoroutine(RespawnCheck());

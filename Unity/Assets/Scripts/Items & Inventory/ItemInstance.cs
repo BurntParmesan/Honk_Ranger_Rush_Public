@@ -59,6 +59,7 @@ public class ItemInstance : HonkCore
 {
     ///                 Base Class Overrides            ///
     //Automatically cast myDefinition as an ItemDefinition
+    [JsonIgnore]
     public new ItemDefinition myDefinition
     {
         get => (ItemDefinition)base.myDefinition;
@@ -70,13 +71,12 @@ public class ItemInstance : HonkCore
     public ItemObject? honkObject { get; set; } = null;
 
     ///                 Additional item Data            ///
-    public int itemDurability { get; protected set; }
+    [JsonIgnore] public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
-    [Newtonsoft.Json.JsonIgnore]
-    public GameObject? Owner;
+    [Newtonsoft.Json.JsonIgnore] public GameObject? Owner;
 
-    public int itemId;
-    public bool isDropped;
+    [JsonIgnore] public int itemId;
+    [JsonIgnore] public bool isDropped;
  
     virtual public void Use(GameObject? target = null) 
     { 
@@ -98,6 +98,7 @@ public class ItemInstance : HonkCore
         Init(definition);
         this.itemId = UnityEngine.Random.Range(0, 32768);
     }
+    //used for JSON deserialization
     public void SetOwner(GameObject owner)
     {
         Owner = owner;
@@ -127,7 +128,7 @@ public class ItemInstance : HonkCore
 
         return newItemObject;
     }
-
+    [Newtonsoft.Json.JsonIgnore]
     public VisualEffect groundEffect;
 }
 
@@ -140,19 +141,32 @@ public class ItemInstanceJsonConverter : JsonConverter
 
     public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     {
-        if (objectType == typeof(ItemInstance))
+        if (reader.Value == null)
         {
-            return new ItemInstance(AssetDatabase.LoadAssetAtPath<ItemDefinition>(reader.ReadAsString()));
-        }else if(objectType == typeof(WeaponInstance))
-        {
-            return new WeaponInstance(AssetDatabase.LoadAssetAtPath<WeaponDefinition>(reader.ReadAsString()));
-        }else if(objectType == typeof(ConsumableInstance))
-        {
-            return new ConsumableInstance(AssetDatabase.LoadAssetAtPath<ConsumableDefinition>(reader.ReadAsString()));
+            return null;
         }
         else
         {
-            throw new JsonSerializationException("Object is not of type ItemInstance");
+            string value = reader.Value as string;
+            ItemDefinition id = AssetDatabase.LoadAssetAtPath<ItemDefinition>(value);
+            //this might return an item instance no matter what oops
+
+            if (id is WeaponDefinition)
+            {
+                return new WeaponInstance(id as WeaponDefinition);
+            }
+            else if (id is ConsumableDefinition)
+            {
+                return new ConsumableInstance(id as ConsumableDefinition);
+            }
+            else if (id is ItemDefinition)
+            {
+                return new ItemInstance(id);
+            }
+            else
+            {
+                throw new JsonSerializationException("Object is not of type ItemInstance");
+            }
         }
     }
 

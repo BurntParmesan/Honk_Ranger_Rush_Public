@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading;
 using Unity.Jobs;
 using Unity.VisualScripting;
+using Unity.VisualScripting.FullSerializer;
 using UnityEditor;
 using UnityEditor.SearchService;
 using UnityEngine;
@@ -20,6 +21,7 @@ public class SaveManager : MonoBehaviour
     public string SavePath;
     public string SaveFileName;
     protected Mutex savingMutex;
+    protected JsonSerializer serializer;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -28,6 +30,11 @@ public class SaveManager : MonoBehaviour
         {
             Destroy(this);
         }
+        serializer = JsonSerializer.Create();
+        serializer.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+        serializer.NullValueHandling = NullValueHandling.Include;
+        serializer.ObjectCreationHandling = ObjectCreationHandling.Replace;
+
         Instance = this;
         savingMutex = new Mutex(false);
         //check if dont exist
@@ -112,10 +119,6 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            var serializer = JsonSerializer.Create();
-            serializer.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-            serializer.NullValueHandling = NullValueHandling.Ignore;
-
             if (DataPath == null || DataPath.Count() == 0) return false;
             JToken serializedData = JToken.FromObject(Data, serializer);
 
@@ -182,7 +185,7 @@ public class SaveManager : MonoBehaviour
             if (path != null)
             {
                 var jsonData = path[DataName];
-                Data = jsonData.ToObject<T>();
+                Data = jsonData.ToObject<T>(serializer);
                 return true;
             }
             else

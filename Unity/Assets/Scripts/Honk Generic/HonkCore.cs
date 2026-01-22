@@ -8,5 +8,6 @@
 public class HonkCore
 {
     public HonkDefinition myDefinition;
+    [Newtonsoft.Json.JsonIgnore]
     public virtual HonkDefinition Definition => myDefinition;
 }

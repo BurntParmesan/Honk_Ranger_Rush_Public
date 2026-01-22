@@ -64,6 +64,7 @@
 using InstanceTools;
 using ItemsGeneric;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -79,7 +80,7 @@ public class InventorySlot
     [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
     public int maxStack = 1;
     [SerializeField]
-    public int stackSize { get { return itemInstances.Count; } }
+    [Newtonsoft.Json.JsonIgnore] public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
     public InventorySlot(HonkInstance myOwner, int maxstack = 1)
     {
@@ -266,11 +267,11 @@ public class InventorySlot
 [System.Serializable]
 public class Inventory
 {
-    private int inventorySize;
-    public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
-    [SerializeField] public HonkInstance owner;
-    private List<InventorySlot> inventorySlots = new List<InventorySlot>();
-    [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
+    [Newtonsoft.Json.JsonProperty] private int inventorySize;
+    [Newtonsoft.Json.JsonIgnore]public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonProperty] private List<InventorySlot> inventorySlots = new List<InventorySlot>();
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
 
     //Default constructor for an inventory slot
     public Inventory(int inventorysize = 8)
@@ -329,3 +330,35 @@ public class Inventory
         }
     }
 }
+
+//public class InventoryJsonConverter : JsonConverter
+//{
+//    public override bool CanConvert(Type objectType)
+//    {
+//        return objectType == typeof(Inventory);
+//    }
+
+//    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+//    {
+//        if (objectType == typeof(ItemInstance))
+//        {
+//            //read all, set size.
+//            Inventory i = serializer.Deserialize<Inventory>(reader);
+//            if(i != null)
+//            {
+//                i.InventorySize = 
+//            }
+        
+//        else
+//        {
+//            throw new JsonSerializationException("Object is not of type Inventory");
+//        }
+//    }
+
+//    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+//    {
+//        var item = (ItemInstance)value;
+//        var assetPath = AssetDatabase.GetAssetPath(item.myDefinition);
+//        writer.WriteValue(assetPath);
+//    }
+//}

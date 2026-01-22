@@ -18,8 +18,10 @@ using NUnit.Framework;
 using StatList;
 using UnityEngine;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [CreateAssetMenu(fileName = "Enemy Definition", menuName = "Game Data/Entity Definitions/Enemy")]
+[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
 public class EnemyDefinition : HonkDefinition
 {
     public List<WeaponDefinition> attacks;
