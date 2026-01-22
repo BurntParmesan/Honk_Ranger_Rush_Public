@@ -1669,6 +1669,92 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 10
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &732574034750721422
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 843326180231864401}
+    m_Modifications:
+    - target: {fileID: 224773621617091324, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 910136135892009640, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1218068887035373294, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.6673002
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1757856907583862377, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4610787090380462720, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_Name
+      value: TempEndLevelBillboard
+      objectReference: {fileID: 0}
+    - target: {fileID: 7292157837568210781, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+      propertyPath: m_TagString
+      value: ExitLevelObj
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+--- !u!4 &1842295437282490102 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1421877186347301752, guid: 1b9505a797895bf4492e3b0553fcb455, type: 3}
+  m_PrefabInstance: {fileID: 732574034750721422}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6403254289379790510
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1756,6 +1842,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6010323533886615295, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1842295437282490102}
     - targetCorrespondingSourceObject: {fileID: 9211758991138586922, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 847333586867380862}
