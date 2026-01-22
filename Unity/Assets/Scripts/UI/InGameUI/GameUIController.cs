@@ -284,10 +284,11 @@ public class GameUIController : MonoBehaviour
             //Side menu, and related pages
             SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
             SideMenuTabs = SideMenu.Q("Tabs");
-            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { OnInventoryTabClicked(); });
+            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { 
+                OnInventoryTabClicked(); });
             SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
-            SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
+            //SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
             InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
             InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
             ItemDescriptionContainer = SideMenu.Q("InventoryPage").Q("ItemDescriptionPanel");
@@ -295,8 +296,8 @@ public class GameUIController : MonoBehaviour
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
-            TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
-            TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
+            //TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
+            //TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -358,7 +359,7 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideStatusPage();
                     HidePausePage();
-                    HideTasksPage();
+                    //HideTasksPage();
                 }
             }
             CheckIfShouldBePaused();
@@ -385,37 +386,37 @@ public class GameUIController : MonoBehaviour
                 //hide others here;
                 HideInventoryPage();
                 HidePausePage();
-                HideTasksPage();
+                //HideTasksPage();
             }
         }
         CheckIfShouldBePaused();
     }
 
     // Ver. 0.35: Tasks Tab
-    public void OnTasksTabClicked()
-    {
-        if (!IsInventoryOpen)
-        {
-            OpenSideMenu();
-            ShowTasksPage(500);
-        }
-        else
-        {
-            if (ActivePage == SideMenuPages.Tasks)
-            {
-                HideTasksPage();
-                CloseSideMenu();
-            }
-            else
-            {
-                ShowTasksPage();
-                HideInventoryPage();
-                HidePausePage();
-                HideStatusPage();
-            }
-        }
-        CheckIfShouldBePaused();
-    }
+    //public void OnTasksTabClicked()
+    //{
+    //    if (!IsInventoryOpen)
+    //    {
+    //        OpenSideMenu();
+    //        ShowTasksPage(500);
+    //    }
+    //    else
+    //    {
+    //        if (ActivePage == SideMenuPages.Tasks)
+    //        {
+    //            HideTasksPage();
+    //            CloseSideMenu();
+    //        }
+    //        else
+    //        {
+    //            ShowTasksPage();
+    //            HideInventoryPage();
+    //            HidePausePage();
+    //            HideStatusPage();
+    //        }
+    //    }
+    //    CheckIfShouldBePaused();
+    //}
 
     public void OnPauseTabClicked()
     {
@@ -444,7 +445,7 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideInventoryPage();
                     HideStatusPage();
-                    HideTasksPage();
+                    //HideTasksPage();
                 }
             }
         }
@@ -710,7 +711,6 @@ public class GameUIController : MonoBehaviour
         InventoryPageRight.RemoveFromClassList("PageActive");
         InventoryPageRight.AddToClassList("PageInactive");
         BuildAbilitySlots();
-
     }
 
 
@@ -773,33 +773,33 @@ public class GameUIController : MonoBehaviour
         PausePageRight.AddToClassList("PageInactive");
     }
 
-    public void ShowTasksPage(long delayTime = 0)
-    {
-        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabInactive");
-        SideMenuTabs.Q("TasksTab").AddToClassList("TabActive");
-        TasksPageLeft.schedule.Execute(() =>
-        {
-            TasksPageLeft.RemoveFromClassList("PageInactive");
-            TasksPageLeft.AddToClassList("PageActive");
-        }).ExecuteLater(delayTime);
-        TasksPageRight.schedule.Execute(() =>
-        {
-            TasksPageRight.RemoveFromClassList("PageInactive");
-            TasksPageRight.AddToClassList("PageActive");
-        }).ExecuteLater(delayTime / 2);
+    //public void ShowTasksPage(long delayTime = 0)
+    //{
+    //    SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabInactive");
+    //    SideMenuTabs.Q("TasksTab").AddToClassList("TabActive");
+    //    TasksPageLeft.schedule.Execute(() =>
+    //    {
+    //        TasksPageLeft.RemoveFromClassList("PageInactive");
+    //        TasksPageLeft.AddToClassList("PageActive");
+    //    }).ExecuteLater(delayTime);
+    //    TasksPageRight.schedule.Execute(() =>
+    //    {
+    //        TasksPageRight.RemoveFromClassList("PageInactive");
+    //        TasksPageRight.AddToClassList("PageActive");
+    //    }).ExecuteLater(delayTime / 2);
 
-        ActivePage = SideMenuPages.Tasks;
-    }
+    //    ActivePage = SideMenuPages.Tasks;
+    //}
 
-    public void HideTasksPage()
-    {
-        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabActive");
-        SideMenuTabs.Q("TasksTab").AddToClassList("TabInactive");
-        TasksPageLeft.RemoveFromClassList("PageActive");
-        TasksPageLeft.AddToClassList("PageInactive");
-        TasksPageRight.RemoveFromClassList("PageActive");
-        TasksPageRight.AddToClassList("PageInactive");
-    }
+    //public void HideTasksPage()
+    //{
+    //    SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabActive");
+    //    SideMenuTabs.Q("TasksTab").AddToClassList("TabInactive");
+    //    TasksPageLeft.RemoveFromClassList("PageActive");
+    //    TasksPageLeft.AddToClassList("PageInactive");
+    //    TasksPageRight.RemoveFromClassList("PageActive");
+    //    TasksPageRight.AddToClassList("PageInactive");
+    //}
 
     void OpenSideMenu()
     {
@@ -1094,9 +1094,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnInventoryTabClicked();
                             break;
-                        case SideMenuPages.Tasks:
-                            OnTasksTabClicked(); 
-                            break;
+                        //case SideMenuPages.Tasks:
+                        //    OnTasksTabClicked(); 
+                        //    break;
                     }
                 } else if(direction > 0.0f)
                 {
@@ -1111,9 +1111,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnPauseTabClicked();
                             break;
-                        case SideMenuPages.Tasks:
-                            OnTasksTabClicked();
-                            break;
+                        //case SideMenuPages.Tasks:
+                        //    OnTasksTabClicked();
+                        //    break;
                     }
                 }
             }
