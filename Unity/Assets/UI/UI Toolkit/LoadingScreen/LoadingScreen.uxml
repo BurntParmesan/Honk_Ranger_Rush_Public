@@ -22,5 +22,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label text="Loading..." name="LoadingText" style="color: rgb(255, 255, 255); align-self: center; align-items: center; align-content: center; justify-content: flex-start; font-size: 60px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; position: absolute; bottom: auto; top: 116px;" />
+        <ui:VisualElement name="ControlGlyph" style="flex-grow: 1; flex-direction: column; align-items: center; justify-content: center; align-self: center; position: absolute; background-image: url(&quot;project://database/Assets/Scripts/UI/KeybindGlyphs/KeybindGlyphSprites.png?fileID=-1192973421&amp;guid=65f23fd8556b2404596e81b5d76e9dc6&amp;type=3#buttonB&quot;); top: 70%; width: 5%; height: 10%; right: 22px;" />
     </ui:VisualElement>
 </ui:UXML>

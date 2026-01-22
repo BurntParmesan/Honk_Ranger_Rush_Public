@@ -29,6 +29,7 @@ public class LoadingScreenController : MonoBehaviour
     private VisualElement LoadingBarMask;
     private VisualElement ComicImage;
     private VisualElement[] ComicPanels = new VisualElement[4];
+    private VisualElement ComicPromptLabel;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -45,6 +46,7 @@ public class LoadingScreenController : MonoBehaviour
             ComicPanels[1] = LoadingBarUI.rootVisualElement.Q("ComicTopRight");
             ComicPanels[2] = LoadingBarUI.rootVisualElement.Q("ComicBottomLeft");
             ComicPanels[3] = LoadingBarUI.rootVisualElement.Q("ComicBottomRight");
+            ComicPromptLabel = LoadingBarUI.rootVisualElement.Q("ControlGlyph");
             if (comicManager != null) { comicManager.ResetComic(); }
         }
     }
@@ -57,6 +59,14 @@ public class LoadingScreenController : MonoBehaviour
     void Update()
     {
         UpdateLoadingScreenComic();
+        if (GameManager.Instance != null && comicManager.shouldAdvanceToLevel && interaction.WasPressedThisFrame())
+        {
+            GameManager.Instance.OnSceneLoaded();
+        }
+        if (ComicPromptLabel != null)
+        {
+            ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(false));
+        }
     }
 
     private void UpdateLoadingScreenComic()

@@ -171,6 +171,7 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
+    public ComicCutsceneManager comicManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassDefinition currentPlayerClass;
 
@@ -253,6 +254,7 @@ public class GameManager : MonoBehaviour
         
 
         audioManager = GetComponent<AudioManager>();
+        comicManager = GetComponent<ComicCutsceneManager>();
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
         {
@@ -301,7 +303,6 @@ public class GameManager : MonoBehaviour
 
     private void SetupComic(EBiome biome)
     {
-        ComicCutsceneManager comicManager = GetComponent<ComicCutsceneManager>();
         switch (biome)
         {
             case EBiome.Forest:
@@ -366,14 +367,20 @@ public class GameManager : MonoBehaviour
         }
         yield return new WaitForSeconds(1);
 
-        OnSceneLoaded();
+        //OnSceneLoaded();
+        comicManager.levelFinishedLoading = true;
+        if (sceneToLoad == HonkScene.EHonkScene.Menu)
+        {
+            OnSceneLoaded();
+            comicManager.ResetAllComics();
+        }
     }
 
     public void OnSceneLoaded()
     {
-        ComicCutsceneManager comicManager = GetComponent<ComicCutsceneManager>();
         Debug.Log("OnSceneLoadedCalled");
         comicManager.SetBiomeComicVisible(false);
+        comicManager.ResetComic();
         //perform actions here to clean up loading screen
         LoadingScreen.SetActive(false);
         

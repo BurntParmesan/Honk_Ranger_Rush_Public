@@ -2,6 +2,8 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 // File Created: 01/16/2026
@@ -25,6 +27,11 @@ public class ComicCutsceneManager : MonoBehaviour
 {
     public static ComicCutsceneManager ComicInstance { get; private set; }
 
+    private InputAction advancePanel;
+
+    [SerializeField] private Sprite advancePanelSpriteKeyboard;
+    [SerializeField] private Sprite advancePanelSpriteController;
+
     [SerializeField] private List<Texture2D> introImageList;
     [SerializeField] private List<Texture2D> forestImageList;
     [SerializeField] private List<Texture2D> tundraImageList;
@@ -35,11 +42,19 @@ public class ComicCutsceneManager : MonoBehaviour
     public int currentImageIndex { get; private set; }
     public float[] imageOpacities { get; private set; } = { 0, 0, 0, 0};
     public bool shouldImageBeLoaded { get; private set; } = true;
+    public bool shouldAdvanceToLevel = false;
+    public bool levelFinishedLoading = false;
+    public bool comicCompleted = false;
     
     void Start()
     {
         UpdateCutsceneType(ECutsceneType.Intro);
+        advancePanel = InputSystem.actions["Attack"];
+    }
 
+    void Update()
+    {
+        if (levelFinishedLoading && comicCompleted) { shouldAdvanceToLevel = true; } else { shouldAdvanceToLevel = false; }
     }
 
     public void UpdateCutsceneType(ECutsceneType newCutsceneType)
@@ -75,7 +90,11 @@ public class ComicCutsceneManager : MonoBehaviour
     public void AdvancePage()
     {
         currentImageIndex++;
-        if (currentImageIndex >= currentImageList.Count) { currentImageIndex = 0; }
+        if (currentImageIndex >= currentImageList.Count) 
+        { 
+            currentImageIndex = 0;
+            comicCompleted = true;
+        }
         currentImage = currentImageList[currentImageIndex];
     }
 
@@ -83,8 +102,19 @@ public class ComicCutsceneManager : MonoBehaviour
     {
         currentImageIndex = 0;
         currentImage = currentImageList[currentImageIndex];
+        levelFinishedLoading = false;
     }
 
+    public void ResetAllComics()
+    {
+        ResetComic();
+        comicCompleted = false;
+        for (int i = 0; i < imageOpacities.Length; i++)
+        {
+            imageOpacities[i] = 0;
+        }
+        SetBiomeComicVisible(true);
+    }
     public void SetBiomeComicVisible(bool visible)
     {
         shouldImageBeLoaded = visible;
@@ -93,5 +123,17 @@ public class ComicCutsceneManager : MonoBehaviour
     public float AnimateImageOpacity(int panelIndex)
     {
         return imageOpacities[panelIndex] = Mathf.Lerp(imageOpacities[panelIndex], 1, Time.deltaTime);
+    }
+
+    public Sprite GetPanelAdvanceGlyph(bool isController)
+    {
+        if (isController)
+        {
+            return advancePanelSpriteController;
+        }
+        else
+        {
+            return advancePanelSpriteKeyboard;
+        }
     }
 }
