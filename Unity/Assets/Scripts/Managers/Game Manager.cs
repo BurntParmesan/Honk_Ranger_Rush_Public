@@ -148,8 +148,13 @@ using System.Linq;
 // Ver 0.27: 03/12/2025: Felix Turgeon
 // + added call to setBrightness in reload game settings
 
-//Ver. 0.28: 19/01/2026: Patrick McLaren
+// Ver 0.28: 16/01/2026: Daniel Azevedo
+// + Added a zoom level to GM so zoom is persistent between levels
+// + Added a tutorial check to stop rerendering tutorials
+
+//Ver. 0.29: 19/01/2026: Patrick McLaren
 // + Added functionality to handle the comic panels in loading screens
+
 
 //Enum which tracks the game state
 public enum EGameState
@@ -187,13 +192,17 @@ public class GameManager : MonoBehaviour
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool disableTutorials;
+    public bool enableTutorials = true;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
     public GameObject LoadingScreenPrefab;
     GameObject LoadingScreen;
+
+    //Camera
+    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
+    private float zoomLevel = 0.0f;
 
     //for the Overworld Map and the biome to load
 
@@ -239,6 +248,9 @@ public class GameManager : MonoBehaviour
 
         //shouldn't be paused, but you never know
         UnpauseGame();
+
+        //Reset Tutorials
+        
 
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist

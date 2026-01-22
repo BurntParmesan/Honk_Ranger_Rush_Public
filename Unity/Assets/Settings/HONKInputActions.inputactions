@@ -122,6 +122,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "DEBUG_EDITOR_BUFF",
+                    "type": "Button",
+                    "id": "a1fd59c1-387b-4be3-9d10-8e1bde59546a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -216,7 +225,7 @@
                 {
                     "name": "",
                     "id": "74003e12-f235-4398-bc78-60d645329132",
-                    "path": "<Mouse>/rightButton",
+                    "path": "",
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
@@ -227,7 +236,7 @@
                 {
                     "name": "",
                     "id": "8914bf50-d326-4a41-ae85-0e8bfa4eae15",
-                    "path": "<Gamepad>/rightTrigger",
+                    "path": "",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Controller",
@@ -392,7 +401,7 @@
                 {
                     "name": "Modifier",
                     "id": "1dcc8862-16fa-4e19-9791-76627ba49c08",
-                    "path": "<Mouse>/middleButton",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
@@ -446,6 +455,17 @@
                 },
                 {
                     "name": "",
+                    "id": "90294348-0ba9-4080-8f41-d0d54d540ca7",
+                    "path": "<Gamepad>/rightStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "CameraZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "6999bd96-203a-436f-b96c-7088f16d7adf",
                     "path": "<Keyboard>/1",
                     "interactions": "",
@@ -496,6 +516,28 @@
                     "processors": "",
                     "groups": ";Controller",
                     "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "34816688-e925-4a02-bada-8cf0d842df3d",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2416b61d-18dc-4a13-aff2-5f601265555a",
+                    "path": "<Gamepad>/leftStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "DEBUG_EDITOR_BUFF",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
