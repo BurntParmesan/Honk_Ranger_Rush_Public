@@ -1,19 +1,11 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using PrimordialInterfaces;
 using SavingInterfaces;
 using System;
-using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Threading;
-using Unity.Jobs;
-using Unity.VisualScripting;
-using Unity.VisualScripting.FullSerializer;
 using UnityEditor;
-using UnityEditor.SearchService;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
@@ -233,7 +225,6 @@ public class SaveManager : MonoBehaviour
     }
 }
 
-
 //converts scriptable objects to and from an asset reference path
 public class ScriptableObjectAssetReferenceJsonConverter : JsonConverter
 {
@@ -247,7 +238,7 @@ public class ScriptableObjectAssetReferenceJsonConverter : JsonConverter
         if (objectType.IsSubclassOf(typeof(ScriptableObject)))
         {
             string value = reader.Value as string;
-            return AssetDatabase.LoadAssetAtPath(value,objectType);
+            return Resources.Load(value,objectType);
         }
         else
         {

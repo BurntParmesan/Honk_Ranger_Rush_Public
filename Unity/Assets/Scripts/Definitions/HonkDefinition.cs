@@ -16,6 +16,7 @@
 #nullable enable
 using Newtonsoft.Json;
 using StatList;
+using UnityEditor;
 using UnityEngine;
 [System.Serializable]
 [CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
@@ -26,4 +27,5 @@ public class HonkDefinition : ScriptableObject
     public Sprite? icon;
     public GameObject? prefab;
     public EntityStats defaultStats;
+    public GUID ID = new GUID();
 }

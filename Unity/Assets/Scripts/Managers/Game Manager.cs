@@ -287,7 +287,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false)
     {
-
+        Application.backgroundLoadingPriority = ThreadPriority.Low;
         Debug.Log("LoadSceneAsync Called");
         yield return new WaitForSeconds(1);
 
