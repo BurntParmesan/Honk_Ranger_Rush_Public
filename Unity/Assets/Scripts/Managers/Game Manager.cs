@@ -155,6 +155,8 @@ using System.Linq;
 //Ver. 0.29: 19/01/2026: Patrick McLaren
 // + Added functionality to handle the comic panels in loading screens
 
+//Ver. 1.0.0: 23/01/2026: Patrick McLaren
+// + Fixed bug where the player could move during the loading screen transition
 
 //Enum which tracks the game state
 public enum EGameState

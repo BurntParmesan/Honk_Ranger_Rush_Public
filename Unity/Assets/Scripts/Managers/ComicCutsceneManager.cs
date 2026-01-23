@@ -14,6 +14,10 @@ using UnityEngine.UI;
 // Author: Patrick McLaren
 // + Added code to unload the comic panels once they have already been seen.
 
+// Ver 1.0.0: 23/01/2026
+// Author: Patrick McLaren
+// + Cleaned up redundant and useless code
+
 public enum ECutsceneType
 {
     Null,

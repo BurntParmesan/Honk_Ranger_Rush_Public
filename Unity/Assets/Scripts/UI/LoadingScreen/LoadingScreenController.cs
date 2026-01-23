@@ -20,6 +20,10 @@ using UnityEngine.InputSystem;
 // + Comics now fade in instead of just appearing
 // + Cleaned up and simplified code, making the panels an array instead of four seperate variables
 
+// Version 1.0.0: 23/01/2026
+// Author: Patrick McLaren
+// + Loading screen now auto-loads if there is no comic to display
+
 public class LoadingScreenController : MonoBehaviour
 {
     private ComicCutsceneManager comicManager;
