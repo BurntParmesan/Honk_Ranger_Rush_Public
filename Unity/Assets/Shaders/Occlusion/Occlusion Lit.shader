@@ -82,7 +82,7 @@ Shader "Custom/Occlusion Lit"
         // material work with both Universal Render Pipeline and Builtin Unity Pipeline
         Tags
         {
-            "RenderType" = "Transparent" //Transparent so that we can make it see through
+            "RenderType" = "Opaque" //Transparent so that we can make it see through
             "RenderPipeline" = "UniversalPipeline" //Used only in URP
             "UniversalMaterialType" = "Lit"
             "IgnoreProjector" = "True"
@@ -180,6 +180,67 @@ Shader "Custom/Occlusion Lit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+
+ 
+
+
+            // #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            // #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            //         float4 _Color;
+
+            // struct v2f
+            // {
+            //     float4 col  : COLOR;
+            // };
+            
+            // struct Varyings
+            // {
+
+            // }
+
+
+            // Varyings vert (Attributes IN)
+            // {
+
+            // }
+
+            // half4 frag(Varyings IN): COLOR
+            // {
+            //     _BaseColor = (1,0,0,1);
+            //     return _BaseColor;
+            //     //_Color = (0,0,1,1);
+            // }
+
+            // half DitheredAlpha(half albedoAlpha, half4 color, half cutoff, half transparency, half ditherSize, float4 positionCS)
+            // {
+            //     #if !defined(_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A) && !defined(_GLOSSINESS_FROM_BASE_ALPHA)
+            //       half alpha = albedoAlpha * transparency;
+            //     #else
+            //       half alpha = transparency;
+            //     #endif
+
+            //     #if defined(_ALPHATEST_ON)
+            //     float DITHER_THRESHOLDS[16] =
+            //     {
+            //         1.0 / 17.0,  9.0 / 17.0,  3.0 / 17.0, 11.0 / 17.0,
+            //         13.0 / 17.0,  5.0 / 17.0, 15.0 / 17.0,  7.0 / 17.0,
+            //         4.0 / 17.0, 12.0 / 17.0,  2.0 / 17.0, 10.0 / 17.0,
+            //         16.0 / 17.0,  8.0 / 17.0, 14.0 / 17.0,  6.0 / 17.0
+            //     };
+               
+            //     float2 uv = positionCS.xy / _ScaledScreenParams.xy;
+            //     uv *= _ScreenParams.xy;   
+            //     uint index = (uint(uv.x) % 4) * 4 + uint(uv.y) % 4;
+            //     // Returns > 0 if not clipped, < 0 if clipped based
+            //     // on the dither
+            //     clip(alpha - DITHER_THRESHOLDS[index]);
+            //         #endif
+            
+            //         return alpha;
+            //  }
+            // Useful code : https://discussions.unity.com/t/custom-dither-transparency-shader/857090/2
             ENDHLSL
         }
 
