@@ -82,7 +82,7 @@ Shader "Custom/Occlusion Lit"
         // material work with both Universal Render Pipeline and Builtin Unity Pipeline
         Tags
         {
-            "RenderType" = "Opaque" //Specify if Opaque or Transparent
+            "RenderType" = "Transparent" //Transparent so that we can make it see through
             "RenderPipeline" = "UniversalPipeline" //Used only in URP
             "UniversalMaterialType" = "Lit"
             "IgnoreProjector" = "True"
