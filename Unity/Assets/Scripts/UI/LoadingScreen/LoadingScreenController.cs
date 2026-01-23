@@ -59,10 +59,6 @@ public class LoadingScreenController : MonoBehaviour
     void Update()
     {
         UpdateLoadingScreenComic();
-        if (GameManager.Instance != null && comicManager.shouldAdvanceToLevel && interaction.WasPressedThisFrame())
-        {
-            GameManager.Instance.OnSceneLoaded();
-        }
         if (ComicPromptLabel != null)
         {
             ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(false));
@@ -99,6 +95,10 @@ public class LoadingScreenController : MonoBehaviour
         if (interaction.WasPressedThisFrame() && comicManager.shouldImageBeLoaded)
         {
             comicManager.AdvancePage();
+            if (GameManager.Instance != null && comicManager.shouldAdvanceToLevel)
+            {
+                GameManager.Instance.OnSceneLoaded();
+            }
         }
     }
 

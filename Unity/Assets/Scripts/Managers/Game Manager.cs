@@ -369,10 +369,14 @@ public class GameManager : MonoBehaviour
 
         //OnSceneLoaded();
         comicManager.levelFinishedLoading = true;
-        if (sceneToLoad == HonkScene.EHonkScene.Menu)
+        // auto loads the level if there's no comic to load
+        if (sceneToLoad == HonkScene.EHonkScene.Menu || !comicManager.shouldImageBeLoaded)
         {
             OnSceneLoaded();
-            comicManager.ResetAllComics();
+            if (sceneToLoad == HonkScene.EHonkScene.Menu)
+            {
+                comicManager.ResetAllComics();
+            }
         }
     }
 

@@ -96,6 +96,7 @@ public class ComicCutsceneManager : MonoBehaviour
             comicCompleted = true;
         }
         currentImage = currentImageList[currentImageIndex];
+        if (levelFinishedLoading && comicCompleted) { shouldAdvanceToLevel = true; } else { shouldAdvanceToLevel = false; }
     }
 
     public void ResetComic()
