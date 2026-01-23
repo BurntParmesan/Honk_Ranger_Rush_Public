@@ -1,3 +1,4 @@
+using AudioEnums;
 using ItemsGeneric;
 using PrimordialInterfaces;
 using System.Security.Cryptography;
@@ -391,6 +392,8 @@ public class WeaponInstance : ItemInstance
         Vector3 projectileDirection = honkObject.transform.forward;
 
         firedProjectile.Init(this, (projectileDirection + new Vector3 (0, myDefinition.firingAngle,0)) * myDefinition.projectileSpeed);
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
     }
 
     /* Drop this item into the world */

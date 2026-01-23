@@ -38,7 +38,7 @@ MonoBehaviour:
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.25, y: 0.25, z: 0.25}
-  attackDamage: 100
+  attackDamage: 1000
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 1
@@ -48,5 +48,5 @@ MonoBehaviour:
   canBeBlocked: 0
   interuptsAnimations: 0
   projectilePrefab: {fileID: 8231340464075647533, guid: 4da3641f624129f4c9e47c9f9cf7af05, type: 3}
-  projectileSpeed: 12
-  firingAngle: 1
+  projectileSpeed: 25
+  firingAngle: 0.75

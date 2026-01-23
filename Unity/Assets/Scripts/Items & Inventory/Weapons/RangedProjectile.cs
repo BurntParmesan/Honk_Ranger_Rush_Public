@@ -40,6 +40,7 @@ public class RangedProjectile : MonoBehaviour
     [Header("Projectile Configuration")]
     public float projectileLifespan;
     public float gravityAmount = -9.8f;
+    public GameObject hitParticle;
 
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
@@ -65,6 +66,14 @@ public class RangedProjectile : MonoBehaviour
         Destroy(this.gameObject, projectileLifespan);
     }
 
+    public void Update()
+    {
+        //Rotate the projectile towards the direction vector
+        Vector3 headingDirection = (transform.position - previousPosition).normalized;
+        Quaternion headingChange = Quaternion.FromToRotation(transform.forward, headingDirection);
+        transform.localRotation = Quaternion.Lerp(transform.localRotation, transform.localRotation * headingChange, Time.deltaTime * 3);
+    }
+
     /* Update the projectile
      * -Move the projectile each frame, locked to deltaTime
      * -Destroy the projectile if it exceeds its range          */
@@ -74,11 +83,6 @@ public class RangedProjectile : MonoBehaviour
         myVelocity.y += gravityAmount;
         transform.position += myVelocity * Time.fixedDeltaTime;
 
-        //Rotate the projectile towards the direction vector
-        
-        Vector3 headingDirection = (transform.position - previousPosition).normalized;
-        Quaternion headingChange = Quaternion.FromToRotation(transform.forward, headingDirection);
-        transform.localRotation *= headingChange;
         /*
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
@@ -108,8 +112,9 @@ public class RangedProjectile : MonoBehaviour
                 return;
 
             hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+            Instantiate(hitParticle, transform.position, transform.rotation);
         }
 
-        //DestroyProjectile();
+        DestroyProjectile();
     }
 }
