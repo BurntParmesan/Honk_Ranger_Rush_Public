@@ -347,8 +347,8 @@ public class WeaponInstance : ItemInstance
                 (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
 
-            //Check for the attack
-            hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
+        //Check for the attack
+        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
 
         //Draw debug if needed
         if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
@@ -388,7 +388,9 @@ public class WeaponInstance : ItemInstance
             (honkObject as WeaponObject).firePosition.rotation
         ).GetComponent<RangedProjectile>();
 
-        firedProjectile.Init(this, (Vector3.right + weaponHolder.honkObject.transform.rotation.eulerAngles * myDefinition.projectileSpeed));
+        Vector3 projectileDirection = honkObject.transform.forward;//Quaternion.AngleAxis(honkObject.transform.rotation.y, Vector3.up) * Vector3.right;
+
+        firedProjectile.Init(this, (projectileDirection + new Vector3 (0, myDefinition.firingAngle,0)) * myDefinition.projectileSpeed);
     }
 
     /* Drop this item into the world */

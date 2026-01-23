@@ -36,44 +36,26 @@ using Unity.VisualScripting;
 
 public class RangedProjectile : MonoBehaviour
 {
-    protected enum EProjectileMode
-    {
-        None,
-        Straight,
-        Arc
-    }
-
     //                  Projectile Configuration                //
     [Header("Projectile Configuration")]
     public float projectileLifespan;
     public float gravityAmount = -9.8f;
-    EProjectileMode projectileMode;
 
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
     //                      Runtime Variables                   //
     WeaponInstance originWeapon;
     float speedPerTick;
-    Vector3 myVelocity;
+    public Vector3 myVelocity;
 
 
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
     * -Destroy the projectile if it exceeds its range          */
-    public void Init(WeaponInstance weapon, Vector3 velocity = default(Vector3))
+    public void Init(WeaponInstance weapon, Vector3 velocity)
     {
         originWeapon = weapon;
         speedPerTick = originWeapon.myDefinition.projectileSpeed;
-
-        if (velocity == default(Vector3))
-        { 
-            velocity = new Vector3(0, 0, 0);
-            projectileMode = EProjectileMode.Straight;
-        }
-        else
-        {
-            projectileMode = EProjectileMode.Arc;
-        }
 
         myVelocity = velocity;
 
@@ -85,26 +67,12 @@ public class RangedProjectile : MonoBehaviour
      * -Destroy the projectile if it exceeds its range          */
     void FixedUpdate()
     {
-        /*
-        switch (projectileMode)
-        {
-            case EProjectileMode.Straight:
-                transform.Translate(Vector3.forward * Time.deltaTime * speedPerTick);
-                break;
-            case EProjectileMode.Arc:
-                transform.position += myVelocity * speedPerTick * Time.fixedDeltaTime;
-                myVelocity.y += gravityAmount;
-                break;
-            case EProjectileMode.None:
-            default:
-                break;
-        }
-        */
-
         transform.position += myVelocity * Time.fixedDeltaTime;
 
+        /*
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
+        */
     }
 
     /* Utility function to destroy this projectile
