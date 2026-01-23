@@ -46,7 +46,9 @@ public class RangedProjectile : MonoBehaviour
     //                      Runtime Variables                   //
     WeaponInstance originWeapon;
     float speedPerTick;
-    public Vector3 myVelocity;
+    Vector3 myVelocity;
+
+    Vector3 previousPosition;
 
 
     /* Initialize the projectile using the data from the weapon which fired it
@@ -58,6 +60,7 @@ public class RangedProjectile : MonoBehaviour
         speedPerTick = originWeapon.myDefinition.projectileSpeed;
 
         myVelocity = velocity;
+        previousPosition = transform.position;
 
         Destroy(this.gameObject, projectileLifespan);
     }
@@ -67,12 +70,21 @@ public class RangedProjectile : MonoBehaviour
      * -Destroy the projectile if it exceeds its range          */
     void FixedUpdate()
     {
+        //Apply gravity and move the projectile in the direction in which it travels
+        myVelocity.y += gravityAmount;
         transform.position += myVelocity * Time.fixedDeltaTime;
 
+        //Rotate the projectile towards the direction vector
+        
+        Vector3 headingDirection = (transform.position - previousPosition).normalized;
+        Quaternion headingChange = Quaternion.FromToRotation(transform.forward, headingDirection);
+        transform.localRotation *= headingChange;
         /*
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
         */
+
+        previousPosition = transform.position;
     }
 
     /* Utility function to destroy this projectile

@@ -388,7 +388,7 @@ public class WeaponInstance : ItemInstance
             (honkObject as WeaponObject).firePosition.rotation
         ).GetComponent<RangedProjectile>();
 
-        Vector3 projectileDirection = honkObject.transform.forward;//Quaternion.AngleAxis(honkObject.transform.rotation.y, Vector3.up) * Vector3.right;
+        Vector3 projectileDirection = honkObject.transform.forward;
 
         firedProjectile.Init(this, (projectileDirection + new Vector3 (0, myDefinition.firingAngle,0)) * myDefinition.projectileSpeed);
     }

@@ -303,7 +303,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   projectileLifespan: 20
-  gravityAmount: 0.098
+  gravityAmount: -0.98
+  myVelocity: {x: 0, y: 0, z: 0}
 --- !u!65 &-8477674282571976973
 BoxCollider:
   m_ObjectHideFlags: 0
