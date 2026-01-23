@@ -63,9 +63,13 @@ public class LoadingScreenController : MonoBehaviour
     void Update()
     {
         UpdateLoadingScreenComic();
-        if (ComicPromptLabel != null && comicManager.shouldImageBeLoaded)
+        if (GameManager.Instance.GetPlayer == null)
         {
-            ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(false));
+            ComicPromptLabel.style.backgroundImage = null;
+        }
+        else if (ComicPromptLabel != null && comicManager.shouldImageBeLoaded)
+        {
+            ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(GameManager.Instance.GetPlayer.controllerType == PlayerObject.ControllerType.KeyboardMouse));
         }
     }
 

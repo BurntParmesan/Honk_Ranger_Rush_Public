@@ -119,6 +119,7 @@ public class ComicCutsceneManager : MonoBehaviour
             imageOpacities[i] = 0;
         }
         SetBiomeComicVisible(true);
+        UpdateCutsceneType(ECutsceneType.Intro);
     }
     public void SetBiomeComicVisible(bool visible)
     {
