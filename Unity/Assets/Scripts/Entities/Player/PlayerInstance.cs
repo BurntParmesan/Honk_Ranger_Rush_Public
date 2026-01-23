@@ -80,7 +80,12 @@
 // +Updated ApplyDifficultyModifiers to apply to more stats
 // Ver 0.1.9: 24/11/2025: Michael Vogl
 // - Removed references to primary equipped and secondary equipped
+//
+// Ver 0.1.10: 19/01/2026: Felix Turgeon
+// +Expanded class to work with ISavable interface
 
+// Ver 0.1.11: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
 using UnityEngine;
 using System;
 using SavingInterfaces;

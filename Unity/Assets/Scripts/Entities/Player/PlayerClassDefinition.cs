@@ -24,12 +24,20 @@
 // + Added baseMaterial, classMaterial and skinMaterial to PlayerClassDefinition
 // + Renamed PlayerClassScriptableObject to PlayerClassDefinition
 
+// Ver 0.0.7: 20/01/2026: Felix Turgeon
+// +Added JsonConverter attrtibute
+
+// Ver 0.0.8: 22/01/2026: Felix Turgeon
+// +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
+// +Now inherits from IdentifiableScriptableObject
+
 using Newtonsoft.Json;
 using StatList;
+using System;
 using UnityEngine;
-[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
-public class PlayerClassDefinition : ScriptableObject
+public class PlayerClassDefinition : IdentifiableScriptableObject
 {
     [Header("Class Configuration")]
     public string className;

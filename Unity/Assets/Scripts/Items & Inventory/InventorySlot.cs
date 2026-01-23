@@ -59,7 +59,15 @@
 //
 // Ver 0.13: 04/12/2025: Thomas Rozon
 // + Set isDropped when item is dropped
-
+//
+// Ver 0.14: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+//
+// Ver 0.15: 21/01/2026: Felix Turgeon
+// +added JsonProperty and JsonIgnore attributes
+//
+// Ver 0.16: 22/01/2026: Felix Turgeon
+// +added check on init to prevent creating extra inventory slots
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
@@ -282,10 +290,18 @@ public class Inventory
     //Initializes the inventory slots
     public void Init(HonkInstance owner)
     {
-        for (int x = 0; x < inventorySize; x++)
+
+        foreach(InventorySlot i in inventorySlots)
+        {
+            i.owner = owner;
+        }
+        int toMake = inventorySize - inventorySlots.Count;
+        //substract already created slots created by loading save data
+        for (int x = 0; x < toMake; x++)
         {
             inventorySlots.Add(new InventorySlot(owner));
         }
+
     }
 
     //Looks for the first free slot and stores an item in it. If there's no space, returns false
@@ -330,35 +346,3 @@ public class Inventory
         }
     }
 }
-
-//public class InventoryJsonConverter : JsonConverter
-//{
-//    public override bool CanConvert(Type objectType)
-//    {
-//        return objectType == typeof(Inventory);
-//    }
-
-//    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
-//    {
-//        if (objectType == typeof(ItemInstance))
-//        {
-//            //read all, set size.
-//            Inventory i = serializer.Deserialize<Inventory>(reader);
-//            if(i != null)
-//            {
-//                i.InventorySize = 
-//            }
-        
-//        else
-//        {
-//            throw new JsonSerializationException("Object is not of type Inventory");
-//        }
-//    }
-
-//    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
-//    {
-//        var item = (ItemInstance)value;
-//        var assetPath = AssetDatabase.GetAssetPath(item.myDefinition);
-//        writer.WriteValue(assetPath);
-//    }
-//}

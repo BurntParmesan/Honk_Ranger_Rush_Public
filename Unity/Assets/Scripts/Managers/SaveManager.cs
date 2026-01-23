@@ -1,10 +1,31 @@
+// File Created: 16/01/2026
+// Author: Felix Turgeon
+// A manager that handles saving and loading to a JSON database
+//
+// Ver. 0.01: 17/01/2026: Felix Turgeon
+// +Basic saving and loading functionality completed 
+//
+// Ver. 0.02: 18/01/2026: Felix Turgeon
+// +Expanded to work with Scriptable objects 
+//
+// Ver. 0.03: 19/01/2026: Felix Turgeon
+// +Expanded to work with ISavable interface
+//
+// Ver. 0.04: 20/01/2026: Felix Turgeon
+// +Added ResetSaveFile function
+//
+// Ver. 0.04: 21/01/2026: Felix Turgeon
+// +cleaned up serializer creation
+//
+// Ver. 0.05: 22/01/2026: Felix Turgeon
+// +Replaced SerializedObject converter with IdentifiableScriptableObject Converter
+// +Moved start logic to awake
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SavingInterfaces;
 using System;
 using System.Linq;
 using System.Threading;
-using UnityEditor;
 using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
@@ -15,9 +36,9 @@ public class SaveManager : MonoBehaviour
     protected Mutex savingMutex;
     protected JsonSerializer serializer;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
+
         if (Instance != null && Instance != this)
         {
             Destroy(this);
@@ -36,6 +57,10 @@ public class SaveManager : MonoBehaviour
             CreateSaveFile(SavePath, SaveFileName);
         }
         LoadDataFromSaveFile(SavePath, SaveFileName);
+    }
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
     }
 
     protected bool CreateSaveFile(string path, string filename)
@@ -225,31 +250,32 @@ public class SaveManager : MonoBehaviour
     }
 }
 
+
 //converts scriptable objects to and from an asset reference path
-public class ScriptableObjectAssetReferenceJsonConverter : JsonConverter
+public class IdentifiableScriptableObjectJsonConverter : JsonConverter
 {
     public override bool CanConvert(Type objectType)
     {
-        return objectType == typeof(ScriptableObject) || objectType.IsSubclassOf(typeof(ScriptableObject));
+        return objectType == typeof(IdentifiableScriptableObject) || objectType.IsSubclassOf(typeof(IdentifiableScriptableObject));
     }
 
     public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     {
-        if (objectType.IsSubclassOf(typeof(ScriptableObject)))
+        if (objectType.IsSubclassOf(typeof(IdentifiableScriptableObject)))
         {
             string value = reader.Value as string;
-            return Resources.Load(value,objectType);
+            GameResourceManager.Instance.TryGetDefinitionByID(value, out IdentifiableScriptableObject def);
+            return def;
         }
         else
         {
-            throw new JsonSerializationException("Object is not of type ScriptableObject");
+            throw new JsonSerializationException("Object is not of type IdentifiableScriptableObject");
         }
     }
 
     public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
     {
-        var obj = (ScriptableObject)value;
-        var assetPath = AssetDatabase.GetAssetPath(obj);
-        writer.WriteValue(assetPath);
+        var obj = (IdentifiableScriptableObject)value;
+        writer.WriteValue(obj.ID);
     }
 }

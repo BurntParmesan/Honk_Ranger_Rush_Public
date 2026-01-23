@@ -36,9 +36,15 @@ using UnityEngine;
 //
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
+
+// Ver 0.0.6: 20/01/2026: Felix Turgeon
+// +Made class serializable
+
+// Ver 0.0.7: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
 [System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
-[JsonConverter(typeof(ScriptableObjectAssetReferenceJsonConverter))]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides

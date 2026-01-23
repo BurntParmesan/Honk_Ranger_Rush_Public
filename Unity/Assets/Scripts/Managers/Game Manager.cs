@@ -149,6 +149,12 @@ using SavingInterfaces;
 // Ver 0.27: 03/12/2025: Felix Turgeon
 // + added call to setBrightness in reload game settings
 
+// Ver 0.28: 19/01/2026: Felix Turgeon
+// +Expanded class to work with ISavable interface
+
+// Ver 0.29: 20/01/2026: Felix Turgeon
+// +Game now saves when loading new level, and added support to load save file before loading level
+
 //Enum which tracks the game state
 public enum EGameState
 {

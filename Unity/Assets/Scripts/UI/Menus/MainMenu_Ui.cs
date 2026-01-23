@@ -51,6 +51,9 @@ using System.Linq;
 
 // 28/11/2025: Patrick McLaren
 // + Added credits button and the ability to show them
+
+// 20/01/2026: Felix Turgeon
+// + Added continue button to load a save file if one exists
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents

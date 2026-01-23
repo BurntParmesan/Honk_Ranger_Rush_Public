@@ -3,8 +3,10 @@
 
 // Ver. 0.0.3: 14/10/2025: Michael Vogl
 // +Added UpdateDamage and ReceiveAttack functions
+
+// Ver 0.0.4: 19/01/2026: Felix Turegeon
+// +Created ISavable interface
 using StatList;
-using System;
 
 namespace PrimordialInterfaces
 {
@@ -27,10 +29,6 @@ namespace PrimordialInterfaces
 
 namespace SavingInterfaces
 {
-    ////used to uhhh, yeah
-    //[AttributeUsage(AttributeTargets.Assembly,Inherited = true)]
-    //public class ISavableAttribute : Attribute{}
-
     //used to communicate with the save manager
     public interface ISavable
     {

@@ -1,4 +1,4 @@
-// File Created: 11/09/2025
+// File Created: 11/09/202
 // Author: Michael Vogl
 // A script representing an item which exists in the world
 //
@@ -44,12 +44,18 @@
 // Ver. 0.0.11: 02/12/2025: Thomas Rozon
 // + Added GroundEffect VisualEffect
 
+// Ver. 0.0.12: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+
+// Ver. 0.0.13: 21/01/2026: Felix Turegeon
+// +Added ItemInstanceJsonConverter 
+
+// Ver. 0.0.14: 22/01/2026: Felix Turegeon
+// +updated ItemInstanceJsonConverter to use GameResourceManager
 #nullable enable
 using ItemsGeneric;
 using Newtonsoft.Json;
 using System;
-using Unity.Mathematics;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.VFX;
 using static PlayerObject;
@@ -148,8 +154,7 @@ public class ItemInstanceJsonConverter : JsonConverter
         else
         {
             string value = reader.Value as string;
-            ItemDefinition id = AssetDatabase.LoadAssetAtPath<ItemDefinition>(value);
-            //this might return an item instance no matter what oops
+            GameResourceManager.Instance.TryGetDefinitionByID(value, out ItemDefinition id);
 
             if (id is WeaponDefinition)
             {
@@ -173,7 +178,6 @@ public class ItemInstanceJsonConverter : JsonConverter
     public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
     {
         var item = (ItemInstance)value;
-        var assetPath = AssetDatabase.GetAssetPath(item.myDefinition);
-        writer.WriteValue(assetPath);
+        writer.WriteValue(item.Definition.ID);
     }
 }

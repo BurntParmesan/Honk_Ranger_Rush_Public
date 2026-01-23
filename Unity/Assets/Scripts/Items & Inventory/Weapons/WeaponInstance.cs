@@ -95,6 +95,10 @@ using UnityEngine.UIElements;
 //
 // Ver  0.20: 29/11/2025: Felix Turgeon
 // +Minor changes to merge into dev
+//
+// Ver  0.21: 21/01/2026: Felix Turegeon
+// +Added JsonConverter attrtibute
+
 //An enum to track the state of the weapon
 public enum EWeaponState
 {

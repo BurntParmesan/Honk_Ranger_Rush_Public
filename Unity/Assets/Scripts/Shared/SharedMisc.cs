@@ -99,6 +99,8 @@
 // + adjusted how damage mitigation is calculated to use floats instead of ints
 // +changed logic in DisplayModeBool() to count borderless as a fullscreen display mode
 
+// Ver 0.0.27: 19/01/2026: Felix Turgeon
+// +Added JSON properties to Entity stats for serialization
 using System;
 using System.Collections;
 using System.Collections.Generic;

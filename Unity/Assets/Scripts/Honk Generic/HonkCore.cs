@@ -5,6 +5,8 @@
 // Ver 0.0.1: 10/22/2025: Michael Vogl
 // +Base empty implementation for a thing without stats
 
+// Ver 0.0.2: 21/01/2026: Felix Turgeon
+// +Added JSON ignore attribute to Definition
 public class HonkCore
 {
     public HonkDefinition myDefinition;
