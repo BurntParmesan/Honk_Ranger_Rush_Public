@@ -155,6 +155,9 @@ using SavingInterfaces;
 // Ver 0.29: 20/01/2026: Felix Turgeon
 // +Game now saves when loading new level, and added support to load save file before loading level
 
+// Ver 0.30: 23/01/2026: Felix Turgeon
+// +Setup to get level data to save
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -212,6 +215,7 @@ public class GameManager : MonoBehaviour, ISavable
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
+    public bool shouldLoadSavedData { get; private set; }
 
     [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
@@ -297,6 +301,7 @@ public class GameManager : MonoBehaviour, ISavable
         Debug.Log("LoadSceneAsync Called");
         yield return new WaitForSeconds(1);
 
+        shouldLoadSavedData = loadSavedData;
 
         if (loadSavedData)
         {
@@ -330,7 +335,6 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive, loadSavedData);
-
         }
 
         //setting up async load operation
@@ -515,12 +519,16 @@ public class GameManager : MonoBehaviour, ISavable
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
+            if(shouldLoadSavedData)  map.LoadAllData();
+
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
         }
         else
         {
             map = Instantiate(overworldMapPrefab);
+            if (shouldLoadSavedData) map.LoadAllData();
+
             ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.Init(currentBiome);

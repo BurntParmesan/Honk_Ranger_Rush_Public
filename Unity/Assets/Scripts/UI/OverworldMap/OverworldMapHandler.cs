@@ -1,4 +1,6 @@
 using HonkSceneTools;
+using SavingInterfaces;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -77,6 +79,9 @@ using Random = UnityEngine.Random;
 // + gooseLine.SendToBack(); draw lines on top of goose line
 // + RangerHatSetup() change the ranger hat colour based on class
 // 
+// 26/01/23: Felix Turgeon
+// + Added ISavable interface and started saving and loading data
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -142,7 +147,7 @@ public enum EBiome
     StJohn,
     MAX
 }
-public class OverworldMapHandler : MonoBehaviour
+public class OverworldMapHandler : MonoBehaviour, ISavable
 {
     [Header("Debug Settings")]
     [SerializeField] bool DEBUG_OPEN_MAP = false;
@@ -815,5 +820,70 @@ public class OverworldMapHandler : MonoBehaviour
         button.pickingMode = PickingMode.Position;
         button.name = "RangerHat";
         return button;
+    }
+
+    public void SaveAllData()
+    {
+        //saving the entire level would be insane and not doable, so we're saving what the level should be and generating a new one. Players could abuse this but like, is it that big of a deal? -FT
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "CurrentNodeType", currentNodeType);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "Biome", currentBiome);
+        //SaveManager.Instance.TrySaveData("SaveData.LevelData", "FloorData", floorData);
+        //so the type of node in a floor isn't really saved, unfort, it is however the name of the button, so I could do button name -> enum -> value
+        // I should also add an id for each button to track how they're connected, and that can be used for the closed nodes too
+        List<SavableFloorNode> savableFloors = new();
+        Dictionary<Button, SavableFloorNode> AllButtonIDs = new();
+        floorNodesList.ToList().ForEach(x => x.Value.ForEach(y => {
+            var node = new SavableFloorNode() { ID = System.Guid.NewGuid().ToString(), floor = x.Key, type = (ENodeType)Enum.Parse(typeof(ENodeType), y.name), closed = closedNodes.Contains(y) };
+            savableFloors.Add(node);
+            AllButtonIDs.Add(y, node);
+            }));
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "FloorNodesList", savableFloors);
+
+        List<SavableNodeConnection> savableNodeConnections = new();
+        foreach(var conn in connectedNodesList)
+        {
+            var b1 =AllButtonIDs[conn.connectedNode1];
+            var b2 =AllButtonIDs[conn.connectedNode2];
+
+            savableNodeConnections.Add(new SavableNodeConnection() { FromID = b1.ID, ToID = b2.ID });
+        }
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savableNodeConnections);
+        if(playerLocationNode != null)
+        {
+            SaveManager.Instance.TrySaveData("SaveData.LevelData", "playerLocationNode", AllButtonIDs[playerLocationNode].ID);
+        }
+
+    }
+
+    public void LoadAllData()
+    {
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorData", out floorData);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList",out floorNodesList);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out connectedNodesList);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "ClosedNodes", out closedNodes);
+
+        //so, everything I think I need is being saved, now I need to load it. so whatever I did above but backwards?
+
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentNodeType", out ENodeType l_currentNodeType);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "playerLocationNode", out string l_playerLocationNode);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList", out List<SavableFloorNode> l_FloorNodesList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection> l_savableNodeConnections);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_biome);
+        
+        //verify integrity of data, and then reverse to fill out the button thangs
+
+    }
+
+    private struct SavableFloorNode
+    {
+        public string ID;
+        public int floor;
+        public ENodeType type;
+        public bool closed;
+    }
+    private struct SavableNodeConnection
+    {
+        public string ToID;
+        public string FromID;
     }
 }

@@ -136,7 +136,7 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            if (DataPath == null || DataPath.Count() == 0) return false;
+            if (DataPath == null || DataPath.Count() == 0 ) return false;
             JToken serializedData = JToken.FromObject(Data, serializer);
 
             var path = SaveData.SelectToken(DataPath);
