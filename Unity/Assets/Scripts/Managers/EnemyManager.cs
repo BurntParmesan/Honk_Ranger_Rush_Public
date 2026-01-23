@@ -47,6 +47,10 @@
 //
 // Ver. 0.14: 06/11/25: Felix Turgeon
 // + added ApplyDifficultyModifiers function to modify enemy density in levels
+//
+// Ver. 0.15: 06/11/26: Filipe Botelho
+// + switched calculation for Boss spawn POS to pull the data from the SO
+
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
@@ -225,11 +229,13 @@ public class EnemyManager : MonoBehaviour
     {
         // TODO: Implement spawning of boss level
         level = GameObject.FindFirstObjectByType<Level>();
-        Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-
+        //Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
+        
         for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
         {
-            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, bossPOS, Quaternion.identity, transform);
+            Vector3 bossPOS = enemyData.enemiesToSpawn[i].spawnPOS;
+            Quaternion bossROT = Quaternion.AngleAxis(enemyData.enemiesToSpawn[i].spawnROT, Vector3.up);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, bossPOS, bossROT, transform);
             tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
             enemies.Add(tempGO);
         }
