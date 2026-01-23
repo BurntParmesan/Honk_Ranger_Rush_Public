@@ -47,6 +47,10 @@
 //
 // Ver. 0.14: 06/11/25: Felix Turgeon
 // + added ApplyDifficultyModifiers function to modify enemy density in levels
+//
+// Ver 0.15: 23/01/26: Thomas Rozon
+// + Made this a singleton
+
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
@@ -74,11 +78,12 @@ struct EnemyVariantData
 
 public class EnemyManager : MonoBehaviour
 {
+    public static EnemyManager Instance { get; private set; }    
+
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
     EnemyData enemyData;
-
 
     [SerializeField]
     List<EnemySpawningTemplates> templates;
@@ -89,6 +94,18 @@ public class EnemyManager : MonoBehaviour
     void Start()
     {
 
+    }
+
+    private void OnEnable()
+    {
+        //Set this instance of the GameManager as the primary
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
     }
 
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
