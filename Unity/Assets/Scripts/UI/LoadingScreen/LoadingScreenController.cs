@@ -59,7 +59,7 @@ public class LoadingScreenController : MonoBehaviour
     void Update()
     {
         UpdateLoadingScreenComic();
-        if (ComicPromptLabel != null)
+        if (ComicPromptLabel != null && comicManager.shouldImageBeLoaded)
         {
             ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(false));
         }

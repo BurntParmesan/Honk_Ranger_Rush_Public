@@ -359,7 +359,7 @@ public class GameManager : MonoBehaviour
         {
             if (loadingOperation.progress >= 0.9f)
             {
-        Debug.Log("loadingOperation past 90%");
+                Debug.Log("loadingOperation past 90%");
                 //past 90%, can show scene now
                 loadingOperation.allowSceneActivation = true;
             }
@@ -457,7 +457,8 @@ public class GameManager : MonoBehaviour
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator RespawnCheck()
     {
-        yield return new WaitForSeconds(1);
+        // player now isn't loaded until the loading screen is deactivated
+        yield return new WaitUntil(() => LoadingScreen.activeSelf == false);
         if (playerInstance != null && playerInstance.shouldRespawn)
         {
             RespawnPlayer(playerInstance);

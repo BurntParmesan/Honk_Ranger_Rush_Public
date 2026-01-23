@@ -92,7 +92,7 @@ public class ComicCutsceneManager : MonoBehaviour
         currentImageIndex++;
         if (currentImageIndex >= currentImageList.Count) 
         { 
-            currentImageIndex = 0;
+            currentImageIndex = currentImageList.Count - 1;
             comicCompleted = true;
         }
         currentImage = currentImageList[currentImageIndex];
