@@ -7,6 +7,7 @@
                 <ui:VisualElement name="PauseTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Pause_Tab.png?fileID=2800000&amp;guid=ad963577360afb142a1ed29697587a5d&amp;type=3#texture_UI_Side_Menu_Pause_Tab&quot;); -unity-background-scale-mode: stretch-to-fill; align-self: auto; align-content: auto; align-items: auto; background-position-y: center 0; background-size: contain; height: 13%; width: 100%; background-position-x: left 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(215, 205, 173);" />
                 <ui:VisualElement name="InventoryTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Inventory_Tab.png?fileID=2800000&amp;guid=607b4feb44190344592bcdcc218e8a96&amp;type=3#texture_UI_Side_Menu_Inventory_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 22%; width: 100%; background-position-x: left 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(216, 205, 174);" />
                 <ui:VisualElement name="StatusTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Status_Tab.png?fileID=2800000&amp;guid=bef5ac63823521c46a1910b49a4cc656&amp;type=3#texture_UI_Side_Menu_Status_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 15%; width: 100%; background-position-x: left 0; -unity-background-image-tint-color: rgb(216, 205, 174);" />
+                <ui:VisualElement name="TasksTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Tasks_Tab.png?fileID=2800000&amp;guid=f846d65453415764ab6f54f7d7774565&amp;type=3#texture_UI_Side_Menu_Tasks_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 15%; width: 100%; background-position-x: left 0; -unity-background-image-tint-color: rgb(216, 205, 174);" />
             </ui:VisualElement>
             <ui:VisualElement name="Page" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page.png?fileID=2800000&amp;guid=7d7709b7a5dbb314c876de5c8db4ee3b&amp;type=3#texture_UI_Side_Menu_Page&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 1%; top: 1%; left: 0; right: 0; justify-content: center; height: 98%; align-self: auto; background-size: 90% 100%; -unity-background-image-tint-color: rgb(197, 194, 178);">
                 <ui:VisualElement name="InventoryPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
@@ -42,6 +43,10 @@
                 <ui:VisualElement name="PausePage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
                     <ui:Button text="Options" name="OptionsButton" />
                     <ui:Button text="Quit" name="QuitButton" />
+                </ui:VisualElement>
+                <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
+                    <ui:Label text="Buffs" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Coming soon!" name="Title" style="-unity-font-style: normal; font-size: 27px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="PageStitching" picking-mode="Ignore" style="flex-grow: 1; position: absolute; align-self: stretch; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page_Divider.png?fileID=2800000&amp;guid=e3b43f08cbe19894c8f98a1c84d05aa0&amp;type=3#texture_UI_Side_Menu_Page_Divider&quot;); -unity-background-scale-mode: scale-to-fit; top: 3%; bottom: 3%; left: -1%; right: auto; width: 2%; -unity-background-image-tint-color: rgb(188, 180, 180);" />
@@ -153,6 +158,68 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="PausePage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-property: opacity; transition-delay: 0s; transition-duration: 0.25s;">
                     <ui:Label text="Paused" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                </ui:VisualElement>
+                <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
+                    <ui:Label text="To-Do!" name="Title" parse-escape-sequences="false" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:VisualElement name="ScaleContainer" data-source-type="StatList.EntityStats, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
+                        <ui:VisualElement name="EasyTaskContainer">
+                            <ui:Label text="Health" name="EasyTaskTitle" class="Header" />
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Max Health" name="QuotaTitle" class="SubHeader" />
+                                <ui:Label text="MaxHealthStat" name="QuotaValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="healthMax" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
+                                <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="healthRegenRate" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Defence" name="DefenceTitle" class="SubHeader" />
+                                <ui:Label text="DefenceStat" name="DefenceStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="defence" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="StaminaStatsContainer">
+                            <ui:Label text="Stamina" name="StaminaLabel" class="Header" />
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Max Stamina" name="RegenTitle" class="SubHeader" />
+                                <ui:Label text="MaxStaminaStat" name="StaminaMaxStatValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="staminaMax" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
+                                <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="staminaRegenRate" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="MovementContainer">
+                            <ui:Label text="Movement" name="Movement" class="Header" />
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Movement speed" name="MovementSpeedTitle" class="SubHeader" />
+                                <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="movementSpeed" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
