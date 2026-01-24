@@ -20,37 +20,35 @@ using Unity.Properties;
 [NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
 public partial class IncreaseAggressionAction : Action
 {
-    [SerializeReference] public BlackboardVariable<int> Value;
-    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<GameObject> self;
+    [SerializeReference] public BlackboardVariable<GameObject> player;
+    [SerializeReference] public BlackboardVariable<float> value;
+    [SerializeReference] public BlackboardVariable<int> aggroDistance;
+    [SerializeReference] public BlackboardVariable<int> aggroScalar;
     EnemyInstance instance;
 
     protected override Status OnStart()
     {
-        instance = Agent.Value.GetComponent<EnemyObject>().honkEntity;
-        return Status.Running;
-    }
+        instance = self.Value.GetComponent<EnemyObject>().honkEntity;
 
-    protected override Status OnUpdate()
-    {
         if (instance != null)
         {
-            int aggressionDiff =(int)(((float)Value.Value) * instance.AggressionMeterIncreaseRate);
-            if (instance.AggressionMeter + aggressionDiff < 1000)
-            {
-                instance.AggressionMeter += aggressionDiff;
-            }
+            float distance = Vector3.Distance(self.Value.transform.position, player.Value.transform.position);
+            distance = Mathf.Clamp(distance, 0.0f, aggroDistance.Value);
 
-            else
-            {
-                instance.AggressionMeter = 1000;
-            }
+            float difference = aggroDistance.Value - distance;
+            difference /= aggroDistance.Value;
+            difference *= value.Value * Time.fixedDeltaTime;
+            //difference *= difference;
+            difference = Mathf.Pow(difference, 3) / ((float)aggroScalar/ 100.0f);
 
-            //Debug.Log(instance.AggresionMeter);
+            instance.AggressionMeter += (int)difference;
+            instance.AggressionMeter = Mathf.Clamp(instance.AggressionMeter, 0, 1000);
 
             return Status.Success;
         }
 
-        return Status.Failure;
+        return Status.Running;
     }
 }
 

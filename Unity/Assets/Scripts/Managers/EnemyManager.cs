@@ -55,6 +55,7 @@ using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -263,11 +264,13 @@ public class EnemyManager : MonoBehaviour
         enemies.Clear();
     }
 
-    public void ResetAggression()
+    public void ResetAggression(int aggresionScalar, float timer)
     {
         foreach (GameObject enemy in enemies)
         {
             enemy.GetComponent<EnemyInstance>().AggressionMeter = 0;
+            enemy.GetComponent<BehaviorGraphAgent>().SetVariableValue("AggroScalar", aggresionScalar);
+            enemy.GetComponent<BehaviorGraphAgent>().SetVariableValue("StealthTimer", timer);
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }

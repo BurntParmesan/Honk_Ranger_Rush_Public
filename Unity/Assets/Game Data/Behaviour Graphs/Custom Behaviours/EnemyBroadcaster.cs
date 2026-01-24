@@ -26,7 +26,7 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitEntity as PlayerObject || other.CompareTag("Player"))
             {
-                gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", false);
+                //gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", false);
             }
         }
     }

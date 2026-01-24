@@ -26,6 +26,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<int> AggressionMeter;
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
+    [SerializeReference] public BlackboardVariable<float> StealthTimer;
 
     private Inventory enemyAttacks;
 
@@ -44,12 +45,21 @@ public partial class UpdateEnemyAction : Action
 
         if(WeaponCooldown > 0)
         {
-            WeaponCooldown.Value -= Time.deltaTime;
+            WeaponCooldown.Value -= Time.fixedDeltaTime;
             if(WeaponCooldown.Value < 0)
             {
                 WeaponCooldown.Value = 0;
             }
-        }        
+        }
+
+        if (StealthTimer > 0)
+        {
+            StealthTimer.Value -= Time.fixedDeltaTime;
+            if (StealthTimer.Value < 0)
+            {
+                StealthTimer.Value = 0;
+            }
+        }
 
         return Status.Success;
     }
