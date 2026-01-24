@@ -20,6 +20,10 @@
 // Ver. 0.05: 22/01/2026: Felix Turgeon
 // +Replaced SerializedObject converter with IdentifiableScriptableObject Converter
 // +Moved start logic to awake
+//
+// Ver. 0.06: 24/01/2026: Felix Turgeon
+// +minor changes to accomodate Game settings being stored in the same file
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SavingInterfaces;
@@ -136,10 +140,18 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            if (DataPath == null || DataPath.Count() == 0 ) return false;
+            if (DataPath == null) return false;
             JToken serializedData = JToken.FromObject(Data, serializer);
+            JToken path;
+            if (DataPath == "")
+            {
+                path = SaveData;
 
-            var path = SaveData.SelectToken(DataPath);
+            }
+            else
+            {
+                path = SaveData.SelectToken(DataPath);
+            }
         if (path != null)
         {
             if (path.Children().Any())
@@ -221,11 +233,14 @@ public class SaveManager : MonoBehaviour
     //need to find a better name for this, but gets all ISavables in the scene and tells them to ISave
     //this can be an expensive operation, and shouldn't be done often.
     //this only works on items that are managed by unity
-    public void TriggerSaveData(bool writeToFile)
+    public void TriggerSaveData(bool writeToFile, bool skipSavableCall = false)
     {
-        foreach (var savable in FindObjectsByType<UnityEngine.Object>(FindObjectsSortMode.None).OfType<ISavable>())
+        if (!skipSavableCall)
         {
-            savable.SaveAllData();
+            foreach (var savable in FindObjectsByType<UnityEngine.Object>(FindObjectsSortMode.None).OfType<ISavable>())
+            {
+                savable.SaveAllData();
+            }
         }
         if (writeToFile)
         {
@@ -244,8 +259,7 @@ public class SaveManager : MonoBehaviour
 
     public void ResetSaveFile()
     {
-        SaveData = new JObject();
-        SaveData.Add(new JProperty("SaveData", new JObject()));
+        TrySaveData("", "SaveData", new JObject());
         WriteDataToSaveFile(SavePath, SaveFileName);
     }
 }

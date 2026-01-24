@@ -158,6 +158,8 @@ using SavingInterfaces;
 // Ver 0.30: 23/01/2026: Felix Turgeon
 // +Setup to get level data to save
 
+// Ver 0.31: 24/01/2026: Felix Turgeon
+// +Updated to save level data and Runtime settings
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -283,6 +285,11 @@ public class GameManager : MonoBehaviour, ISavable
                 break;
             case (HonkScene.EHonkScene.Nowhere): 
                 break;
+        }
+        if(SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out RuntimeGameSettings l_gameSettings))
+        {
+            gameSettings = l_gameSettings;
+            ReloadSettings();
         }
     }
 
@@ -527,11 +534,12 @@ public class GameManager : MonoBehaviour, ISavable
         else
         {
             map = Instantiate(overworldMapPrefab);
-            if (shouldLoadSavedData) map.LoadAllData();
 
             ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.Init(currentBiome);
+            if(!shouldLoadSavedData)map.Init(currentBiome);
+            if (shouldLoadSavedData) map.LoadAllData();
+
         }
     }
     //Ver. 0.1
@@ -632,13 +640,15 @@ public class GameManager : MonoBehaviour, ISavable
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress",true);
-
+        SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
         //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
 
     public void LoadAllData()
     {
+        SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
+        ReloadSettings();
         if (playerInstance == null)
         {
             if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out currentPlayerClass))
