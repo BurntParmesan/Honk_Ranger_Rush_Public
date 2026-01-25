@@ -682,27 +682,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             return;
 
         playerUI.OnSlotA(context);
-
-        //GameObject treeTest = GameObject.Find("Prefab_OrangemapleTree(Clone)");
-
-        //foreach (Material mat in treeTest.GetComponent<MeshRenderer>().materials)
-        //{
-        //    mat.color = new Color(1.0f, 1.0f, 0.0f, 0.1f);
-        //}
-
-        GameObject[] trees = GameObject.FindGameObjectsWithTag("Tree");
-
-        foreach (GameObject tree in trees)
-        {
-            Material[] mat = tree.GetComponent<MeshRenderer>().materials;
-            foreach (Material material in mat)
-            {
-                Color temp = material.color;
-                material.color = new Color(1.0f, 1.0f, 1.0f, 0.5f);
-            }
-        }
-
-        //Debug.Log("ColourSet");
     }
 
 

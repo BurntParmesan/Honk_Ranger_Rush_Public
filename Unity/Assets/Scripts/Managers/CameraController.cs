@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // File Created: 25/09/2025
@@ -20,18 +21,21 @@ using UnityEngine;
 // Ver. 0.05: 07/10/2025: Michael Vogl
 // + Added a None mode for when we don't want to track anything
 //
-// Ver. 0.05: 08/10/2025: Michael Vogl
+// Ver. 0.06: 08/10/2025: Michael Vogl
 // + Added a Y offset for the player so that we're not zooming in at their feet
 // + Added offset parameter to TrackTarget
 //
-// Ver. 0.06: 22/10/2025: Michael Vogl
+// Ver. 0.07: 22/10/2025: Michael Vogl
 // + Renamed this script from CameraControllerII to CameraController after removing the old one
 //
-// Ver 0.06: 03/12/2025: Felix Turgeon
+// Ver 0.08: 03/12/2025: Felix Turgeon
 // + added camera sensitivity pulled from options
 //
-// Ver 0.06: 16/01/2026: Daniel Azevedo
+// Ver 0.09: 16/01/2026: Daniel Azevedo
 // + Made default targetZoom to the average between max and min zoom
+//
+// Ver 0.10: 25/01/2026: Daniel Azevedo
+// + Added raycast from cam to player to see if any trees are blocking our view
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -65,6 +69,12 @@ public class CameraController : MonoBehaviour
     private PlayerObject player;
     public float playerOffset = 0.1f;
 
+    //Opacity Masking
+    public LayerMask TreeLayer;
+    private List<GameObject> transparentObjects;
+    private List<GameObject> visibleTrees;
+
+
     private Transform previousTarget;
     private Transform fallbackTarget;
 
@@ -87,6 +97,9 @@ public class CameraController : MonoBehaviour
     {
         targetRotation = transform.eulerAngles;
         myCamera = gameObject.GetComponentInChildren<Camera>();
+
+        transparentObjects = new List<GameObject>();
+        visibleTrees = new List<GameObject>();
 
         CameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
@@ -118,6 +131,8 @@ public class CameraController : MonoBehaviour
                 }
 
                 cameraOffset += new Vector3(0, playerOffset, 0);
+
+                CheckForObstacles();
                 break;
 
             case ECameraControllerMode.FollowTarget:
@@ -288,4 +303,66 @@ public class CameraController : MonoBehaviour
         previousTarget = activeTarget;
         activeTarget = newTarget;
     }
+
+    public void CheckForObstacles()
+    {
+        Vector3 dir = player.transform.position - Camera.main.transform.position;
+
+        //Raycast from Cam to player
+        if (Physics.Raycast(Camera.main.transform.position, dir.normalized, out RaycastHit hit, dir.magnitude, TreeLayer))
+        {
+            //If the list doesnt have this tree, add it
+            if (!transparentObjects.Contains(hit.collider.gameObject))
+                transparentObjects.Add(hit.collider.gameObject);
+            //In case the tree is null for some reason
+            if (hit.collider.gameObject == null)
+                return;
+
+            Material[] mat = hit.collider.GetComponent<MeshRenderer>().materials;
+
+            foreach (Material material in mat)
+            {
+                Color temp = material.color;
+                float a = Mathf.Lerp(material.color.a, 0.5f, 0.1f);
+
+                material.color = new Color(1.0f, 1.0f, 1.0f, a);
+            }
+            Debug.Log("DAS A TREE");
+        }
+        else
+        {
+            if (transparentObjects.Count == 0)
+                return;
+
+            foreach (GameObject go in transparentObjects)
+            {
+                if (go)
+                {
+                    Material[] mat = go.GetComponent<MeshRenderer>().materials;
+
+                    foreach (Material material in mat)
+                    {
+                        Color temp = material.color;
+                        float a = Mathf.Lerp(material.color.a, 1.0f, 0.1f);
+
+                        material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                        //If tree is fully visible add to list for removal
+                        if (a == 1.0f)
+                            visibleTrees.Add(go);
+                    }
+                }
+            }
+
+            if (visibleTrees.Count == 0)
+                return;
+            foreach (GameObject go in visibleTrees)
+            {
+                if (transparentObjects.Contains(go))
+                    transparentObjects.Remove(go);
+            }
+
+            visibleTrees.Clear();
+        }
+    }
+
 }
