@@ -1139,8 +1139,11 @@ public class TerrainGenerator : MonoBehaviour
             Dictionary<STerrainUniqueEnviroment, int> assetWeight = new Dictionary<STerrainUniqueEnviroment, int>();
             foreach (var building in boundaryBuildingDataList)
             {
-                totalWeights += building.probabilityWeight;
-                assetWeight.Add(building, totalWeights);
+                if (!assetWeight.ContainsKey(building))
+                {
+                    totalWeights += building.probabilityWeight;
+                    assetWeight.Add(building, totalWeights);
+                }
             }
             int result = Random.Range(0, totalWeights);
             foreach (var asset in assetWeight)
@@ -1154,9 +1157,10 @@ public class TerrainGenerator : MonoBehaviour
             terrainPointWorldPosition.y = height + yTerrainPOS;//offset
             GameObject envObject = Instantiate(buildingDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryTerrainObjectContainer.transform);
             envObject.transform.localScale = Vector3.one * Random.Range(buildingDataToUse.minScale, buildingDataToUse.maxScale);
+            
+            //rotate object facing center of nearest tile
             LevelTile closestTile = new LevelTile();
             float closestTileDistance = 1000;
-            //TODO rotate object facing center of tile
             if (currentLevel != null)
             {
                 foreach (var tile in currentLevel.Tiles)
@@ -1169,8 +1173,12 @@ public class TerrainGenerator : MonoBehaviour
                     }
                 }
             }
-            envObject.transform.LookAt(closestTile.transform.position);//TODO switch to rotate only by 90
-            //envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+            envObject.transform.LookAt(closestTile.transform.position);
+            //round to nearest 90deg angle
+            Vector3 adjustAngleVec = envObject.transform.eulerAngles;
+            adjustAngleVec.y = Mathf.Round(adjustAngleVec.y / 90) * 90;
+            envObject.transform.eulerAngles = adjustAngleVec;
+           
             //add to list to avoid overlap
             proceduralData.placedObjectDictionary.Add(terrainPointWorldPosition, buildingDataToUse.radius);
         }
