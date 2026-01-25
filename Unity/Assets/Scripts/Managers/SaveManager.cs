@@ -24,6 +24,8 @@
 // Ver. 0.06: 24/01/2026: Felix Turgeon
 // +minor changes to accomodate Game settings being stored in the same file
 
+// Ver 0.7: 25/01/2026: Felix Turgeon
+// +Added tracking of application version when saving and loading
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SavingInterfaces;
@@ -60,7 +62,11 @@ public class SaveManager : MonoBehaviour
             //if it doesn't, make a file
             CreateSaveFile(SavePath, SaveFileName);
         }
-        LoadDataFromSaveFile(SavePath, SaveFileName);
+        if(!LoadDataFromSaveFile(SavePath, SaveFileName))
+        {
+            CreateSaveFile(SavePath, SaveFileName);
+            LoadDataFromSaveFile(SavePath, SaveFileName);
+        }
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -108,7 +114,22 @@ public class SaveManager : MonoBehaviour
         try
         {
             SaveData = JObject.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.persistentDataPath, path, (filename + ".json"))));
-            Debug.Log("save file loaded. " + SaveData.Count + " entries found.");
+            if(TryLoadData("MetaData", "GameVersion", out string SaveVer))
+            {
+                if(SaveVer == Application.version)
+                {
+                    Debug.Log("save file loaded. " + SaveData.Count + " entries found.");
+                }
+                else
+                {
+                    Debug.LogError("Game Version in save file does not match application version, creating new save file.");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("Game Version cannot be found, save file may not be compatible!");
+                Debug.Log("save file loaded. " + SaveData.Count + " entries found.");
+            }
         }
         catch (Exception e)
         {
@@ -121,7 +142,8 @@ public class SaveManager : MonoBehaviour
     {
         try
         {
-            TrySaveData("SaveData", "LastWriteTime",DateTime.Now);
+            TrySaveData("MetaData", "LastWriteTime",DateTime.Now);
+            TrySaveData("MetaData", "GameVersion", Application.version);
             System.IO.File.WriteAllText(System.IO.Path.Combine(Application.persistentDataPath, path, (filename + ".json")), SaveData.ToString());
             Debug.Log("save data saved to file: " + (filename + ".json"));
         }

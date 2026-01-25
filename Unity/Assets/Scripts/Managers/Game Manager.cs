@@ -161,6 +161,9 @@ using SavingInterfaces;
 // Ver 0.31: 24/01/2026: Felix Turgeon
 // +Updated to save level data and Runtime settings
 //Enum which tracks the game state
+
+// Ver 0.32: 25/01/2026: Felix Turgeon
+// +Added proper error handling when loading data
 public enum EGameState
 {
     None,
@@ -286,10 +289,13 @@ public class GameManager : MonoBehaviour, ISavable
             case (HonkScene.EHonkScene.Nowhere): 
                 break;
         }
-        if(SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out RuntimeGameSettings l_gameSettings))
+        if (SaveManager.Instance)
         {
-            gameSettings = l_gameSettings;
-            ReloadSettings();
+            if (SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out RuntimeGameSettings l_gameSettings))
+            {
+                gameSettings = l_gameSettings;
+                ReloadSettings();
+            }
         }
     }
 
@@ -651,9 +657,16 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-            if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out currentPlayerClass))
+            if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
             {
+                currentPlayerClass = l_currentPlayerClass;
                 playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+            }
+            else
+            {
+                Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+
             }
         }
         playerInstance.LoadAllData();
@@ -661,7 +674,14 @@ public class GameManager : MonoBehaviour, ISavable
 
     public bool CanPlayerResumeGame()
     {
-        return SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg);
+        if(SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg))
+        {
+            return inProg;
+        }
+        else
+        {
+            return false;
+        }
     }
 }
 #if UNITY_EDITOR

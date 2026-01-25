@@ -86,6 +86,9 @@
 
 // Ver 0.1.11: 20/01/2026: Felix Turgeon
 // +Added support for saving and loading inventory
+//
+// Ver 0.1.12: 25/01/2026: Felix Turgeon
+// +Added proper error handling when loading data
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -199,28 +202,37 @@ public class PlayerInstance : HonkInstance, ISavable
         {
             playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
         }
-        StatList.EntityStats mystats;
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out mystats))
+        else
+        {
+            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
+            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
         {
             entityStats = mystats;
         }
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out playerInventory))
+        else
         {
-            Debug.Log("PlayerInventoryWahoo");
+            Debug.LogError("Could not load EntityStats from save file, defaulting to base player stats");
+            entityStats = new StatList.EntityStats();
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
+        {
+            playerInventory = l_playerInventory;
         }
         else
         {
-            Debug.Log("No  player inventory!");
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            InitInventory();
         }
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out inventory))
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out Inventory l_inventory))
         {
-            Debug.Log("InventoryWahoo");
-
+            inventory = l_inventory;
         }
         else
         {
-            Debug.Log("No inventory!");
-
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            inventory = new Inventory();
         }
 
     }
