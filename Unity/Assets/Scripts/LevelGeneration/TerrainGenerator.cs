@@ -52,6 +52,11 @@ using Random = UnityEngine.Random;
 // 25/12/01: Filipe B
 // + GenerateSkybox(), GenerateParallaxBG()
 //
+// Ver. 0.11
+// 26/01/25: Filipe B
+// + PlaceBuildingAsset()
+// + adjust probability for asset spawn in LoadTerrainAssests()
+//
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -459,7 +464,7 @@ public class TerrainGenerator : MonoBehaviour
                 LoadTerrainTextures(ref splatmapData, proceduralData);
                 if (proceduralData.x < mapResolution && proceduralData.y < mapResolution)
                 {
-                    PlaceSingleAsset(proceduralData);
+                    PlaceBuildingAsset(proceduralData);
                     LoadTerrainAssests(ref treeInstanceList, proceduralData);
                     SpawnBoundaryShrubbery(proceduralData);
                 }
@@ -687,11 +692,12 @@ public class TerrainGenerator : MonoBehaviour
     {
         bool spawnEnviromentAsset = (Random.Range(0, 1000) <= enviromentDensity);
         bool spawnDecoProp = (Random.Range(0, 1000) <= decorativePropsDensity);
+        bool spawnUniqueProp = (Random.Range(0, 1000) <= uniqueAssetProbability);
         Vector3 terrainPointWorldPosition = new Vector3();
         float height = 0;
 
         //check if valid location
-        if (spawnDecoProp || spawnEnviromentAsset)
+        if (spawnDecoProp || spawnEnviromentAsset || spawnUniqueProp)
         {
             //check if near avoid area
             bool inTheRadius = false;
@@ -743,10 +749,10 @@ public class TerrainGenerator : MonoBehaviour
             }
         }
 
-        if (spawnEnviromentAsset)
+        //if (spawnEnviromentAsset)
         {
             //spawn unique asset
-            if (uniqueEnviromentList != null || uniqueEnviromentList.Count > 0)
+            if (uniqueEnviromentList != null && uniqueEnviromentList.Count > 0 && spawnUniqueProp)
             {
                 //pick asset to spawn based off of probabilityWeight
                 STerrainUniqueEnviroment uniqueEnvDataToUse = new STerrainUniqueEnviroment();
@@ -757,8 +763,8 @@ public class TerrainGenerator : MonoBehaviour
                     totalWeights += uniqueEnvData.probabilityWeight;
                     uniqueAssetWeight.Add(uniqueEnvData, totalWeights);
                 }
-                int result = Random.Range(0, totalWeights + uniqueAssetProbability);
-                if (result < totalWeights)
+                int result = Random.Range(0, totalWeights);
+                //if (result < totalWeights)
                 {
                     foreach (var asset in uniqueAssetWeight)
                     {
@@ -779,7 +785,7 @@ public class TerrainGenerator : MonoBehaviour
                     return;//TODO maybe remove return here to not skip decoProp placement
                 }
             }
-            if (enviromentDataList != null || enviromentDataList.Count > 0)
+            else if (enviromentDataList != null && enviromentDataList.Count > 0  && spawnEnviromentAsset)
             {
                 //pick asset to spawn based off of probabilityWeight
                 SEnviromentTerrainData envDataToUse = new SEnviromentTerrainData();
@@ -810,9 +816,10 @@ public class TerrainGenerator : MonoBehaviour
             }
 
         }
+        
         if (spawnDecoProp)
         {
-            if (decorativePropsList != null || decorativePropsList.Count > 0)
+            if (decorativePropsList != null && decorativePropsList.Count > 0)
             {
                 //pick asset to spawn based off of probabilityWeight
                 SDecorativeProps decoPropDataToUse = new SDecorativeProps();
@@ -1104,7 +1111,7 @@ public class TerrainGenerator : MonoBehaviour
             bg.SetActive(false);
         }
     }
-    void PlaceSingleAsset(SProceduralData proceduralData)
+    void PlaceBuildingAsset(SProceduralData proceduralData)
     {
         bool inTheZone = false;
         bool inTheRadius = false;
