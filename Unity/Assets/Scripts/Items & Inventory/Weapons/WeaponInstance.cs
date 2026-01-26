@@ -385,7 +385,7 @@ public class WeaponInstance : ItemInstance
     {
         if (myDefinition.OverrideWeaponBehavior())
         {
-            myDefinition.Fire(honkObject as WeaponObject, myDefinition);
+            myDefinition.Fire(honkObject, myDefinition, this);
         }
         else
         {

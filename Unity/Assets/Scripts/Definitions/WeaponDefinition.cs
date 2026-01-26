@@ -86,7 +86,7 @@ public class WeaponDefinition : ItemDefinition
     }
 
     //Empty fire function to be used by derivative classes for overriding
-    public virtual void Fire(HonkObject honkObject = null, WeaponDefinition myDefinition = null)
+    public virtual void Fire(HonkObject honkObject = null, WeaponDefinition myDefinition = null, WeaponInstance myWeaponInstance = null)
     {
         return;
     }

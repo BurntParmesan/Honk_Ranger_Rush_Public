@@ -19,11 +19,11 @@ public class WeaponGunDefinition : WeaponDefinition
     }
 
     //What we're doing instead of the default firing behaviour
-    public override void Fire(HonkObject honkObject, WeaponDefinition myDefinition)
+    public override void Fire(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
     {
-        PlayerObject.playerObjectInstance.StartCoroutine(FireRepeatedly((honkObject as WeaponObject), myDefinition));
+        PlayerObject.playerObjectInstance.StartCoroutine(FireRepeatedly((honkObject as WeaponObject), myDefinition, myWeaponInstance));
     }
-    private IEnumerator FireRepeatedly(HonkObject honkObject, WeaponDefinition myDefinition)
+    private IEnumerator FireRepeatedly(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
     {
         for (int i = 0; i < shotsPerAttack; i++)
         {
@@ -35,7 +35,7 @@ public class WeaponGunDefinition : WeaponDefinition
 
             Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
 
-            firedProjectile.Init((honkObject as WeaponObject).honkEntity, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+            firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
