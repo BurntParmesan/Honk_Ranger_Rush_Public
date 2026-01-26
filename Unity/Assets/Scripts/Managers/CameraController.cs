@@ -45,6 +45,7 @@ public class CameraController : MonoBehaviour
     {
         FollowPlayer,
         FollowTarget,
+        FollowCatmullRomPath,
         OverworldMap,
         DebugFocusObject,
         None,
@@ -71,20 +72,26 @@ public class CameraController : MonoBehaviour
     private PlayerObject player;
     public float playerOffset = 0.1f;
 
-    //Opacity Masking
+    private Transform previousTarget;
+    private Transform fallbackTarget;
+
+    ///             Variables - Opacity Masking        ///
+
     public LayerMask TreeLayer;
     private List<GameObject> transparentObjects;
     private List<GameObject> visibleTrees;
 
 
-    private Transform previousTarget;
-    private Transform fallbackTarget;
+
+    ///             Variables - Zoom                   ///
 
     private float targetZoom = 0.0f;
 
     public CameraConstraint zoomLimits = new CameraConstraint(2, 15);
     public CameraConstraint xRotationLimits = new CameraConstraint(0, 90);
     public CameraConstraint yRotationLimits = new CameraConstraint(0, 360);
+
+    ///             Variables - Movement               ///
 
     [SerializeField] float movementSpeed;
     [SerializeField] float rotationSpeed;
@@ -94,6 +101,15 @@ public class CameraController : MonoBehaviour
     private Transform GimbalArm;
     public Camera MyCamera { get { return myCamera; } }
     private Camera myCamera;
+
+    ///             Variables - Spline Follow         ///
+
+    public CatmullRomPath followPath;
+    public int pathStartingIndex = 0;
+
+    private float pathFollowSpeed = 15.0f;
+    private int pathCurretIndex = 1;
+
 
     public void Awake()
     {
@@ -116,15 +132,15 @@ public class CameraController : MonoBehaviour
     //Updates the camera
     public void FixedUpdate()
     {
-        RotateAxisY();
-        RotateCameraX();
-        ZoomCamera();
-
         Vector3 cameraOffset = new Vector3(0, 0, 0);
 
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
+                RotateAxisY();
+                RotateCameraX();
+                ZoomCamera();
+
                 //If there's no player, find one or don't bother with the rest
                 if (!player)
                 {
@@ -139,7 +155,9 @@ public class CameraController : MonoBehaviour
 
             case ECameraControllerMode.FollowTarget:
                 break;
-
+            case ECameraControllerMode.FollowCatmullRomPath:
+                MoveToNextNode();
+                break;
             case ECameraControllerMode.DebugFocusObject:
                 break;
 
@@ -368,5 +386,60 @@ public class CameraController : MonoBehaviour
                     transparentObjects.Remove(go);
             }
         }
+    }
+
+    //////////////////////////////////////////////////////////
+    ///                 Spline Functions                   ///
+    //////////////////////////////////////////////////////////
+
+    Vector3 GetNextNode()
+    {
+        if (pathCurretIndex >= followPath.Points.Count)
+            pathCurretIndex = 0;
+
+        return followPath.Points[pathCurretIndex];
+    }
+
+    void MoveToNextNode()
+    {
+        Vector3 location = myCamera.transform.position;
+        Vector3 targetLocation = GetNextNode();
+        Vector3 dir = (targetLocation - location).normalized;
+
+        float distance = Vector3.Distance(location, targetLocation);
+        float distanceToTravel = pathFollowSpeed * Time.deltaTime;
+
+        Vector3 displacement;
+
+        if (distanceToTravel > distance)
+        {
+            while (distanceToTravel >= 0.0f)
+            {
+                if (distance > distanceToTravel)
+                {
+                    displacement = dir * distanceToTravel;
+                }
+                else
+                {
+                    displacement = dir * distance;
+                }
+
+                location += displacement;
+
+                distanceToTravel -= distance;
+                pathCurretIndex += 1;
+                targetLocation = GetNextNode();
+                dir = (targetLocation - location).normalized;
+                distance = Vector3.Distance(location, targetLocation);
+            }
+        }
+        else
+        {
+            displacement = dir * distanceToTravel;
+            location += displacement;
+        }
+
+        myCamera.transform.position = location;
+        myCamera.transform.rotation = Quaternion.LookRotation(followPath.Points[0] - location);
     }
 }
