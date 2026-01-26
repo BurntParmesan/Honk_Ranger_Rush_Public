@@ -13,12 +13,26 @@ MonoBehaviour:
   m_Name: definition_weapon_Icicle
   m_EditorClassIdentifier: 
   entityName: Icicle
-  icon: {fileID: 21300000, guid: c4fc3e37e05e68e4aa9224e837a55326, type: 3}
+  icon: {fileID: 21300000, guid: b49806bd379881249b9ef0e54617ffaa, type: 3}
   prefab: {fileID: 1639413703883331807, guid: f47dc079dc991644c95e2d4b01ce1c4f, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
   itemDescription: Who's ready to be a chilly goose?
   isStackable: 0
   weaponType: 0
-  weaponRange: {x: 0, y: 0, z: 0}
+  weaponRange: {x: 0.25, y: 1, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
   weaponEquippedPosition: {x: 0, y: 0, z: 0}

@@ -189,6 +189,12 @@ using UnityEngine.Splines;
 // Ver. 0.43: 30/11/2025: Samuel Hogan
 // + Fixed a bug where an East side was being set when a West side should have been set
 
+// Ver. 0.44: 16/01/2026: Samuel Hogan
+// + Increased the area in which an Entrance or Exit Tile can be present that will prevent a room from generating
+//
+// Ver. 1.0.1: 23/01/2026: Samuel Hogan
+// + Implemented simple safety check for if m_minBranchCount is less than or equal to 0, sets it to 1 if so
+// + Implemented simple safety check for if m_maxBranchCound is less than m_minBranchCount, sets max to be equal to min if so
 
 public struct SBranch
 {
@@ -1208,6 +1214,7 @@ public class LevelGenerator : MonoBehaviour
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
+        m_maxRoomWidth = (currentBiome == EBiome.StJohn) ? 3 : m_maxRoomWidth;
         level.InitializeLevel(1 + (int)m_maxRoomWidth * (int)m_maxRoomLength);
         TileSelector.SetLevel(level);
 
@@ -1242,7 +1249,8 @@ public class LevelGenerator : MonoBehaviour
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
-        TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
+        Vector2 onening = (currentBiome == EBiome.StJohn)? new Vector2(1, 0):new Vector2(2, 0);
+        TileSelector.UpdateOpeningList(ref openingsList, onening, ETileBoundaryCardinal.South);
         //create room
         STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
         generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
@@ -1518,6 +1526,15 @@ public class LevelGenerator : MonoBehaviour
         m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
         m_maxBranchCount = (uint)(((float)m_maxBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
 
+        if(m_minBranchCount <= 0)
+        {
+            m_minBranchCount = 1;
+        }
+        if (m_maxBranchCount < m_minBranchCount)
+        {
+            m_maxBranchCount = m_minBranchCount;
+        }
+
         m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
         m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
         //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
@@ -1589,14 +1606,14 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y + up);
 
 
-        if (entranceTilePos.x >= roomBottomLeft.x && entranceTilePos.x <= roomTopRight.x && entranceTilePos.y >= roomBottomLeft.y && entranceTilePos.y <= roomTopRight.y)
+        if (entranceTilePos.x >= roomBottomLeft.x - 1 && entranceTilePos.x <= roomTopRight.x + 1 && entranceTilePos.y >= roomBottomLeft.y - 1 && entranceTilePos.y <= roomTopRight.y + 1)
         {
-            // entrance tile is within the bounds of the room
+            // entrance tile is within or adjacent to the bounds of the room
             return 4; // return error 4 for now
         }
-        if (exitTilePos.x >= roomBottomLeft.x && exitTilePos.x <= roomTopRight.x && exitTilePos.y >= roomBottomLeft.y && exitTilePos.y <= roomTopRight.y)
+        if (exitTilePos.x >= roomBottomLeft.x - 1 && exitTilePos.x <= roomTopRight.x + 1 && exitTilePos.y >= roomBottomLeft.y - 1 && exitTilePos.y <= roomTopRight.y + 1)
         {
-            // exit tile is within the bounds of the room
+            // exit tile is within or adjacent to the bounds of the room
             return 5; // return error 5 for now
         }
 

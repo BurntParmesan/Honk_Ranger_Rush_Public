@@ -18,12 +18,22 @@ public partial class StopNavigatingAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<bool> isNavigating;
+    [SerializeReference] public BlackboardVariable<float> Speed;
 
     protected override Status OnStart()
     {
+        //Agent.Value.GetComponent<NavMeshAgent>().isStopped = !isNavigating;
 
-        Agent.Value.GetComponent<NavMeshAgent>().isStopped = !isNavigating;
+        if(isNavigating)
+        {
+            Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
+        }
+
+        else
+        {
+            Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
+        }
+
         return Status.Success;
     }
 }
-

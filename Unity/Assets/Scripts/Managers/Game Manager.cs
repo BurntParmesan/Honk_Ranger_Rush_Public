@@ -142,6 +142,18 @@ using System.Linq;
 //Ver. 0.25 28/11/2025: Felix Turgeon
 // + Initialized gameSettings in Init()
 
+//Ver. 0.26 03/12/2025: Daniel Azevedo
+// + setting Brightness settings At the Beginning of Onenabled
+
+// Ver 0.27: 03/12/2025: Felix Turgeon
+// + added call to setBrightness in reload game settings
+
+// Ver 0.28: 16/01/2026: Daniel Azevedo
+// + Added a zoom level to GM so zoom is persistent between levels
+// + Added a tutorial check to stop rerendering tutorials
+
+
+
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -158,7 +170,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
     public PlayerDefinition playerDefinition;
-    public PlayerClassScriptableObject currentPlayerClass;
+    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -178,13 +190,17 @@ public class GameManager : MonoBehaviour
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool disableTutorials;
+    public bool enableTutorials = true;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
     public GameObject LoadingScreenPrefab;
     GameObject LoadingScreen;
+
+    //Camera
+    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
+    private float zoomLevel = 0.0f;
 
     //for the Overworld Map and the biome to load
 
@@ -213,6 +229,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
         DifficultyManager = GetComponent<DifficultyManager>();
@@ -224,8 +241,14 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        gameSettings.SetBrightness(gameSettings.Brightness);
+
+
         //shouldn't be paused, but you never know
         UnpauseGame();
+
+        //Reset Tutorials
+        
 
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist
@@ -359,7 +382,7 @@ public class GameManager : MonoBehaviour
                         }
                 break;
             case (EGameState.GameInactive):
-                ReloadSettings(true);
+                ReloadSettings();
                 //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
                 SetGameState(EGameState.GameActive);
@@ -442,11 +465,13 @@ public class GameManager : MonoBehaviour
         //Set the resolution
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
+        gameSettings.SetBrightness(gameSettings.Brightness);
 
         //Set the volume for things
-        //audioMixerThing = gameSettings.VolumeMusic;
-        //audioMixerThing = gameSettings.VolumeGameplay;
-        //audioMixerThing = gameSettings.VolumeMusic;
+        audioManager.volumeMaster = gameSettings.VolumeMaster;
+        audioManager.volumeMusic = gameSettings.VolumeMusic;
+        audioManager.volumeSFX = gameSettings.VolumeSFX;
+        audioManager.volumeUI = gameSettings.VolumeGameplay;
 
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;

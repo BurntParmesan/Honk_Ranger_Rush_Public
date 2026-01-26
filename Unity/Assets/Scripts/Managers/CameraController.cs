@@ -26,12 +26,17 @@ using UnityEngine;
 //
 // Ver. 0.06: 22/10/2025: Michael Vogl
 // + Renamed this script from CameraControllerII to CameraController after removing the old one
-
+//
+// Ver 0.06: 03/12/2025: Felix Turgeon
+// + added camera sensitivity pulled from options
+//
+// Ver 0.06: 16/01/2026: Daniel Azevedo
+// + Made default targetZoom to the average between max and min zoom
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
     public enum ECameraControllerMode
-    { 
+    {
         FollowPlayer,
         FollowTarget,
         OverworldMap,
@@ -63,10 +68,10 @@ public class CameraController : MonoBehaviour
     private Transform previousTarget;
     private Transform fallbackTarget;
 
-    private float targetZoom;
+    private float targetZoom = 0.0f;
 
     public CameraConstraint zoomLimits = new CameraConstraint(2, 15);
-    public CameraConstraint xRotationLimits = new CameraConstraint(0,90);
+    public CameraConstraint xRotationLimits = new CameraConstraint(0, 90);
     public CameraConstraint yRotationLimits = new CameraConstraint(0, 360);
 
     [SerializeField] float movementSpeed;
@@ -85,6 +90,12 @@ public class CameraController : MonoBehaviour
 
         CameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
+
+        //Set zoom level
+        if (GameManager.Instance.ZoomLevel == 0.0f)
+            targetZoom = (zoomLimits.max + zoomLimits.min) / 2.0f;
+        else
+            targetZoom = GameManager.Instance.ZoomLevel;
     }
 
     //Updates the camera
@@ -94,7 +105,7 @@ public class CameraController : MonoBehaviour
         RotateCameraX();
         ZoomCamera();
 
-        Vector3 cameraOffset = new Vector3(0,0,0);
+        Vector3 cameraOffset = new Vector3(0, 0, 0);
 
         switch (cameraMode)
         {
@@ -132,7 +143,7 @@ public class CameraController : MonoBehaviour
 
     public void RotateAxisY(float axisIncrement = 0)
     {
-        targetRotation.y += axisIncrement * rotationSpeed * Time.deltaTime;
+        targetRotation.y += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity) * Time.deltaTime;
         targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
 
         Quaternion desiredRotation = Quaternion.Euler(targetRotation);
@@ -165,6 +176,46 @@ public class CameraController : MonoBehaviour
         Vector3 targetZoomPosition = new Vector3(myCamera.transform.localPosition.x, myCamera.transform.localPosition.y, targetZoom);
 
         myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
+
+        //Set Zoom Level in GM so it persists through loads
+        GameManager.Instance.ZoomLevel = targetZoom;
+    }
+
+    public void ControllerZoomCamera()
+    {
+        if (myCamera == null)// Ver. 0.04
+        {
+            return;
+        }
+
+        float avg = (zoomLimits.min + zoomLimits.max) / 2.0f;
+
+        //If zoom is default -> zoom out
+        if (targetZoom == avg)
+        {
+            targetZoom = zoomLimits.min;
+        }
+        //If zoom is zoomed out -> zoom in
+        else if (targetZoom == zoomLimits.min)
+        {
+            targetZoom = zoomLimits.max;
+        }
+        //If zoom is zoomed in -> zoom to default
+        else if (targetZoom == zoomLimits.max)
+        {
+            targetZoom = avg;
+        }
+        else
+        {
+            targetZoom = avg;
+        }
+
+        Vector3 targetZoomPosition = new Vector3(myCamera.transform.localPosition.x, myCamera.transform.localPosition.y, targetZoom);
+
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, targetZoomPosition, Time.deltaTime * movementSpeed);
+
+        //Set Zoom Level in GM so it persists through loads
+        GameManager.Instance.ZoomLevel = targetZoom;
     }
 
     public void TrackTarget(Vector3 offset = default(Vector3))
@@ -177,7 +228,7 @@ public class CameraController : MonoBehaviour
     //////////////////////////////////////////////////////////
     ///                      Debugging                     ///
     //////////////////////////////////////////////////////////
-    
+
 
 
 

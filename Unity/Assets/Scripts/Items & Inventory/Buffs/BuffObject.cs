@@ -5,6 +5,9 @@
 //
 // Ver. 0.01: 24/11/2025: Daniel Azevedo
 // +Creating the class
+//
+// Ver. 0.02: 02/12/2025: Thomas Rozon
+// + Moved FixedUpdate into GroundItem script
 
 using InstanceTools;
 using System.Collections.Generic;
@@ -14,13 +17,6 @@ using UnityEngine;
 
 public class BuffObject : ItemObject
 {
-    //Pickup movement
-    private float startingYPos = 0.0f;
-    private float pickupSpeed = 3.0f;
-    private float pickupVariance = 0.5f;
-    private float yIncrease = 1.5f;
-    private float rotationSpeed = 100.0f;
-
     //Override base class stuff
     public new BuffInstance honkEntity
     {
@@ -29,8 +25,7 @@ public class BuffObject : ItemObject
     }
 
     public override void Start()
-    {
-        startingYPos = transform.position.y + yIncrease;
+    {        
         this.Init(SharedTools.CreateBuffInstance((BuffDefinition)_InitDefinition));
     }
 
@@ -44,17 +39,7 @@ public class BuffObject : ItemObject
         base.Update();
     }
 
-    private void FixedUpdate()
-    {
-        //Sin movement and rotation for the pickup
-        Vector3 pos = transform.position;
-        pos.y = Mathf.Sin(pickupSpeed * Time.time) * pickupVariance + startingYPos;
-        transform.position = pos;
 
-        Vector3 rot = transform.rotation.eulerAngles;
-        rot.y += Time.fixedDeltaTime * rotationSpeed;
-        transform.rotation = Quaternion.Euler(rot);
-    }
 
     private void OnTriggerEnter(Collider overlaper)
     {
@@ -64,7 +49,7 @@ public class BuffObject : ItemObject
             if (player != null)
             {
                 honkEntity.OnBuffPickUp(player);
-                Destroy(this.gameObject);
+                Destroy(this.transform.parent.gameObject);
             }
         }
     }    
