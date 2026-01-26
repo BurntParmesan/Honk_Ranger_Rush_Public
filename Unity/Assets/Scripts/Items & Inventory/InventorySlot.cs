@@ -59,11 +59,16 @@
 //
 // Ver 0.13: 04/12/2025: Thomas Rozon
 // + Set isDropped when item is dropped
+//
+// Ver 1.1.2: 26/01/2026: Samuel Hogan
+// + Added a raycast check to ensure items cannot be thrown out of bounds
+//
 
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
 using System.Collections.Generic;
+using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -229,9 +234,28 @@ public class InventorySlot
         {
             if (dropItem)
             {
-                Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation, GroundItemContainer.Instance.transform);
-                
+                Transform playerPosition = GameObject.FindGameObjectWithTag("Player").transform;
+
+                Vector3 itemPosition = new Vector3();
+
+                LayerMask layerMask = LayerMask.GetMask("Obstruct");
+
+                RaycastHit obstruction;
+                Physics.Raycast(playerPosition.position, playerPosition.forward, out obstruction, 2.0f, layerMask);
+
+                if(obstruction.collider != null)
+                {
+                    itemPosition = obstruction.point;
+                    itemPosition.y = playerPosition.position.y;
+                }
+                else
+                {
+                    itemPosition = playerPosition.position + (playerPosition.forward * 2);
+                }
+
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, itemPosition, playerPosition.rotation, GroundItemContainer.Instance.transform);
+
+
                 if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
                 {
                     if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
@@ -245,7 +269,7 @@ public class InventorySlot
                 try
                 {
                     Rigidbody droppedRigidbody = droppedObject.GetComponent<Rigidbody>();
-                    droppedRigidbody.AddExplosionForce(1000.0f, dropPosition.position, 10.0f);
+                    droppedRigidbody.AddExplosionForce(1000.0f, playerPosition.position, 10.0f);
                 }
                 catch
                 {
