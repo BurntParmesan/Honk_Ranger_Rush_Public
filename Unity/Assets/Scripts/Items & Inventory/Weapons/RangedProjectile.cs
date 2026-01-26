@@ -33,6 +33,13 @@ using Unity.VisualScripting;
 // Ver. 0.05: 16/01/2026: Michael Vogl
 // + Added Projectile Mode
 // + Added arcing projectiles
+//
+// Ver. 0.06: 23/01/2026: Michael Vogl
+// + Removed projectile modes and made everything affected by gravity
+// + Added hit particles
+//
+// Ver. 0.07: 26/01/2026: Michael Vogl
+// + Made hit particles conditional
 
 public class RangedProjectile : MonoBehaviour
 {
@@ -51,10 +58,9 @@ public class RangedProjectile : MonoBehaviour
 
     Vector3 previousPosition;
 
-
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
-    * -Destroy the projectile if it exceeds its range          */
+    * -Destroy the projectile if it exceeds its range                               */
     public void Init(WeaponInstance weapon, Vector3 velocity)
     {
         originWeapon = weapon;
@@ -76,17 +82,15 @@ public class RangedProjectile : MonoBehaviour
 
     /* Update the projectile
      * -Move the projectile each frame, locked to deltaTime
-     * -Destroy the projectile if it exceeds its range          */
+     * -Destroy the projectile if it exceeds its range                              */
     void FixedUpdate()
     {
         //Apply gravity and move the projectile in the direction in which it travels
         myVelocity.y += gravityAmount;
         transform.position += myVelocity * Time.fixedDeltaTime;
 
-        /*
         if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
             DestroyProjectile();
-        */
 
         previousPosition = transform.position;
     }
@@ -95,7 +99,7 @@ public class RangedProjectile : MonoBehaviour
      * -Any cleanup and/or particle effect triggers (for explosions, etc) go here   */
     public void DestroyProjectile()
     {
-        //Destroy(this.gameObject);
+        Destroy(this.gameObject);
     }
 
     /* Hit things and damage them
@@ -112,7 +116,9 @@ public class RangedProjectile : MonoBehaviour
                 return;
 
             hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
-            Instantiate(hitParticle, transform.position, transform.rotation);
+            
+            if (hitParticle)
+                Instantiate(hitParticle, transform.position, transform.rotation);
         }
 
         DestroyProjectile();

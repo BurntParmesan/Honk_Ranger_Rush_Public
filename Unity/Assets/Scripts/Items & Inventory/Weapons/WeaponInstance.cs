@@ -393,6 +393,9 @@ public class WeaponInstance : ItemInstance
 
         firedProjectile.Init(this, (projectileDirection + new Vector3 (0, myDefinition.firingAngle,0)) * myDefinition.projectileSpeed);
 
+
+        if (myDefinition.projectileFireParticle)
+            GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
     }
 
