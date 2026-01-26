@@ -57,6 +57,10 @@ using Random = UnityEngine.Random;
 // + PlaceBuildingAsset()
 // + adjust probability for asset spawn in LoadTerrainAssests()
 //
+// Ver. 0.12
+// 26/01/26: Filipe B
+// + forbiddenZoneList = new List<STileArea>() in init to clear list
+//
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -213,6 +217,7 @@ public class TerrainGenerator : MonoBehaviour
         currentLevelType = nodeType;
         currentLevel = level;
         currentCriticalPath = criticalPath;
+        forbiddenZoneList = new List<STileArea>();
         parallaxSkyboxList = GameObject.FindGameObjectsWithTag("ParallaxSkybox");
         parallaxBGList = GameObject.FindGameObjectsWithTag("ParallaxBG");
         DisableSkybox();
@@ -1103,6 +1108,10 @@ public class TerrainGenerator : MonoBehaviour
     }
     void PlaceBuildingAsset(SProceduralData proceduralData)
     {
+        if (boundaryBuildingDataList == null || boundaryBuildingDataList.Count <= 0)
+        {
+            return;
+        }
         bool inTheZone = false;
         bool inTheRadius = false;
         float boundaryShrubberyStart = 15f;
