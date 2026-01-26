@@ -85,6 +85,9 @@ using Random = UnityEngine.Random;
 //
 // 26/01/24: Felix Turgeon
 // + Minor changes to enable saving and loading of map data
+//
+// 26/01/26: Felix Turgeon
+// + swapped order of loading operations to properly set node type when resuming a run
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -890,8 +893,8 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList", out List<SavableFloorNode> l_FloorNodesList);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection> l_savableNodeConnections);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_biome);
-        currentNodeType = l_currentNodeType;
         Init(l_biome, true);
+        currentNodeType = l_currentNodeType;
 
         Dictionary<SavableFloorNode, Button> AllButtons = new();
         foreach (SavableFloorNode node in l_FloorNodesList) {
