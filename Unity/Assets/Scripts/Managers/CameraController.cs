@@ -36,6 +36,8 @@ using UnityEngine;
 //
 // Ver 0.10: 25/01/2026: Daniel Azevedo
 // + Added raycast from cam to player to see if any trees are blocking our view
+// + Added support for multiple object raycasts
+
 public class CameraController : MonoBehaviour
 {
     //An enum to store the current camera mode
@@ -308,26 +310,30 @@ public class CameraController : MonoBehaviour
     {
         Vector3 dir = player.transform.position - Camera.main.transform.position;
 
-        //Raycast from Cam to player
-        if (Physics.Raycast(Camera.main.transform.position, dir.normalized, out RaycastHit hit, dir.magnitude, TreeLayer))
+        RaycastHit[] hitInfos = Physics.RaycastAll(Camera.main.transform.position, dir.normalized, dir.magnitude, TreeLayer);
+
+        if (hitInfos.Length != 0)
         {
-            //If the list doesnt have this tree, add it
-            if (!transparentObjects.Contains(hit.collider.gameObject))
-                transparentObjects.Add(hit.collider.gameObject);
-            //In case the tree is null for some reason
-            if (hit.collider.gameObject == null)
-                return;
-
-            Material[] mat = hit.collider.GetComponent<MeshRenderer>().materials;
-
-            foreach (Material material in mat)
+            //Raycast from Cam to player
+            foreach (RaycastHit hit in hitInfos)
             {
-                Color temp = material.color;
-                float a = Mathf.Lerp(material.color.a, 0.5f, 0.1f);
+                //If the list doesnt have this tree, add it
+                if (!transparentObjects.Contains(hit.collider.gameObject))
+                    transparentObjects.Add(hit.collider.gameObject);
+                //In case the tree is null for some reason
+                if (hit.collider.gameObject == null)
+                    return;
 
-                material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                Material[] mat = hit.collider.GetComponent<MeshRenderer>().materials;
+                //Get the leaves and the trees
+                foreach (Material material in mat)
+                {
+                    Color temp = material.color;
+                    float a = Mathf.Lerp(material.color.a, 0.2f, 0.1f);
+
+                    material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                }
             }
-            Debug.Log("DAS A TREE");
         }
         else
         {
@@ -355,14 +361,12 @@ public class CameraController : MonoBehaviour
 
             if (visibleTrees.Count == 0)
                 return;
+
             foreach (GameObject go in visibleTrees)
             {
                 if (transparentObjects.Contains(go))
                     transparentObjects.Remove(go);
             }
-
-            visibleTrees.Clear();
         }
     }
-
 }
