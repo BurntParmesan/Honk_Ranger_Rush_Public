@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // File Created: 16/01/2026
 // Author: Aimee Shields
@@ -33,6 +34,8 @@ public class TaskItem : MonoBehaviour
     private string taskObjectiveTarget;      // The relevant object to the task; ie. enemy type
     private TaskType taskType;
     private TaskDifficulty taskDifficulty;
+    private string taskText;                 // Text that displays in the UI
+    public bool isComplete;
 
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
@@ -59,9 +62,15 @@ public class TaskItem : MonoBehaviour
     {
         
     }
-    public void Init()
+    public void Init(string target, int quota, TaskType type, TaskDifficulty taskDifficulty)
     {
-        
+        ResetTask();
+        AssignTarget(target);
+        AssignQuota (quota);
+        AssignType(type);   
+        AssignDifficulty(taskDifficulty);
+        taskText = GenerateTaskText();
+        isComplete = false;
     }
 
     public void ResetTask()
@@ -71,18 +80,41 @@ public class TaskItem : MonoBehaviour
         taskObjectiveTarget = "";
         taskType = TaskType.Unknown;
         taskDifficulty = TaskDifficulty.Unknown;
+        isComplete = false;
     }
 
     public void UpdateProgress(int update)
     {
         goalTracker += update;
+        if (goalTracker >= goalQuota)
+        {
+            TriggerComplete();
+        }
     }
 
 
     private void TriggerComplete()
     {
-
+        isComplete = true;
+        // TODO: trigger rewards
     }
 
+    public string GenerateTaskText()
+    {
+        string TaskText = "";
 
+        switch (taskType)
+        {
+            case TaskType.Unknown:
+                break;
+            case TaskType.KillQuota:
+                TaskText += "Defeat " + goalQuota + " " + taskObjectiveTarget + "s.";
+                break;
+            case TaskType.TimeTrial:
+                TaskText += "Exit the level in " + goalQuota + " seconds.";
+                break;
+        }
+
+        return TaskText;
+    }
 }

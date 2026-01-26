@@ -252,9 +252,11 @@ public class GameUIController : MonoBehaviour
         SetKeyBinds(GameManager.Instance.PlayerInstance.honkObject.controllerType);
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;
-        StatusPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats;
+        StatusPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats; 
         BuildAbilitySlots();
         OnDifficultyUpdated();
+
+        // TODO configure TaskList data source
     }
 
     //Binds UI elements to game data and events
@@ -309,6 +311,7 @@ public class GameUIController : MonoBehaviour
                 GameManager.Instance.UnpauseGame();
                 GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
             };
+
             UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
             UseItemButton.clicked += UseSelectedItem;
 
@@ -1070,6 +1073,12 @@ public class GameUIController : MonoBehaviour
     public void OpenOptionsMenu()
     {
         OptionsMenuController?.SetActive(true);
+    }
+
+    public void BuildTasks()
+    {
+        //  todo: set data source as player instance tasklist
+        // assign taskone -> tasktwo -> taskthree
     }
 
     public void SwapTab(float direction)

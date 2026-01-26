@@ -445,6 +445,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
+
+        // Generate task list
+        instance.taskList.GenerateAllTasks();
     }
 
     ///////////////////////////////////////////////////////

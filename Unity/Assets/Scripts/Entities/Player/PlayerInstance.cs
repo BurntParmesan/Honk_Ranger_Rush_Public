@@ -81,6 +81,9 @@
 // Ver 0.1.9: 24/11/2025: Michael Vogl
 // - Removed references to primary equipped and secondary equipped
 
+// Ver. 0.1.9: 26/01/26: Aimee Shields
+// + Added TaskList Component to Player Instance
+
 using UnityEngine;
 using System;
 
@@ -91,6 +94,7 @@ public class PlayerInstance : HonkInstance
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
+    public TaskList taskList;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -117,6 +121,7 @@ public class PlayerInstance : HonkInstance
         InitInventory();
         playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
         ApplyDifficultyModifiers();
+        InitTaskList();
     }
 
 
@@ -138,6 +143,12 @@ public class PlayerInstance : HonkInstance
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
+    }
+
+    public void InitTaskList()
+    {
+        taskList = new TaskList();
+        taskList.Init();
     }
 
     //Override the Die method in base class

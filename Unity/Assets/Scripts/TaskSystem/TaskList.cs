@@ -22,6 +22,12 @@ public class TaskList : MonoBehaviour
     {
         
     }
+    public void Init()
+    {
+        TaskOne = new TaskItem();
+        TaskTwo = new TaskItem();
+        TaskThree = new TaskItem();
+    }
 
     // Update is called once per frame
     void Update()
@@ -40,12 +46,11 @@ public class TaskList : MonoBehaviour
         // can be adjusted later to make easier or harder tasks
         TaskOne.AssignDifficulty(TaskDifficulty.Easy);
         TaskTwo.AssignDifficulty(TaskDifficulty.Medium);
-        TaskTwo.AssignDifficulty(TaskDifficulty.Hard);
+        TaskThree.AssignDifficulty(TaskDifficulty.Hard);
 
         GenerateTask(TaskOne);
         GenerateTask(TaskTwo);
         GenerateTask(TaskThree);
-
     }
 
     public void GenerateTask(TaskItem task)
@@ -91,9 +96,6 @@ public class TaskList : MonoBehaviour
             targetQuota = numAvailableTargets / 2;
         }
 
-        task.AssignQuota(targetQuota);
+        task.AssignQuota(targetQuota);  
     }
-
-    
-
 }
