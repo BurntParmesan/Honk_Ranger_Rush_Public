@@ -31,8 +31,7 @@ public partial class DecreaseAggressionAction : Action
 
         if (instance != null)
         {
-            float scalar = 1;
-            scalar *= value.Value * Time.fixedDeltaTime;
+            float scalar = 1 * value.Value * Time.fixedDeltaTime;
             scalar = Mathf.Pow(scalar, 3) * ((float)aggroScalar / 100.0f);
 
             instance.AggressionMeter -= (int)scalar;

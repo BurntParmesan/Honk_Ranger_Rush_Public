@@ -40,7 +40,7 @@ public partial class IncreaseAggressionAction : Action
             difference /= aggroDistance.Value;
             difference *= value.Value * Time.fixedDeltaTime;
             //difference *= difference;
-            difference = Mathf.Pow(difference, 3) / ((float)aggroScalar/ 100.0f);
+            difference = (Mathf.Pow(difference, 3) + 3) / ((float)aggroScalar / 100.0f);
 
             instance.AggressionMeter += (int)difference;
             instance.AggressionMeter = Mathf.Clamp(instance.AggressionMeter, 0, 1000);
