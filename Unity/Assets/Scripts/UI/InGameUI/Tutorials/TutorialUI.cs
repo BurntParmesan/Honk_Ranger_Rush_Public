@@ -39,9 +39,13 @@ public class TutorialUI : MonoBehaviour
 
     private void Start()
     {
-        foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
+        if (GameManager.Instance.enableTutorials)
         {
-            obj.TutorialCompleted = false;
+            foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
+            {
+                obj.TutorialCompleted = false;
+            }
+            GameManager.Instance.enableTutorials = false;
         }
     }
 

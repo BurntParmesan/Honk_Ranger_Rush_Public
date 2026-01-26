@@ -149,20 +149,26 @@ using SavingInterfaces;
 // Ver 0.27: 03/12/2025: Felix Turgeon
 // + added call to setBrightness in reload game settings
 
-// Ver 0.28: 19/01/2026: Felix Turgeon
+// Ver 0.28: 16/01/2026: Daniel Azevedo
+// + Added a zoom level to GM so zoom is persistent between levels
+// + Added a tutorial check to stop rerendering tutorials
+
+
+
+// Ver 0.29: 19/01/2026: Felix Turgeon
 // +Expanded class to work with ISavable interface
 
-// Ver 0.29: 20/01/2026: Felix Turgeon
+// Ver 0.30: 20/01/2026: Felix Turgeon
 // +Game now saves when loading new level, and added support to load save file before loading level
 
-// Ver 0.30: 23/01/2026: Felix Turgeon
+// Ver 0.31: 23/01/2026: Felix Turgeon
 // +Setup to get level data to save
 
-// Ver 0.31: 24/01/2026: Felix Turgeon
+// Ver 0.32: 24/01/2026: Felix Turgeon
 // +Updated to save level data and Runtime settings
 //Enum which tracks the game state
 
-// Ver 0.32: 25/01/2026: Felix Turgeon
+// Ver 0.33: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 public enum EGameState
 {
@@ -199,13 +205,17 @@ public class GameManager : MonoBehaviour, ISavable
     //Tutorials
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool disableTutorials;
+    public bool enableTutorials = true;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
 
     public GameObject LoadingScreenPrefab;
     GameObject LoadingScreen;
+
+    //Camera
+    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
+    private float zoomLevel = 0.0f;
 
     //for the Overworld Map and the biome to load
 
@@ -251,6 +261,9 @@ public class GameManager : MonoBehaviour, ISavable
 
         //shouldn't be paused, but you never know
         UnpauseGame();
+
+        //Reset Tutorials
+        
 
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist

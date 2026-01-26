@@ -33,10 +33,14 @@ public partial class FaceTargetAction : Action
 
     protected override Status OnUpdate()
     {
-        navAgent.SetDestination(Target.Value.transform.position);
+        if(!Target.Value)
+        {
+            return Status.Failure;
+        }
+       
         Vector3 targetPosition = navAgent.steeringTarget;
 
-        Agent.Value.transform.LookAt(targetPosition);
+        Agent.Value.transform.LookAt(Target.Value.transform.position);
 
         if (faceTarget)
         {
