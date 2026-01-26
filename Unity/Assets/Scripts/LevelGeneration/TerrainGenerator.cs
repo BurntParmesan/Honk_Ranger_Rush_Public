@@ -748,107 +748,98 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
-
-        //if (spawnEnviromentAsset)
+        //spawn unique asset
+        if (uniqueEnviromentList != null && uniqueEnviromentList.Count > 0 && spawnUniqueProp)
         {
-            //spawn unique asset
-            if (uniqueEnviromentList != null && uniqueEnviromentList.Count > 0 && spawnUniqueProp)
+            //pick asset to spawn based off of probabilityWeight
+            STerrainUniqueEnviroment uniqueEnvDataToUse = new STerrainUniqueEnviroment();
+            int totalWeights = 0;
+            Dictionary<STerrainUniqueEnviroment, int> uniqueAssetWeight = new Dictionary<STerrainUniqueEnviroment, int>();
+            foreach (var uniqueEnvData in uniqueEnviromentList)
             {
-                //pick asset to spawn based off of probabilityWeight
-                STerrainUniqueEnviroment uniqueEnvDataToUse = new STerrainUniqueEnviroment();
-                int totalWeights = 0;
-                Dictionary<STerrainUniqueEnviroment, int> uniqueAssetWeight = new Dictionary<STerrainUniqueEnviroment, int>();
-                foreach (var uniqueEnvData in uniqueEnviromentList)
-                {
-                    totalWeights += uniqueEnvData.probabilityWeight;
-                    uniqueAssetWeight.Add(uniqueEnvData, totalWeights);
-                }
-                int result = Random.Range(0, totalWeights);
-                //if (result < totalWeights)
-                {
-                    foreach (var asset in uniqueAssetWeight)
-                    {
-                        if (result <= asset.Value)
-                        {
-                            uniqueEnvDataToUse = asset.Key;
-                            break;
-                        }
-
-                    }
-                    // float terrainHeight = currentTerrain.SampleHeight(terrainPointWorldPosition);
-                    terrainPointWorldPosition.y = height + yTerrainPOS;//offset
-                    GameObject envObject = Instantiate(uniqueEnvDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, uniqueTerrainObjectContainer.transform);
-                    envObject.transform.localScale = Vector3.one * Random.Range(uniqueEnvDataToUse.minScale, uniqueEnvDataToUse.maxScale);
-                    envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-                    //add to list to avoid overlap
-                    proceduralData.placedObjectDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius);
-                    return;//TODO maybe remove return here to not skip decoProp placement
-                }
+                totalWeights += uniqueEnvData.probabilityWeight;
+                uniqueAssetWeight.Add(uniqueEnvData, totalWeights);
             }
-            else if (enviromentDataList != null && enviromentDataList.Count > 0  && spawnEnviromentAsset)
+            int result = Random.Range(0, totalWeights);
+            //if (result < totalWeights)
             {
-                //pick asset to spawn based off of probabilityWeight
-                SEnviromentTerrainData envDataToUse = new SEnviromentTerrainData();
-                int envIndex = 0;
-                int totalMainboundaryWeights = 0;
-                Dictionary<SEnviromentTerrainData, int> assetWeight = new Dictionary<SEnviromentTerrainData, int>();
-                foreach (var envData in proceduralData.enviromentTerrainData)
-                {
-                    totalMainboundaryWeights += envData.probabilityWeight;
-                    assetWeight.Add(envData, totalMainboundaryWeights);
-                }
-                int result = Random.Range(0, totalMainboundaryWeights);
-                foreach (var asset in assetWeight)
+                foreach (var asset in uniqueAssetWeight)
                 {
                     if (result <= asset.Value)
                     {
-                        envDataToUse = asset.Key;
+                        uniqueEnvDataToUse = asset.Key;
                         break;
                     }
-                    envIndex++;
-                }
-                //REF//float terrainHeight = currentTerrain.SampleHeight(new Vector3(x / mapResolution, 0, y / mapResolution));
-                envDataToUse.treeInstance.position = new Vector3(proceduralData.x / mapResolution, height, proceduralData.y / mapResolution);
-                treeInstanceList.Add(envDataToUse.treeInstance);
-                int prototypeIndex = envDataToUse.treeInstance.prototypeIndex;
-                //add to list to avoid overlap
-                proceduralData.placedObjectDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainData[envIndex].radius;
-            }
 
-        }
-        
-        if (spawnDecoProp)
-        {
-            if (decorativePropsList != null && decorativePropsList.Count > 0)
-            {
-                //pick asset to spawn based off of probabilityWeight
-                SDecorativeProps decoPropDataToUse = new SDecorativeProps();
-                int envIndex = 0;
-                int totalWeights = 0;
-                Dictionary<SDecorativeProps, int> assetWeight = new Dictionary<SDecorativeProps, int>();
-                foreach (var decoProp in decorativePropsList)
-                {
-                    totalWeights += decoProp.spawnProbabilityWeight;
-                    assetWeight.Add(decoProp, totalWeights);
                 }
-                int result = Random.Range(0, totalWeights);
-                foreach (var asset in assetWeight)
-                {
-                    if (result <= asset.Value)
-                    {
-                        decoPropDataToUse = asset.Key;
-                        break;
-                    }
-                    envIndex++;
-                }
-                //float terrainHeight = currentTerrain.SampleHeight(terrainPointWorldPosition);
+                // float terrainHeight = currentTerrain.SampleHeight(terrainPointWorldPosition);
                 terrainPointWorldPosition.y = height + yTerrainPOS;//offset
-                GameObject envObject = Instantiate(decoPropDataToUse.propPrefab, terrainPointWorldPosition, Quaternion.identity, decorativePropsTerrainObjectContainer.transform);
-                envObject.transform.localScale = Vector3.one * Random.Range(decoPropDataToUse.minScale, decoPropDataToUse.maxScale);
+                GameObject envObject = Instantiate(uniqueEnvDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, uniqueTerrainObjectContainer.transform);
+                envObject.transform.localScale = Vector3.one * Random.Range(uniqueEnvDataToUse.minScale, uniqueEnvDataToUse.maxScale);
                 envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
                 //add to list to avoid overlap
-                //proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius); not needed i think ...
+                proceduralData.placedObjectDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius);
+                return;//TODO maybe remove return here to not skip decoProp placement
             }
+        }
+        else if (enviromentDataList != null && enviromentDataList.Count > 0  && spawnEnviromentAsset)
+        {
+            //pick asset to spawn based off of probabilityWeight
+            SEnviromentTerrainData envDataToUse = new SEnviromentTerrainData();
+            int envIndex = 0;
+            int totalMainboundaryWeights = 0;
+            Dictionary<SEnviromentTerrainData, int> assetWeight = new Dictionary<SEnviromentTerrainData, int>();
+            foreach (var envData in proceduralData.enviromentTerrainData)
+            {
+                totalMainboundaryWeights += envData.probabilityWeight;
+                assetWeight.Add(envData, totalMainboundaryWeights);
+            }
+            int result = Random.Range(0, totalMainboundaryWeights);
+            foreach (var asset in assetWeight)
+            {
+                if (result <= asset.Value)
+                {
+                    envDataToUse = asset.Key;
+                    break;
+                }
+                envIndex++;
+            }
+            //REF//float terrainHeight = currentTerrain.SampleHeight(new Vector3(x / mapResolution, 0, y / mapResolution));
+            envDataToUse.treeInstance.position = new Vector3(proceduralData.x / mapResolution, height, proceduralData.y / mapResolution);
+            treeInstanceList.Add(envDataToUse.treeInstance);
+            int prototypeIndex = envDataToUse.treeInstance.prototypeIndex;
+            //add to list to avoid overlap
+            proceduralData.placedObjectDictionary[terrainPointWorldPosition] = proceduralData.enviromentTerrainData[envIndex].radius;
+        }
+        if (decorativePropsList != null && decorativePropsList.Count > 0 && spawnDecoProp)
+        {
+            //pick asset to spawn based off of probabilityWeight
+            SDecorativeProps decoPropDataToUse = new SDecorativeProps();
+            int envIndex = 0;
+            int totalWeights = 0;
+            Dictionary<SDecorativeProps, int> assetWeight = new Dictionary<SDecorativeProps, int>();
+            foreach (var decoProp in decorativePropsList)
+            {
+                totalWeights += decoProp.spawnProbabilityWeight;
+                assetWeight.Add(decoProp, totalWeights);
+            }
+            int result = Random.Range(0, totalWeights);
+            foreach (var asset in assetWeight)
+            {
+                if (result <= asset.Value)
+                {
+                    decoPropDataToUse = asset.Key;
+                    break;
+                }
+                envIndex++;
+            }
+            //float terrainHeight = currentTerrain.SampleHeight(terrainPointWorldPosition);
+            terrainPointWorldPosition.y = height + yTerrainPOS;//offset
+            GameObject envObject = Instantiate(decoPropDataToUse.propPrefab, terrainPointWorldPosition, Quaternion.identity, decorativePropsTerrainObjectContainer.transform);
+            envObject.transform.localScale = Vector3.one * Random.Range(decoPropDataToUse.minScale, decoPropDataToUse.maxScale);
+            envObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+            //add to list to avoid overlap
+            //proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius); not needed i think ...
         }
     }
     private void SpawnBoundaryShrubbery(SProceduralData proceduralData)
@@ -1100,7 +1091,6 @@ public class TerrainGenerator : MonoBehaviour
     }
     void DisableSkybox()
     {
-        
         foreach (var skyStuff in parallaxSkyboxList)
         {
             skyStuff.SetActive(false);
@@ -1163,8 +1153,7 @@ public class TerrainGenerator : MonoBehaviour
             }
             terrainPointWorldPosition.y = height + yTerrainPOS;//offset
             GameObject envObject = Instantiate(buildingDataToUse.enviromentPrefab, terrainPointWorldPosition, Quaternion.identity, boundaryTerrainObjectContainer.transform);
-            envObject.transform.localScale = Vector3.one * Random.Range(buildingDataToUse.minScale, buildingDataToUse.maxScale);
-            
+            envObject.transform.localScale = Vector3.one * Random.Range(buildingDataToUse.minScale, buildingDataToUse.maxScale);           
             //rotate object facing center of nearest tile
             LevelTile closestTile = new LevelTile();
             float closestTileDistance = 1000;
@@ -1185,11 +1174,9 @@ public class TerrainGenerator : MonoBehaviour
             Vector3 adjustAngleVec = envObject.transform.eulerAngles;
             adjustAngleVec.y = Mathf.Round(adjustAngleVec.y / 90) * 90;
             envObject.transform.eulerAngles = adjustAngleVec;
-           
             //add to list to avoid overlap
             proceduralData.placedObjectDictionary.Add(terrainPointWorldPosition, buildingDataToUse.radius);
         }
-
     }
 }
 //ref PerlinNoise guide: https://www.youtube.com/watch?v=1qSjCu8av7Q&t=1s
