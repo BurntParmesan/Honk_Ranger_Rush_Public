@@ -87,7 +87,7 @@ public class ComicCutsceneManager : MonoBehaviour
                     break;
             }
 
-            currentImage = currentImageList[0];
+            ResetComic();
         }
     }
 
@@ -108,16 +108,17 @@ public class ComicCutsceneManager : MonoBehaviour
         currentImageIndex = 0;
         currentImage = currentImageList[currentImageIndex];
         levelFinishedLoading = false;
+        comicCompleted = false;
+
+        for (int i = 0; i < imageOpacities.Length; i++)
+        {
+            imageOpacities[i] = 0;
+        }
     }
 
     public void ResetAllComics()
     {
         ResetComic();
-        comicCompleted = false;
-        for (int i = 0; i < imageOpacities.Length; i++)
-        {
-            imageOpacities[i] = 0;
-        }
         SetBiomeComicVisible(true);
         UpdateCutsceneType(ECutsceneType.Intro);
     }
