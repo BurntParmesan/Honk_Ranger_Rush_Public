@@ -54,7 +54,14 @@ public class EnemyInstance : HonkInstance
     {
         base.ReceiveAttack(newAttack);
 
-        honkObject.ReceiveDamage(newAttack.attackDamage);
+        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
+        {
+            honkObject.ReceiveDamage(newAttack.attackDamage, 3.0f);
+        }
+        else
+        {
+            honkObject.ReceiveDamage(newAttack.attackDamage);
+        }
 
         if (hitEffect == null)
         {

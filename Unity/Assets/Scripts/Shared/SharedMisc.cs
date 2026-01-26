@@ -371,7 +371,6 @@ namespace StatList
                         Debug.Log("WeaponHolder was null ;-; ");
                         this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                     }
-
                 }
 
                 if (attack.AttackDurationTick())
