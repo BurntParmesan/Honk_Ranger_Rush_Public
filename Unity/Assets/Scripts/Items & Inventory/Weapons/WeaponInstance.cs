@@ -383,20 +383,26 @@ public class WeaponInstance : ItemInstance
      * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
-        RangedProjectile firedProjectile = GameObject.Instantiate(
-            myDefinition.projectilePrefab,
-            (honkObject as WeaponObject).firePosition.position,
-            (honkObject as WeaponObject).firePosition.rotation
-        ).GetComponent<RangedProjectile>();
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject as WeaponObject, myDefinition);
+        }
+        else
+        {
+            RangedProjectile firedProjectile = GameObject.Instantiate(
+                myDefinition.projectilePrefab,
+                (honkObject as WeaponObject).firePosition.position,
+                (honkObject as WeaponObject).firePosition.rotation
+            ).GetComponent<RangedProjectile>();
 
-        Vector3 projectileDirection = honkObject.transform.forward;
+            Vector3 projectileDirection = honkObject.transform.forward;
 
-        firedProjectile.Init(this, (projectileDirection + new Vector3 (0, myDefinition.firingAngle,0)) * myDefinition.projectileSpeed);
+            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
 
-
-        if (myDefinition.projectileFireParticle)
-            GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
-        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+            if (myDefinition.projectileFireParticle)
+                GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+        }
     }
 
     /* Drop this item into the world */

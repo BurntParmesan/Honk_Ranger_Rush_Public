@@ -264,6 +264,9 @@
 //
 // Ver 0.1.26: 06/12/2025: Thomas Rozon
 // + Changed isLerp to isDropped
+//
+// Ver 0.1.27: 26/01/2026: Michael Vogl
+// + Made the PlayerObject a singleton so that it can be used to run coroutines for weapons
 
 using EditorStyles;
 using UnityEditor;
@@ -283,6 +286,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         get => (PlayerInstance)base.honkEntity;
         set => base.honkEntity = value;
     }
+
+    public static PlayerObject playerObjectInstance;
 
     ///                 Variables - Input               ///
 
@@ -445,6 +450,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
+
+        PlayerObject.playerObjectInstance = this;
     }
 
     ///////////////////////////////////////////////////////

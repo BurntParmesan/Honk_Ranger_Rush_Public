@@ -35,6 +35,13 @@ using UnityEngine;
 //
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
+//
+// Ver. 0.09: 01/26/2026: Michael Vogl
+// +Added OverrideWeaponBehaviour()
+// +Added virtual void Fire()
+// +Rearranged editor configuration headers
+// +Added projectileFiringRange
+// +Changed firingAngle to projectileFiringAngle
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 public class WeaponDefinition : ItemDefinition
@@ -52,7 +59,7 @@ public class WeaponDefinition : ItemDefinition
     public Vector3 weaponEquippedRotation;                      //The offset rotation for when the weapon spawns
     public Vector3 weaponEquippedScale;                         //The scale scalar for when the weapon spawns
 
-    [Header("Attack Configuration")]
+    [Header("Attack Configuration (Melee Weapons)")]
     public int attackDamage = 5;                                //The amount of damage this weapon does per hit
     public float attackIntervalTime = 0.0f;                     //The amount of time between hits
     public float attackDuration = 0.0f;                         //The amount of time this attack stays alive
@@ -60,14 +67,27 @@ public class WeaponDefinition : ItemDefinition
     public float attackChargeTime = 0.0f;                       //The amount of time it takes for this attack to charge
     public int attackStaminaCost = 5;                           //The amount of stamina this attack costs to use
 
+    [Header("Attack Configuration (Ranged Weapons)")]
+    public GameObject? projectilePrefab;                        //Prefab used by this weapon if it's ranged
+    public GameObject? projectileFireParticle;                  //Prefab instantiated at the firing point for particles
+    public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
+    public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0° being the horizon
+    public float projectileFiringRange;                         //Firing range for range projectiles
+
     [Header("Flags")]
     public bool canBeParried;                                   //Can this attack be parried?
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
 
-    [Header("Projectile Weapon Configuration")]
-    public GameObject? projectilePrefab;                        //Prefab used by this weapon if it's ranged
-    public GameObject? projectileFireParticle;                  //Prefab instantiated at the firing point for particles
-    public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
-    public float firingAngle;                                   //Angle at which the projectile is fired, with 0° being the horizon
+    //Returns false by default. If it returns true, the derivative Fire function will be used. 
+    public virtual bool OverrideWeaponBehavior()
+    {
+        return false;
+    }
+
+    //Empty fire function to be used by derivative classes for overriding
+    public virtual void Fire(HonkObject honkObject = null, WeaponDefinition myDefinition = null)
+    {
+        return;
+    }
 }
