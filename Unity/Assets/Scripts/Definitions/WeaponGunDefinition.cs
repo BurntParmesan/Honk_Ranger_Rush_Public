@@ -5,12 +5,15 @@
 using AudioEnums;
 using UnityEngine;
 using System.Collections;
+using TMPro;
 
 [CreateAssetMenu(fileName = "WeaponGunDefinition", menuName = "Game Data/Item Definitions/WeaponGun")]
 public class WeaponGunDefinition : WeaponDefinition
 {
     [Header("Gun Configuration")]
     public int shotsPerAttack = 3;
+    public float shotInterval = 0.1f;
+    public bool holdToFire = false;
 
     //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()

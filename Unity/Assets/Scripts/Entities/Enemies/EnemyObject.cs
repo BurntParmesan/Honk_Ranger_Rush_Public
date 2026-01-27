@@ -87,6 +87,11 @@ public class EnemyObject : HonkObject
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count > 0)
+        {
+            Debug.Log("WEESA UNDER ATTACK!");
+        }
+
         base.LateUpdate();
     }
 }

@@ -36,11 +36,11 @@ MonoBehaviour:
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
   weaponCooldownTime: 0.2
-  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponEquippedPosition: {x: 0, y: 0.05, z: 0.05}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 0, y: 0, z: 0}
-  attackDamage: 100
-  attackIntervalTime: 0.2
+  weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackDamage: 25
+  attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 5
   attackChargeTime: 0
@@ -53,4 +53,6 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  shotsPerAttack: 5
+  shotsPerAttack: 3
+  shotInterval: 0.3
+  holdToFire: 0

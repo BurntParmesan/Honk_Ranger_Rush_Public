@@ -15,6 +15,9 @@
 
 // Ver 0.0.4: 08/11/2025: Felix Turgeon
 // +Expanded ApplyDifficultyModifiers
+
+// Ver 0.0.5: 27/01/2026: Michael Vogl
+// +Did some troubleshooting with hit effects to prevent "HitEffect was null!"
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -49,26 +52,33 @@ public class EnemyInstance : HonkInstance
         //Initialize the inventory based on how many attacks we have
         base.inventory = new Inventory(myDefinition.attacks.Count);
     }
-    //Play effect on hit
+
+    //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
         base.ReceiveAttack(newAttack);
 
-        if (hitEffect == null)
+        //Play Hit Effects
+        try
+        {
+            if (hitEffect != null)
+            {
+
+                if (myDefinition.entityName.Contains("Bear"))
+                {
+                    //The bear particle effect needs to be scaled a bit higher
+                    hitEffect.SetFloat("BearScale", 0.4f);
+                    hitEffect.SetFloat("BearHeight", 1.0f);
+                }
+
+                if (GetHealth() > 0)
+                    hitEffect.SendEvent("OnPlay");
+            }
+        }
+        catch
         {
             Debug.Log("Enemy hit Effect was null");
-            return;
         }
-
-        if (myDefinition.entityName.Contains("Bear"))
-        {
-            //The bear particle effect needs to be scaled a bit higher
-            hitEffect.SetFloat("BearScale", 0.4f);
-            hitEffect.SetFloat("BearHeight", 1.0f);
-        }
-
-        if (GetHealth() > 0)
-            hitEffect.SendEvent("OnPlay");
     }
 
     ///                 Additional Enemy Data           ///

@@ -78,6 +78,17 @@ public class RangedProjectile : MonoBehaviour
         Vector3 headingDirection = (transform.position - previousPosition).normalized;
         Quaternion headingChange = Quaternion.FromToRotation(transform.forward, headingDirection);
         transform.localRotation = Quaternion.Lerp(transform.localRotation, transform.localRotation * headingChange, Time.deltaTime * 3);
+
+        if (originWeapon == null)
+        {
+            Debug.LogError("Origin weapon is null!");
+        }
+
+        if (originWeapon.weaponHolder == null)
+        {
+            Debug.LogError("Origin weaponholder is null!");
+            Debug.LogError(originWeapon.weaponHolder);
+        }
     }
 
     /* Update the projectile
