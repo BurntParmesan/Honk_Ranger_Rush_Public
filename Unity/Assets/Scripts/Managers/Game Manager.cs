@@ -172,7 +172,10 @@ using SavingInterfaces;
 // +Added proper error handling when loading data
 
 // Ver 0.34: 27/01/2026: Felix Turgeon
-// Added support to save the game after switching biomes
+// +Added support to save the game after switching biomes
+
+// Ver 0.35: 27/01/2026: Felix Turgeon
+// +Fixed bug where available biomes resets after loading save
 public enum EGameState
 {
     None,
@@ -551,7 +554,7 @@ public class GameManager : MonoBehaviour, ISavable
         {
             map = Instantiate(overworldMapPrefab);
 
-            ResetBiomeList();
+            if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             if(!shouldLoadSavedData)map.Init(currentBiome);
             if (shouldLoadSavedData) map.LoadAllData();
@@ -662,13 +665,25 @@ public class GameManager : MonoBehaviour, ISavable
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress",true);
         SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList",availableBiomeList);
         //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
 
     public void LoadAllData()
     {
-        SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "AvailableBiomeList", out List<EBiome> l_availableBiomeList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_CurrBiome);
+        if (l_availableBiomeList != null && l_availableBiomeList.Count > 0)
+        {
+            availableBiomeList = l_availableBiomeList;
+            availableBiomeList = availableBiomeList.Prepend(l_CurrBiome).ToList();
+        }
+        else
+        {
+            ResetBiomeList();
+        }
+            SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
         ReloadSettings();
         if (playerInstance == null)
         {
