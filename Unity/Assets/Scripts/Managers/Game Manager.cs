@@ -170,6 +170,9 @@ using SavingInterfaces;
 
 // Ver 0.33: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
+
+// Ver 0.34: 27/01/2026: Felix Turgeon
+// Added support to save the game after switching biomes
 public enum EGameState
 {
     None,
@@ -230,7 +233,10 @@ public class GameManager : MonoBehaviour, ISavable
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
+
+    //used to signal level generation functions to load or save
     public bool shouldLoadSavedData { get; private set; }
+    public bool shouldSaveSavedData { get; private set; }
 
     [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
@@ -313,41 +319,32 @@ public class GameManager : MonoBehaviour, ISavable
     }
 
     //Loads the given scene
-    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false)
+    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Debug.Log("LoadScene Called");
         LoadingScreen.SetActive(true);
 
-        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData));
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad,SaveAfterLoad));
     }
 
-    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false)
+    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Application.backgroundLoadingPriority = ThreadPriority.Low;
         Debug.Log("LoadSceneAsync Called");
         yield return new WaitForSeconds(1);
 
         shouldLoadSavedData = loadSavedData;
-
+        shouldSaveSavedData = SaveAfterLoad;
         if (loadSavedData)
         {
             SaveManager.Instance.TriggerLoadData();
         }
-        else
-        {
-            //saving data if needed
-            //going to main menu from a game scene
-            if (sceneToLoad == HonkScene.EHonkScene.Menu && (GameState == EGameState.GameInactive || GameState == EGameState.GameActive))
-            {
-                SaveManager.Instance?.TriggerSaveData(true);
 
-            }
-            //going to a game scene from another game scene
-            else if (sceneToLoad == HonkScene.EHonkScene.Game && GameState != EGameState.MainMenu)
-            {
-                SaveManager.Instance?.TriggerSaveData(true);
-            }
+        if (SaveBeforeLoad)
+        {
+            SaveManager.Instance?.TriggerSaveData(true);
         }
+
         //settin' up state things and sceneLoaded events 
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
         {
@@ -559,6 +556,11 @@ public class GameManager : MonoBehaviour, ISavable
             if(!shouldLoadSavedData)map.Init(currentBiome);
             if (shouldLoadSavedData) map.LoadAllData();
 
+        }
+        if (shouldSaveSavedData)
+        {
+            SaveManager.Instance.TriggerSaveData(true);
+            shouldSaveSavedData = false;
         }
     }
     //Ver. 0.1

@@ -88,6 +88,10 @@ using Random = UnityEngine.Random;
 //
 // 26/01/26: Felix Turgeon
 // + swapped order of loading operations to properly set node type when resuming a run
+//
+// 27/01/26: Felix Turgeon
+// + updated enableConnectedNodes() to handle a case where the player isn't on the map yet (eg switching biomes, then reloading the game)
+// + Added checks to ensure floorNodesList isn't accessed with a negative goose wall value
 
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
@@ -336,21 +340,23 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         mainScreenArea.AddToClassList("FadeOut");
         paperMap.AddToClassList("OpenMapAnim");
         StartCoroutine(PopInLineEffect());
+        enableConnectedNodes();
         if (rangerActive)
         {
-            enableConnectedNodes();
-
             //when map is loaded from save file, the hat has the wrong position since nothing has a physical space yet. This fixes that
             if (AfterLoadSave)
             {
-                playerLocationNode.Add(RangerHatSetup());
+                playerLocationNode?.Add(RangerHatSetup());
                 float gooseLineMovementIncrement = 0;
-                foreach (var node in floorNodesList[gooseArmyCurrentFloor])
+                if (gooseArmyCurrentFloor >= 0)
                 {
-                    float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
-                    if (gooseLineMovementIncrement < rightEdgeOfNode)
+                    foreach (var node in floorNodesList[gooseArmyCurrentFloor])
                     {
-                        gooseLineMovementIncrement = rightEdgeOfNode;
+                        float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
+                        if (gooseLineMovementIncrement < rightEdgeOfNode)
+                        {
+                            gooseLineMovementIncrement = rightEdgeOfNode;
+                        }
                     }
                 }
                 gooseLine.style.width = (gooseLineMovementIncrement);
@@ -548,6 +554,18 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
                 }
             }
         }
+        else
+        {
+            //player is not yet on map, enabling first row as fallback
+            if (floorNodesList.Any())
+            {
+                foreach (var node in floorNodesList.First().Value)
+                {
+                    node.SetEnabled(true);
+                    SetupPulseEffect(node);
+                }
+            }
+        }
     }
     //Move the goose line between floors, nodes behind the line will be goosed
     void MoveGooseLine(bool reset)
@@ -561,22 +579,25 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             }
             //find furthest node on the floor and move the goose line to it
             float gooseLineMovementIncrement = 0;
-            foreach (var node in floorNodesList[gooseArmyCurrentFloor])
+            if (gooseArmyCurrentFloor >= 0)
             {
-                float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
-                if (gooseLineMovementIncrement < rightEdgeOfNode)
+                foreach (var node in floorNodesList[gooseArmyCurrentFloor])
                 {
-                    gooseLineMovementIncrement = rightEdgeOfNode;
-                }
-                //if node is not closed or ranger change node icons to Goose
-                if (!closedNodes.Contains(node) && node != playerLocationNode)
-                {
-                    foreach (var nodeD in nodeData)
+                    float rightEdgeOfNode = node.worldBound.x + node.worldBound.width;
+                    if (gooseLineMovementIncrement < rightEdgeOfNode)
                     {
-                        if (nodeD.nodeType == ENodeType.Goosed)
+                        gooseLineMovementIncrement = rightEdgeOfNode;
+                    }
+                    //if node is not closed or ranger change node icons to Goose
+                    if (!closedNodes.Contains(node) && node != playerLocationNode)
+                    {
+                        foreach (var nodeD in nodeData)
                         {
-                            node.iconImage = nodeD.nodeIcon.texture;
-                            break;
+                            if (nodeD.nodeType == ENodeType.Goosed)
+                            {
+                                node.iconImage = nodeD.nodeIcon.texture;
+                                break;
+                            }
                         }
                     }
                 }
@@ -765,7 +786,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         }
         yield return new WaitForSeconds(animTime);
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
-        gm.LoadScene(HonkScenes.Game);
+        gm.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
     }
 
     void ApplyDifficultyModifiers()
@@ -875,7 +896,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             savableNodeConnections.Add(new SavableNodeConnection() { FromID = b1.ID, ToID = b2.ID });
         }
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savableNodeConnections);
-        if(playerLocationNode != null)
+        if(playerLocationNode != null && AllButtonIDs.ContainsKey(playerLocationNode))
         {
             SaveManager.Instance.TrySaveData("SaveData.LevelData", "playerLocationNode", AllButtonIDs[playerLocationNode].ID);
         }
@@ -936,17 +957,27 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         //place player
         if (SaveManager.Instance.TryLoadData("SaveData.LevelData", "playerLocationNode", out string l_playerLocationNode))
         {
-            rangerActive = true;
-            playerLocationNode = AllButtons.Where(x => x.Key.ID == l_playerLocationNode).First().Value;
-            playerLocationNode.iconImage = nodeData.Where(x=>x.nodeType == ENodeType.Ranger).First().nodeIcon.texture;
-            playerLocationNode.name = ENodeType.Ranger.ToString();
+            var match = AllButtons.Where(x => x.Key.ID == l_playerLocationNode);
+            if (match.Any())
+            {
+                rangerActive = true;
+                playerLocationNode = AllButtons.Where(x => x.Key.ID == l_playerLocationNode).First().Value;
+                playerLocationNode.iconImage = nodeData.Where(x => x.nodeType == ENodeType.Ranger).First().nodeIcon.texture;
+                playerLocationNode.name = ENodeType.Ranger.ToString();
+            }
+            else
+            {
+                //player has no location on map, what do...
+                rangerActive = false;
+                playerLocationNode = null;
+            }
+
         }
         else
         {
             rangerActive = false;
             playerLocationNode = floorNodesList.First().Value.First();
         }
-        //add goose wall pos
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseArmyCurrentFloor", out int l_gooseArmyCurrentFloor);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseLineMovementDelay",out int l_gooseLineMovementDelay);
 

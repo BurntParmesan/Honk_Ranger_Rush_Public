@@ -28,6 +28,9 @@ public class ResultScreenUIController : MonoBehaviour
 
     public void ShowDeathScreen()
     {
+        //until the revamp, this is going here
+        SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", false);
+        SaveManager.Instance.TriggerSaveData(true, true);
         WinScreen.RemoveFromClassList("VisibleScreen");
         DeathScreen.AddToClassList("VisibleScreen");
 
