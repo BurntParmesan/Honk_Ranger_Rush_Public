@@ -99,6 +99,9 @@
 // + adjusted how damage mitigation is calculated to use floats instead of ints
 // +changed logic in DisplayModeBool() to count borderless as a fullscreen display mode
 
+// Ver 0.0.27: 19/01/2026: Filipe Botelho
+// + added a spawn POS and ROT to EnemySpawningData
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -444,6 +447,8 @@ namespace StatList
         public int maxPopulation;
         public int probability;
         public int dangerValue;
+        public Vector3 spawnPOS;
+        public float spawnROT;
     }
 }
 

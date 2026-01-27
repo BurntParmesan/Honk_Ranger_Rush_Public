@@ -44,7 +44,8 @@ public class EndLevelHandler : MonoBehaviour
         else 
         {
             //load new map when boss is defeated
-            gm.LoadScene(HonkScenes.Menu, true);
+            //gm.LoadScene(HonkScenes.Menu, true);
+            GameManager.Instance.LoadScene(HonkScenes.Game, true);
         }
         
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
