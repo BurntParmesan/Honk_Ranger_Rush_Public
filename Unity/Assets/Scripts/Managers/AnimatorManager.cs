@@ -1,6 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
-// File Created: 25/01/27
+// File Created: 26/01/27
 // Author: Filipe Botelho
 // This file will manage the animations of ever entitie in the game
 //
@@ -21,11 +22,14 @@ public enum EAnimation
 public class AnimatorManager : MonoBehaviour
 {
     private Animator Animator;
+    //TODO may switch to map<layer,map<animation,locked>> or List<SAnimationData>
     private EAnimation[] currentAnimations;
     private bool[] layerLocked;
     private Action<int> DefaultAnimation;
 
-    protected void Init(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
+    private Dictionary<int,Dictionary<EAnimation,bool>> currenAnim;
+
+    protected void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
     {
         Animator = animator;
         layerLocked = new bool[Animator.layerCount];
@@ -43,6 +47,10 @@ public class AnimatorManager : MonoBehaviour
     }
     public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f)
     {
+        if (Animator == null)
+        {
+            return;//TODO error
+        }
         if (animation == EAnimation.NONE)
         {
             DefaultAnimation(layer);

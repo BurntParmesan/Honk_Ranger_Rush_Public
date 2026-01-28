@@ -267,8 +267,12 @@
 //
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
+//
+// Ver 0.1.28: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
 
 using EditorStyles;
+using System;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -382,6 +386,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
 
+    ///                 Variables - Animation           ///
+    // Ver 0.1.28
+    private const int UPPER_BODY_LAYER = 0;
+    private const int LOWER_BODY_LAYER = 1;
+
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
     ///////////////////////////////////////////////////////
@@ -390,8 +399,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Init(instance);
 
-        //Find VFX connectors
+        //get animator and init Animator manager Ver 0.1.28
+        Animator animator;
+        if (this.TryGetComponent<Animator>(out animator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, animator, DefaultAnimation);
+        }
 
+        //Find VFX connectors
         vfxConnectors = FindObjectsByType<VFXConnector>(FindObjectsSortMode.None);
 
         foreach (VFXConnector connect in vfxConnectors)
@@ -459,7 +474,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Update();
         honkEntity.playerClass.Update();
-
+        CheckUpperBodyAnimation();
+        CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
@@ -1244,7 +1260,48 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
-
+    void CheckUpperBodyAnimation() 
+    {
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
+    void CheckLowerBodyAnimation()
+    {
+        CheckMovementAnimations(LOWER_BODY_LAYER);
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        if (moveVector.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVector.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVector.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVector.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
+    }
+    void DefaultAnimation(int layer)
+    {
+        if (layer == UPPER_BODY_LAYER)
+        {
+            CheckUpperBodyAnimation();
+        }
+        else
+        {
+            CheckLowerBodyAnimation();
+        }
+    }
 
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
