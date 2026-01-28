@@ -116,15 +116,18 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
     private void OnControlsChanged(PlayerInput input)
     {
-        if (PlayerInputComponent.currentControlScheme.Contains("Mouse") || PlayerInputComponent.currentControlScheme.Contains("Keyboard"))
+        if (PlayerInputComponent)
         {
-            controllerType = ControllerType.KeyboardMouse;
+            if (PlayerInputComponent.currentControlScheme.Contains("Mouse") || PlayerInputComponent.currentControlScheme.Contains("Keyboard"))
+            {
+                controllerType = ControllerType.KeyboardMouse;
+            }
+            else
+            {
+                controllerType = ControllerType.Controller;
+            }
+            GameManager.Instance.UI?.SetKeyBinds();
         }
-        else
-        {
-            controllerType = ControllerType.Controller;
-        }
-        GameManager.Instance.UI?.SetKeyBinds();
     }
 
     void OnDisable()

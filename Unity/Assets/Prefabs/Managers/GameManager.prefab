@@ -84,12 +84,11 @@ MonoBehaviour:
   enableTutorials: 1
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 580d850c870aad04a8027b388cc5e1ea, type: 3}
+  currentBiome: 0
   Difficulties:
   - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
   - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
   - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
-  playerInputComponent: {fileID: 0}
-  controllerType: 0
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 0
@@ -514,7 +513,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Actions: {fileID: -944628639613478452, guid: 4233e7c3947af534d8e32106bad3a234, type: 3}
-  m_NotificationBehavior: 1
+  m_NotificationBehavior: 3
   m_UIInputModule: {fileID: 0}
   m_DeviceLostEvent:
     m_PersistentCalls:
@@ -543,3 +542,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 485c6d839f0d1454999273e0f82d6480, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  controllerType: 0
+  PlayerInputComponent: {fileID: 0}
