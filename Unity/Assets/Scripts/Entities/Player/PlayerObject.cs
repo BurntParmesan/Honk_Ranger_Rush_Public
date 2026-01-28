@@ -447,7 +447,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
 
         // Generate task list
-        instance.taskList.GenerateAllTasks();
+        //instance.taskList.GenerateAllTasks();
     }
 
     ///////////////////////////////////////////////////////

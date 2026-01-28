@@ -161,36 +161,60 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
                     <ui:Label text="To-Do!" name="Title" parse-escape-sequences="false" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
-                    <ui:VisualElement name="ScaleContainer" data-source-type="StatList.EntityStats, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
+                    <ui:VisualElement name="ScaleContainer" data-source-type="TaskList, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
                         <ui:VisualElement name="TaskOneContainer">
-                            <ui:Label text="Easy:" name="DifficultyTitle" class="Header" />
+                            <ui:Label text="TEST:" name="DifficultyTitle" data-source-type="TaskList, Assembly-CSharp" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
                             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
-                                <ui:Label text="EnemyName" name="QuotaTitle" class="SubHeader" />
-                                <ui:Label text="0/5" name="QuotaValue" class="ValueText">
+                                <ui:Label text="EnemyName" name="QuotaTitle" class="SubHeader">
                                     <Bindings>
-                                        <ui:DataBinding property="text" data-source-path="healthMax" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:VisualElement name="TaskTwoContainer">
-                            <ui:Label text="Medium:" name="DifficultyTitle" class="Header" />
+                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
                             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
-                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader" />
-                                <ui:Label text="0/5" name="QuotaValue" class="ValueText">
+                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader">
                                     <Bindings>
-                                        <ui:DataBinding property="text" data-source-path="staminaMax" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:VisualElement name="TaskThreeContainer">
-                            <ui:Label text="Hard:" name="DifficultyTitle" class="Header" />
+                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
                             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
-                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader" />
-                                <ui:Label text="0/5" name="QuotaValue" class="ValueText">
+                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader">
                                     <Bindings>
-                                        <ui:DataBinding property="text" data-source-path="movementSpeed" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>

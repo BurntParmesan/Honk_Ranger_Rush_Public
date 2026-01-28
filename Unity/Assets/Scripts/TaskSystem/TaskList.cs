@@ -13,9 +13,15 @@ public class TaskList : MonoBehaviour
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,
     // can be reworked to be dynamically generated later
-    TaskItem TaskOne;
-    TaskItem TaskTwo;
-    TaskItem TaskThree;
+    TaskItem taskOne;
+    TaskItem taskTwo;
+    TaskItem taskThree;
+
+    //Getters
+    public TaskItem TaskOne     { get { return taskOne;     } }
+    public TaskItem TaskTwo     { get { return taskTwo;     } }
+    public TaskItem TaskThree   { get { return taskThree;   } }
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -24,9 +30,9 @@ public class TaskList : MonoBehaviour
     }
     public void Init()
     {
-        TaskOne = new TaskItem();
-        TaskTwo = new TaskItem();
-        TaskThree = new TaskItem();
+        taskOne = new TaskItem();
+        taskTwo = new TaskItem();
+        taskThree = new TaskItem();
     }
 
     // Update is called once per frame
@@ -38,19 +44,19 @@ public class TaskList : MonoBehaviour
     
     public void GenerateAllTasks()
     {
-        TaskOne.ResetTask();
-        TaskTwo.ResetTask();
-        TaskThree.ResetTask();
+        taskOne.ResetTask();
+        taskTwo.ResetTask();
+        taskThree.ResetTask();
 
         // By default, generate one task of each difficulty
         // can be adjusted later to make easier or harder tasks
-        TaskOne.AssignDifficulty(TaskDifficulty.Easy);
-        TaskTwo.AssignDifficulty(TaskDifficulty.Medium);
-        TaskThree.AssignDifficulty(TaskDifficulty.Hard);
+        taskOne.AssignDifficulty(TaskDifficulty.Easy);
+        taskTwo.AssignDifficulty(TaskDifficulty.Medium);
+        taskThree.AssignDifficulty(TaskDifficulty.Hard);
 
-        GenerateTask(TaskOne);
-        GenerateTask(TaskTwo);
-        GenerateTask(TaskThree);
+        GenerateTask(taskOne);
+        GenerateTask(taskTwo);
+        GenerateTask(taskThree);
     }
 
     public void GenerateTask(TaskItem task)
@@ -65,7 +71,7 @@ public class TaskList : MonoBehaviour
 
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
-        string targetName = enemyManager.Enemies[randomEnemy].name;
+        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyInstance>().myDefinition.name;
         task.AssignTarget(targetName);
 
         // get number of that enemy type in the current list
@@ -96,6 +102,7 @@ public class TaskList : MonoBehaviour
             targetQuota = numAvailableTargets / 2;
         }
 
-        task.AssignQuota(targetQuota);  
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
     }
 }

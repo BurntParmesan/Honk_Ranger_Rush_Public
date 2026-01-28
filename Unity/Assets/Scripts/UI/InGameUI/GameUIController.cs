@@ -186,6 +186,11 @@ public class GameUIController : MonoBehaviour
     private VisualElement TasksPageLeft;
     private VisualElement TasksPageRight;
 
+    //Tasks Menu
+    private VisualElement TaskOne;
+    private VisualElement TaskTwo;
+    private VisualElement TaskThree;
+
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
     public VisualTreeAsset InventoryItemUXML;
@@ -193,7 +198,6 @@ public class GameUIController : MonoBehaviour
     public int NumInventorySlotsPerRow;
     [HideInInspector] public Length inventorySlotHeight;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
     [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
-
 
     //keybind fields
     private VisualElement SlotAKeybind;
@@ -257,6 +261,9 @@ public class GameUIController : MonoBehaviour
         OnDifficultyUpdated();
 
         // TODO configure TaskList data source
+        TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
+        GameManager.Instance.PlayerInstance.taskList.GenerateAllTasks();
+        BuildTasks();
     }
 
     //Binds UI elements to game data and events
@@ -684,6 +691,33 @@ public class GameUIController : MonoBehaviour
 
     }
 
+    public void BuildTasks()
+    {
+        //  todo: set data source as player instance tasklist
+        // assign taskone -> tasktwo -> taskthree
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        TaskOne.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+        // gets difficulty, may need to convert difficulty into string
+        TaskOne.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskTitle;
+        TaskTwo.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskTitle;
+        TaskThree.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskTitle;
+
+        // Task instructive text
+        TaskOne.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.GenerateTaskText();
+        TaskTwo.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.GenerateTaskText();
+        TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.GenerateTaskText();
+
+        // Quota Counter
+        TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskProgressString;
+        TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskProgressString;
+        TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskProgressString;
+    }
 
     public void ShowInventoryPage(long delayTime = 0)
     {
@@ -1075,11 +1109,6 @@ public class GameUIController : MonoBehaviour
         OptionsMenuController?.SetActive(true);
     }
 
-    public void BuildTasks()
-    {
-        //  todo: set data source as player instance tasklist
-        // assign taskone -> tasktwo -> taskthree
-    }
 
     public void SwapTab(float direction)
     {

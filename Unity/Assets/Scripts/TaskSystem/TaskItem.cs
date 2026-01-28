@@ -37,6 +37,10 @@ public class TaskItem : MonoBehaviour
     private string taskText;                 // Text that displays in the UI
     public bool isComplete;
 
+    // string converts for ui usage
+    public string taskProgressString;
+    public string taskTitle;
+
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
     public void AssignQuota(int quota)                      {   goalQuota = quota;              }
@@ -62,30 +66,55 @@ public class TaskItem : MonoBehaviour
     {
         
     }
-    public void Init(string target, int quota, TaskType type, TaskDifficulty taskDifficulty)
+    public void Init()
     {
         ResetTask();
-        AssignTarget(target);
-        AssignQuota (quota);
-        AssignType(type);   
-        AssignDifficulty(taskDifficulty);
         taskText = GenerateTaskText();
-        isComplete = false;
+        SetTitle();
     }
 
     public void ResetTask()
     {
         goalTracker = 0;
         goalQuota = 0;
-        taskObjectiveTarget = "";
+        taskObjectiveTarget = "TARGET_UNSET";
         taskType = TaskType.Unknown;
         taskDifficulty = TaskDifficulty.Unknown;
+        taskTitle = "TITLE_UNSET";
         isComplete = false;
+    }
+
+    public void SetTitle()
+    {
+        taskTitle = "";
+        if (taskDifficulty == TaskDifficulty.Easy)
+        {
+            taskTitle += "Easy: ";
+        }
+        else if (taskDifficulty == TaskDifficulty.Medium)
+        {
+            taskTitle += "Medium: ";
+        }
+        else
+        {
+            taskTitle += "Hard: ";
+        }
+
+        if (taskType == TaskType.KillQuota)
+        {
+            taskTitle += "Cleanse Corrupted Animals";
+        }
+        else if (taskType == TaskType.TimeTrial)
+        {
+            taskTitle += "Time Trial";
+        }
+
     }
 
     public void UpdateProgress(int update)
     {
         goalTracker += update;
+        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
         if (goalTracker >= goalQuota)
         {
             TriggerComplete();
