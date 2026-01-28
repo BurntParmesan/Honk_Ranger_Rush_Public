@@ -66,7 +66,7 @@ PrefabInstance:
       objectReference: {fileID: 7647134256553590254, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
     - target: {fileID: 919132149155446097, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
       propertyPath: m_Name
-      value: prefab_enemy_pocupine_city
+      value: prefab_enemy_porcupine_city
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -90,6 +90,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3232641027882641426}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -1746440493333745833}
   m_SourcePrefab: {fileID: 100100000, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
 --- !u!1 &1419077743932993740 stripped
 GameObject:
@@ -191,6 +194,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &-1746440493333745833
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419077743932993740}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &1799824789053483638 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
