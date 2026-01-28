@@ -1270,6 +1270,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     }
     void CheckMovementAnimations(int layer)
     {
+        //TODO this is not correct for our current movement system, needs the models forward
         if (moveVector.z > 0)//w
         {
             Play(EAnimation.MoveForward, layer);

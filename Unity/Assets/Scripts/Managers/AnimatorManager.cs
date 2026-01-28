@@ -69,6 +69,6 @@ public class AnimatorManager : MonoBehaviour
         }
 
         currentAnimations[layer] = animation;
-        this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade);   
+        this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
     }
 }
