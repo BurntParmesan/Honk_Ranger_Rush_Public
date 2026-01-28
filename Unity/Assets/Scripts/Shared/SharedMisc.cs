@@ -288,6 +288,7 @@ namespace StatList
 
         //Other variables for entities to keep track of
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
+        public bool lastHitWasCrit = false;
 
         //Default constructor
         public EntityStats(
@@ -363,6 +364,7 @@ namespace StatList
                             calculatedDamage *= 3;
                             Debug.Log(crit);
                         }
+                        lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
                     }
