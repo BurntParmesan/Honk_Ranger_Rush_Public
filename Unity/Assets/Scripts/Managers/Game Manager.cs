@@ -1,18 +1,14 @@
 #nullable enable
-using InstanceTools;
 using HonkSettings;
-using System;
+using InstanceTools;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
-using HonkSceneTools;
-using System.Linq;
+using static HonkSceneTools.HonkScenes;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -152,7 +148,8 @@ using System.Linq;
 // + Added a zoom level to GM so zoom is persistent between levels
 // + Added a tutorial check to stop rerendering tutorials
 
-
+// Ver 0.29: 27/01/2026: Felix Turgeon
+// + Updated scene loading logic to accomodate new loading screen
 
 //Enum which tracks the game state
 public enum EGameState
@@ -206,7 +203,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
     List<EBiome> availableBiomeList = new List<EBiome>();
-    EBiome currentBiome;
+    public EBiome currentBiome;
 
     //Difficulty manager
     public DifficultyManager DifficultyManager { get; private set; }
@@ -215,6 +212,9 @@ public class GameManager : MonoBehaviour
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
+
+    protected bool loadLevelOnSceneLoaded = false;
+    protected bool loadOverworldOnSceneLoaded = false;
 
     [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
@@ -228,7 +228,6 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
 
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
@@ -281,7 +280,9 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
-                SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                loadOverworldOnSceneLoaded = true;
+                SceneManager.sceneLoaded += OnSceneLoaded;
+
                 SetGameState(EGameState.GameInactive);
                 break;
             case (HonkScene.EHonkScene.Nowhere): 
@@ -293,7 +294,6 @@ public class GameManager : MonoBehaviour
     public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
     {
         Debug.Log("LoadScene Called");
-        LoadingScreen.SetActive(true);
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
     }
 
@@ -301,8 +301,15 @@ public class GameManager : MonoBehaviour
     {
 
         Debug.Log("LoadSceneAsync Called");
-        yield return new WaitForSeconds(1);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        LoadingScreen.SetActive(true);
 
+        yield return new WaitForSeconds(.5f);
+        if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController))
+        {
+            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu);
+        }
+        yield return new WaitForSeconds(1.0f);
 
         //settin' up state things and sceneLoaded events 
 
@@ -312,22 +319,14 @@ public class GameManager : MonoBehaviour
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
-            SceneManager.sceneLoaded += InitializeNewOverworldMap;
+            loadOverworldOnSceneLoaded = true;
             SetGameState(EGameState.GameInactive);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive);
         }
-
-        //setting up async load operation
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
-        LoadingScreenController loadingScreen;
-        //assigning async operation to the loading screen progress bar
-        if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
-        {
-            loadingScreen.SetLoadingOperation(loadingOperation);
-        }
         //preventing the scene from starting yet
         loadingOperation.allowSceneActivation = false;
 
@@ -344,15 +343,27 @@ public class GameManager : MonoBehaviour
         }
         yield return new WaitForSeconds(1);
 
-        OnSceneLoaded();
     }
 
-    public void OnSceneLoaded()
+    public void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
     {
-        Debug.Log("OnSceneLoadedCalled");
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        if (loadOverworldOnSceneLoaded)
+        {
+            InitializeNewOverworldMap();
+            loadOverworldOnSceneLoaded = false; 
+        }
+        if (loadLevelOnSceneLoaded)
+        {
+            InitializeNewLevel();
+            loadLevelOnSceneLoaded = false;
+        }
         //perform actions here to clean up loading screen
-        LoadingScreen.SetActive(false);
-        
+        if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController) && LoadingScreen.activeInHierarchy)
+        {
+            LSController.LoadingComplete();
+        }
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState)
@@ -383,8 +394,7 @@ public class GameManager : MonoBehaviour
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
-                //SceneManager.sceneLoaded += InitializeNewOverworldMap;
-                SceneManager.sceneLoaded += InitializeNewLevel;
+                loadLevelOnSceneLoaded = true;
                 SetGameState(EGameState.GameActive);
                 break;
             case (EGameState.GameActive):
@@ -493,9 +503,8 @@ public class GameManager : MonoBehaviour
     }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-    void InitializeNewOverworldMap(Scene arg0, LoadSceneMode arg1)
+    void InitializeNewOverworldMap()
     {
-        SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
@@ -546,9 +555,8 @@ public class GameManager : MonoBehaviour
     }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-    void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)
+    void InitializeNewLevel()
     {
-        SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {       

@@ -1,0 +1,175 @@
+// File Created: 27/01/2026
+// Author: Felix Turgeon
+// Controls the revamped loading screen
+
+
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+public class LoadingScreenControllerV2 : MonoBehaviour
+{
+    UIDocument LoadingScreenDoc;
+    LoadingScreenContentDefinition selectedDef;
+    Label loadingText;
+    VisualElement InteractionKeybind;
+    InputAction InteractAction;
+    bool IsLoadingComplete;
+    bool WasActionPressed;
+    bool SkipConfirmation;
+    public float loadingDotBuffferMax = 5.0f;
+    float loadingDotBuffer;
+    int totalDots;
+    public List<BiomeLoadingScreenBackground> biomeBackgrounds;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+
+    }
+    private void OnEnable()
+    {
+TryGetComponent<UIDocument>(out LoadingScreenDoc);
+            IsLoadingComplete = false;
+            WasActionPressed = false;
+            LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = selectedDef;
+            loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
+            InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
+        InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+
+        if (!InteractAction.enabled)
+            {
+                InteractAction.Enable();
+            }
+        
+    }
+    // Update is called once per frame
+    void Update()
+    {
+
+        if (IsLoadingComplete)
+        {
+            if (!WasActionPressed)
+            {
+
+                if (InteractAction.WasPerformedThisFrame())
+                {
+                    WasActionPressed = true;
+
+                    DisableLoadingScreen();
+                }
+            }
+        }
+        else
+        {
+            loadingDotBuffer -= Time.deltaTime;
+            if(loadingDotBuffer <= 0.0f)
+            {
+                if(totalDots < 3)
+                {
+                    totalDots++;
+                    loadingText.text += ".";
+                }
+                else
+                {
+                    totalDots = 0;
+                    loadingText.text = "Loading";
+                }
+                loadingDotBuffer = loadingDotBuffferMax;
+            }
+        }
+    }
+    public void EnableLoadingScreen(bool skipConfirmation = false)
+    {
+        loadingDotBuffer = loadingDotBuffferMax;
+        loadingText.text = "Loading";
+        SkipConfirmation = skipConfirmation;
+        totalDots = 0;
+        //find a content, any content
+        var allFacts = Resources.LoadAll<LoadingScreenContentDefinition>("");
+        LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = allFacts[Random.Range(0, (allFacts.Length - 1))];
+        //make visible and trigger animations
+        LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").AddToClassList("BackgroundContainerActive");
+        LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").RemoveFromClassList("BackgroundContainerInactive");
+        LoadingScreenDoc.rootVisualElement.Q("Header").AddToClassList("ContentHeaderActive");
+        LoadingScreenDoc.rootVisualElement.Q("Header").RemoveFromClassList("ContentHeaderInactive");
+        LoadingScreenDoc.rootVisualElement.Q("Body").AddToClassList("ContentBodyActive");
+        LoadingScreenDoc.rootVisualElement.Q("Body").RemoveFromClassList("ContentBodyInactive");
+        LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonActive");
+        LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonInactive");
+        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").AddToClassList("PhotoActive");
+        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").RemoveFromClassList("PhotoInactive");
+
+        if(biomeBackgrounds.Where(x=> x.biome == GameManager.Instance.currentBiome).Any())
+        {
+            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(biomeBackgrounds.Where(x => x.biome == GameManager.Instance.currentBiome).First().background);
+        }
+        InteractionKeybind.visible = false; 
+        SetKeybind();
+
+    }
+    //call to tell loading screen that the loading is done, and that the prompt to start can appear
+    public void LoadingComplete()
+    {
+        if (SkipConfirmation)
+        {
+            WasActionPressed = true;
+            DisableLoadingScreen();
+        }
+        else
+        {
+            GameManager.Instance.PauseGame();
+            //show prompt and change text
+            loadingText.text = "Start";
+            InteractionKeybind.visible = true;
+            IsLoadingComplete = true;
+        }
+    }
+    public void DisableLoadingScreen()
+    {
+        GameManager.Instance.UnpauseGame();
+        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").schedule.Execute(() =>
+        {
+            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").AddToClassList("BackgroundContainerInactive");
+            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").RemoveFromClassList("BackgroundContainerActive");
+            LoadingScreenDoc.rootVisualElement.Q("Header").AddToClassList("ContentHeaderInactive");
+            LoadingScreenDoc.rootVisualElement.Q("Header").RemoveFromClassList("ContentHeaderActive");
+            LoadingScreenDoc.rootVisualElement.Q("Body").AddToClassList("ContentBodyInactive");
+            LoadingScreenDoc.rootVisualElement.Q("Body").RemoveFromClassList("ContentBodyActive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonInactive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonActive");
+            LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").AddToClassList("PhotoInactive");
+            LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").RemoveFromClassList("PhotoActive");
+        }).ExecuteLater(50);
+       
+        //disable this object
+        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").schedule.Execute(() =>
+        {
+            gameObject.SetActive(false);
+        }).ExecuteLater(1500);
+    }
+    public void SetKeybind()
+    {
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.PlayerInputComponent.currentControlScheme));
+        if (InteractAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
+    }
+
+    [System.Serializable]
+    public class BiomeLoadingScreenBackground
+    {
+        public EBiome biome;
+        public Texture2D background;
+
+    }
+}
+

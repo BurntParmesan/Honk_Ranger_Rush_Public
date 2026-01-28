@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 2168835760247668220}
   - component: {fileID: -7697822051779471177}
   - component: {fileID: 4917766368815308151}
+  - component: {fileID: 4891945849860107536}
+  - component: {fileID: 4908644836878281433}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -86,6 +88,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
   - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
   - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
+  playerInputComponent: {fileID: 0}
+  controllerType: 0
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 0
@@ -497,3 +501,45 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 8692fa94b6de38c45b6fe8c56bfc669e, type: 2}
+--- !u!114 &4891945849860107536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Actions: {fileID: -944628639613478452, guid: 4233e7c3947af534d8e32106bad3a234, type: 3}
+  m_NotificationBehavior: 1
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: PlayerControls
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &4908644836878281433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 485c6d839f0d1454999273e0f82d6480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
