@@ -346,10 +346,12 @@ public class CameraController : MonoBehaviour
                 //Get the leaves and the trees
                 foreach (Material material in mat)
                 {
-                    Color temp = material.color;
-                    float a = Mathf.Lerp(material.color.a, 0.2f, 0.1f);
+                    Color colour = material.GetColor("_Base_Colour");
+                    //Color temp = material.color;
+                    float a = Mathf.Lerp(colour.a, 0.2f, 0.1f);
 
-                    material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                    // material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                    material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
                 }
             }
         }
@@ -366,10 +368,11 @@ public class CameraController : MonoBehaviour
 
                     foreach (Material material in mat)
                     {
-                        Color temp = material.color;
-                        float a = Mathf.Lerp(material.color.a, 1.0f, 0.1f);
+                        Color colour = material.GetColor("_Base_Colour");
+                        //Color temp = material.color;
+                        float a = Mathf.Lerp(colour.a, 1.0f, 0.1f);
 
-                        material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                        material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
                         //If tree is fully visible add to list for removal
                         if (a == 1.0f)
                             visibleTrees.Add(go);
