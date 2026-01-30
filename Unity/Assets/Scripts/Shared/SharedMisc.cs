@@ -99,13 +99,16 @@
 // + adjusted how damage mitigation is calculated to use floats instead of ints
 // +changed logic in DisplayModeBool() to count borderless as a fullscreen display mode
 
-// Ver 0.0.27: 19/01/2026: Filipe Botelho
+// Ver 0.0.27: 19/01/2026: Felix Turgeon
+// +Added JSON properties to Entity stats for serialization
+// Ver 0.0.28: 19/01/2026: Filipe Botelho
 // + added a spawn POS and ROT to EnemySpawningData
 
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -248,45 +251,46 @@ namespace StatList
     {
 
         //Stat backing fields
-        [SerializeField] private int _attackDamage;
-        [SerializeField] private int _attackExtraDamage;
-        [SerializeField] private int _attackSpeed;
-        [SerializeField] private int _attackCriticalHitChance;
-        [SerializeField] private int _defence;
-        [SerializeField] private int _health;
-        [SerializeField] private int _healthMax;
-        [SerializeField] private int _healthExtra;
-        [SerializeField] private int _healthRegenRate;
-        [SerializeField] private int _movementSpeed;
-        [SerializeField] private int _stamina;
-        [SerializeField] private int _staminaMax;
-        [SerializeField] private int _staminaRegenRate;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _attackDamage;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _attackExtraDamage;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _attackSpeed;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _attackCriticalHitChance;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _defence;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _health;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _healthMax;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _healthExtra;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _healthRegenRate;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _movementSpeed;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _stamina;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaMax;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaRegenRate;
 
         //Stats
-        [SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
-        [SerializeField] public int attackExtraDamage        { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }                      //The player's extra damage on top of base damage at runtime
-        [SerializeField] public int attackSpeed              { get { return _attackSpeed; } set { _attackSpeed = value; } }                                  //Scalar for how fast the player's attacks happen
-        [SerializeField] public int attackCriticalHitChance  { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }          //Chance out of 100 the player will score a critical hit
-        [SerializeField] public int defence                  { get { return _defence; } set { _defence = value; } }                                          //The player's defense multiplier in game
-        [SerializeField] public int health                   { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }  //The player's current health in game
-        [SerializeField] public int healthMax                { get { return _healthMax; } set { _healthMax = value; } }                                      //The player's maximum health at runtime
-        [SerializeField] public int healthExtra              { get { return _healthExtra; } set { _healthExtra = value; } }                                  //The player's extra health on top of base health at runtime
-        [SerializeField] public int healthRegenRate          { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                          //How fast the player's health regenerates in game
-        [SerializeField] public int movementSpeed            { get { return _movementSpeed; } set { _movementSpeed = value; } }                              //The player's speed multiplier in game
-        [SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
-        [SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
-        [SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackExtraDamage        { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }                      //The player's extra damage on top of base damage at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackSpeed              { get { return _attackSpeed; } set { _attackSpeed = value; } }                                  //Scalar for how fast the player's attacks happen
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackCriticalHitChance  { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }          //Chance out of 100 the player will score a critical hit
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int defence                  { get { return _defence; } set { _defence = value; } }                                          //The player's defense multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int health                   { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }  //The player's current health in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthMax                { get { return _healthMax; } set { _healthMax = value; } }                                      //The player's maximum health at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthExtra              { get { return _healthExtra; } set { _healthExtra = value; } }                                  //The player's extra health on top of base health at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthRegenRate          { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                          //How fast the player's health regenerates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int movementSpeed            { get { return _movementSpeed; } set { _movementSpeed = value; } }                              //The player's speed multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
 
         //Stat Calculation Values
-        private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
-        private const int healthRegenBase = 1;              //Value added to health after every x amount of seconds
-        private const int staminaRegenBase = 20;            //Value added to Stamina after every x amount of seconds
+        [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
+        [Newtonsoft.Json.JsonIgnore] private const int healthRegenBase = 1;              //Value added to health after every x amount of seconds
+        [Newtonsoft.Json.JsonIgnore] private const int staminaRegenBase = 20;            //Value added to Stamina after every x amount of seconds
 
-        public int ScalarDivider                            { get { return scalarDivider; } }
-        public int HealthRegenBase                          { get { return healthRegenBase; } }
-        public int StaminaRegenBase                         { get { return staminaRegenBase; } }
+        [Newtonsoft.Json.JsonIgnore] public int ScalarDivider                            { get { return scalarDivider; } }
+        [Newtonsoft.Json.JsonIgnore] public int HealthRegenBase                          { get { return healthRegenBase; } }
+        [Newtonsoft.Json.JsonIgnore] public int StaminaRegenBase                         { get { return staminaRegenBase; } }
 
         //Other variables for entities to keep track of
+        [Newtonsoft.Json.JsonIgnore]
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
         public bool lastHitWasCrit = false;
 
