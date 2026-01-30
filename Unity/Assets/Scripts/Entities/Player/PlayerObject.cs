@@ -281,6 +281,7 @@ using UnityEngine.InputSystem.Users;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.VFX;
+using static UnityEditor.Experimental.GraphView.GraphView;
 using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
@@ -388,8 +389,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     ///                 Variables - Animation           ///
     // Ver 0.1.28
-    private const int UPPER_BODY_LAYER = 0;
-    private const int LOWER_BODY_LAYER = 1;
+    Animator myAnimator;
+    const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -400,10 +402,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         base.Init(instance);
 
         //get animator and init Animator manager Ver 0.1.28
-        Animator animator;
-        if (this.TryGetComponent<Animator>(out animator))
+        
+        if (this.TryGetComponent<Animator>(out myAnimator))
         {
-            InitAnimatorManager(EAnimation.Idle1, animator, DefaultAnimation);
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
         }
 
         //Find VFX connectors
@@ -484,6 +486,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (honkEntity?.EntityStats().health <= 0)
         {
+            Play(EAnimation.Death, UPPER_BODY_LAYER, true, true);
+            Play(EAnimation.Death, LOWER_BODY_LAYER, true, true);
             honkEntity.Die();
         }
     }
@@ -1303,7 +1307,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             CheckLowerBodyAnimation();
         }
     }
-
+    public Animator GetAnimator()
+    {
+        return myAnimator;
+    }
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///

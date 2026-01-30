@@ -1,5 +1,7 @@
 using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -94,6 +96,10 @@ using UnityEngine.UIElements;
 //
 // Ver  0.20: 29/11/2025: Felix Turgeon
 // +Minor changes to merge into dev
+//
+// Ver  0.21: 29/01/2026: Filipe Botelho
+// +Added override of animator and play weapon animation based on the state of the weapon
+
 //An enum to track the state of the weapon
 public enum EWeaponState
 {
@@ -112,6 +118,10 @@ public class WeaponInstance : ItemInstance
     //////////////////////////////////////////////////////////
     //Owner
     public HonkInstance? weaponHolder = null;
+
+    ///                 Variables - Animation           ///
+    private const int UPPER_BODY_LAYER = 0;
+    private const int LOWER_BODY_LAYER = 1;
 
     //Timing Data
     float chargeTimer;
@@ -258,6 +268,12 @@ public class WeaponInstance : ItemInstance
         if (weaponState == newState)
             return;
 
+        //Override player animator with weapon animator
+        (weaponHolder.honkObject as PlayerObject).OverrideAnimatorController(myDefinition.AnimatorOverride);
+        //play animation based on current state
+        (weaponHolder.honkObject as PlayerObject).Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER);
+        (weaponHolder.honkObject as PlayerObject).Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
+        
         switch (newState)
         {
             case EWeaponState.Switching:

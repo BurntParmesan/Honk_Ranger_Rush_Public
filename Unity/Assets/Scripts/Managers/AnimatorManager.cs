@@ -9,11 +9,10 @@ public enum EAnimation
 { 
     Idle1,Idle2,
     MoveForward, MoveBackward, MoveLeft, MoveRight,
-    //SwingAttack, RangedAttack, BiteAttack, KickAttack, JabAttack, SpeacialAttack,
-    MeleeAttack1, MeleeAttack2, MeleeAttack3, SpeacialMeleeAttack1, SpeacialMeleeAttack2,
-    RangedAttack1, RangedAttack2, RangedAttack3,SpeacialRangedAttack1,SpeacialRangerAttack2,
+    //attack states
+    Resting,Charging,Attacking,Cooling,Switching,
+    Death,
     //player animations
-    SwitchWeapon,
     Dash, Stealth, ShieldEquip, ShieldImpact, ShieldUnEquip,
     MAX,
     NONE
@@ -29,13 +28,26 @@ public class AnimatorManager : MonoBehaviour
 
     private Dictionary<int,Dictionary<EAnimation,bool>> currenAnim;
 
-    protected void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
+    public void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
     {
         Animator = animator;
         layerLocked = new bool[Animator.layerCount];
         currentAnimations = new EAnimation[Animator.layerCount];
         DefaultAnimation = defaultAnimation;
         Array.Fill(currentAnimations, startingAnimation);
+        
+    }
+    public void InitAnimatorManager(EAnimation startingAnimation, Animator animator)
+    {
+        Animator = animator;
+        layerLocked = new bool[Animator.layerCount];
+        currentAnimations = new EAnimation[Animator.layerCount];
+        Array.Fill(currentAnimations, startingAnimation);
+
+    }
+    public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
+    {
+        Animator.runtimeAnimatorController = animatorOverride;
     }
     public EAnimation GetCurrentAnimation(int layer)
     { 
