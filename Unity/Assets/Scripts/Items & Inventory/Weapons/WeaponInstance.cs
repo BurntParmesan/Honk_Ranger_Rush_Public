@@ -1,4 +1,5 @@
 using ItemsGeneric;
+using Newtonsoft.Json;
 using PrimordialInterfaces;
 using System.Security.Cryptography;
 using Unity.VisualScripting;
@@ -94,6 +95,10 @@ using UnityEngine.UIElements;
 //
 // Ver  0.20: 29/11/2025: Felix Turgeon
 // +Minor changes to merge into dev
+//
+// Ver  0.21: 21/01/2026: Felix Turegeon
+// +Added JsonConverter attrtibute
+
 //An enum to track the state of the weapon
 public enum EWeaponState
 {
@@ -104,32 +109,36 @@ public enum EWeaponState
     Cooling,
     Switching
 }
-
+[JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class WeaponInstance : ItemInstance
 {
     //////////////////////////////////////////////////////////
     ///                     Variables                      ///
     //////////////////////////////////////////////////////////
     //Owner
+    [JsonIgnore]
     public HonkInstance? weaponHolder = null;
 
     //Timing Data
-    float chargeTimer;
-    float equipTimer;
-    float attackTimer;
-    float cooldownTimer;
+    [JsonIgnore]float chargeTimer;
+    [JsonIgnore]float equipTimer;
+    [JsonIgnore]float attackTimer;
+    [JsonIgnore]float cooldownTimer;
 
+    [JsonIgnore]
     EWeaponState weaponState;
+    [JsonIgnore]
     GameObject weaponTarget;
 
+    [JsonIgnore]
     public Hand myHand = null;
-
+    [JsonIgnore]
     public DamageData DamageData;
 
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
     //////////////////////////////////////////////////////////
-
+    [JsonIgnore]
     public new WeaponDefinition myDefinition
     {
         get => (WeaponDefinition)base.myDefinition;
