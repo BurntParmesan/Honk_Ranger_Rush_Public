@@ -20,17 +20,11 @@ public partial class NavigateHomeAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<Vector3> Home;
-    //private NavMeshWorld navMesh;
     private NavMeshAgent navAgent;
 
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        return Status.Running;
-    }
-
-    protected override Status OnUpdate()
-    {
         navAgent.destination = Home.Value;
 
         return Status.Success;

@@ -153,7 +153,11 @@ using SavingInterfaces;
 // + Added a zoom level to GM so zoom is persistent between levels
 // + Added a tutorial check to stop rerendering tutorials
 
+//Ver. 0.29: 19/01/2026: Patrick McLaren
+// + Added functionality to handle the comic panels in loading screens
 
+//Ver. 1.0.0: 23/01/2026: Patrick McLaren
+// + Fixed bug where the player could move during the loading screen transition
 
 // Ver 0.29: 19/01/2026: Felix Turgeon
 // +Expanded class to work with ISavable interface
@@ -190,6 +194,7 @@ public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
+    public ComicCutsceneManager comicManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassDefinition currentPlayerClass;
 
@@ -275,6 +280,7 @@ public class GameManager : MonoBehaviour, ISavable
         
 
         audioManager = GetComponent<AudioManager>();
+        comicManager = GetComponent<ComicCutsceneManager>();
         //Create the loading screen if it doesn't exist
         if(LoadingScreen == null)
         {
@@ -330,6 +336,25 @@ public class GameManager : MonoBehaviour, ISavable
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad,SaveAfterLoad));
     }
 
+    private void SetupComic(EBiome biome)
+    {
+        switch (biome)
+        {
+            case EBiome.Forest:
+                comicManager.UpdateCutsceneType(ECutsceneType.Intro);
+                break;
+            case EBiome.Tundra:
+                comicManager.UpdateCutsceneType(ECutsceneType.Forest);
+                break;
+            case EBiome.StJohn:
+                comicManager.UpdateCutsceneType(ECutsceneType.Tundra);
+                break;
+            default:
+                comicManager.UpdateCutsceneType(ECutsceneType.City);
+                break;
+        }
+    }
+
     private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Application.backgroundLoadingPriority = ThreadPriority.Low;
@@ -379,7 +404,7 @@ public class GameManager : MonoBehaviour, ISavable
         {
             if (loadingOperation.progress >= 0.9f)
             {
-        Debug.Log("loadingOperation past 90%");
+                Debug.Log("loadingOperation past 90%");
                 //past 90%, can show scene now
                 loadingOperation.allowSceneActivation = true;
             }
@@ -387,12 +412,24 @@ public class GameManager : MonoBehaviour, ISavable
         }
         yield return new WaitForSeconds(1);
 
-        OnSceneLoaded();
+        //OnSceneLoaded();
+        comicManager.levelFinishedLoading = true;
+        // auto loads the level if there's no comic to load
+        if (sceneToLoad == HonkScene.EHonkScene.Menu || !comicManager.shouldImageBeLoaded)
+        {
+            OnSceneLoaded();
+            if (sceneToLoad == HonkScene.EHonkScene.Menu)
+            {
+                comicManager.ResetAllComics();
+            }
+        }
     }
 
     public void OnSceneLoaded()
     {
         Debug.Log("OnSceneLoadedCalled");
+        comicManager.SetBiomeComicVisible(false);
+        comicManager.ResetComic();
         //perform actions here to clean up loading screen
         LoadingScreen.SetActive(false);
         
@@ -468,7 +505,8 @@ public class GameManager : MonoBehaviour, ISavable
     //Coroutine to check if there are players to respawn. Using this instead of an Update() so that it doesn't check every frame
     IEnumerator RespawnCheck()
     {
-        yield return new WaitForSeconds(1);
+        // player now isn't loaded until the loading screen is deactivated
+        yield return new WaitUntil(() => LoadingScreen.activeSelf == false);
         if (playerInstance != null && playerInstance.shouldRespawn)
         {
             RespawnPlayer(playerInstance);
@@ -609,6 +647,7 @@ public class GameManager : MonoBehaviour, ISavable
         if (map != null)
         {       
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
+            SetupComic(currentBiome);
         }
         else
         {
