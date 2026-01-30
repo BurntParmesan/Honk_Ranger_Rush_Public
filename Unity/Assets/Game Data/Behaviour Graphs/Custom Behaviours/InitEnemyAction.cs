@@ -10,6 +10,9 @@
 //
 // Ver 0.03: 26/11/2025: Michael Vogl
 // + Swapped damageData to newly consolidated DamageData variable
+//
+// Ver 0.04: 22/01/2026: Thomas Rozon
+// + Moved HomeLocation from Update so that it doesn't get assigned every frame
 
 using System;
 using System.Collections.Generic;
@@ -26,8 +29,7 @@ public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
-
-
+    [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -48,26 +50,9 @@ public partial class InitEnemyAction : Action
             }
         }
 
-        /*
-        foreach (InventorySlot slot in honkEntity.inventory.Contents)
-        {
-            go through each element in the hands variable in the blackboard
-            grab this enemy's attacks in its definition and iterate through it
-            each hand will have a weapon definition. keep iterating until the hand's weapon definition matches the attack definitions
-            call equip on that inventory slot and equip it to the hand using [item].EquipItem(the good hand);
-        }
-        */
+        HomeLocation.Value = self.honkEntity.HomeLocation;
 
-        return Status.Running;
-    }
-
-    protected override Status OnUpdate()
-    {
         return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
     }
 }
 

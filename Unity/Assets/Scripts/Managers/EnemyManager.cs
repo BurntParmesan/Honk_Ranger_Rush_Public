@@ -50,11 +50,17 @@
 //
 // Ver. 0.15: 06/11/26: Filipe Botelho
 // + switched calculation for Boss spawn POS to pull the data from the SO
+//
+// Ver 0.16: 23/01/26: Thomas Rozon
+// + Made this a singleton
+
+
 
 using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -78,11 +84,12 @@ struct EnemyVariantData
 
 public class EnemyManager : MonoBehaviour
 {
+    public static EnemyManager Instance { get; private set; }    
+
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
     EnemyData enemyData;
-
 
     [SerializeField]
     List<EnemySpawningTemplates> templates;
@@ -93,6 +100,18 @@ public class EnemyManager : MonoBehaviour
     void Start()
     {
 
+    }
+
+    private void OnEnable()
+    {
+        //Set this instance of the GameManager as the primary
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
     }
 
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
@@ -252,11 +271,13 @@ public class EnemyManager : MonoBehaviour
         enemies.Clear();
     }
 
-    public void ResetAggression()
+    public void ResetAggression(int aggresionScalar, float timer)
     {
         foreach (GameObject enemy in enemies)
         {
             enemy.GetComponent<EnemyInstance>().AggressionMeter = 0;
+            enemy.GetComponent<BehaviorGraphAgent>().SetVariableValue("AggroScalar", aggresionScalar);
+            enemy.GetComponent<BehaviorGraphAgent>().SetVariableValue("StealthTimer", timer);
             enemy.GetComponent<NavMeshAgent>().isStopped = true;
         }
     }
