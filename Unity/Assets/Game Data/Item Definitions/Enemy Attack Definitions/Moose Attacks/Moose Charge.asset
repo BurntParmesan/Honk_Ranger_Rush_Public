@@ -15,8 +15,24 @@ MonoBehaviour:
   entityName: 
   icon: {fileID: 0}
   prefab: {fileID: 4738844293792525907, guid: 9481d454bd1a03346826837ad7229251, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
+    lastHitWasCrit: 0
   itemDescription: Nada!
   isStackable: 0
+  AnimatorOverride: {fileID: 22100000, guid: 7cf273b23108b104080c509f2f56bd39, type: 2}
   weaponType: 1
   weaponRange: {x: 3, y: 3, z: 5}
   weaponEquipTime: 1

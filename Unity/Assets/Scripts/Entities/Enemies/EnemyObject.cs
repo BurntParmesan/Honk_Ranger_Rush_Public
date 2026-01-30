@@ -53,7 +53,7 @@ public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
     public GameObject damageNumber;
-
+    Animator myAnimator;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -75,6 +75,10 @@ public class EnemyObject : HonkObject
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
             cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+        }
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator);
         }
     }
 

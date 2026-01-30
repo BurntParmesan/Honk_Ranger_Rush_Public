@@ -47,7 +47,8 @@ public class AnimatorManager : MonoBehaviour
     }
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
-        Animator.runtimeAnimatorController = animatorOverride;
+        if(animatorOverride!=null)
+            Animator.runtimeAnimatorController = animatorOverride;
     }
     public EAnimation GetCurrentAnimation(int layer)
     { 
@@ -59,7 +60,7 @@ public class AnimatorManager : MonoBehaviour
     }
     public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f)
     {
-        if (Animator == null)
+        if (Animator == null || (layer+1)>Animator.layerCount)
         {
             return;//TODO error
         }
