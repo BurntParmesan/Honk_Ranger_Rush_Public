@@ -153,7 +153,6 @@ using System.Linq;
 // + Added a tutorial check to stop rerendering tutorials
 
 
-
 //Enum which tracks the game state
 public enum EGameState
 {
@@ -199,8 +198,11 @@ public class GameManager : MonoBehaviour
     GameObject LoadingScreen;
 
     //Camera
-    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
+    private bool playCameraAnimation;
     private float zoomLevel = 0.0f;
+    
+    private Camera cinematicCamera;
+    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
 
     //for the Overworld Map and the biome to load
 
