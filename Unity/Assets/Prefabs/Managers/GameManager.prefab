@@ -17,6 +17,9 @@ GameObject:
   - component: {fileID: 2168835760247668220}
   - component: {fileID: -7697822051779471177}
   - component: {fileID: 4917766368815308151}
+  - component: {fileID: 6499536260021680342}
+  - component: {fileID: 1237277613641233225}
+  - component: {fileID: 58925869064109378}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -497,3 +500,60 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 8692fa94b6de38c45b6fe8c56bfc669e, type: 2}
+--- !u!114 &6499536260021680342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6304e072655946478005acd39c46ccb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  advancePanelSpriteKeyboard: {fileID: -1942569946, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  advancePanelSpriteController: {fileID: -2091078716, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  introImageList:
+  - {fileID: 2800000, guid: 0e6110a3af6aebc42999046b1c076f3c, type: 3}
+  - {fileID: 2800000, guid: 7b8731e6d4544ef4498ce6babb91d73b, type: 3}
+  - {fileID: 2800000, guid: be299b05b9cd5c347b6136545af3451b, type: 3}
+  - {fileID: 2800000, guid: 7aba572d3f7fecb4fad3b9320fd3c25b, type: 3}
+  forestImageList:
+  - {fileID: 2800000, guid: e6ed119e1bbdb5749bb99e0c4e100dcc, type: 3}
+  - {fileID: 2800000, guid: 91c1441fe64c97a41b650f80ee0e5d07, type: 3}
+  - {fileID: 2800000, guid: 08ddb3254485f39479c900bee77105ae, type: 3}
+  - {fileID: 2800000, guid: d503c14955203da4b87830efef0333e0, type: 3}
+  tundraImageList:
+  - {fileID: 2800000, guid: cb23e3bedcceede48a606465b11fc290, type: 3}
+  - {fileID: 2800000, guid: 54d2e696079a99f4491dc98473ed2c7b, type: 3}
+  - {fileID: 2800000, guid: aeb7375ae806f2341ada4d13527b731e, type: 3}
+  - {fileID: 2800000, guid: 5aa5c4bf4858ab3438303a8c08a70bfc, type: 3}
+  cityImageList: []
+  shouldAdvanceToLevel: 0
+--- !u!114 &1237277613641233225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c52f97fa8387bd84db67c3f5e11e4a7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SavePath: Data
+  SaveFileName: SaveData
+--- !u!114 &58925869064109378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 165fd609193c1e24ea235016f0400e66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

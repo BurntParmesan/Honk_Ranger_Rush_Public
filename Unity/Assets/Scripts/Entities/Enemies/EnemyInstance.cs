@@ -54,6 +54,23 @@ public class EnemyInstance : HonkInstance
     {
         base.ReceiveAttack(newAttack);
 
+        // spawn in the damage numbers
+        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage/(float)honkObject.honkEntity.entityStats.defence;
+        if (honkObject.honkEntity.entityStats.lastHitWasCrit)
+        {
+            damage *= 3;
+        }
+        damage *= newAttack.attackDamage;
+        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
+        {
+            honkObject.ReceiveDamage((int)damage, 3.0f);
+        }
+        else
+        {
+            honkObject.ReceiveDamage((int)damage);
+        }
+
+        // spawn in the hit particles
         if (hitEffect == null)
         {
             Debug.Log("Enemy hit Effect was null");
