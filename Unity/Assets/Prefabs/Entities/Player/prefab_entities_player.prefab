@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3937266957753754719}
   m_Layer: 0
   m_Name: Fake Skeleton
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -121,7 +121,7 @@ GameObject:
   - component: {fileID: 7988512852105912005}
   m_Layer: 0
   m_Name: Bone.0
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -233,7 +233,7 @@ GameObject:
   - component: {fileID: 2399076370279661357}
   m_Layer: 0
   m_Name: Hand
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -896,7 +896,7 @@ GameObject:
   - component: {fileID: 9193057384097542843}
   m_Layer: 12
   m_Name: Player Interaction Trigger
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1020,7 +1020,7 @@ GameObject:
   - component: {fileID: 6186283598536146493}
   m_Layer: 0
   m_Name: Mesh
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1209,7 +1209,7 @@ GameObject:
   - component: {fileID: 8984840521414380420}
   m_Layer: 0
   m_Name: PlayerModel
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1243,6 +1243,10 @@ PrefabInstance:
     - target: {fileID: 3236383481651310250, guid: 7fb19e1d10d0aea40ad0d4e9e4297adf, type: 3}
       propertyPath: m_Name
       value: PlayerAimer
+      objectReference: {fileID: 0}
+    - target: {fileID: 3236383481651310250, guid: 7fb19e1d10d0aea40ad0d4e9e4297adf, type: 3}
+      propertyPath: m_TagString
+      value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 7159157691709017385, guid: 7fb19e1d10d0aea40ad0d4e9e4297adf, type: 3}
       propertyPath: m_LocalPosition.x

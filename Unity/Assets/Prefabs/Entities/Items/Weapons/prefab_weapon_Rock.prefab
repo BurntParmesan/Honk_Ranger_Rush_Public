@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 216038386231721917}
   m_Layer: 0
   m_Name: prefab_weapon_Rock
-  m_TagString: Untagged
+  m_TagString: Weapon
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -48,6 +48,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: e16b3c7a8127ac64e927ab8b23c362d5, type: 2}
   myAnimator: {fileID: 0}
+  firePosition: {fileID: 0}
+  alpha: 0.5
+  gizmosEnabled: 1
 --- !u!65 &216038386231721917
 BoxCollider:
   m_ObjectHideFlags: 0

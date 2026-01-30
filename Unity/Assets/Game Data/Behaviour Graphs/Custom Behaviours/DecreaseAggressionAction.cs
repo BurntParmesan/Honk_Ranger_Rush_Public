@@ -20,34 +20,26 @@ using Unity.Properties;
 [NodeDescription(name: "DecreaseAggression", story: "Descrease Aggression by [value]", category: "Action/Combat", id: "4c4274896d7c2aa02daf9e65793d23ee")]
 public partial class DecreaseAggressionAction : Action
 {
-    [SerializeReference] public BlackboardVariable<int> Value;
-    [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<GameObject> self;
+    [SerializeReference] public BlackboardVariable<float> value;
+    [SerializeReference] public BlackboardVariable<int> aggroScalar;
     EnemyInstance instance;
 
     protected override Status OnStart()
     {
-        instance = Agent.Value.GetComponent<EnemyObject>().honkEntity;
-        return Status.Running;
-    }
+        instance = self.Value.GetComponent<EnemyObject>().honkEntity;
 
-    protected override Status OnUpdate()
-    {
         if (instance != null)
         {
-            int aggressionDiff = (int)(((float)Value.Value) * instance.AggressionMeterDecreaseRate);
-            if (instance.AggressionMeter + aggressionDiff > 0)
-            {
-                instance.AggressionMeter -= aggressionDiff;
-            }
+            float scalar = 1 * value.Value * Time.fixedDeltaTime;
+            scalar = Mathf.Pow(scalar, 3) * ((float)aggroScalar / 100.0f);
 
-            else
-            {
-                instance.AggressionMeter = 0;
-            }
+            instance.AggressionMeter -= (int)scalar;
+            instance.AggressionMeter = Mathf.Clamp(instance.AggressionMeter, 0, 1000);
 
-            return Status.Success;
+            return Status.Success;      
         }
 
-        return Status.Failure;
+        return Status.Running;
     }
 }
