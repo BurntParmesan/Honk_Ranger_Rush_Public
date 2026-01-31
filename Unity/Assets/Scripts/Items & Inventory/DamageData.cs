@@ -23,6 +23,9 @@ using UnityEngine;
 // +Added warning for null attack origin
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
+// Ver 0.0.6: 31/01/2025: Felix Turgeon
+// +Added isFirstTick bool
+
 public struct DamageData
 {
     //Attack Data
@@ -39,6 +42,8 @@ public struct DamageData
     private float attackIntervalTimer;                          //Runtime timer for the time between damage dealt for this attack
     private float attackDurationTimer;                          //Runtime timer for the time left until this attack dies
     public WeaponInstance attackOrigin;                         //Runtime variable to store the origin of this attack
+    public bool isBeforeFirstTick;                              //Runtime bool to check if first interval Tick has begun or not.
+    public bool isFirstTick;                                    //Runtime bool to check if attack is on first interval Tick or not.
     public int attackID { get; private set; }
 
     public DamageData(WeaponInstance origin)
@@ -54,12 +59,22 @@ public struct DamageData
 
         attackID                                                = Random.Range(0, 32768);
         attackOrigin                                            = origin;
+        isBeforeFirstTick = true;
+        isFirstTick = true;
     }
 
     //Function to tick the attack interval timer
     public bool AttackIntervalTick()
     {
-        attackIntervalTimer -= Time.deltaTime;
+        if (isBeforeFirstTick)
+        {
+            isBeforeFirstTick = false;
+        }
+        else if (isFirstTick)
+        {
+            isFirstTick = false;
+        }
+            attackIntervalTimer -= Time.deltaTime;
         if (attackIntervalTimer <= 0)
         {
             attackIntervalTimer = attackIntervalLength;

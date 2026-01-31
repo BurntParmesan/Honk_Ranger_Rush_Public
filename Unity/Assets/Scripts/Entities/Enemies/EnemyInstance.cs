@@ -15,6 +15,9 @@
 
 // Ver 0.0.4: 08/11/2025: Felix Turgeon
 // +Expanded ApplyDifficultyModifiers
+
+// Ver 0.0.5: 01/31/2026: Felix Turgeon
+// +Updated constructor to set default stats and owner in entity stats
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -38,7 +41,8 @@ public class EnemyInstance : HonkInstance
     //Override constructor
     public EnemyInstance(EnemyDefinition newDefinition) : base(newDefinition)
     {
-        entityStats = new StatList.EntityStats();
+        entityStats = new StatList.EntityStats(newDefinition.defaultStats);
+        entityStats.Owner = this;
         InitInventory();
         ApplyDifficultyModifiers();
     }

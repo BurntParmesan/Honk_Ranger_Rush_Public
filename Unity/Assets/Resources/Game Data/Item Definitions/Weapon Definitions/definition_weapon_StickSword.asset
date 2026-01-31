@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_weapon_StickSword
   m_EditorClassIdentifier: 
+  ID: fce52b902e5f9e2478f6127f65b2cd78
   entityName: Stick Sword
   icon: {fileID: -1212228410, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   prefab: {fileID: 4762844545387622941, guid: 5f0d8f8a8a1ccf047ab6d812866ce119, type: 3}
@@ -29,7 +30,8 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: fce52b902e5f9e2478f6127f65b2cd78
+    _knockbackResistance: 0
+    lastHitWasCrit: 0
   itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
     powerful, but fast and has a wide range.
   isStackable: 0
@@ -43,7 +45,7 @@ MonoBehaviour:
   attackDamage: 10
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 20
   attackChargeTime: 0
   attackStaminaCost: 5
   canBeParried: 0

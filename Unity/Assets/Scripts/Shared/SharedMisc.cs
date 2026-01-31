@@ -101,9 +101,13 @@
 
 // Ver 0.0.27: 19/01/2026: Felix Turgeon
 // +Added JSON properties to Entity stats for serialization
+
 // Ver 0.0.28: 19/01/2026: Filipe Botelho
 // + added a spawn POS and ROT to EnemySpawningData
 
+// Ver 0.0.28: 31/01/2026: Felix Turgeon
+// +added deep copy constructor
+// +began adding knockback effect when taking damage
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -264,6 +268,7 @@ namespace StatList
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _stamina;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaMax;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaRegenRate;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _knockbackResistance;
 
         //Stats
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
@@ -279,9 +284,11 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int knockbackResistance      { get { return _knockbackResistance; } set { _knockbackResistance = value; } }                  //How much to reduce incoming knockback by
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
+        [Newtonsoft.Json.JsonIgnore] private const int KnockbackForceMultiplier = 100;   //Value to multilpy knockback force by
         [Newtonsoft.Json.JsonIgnore] private const int healthRegenBase = 1;              //Value added to health after every x amount of seconds
         [Newtonsoft.Json.JsonIgnore] private const int staminaRegenBase = 20;            //Value added to Stamina after every x amount of seconds
 
@@ -293,6 +300,8 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore]
         public List<DamageData> activeAttacks { get; set; } = new List<DamageData>();
         public bool lastHitWasCrit = false;
+        [Newtonsoft.Json.JsonIgnore] public HonkEntity Owner;
+
 
         //Default constructor
         public EntityStats(
@@ -308,7 +317,8 @@ namespace StatList
             int startMovementSpeed = PlayerDefaultStats.baseMovementSpeed,
             int startStamina = PlayerDefaultStats.baseStaminaMax,
             int startStaminaMax = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate
+            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate,
+            int startKnockbackResistance = PlayerDefaultStats.baseKnockbackResist
             )
         {
             attackDamage = startAttackDamage;
@@ -324,6 +334,28 @@ namespace StatList
             stamina = startStamina;
             staminaMax = startStaminaMax;
             staminaRegenRate = startStaminaRegenRate;
+            knockbackResistance = startKnockbackResistance;
+
+            activeAttacks = new List<DamageData>();
+        }
+
+        //deep copy constructor
+        public EntityStats(EntityStats source)
+        {
+            attackDamage = source.attackDamage;
+            attackExtraDamage = source.attackExtraDamage;
+            attackSpeed = source.attackSpeed;
+            attackCriticalHitChance = source.attackCriticalHitChance;
+            defence = source.defence;
+            health = source.health;
+            healthMax = source.healthMax;
+            healthExtra = source.healthExtra;
+            healthRegenRate = source.healthRegenRate;
+            movementSpeed = source.movementSpeed;
+            stamina = source.stamina;
+            staminaMax = source.staminaMax;
+            staminaRegenRate = source.staminaRegenRate;
+            knockbackResistance = source.knockbackResistance;
 
             activeAttacks = new List<DamageData>();
         }
@@ -341,7 +373,6 @@ namespace StatList
                 {
                     if (attack.attackOrigin.weaponHolder != null)
                     {
-
                         //Accounting for entity's defence
                         int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                         int defenderDefence = this.defence;
@@ -371,6 +402,34 @@ namespace StatList
                         lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+
+                        if (attack.isFirstTick)
+                        {
+                            //apply knockback
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback  - attack.attackKnockback * (this.knockbackResistance / 100.0f), 0);
+                            if (knockbackAmount > 0)
+                            {
+                                //determine vec3 between attacker and receiver
+                                Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
+                                if (Owner is HonkInstance)
+                                {
+                                    Vector3 receiverPos = (this.Owner as HonkInstance).honkObject.gameObject.transform.position;
+
+                                    Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+                                    //apply force in that direction
+                                    var rb = (this.Owner as HonkInstance).honkObject.gameObject.GetComponent<Rigidbody>();
+                                    if (rb != null)
+                                    {
+                                        rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
+                                    }
+                                }
+                                else
+                                {
+                                    // can't find a way to get the game object, this thing gets no knockback?
+                                }
+                            }
+
+                        }
                     }
                     else
                     {
@@ -443,6 +502,7 @@ namespace StatList
         public const int baseMovementSpeed = 100;           //Scalar for the player's movement speed at a baseline of 100%
         public const int baseStaminaMax = 100;              //The player's maximum stamina at runtime
         public const int baseStaminaRegenRate = 100;        //Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+        public const int baseKnockbackResist = 75;         //scalar for the player's knockback resistance.
     }
 
     [System.Serializable]

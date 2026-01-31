@@ -89,6 +89,9 @@
 //
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
+//
+// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// +Added call to assign instance as owner of entity stats
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -215,6 +218,7 @@ public class PlayerInstance : HonkInstance, ISavable
         {
             Debug.LogError("Could not load EntityStats from save file, defaulting to base player stats");
             entityStats = new StatList.EntityStats();
+            entityStats.Owner = this;
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
         {

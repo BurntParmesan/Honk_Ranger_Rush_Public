@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_attack_bearBite
   m_EditorClassIdentifier: 
+  ID: a44b36aa86a5639459ecb04ff8b80fb1
   entityName: BasicAttack
   icon: {fileID: 0}
   prefab: {fileID: 4738844293792525907, guid: 9481d454bd1a03346826837ad7229251, type: 3}
@@ -29,7 +30,8 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: a44b36aa86a5639459ecb04ff8b80fb1
+    _knockbackResistance: 0
+    lastHitWasCrit: 0
   itemDescription: Bites
   isStackable: 0
   weaponType: 1
@@ -42,7 +44,7 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 30
   attackChargeTime: 0
   attackStaminaCost: 5
   canBeParried: 1
