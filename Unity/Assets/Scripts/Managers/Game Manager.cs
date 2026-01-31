@@ -13,6 +13,7 @@ using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
 using HonkSceneTools;
 using System.Linq;
+using SavingInterfaces;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -158,7 +159,27 @@ using System.Linq;
 //Ver. 1.0.0: 23/01/2026: Patrick McLaren
 // + Fixed bug where the player could move during the loading screen transition
 
+// Ver 0.29: 19/01/2026: Felix Turgeon
+// +Expanded class to work with ISavable interface
+
+// Ver 0.30: 20/01/2026: Felix Turgeon
+// +Game now saves when loading new level, and added support to load save file before loading level
+
+// Ver 0.31: 23/01/2026: Felix Turgeon
+// +Setup to get level data to save
+
+// Ver 0.32: 24/01/2026: Felix Turgeon
+// +Updated to save level data and Runtime settings
 //Enum which tracks the game state
+
+// Ver 0.33: 25/01/2026: Felix Turgeon
+// +Added proper error handling when loading data
+
+// Ver 0.34: 27/01/2026: Felix Turgeon
+// +Added support to save the game after switching biomes
+
+// Ver 0.35: 27/01/2026: Felix Turgeon
+// +Fixed bug where available biomes resets after loading save
 public enum EGameState
 {
     None,
@@ -169,7 +190,7 @@ public enum EGameState
     GameActive
 }
 
-public class GameManager : MonoBehaviour
+public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
@@ -221,6 +242,10 @@ public class GameManager : MonoBehaviour
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
 
+    //used to signal level generation functions to load or save
+    public bool shouldLoadSavedData { get; private set; }
+    public bool shouldSaveSavedData { get; private set; }
+
     [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
@@ -247,7 +272,6 @@ public class GameManager : MonoBehaviour
         }
 
         gameSettings.SetBrightness(gameSettings.Brightness);
-
 
         //shouldn't be paused, but you never know
         UnpauseGame();
@@ -293,14 +317,23 @@ public class GameManager : MonoBehaviour
             case (HonkScene.EHonkScene.Nowhere): 
                 break;
         }
+        if (SaveManager.Instance)
+        {
+            if (SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out RuntimeGameSettings l_gameSettings))
+            {
+                gameSettings = l_gameSettings;
+                ReloadSettings();
+            }
+        }
     }
 
     //Loads the given scene
-    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false)
+    public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Debug.Log("LoadScene Called");
         LoadingScreen.SetActive(true);
-        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap));
+
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad,SaveAfterLoad));
     }
 
     private void SetupComic(EBiome biome)
@@ -322,15 +355,25 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false)
+    private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
-
+        Application.backgroundLoadingPriority = ThreadPriority.Low;
         Debug.Log("LoadSceneAsync Called");
         yield return new WaitForSeconds(1);
 
+        shouldLoadSavedData = loadSavedData;
+        shouldSaveSavedData = SaveAfterLoad;
+        if (loadSavedData)
+        {
+            SaveManager.Instance.TriggerLoadData();
+        }
+
+        if (SaveBeforeLoad)
+        {
+            SaveManager.Instance?.TriggerSaveData(true);
+        }
 
         //settin' up state things and sceneLoaded events 
-
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
         {
             SetGameState(EGameState.MainMenu);
@@ -338,11 +381,11 @@ public class GameManager : MonoBehaviour
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
             SceneManager.sceneLoaded += InitializeNewOverworldMap;
-            SetGameState(EGameState.GameInactive);
+            SetGameState(EGameState.GameInactive,loadSavedData);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
-            SetGameState(EGameState.GameInactive);
+            SetGameState(EGameState.GameInactive, loadSavedData);
         }
 
         //setting up async load operation
@@ -392,13 +435,16 @@ public class GameManager : MonoBehaviour
         
     }
     //Function which sets the game state 
-    public void SetGameState(EGameState newState)
+    public void SetGameState(EGameState newState, bool ignoreReset = false)
     {
         //Actions performed before leaving previous state
         switch (gameState)
         {
             case (EGameState.MainMenu):
-                ResetPlayerInstance();
+                if (!ignoreReset)
+                {
+                    ResetPlayerInstance();
+                }
                 break;
             case (EGameState.GameInactive):
                 break;
@@ -422,7 +468,7 @@ public class GameManager : MonoBehaviour
                 ReloadSettings();
                 //SceneManager.sceneLoaded += InitializeNewOverworldMap;
                 SceneManager.sceneLoaded += InitializeNewLevel;
-                SetGameState(EGameState.GameActive);
+                SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
                 StartCoroutine(RespawnCheck());
@@ -537,15 +583,25 @@ public class GameManager : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
+            if(shouldLoadSavedData)  map.LoadAllData();
+
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
         }
         else
         {
             map = Instantiate(overworldMapPrefab);
-            ResetBiomeList();
+
+            if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.Init(currentBiome);
+            if(!shouldLoadSavedData)map.Init(currentBiome);
+            if (shouldLoadSavedData) map.LoadAllData();
+
+        }
+        if (shouldSaveSavedData)
+        {
+            SaveManager.Instance.TriggerSaveData(true);
+            shouldSaveSavedData = false;
         }
     }
     //Ver. 0.1
@@ -642,6 +698,59 @@ public class GameManager : MonoBehaviour
     {
         isPaused = false;
         Time.timeScale = 1.0f;
+    }
+
+    public void SaveAllData()
+    {
+        SaveManager.Instance.TrySaveData("SaveData", "RunInProgress",true);
+        SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList",availableBiomeList);
+        //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
+        playerInstance?.SaveAllData();
+    }
+
+    public void LoadAllData()
+    {
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "AvailableBiomeList", out List<EBiome> l_availableBiomeList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_CurrBiome);
+        if (l_availableBiomeList != null && l_availableBiomeList.Count > 0)
+        {
+            availableBiomeList = l_availableBiomeList;
+            availableBiomeList = availableBiomeList.Prepend(l_CurrBiome).ToList();
+        }
+        else
+        {
+            ResetBiomeList();
+        }
+            SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
+        ReloadSettings();
+        if (playerInstance == null)
+        {
+            if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
+            {
+                currentPlayerClass = l_currentPlayerClass;
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+            }
+            else
+            {
+                Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+
+            }
+        }
+        playerInstance.LoadAllData();
+    }
+
+    public bool CanPlayerResumeGame()
+    {
+        if(SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg))
+        {
+            return inProg;
+        }
+        else
+        {
+            return false;
+        }
     }
 }
 #if UNITY_EDITOR

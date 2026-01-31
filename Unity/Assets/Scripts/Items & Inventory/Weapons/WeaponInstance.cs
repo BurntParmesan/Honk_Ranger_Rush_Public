@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
+using Newtonsoft.Json;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -110,7 +111,7 @@ public enum EWeaponState
     Cooling,
     Switching
 }
-
+[JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class WeaponInstance : ItemInstance
 {
     //////////////////////////////////////////////////////////
