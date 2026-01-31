@@ -107,7 +107,7 @@ public class CameraController : MonoBehaviour
     public CatmullRomPath followPath;
     public int pathStartingIndex = 0;
 
-    private float pathFollowSpeed = 15.0f;
+    private float pathFollowSpeed = 5.0f;
     private int pathCurretIndex = 0;
 
 
@@ -115,16 +115,14 @@ public class CameraController : MonoBehaviour
     {
         targetRotation = transform.eulerAngles;
         myCamera = gameObject.GetComponentInChildren<Camera>();
-        cameraMode = ECameraControllerMode.FollowCatmullRomPath;
+        //cameraMode = ECameraControllerMode.FollowCatmullRomPath;
         transparentObjects = new List<GameObject>();
         visibleTrees = new List<GameObject>();
 
         CameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
 
-        if (GameObject.Find("CameraTarget").gameObject != null &&
-            cameraMode == ECameraControllerMode.FollowCatmullRomPath)
-            activeTarget = GameObject.Find("CameraTarget").transform;
+        pathCurretIndex = pathStartingIndex;
 
         //Set zoom level
         if (GameManager.Instance.ZoomLevel == 0.0f)
@@ -133,11 +131,25 @@ public class CameraController : MonoBehaviour
             targetZoom = GameManager.Instance.ZoomLevel;
     }
 
+    public void Start()
+    {
+        //Do in start because points calculation happens in awake
+        if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
+        {
+            if (GameObject.Find("CameraTarget").gameObject != null)
+                activeTarget = GameObject.Find("CameraTarget").transform;
+
+            myCamera.transform.position = followPath.Points[pathCurretIndex];
+        }
+
+
+    }
+
     //Updates the camera
     public void FixedUpdate()
     {
         Vector3 cameraOffset = new Vector3(0, 0, 0);
-
+        Debug.Log(myCamera.transform.TransformPoint(transform.position));
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -423,6 +435,7 @@ public class CameraController : MonoBehaviour
     {
         Vector3 location = myCamera.transform.position;
         Vector3 targetLocation = GetNextNode();
+        Debug.Log(pathCurretIndex);
         Vector3 dir = (targetLocation - location).normalized;
 
         float distance = Vector3.Distance(location, targetLocation);

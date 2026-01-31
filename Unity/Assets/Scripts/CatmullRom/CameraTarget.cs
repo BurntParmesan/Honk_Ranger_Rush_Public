@@ -7,7 +7,7 @@ public class CameraTarget : MonoBehaviour
     public CatmullRomPath followPath;
     public int pathStartingIndex = 0;
 
-    private float pathFollowSpeed = 15.0f;
+    private float pathFollowSpeed = 0.0f;
     private int pathCurretIndex = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
