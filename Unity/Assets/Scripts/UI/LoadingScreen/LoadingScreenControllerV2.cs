@@ -2,6 +2,8 @@
 // Author: Felix Turgeon
 // Controls the revamped loading screen
 
+// Ver 0.1: 31/01/2026: Felix Turgeon
+// +Expanded class to include logic from ComicBookManager and LoadingScreenController
 
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +24,8 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     public float loadingDotBuffferMax = 5.0f;
     float loadingDotBuffer;
     int totalDots;
-    public List<BiomeLoadingScreenBackground> biomeBackgrounds;
+    public List<BiomeLoadingScreenInfo> biomeInfo;
+    bool comicInProgress = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -30,24 +33,24 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     }
     private void OnEnable()
     {
-TryGetComponent<UIDocument>(out LoadingScreenDoc);
-            IsLoadingComplete = false;
-            WasActionPressed = false;
-            LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = selectedDef;
-            loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
-            InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
+        TryGetComponent<UIDocument>(out LoadingScreenDoc);
+        IsLoadingComplete = false;
+        WasActionPressed = false;
+        LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = selectedDef;
+        loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
+        InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
         InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
 
+
         if (!InteractAction.enabled)
-            {
-                InteractAction.Enable();
-            }
-        
+        {
+            InteractAction.Enable();
+        }
+
     }
     // Update is called once per frame
     void Update()
     {
-
         if (IsLoadingComplete)
         {
             if (!WasActionPressed)
@@ -55,60 +58,151 @@ TryGetComponent<UIDocument>(out LoadingScreenDoc);
 
                 if (InteractAction.WasPerformedThisFrame())
                 {
-                    WasActionPressed = true;
-
-                    DisableLoadingScreen();
+                    if (comicInProgress)
+                    {
+                        ShowNextComicPanel();
+                    }
+                    else
+                    {
+                        WasActionPressed = true;
+                        DisableLoadingScreen();
+                    }
                 }
             }
         }
         else
         {
-            loadingDotBuffer -= Time.deltaTime;
-            if(loadingDotBuffer <= 0.0f)
+            if (comicInProgress)
             {
-                if(totalDots < 3)
+                if (InteractAction.WasPerformedThisFrame())
                 {
-                    totalDots++;
-                    loadingText.text += ".";
+                    ShowNextComicPanel();
                 }
-                else
+            }
+            else
+            {
+                loadingDotBuffer -= Time.deltaTime;
+                if (loadingDotBuffer <= 0.0f)
                 {
-                    totalDots = 0;
-                    loadingText.text = "Loading";
+                    if (totalDots < 3)
+                    {
+                        totalDots++;
+                        loadingText.text += ".";
+                    }
+                    else
+                    {
+                        totalDots = 0;
+                        loadingText.text = "Loading";
+                    }
+                    loadingDotBuffer = loadingDotBuffferMax;
                 }
-                loadingDotBuffer = loadingDotBuffferMax;
             }
         }
     }
-    public void EnableLoadingScreen(bool skipConfirmation = false)
+    public void EnableLoadingScreen(bool skipConfirmation = false, bool ShowBiomeCutscene = false)
     {
         loadingDotBuffer = loadingDotBuffferMax;
-        loadingText.text = "Loading";
         SkipConfirmation = skipConfirmation;
         totalDots = 0;
-        //find a content, any content
-        var allFacts = Resources.LoadAll<LoadingScreenContentDefinition>("");
-        LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = allFacts[Random.Range(0, (allFacts.Length - 1))];
-        //make visible and trigger animations
+        BiomeLoadingScreenInfo currBiome = biomeInfo.Where(x => x.biome == GameManager.Instance.currentBiome).FirstOrDefault();
+
         LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").AddToClassList("BackgroundContainerActive");
         LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").RemoveFromClassList("BackgroundContainerInactive");
-        LoadingScreenDoc.rootVisualElement.Q("Header").AddToClassList("ContentHeaderActive");
-        LoadingScreenDoc.rootVisualElement.Q("Header").RemoveFromClassList("ContentHeaderInactive");
-        LoadingScreenDoc.rootVisualElement.Q("Body").AddToClassList("ContentBodyActive");
-        LoadingScreenDoc.rootVisualElement.Q("Body").RemoveFromClassList("ContentBodyInactive");
-        LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonActive");
-        LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonInactive");
-        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").AddToClassList("PhotoActive");
-        LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").RemoveFromClassList("PhotoInactive");
+        LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(currBiome.background);
 
-        if(biomeBackgrounds.Where(x=> x.biome == GameManager.Instance.currentBiome).Any())
+        if (!ShowBiomeCutscene)
         {
-            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(biomeBackgrounds.Where(x => x.biome == GameManager.Instance.currentBiome).First().background);
-        }
-        InteractionKeybind.visible = false; 
-        SetKeybind();
+            loadingText.text = "Loading";
+            InteractionKeybind.visible = false;
 
+            //find a content, any content
+            var allFacts = Resources.LoadAll<LoadingScreenContentDefinition>("");
+            LoadingScreenDoc.rootVisualElement.Q("ContentContainer").dataSource = allFacts[Random.Range(0, (allFacts.Length - 1))];
+            //make visible and trigger animations
+
+            LoadingScreenDoc.rootVisualElement.Q("Header").AddToClassList("ContentHeaderActive");
+            LoadingScreenDoc.rootVisualElement.Q("Header").RemoveFromClassList("ContentHeaderInactive");
+            LoadingScreenDoc.rootVisualElement.Q("Body").AddToClassList("ContentBodyActive");
+            LoadingScreenDoc.rootVisualElement.Q("Body").RemoveFromClassList("ContentBodyInactive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonActive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonInactive");
+            LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").AddToClassList("PhotoActive");
+            LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").RemoveFromClassList("PhotoInactive");
+        }
+        else
+        {
+            loadingText.text = "Next page";
+            InteractionKeybind.visible = true;
+
+            comicInProgress = true;
+            LoadingScreenDoc.rootVisualElement.Q("ComicContainer").AddToClassList("ComicContainerActive");
+            LoadingScreenDoc.rootVisualElement.Q("ComicContainer").RemoveFromClassList("ComicContainerInactive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonActive");
+            LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonInactive");
+
+            //load comic panels with data from currbiome, and set them to all be invisible
+            LoadingScreenDoc.rootVisualElement.Query(className: "ComicPage").ForEach(x => { x.AddToClassList("ComicPanelInactive"); x.RemoveFromClassList("ComicPanelActive"); });
+            for (int i = 0; i < currBiome.BiomeCutscene.Count; i++)
+            {
+                if (LoadingScreenDoc.rootVisualElement.Q($"ComicPanel{i + 1}") != null)
+                {
+                    LoadingScreenDoc.rootVisualElement.Q($"ComicPanel{i + 1}").style.backgroundImage = new StyleBackground(currBiome.BiomeCutscene[i]);
+                }
+            }
+            ShowNextComicPanel();
+
+        }
+
+        SetKeybind();
     }
+
+    private void ShowNextComicPanel()
+    {
+        if (comicInProgress)
+        {
+            var inactivePanels = LoadingScreenDoc.rootVisualElement.Query(className: "ComicPanelInactive").ToList();
+            if (inactivePanels.Any())
+            {
+                var target = inactivePanels.First();
+                target.AddToClassList("ComicPanelActive");
+                target.RemoveFromClassList("ComicPanelInactive");
+                //move keybind to corner of panel
+
+                //check if complete
+                if (inactivePanels.Count() <= 1)
+                {
+                    comicInProgress = false;
+                    if (IsLoadingComplete)
+                    {
+                        loadingText.text = "Start";
+
+                    }
+                    else
+                    {
+                        loadingText.text = "Loading";
+                        InteractionKeybind.visible = false;
+
+                    }
+                }
+            }
+            else
+            {
+                comicInProgress = false;
+                if (IsLoadingComplete)
+                {
+                    loadingText.text = "Start";
+
+                }
+                else
+                {
+                    loadingText.text = "Loading";
+                    InteractionKeybind.visible = false;
+
+                }
+            }
+        }
+    }
+
     //call to tell loading screen that the loading is done, and that the prompt to start can appear
     public void LoadingComplete()
     {
@@ -121,8 +215,12 @@ TryGetComponent<UIDocument>(out LoadingScreenDoc);
         {
             GameManager.Instance.PauseGame();
             //show prompt and change text
-            loadingText.text = "Start";
-            InteractionKeybind.visible = true;
+            if (!comicInProgress)
+            {
+                loadingText.text = "Start";
+                InteractionKeybind.visible = true;
+            }
+
             IsLoadingComplete = true;
         }
     }
@@ -141,8 +239,10 @@ TryGetComponent<UIDocument>(out LoadingScreenDoc);
             LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonActive");
             LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").AddToClassList("PhotoInactive");
             LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").RemoveFromClassList("PhotoActive");
+            LoadingScreenDoc.rootVisualElement.Q("ComicContainer").AddToClassList("ComicContainerInactive");
+            LoadingScreenDoc.rootVisualElement.Q("ComicContainer").RemoveFromClassList("ComicContainerActive");
         }).ExecuteLater(50);
-       
+
         //disable this object
         LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").schedule.Execute(() =>
         {
@@ -165,11 +265,11 @@ TryGetComponent<UIDocument>(out LoadingScreenDoc);
     }
 
     [System.Serializable]
-    public class BiomeLoadingScreenBackground
+    public class BiomeLoadingScreenInfo
     {
         public EBiome biome;
         public Texture2D background;
-
+        public List<Texture2D> BiomeCutscene;
     }
 }
 

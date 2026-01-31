@@ -2,6 +2,18 @@
     <ui:Template name="KeyBindIcon" src="project://database/Assets/UI/UI%20Toolkit/GameUI/KeyBindIcon.uxml?fileID=9197481963319205126&amp;guid=2ea7793a1df034e46aa8642b9f5a6f78&amp;type=3#KeyBindIcon" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/LoadingScreen/LoadingScreenStyle.uss?fileID=7433441132597879392&amp;guid=479a819e9bf9e634b889feb9edce32da&amp;type=3#LoadingScreenStyle" />
     <ui:VisualElement name="BackgroundContainer" data-source-type="LoadingScreenContentDefinition, Assembly-CSharp" picking-mode="Ignore" class="BackgroundContainerInactive" style="background-image: url(&quot;project://database/Assets/Textures/Environments/Skybox/Skybox_Bleed.png?fileID=2800000&amp;guid=511924ad6c68b064b9b48d47c54b21f6&amp;type=3#Skybox_Bleed&quot;); -unity-background-scale-mode: scale-and-crop; background-position-x: right 0; background-position-y: center 0;" />
+    <ui:VisualElement name="ComicContainer" class="ComicContainerInactive">
+        <ui:VisualElement name="Comic" style="flex-grow: 1; width: 90%; height: 80%; position: absolute; flex-shrink: 0; right: auto; left: auto; bottom: auto; top: auto;">
+            <ui:VisualElement name="ComicTop" style="flex-grow: 1; flex-direction: row;">
+                <ui:VisualElement name="ComicPanel1" class="ComicPage" style="flex-grow: 1;" />
+                <ui:VisualElement name="ComicPanel2" class="ComicPage" style="flex-grow: 1;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ComicBottom" style="flex-grow: 1; flex-direction: row;">
+                <ui:VisualElement name="ComicPanel3" class="ComicPage" style="flex-grow: 1;" />
+                <ui:VisualElement name="ComicPanel4" class="ComicPage" style="flex-grow: 1;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="ContentContainer" data-source-type="LoadingScreenContentDefinition, Assembly-CSharp" picking-mode="Ignore" style="flex-grow: 1; position: absolute; bottom: -5px; right: -5px; top: 0; left: -5px;">
         <ui:VisualElement name="Header" picking-mode="Ignore" class="ContentHeaderInactive" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/LoadingScreen/Texture_UI_LoadingScreen_Header.png?fileID=2800000&amp;guid=b76ae7d2152bdd5409ef233255a107c4&amp;type=3#Texture_UI_LoadingScreen_Header&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: bottom 0; background-position-x: center 0; position: absolute; right: 0; bottom: 0; left: 0; top: 0; -unity-background-image-tint-color: rgb(143, 183, 141); align-self: auto; justify-content: center; align-items: stretch; padding-left: 25px;">
             <ui:Label text="Title" name="TitleText" picking-mode="Ignore" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 84px; color: rgb(201, 198, 186); -unity-font-style: bold; align-self: flex-start; align-items: stretch; -unity-text-align: upper-center; top: -4%;">

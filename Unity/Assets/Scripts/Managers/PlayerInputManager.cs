@@ -2,6 +2,9 @@
 // Author: Felix Turgeon
 // A manager to handle and query player input regardless of if a player object exists or not
 
+// Ver 0.1: 31/01/2026: Felix Turgeon
+// +Added null check in OnDestroy
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
@@ -132,8 +135,12 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
     void OnDisable()
     {
-        controls.PlayerControls.Disable();
-        PlayerInputComponent.onControlsChanged -= OnControlsChanged;
+        if (controls != null)
+        {
+            controls.PlayerControls.Disable();
+            PlayerInputComponent.onControlsChanged -= OnControlsChanged;
+
+        }
 
     }
 

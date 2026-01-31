@@ -79,10 +79,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   loadingDotBuffferMax: 5
-  biomeBackgrounds:
+  biomeInfo:
   - biome: 0
     background: {fileID: 2800000, guid: 511924ad6c68b064b9b48d47c54b21f6, type: 3}
+    BiomeCutscene:
+    - {fileID: 2800000, guid: 0e6110a3af6aebc42999046b1c076f3c, type: 3}
+    - {fileID: 2800000, guid: 7b8731e6d4544ef4498ce6babb91d73b, type: 3}
+    - {fileID: 2800000, guid: be299b05b9cd5c347b6136545af3451b, type: 3}
+    - {fileID: 2800000, guid: 7aba572d3f7fecb4fad3b9320fd3c25b, type: 3}
   - biome: 1
     background: {fileID: 2800000, guid: 0bb00423a3c19484381e8e4e20b9b6d7, type: 3}
+    BiomeCutscene: []
   - biome: 2
-    background: {fileID: 2800000, guid: 511924ad6c68b064b9b48d47c54b21f6, type: 3}
+    background: {fileID: 2800000, guid: 0bb00423a3c19484381e8e4e20b9b6d7, type: 3}
+    BiomeCutscene: []
