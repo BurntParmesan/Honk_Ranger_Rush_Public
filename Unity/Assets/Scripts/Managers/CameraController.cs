@@ -108,19 +108,23 @@ public class CameraController : MonoBehaviour
     public int pathStartingIndex = 0;
 
     private float pathFollowSpeed = 15.0f;
-    private int pathCurretIndex = 1;
+    private int pathCurretIndex = 0;
 
 
     public void Awake()
     {
         targetRotation = transform.eulerAngles;
         myCamera = gameObject.GetComponentInChildren<Camera>();
-
+        cameraMode = ECameraControllerMode.FollowCatmullRomPath;
         transparentObjects = new List<GameObject>();
         visibleTrees = new List<GameObject>();
 
         CameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
+
+        if (GameObject.Find("CameraTarget").gameObject != null &&
+            cameraMode == ECameraControllerMode.FollowCatmullRomPath)
+            activeTarget = GameObject.Find("CameraTarget").transform;
 
         //Set zoom level
         if (GameManager.Instance.ZoomLevel == 0.0f)
@@ -260,6 +264,14 @@ public class CameraController : MonoBehaviour
         transform.position = Vector3.Slerp(transform.position + offset, targetPosition, Time.fixedDeltaTime * movementSpeed);
     }
 
+    public void LookAtPlayer()
+    {
+        Quaternion desiredRotation = Quaternion.Euler(new Vector3(xRotationLimits.min, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
+        myCamera.transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
+        myCamera.transform.localPosition = new Vector3(0, 0, 0);
+        GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
+    }
+
     //////////////////////////////////////////////////////////
     ///                      Debugging                     ///
     //////////////////////////////////////////////////////////
@@ -397,8 +409,12 @@ public class CameraController : MonoBehaviour
 
     Vector3 GetNextNode()
     {
+        if (pathCurretIndex == followPath.Points.Count)
+            cameraMode = ECameraControllerMode.FollowPlayer;
+
         if (pathCurretIndex >= followPath.Points.Count)
             pathCurretIndex = 0;
+
 
         return followPath.Points[pathCurretIndex];
     }
@@ -442,7 +458,15 @@ public class CameraController : MonoBehaviour
             location += displacement;
         }
 
-        myCamera.transform.position = location;
-        myCamera.transform.rotation = Quaternion.LookRotation(followPath.Points[0] - location);
+
+        if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
+        {
+            myCamera.transform.position = location;
+            myCamera.transform.rotation = Quaternion.LookRotation(activeTarget.position - location);
+        }
+        else if (cameraMode == ECameraControllerMode.FollowPlayer)
+        {
+            LookAtPlayer();
+        }
     }
 }

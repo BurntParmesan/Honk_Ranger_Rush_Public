@@ -2,6 +2,8 @@
 // Author: Daniel Azevedo
 // This script implements the CatmullRomPath learned in Brad's algorythm's class
 
+// Ver. 0.01: 25/09/2025: Daniel Azevedo
+// + Implementing safety feature for splines that don't loop
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,6 +31,11 @@ public class CatmullRomPath : MonoBehaviour
 
         for (int i = 0; i < spline.PointCount; i++)
         {
+            if (i == 0 && !spline.doesLoop || 
+                i == spline.PointCount - 1 && !spline.doesLoop || 
+                i == spline.PointCount - 2 && !spline.doesLoop)
+                continue; 
+
             CatmullRomSegment segment = spline.GetSegment(i);
 
             for (float t = segment.T1; t < segment.T2; t += (segment.T2 - segment.T1) / detail)
