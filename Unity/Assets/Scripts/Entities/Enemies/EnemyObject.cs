@@ -48,11 +48,15 @@ using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.VFX;
+using UnityEngine.AI;
+using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
     public GameObject damageNumber;
+    NavMeshAgent navAgent;
+    const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -80,6 +84,9 @@ public class EnemyObject : HonkObject
         {
             InitAnimatorManager(EAnimation.Idle1, myAnimator);
         }
+
+        this.TryGetComponent<NavMeshAgent>(out navAgent);
+        
     }
 
     public void ReceiveDamage(int damage, float yValue = 2.0f)
@@ -104,8 +111,50 @@ public class EnemyObject : HonkObject
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
     }
+    public override void Update()
+    {
+        //if (navAgent.velocity.magnitude > 0)
+        {
+            CheckMovementAnimations(UPPER_BODY_LAYER);
+        }
+        //else
+        //{
+        //    Play(EAnimation.Idle1, UPPER_BODY_LAYER);
+        //}
+    }
     public override void LateUpdate()
     {
         base.LateUpdate();
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        if (navAgent == null || myAnimator == null) 
+        {
+            return;
+        }
+            
+        Vector3 moveVec = navAgent.velocity;
+        //TODO this is not correct for our current movement system, needs the models forward
+
+        if (moveVec.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVec.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVec.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVec.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
     }
 }

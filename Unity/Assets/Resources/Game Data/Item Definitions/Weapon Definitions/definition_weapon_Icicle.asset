@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_weapon_Icicle
   m_EditorClassIdentifier: 
+  ID: 09c6b0521caf6ce4fb16ab06aa76e259
   entityName: Icicle
   icon: {fileID: 21300000, guid: b49806bd379881249b9ef0e54617ffaa, type: 3}
   prefab: {fileID: 1639413703883331807, guid: f47dc079dc991644c95e2d4b01ce1c4f, type: 3}
@@ -29,6 +30,7 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
+    lastHitWasCrit: 0
   itemDescription: Who's ready to be a chilly goose?
   isStackable: 0
   AnimatorOverride: {fileID: 0}

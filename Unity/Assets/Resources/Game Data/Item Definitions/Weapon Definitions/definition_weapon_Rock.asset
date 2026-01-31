@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_weapon_Rock
   m_EditorClassIdentifier: 
+  ID: deb314484de4b4449827d9202fa92d20
   entityName: Axe
   icon: {fileID: 1496296398, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   prefab: {fileID: 6740784575801358434, guid: e23f7ed9220be2141ba1a8d62c93eea6, type: 3}
@@ -29,6 +30,7 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
+    lastHitWasCrit: 0
   itemDescription: It's an Axe...not a hatchet
   isStackable: 0
   AnimatorOverride: {fileID: 0}
