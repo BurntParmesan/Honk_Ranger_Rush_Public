@@ -272,7 +272,7 @@ public class WeaponInstance : ItemInstance
         //Override animator with weapon animator
         weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
         //play animation based on current state
-        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER);
+        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER,weaponState==EWeaponState.Attacking,true);
         weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
         
         switch (newState)

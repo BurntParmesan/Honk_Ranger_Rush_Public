@@ -41,8 +41,13 @@
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
 //
-// Ver 0.05: 05/11/2025: Thomas Rozon
+// Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
+//
+// Ver 0.07: 31/01/2026: Filipe BotelhoS
+// + Added Animator and CheckMovementAnimations to play movement animations
+// + Added NavMeshAgent to help play the correct movement animations
+//
 
 using InstanceTools;
 using UnityEngine;
@@ -113,19 +118,14 @@ public class EnemyObject : HonkObject
     }
     public override void Update()
     {
-        //if (navAgent.velocity.magnitude > 0)
-        {
-            CheckMovementAnimations(UPPER_BODY_LAYER);
-        }
-        //else
-        //{
-        //    Play(EAnimation.Idle1, UPPER_BODY_LAYER);
-        //}
+        base.Update();
+        CheckMovementAnimations(UPPER_BODY_LAYER);
     }
     public override void LateUpdate()
     {
         base.LateUpdate();
     }
+    //TODO this needs testing with real animations
     void CheckMovementAnimations(int layer)
     {
         if (navAgent == null || myAnimator == null) 
@@ -134,8 +134,7 @@ public class EnemyObject : HonkObject
         }
             
         Vector3 moveVec = navAgent.velocity;
-        //TODO this is not correct for our current movement system, needs the models forward
-
+        //TODO may switch from 0 to Mathf.Epsilon
         if (moveVec.z > 0)//w
         {
             Play(EAnimation.MoveForward, layer);
