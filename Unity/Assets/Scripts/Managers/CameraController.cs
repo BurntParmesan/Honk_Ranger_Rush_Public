@@ -37,6 +37,9 @@ using UnityEngine;
 // Ver 0.10: 25/01/2026: Daniel Azevedo
 // + Added raycast from cam to player to see if any trees are blocking our view
 // + Added support for multiple object raycasts
+//
+// Ver 0.11: 01/02/2026: Daniel Azevedo
+// + Added cinematic camera support 
 
 public class CameraController : MonoBehaviour
 {
@@ -156,9 +159,9 @@ public class CameraController : MonoBehaviour
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
-                //RotateAxisY();
-                //RotateCameraX();
-                //ZoomCamera();
+                RotateAxisY();
+                RotateCameraX();
+                ZoomCamera();
 
                 //If there's no player, find one or don't bother with the rest
                 if (!player)
@@ -197,6 +200,9 @@ public class CameraController : MonoBehaviour
 
     public void RotateAxisY(float axisIncrement = 0)
     {
+        if (cameraMode != ECameraControllerMode.FollowPlayer)
+            return;
+
         targetRotation.y += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity) * Time.deltaTime;
         targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
 
@@ -207,6 +213,9 @@ public class CameraController : MonoBehaviour
 
     public void RotateCameraX()
     {
+        if (cameraMode != ECameraControllerMode.FollowPlayer)
+            return;
+
         //Use the target zoom to see how zoomed we are
         float zoomPercent = Mathf.InverseLerp(zoomLimits.max, zoomLimits.min, targetZoom);
         float adjustedXRotation = Mathf.Lerp(xRotationLimits.min, xRotationLimits.max, zoomPercent);
@@ -220,7 +229,7 @@ public class CameraController : MonoBehaviour
 
     public void ZoomCamera(float zoomIncrement = 0)
     {
-        if (myCamera == null)// Ver. 0.04
+        if (myCamera == null || cameraMode != ECameraControllerMode.FollowPlayer)// Ver. 0.04
         {
             return;
         }
@@ -237,7 +246,7 @@ public class CameraController : MonoBehaviour
 
     public void ControllerZoomCamera()
     {
-        if (myCamera == null)// Ver. 0.04
+        if (myCamera == null || cameraMode != ECameraControllerMode.FollowPlayer)// Ver. 0.04
         {
             return;
         }
@@ -283,7 +292,7 @@ public class CameraController : MonoBehaviour
     {
         Quaternion desiredRotation = Quaternion.Euler(new Vector3(xRotationLimits.min, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
         myCamera.transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
-        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, new Vector3(0, 0, (zoomLimits.max + zoomLimits.min) / 2.0f), 1.0f);
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, new Vector3(0, 0, (zoomLimits.max + zoomLimits.min) / 2.0f), 0.001f);
         GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
     }
 
@@ -305,7 +314,15 @@ public class CameraController : MonoBehaviour
         {
             //If we're going to be following the player, set the active target back to the player
             case ECameraControllerMode.FollowPlayer:
-                activeTarget = player.gameObject.transform;
+                if (!FindPlayer())
+                    return;
+
+                //Reset camera
+                LookAtPlayer();
+                //Lerp wont work if 
+                myCamera.transform.localPosition = new Vector3(0, 0, 0);
+
+
                 break;
 
             //If we're going to be following a target, set it to the provided target or the previous target

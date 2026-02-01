@@ -1,3 +1,9 @@
+// File Created: 31/01/2026
+// Author: Daniel Azevedo
+// This script implements a target on a spline to follow
+
+// Ver. 0.01: 31/01/2025: Daniel Azevedo
+// + Implemented moving target on spline for camera to follow
 using UnityEngine;
 using static CameraController;
 using static UnityEditor.SceneView;
@@ -10,14 +16,12 @@ public class CameraTarget : MonoBehaviour
     private float pathFollowSpeed = 2.0f;
     private int pathCurretIndex = 0;
     private bool finishedPath = false;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         if (!GameManager.Instance.playCameraAnimation)
             finishedPath = true;
     }
 
-    // Update is called once per frame
     void FixedUpdate()
     {
         if (!finishedPath)

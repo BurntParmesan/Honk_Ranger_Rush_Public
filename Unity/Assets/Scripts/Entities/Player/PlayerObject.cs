@@ -267,6 +267,8 @@
 //
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
+// Ver 0.1.28: 01/02/2026: Daniel Azevedo
+// + Added skip for cinematic camera 
 
 using EditorStyles;
 using Unity.VisualScripting;
@@ -274,6 +276,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.VFX;
@@ -370,9 +373,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private float speedPercentage = 1.0f;
 
-    //DONT FOGET TO REMOVE THIS
-    public GameObject testingCylinder;
-
     ///                 Variables - UI                  ///
     [HideInInspector] public GameUIController playerUI;
     [HideInInspector] public InteractionUIController InteractionUI;
@@ -452,8 +452,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
-
-        testingCylinder = GameObject.Find("OpacityTesting");
     }
 
     ///////////////////////////////////////////////////////
@@ -500,7 +498,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
+
+        //Skip camera animation
+        if (myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
+        {
+            InputSystem.onAnyButtonPress.CallOnce(currentAction =>
+            {
+                SetCameraFollowPlayer();
+                Debug.Log("This shouldn't be here :D");
+            });
+        }
     }
+
     public override void LateUpdate()
     {
         if (honkEntity.entityStats.activeAttacks.Count != 0)
@@ -625,6 +634,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             movementInput = Vector2.zero;
             return;
         }
+
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
@@ -1026,6 +1036,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             {
                 connect.UpdatePos(this);
             }
+        }
+    }
+
+    private void SetCameraFollowPlayer()
+    {
+        if (myCameraController != null &&
+            myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
+        {
+            myCameraController.SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer, this.transform);
         }
     }
 
