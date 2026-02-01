@@ -115,7 +115,6 @@ public class CameraController : MonoBehaviour
     {
         targetRotation = transform.eulerAngles;
         myCamera = gameObject.GetComponentInChildren<Camera>();
-        //cameraMode = ECameraControllerMode.FollowCatmullRomPath;
         transparentObjects = new List<GameObject>();
         visibleTrees = new List<GameObject>();
 
@@ -133,29 +132,33 @@ public class CameraController : MonoBehaviour
 
     public void Start()
     {
+        if (GameManager.Instance.playCameraAnimation)
+            cameraMode = ECameraControllerMode.FollowCatmullRomPath;
+        else
+            cameraMode = ECameraControllerMode.FollowPlayer;
+
         //Do in start because points calculation happens in awake
         if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
         {
             if (GameObject.Find("CameraTarget").gameObject != null)
                 activeTarget = GameObject.Find("CameraTarget").transform;
 
-            myCamera.transform.position = followPath.Points[pathCurretIndex];
+            //myCamera.transform.position = transform.TransformPoint(followPath.Points[pathCurretIndex]);
+            myCamera.transform.position = new Vector3(0, 0, 0);
+            Debug.Log(myCamera.transform.localPosition);
         }
-
-
     }
 
     //Updates the camera
     public void FixedUpdate()
     {
         Vector3 cameraOffset = new Vector3(0, 0, 0);
-        Debug.Log(myCamera.transform.TransformPoint(transform.position));
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
-                RotateAxisY();
-                RotateCameraX();
-                ZoomCamera();
+                //RotateAxisY();
+                //RotateCameraX();
+                //ZoomCamera();
 
                 //If there's no player, find one or don't bother with the rest
                 if (!player)
@@ -164,7 +167,7 @@ public class CameraController : MonoBehaviour
                     return;
                 }
 
-                cameraOffset += new Vector3(0, playerOffset, 0);
+                //cameraOffset += new Vector3(0, playerOffset, 0);
 
                 CheckForObstacles();
                 break;
@@ -184,8 +187,8 @@ public class CameraController : MonoBehaviour
 
         if (!activeTarget)
             return;
-
-        TrackTarget(cameraOffset);
+        if (cameraMode != ECameraControllerMode.FollowCatmullRomPath)
+            TrackTarget(cameraOffset);
     }
 
     //////////////////////////////////////////////////////////
@@ -280,7 +283,7 @@ public class CameraController : MonoBehaviour
     {
         Quaternion desiredRotation = Quaternion.Euler(new Vector3(xRotationLimits.min, GimbalArm.eulerAngles.y, GimbalArm.eulerAngles.z));
         myCamera.transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
-        myCamera.transform.localPosition = new Vector3(0, 0, 0);
+        myCamera.transform.localPosition = Vector3.Lerp(myCamera.transform.localPosition, new Vector3(0, 0, (zoomLimits.max + zoomLimits.min) / 2.0f), 1.0f);
         GimbalArm.rotation = Quaternion.Lerp(GimbalArm.rotation, desiredRotation, Time.deltaTime * movementSpeed);
     }
 
@@ -435,7 +438,6 @@ public class CameraController : MonoBehaviour
     {
         Vector3 location = myCamera.transform.position;
         Vector3 targetLocation = GetNextNode();
-        Debug.Log(pathCurretIndex);
         Vector3 dir = (targetLocation - location).normalized;
 
         float distance = Vector3.Distance(location, targetLocation);
@@ -479,7 +481,9 @@ public class CameraController : MonoBehaviour
         }
         else if (cameraMode == ECameraControllerMode.FollowPlayer)
         {
+            activeTarget = null;
             LookAtPlayer();
+            GameManager.Instance.playCameraAnimation = false;
         }
     }
 }

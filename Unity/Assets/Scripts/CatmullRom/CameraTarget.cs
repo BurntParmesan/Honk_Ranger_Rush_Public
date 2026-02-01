@@ -7,26 +7,27 @@ public class CameraTarget : MonoBehaviour
     public CatmullRomPath followPath;
     public int pathStartingIndex = 0;
 
-    private float pathFollowSpeed = 0.0f;
+    private float pathFollowSpeed = 2.0f;
     private int pathCurretIndex = 0;
-
+    private bool finishedPath = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        if (!GameManager.Instance.playCameraAnimation)
+            finishedPath = true;
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
-        MoveToNextNode();
+        if (!finishedPath)
+            MoveToNextNode();
     }
 
     Vector3 GetNextNode()
     {
         if (pathCurretIndex >= followPath.Points.Count)
             pathCurretIndex = 0;
-
 
         return followPath.Points[pathCurretIndex];
     }
@@ -59,6 +60,12 @@ public class CameraTarget : MonoBehaviour
 
                 distanceToTravel -= distance;
                 pathCurretIndex += 1;
+                if (pathCurretIndex >= followPath.Points.Count)
+                {
+                    finishedPath = true;
+                    break;
+                }
+
                 targetLocation = GetNextNode();
                 dir = (targetLocation - location).normalized;
                 distance = Vector3.Distance(location, targetLocation);

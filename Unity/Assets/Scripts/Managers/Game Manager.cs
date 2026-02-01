@@ -198,11 +198,12 @@ public class GameManager : MonoBehaviour
     GameObject LoadingScreen;
 
     //Camera
-    private bool playCameraAnimation;
+    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
     private float zoomLevel = 0.0f;
     
-    private Camera cinematicCamera;
-    public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
+    public bool playCameraAnimation;
+
+    
 
     //for the Overworld Map and the biome to load
 
