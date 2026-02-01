@@ -52,6 +52,7 @@ using UnityEngine.VFX;
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
+    public GameObject damageNumber;
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -74,6 +75,20 @@ public class EnemyObject : HonkObject
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
             cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+        }
+    }
+
+    public void ReceiveDamage(int damage, float yValue = 2.0f)
+    {
+        Debug.Log("Enemy hit for: " + damage);
+
+        Vector3 offset = transform.position;
+        offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
+        DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
+        if (script)
+        {
+            script.Init(damage);
         }
     }
 

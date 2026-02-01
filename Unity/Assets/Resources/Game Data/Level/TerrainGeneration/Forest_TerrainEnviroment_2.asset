@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a533b08eb9058364ea53cf13b534752c, type: 3}
+  m_Name: Forest_TerrainEnviroment_2
+  m_EditorClassIdentifier: 
+  enviromentDensity: 20
+  enviromentData:
+  - enviromentPrefab: {fileID: 8334345148440298276, guid: f946593dae25883438693d3bd36e0798, type: 3}
+    probabilityWeight: 50
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 364535393891489775, guid: 11d909b69b5140f42a710268ca917690, type: 3}
+    probabilityWeight: 20
+    minScale: 2
+    maxScale: 5
+  - enviromentPrefab: {fileID: 4915131310154323492, guid: cae92befa95415e4a9c7e2637b07a08c, type: 3}
+    probabilityWeight: 15
+    minScale: 2
+    maxScale: 5
+  decorativePropsDensity: 100
+  decorativePropsData:
+  - propPrefab: {fileID: 1642805707749102829, guid: 18b0e35727f2d8c489681fd3c82bdb96, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 8507113217669106084, guid: 488c2f0b29ffe2744b401daf96855dab, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 6568593002782940895, guid: 3a0b0680d4d24fd499bea3f366443666, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 1
+    maxScale: 2
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 2856591031999974297, guid: 4be7a01a374090e4a85f5c07b4349905, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 1
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  uniqueAssetProbability: 5
+  uniqueEnviromentData:
+  - enviromentPrefab: {fileID: 2118645604281332146, guid: 63319f14af2836e42ac484b631f72532, type: 3}
+    probabilityWeight: 10
+    minScale: 1
+    maxScale: 2
+    radius: 0.9525746
+  boundaryShrubberyData:
+  - enviromentPrefab: {fileID: 96976119780513279, guid: bf3d84f0f76a1894fbd095594fbe93db, type: 3}
+    probabilityWeight: 80
+    minScale: 2
+    maxScale: 3
+  - enviromentPrefab: {fileID: 8796592059110694103, guid: c851c872e6fafec44ab7471145582324, type: 3}
+    probabilityWeight: 43
+    minScale: 2
+    maxScale: 3
+  - enviromentPrefab: {fileID: 920060667535673140, guid: ffeb08104f7b80949bcae38fb88190fa, type: 3}
+    probabilityWeight: 43
+    minScale: 2
+    maxScale: 3
+  boundaryBuildingData: []
+  hillSlopes:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5732607
+      value: -0.010186687
+      inSlope: -0.044639096
+      outSlope: -0.044639096
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.23750241
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.0027466
+      value: 0.34285736
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  hillMultiplier: 35.9
+  terrainLayersData:
+  - terrainLayer: {fileID: 8574412962073106934, guid: e77bbaae492dbc54485d5b3871adca89, type: 2}
+    modifier: 1
+    value: 40
+  - terrainLayer: {fileID: 8574412962073106934, guid: d6cb7375fb10f1c42bbb35d10e2b6bf7, type: 2}
+    modifier: 0
+    value: 1.48
+  - terrainLayer: {fileID: 8574412962073106934, guid: 9d96093f48a8ee941a79abd0174fd5b4, type: 2}
+    modifier: 3
+    value: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: d6cb7375fb10f1c42bbb35d10e2b6bf7, type: 2}
+    modifier: 2
+    value: 0
+  MainSkyboxMat: {fileID: 2100000, guid: c9c23473823b83e428c85ab5c61867b1, type: 2}
+  SkyboxMats:
+  - {fileID: 2100000, guid: da33bbffc22ab6949a9e1f4f6422f39c, type: 2}
+  ParallaxBGMats:
+  - {fileID: 2100000, guid: 79522dd84bcd785429c6a0d504431b42, type: 2}
+  - {fileID: 2100000, guid: 33ff5b9c4a862d04f925c6bae8b24815, type: 2}
+  - {fileID: 2100000, guid: 48690f9042e558344b7ec6ad0d64e962, type: 2}
