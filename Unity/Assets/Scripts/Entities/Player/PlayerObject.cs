@@ -501,14 +501,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         attackSpeedTimer -= Time.fixedDeltaTime;
 
-        //Skip camera animation
-        if (myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
-        {
-            InputSystem.onAnyButtonPress.CallOnce(currentAction =>
-            {
-                SetCameraFollowPlayer();
-            });
-        }
     }
 
     public override void LateUpdate()
@@ -639,6 +631,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -758,6 +753,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.playerClass.UseAbility();
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -1046,6 +1044,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
         {
             myCameraController.SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer, this.transform);
+            GameManager.Instance.playCameraAnimation = false;
         }
     }
 

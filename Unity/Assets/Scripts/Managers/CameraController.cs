@@ -177,7 +177,8 @@ public class CameraController : MonoBehaviour
             case ECameraControllerMode.FollowTarget:
                 break;
             case ECameraControllerMode.FollowCatmullRomPath:
-                MoveToNextNode();
+                if (GameManager.Instance.sceneLoaded)
+                    MoveToNextNode();
                 break;
             case ECameraControllerMode.DebugFocusObject:
                 break;

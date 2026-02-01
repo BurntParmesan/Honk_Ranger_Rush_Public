@@ -84,7 +84,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f3457448c80e0f343be1546496b3769f, type: 2}
   enableTutorials: 1
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
-  playCameraAnimation: 1
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 580d850c870aad04a8027b388cc5e1ea, type: 3}
   Difficulties:
   - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
@@ -93,6 +92,7 @@ MonoBehaviour:
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 0
+  DEBUG_PlayCameraAnimations: 0
 --- !u!114 &3400571695747868228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -532,6 +532,8 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 5aa5c4bf4858ab3438303a8c08a70bfc, type: 3}
   cityImageList: []
   shouldAdvanceToLevel: 0
+  levelFinishedLoading: 0
+  comicCompleted: 0
 --- !u!114 &1237277613641233225
 MonoBehaviour:
   m_ObjectHideFlags: 0
