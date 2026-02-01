@@ -14,6 +14,7 @@ using UnityEngine.SceneManagement;
 using HonkSceneTools;
 using System.Linq;
 using SavingInterfaces;
+using UnityEngine.Rendering.Universal;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -180,6 +181,9 @@ using SavingInterfaces;
 
 // Ver 0.35: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
+
+// Ver 0.36: 01/02/2026: Daniel Azevedo
+// +Added shadow swapping settings
 public enum EGameState
 {
     None,
@@ -238,6 +242,9 @@ public class GameManager : MonoBehaviour, ISavable
     public DifficultyManager DifficultyManager { get; private set; }
     public List<DifficultyDefinitionScriptableObject> Difficulties;
 
+    //Visual Effects
+    public UniversalRenderPipelineAsset universalRenderPipelineAsset;
+
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
@@ -272,7 +279,7 @@ public class GameManager : MonoBehaviour, ISavable
         }
 
         gameSettings.SetBrightness(gameSettings.Brightness);
-
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
         //shouldn't be paused, but you never know
         UnpauseGame();
 
@@ -550,13 +557,14 @@ public class GameManager : MonoBehaviour, ISavable
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
         gameSettings.SetBrightness(gameSettings.Brightness);
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
 
         //Set the volume for things
         audioManager.volumeMaster = gameSettings.VolumeMaster;
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-
+        
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
