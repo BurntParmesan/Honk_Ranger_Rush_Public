@@ -181,6 +181,10 @@ using SavingInterfaces;
 
 // Ver 0.35: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
+
+// Ver 0.36: 01/02/2026: Daniel Azevedo
+// +Added bool for camera animation
+
 public enum EGameState
 {
     None,
