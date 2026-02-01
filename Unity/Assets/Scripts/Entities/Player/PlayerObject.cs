@@ -267,8 +267,10 @@
 //
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
+//
 // Ver 0.1.28: 01/02/2026: Daniel Azevedo
 // + Added skip for cinematic camera 
+// + Fixed bug where player rotation was being done twice
 
 using EditorStyles;
 using Unity.VisualScripting;
@@ -505,7 +507,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             InputSystem.onAnyButtonPress.CallOnce(currentAction =>
             {
                 SetCameraFollowPlayer();
-                Debug.Log("This shouldn't be here :D");
             });
         }
     }
@@ -841,27 +842,27 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (controllerType == ControllerType.Controller)
+            if (myCameraController != null)
             {
-                myCameraController.RotateAxisY(context.ReadValue<float>());
-            }
-            else
-            {
-                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                if (controllerType == ControllerType.Controller)
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<float>());
+                }
+                else
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                }
+
+                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
             }
         }
+
+        //Saw this was here twice, left it in, in case its here for a reason
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
-
-        if (myCameraController != null)
-        {
-            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
-            GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
-        }
-
     }
 
     public void OnAim(InputAction.CallbackContext context)

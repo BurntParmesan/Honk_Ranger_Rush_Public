@@ -146,9 +146,8 @@ public class CameraController : MonoBehaviour
             if (GameObject.Find("CameraTarget").gameObject != null)
                 activeTarget = GameObject.Find("CameraTarget").transform;
 
-            //myCamera.transform.position = transform.TransformPoint(followPath.Points[pathCurretIndex]);
-            myCamera.transform.position = new Vector3(0, 0, 0);
-            Debug.Log(myCamera.transform.localPosition);
+            myCamera.transform.position = transform.TransformPoint(followPath.Points[pathCurretIndex]);
+            //myCamera.transform.position = new Vector3(0, 0, 0);
         }
     }
 
