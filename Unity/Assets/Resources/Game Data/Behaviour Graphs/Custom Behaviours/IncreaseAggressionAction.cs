@@ -1,0 +1,54 @@
+using System;
+using Unity.Behavior;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
+using Unity.Properties;
+
+// File created: 06/10/2025:
+// Author: Thomas Rozon
+// This script increases the aggression of the Agent
+//
+// Ver 0.01: 06/10/2025: Thomas Rozon
+// + Creation and implementation of script
+//
+// Ver 0.02: 22/10/2025: Michael Vogl
+// + Replaced EnemyInstance with EnemyObject.honkEntity
+//
+// Ver 0.03: 06/11/2025: Felix Turgeon
+// + Replaced aggression with AggressionMeterIncreaseRate for difficulty settings
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
+public partial class IncreaseAggressionAction : Action
+{
+    [SerializeReference] public BlackboardVariable<GameObject> self;
+    [SerializeReference] public BlackboardVariable<GameObject> player;
+    [SerializeReference] public BlackboardVariable<float> value;
+    [SerializeReference] public BlackboardVariable<int> aggroDistance;
+    [SerializeReference] public BlackboardVariable<int> aggroScalar;
+    EnemyInstance instance;
+
+    protected override Status OnStart()
+    {
+        instance = self.Value.GetComponent<EnemyObject>().honkEntity;
+
+        if (instance != null)
+        {
+            float distance = Vector3.Distance(self.Value.transform.position, player.Value.transform.position);
+            distance = Mathf.Clamp(distance, 0.0f, aggroDistance.Value);
+
+            float difference = aggroDistance.Value - distance;
+            difference /= aggroDistance.Value;
+            difference *= value.Value * Time.fixedDeltaTime;
+            //difference *= difference;
+            difference = (Mathf.Pow(difference, 3) + 3) / ((float)aggroScalar / 100.0f);
+
+            instance.AggressionMeter += (int)difference;
+            instance.AggressionMeter = Mathf.Clamp(instance.AggressionMeter, 0, 1000);
+
+            return Status.Success;
+        }
+
+        return Status.Running;
+    }
+}
+

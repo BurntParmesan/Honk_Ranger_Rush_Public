@@ -25,6 +25,7 @@ public class TerrainScriptableObject : ScriptableObject
     public int uniqueAssetProbability;
     public List<STerrainUniqueEnviroment> uniqueEnviromentData;
     public List<STerrainEnviroment> boundaryShrubberyData;
+    public List<STerrainUniqueEnviroment> boundaryBuildingData;
     [Header("Hill Settings")]
     public AnimationCurve hillSlopes;
     [Range(0f,100f)]

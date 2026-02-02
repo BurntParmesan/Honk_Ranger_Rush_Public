@@ -60,6 +60,15 @@
 // Ver 0.13: 04/12/2025: Thomas Rozon
 // + Set isDropped when item is dropped
 //
+// Ver 0.14: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+//
+// Ver 0.15: 21/01/2026: Felix Turgeon
+// +added JsonProperty and JsonIgnore attributes
+//
+// Ver 0.16: 22/01/2026: Felix Turgeon
+// +added check on init to prevent creating extra inventory slots
+//
 // Ver 1.1.2: 26/01/2026: Samuel Hogan
 // + Added a raycast check to ensure items cannot be thrown out of bounds
 //
@@ -67,6 +76,8 @@
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using Unity.AppUI.UI;
 using UnityEngine;
@@ -75,14 +86,15 @@ using UnityEngine.VFX;
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] private ItemInstance? itemInstance = null;
-    [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
+
+    [Newtonsoft.Json.JsonProperty][SerializeField] private ItemInstance? itemInstance = null;
+    [Newtonsoft.Json.JsonProperty][SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
-    [SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
     public int maxStack = 1;
     [SerializeField]
-    public int stackSize { get { return itemInstances.Count; } }
+    [Newtonsoft.Json.JsonIgnore] public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
     public InventorySlot(HonkInstance myOwner, int maxstack = 1)
     {
@@ -288,11 +300,11 @@ public class InventorySlot
 [System.Serializable]
 public class Inventory
 {
-    private int inventorySize;
-    public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
-    [SerializeField] public HonkInstance owner;
-    private List<InventorySlot> inventorySlots = new List<InventorySlot>();
-    [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
+    [Newtonsoft.Json.JsonProperty] private int inventorySize;
+    [Newtonsoft.Json.JsonIgnore]public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonProperty] private List<InventorySlot> inventorySlots = new List<InventorySlot>();
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
 
     //Default constructor for an inventory slot
     public Inventory(int inventorysize = 8)
@@ -303,10 +315,18 @@ public class Inventory
     //Initializes the inventory slots
     public void Init(HonkInstance owner)
     {
-        for (int x = 0; x < inventorySize; x++)
+
+        foreach(InventorySlot i in inventorySlots)
+        {
+            i.owner = owner;
+        }
+        int toMake = inventorySize - inventorySlots.Count;
+        //substract already created slots created by loading save data
+        for (int x = 0; x < toMake; x++)
         {
             inventorySlots.Add(new InventorySlot(owner));
         }
+
     }
 
     //Looks for the first free slot and stores an item in it. If there's no space, returns false
