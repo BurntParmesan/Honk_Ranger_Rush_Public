@@ -77,7 +77,8 @@ public class TaskList : MonoBehaviour
 
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
-        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyInstance>().myDefinition.name;
+        //string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyInstance>().myDefinition.name;
+        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().name;
         task.AssignTarget(targetName);
 
         // get number of that enemy type in the current list

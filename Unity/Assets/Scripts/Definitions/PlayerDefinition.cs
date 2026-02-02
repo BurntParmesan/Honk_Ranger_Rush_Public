@@ -7,10 +7,18 @@
 
 // Ver. 0.0.2: 22/10/2025: Michael Vogl
 // + Unified menuName with other scriptable objects
-using StatList;
+
+// Ver  0.0.3: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
+
+// Ver  0.0.4: 22/01/2026: Felix Turgeon
+// +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
+
+using Newtonsoft.Json;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Player Definition", menuName = "Game Data/Entity Definitions/Player")]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class PlayerDefinition : HonkDefinition
 {
 }

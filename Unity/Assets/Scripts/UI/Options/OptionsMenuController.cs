@@ -1,4 +1,5 @@
 using HonkSettings;
+using SavingInterfaces;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -45,7 +46,9 @@ using static HonkSettings.RuntimeGameSettings;
 
 // Ver 0.11: 04/12/2025: Felix Turgeon
 // + Disabled ability to change auto attack settings when in game
-
+//
+// Ver 0.12: 24/01/2026: Felix Turgeon
+// + Added call to save settings to file when save button is pressed
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -394,6 +397,12 @@ public class OptionsMenuController : MonoBehaviour
 
                 GameManager.Instance.DifficultyManager.ClearOverrides();
                 container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
+
+                //save to file
+                SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", mySettings);
+                GameManager.Instance.DifficultyManager.SaveAllData();
+                SaveManager.Instance.TriggerSaveData(true, true);
+
             }
         }
         SetActive(false);
