@@ -280,6 +280,7 @@ using EditorStyles;
 using Unity.AppUI.Core;
 using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -972,6 +973,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             {
                 Vector2 safeDirection;
                 safeDirection = direction.Value;
+                // NOTE: safeDirection will currently be very simple, increments of 45 degrees, magnitude of 1
+
+                Vector3 tempVector = new Vector3(safeDirection.x, 0, safeDirection.y);
+
+                
+
+
                 dirToFace = new Vector3(safeDirection.y, 0, safeDirection.x);
             }
         }

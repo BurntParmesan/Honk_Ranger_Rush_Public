@@ -113,6 +113,8 @@ public class CameraController : MonoBehaviour
     private float pathFollowSpeed = 5.0f;
     private int pathCurretIndex = 0;
 
+    public float TrigAngleValue { get { return trigAngleValue; } }
+    private float trigAngleValue = 0;
 
     public void Awake()
     {
@@ -200,7 +202,7 @@ public class CameraController : MonoBehaviour
 
     public void RotateAxisY(float axisIncrement = 0)
     {
-        if (cameraMode != ECameraControllerMode.FollowPlayer)
+        if (cameraMode != ECameraControllerMode.FollowPlayer || (targetRotation.y == CameraRig.rotation.eulerAngles.y && axisIncrement == 0))
             return;
 
         targetRotation.y += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity) * Time.deltaTime;
@@ -209,6 +211,8 @@ public class CameraController : MonoBehaviour
         Quaternion desiredRotation = Quaternion.Euler(targetRotation);
 
         CameraRig.rotation = Quaternion.Slerp(CameraRig.rotation, desiredRotation, Time.deltaTime * rotationDamping);
+
+
     }
 
     public void RotateCameraX()
