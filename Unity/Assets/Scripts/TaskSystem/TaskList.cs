@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 // File Created: 16/01/2026
 // Author: Aimee Shields
@@ -17,9 +18,13 @@ public class TaskList : MonoBehaviour
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,
     // can be reworked to be dynamically generated later
+ 
     TaskItem taskOne;
     TaskItem taskTwo;
     TaskItem taskThree;
+
+    //Event
+    UnityEvent onTaskComplete;
 
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
@@ -30,7 +35,7 @@ public class TaskList : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        onTaskComplete.AddListener(TaskComplete);
     }
     public void Init()
     {
@@ -117,4 +122,15 @@ public class TaskList : MonoBehaviour
         // TODO: time trial logic
     }
 
+    public void OnEnemyKilled(EnemyInstance enemy)
+    {
+        //todo: go through tasks, check enemy against task quota targets
+        string enemyName = enemy.Definition.entityName;
+
+    }
+
+    void TaskComplete()
+    {
+
+    }
 }

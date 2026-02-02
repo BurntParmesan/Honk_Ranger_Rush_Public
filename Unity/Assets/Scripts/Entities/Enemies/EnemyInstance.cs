@@ -17,6 +17,7 @@
 // +Expanded ApplyDifficultyModifiers
 using UnityEngine;
 using UnityEngine.VFX;
+using UnityEngine.Events;
 
 public class EnemyInstance : HonkInstance
 {
@@ -86,6 +87,24 @@ public class EnemyInstance : HonkInstance
 
         if (GetHealth() > 0)
             hitEffect.SendEvent("OnPlay");
+    }
+
+    //// Death Event 
+    //UnityEvent deathEvent;
+    //public void InitEvents()
+    //{
+    //    if (deathEvent == null)
+    //    {
+    //        deathEvent = new UnityEvent();
+    //    }
+    //    deathEvent.AddListener(Die);
+    //}
+    public override void Die()
+    {
+        GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
+        PlayerInstance playerInstance = gameManager.PlayerInstance;
+        playerInstance.taskList.OnEnemyKilled(this);
+        base.Die();
     }
 
     ///                 Additional Enemy Data           ///

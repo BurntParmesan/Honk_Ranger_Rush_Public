@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // File Created: 16/01/2026
@@ -8,14 +9,13 @@ using UnityEngine;
 // Ver. 0.01: DD/MM/YYYY: AuthorName
 // +Features present in the initial version are listed here.
 //
-// Ver. 0.02: DD/MM/YYYY: AuthorName
-// +If you edit the file later, add another one of these and fill
-//  out the relevant changes before your last commit of the day.
-// -If you remove anything, prefix the change with '-' and say exactly
-//  what and where, in case it breaks something for someone else.
+
 
 public class EventManager : MonoBehaviour
 {
+    private Queue<Event> eventQueue;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -27,4 +27,44 @@ public class EventManager : MonoBehaviour
     {
         
     }
+
+    public void AddEvent(Event newEvent)
+    {
+        //eventQueue.Enqueue(newEvent);
+    }
+
+    public void ProcessEvents()
+    {
+        //if (eventQueue.Count <= 0)
+        //{
+        //    return;
+        //}
+
+        //while (eventQueue.Count > 0) 
+        //{ 
+        //    Event thisEvent = eventQueue.Dequeue();
+
+        //    EventType type = thisEvent.Type;
+
+        //}
+
+    }
+    
+}
+
+public class Event : MonoBehaviour
+{
+    //public enum EventType
+    //{
+    //    GameEvent,
+    //    InputEvent
+    //}
+
+    ////Properties
+    //EventType eventType;
+
+    ////Getters
+    //public EventType Type {  get { return eventType; } }  
+
+
 }
