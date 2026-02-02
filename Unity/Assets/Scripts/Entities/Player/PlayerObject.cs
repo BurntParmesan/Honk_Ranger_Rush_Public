@@ -267,18 +267,15 @@
 //
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
-
+//
+// Ver 0.1.28: 02/02/2026: Felix Turgeon
+// +Refactored logic for picking up consumables
 using EditorStyles;
-using System;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
-using UnityEngine.InputSystem.XR;
-using UnityEngine.UI;
 using UnityEngine.VFX;
-using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
     ///                 Base Class Overrides            ///
@@ -1057,33 +1054,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Add the item. If it returns true, it was a success. Otherwise, there was no space
         else if (playerInteractionTrigger.ItemPresent())
         {
-            if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-            {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
 
-                if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
-                {
-                    playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
-                    playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
-                }
-
-                RefreshItemInteraction(true);
-
-                return;
-            }
-            else
+            if (playerInteractionTrigger.ActiveObject.honkEntity.myDefinition is ConsumableDefinition conDef)
             {
-                Debug.LogWarning("Player's inventory is full!");
-            }
-        }
-        else
-        {
-            try
-            {
-                ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
-                //item is consumable...
                 if (conDef != null)
                 {
                     if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
@@ -1099,13 +1072,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }
 
-                    RefreshItemInteraction(true);
+                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    {
+                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                    }
                 }
             }
-            catch
+            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
             {
+                
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+
+                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    {
+                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                    }
+                }
+
+                return;
+            }
+            else
+            {
+                Debug.LogWarning("Player's inventory is full!");
             }
         }
+        RefreshItemInteraction(true);
+
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -1188,8 +1185,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (honkEntity.playerInventory.slotStamina?.stackSize > 0)
             {
                 ConsumableInstance con = (ConsumableInstance)honkEntity.playerInventory.slotStamina?.StoredItem();
-
-                con.Use();
+                con.SetOwner(this.gameObject);
+                con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
             }
             else

@@ -92,9 +92,13 @@
 //
 // Ver 0.1.13: 31/01/2026: Felix Turgeon
 // +Added call to assign instance as owner of entity stats
+//
+// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// +added call to give player a health and  stamina consumable at creation
 using UnityEngine;
 using System;
 using SavingInterfaces;
+using System.Resources;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -103,6 +107,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
+
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -149,7 +154,10 @@ public class PlayerInstance : HonkInstance, ISavable
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotStamina.StoreItem(new ConsumableInstance(myDefinition.StamConsDef));
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth.StoreItem(new ConsumableInstance(myDefinition.HealthConsDef));
+
     }
 
     //Override the Die method in base class

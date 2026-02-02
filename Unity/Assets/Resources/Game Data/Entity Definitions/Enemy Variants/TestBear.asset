@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: TestBear
   m_EditorClassIdentifier: 
+  ID: e9714227382df5c4092c36d0ad81cd1e
   entityName: Bear
   icon: {fileID: 0}
   prefab: {fileID: 1684543818197647058, guid: cf97f90153c6c6148abbf97aab7b1971, type: 3}
@@ -29,6 +30,13 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
