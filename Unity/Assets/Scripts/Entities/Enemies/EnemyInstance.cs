@@ -15,6 +15,10 @@
 
 // Ver 0.0.4: 08/11/2025: Felix Turgeon
 // +Expanded ApplyDifficultyModifiers
+
+// Ver 0.0.5: 02/02/2026: Thomas Rozon
+// + Added Die method
+
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -86,6 +90,16 @@ public class EnemyInstance : HonkInstance
 
         if (GetHealth() > 0)
             hitEffect.SendEvent("OnPlay");
+    }
+
+    public override void Die()
+    {
+        base.Die();
+
+        if (honkObject)
+        {
+            GameObject.Destroy(honkObject.gameObject);
+        }
     }
 
     ///                 Additional Enemy Data           ///
