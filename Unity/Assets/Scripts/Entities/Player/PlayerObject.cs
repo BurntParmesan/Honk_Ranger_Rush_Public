@@ -267,6 +267,10 @@
 //
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
+//
+// Ver 0.1.28: 01/02/2026: Daniel Azevedo
+// + Added skip for cinematic camera 
+// + Fixed bug where player rotation was being done twice
 
 using EditorStyles;
 using Unity.VisualScripting;
@@ -274,6 +278,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.VFX;
@@ -370,11 +375,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private float speedPercentage = 1.0f;
 
-
     ///                 Variables - UI                  ///
     [HideInInspector] public GameUIController playerUI;
     [HideInInspector] public InteractionUIController InteractionUI;
     [HideInInspector] public TutorialUI tutorialUI;
+
 
     ///                 Variables - Camera              ///
     [HideInInspector] public CameraController myCameraController;
@@ -495,7 +500,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
+
     }
+
     public override void LateUpdate()
     {
         if (honkEntity.entityStats.activeAttacks.Count != 0)
@@ -620,9 +627,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             movementInput = Vector2.zero;
             return;
         }
+
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -742,6 +753,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.playerClass.UseAbility();
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
@@ -826,27 +840,27 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (controllerType == ControllerType.Controller)
+            if (myCameraController != null)
             {
-                myCameraController.RotateAxisY(context.ReadValue<float>());
-            }
-            else
-            {
-                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                if (controllerType == ControllerType.Controller)
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<float>());
+                }
+                else
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                }
+
+                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
             }
         }
+
+        //Saw this was here twice, left it in, in case its here for a reason
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
-
-        if (myCameraController != null)
-        {
-            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
-            GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
-        }
-
     }
 
     public void OnAim(InputAction.CallbackContext context)
@@ -1021,6 +1035,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             {
                 connect.UpdatePos(this);
             }
+        }
+    }
+
+    private void SetCameraFollowPlayer()
+    {
+        if (myCameraController != null &&
+            myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
+        {
+            myCameraController.SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer, this.transform);
+            GameManager.Instance.playCameraAnimation = false;
         }
     }
 
