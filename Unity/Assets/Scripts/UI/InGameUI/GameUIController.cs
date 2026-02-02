@@ -138,6 +138,9 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+// Ver. 1.1.2: 26/01/2026: Samuel Hogan
+// + Added Unequip item call to Toss item in case it is equipped
+// + Changed BuildAbilitySlots() from private to public
 public class GameUIController : MonoBehaviour
 {
 
@@ -613,7 +616,7 @@ public class GameUIController : MonoBehaviour
         }
     }
     //Rebuilds the two ability slots
-    void BuildAbilitySlots()
+    public void BuildAbilitySlots()
     {
         //Slot A
         var SlotAContainer = SlotA.Q("ItemContainer");
@@ -864,6 +867,10 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null)
         {
+            if(SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
+            {
+                SelectedItem.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            }
             SelectedItem.RemoveItem(true);
             ClearSelectedItem();
             BuildInventoryGrid();
