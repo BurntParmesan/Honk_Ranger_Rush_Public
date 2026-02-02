@@ -268,11 +268,16 @@
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
 //
-// Ver 0.1.28: 01/02/2026: Daniel Azevedo
+// Ver. 1.1.28: 26/01/2026: Samuel Hogan
+// + Added OnThrowItem() functionality
+//
+//
+// Ver 0.1.29: 01/02/2026: Daniel Azevedo
 // + Added skip for cinematic camera 
 // + Fixed bug where player rotation was being done twice
 
 using EditorStyles;
+using Unity.AppUI.Core;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -760,10 +765,22 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || playerUI?.IsInventoryOpen == true)
             return;
-
-        Debug.Log("Throw Item");
+        if (context.performed)
+        {
+            InventorySlot slotA = honkEntity.playerInventory.slotA;
+            if (slotA.StoredItem() != null)
+            {
+                if (slotA.isOccupied())
+                {
+                    slotA.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                }
+                slotA.RemoveItem(true);
+                playerUI?.BuildAbilitySlots();
+            }
+            Debug.Log("Throw Item");
+        }
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
