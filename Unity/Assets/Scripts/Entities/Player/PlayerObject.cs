@@ -344,6 +344,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private Vector3 controllerAim;
 
+    private Vector3 dirToFace = Vector3.zero;
+    private bool allowPointFacing = true;
+
     ///             Variables - Stat Interactions        ///
 
     //Speed Variables
@@ -636,6 +639,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+
+        UpdateFacing(false, movementInput);
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -946,20 +951,105 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 break;
         }
     }
-    void RotateRigidbody()
+    public void UpdateFacing(bool pointPosition, Vector2? direction = null)
     {
-        Vector3 goalRotateDir = Vector3.zero;
-
-        if (controllerType == ControllerType.KeyboardMouse)
+        if(pointPosition)
         {
+            // face the direction of the mouse cursor
             Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
             int layerMask = LayerMask.GetMask("Ground");
             if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
             {
                 //Get the dir from point to player
                 Vector3 targetPoint = hit.point;
-                goalRotateDir = targetPoint - transform.position;
+                dirToFace = targetPoint - transform.position;
             }
+        }
+        else
+        {
+            // face the direction the player's input is moving them
+            if(direction != null)
+            {
+                Vector2 safeDirection;
+                safeDirection = direction.Value;
+                dirToFace = new Vector3(safeDirection.y, 0, safeDirection.x);
+            }
+        }
+
+
+
+
+        //if (pointPosition == false)
+        //{
+        //    dirToFace = playerVelocity;
+
+        //    //playerRigidbody.linearVelocity;
+
+        //    if (dirToFace != Vector3.zero)
+        //    {
+        //        int bp = 0;
+        //        bp++;
+        //    }
+        //}
+        //else
+        //{
+        //    // make player face in the direction of their mouse
+        //    Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        //    int layerMask = LayerMask.GetMask("Ground");
+        //    if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+        //    {
+        //        //Get the dir from point to player
+        //        Vector3 targetPoint = hit.point;
+        //        dirToFace = targetPoint - transform.position;
+        //    }
+        //}
+
+        //// only use the mouse position for facing if the player isn't moving
+        //if (playerVelocity.x == 0 && playerVelocity.z == 0)
+        //{
+        //    allowPointFacing = true;
+        //}
+        //else
+        //{
+        //    allowPointFacing = false;
+        //}
+
+        //if (pointPosition && allowPointFacing)
+        //{
+        //    // make player face in the direction of their mouse
+        //    Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        //    int layerMask = LayerMask.GetMask("Ground");
+        //    if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+        //    {
+        //        //Get the dir from point to player
+        //        Vector3 targetPoint = hit.point;
+        //        dirToFace = targetPoint - transform.position;
+        //    }
+        //}
+        //else
+        //{
+        //    // make player face the direction in which they are moving
+        //    dirToFace = playerVelocity;
+        //}
+
+    }
+    void RotateRigidbody()
+    {
+        Vector3 goalRotateDir = Vector3.zero;
+
+        if (controllerType == ControllerType.KeyboardMouse)
+        {
+
+            goalRotateDir = dirToFace;
+
+            //Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            //int layerMask = LayerMask.GetMask("Ground");
+            //if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
+            //{
+            //    //Get the dir from point to player
+            //    Vector3 targetPoint = hit.point;
+            //    goalRotateDir = targetPoint - transform.position;
+            //}
         }
         else if (controllerType == ControllerType.Controller)
         {
@@ -1284,6 +1374,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             float staminaRegen = (float)honkEntity.entityStats.StaminaRegenBase * ((float)honkEntity.entityStats.staminaRegenRate / (float)honkEntity.entityStats.ScalarDivider);
             honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
+    }
+
+    public void OnPointAim(InputAction.CallbackContext context)
+    {
+        UpdateFacing(true);
     }
 
 
