@@ -14,12 +14,17 @@
 // Ver. 0.0.4: 05/11/2025: Thomas Rozon
 // + Added drop table
 
-using NUnit.Framework;
-using StatList;
+// Ver  0.0.5: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
+
+// Ver  0.0.6: 22/01/2026: Felix Turgeon
+// +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
 using UnityEngine;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [CreateAssetMenu(fileName = "Enemy Definition", menuName = "Game Data/Entity Definitions/Enemy")]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class EnemyDefinition : HonkDefinition
 {
     public List<WeaponDefinition> attacks;

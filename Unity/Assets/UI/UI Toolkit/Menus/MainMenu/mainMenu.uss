@@ -132,3 +132,14 @@
     translate: -110% 0;
     -unity-background-image-tint-color: rgb(137, 102, 69);
 }
+
+.continueButtonOffScreen {
+    translate: -110% 0;
+}
+
+.continueButtonOnScreen {
+    -unity-background-scale-mode: scale-to-fit;
+    background-position-y: bottom -2px;
+    background-size: contain;
+    -unity-background-image-tint-color: rgb(137, 102, 69);
+}

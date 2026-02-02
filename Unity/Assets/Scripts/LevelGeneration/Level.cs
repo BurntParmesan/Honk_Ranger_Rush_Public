@@ -1,6 +1,9 @@
 using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.AI.Navigation;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -66,6 +69,12 @@ using UnityEngine.UIElements;
 // Ver 0.17: 29/11/2025: Filipe Botelho
 // + add setter for player spawn point
 // + change set spawnpoint in PositionTiles to use tile type VS using first index
+//
+// Ver 0.18: 22/01/2026: Samuel Hogan
+// + Added naveMeshBakeTimer and preparingForNavMeshBake variables to delay the baking of the nav mesh
+// + Moved nav mesh baking into update, will occur naveMeshBakeTimer (0.1) seconds after level generation ends
+//
+
 public class Level : MonoBehaviour
 {
     public GameObject TEMP_TEST_PREFAB;
@@ -86,6 +95,26 @@ public class Level : MonoBehaviour
     public Terrain terrain { get; set; }
 
     Vector3 playerSpawnPoint;
+
+    float navMeshBakeTimer = 0.1f;
+    bool preparingForNavMeshBake = false;
+
+    public void Update()
+    {
+        if (preparingForNavMeshBake)
+        {
+            navMeshBakeTimer -= Time.deltaTime;
+            if (navMeshBakeTimer <= 0)
+            {
+                preparingForNavMeshBake = false;
+                NavMeshSurface navMeshSurface = GetComponent<NavMeshSurface>();
+                if (navMeshSurface != null)
+                {
+                    navMeshSurface.BuildNavMesh();
+                }
+            }
+        }
+    }
 
     public void InitializeLevel(int tileCount)
     {
@@ -127,7 +156,7 @@ public class Level : MonoBehaviour
             worldPos = origin.transform.position;
             worldPos.x = worldPos.x + (Tile.GetMapXPos() * tileSize * tileScale) - Offset;
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
-            worldPos.y = GetTerrainHeight(worldPos).y; 
+            worldPos.y = GetTerrainHeight(worldPos).y;
 
             if (DEBUG_LOAD_TEST_LEVEL)
                 Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
@@ -141,12 +170,42 @@ public class Level : MonoBehaviour
 
     public void BakeNavMesh()
     {
-        NavMeshSurface navMeshSurface = GetComponent<NavMeshSurface>();
-        if (navMeshSurface != null)
-        {
-            navMeshSurface.BuildNavMesh();
-        }
+        //EditorApplication.isPaused = true;
+
+        //DEBUGGINGBAKENAVMESH(2.0f);
+
+        preparingForNavMeshBake = true;
+
+        //NavMeshSurface navMeshSurface = GetComponent<NavMeshSurface>();
+        //if (navMeshSurface != null)
+        //{
+        //    navMeshSurface.BuildNavMesh();
+        //}
     }
+
+
+
+    //// Coroutine method that waits for a specified time
+    //IEnumerator DEBUGGINGBAKENAVMESH(float waitTime)
+    //{
+    //    Debug.Log("Waiting for " + waitTime + " seconds...");
+
+    //    // Pause the coroutine for 'waitTime' seconds
+    //    yield return new WaitForSeconds(waitTime);
+
+    //    // Code here will execute AFTER the wait time has passed
+    //    Debug.Log("Wait is over. Executing action now.");
+
+    //    NavMeshSurface navMeshSurface = GetComponent<NavMeshSurface>();
+    //    if (navMeshSurface != null)
+    //    {
+    //        navMeshSurface.BuildNavMesh();
+    //    }
+    //}
+
+
+
+
 
 
 
@@ -245,7 +304,7 @@ public class Level : MonoBehaviour
         return worldPOS;
     }
     public Vector3 GetPlayerSpawnPoint()
-    { 
+    {
         return playerSpawnPoint;
     }
     public void SetPlayerSpawnPoint(Vector3 POS)
