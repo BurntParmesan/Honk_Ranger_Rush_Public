@@ -7,8 +7,9 @@ using UnityEngine.Rendering;
 // given to the player at the start of each level.
 //
 // Ver. 0.01: 16/01/2026: Aimee Shields
-// +Features present in the initial version are listed here.
-//
+// +Created TaskType and TaskDifficulty enumerators
+// +Set up basic properties and functions (ie. setters/getters)
+// +Tasks generate their own UI text based on given properties
 
 //Refers to the type of task the player has to execute
 public enum TaskType
@@ -49,7 +50,6 @@ public class TaskItem : MonoBehaviour
 
 
     // Getters
-
     public string Target                { get   { return taskObjectiveTarget;   } }
     public int Quota                    { get   { return goalQuota;             } }
     public TaskType Type                { get   { return taskType;              } }

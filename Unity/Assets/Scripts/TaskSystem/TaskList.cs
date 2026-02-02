@@ -6,8 +6,12 @@ using UnityEngine;
 // when progress towards their goals are made.
 //
 // Ver. 0.01: 16/01/2026: Aimee Shields
-// +
+// +Set up tasks contained by task list
+// +Set up task generation logic on load
 //
+// Ver. 0.02: 02/02/2026: Aimee Shields
+// + Extracted kill quota type task generation into separate function
+
 public class TaskList : MonoBehaviour
 {
     // Contained Tasks
@@ -61,13 +65,15 @@ public class TaskList : MonoBehaviour
 
     public void GenerateTask(TaskItem task)
     {
-        // note: needs to run AFTER rest of level loads for this to work.
-        EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
-
-        GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-
         //Auto assign task as kill quota for testing, TODO generate type randomly
         task.AssignType(TaskType.KillQuota);
+        GenerateKillQuotaTask(task);
+    }
+
+    void GenerateKillQuotaTask(TaskItem task)
+    {
+        // note: needs to run AFTER rest of level loads for this to work.
+        EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
 
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
@@ -76,8 +82,7 @@ public class TaskList : MonoBehaviour
 
         // get number of that enemy type in the current list
         int numAvailableTargets = 0;
-
-        for (int i = 0; i < enemyManager.Enemies.Count; i++) 
+        for (int i = 0; i < enemyManager.Enemies.Count; i++)
         {
             if (enemyManager.Enemies[i].name == targetName)
             {
@@ -105,4 +110,10 @@ public class TaskList : MonoBehaviour
         task.AssignQuota(targetQuota);
         task.SetTitle();
     }
+
+    void GenerateTimeTrialTask(TaskItem task)
+    {
+        // TODO: time trial logic
+    }
+
 }
