@@ -31,6 +31,11 @@ MonoBehaviour:
     _staminaMax: 0
     _staminaRegenRate: 0
     _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
     lastHitWasCrit: 0
   itemDescription: Bites
   isStackable: 0
@@ -44,9 +49,11 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 30
+  attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  attackStagger: 10
+  attackStaggerDuration: 0.5
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0

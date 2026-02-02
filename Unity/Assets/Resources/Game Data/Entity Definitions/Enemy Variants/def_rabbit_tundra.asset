@@ -30,7 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _knockbackResistance: 0
+    _knockbackResistance: 30
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
     lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}

@@ -31,6 +31,11 @@ MonoBehaviour:
     _staminaMax: 0
     _staminaRegenRate: 0
     _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
     lastHitWasCrit: 0
   itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
     powerful, but fast and has a wide range.
@@ -48,6 +53,8 @@ MonoBehaviour:
   attackKnockback: 20
   attackChargeTime: 0
   attackStaminaCost: 5
+  attackStagger: 5
+  attackStaggerDuration: 0.5
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0

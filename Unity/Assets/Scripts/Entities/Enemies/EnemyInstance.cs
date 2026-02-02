@@ -18,6 +18,7 @@
 
 // Ver 0.0.5: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
+using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -97,7 +98,6 @@ public class EnemyInstance : HonkInstance
     public int AggressionMeter          { get; set; }
     public float AggressionMeterIncreaseRate      { get; set; }
     public float AggressionMeterDecreaseRate      { get; set; }
-
     private void ApplyDifficultyModifiers()
     {
         entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "HealthMax"));

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_walrus_base
   m_EditorClassIdentifier: 
+  ID: e393b7bf52269d7439d9615f02bee336
   entityName: Walrus
   icon: {fileID: 0}
   prefab: {fileID: 1847207690248964679, guid: 6d252dfe1b6996342aa3cc7d333dedcd, type: 3}
@@ -29,6 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-  ID: e393b7bf52269d7439d9615f02bee336
+    _knockbackResistance: 100
+    _startingStaggerResistance: 100
+    _staggerResistance: 100
+    _staggerResistanceMax: 100
+    _staggerImmunityTimeMax: 5
+    _canStagger: 1
+    lastHitWasCrit: 0
   attacks: []
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

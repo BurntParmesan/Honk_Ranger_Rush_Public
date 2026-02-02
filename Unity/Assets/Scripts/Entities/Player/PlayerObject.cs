@@ -269,6 +269,7 @@
 // + Commented out slot B and added a way to zoom camera on controller
 
 using EditorStyles;
+using System;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -482,7 +483,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         // Check Ground Info
         UpdateGroundInfo();
-        MoveRigidbodyOnGround();
+        if (!IsStaggered)
+        {
+            MoveRigidbodyOnGround();
+        }
 
         honkEntity.playerClass.FixedUpdate();
         UpdatePlayerPosVFX();
@@ -490,12 +494,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Regen / Cooldowns
 
         HealthRegen();
-
         if (!honkEntity.playerClass.AbilityActive())
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
     }
+
+
+
     public override void LateUpdate()
     {
         if (honkEntity.entityStats.activeAttacks.Count != 0)
@@ -631,6 +637,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
+        //prevent attack if staggered
+        if (IsStaggered) return;
+
         //Prevent the player from attacking while the inventory is open
 
         if (playerUI?.IsInventoryOpen == true)
@@ -731,7 +740,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndAbility();
             return;
@@ -746,7 +755,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || IsStaggered)
             return;
 
         Debug.Log("Throw Item");
@@ -851,6 +860,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAim(InputAction.CallbackContext context)
     {
+        if (IsStaggered) return;
+
         controllerAim = context.ReadValue<Vector2>();
     }
 
@@ -1031,7 +1042,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (!context.performed || !context.ReadValueAsButton())
+        if (!context.performed || !context.ReadValueAsButton() || IsStaggered)
             return;
 
         //The player leaves the level

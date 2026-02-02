@@ -32,7 +32,9 @@ public struct DamageData
     public int attackDamage;                                    //The amount of damage this weapon does per hit
     public float attackIntervalLength;                          //The amount of time between hits
     public float attackDuration;                                //The amount of time this attack stays alive
-    public float attackKnockback;                               //The amount of knockback this attack does on hit
+    public int attackKnockback;                                 //The amount of knockback this attack does on hit
+    public int attackStagger;                                   //The amount of stagger this attack does on hit
+    public float StaggerDuration;                               //The duration of the stagger if this attack triggers it
 
     //Flags
     public bool canBeParried;                                   //Can this attack be parried?
@@ -54,9 +56,10 @@ public struct DamageData
         attackIntervalTimer                                     = origin.myDefinition.attackIntervalTime;
         attackDurationTimer                                     = origin.myDefinition.attackDuration;
         attackKnockback                                         = origin.myDefinition.attackKnockback;
+        attackStagger                                           = origin.myDefinition.attackStagger;
         canBeParried                                            = origin.myDefinition.canBeParried;
         canBeBlocked                                            = origin.myDefinition.canBeBlocked;
-
+        StaggerDuration                                         = origin.myDefinition.attackStaggerDuration;
         attackID                                                = Random.Range(0, 32768);
         attackOrigin                                            = origin;
         isBeforeFirstTick = true;
