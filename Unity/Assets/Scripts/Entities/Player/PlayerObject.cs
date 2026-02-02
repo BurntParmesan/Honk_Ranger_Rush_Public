@@ -402,6 +402,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+        //get animator and init Animator manager Ver 0.1.28
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+        }
 
         //Find VFX connectors
 
