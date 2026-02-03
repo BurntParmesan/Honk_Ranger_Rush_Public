@@ -377,6 +377,7 @@ public class GameManager : MonoBehaviour, ISavable
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
         {
             SetGameState(EGameState.MainMenu);
+            GameResourceManager.Instance.ClearObjectPool();
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {

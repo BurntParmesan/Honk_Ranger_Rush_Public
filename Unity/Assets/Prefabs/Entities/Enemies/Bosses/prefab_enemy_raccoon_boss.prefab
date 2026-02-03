@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7665235843872863244
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6595452226580730302}
+  m_Layer: 0
+  m_Name: OverheadVFXTransform
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6595452226580730302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7665235843872863244}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: 2.606266e-16, w: 1}
+  m_LocalPosition: {x: 0, y: 2.008, z: 0.239}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 5018386751788020553}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1007731914452762731
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -198,6 +229,9 @@ PrefabInstance:
     - {fileID: 5482191782721950607, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 6595452226580730302}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7626165685286722624}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
@@ -295,6 +329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   cleansedVariant: {fileID: 7481068724226674111, guid: fc62554db33cfe2408a17c2f85c23f32, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
 --- !u!65 &5452221490031308594

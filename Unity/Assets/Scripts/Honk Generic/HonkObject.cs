@@ -32,12 +32,14 @@ using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class HonkObject : MonoBehaviour
 {
     // HonkInstance is the class for the soul/object this object is being inhabited by
     [SerializeField] public HonkEntity honkEntityField;
     [SerializeField][HideInInspector] public HonkDefinition? _InitDefinition;
+    public GameObject StunEffectPrefab;
     public virtual HonkEntity honkEntity
     {
         get => honkEntityField;
@@ -97,10 +99,25 @@ public class HonkObject : MonoBehaviour
     private IEnumerator Stagger(float staggerDuration)
     {
         IsStaggered = true;
+        GameObject effect = null;
+        //this transform should be parented to the head bone
+        Transform t = transform.Find("OverheadVFXTransform");
+        if (t != null)
+        {
+            if(GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
+            {
+                effect.transform.SetParent(t,false);
+                effect.SetActive(true);
+            }
+        }
         yield return new WaitForSeconds(staggerDuration);
         honkEntity?.entityStats.ResetStagger();
         IsStaggered = false;
         staggerImmunityTime = honkEntity.entityStats.staggerImmunityTimeMax;
+        if(effect!= null)
+        {
+            effect.SetActive(false);
+        }
     }
 }
 

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_weapon_GrabbyHand
   m_EditorClassIdentifier: 
+  ID: b0c9bc1485636c54797b4467071c3651
   entityName: Grabby Hand
   icon: {fileID: 21300000, guid: 9ab2bc2f876c36040bf0b0caea9e4c7d, type: 3}
   prefab: {fileID: 1685859835018547881, guid: e4e3a779f53c91a4495c7ec71d1a3246, type: 3}
@@ -29,7 +30,13 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: b0c9bc1485636c54797b4467071c3651
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    lastHitWasCrit: 0
   itemDescription: 'A plastic grabber left on the path by a negligant child. Todo:
     review camera footage and sue child'
   isStackable: 0
@@ -46,6 +53,8 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  attackStagger: 2
+  attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0

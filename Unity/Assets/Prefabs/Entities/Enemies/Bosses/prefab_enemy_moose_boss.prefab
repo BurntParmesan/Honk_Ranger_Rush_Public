@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2388024668921740825
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7064766329018723513}
+  m_Layer: 0
+  m_Name: OverheadVFXTransform
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7064766329018723513
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2388024668921740825}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000000021855694, y: 5.6961757e-24, z: 2.606266e-16, w: 1}
+  m_LocalPosition: {x: 0, y: 2.102, z: 1.451}
+  m_LocalScale: {x: 0.69689125, y: 0.69689125, z: 0.69689125}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 3273142869495789327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1471329234247499788
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130,6 +161,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 79a347b617344514dbc74563eca097f2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7064766329018723513}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 79a347b617344514dbc74563eca097f2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8947362546829029757}
@@ -269,6 +303,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   cleansedVariant: {fileID: 0}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
 --- !u!54 &-1125396697968047857
