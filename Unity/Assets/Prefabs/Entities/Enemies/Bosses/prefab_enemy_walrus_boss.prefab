@@ -14,15 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7217506170888641579, guid: 13e520bd4d121634cbe18cfeead0a524, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.03619
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7217506170888641579, guid: 13e520bd4d121634cbe18cfeead0a524, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.6267401
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7217506170888641579, guid: 13e520bd4d121634cbe18cfeead0a524, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.03624
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7217506170888641579, guid: 13e520bd4d121634cbe18cfeead0a524, type: 3}
       propertyPath: m_LocalRotation.w
@@ -173,6 +173,7 @@ MonoBehaviour:
   m_Graph: {fileID: -7084761519422618778, guid: 3f00be227b7847748a21876864855e0a, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 2498566070773219445
+  - rid: 8835070795080532213
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -186,6 +187,15 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 1847207690248964679}
+    - rid: 8835070795080532213
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 18358788549881811524
+          m_Value1: 8228519350390061178
+        Name: Hands
+        m_Value:
+        - {fileID: 4934441710095630105}
 --- !u!195 &2567171029919455025
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -289,11 +299,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2929278209121056778, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 2.426
       objectReference: {fileID: 0}
     - target: {fileID: 2929278209121056778, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 2.736
       objectReference: {fileID: 0}
     - target: {fileID: 2929278209121056778, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -332,6 +342,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
+--- !u!1 &4934441710095630105 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 747232865039332815, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
+  m_PrefabInstance: {fileID: 5630657060148628182}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7386747544791397084 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2929278209121056778, guid: 5c2ec7d68b6b9b84bbc499630d594cc4, type: 3}
