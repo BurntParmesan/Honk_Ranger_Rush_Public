@@ -275,7 +275,9 @@
 // Ver 0.1.29: 01/02/2026: Daniel Azevedo
 // + Added skip for cinematic camera 
 // + Fixed bug where player rotation was being done twice
-
+//
+// Ver 0.1.29: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
 using EditorStyles;
 using Unity.AppUI.Core;
 using Unity.VisualScripting;
@@ -392,6 +394,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
 
+    ///                 Variables - Animation           ///
+    // Ver 0.1.28
+    Animator myAnimator;
+    const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
+
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
     ///////////////////////////////////////////////////////
@@ -399,6 +407,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+        //get animator and init Animator manager Ver 0.1.28
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+        }
 
         //Find VFX connectors
 
@@ -469,7 +482,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Update();
         honkEntity.playerClass.Update();
-
+        CheckUpperBodyAnimation();
+        CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
@@ -1285,7 +1299,53 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
-
+    void CheckUpperBodyAnimation() 
+    {
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
+    void CheckLowerBodyAnimation()
+    {
+        CheckMovementAnimations(LOWER_BODY_LAYER);
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        //TODO this is not correct for our current movement system, needs the models forward
+        if (moveVector.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVector.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVector.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVector.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
+    }
+    void DefaultAnimation(int layer)
+    {
+        if (layer == UPPER_BODY_LAYER)
+        {
+            CheckUpperBodyAnimation();
+        }
+        else
+        {
+            CheckLowerBodyAnimation();
+        }
+    }
+    public Animator GetAnimator()
+    {
+        return myAnimator;
+    }
 
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////

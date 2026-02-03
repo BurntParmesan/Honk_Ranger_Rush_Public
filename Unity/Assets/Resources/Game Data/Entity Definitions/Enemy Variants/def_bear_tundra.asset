@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_bear_tundra
   m_EditorClassIdentifier: 
+  ID: ab38d837fc2c8a246adad2a489c94868
   entityName: Tundra Bear
   icon: {fileID: 0}
   prefab: {fileID: 6728970860813902610, guid: 93ab26eebb6c781499a7843ec3c25e85, type: 3}
@@ -29,6 +30,7 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
