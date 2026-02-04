@@ -169,6 +169,7 @@ using SavingInterfaces;
 
 // Ver 1.0.4: 24/01/2026: Felix Turgeon
 // +Updated to save level data and Runtime settings
+
 //Enum which tracks the game state
 
 // Ver 1.0.5: 25/01/2026: Felix Turgeon
@@ -179,6 +180,10 @@ using SavingInterfaces;
 
 // Ver 1.0.7: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
+
+// Ver 0.36: 01/02/2026: Daniel Azevedo
+// +Added bool for camera animation
+
 
 // Ver 1.0.8: 31/01/2026: Felix Turgeon
 // +Removed references to ComicCutsceneManager as it has been absorbed into LoadingScreenControllerV2
@@ -229,6 +234,9 @@ public class GameManager : MonoBehaviour, ISavable
     public float ZoomLevel { get { return zoomLevel; } set { zoomLevel = value; } }
     private float zoomLevel = 0.0f;
 
+    [NonSerialized] public bool sceneLoaded = false;
+    [NonSerialized] public bool playCameraAnimation;
+
     //for the Overworld Map and the biome to load
 
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
@@ -254,6 +262,7 @@ public class GameManager : MonoBehaviour, ISavable
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
+    [SerializeField] bool DEBUG_PlayCameraAnimations = false;
     private void OnEnable()
     {
         //Set this instance of the GameManager as the primary
@@ -266,7 +275,7 @@ public class GameManager : MonoBehaviour, ISavable
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
         DifficultyManager = GetComponent<DifficultyManager>();
-        if(DifficultyManager != null)
+        if (DifficultyManager != null)
         {
             if (Difficulties.Any())
             {
@@ -279,12 +288,13 @@ public class GameManager : MonoBehaviour, ISavable
         //shouldn't be paused, but you never know
         UnpauseGame();
 
+
         //Reset Tutorials
-        
+
 
         audioManager = GetComponent<AudioManager>();
         //Create the loading screen if it doesn't exist
-        if(LoadingScreen == null)
+        if (LoadingScreen == null)
         {
             LoadingScreen = GameObject.Instantiate(LoadingScreenPrefab);
             DontDestroyOnLoad(LoadingScreen);
@@ -300,6 +310,7 @@ public class GameManager : MonoBehaviour, ISavable
                 break;
             case (HonkScene.EHonkScene.Menu):
                 Debug.Log("Starting GameManager in the Menu Scene...");
+                playCameraAnimation = true;
                 SetGameState(EGameState.MainMenu);
                 break;
             case (HonkScene.EHonkScene.Game):
@@ -317,7 +328,7 @@ public class GameManager : MonoBehaviour, ISavable
 
                 SetGameState(EGameState.GameInactive);
                 break;
-            case (HonkScene.EHonkScene.Nowhere): 
+            case (HonkScene.EHonkScene.Nowhere):
                 break;
         }
         if (SaveManager.Instance)
@@ -328,14 +339,17 @@ public class GameManager : MonoBehaviour, ISavable
                 ReloadSettings();
             }
         }
+
+        if (!playCameraAnimation)
+            playCameraAnimation = DEBUG_PlayCameraAnimations;
     }
 
     //Loads the given scene
     public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Debug.Log("LoadScene Called");
-
-        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad,SaveAfterLoad));
+        sceneLoaded = false;
+        Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad, SaveAfterLoad));
     }
 
     private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
@@ -373,7 +387,7 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
             loadOverworldOnSceneLoaded = true;
-            SetGameState(EGameState.GameInactive,loadSavedData);
+            SetGameState(EGameState.GameInactive, loadSavedData);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
@@ -443,11 +457,11 @@ public class GameManager : MonoBehaviour, ISavable
         switch (newState)
         {
             case (EGameState.MainMenu):
-                    GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
-                        if (map != null)
-                        {
-                            Destroy(map);
-                        }
+                GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                if (map != null)
+                {
+                    Destroy(map);
+                }
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
@@ -566,7 +580,7 @@ public class GameManager : MonoBehaviour, ISavable
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
-            if(shouldLoadSavedData)  map.LoadAllData();
+            if (shouldLoadSavedData) map.LoadAllData();
 
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
             map.LoadNewMap(currentBiome);
@@ -577,7 +591,7 @@ public class GameManager : MonoBehaviour, ISavable
 
             if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            if(!shouldLoadSavedData)map.Init(currentBiome);
+            if (!shouldLoadSavedData) map.Init(currentBiome);
             if (shouldLoadSavedData) map.LoadAllData();
 
         }
@@ -627,7 +641,7 @@ public class GameManager : MonoBehaviour, ISavable
     {
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
-        {       
+        {
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
         }
         else
@@ -683,9 +697,9 @@ public class GameManager : MonoBehaviour, ISavable
 
     public void SaveAllData()
     {
-        SaveManager.Instance.TrySaveData("SaveData", "RunInProgress",true);
+        SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", true);
         SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList",availableBiomeList);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList", availableBiomeList);
         //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
@@ -703,11 +717,11 @@ public class GameManager : MonoBehaviour, ISavable
         {
             ResetBiomeList();
         }
-            SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
+        SaveManager.Instance.TryLoadData("SettingsData", "GameSettings", out gameSettings);
         ReloadSettings();
         if (playerInstance == null)
         {
-            if(SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
+            if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
             {
                 currentPlayerClass = l_currentPlayerClass;
                 playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
@@ -724,7 +738,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     public bool CanPlayerResumeGame()
     {
-        if(SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg))
+        if (SaveManager.Instance.TryLoadData("SaveData", "RunInProgress", out bool inProg))
         {
             return inProg;
         }

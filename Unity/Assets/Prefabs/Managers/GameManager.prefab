@@ -94,6 +94,7 @@ MonoBehaviour:
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 0
+  DEBUG_PlayCameraAnimations: 0
 --- !u!114 &3400571695747868228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -546,6 +547,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   controllerType: 0
   PlayerInputComponent: {fileID: 0}
+  levelFinishedLoading: 0
+  comicCompleted: 0
 --- !u!114 &1237277613641233225
 MonoBehaviour:
   m_ObjectHideFlags: 0

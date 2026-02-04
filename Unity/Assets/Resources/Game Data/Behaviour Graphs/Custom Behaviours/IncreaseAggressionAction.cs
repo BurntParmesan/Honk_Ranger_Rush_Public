@@ -36,10 +36,10 @@ public partial class IncreaseAggressionAction : Action
             float distance = Vector3.Distance(self.Value.transform.position, player.Value.transform.position);
             distance = Mathf.Clamp(distance, 0.0f, aggroDistance.Value);
 
-            float difference = aggroDistance.Value - distance;
+            float difference = self.Value.gameObject.GetComponentInChildren<SphereCollider>().radius - distance;
             difference /= aggroDistance.Value;
             difference *= value.Value * Time.fixedDeltaTime;
-            //difference *= difference;
+
             difference = (Mathf.Pow(difference, 3) + 3) / ((float)aggroScalar / 100.0f);
 
             instance.AggressionMeter += (int)difference;

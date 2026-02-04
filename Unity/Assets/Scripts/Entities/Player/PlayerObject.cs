@@ -268,12 +268,23 @@
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
 //
-// Ver 0.1.28: 27/01/2026: Felix Turgeon
+// Ver. 1.1.28: 26/01/2026: Samuel Hogan
+// + Added OnThrowItem() functionality
+//
+// Ver 0.1.29: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
+//
+// Ver 0.1.30: 27/01/2026: Felix Turgeon
 // -Moved player input handling to new file named 'PlayerInputManager'
 //
-// Ver 0.1.29: 02/02/2026: Felix Turgeon
+// Ver 0.1.31: 01/02/2026: Daniel Azevedo
+// + Added skip for cinematic camera 
+// + Fixed bug where player rotation was being done twice
+//
+// Ver 0.1.32: 02/02/2026: Felix Turgeon
 // +Refactored logic for picking up consumables
 using EditorStyles;
+
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -367,17 +378,23 @@ public class PlayerObject : HonkObject
 
     private float speedPercentage = 1.0f;
 
-
     ///                 Variables - UI                  ///
     [HideInInspector] public GameUIController playerUI;
     [HideInInspector] public InteractionUIController InteractionUI;
     [HideInInspector] public TutorialUI tutorialUI;
+
 
     ///                 Variables - Camera              ///
     [HideInInspector] public CameraController myCameraController;
 
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
+
+    ///                 Variables - Animation           ///
+    // Ver 0.1.28
+    Animator myAnimator;
+    const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -386,6 +403,11 @@ public class PlayerObject : HonkObject
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+        //get animator and init Animator manager Ver 0.1.28
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+        }
 
         //Find VFX connectors
 
@@ -447,7 +469,8 @@ public class PlayerObject : HonkObject
     {
         base.Update();
         honkEntity.playerClass.Update();
-
+        CheckUpperBodyAnimation();
+        CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
@@ -485,6 +508,7 @@ public class PlayerObject : HonkObject
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
+
     }
 
 
@@ -608,9 +632,13 @@ public class PlayerObject : HonkObject
             movementInput = Vector2.zero;
             return;
         }
+
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -733,14 +761,29 @@ public class PlayerObject : HonkObject
             honkEntity.playerClass.UseAbility();
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || IsStaggered)
+        if (!context.ReadValueAsButton() || playerUI?.IsInventoryOpen == true || IsStaggered)
             return;
-
-        Debug.Log("Throw Item");
+        if (context.performed)
+        {
+            InventorySlot slotA = honkEntity.playerInventory.slotA;
+            if (slotA.StoredItem() != null)
+            {
+                if (slotA.isOccupied())
+                {
+                    slotA.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                }
+                slotA.RemoveItem(true);
+                playerUI?.BuildAbilitySlots();
+            }
+            Debug.Log("Throw Item");
+        }
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
@@ -818,14 +861,23 @@ public class PlayerObject : HonkObject
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
             if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
+            if (myCameraController != null)
+            
             {
-                myCameraController.RotateAxisY(context.ReadValue<float>());
-            }
-            else
-            {
-                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                if (controllerType == ControllerType.Controller)
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<float>());
+                }
+                else
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                }
+
+                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
             }
         }
+
+        //Saw this was here twice, left it in, in case its here for a reason
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
@@ -970,6 +1022,16 @@ public class PlayerObject : HonkObject
             {
                 connect.UpdatePos(this);
             }
+        }
+    }
+
+    private void SetCameraFollowPlayer()
+    {
+        if (myCameraController != null &&
+            myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
+        {
+            myCameraController.SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer, this.transform);
+            GameManager.Instance.playCameraAnimation = false;
         }
     }
 
@@ -1193,7 +1255,53 @@ public class PlayerObject : HonkObject
             honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
-
+    void CheckUpperBodyAnimation() 
+    {
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
+    void CheckLowerBodyAnimation()
+    {
+        CheckMovementAnimations(LOWER_BODY_LAYER);
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        //TODO this is not correct for our current movement system, needs the models forward
+        if (moveVector.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVector.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVector.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVector.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
+    }
+    void DefaultAnimation(int layer)
+    {
+        if (layer == UPPER_BODY_LAYER)
+        {
+            CheckUpperBodyAnimation();
+        }
+        else
+        {
+            CheckLowerBodyAnimation();
+        }
+    }
+    public Animator GetAnimator()
+    {
+        return myAnimator;
+    }
 
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////

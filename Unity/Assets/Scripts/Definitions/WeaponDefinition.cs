@@ -36,21 +36,27 @@ using UnityEngine;
 //
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
-
-// Ver 0.0.6: 20/01/2026: Felix Turgeon
+//
+// Ver 0.0.09: 20/01/2026: Felix Turgeon
 // +Made class serializable
-
-// Ver 0.0.7: 21/01/2026: Felix Turgeon
+//
+// Ver 0.0.1: 21/01/2026: Felix Turgeon
 // +Added JSON converter attribute
+//
+// Ver. 0.0.11: 29/01/2026: Filipe Botelho
+// +Added AnimatorOverrideController
+
 [System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
+
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides
     public override EItemType itemType => EItemType.Weapon;
 
     [Header("Weapon Configuration")]
+    public AnimatorOverrideController AnimatorOverride;         //Weapon Animation
     public EWeaponType weaponType;                              //Defines the type of weapon (direct, swing, ranged)
     public Vector3 weaponRange;                                 //Scalar for the range of the weapon
     public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon

@@ -19,6 +19,10 @@
 // Ver 0.0.5: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
 using System.Collections;
+
+// Ver 0.0.6: 02/02/2026: Thomas Rozon
+// + Added Die method
+
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -91,6 +95,16 @@ public class EnemyInstance : HonkInstance
 
         if (GetHealth() > 0)
             hitEffect.SendEvent("OnPlay");
+    }
+
+    public override void Die()
+    {
+        base.Die();
+
+        if (honkObject)
+        {
+            GameObject.Destroy(honkObject.gameObject);
+        }
     }
 
     ///                 Additional Enemy Data           ///

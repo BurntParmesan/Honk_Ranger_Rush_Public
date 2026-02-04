@@ -26,15 +26,19 @@
 // Ver 0.0.7 11/08/2025: Felix Turgeon
 // +Removed initialization of instance entity stats in Init
 
+// Ver 0.0.8 01/27/2026: Filipe Botelho
+// +switched from MonoBehaviour to AnimatorManager
+
 #nullable enable
 using InstanceTools;
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class HonkObject : MonoBehaviour
+public class HonkObject : AnimatorManager
 {
     // HonkInstance is the class for the soul/object this object is being inhabited by
     [SerializeField] public HonkEntity honkEntityField;
@@ -53,6 +57,7 @@ public class HonkObject : MonoBehaviour
     public void Init(HonkCore mySoul)
     {
         honkEntity = (HonkEntity)mySoul;
+        
     }
 
     public virtual void Start()
