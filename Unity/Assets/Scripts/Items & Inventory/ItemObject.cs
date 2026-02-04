@@ -8,12 +8,15 @@
 // Ver. 0.02: 23/10/2025: Michael Vogl
 // +Added myAnimator to support item animations
 //
-// Ver. 0.3: 27/10/2025: Michael Vogl
+// Ver. 0.03: 27/10/2025: Michael Vogl
 // +Fixed inheritance and access protection
 // +Fixed Init() call to use the proper _InitDefinition
 //
-// Ver. 0.4: 29/01/2026: Filipe Botelho
+// Ver. 0.04: 29/01/2026: Filipe Botelho
 // - removed Animator, placed AnimatorOverrideController in WeaponDefinition instead
+//
+// Ver. 0.05: 03/02/2026: Filipe Botelho
+// + set item rarity in Init
 
 using InstanceTools;
 using NUnit.Framework;
@@ -39,7 +42,7 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
-
+        honkEntity.itemRarity = ProgressionManager.Instance.RequestItemRarity();
         if (GetComponent<VisualEffect>())
         {
             honkEntity.groundEffect = GetComponent<VisualEffect>();

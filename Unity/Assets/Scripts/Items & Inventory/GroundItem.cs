@@ -60,7 +60,7 @@ public class GroundItem : MonoBehaviour
 
                     List<int> rgbColorVals = new List<int>();
                     //parse enum to a rgb color val
-                    string rgbColorStr = ((int)(itemobject._InitDefinition as ItemDefinition).itemRarity).ToString("000");
+                    string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
                     foreach (char digit in rgbColorStr)
                     {
                         rgbColorVals.Add(int.Parse(digit.ToString()));

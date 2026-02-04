@@ -95,7 +95,7 @@ public class ItemSpawner : MonoBehaviour
 
         ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
         spawnedItem.Init(newItemInstance);
-
+        
         if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;

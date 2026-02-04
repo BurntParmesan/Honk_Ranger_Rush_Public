@@ -34,5 +34,4 @@ public class ItemDefinition : HonkDefinition
     public string itemDescription       = "Nada!";
     public bool isStackable             = false;
     public virtual EItemType itemType   => EItemType.Generic;
-    public EItemRarity itemRarity => EItemRarity.Common;
 }

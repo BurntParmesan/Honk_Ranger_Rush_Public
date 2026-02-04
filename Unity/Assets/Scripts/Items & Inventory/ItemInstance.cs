@@ -52,6 +52,9 @@
 
 // Ver. 0.0.14: 22/01/2026: Felix Turegeon
 // +updated ItemInstanceJsonConverter to use GameResourceManager
+
+// Ver. 0.0.15: 03/02/2026: Filipe Botelho
+// +added EItemRarity itemRarity
 #nullable enable
 using ItemsGeneric;
 using Newtonsoft.Json;
@@ -83,7 +86,7 @@ public class ItemInstance : HonkCore
 
     [JsonIgnore] public int itemId;
     [JsonIgnore] public bool isDropped;
- 
+    [JsonIgnore] public EItemRarity itemRarity { get; set; }
     virtual public void Use(GameObject? target = null) 
     { 
         Debug.Log("Use Abstract");

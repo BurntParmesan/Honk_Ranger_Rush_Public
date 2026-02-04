@@ -101,8 +101,12 @@
 
 // Ver 0.0.27: 19/01/2026: Felix Turgeon
 // +Added JSON properties to Entity stats for serialization
+
 // Ver 0.0.28: 19/01/2026: Filipe Botelho
 // + added a spawn POS and ROT to EnemySpawningData
+
+// Ver 0.0.29: 03/02/2026: Filipe Botelho
+// + added EItemRarity to ItemsGeneric
 
 using System;
 using System.Collections;
@@ -491,8 +495,8 @@ namespace ItemsGeneric
         Rare = 001,     //blue
         Epic = 101,     //purple
         Legendary = 110,//yellow
-        MAX,
-        None
+        MAX=2,
+        None=0
     }
 }
 
