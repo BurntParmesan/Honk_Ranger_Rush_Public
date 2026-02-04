@@ -40,10 +40,10 @@ MonoBehaviour:
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
   attackDamage: 25
-  attackIntervalTime: 0
+  attackIntervalTime: 0.05
   attackDuration: 0
   attackKnockback: 5
-  attackChargeTime: 0
+  attackChargeTime: 0.5
   attackStaminaCost: 5
   projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
   projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
@@ -53,6 +53,6 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  shotsPerAttack: 3
-  shotInterval: 0.3
-  holdToFire: 0
+  shotsPerAttack: 5
+  holdToFire: 1
+  weaponSprayPercentage: 0.025

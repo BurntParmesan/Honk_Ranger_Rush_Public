@@ -267,6 +267,10 @@
 //
 // Ver 0.1.27: 26/01/2026: Michael Vogl
 // + Made the PlayerObject a singleton so that it can be used to run coroutines for weapons
+//
+// Ver 0.1.28: 02/02/2026: Michael Vogl
+// + Added variables to store whether or not the fire button was held
+// + Weapons now drain by real stamina cost
 
 using EditorStyles;
 using UnityEditor;
@@ -297,7 +301,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     //Holdable buttons
     private bool holdingShield;
-    private bool holdingFireRanged;
+    private bool holdingFire;
+    public bool HoldingFire { get { return holdingFire; } }
+    private float holdFireTime;
+    public float HoldFireTime { get { return holdFireTime; } }
 
     //Enum to store current input method
     public enum ControllerType
@@ -329,7 +336,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Rigidbody
     private Rigidbody playerRigidbody;
 
-    //Movement Direction 
+    //Inputs
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
@@ -467,7 +474,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
         CallHoldableButtonActions();
-        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
         {
@@ -499,6 +505,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         attackSpeedTimer -= Time.fixedDeltaTime;
     }
+
     public override void LateUpdate()
     {
         if (honkEntity.entityStats.activeAttacks.Count != 0)
@@ -613,6 +620,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         //if (holdingFireRanged)
         //    Debug.Log("range weapon");
+
+        if (holdingFire)
+            holdFireTime += Time.deltaTime;
     }
 
     //This is the Input actions function
@@ -630,12 +640,18 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
+        //We're no longer holding the fire button for button-holding weapons
+        if (context.phase == InputActionPhase.Canceled)
+        {
+            holdingFire = false;
+            return;
+        }
+
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
         //Prevent the player from attacking while the inventory is open
-
         if (playerUI?.IsInventoryOpen == true)
             return;
 
@@ -650,14 +666,15 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
-                int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
+                //Rough implementation of held buttons
+                if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
                 (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina(10);  //Replace 10 with weapon stamina
+                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();

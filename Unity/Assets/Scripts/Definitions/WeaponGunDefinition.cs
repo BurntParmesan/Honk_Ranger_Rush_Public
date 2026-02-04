@@ -2,6 +2,12 @@
 // Author: Michael Vogl
 // A derivative class for gun weapons with special gun functionality
 
+// Ver 0.0.2: 02/02/2025: Michael Vogl
+// + Added functionality for holding and releasing the fire button
+// + Bullets now fire using the attack interval
+// + Weapon now reloads according to the weapon cooldown timer
+// + Added Weapon Spray
+
 using AudioEnums;
 using UnityEngine;
 using System.Collections;
@@ -12,8 +18,8 @@ public class WeaponGunDefinition : WeaponDefinition
 {
     [Header("Gun Configuration")]
     public int shotsPerAttack = 3;
-    public float shotInterval = 0.1f;
     public bool holdToFire = false;
+    public float weaponSprayPercentage = 0.025f;
 
     //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()
@@ -26,6 +32,7 @@ public class WeaponGunDefinition : WeaponDefinition
     {
         PlayerObject.playerObjectInstance.StartCoroutine(FireRepeatedly((honkObject as WeaponObject), myDefinition, myWeaponInstance));
     }
+
     private IEnumerator FireRepeatedly(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
     {
         for (int i = 0; i < shotsPerAttack; i++)
@@ -38,11 +45,21 @@ public class WeaponGunDefinition : WeaponDefinition
 
             Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
 
-            firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+            Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
+
+            firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+
+            //If they're holding down the fire button, just keep going!
+            if (PlayerObject.playerObjectInstance.HoldingFire && holdToFire && i == shotsPerAttack -1)
+            {
+                i = 0;
+                yield return new WaitForSeconds(myDefinition.attackChargeTime);
+                //PlayerObject.playerObjectInstance.StartCoroutine(WeaponCooldown(myDefinition.attackChargeTime));
+            }
 
             yield return new WaitForSeconds(myDefinition.attackIntervalTime);
         }
