@@ -71,6 +71,10 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver. 0.12
 // 25/12/04: Thomas R
 // + Items are added to GroundItemContainer
+//
+// Ver 0.13
+// 26/02/03: Filipe Botelho
+// + swaped to use ItemSpawner to spawn items
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1805,31 +1809,22 @@ public class TileGenerator : MonoBehaviour
             } while (!positionIsValid && attempts < maxAttempts);
 
             GameObject parent;
-
-            if(objectToSpawn.GetComponent<ItemObject>())
+            GameObject spawnedObject = null;
+            if (objectToSpawn.GetComponent<ItemObject>())
             {
-                parent = GroundItemContainer.Instance.gameObject;
+                ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, worldPos);
+                placedObjectList.Add(objectToSpawn);
             }
-
             else
             {
                 parent = tile.tile;
+                spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
+                placedObjectList.Add(spawnedObject);
             }
-
-            GameObject spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
-            placedObjectList.Add(spawnedObject);
+           
             placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
             if(randomRotation)
                 placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
-
-            if (spawnedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
-            {
-                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
-                {
-                    visualEffect.SendEvent("OnStart");
-                    spawnedObject.GetComponent<GroundItem>().isDropped = true;
-                }
-            }
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)

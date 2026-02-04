@@ -10,6 +10,9 @@
 //
 // Ver 0.03: 4/12/2025: Thomas Rozon
 // + Made items spawn proper
+//
+// Ver 0.04: 03/02/2026: Filipe Botelho
+// + swaped to use ItemSpawner to spawn items
 
 using InstanceTools;
 using System;
@@ -25,7 +28,6 @@ using Action = Unity.Behavior.Action;
 public partial class DropItemAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    
 
     protected override Status OnStart()
     {
@@ -47,17 +49,7 @@ public partial class DropItemAction : Action
                 {                    
                     if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
                     {
-                        GameObject spawnedObject = GameObject.Instantiate(drop.drop, Agent.Value.transform.position, Agent.Value.transform.rotation, GroundItemContainer.Instance.transform);
-
-                        if (spawnedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
-                        {
-                            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
-                            {
-                                visualEffect.SendEvent("OnStart");
-                                spawnedObject.GetComponent<GroundItem>().isDropped = true;
-                            }
-                        }
-
+                        ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation);
                         return Status.Success;
                     }
 

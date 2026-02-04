@@ -20,6 +20,10 @@
 //
 // Ver. 0.05: 23/10/2025: Michael Vogl
 // + Removed references to WorldItem, switching them over to ItemObject after the refactor
+//
+// Ver. 0.06: 03/02/2026: Filipe Botelho
+// + Enable ground vfx when item spawns
+// + added GroundItemContainer.Instance.transform as a parent of the object
 
 #nullable enable
 using EditorStyles;
@@ -27,11 +31,11 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using InstanceTools;
+using UnityEngine.VFX;
 
 public class ItemSpawner : MonoBehaviour
 {
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
-
     //////////////////////////////////////////////////////////
     ///                 Item Spawning Interfaces           ///
     //////////////////////////////////////////////////////////
@@ -87,8 +91,17 @@ public class ItemSpawner : MonoBehaviour
         if (itemRotation == default(Quaternion))
             itemRotation = transform.rotation;
 
-        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation).GetComponent<ItemObject>();
+        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
         spawnedItem.Init(newItemInstance);
+
+        if (spawnedItem.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+        {
+            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+            {
+                visualEffect.SendEvent("OnStart");
+                spawnedItem.GetComponent<GroundItem>().isDropped = true;
+            }
+        }
     }
 
     //////////////////////////////////////////////////////////
