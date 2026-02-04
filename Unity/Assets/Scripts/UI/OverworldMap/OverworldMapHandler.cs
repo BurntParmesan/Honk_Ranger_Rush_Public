@@ -92,7 +92,10 @@ using Random = UnityEngine.Random;
 // 27/01/26: Felix Turgeon
 // + updated enableConnectedNodes() to handle a case where the player isn't on the map yet (eg switching biomes, then reloading the game)
 // + Added checks to ensure floorNodesList isn't accessed with a negative goose wall value
-
+//
+// 26/02/04: Filipe B
+// + ProgressionManager.Instance.IncrementItemProgression in load level
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -785,6 +788,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             animTime = time.value;
         }
         yield return new WaitForSeconds(animTime);
+        ProgressionManager.Instance.IncrementItemProgression();
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         gm.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
     }

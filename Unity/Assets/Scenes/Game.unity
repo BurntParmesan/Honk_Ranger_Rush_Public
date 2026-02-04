@@ -2783,6 +2783,86 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[0].itemRarity
+      value: 111
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[1].itemRarity
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[2].itemRarity
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[3].itemRarity
+      value: 101
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[4].itemRarity
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[0].probability
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[1].probability
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[2].probability
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[3].probability
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[0].probabilityLimit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[1].probabilityLimit
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[2].probabilityLimit
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[3].probabilityLimit
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[4].probabilityLimit
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[0].probabilityIncrement
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[1].probabilityIncrement
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[2].probabilityIncrement
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[3].probabilityIncrement
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3310215294463662669, guid: e2777abbf320fed4c864e629914e8662, type: 3}
+      propertyPath: itemProbabilitieList.Array.data[4].probabilityIncrement
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6560776856072131220, guid: e2777abbf320fed4c864e629914e8662, type: 3}
       propertyPath: m_Name
       value: ProgressionManager

@@ -1,57 +1,60 @@
 using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Progress;
 // File Created: 26/02/03
 // Author: Filipe Botelho
 // This file will track progression of the player and adjust the rarity of an item that spawns in the game
+
 public class ProgressionManager : MonoBehaviour
 {
+    [System.Serializable]
     struct SItemRarityProbability
     {
         public EItemRarity itemRarity;
         public int probability;
+        public int probabilityIncrement;
         public int probabilityLimit;
-    }    
-    List<SItemRarityProbability> itemProbabilitieList;
-    public static ProgressionManager Instance { get; private set; }
+    }
 
+    [SerializeField] List<SItemRarityProbability> itemProbabilitieList;
+
+    public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }
 
     private void OnEnable()
     {
-        //Set this instance of the GameManager as the primary
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
-
         Instance = this;
-
-        ItemSpawner = new ItemSpawner();
-        setupProbability();
+        ItemSpawner = new ItemSpawner(); 
     }
-
-    void setupProbability()
+    public void IncrementItemProgression()
     {
-        itemProbabilitieList = new List<SItemRarityProbability>();
-        foreach (EItemRarity rarity in System.Enum.GetValues(typeof(EItemRarity)))
+        for (int i = 0; i < itemProbabilitieList.Count; i++)
         {
-            if (rarity == EItemRarity.MAX || rarity == EItemRarity.None)
+            SItemRarityProbability tempItem = new SItemRarityProbability();
+            tempItem = itemProbabilitieList[i];
+            //check if limit reached
+            if
+            (
+                (itemProbabilitieList[i].probability <= itemProbabilitieList[i].probabilityLimit && itemProbabilitieList[i].probabilityIncrement < 0) //check if limit reached on reduction 
+                ||
+                (itemProbabilitieList[i].probability >= itemProbabilitieList[i].probabilityLimit && itemProbabilitieList[i].probabilityIncrement > 0) //check if limit reached on increment 
+            )
             {
+                tempItem.probability = itemProbabilitieList[i].probabilityLimit;
                 continue;
             }
-            SItemRarityProbability probability = new SItemRarityProbability();
-            probability.itemRarity = rarity;
-            probability.probability = 100;//TODO make SO for this
-            probability.probabilityLimit = -1;//TODO make SO for this
-            itemProbabilitieList.Add(probability);
+            else
+            {
+                tempItem.probability += itemProbabilitieList[i].probabilityIncrement;
+            }
+            itemProbabilitieList[i] = tempItem;
         }
-    }
-
-    public void IncrementItemProgression()
-    { 
-        
     }
     public EItemRarity RequestItemRarity()
     {
@@ -59,8 +62,11 @@ public class ProgressionManager : MonoBehaviour
         Dictionary<SItemRarityProbability, int> rarityWeights = new Dictionary<SItemRarityProbability, int>();
         foreach (var item in itemProbabilitieList)
         {
-            totalWeights += item.probability;
-            rarityWeights.Add(item, totalWeights);
+            if (item.probability > 0)
+            {
+                totalWeights += item.probability;
+                rarityWeights.Add(item, totalWeights);
+            }   
         }
         int result = Random.Range(0, totalWeights+1);
         foreach (var uniqueObject in rarityWeights)

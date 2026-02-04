@@ -72,6 +72,9 @@
 // Ver 1.1.2: 26/01/2026: Samuel Hogan
 // + Added a raycast check to ensure items cannot be thrown out of bounds
 //
+// Ver 1.1.3: 04/02/2026: Filipe Botelho
+// - removed vfx for ground item, it's handdled in GroundItem
+//
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -267,14 +270,9 @@ public class InventorySlot
 
                 GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, itemPosition, playerPosition.rotation, GroundItemContainer.Instance.transform);
 
-
-                if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                if (droppedObject.TryGetComponent<GroundItem>(out GroundItem item))
                 {
-                    if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
-                    {
-                        visualEffect.SendEvent("OnStart");
-                        droppedObject.GetComponent<GroundItem>().isDropped = true;
-                    }
+                    item.isDropped = true;
                 }
 
                 //Try to throw the object

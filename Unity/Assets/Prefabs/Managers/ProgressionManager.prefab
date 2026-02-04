@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6651987561885558337}
   - component: {fileID: 3310215294463662669}
+  - component: {fileID: 7725516148021246717}
   m_Layer: 0
   m_Name: ProgressionManager
   m_TagString: Untagged
@@ -44,3 +45,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61ec84396af4f9e41a302ad152d997fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  itemProbabilitieList: []
+--- !u!114 &7725516148021246717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6560776856072131220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60aa8ee1a69642b46a4d82144ca06d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectID: 
