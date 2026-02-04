@@ -17,6 +17,7 @@
 //
 // Ver. 0.05: 03/02/2026: Filipe Botelho
 // + set item rarity in Init
+// - removed Init call in Start()
 
 using InstanceTools;
 using NUnit.Framework;
@@ -42,7 +43,7 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
-        honkEntity.itemRarity = ProgressionManager.Instance.RequestItemRarity();
+        honkEntity.itemRarity = (newInstance.itemRarity==ItemsGeneric.EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : newInstance.itemRarity;
         if (GetComponent<VisualEffect>())
         {
             honkEntity.groundEffect = GetComponent<VisualEffect>();
@@ -53,7 +54,7 @@ public class ItemObject : HonkObject
     public override void Start()
     {
         //Initialize honk entity
-        Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
+        //Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
     }
 
     public override void Update()

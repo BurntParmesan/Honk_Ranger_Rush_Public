@@ -2,6 +2,9 @@
 // Ver. 0.02: 26/11/2025: Michael Vogl
 // +Added inspector header for debug objects
 // +Added Transform for fire position
+//
+// Ver. 0.03: 03/02/2026: Filipe Botelho
+// - removed Init call in Start()
 
 using InstanceTools;
 using UnityEditor;
@@ -35,7 +38,7 @@ public class WeaponObject : ItemObject
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
+        //this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
     }
 
     public override void Update()

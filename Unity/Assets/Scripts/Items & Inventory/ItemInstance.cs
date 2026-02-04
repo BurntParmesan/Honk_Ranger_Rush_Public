@@ -55,6 +55,8 @@
 
 // Ver. 0.0.15: 03/02/2026: Filipe Botelho
 // +added EItemRarity itemRarity
+// +added itemRarity to Data()
+
 #nullable enable
 using ItemsGeneric;
 using Newtonsoft.Json;
@@ -119,7 +121,8 @@ public class ItemInstance : HonkCore
         {
             myDefinition = this.myDefinition,
             itemDurability = this.itemDurability,
-            itemType = (EItemType)this.itemType
+            itemType = (EItemType)this.itemType,
+            itemRarity = this.itemRarity
             //Owner = this.Owner
         };
     }
