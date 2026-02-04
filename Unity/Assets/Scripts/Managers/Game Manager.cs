@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using static HonkSceneTools.HonkScenes;
 using SavingInterfaces;
+using System;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -181,12 +182,14 @@ using SavingInterfaces;
 // Ver 1.0.7: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
 
-// Ver 0.36: 01/02/2026: Daniel Azevedo
-// +Added bool for camera animation
-
-
 // Ver 1.0.8: 31/01/2026: Felix Turgeon
 // +Removed references to ComicCutsceneManager as it has been absorbed into LoadingScreenControllerV2
+
+// Ver 1.0.9: 01/02/2026: Daniel Azevedo
+// +Added bool for camera animation
+
+// Ver 0.1.10: 03/02/2026: Felix Turgeon
+// +made available biome list public
 public enum EGameState
 {
     None,
@@ -240,7 +243,7 @@ public class GameManager : MonoBehaviour, ISavable
     //for the Overworld Map and the biome to load
 
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
-    List<EBiome> availableBiomeList = new List<EBiome>();
+    public List<EBiome> availableBiomeList = new List<EBiome>();
     public EBiome currentBiome;
 
     //Difficulty manager

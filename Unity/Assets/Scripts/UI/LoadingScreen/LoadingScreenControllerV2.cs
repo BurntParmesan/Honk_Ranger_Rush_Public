@@ -5,6 +5,9 @@
 // Ver 0.1: 31/01/2026: Felix Turgeon
 // +Expanded class to include logic from ComicBookManager and LoadingScreenController
 
+// Ver 0.2: 04/02/2026: Felix Turgeon
+// +updated logic for picking biome
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -108,10 +111,11 @@ public class LoadingScreenControllerV2 : MonoBehaviour
 
         LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").AddToClassList("BackgroundContainerActive");
         LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").RemoveFromClassList("BackgroundContainerInactive");
-        LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(currBiome.background);
 
         if (!ShowBiomeCutscene)
         {
+            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(currBiome.background);
+
             loadingText.text = "Loading";
             InteractionKeybind.visible = false;
 
@@ -131,6 +135,10 @@ public class LoadingScreenControllerV2 : MonoBehaviour
         }
         else
         {
+            if (GameManager.Instance.availableBiomeList.Any())
+            {
+                currBiome = biomeInfo.Where(x => x.biome == GameManager.Instance.availableBiomeList.First()).FirstOrDefault();
+            }
             loadingText.text = "Next page";
             InteractionKeybind.visible = true;
 
@@ -139,6 +147,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
             LoadingScreenDoc.rootVisualElement.Q("ComicContainer").RemoveFromClassList("ComicContainerInactive");
             LoadingScreenDoc.rootVisualElement.Q("ContinueButton").AddToClassList("ContinueButtonActive");
             LoadingScreenDoc.rootVisualElement.Q("ContinueButton").RemoveFromClassList("ContinueButtonInactive");
+            LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").style.backgroundImage = new StyleBackground(currBiome.background);
 
             //load comic panels with data from currbiome, and set them to all be invisible
             LoadingScreenDoc.rootVisualElement.Query(className: "ComicPage").ForEach(x => { x.AddToClassList("ComicPanelInactive"); x.RemoveFromClassList("ComicPanelActive"); });
@@ -227,6 +236,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     public void DisableLoadingScreen()
     {
         GameManager.Instance.UnpauseGame();
+        GameManager.Instance.sceneLoaded = true;
         LoadingScreenDoc.rootVisualElement.Q("PhotoContainer").schedule.Execute(() =>
         {
             LoadingScreenDoc.rootVisualElement.Q("BackgroundContainer").AddToClassList("BackgroundContainerInactive");

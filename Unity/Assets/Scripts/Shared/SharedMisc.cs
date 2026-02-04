@@ -108,6 +108,11 @@
 // Ver 0.0.28: 31/01/2026: Felix Turgeon
 // +added deep copy constructor
 // +began adding knockback effect when taking damage
+
+// Ver 0.0.28: 04/02/2026: Felix Turgeon
+// +added json specific constructor
+
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -384,6 +389,12 @@ namespace StatList
             canStagger = source.canStagger;
             activeAttacks = new List<DamageData>();
         }
+        [JsonConstructor]
+        private EntityStats()
+        {
+
+        }
+
 
         //Updates the damage data. Called by owner on Update()
         public void UpdateDamageData()

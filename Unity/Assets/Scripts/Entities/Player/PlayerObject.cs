@@ -283,6 +283,9 @@
 //
 // Ver 0.1.32: 02/02/2026: Felix Turgeon
 // +Refactored logic for picking up consumables
+//
+// Ver 0.1.33: 04/02/2026: Felix Turgeon
+// +Fixed merge conflicts
 using EditorStyles;
 
 using UnityEditor;
@@ -860,11 +863,10 @@ public class PlayerObject : HonkObject
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
             if (myCameraController != null)
             
             {
-                if (controllerType == ControllerType.Controller)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     myCameraController.RotateAxisY(context.ReadValue<float>());
                 }
