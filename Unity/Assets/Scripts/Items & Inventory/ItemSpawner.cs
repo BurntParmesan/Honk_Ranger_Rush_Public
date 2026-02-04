@@ -22,8 +22,8 @@
 // + Removed references to WorldItem, switching them over to ItemObject after the refactor
 //
 // Ver. 0.06: 03/02/2026: Filipe Botelho
-// + Enable ground vfx when item spawns
 // + added GroundItemContainer.Instance.transform as a parent of the object
+// + added groundItem.isDropped = true when item is spawned
 
 #nullable enable
 using EditorStyles;
@@ -32,6 +32,8 @@ using UnityEditor;
 using UnityEngine;
 using InstanceTools;
 using UnityEngine.VFX;
+using ItemsGeneric;
+using Unity.VisualScripting;
 
 public class ItemSpawner : MonoBehaviour
 {
@@ -94,13 +96,9 @@ public class ItemSpawner : MonoBehaviour
         ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
         spawnedItem.Init(newItemInstance);
 
-        if (spawnedItem.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+        if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
-            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
-            {
-                visualEffect.SendEvent("OnStart");
-                spawnedItem.GetComponent<GroundItem>().isDropped = true;
-            }
+            groundItem.isDropped = true;
         }
     }
 

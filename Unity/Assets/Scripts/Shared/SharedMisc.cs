@@ -482,6 +482,18 @@ namespace ItemsGeneric
         Swing = 2,      //Damage Via Swing
         Ranged = 3,     //Damage Via Projectile
     }
+
+    [System.Serializable]
+    public enum EItemRarity
+    {
+        Common = 111,   //white
+        Uncommon = 010, //green
+        Rare = 001,     //blue
+        Epic = 101,     //purple
+        Legendary = 110,//yellow
+        MAX,
+        None
+    }
 }
 
 //Namespace for our happy little scene manager tools

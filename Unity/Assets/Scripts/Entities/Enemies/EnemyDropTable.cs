@@ -4,18 +4,14 @@
 //
 // Ver 0.01: 4/11/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.01: 4/11/2025: Thomas Rozon
+// - moved EItemRarity to ItemsGeneric in SharedMisc 
 
 using UnityEngine;
 using System.Collections.Generic;
 using StatList;
-
-[System.Serializable]
-public enum EItemRarity
-{
-    None,
-    Common,
-    Rare
-}
+using ItemsGeneric;
 
 [CreateAssetMenu(fileName = "Enemy Definition", menuName = "Game Data/Enemy Drop Table")]
 public class EnemyDropTable : ScriptableObject
