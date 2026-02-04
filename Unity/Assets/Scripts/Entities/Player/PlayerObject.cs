@@ -268,15 +268,19 @@
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
 //
-// Ver 0.1.28: 02/02/2026: Felix Turgeon
+// Ver 0.1.28: 27/01/2026: Felix Turgeon
+// -Moved player input handling to new file named 'PlayerInputManager'
+//
+// Ver 0.1.29: 02/02/2026: Felix Turgeon
 // +Refactored logic for picking up consumables
 using EditorStyles;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
-public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
+public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
@@ -286,11 +290,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         set => base.honkEntity = value;
     }
 
-    ///                 Variables - Input               ///
-
-    //Controller implementation
-    public ControllerType controllerType { get; private set; }
-    public HONKInputActions controls { get; private set; }
 
     //Holdable buttons
     private bool holdingShield;
@@ -404,15 +403,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         this.honkEntity = instance;
         honkEntity.honkObject = this;
 
-        //Initialize Controls
-        if (controls == null)
-        {
-            controls = new HONKInputActions();
-            controls.PlayerControls.SetCallbacks(this);
-        }
-        controls.PlayerControls.Enable();
-        InputUser.onChange += OnControlsChanged;
-
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
         playerUI?.OnPlayerSpawned();
@@ -506,11 +496,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("death...he cometh");
         }
         base.LateUpdate();
-    }
-
-    void OnDestroy()
-    {
-        DisableControls();
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
@@ -673,7 +658,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 break;
         }
 
-        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
+        if (playerUI != null && PlayerInputManager.Instance.controllerType != ControllerType.KeyboardMouse)
         {
             playerUI.OnSlotA(context);
         }
@@ -801,11 +786,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
             if (myCameraController != null)
             {
-                if (controllerType == ControllerType.KeyboardMouse)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
                 {
                     myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
                 }
-                else if (controllerType == ControllerType.Controller)
+                else if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     myCameraController.ControllerZoomCamera();
                 }
@@ -821,7 +806,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             if (playerUI?.IsInventoryOpen == true)
             {
-                if (controllerType == ControllerType.Controller)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     playerUI?.SwapTab(context.ReadValue<float>());
                 }
@@ -832,7 +817,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (controllerType == ControllerType.Controller)
+            if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
             {
                 myCameraController.RotateAxisY(context.ReadValue<float>());
             }
@@ -849,7 +834,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         if (myCameraController != null)
         {
-            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            //myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
             GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
         }
 
@@ -879,55 +864,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 #endif
     }
 
-    public void DisableControls()
-    {
-        controls.PlayerControls.Disable();
-        InputUser.onChange -= OnControlsChanged;
-    }
-
-    private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
-    {
-
-        if (device == null)
-        {
-            return;
-        }
-        Debug.Log("Device:" + device + "- change:" + change.ToString());
-        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
-        switch (change)
-        {
-            case InputUserChange.Added:
-            case InputUserChange.DeviceRegained:
-            case InputUserChange.ControlsChanged:
-            case InputUserChange.ControlSchemeChanged:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    controllerType = ControllerType.KeyboardMouse;
-                }
-                else
-                {
-                    controllerType = ControllerType.Controller;
-                }
-                break;
-            case InputUserChange.Removed:
-            case InputUserChange.DeviceLost:
-            case InputUserChange.DeviceUnpaired:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    controllerType = ControllerType.Controller;
-                }
-                else
-                {
-                    controllerType = ControllerType.KeyboardMouse;
-                }
-                break;
-        }
-    }
     void RotateRigidbody()
     {
         Vector3 goalRotateDir = Vector3.zero;
 
-        if (controllerType == ControllerType.KeyboardMouse)
+        if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
         {
             Ray ray = myCameraController.MyCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
             int layerMask = LayerMask.GetMask("Ground");
@@ -938,7 +879,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 goalRotateDir = targetPoint - transform.position;
             }
         }
-        else if (controllerType == ControllerType.Controller)
+        else if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
         {
             if (controllerAim != Vector3.zero)
             {

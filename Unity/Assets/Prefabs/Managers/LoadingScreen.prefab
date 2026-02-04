@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6691420247722416847}
   - component: {fileID: 8005436894169402418}
-  - component: {fileID: 8447055540731042696}
   - component: {fileID: 5892958424235641271}
+  - component: {fileID: 2393955356562942962}
   m_Layer: 0
   m_Name: LoadingScreen
   m_TagString: Untagged
@@ -48,23 +48,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: 4c5e15427bf655f479d86b28098c3944, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 1c77cc7702bb18241a17022fa3219787, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: ae48919bf75f3d54a8eae2bf43f03fbd, type: 3}
   m_SortingOrder: 99
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
---- !u!114 &8447055540731042696
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8238254684220074970}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 50e5d59649d63ac43b27d31f1680fb6c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &5892958424235641271
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -78,3 +66,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   objectID: 
+--- !u!114 &2393955356562942962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8238254684220074970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ca52cf160195274185f5b61fc56fc54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  loadingDotBuffferMax: 5
+  biomeInfo:
+  - biome: 0
+    background: {fileID: 2800000, guid: 511924ad6c68b064b9b48d47c54b21f6, type: 3}
+    BiomeCutscene:
+    - {fileID: 2800000, guid: 0e6110a3af6aebc42999046b1c076f3c, type: 3}
+    - {fileID: 2800000, guid: 7b8731e6d4544ef4498ce6babb91d73b, type: 3}
+    - {fileID: 2800000, guid: be299b05b9cd5c347b6136545af3451b, type: 3}
+    - {fileID: 2800000, guid: 7aba572d3f7fecb4fad3b9320fd3c25b, type: 3}
+  - biome: 1
+    background: {fileID: 2800000, guid: 0bb00423a3c19484381e8e4e20b9b6d7, type: 3}
+    BiomeCutscene: []
+  - biome: 2
+    background: {fileID: 2800000, guid: 0bb00423a3c19484381e8e4e20b9b6d7, type: 3}
+    BiomeCutscene: []

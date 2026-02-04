@@ -69,7 +69,7 @@ public class LoadingScreenController : MonoBehaviour
         }
         else if (ComicPromptLabel != null && comicManager.shouldImageBeLoaded)
         {
-            ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(GameManager.Instance.GetPlayer.controllerType == PlayerObject.ControllerType.KeyboardMouse));
+            ComicPromptLabel.style.backgroundImage = Background.FromSprite(comicManager.GetPanelAdvanceGlyph(PlayerInputManager.Instance.controllerType == PlayerObject.ControllerType.KeyboardMouse));
         }
     }
 
@@ -105,7 +105,7 @@ public class LoadingScreenController : MonoBehaviour
             comicManager.AdvancePage();
             if (GameManager.Instance != null && comicManager.shouldAdvanceToLevel)
             {
-                GameManager.Instance.OnSceneLoaded();
+                //GameManager.Instance.OnSceneLoaded();
             }
         }
     }

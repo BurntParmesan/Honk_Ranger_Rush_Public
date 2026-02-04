@@ -138,6 +138,9 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+//Ver. 0.35  27/01/2026: Felix Turgeon
+// + Replaced calls to player object with player input manager
+
 public class GameUIController : MonoBehaviour
 {
 
@@ -210,12 +213,15 @@ public class GameUIController : MonoBehaviour
         try
         {
             OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
+            GameManager.Instance.UI = this;
             GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyUpdated);
+
         }
         catch (Exception e)
         {
             Debug.LogError("UI Controller could not find game manager. Details: " + e.Message);
         }
+
     }
 
     public void OnPlayerSpawned()
@@ -224,7 +230,8 @@ public class GameUIController : MonoBehaviour
         StatusBar.dataSource = GameManager.Instance.PlayerInstance;
         //gameManager.PlayerInstance.honkObject.playerUI = this;
         var healthBinding = new DataBinding();
-        if (ConverterGroups.TryGetConverterGroup("ConvertToHealthPCT", out var healthConverter)){
+        if (ConverterGroups.TryGetConverterGroup("ConvertToHealthPCT", out var healthConverter))
+        {
             healthBinding.ApplyConverterGroupToUI(healthConverter);
         }
         healthBinding.dataSource = GameManager.Instance.PlayerInstance;
@@ -242,7 +249,7 @@ public class GameUIController : MonoBehaviour
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
         ClassAbilityContainer.dataSource = GameManager.Instance.currentPlayerClass;
-        SetKeyBinds(GameManager.Instance.PlayerInstance.honkObject.controllerType);
+        SetKeyBinds();
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;
         StatusPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats;
@@ -315,7 +322,6 @@ public class GameUIController : MonoBehaviour
 
             GameUI.rootVisualElement.Q("DraggedElementContainer").dataSource = this;
 
-            InputUser.onChange += HandleInputChangedEvent;
             ClearSelectedItem();
 
         }
@@ -330,27 +336,27 @@ public class GameUIController : MonoBehaviour
         if (!OptionsMenuController.isActive)
         {
 
-        if (!IsInventoryOpen)
-        {
-            OpenSideMenu();
-            ShowInventoryPage(500);
-        }
-        else
-        {
-            if (ActivePage == SideMenuPages.Inventory)
+            if (!IsInventoryOpen)
             {
-                HideInventoryPage();
-                CloseSideMenu();
+                OpenSideMenu();
+                ShowInventoryPage(500);
             }
             else
             {
-                ShowInventoryPage();
-                //hide others here;
-                HideStatusPage();
-                HidePausePage();
+                if (ActivePage == SideMenuPages.Inventory)
+                {
+                    HideInventoryPage();
+                    CloseSideMenu();
+                }
+                else
+                {
+                    ShowInventoryPage();
+                    //hide others here;
+                    HideStatusPage();
+                    HidePausePage();
+                }
             }
-        }
-        CheckIfShouldBePaused();
+            CheckIfShouldBePaused();
         }
 
     }
@@ -433,114 +439,74 @@ public class GameUIController : MonoBehaviour
     }
     private void OnDisable()
     {
-        InputUser.onChange -= HandleInputChangedEvent;
         GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyUpdated);
 
     }
-    void HandleInputChangedEvent(InputUser user, InputUserChange change, InputDevice device)
+    //sets the UI keybind icons to match the keybind for the provided controller type
+    public void SetKeyBinds()
     {
-        if (device == null || user == null) return;
-        switch (change)
+        var controls = PlayerInputManager.Instance.controls;
+        var slotAAction = controls.asset["SlotA"];
+        var bindingIndex = slotAAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
+        if (slotAAction != null)
         {
-            case InputUserChange.Added:
-            case InputUserChange.DeviceRegained:
-            case InputUserChange.ControlsChanged:
-            case InputUserChange.ControlSchemeChanged:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    SetKeyBinds(ControllerType.KeyboardMouse);
-                }
-                else
-                {
-                    SetKeyBinds(ControllerType.Controller);
-                }
-                break;
-            case InputUserChange.Removed:
-            case InputUserChange.DeviceLost:
-            case InputUserChange.DeviceUnpaired:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    SetKeyBinds(ControllerType.Controller);
-                }
-                else
-                {
-                    SetKeyBinds(ControllerType.KeyboardMouse);
-                }
-                break;
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
         }
 
-    }
-    //sets the UI keybind icons to match the keybind for the provided controller type
-    void SetKeyBinds(ControllerType t)
-    {
-        if (GameManager.Instance.PlayerInstance != null)
+
+        var slotBAction = controls.asset["SlotB"];
+        if (slotBAction != null)
         {
-            if (GameManager.Instance.PlayerInstance?.honkObject?.controls != null)
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
             {
-                var controls = GameManager.Instance.PlayerInstance.honkObject.controls;
-                var slotAAction = controls.asset["SlotA"];
-                var bindingIndex = slotAAction.GetBindingIndex(InputBinding.MaskByGroup(t.ToString()));
-                if (slotAAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = slotAAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        SlotAKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
+                SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
 
+        //this action should probably be renamed, but I don't want to do that in this branch - FT
+        var ClassAbilityAction = controls.asset["Ability"];
+        if (ClassAbilityAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
 
-                var slotBAction = controls.asset["SlotB"];
-                if (slotBAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
-
-                //this action should probably be renamed, but I don't want to do that in this branch - FT
-                var ClassAbilityAction = controls.asset["Ability"];
-                if (ClassAbilityAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
-
-                //consumable keybinds
-                //both are currently set to dash, please rename to the actual ability name later -FT
-                var ConsumableHealthAbilityAction = controls.asset["UseHealthConsumable"];
-                if (ConsumableHealthAbilityAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = ConsumableHealthAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        ConsumableHealth.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
-                var ConsumableStaminaAbilityAction = controls.asset["UseStaminaConsumable"];
-                if (ConsumableStaminaAbilityAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = ConsumableStaminaAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        ConsumableStamina.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
+        //consumable keybinds
+        //both are currently set to dash, please rename to the actual ability name later -FT
+        var ConsumableHealthAbilityAction = controls.asset["UseHealthConsumable"];
+        if (ConsumableHealthAbilityAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = ConsumableHealthAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                ConsumableHealth.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
+        var ConsumableStaminaAbilityAction = controls.asset["UseStaminaConsumable"];
+        if (ConsumableStaminaAbilityAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = ConsumableStaminaAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                ConsumableStamina.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
     }
@@ -582,7 +548,7 @@ public class GameUIController : MonoBehaviour
                     slot.RegisterCallback<FocusEvent>(delegate { Debug.Log("Slot focused"); SetSelectedItem(inventorySlot, false); });
                     slot.RegisterCallback<NavigationSubmitEvent>(delegate { Debug.Log("Slot selected"); SetSelectedItem(inventorySlot, false); ItemDescriptionContainer.Q("ItemActions").Query(classes: "button").Where(x => x.style.display == DisplayStyle.Flex).First()?.Focus(); });
 
-                    if (IsInventoryOpen && GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
+                    if (IsInventoryOpen && PlayerInputManager.Instance.controllerType == ControllerType.Controller && inventorySlot == SelectedItem)
                     {
                         slot.Focus();
                         slotFocused = true;
@@ -606,7 +572,7 @@ public class GameUIController : MonoBehaviour
         float heightPct = (int)Mathf.Lerp(0, 100, heightRatio);
         inventorySlotHeight = Length.Percent(heightPct);
 
-        if (IsInventoryOpen && GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller && !slotFocused)
+        if (IsInventoryOpen && PlayerInputManager.Instance.controllerType == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
             InventoryGrid.Children().First().Focus();
@@ -721,7 +687,7 @@ public class GameUIController : MonoBehaviour
         PausePageRight.schedule.Execute(() =>
         {
             PausePageRight.Q("OptionsButton").Focus();
-        }).ExecuteLater((delayTime)+1);
+        }).ExecuteLater((delayTime) + 1);
         ActivePage = SideMenuPages.Pause;
     }
     public void HidePausePage()
@@ -974,7 +940,7 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller)
+            if (IsInventoryOpen && PlayerInputManager.Instance.controllerType == ControllerType.Controller)
             {
                 if (GameManager.Instance.PlayerInstance.playerInventory.slotA.isOccupied())
                 {
@@ -990,7 +956,7 @@ public class GameUIController : MonoBehaviour
     {
         if (context.performed)
         {
-            if (IsInventoryOpen && GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller)
+            if (IsInventoryOpen && PlayerInputManager.Instance.controllerType == ControllerType.Controller)
             {
                 if (GameManager.Instance.PlayerInstance.playerInventory.slotB.isOccupied())
                 {
@@ -1010,11 +976,11 @@ public class GameUIController : MonoBehaviour
     public void SwapTab(float direction)
     {
         Debug.Log(direction);
-        if(GameManager.Instance.PlayerInstance.honkObject.controllerType == ControllerType.Controller)
+        if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
         {
             if (IsInventoryOpen)
             {
-                if(direction < 0.0f)
+                if (direction < 0.0f)
                 {
                     switch (ActivePage)
                     {
@@ -1028,7 +994,8 @@ public class GameUIController : MonoBehaviour
                             OnInventoryTabClicked();
                             break;
                     }
-                } else if(direction > 0.0f)
+                }
+                else if (direction > 0.0f)
                 {
                     switch (ActivePage)
                     {
