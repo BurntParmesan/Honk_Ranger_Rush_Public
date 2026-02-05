@@ -208,6 +208,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""DEBUG_EDITOR_BUFF"",
+                    ""type"": ""Button"",
+                    ""id"": ""a1fd59c1-387b-4be3-9d10-8e1bde59546a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -302,7 +311,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""74003e12-f235-4398-bc78-60d645329132"",
-                    ""path"": ""<Mouse>/rightButton"",
+                    ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
@@ -313,7 +322,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""8914bf50-d326-4a41-ae85-0e8bfa4eae15"",
-                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""path"": """",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Controller"",
@@ -478,7 +487,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": ""Modifier"",
                     ""id"": ""1dcc8862-16fa-4e19-9791-76627ba49c08"",
-                    ""path"": ""<Mouse>/middleButton"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
@@ -529,6 +538,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""CameraZoom"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""90294348-0ba9-4080-8f41-d0d54d540ca7"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""CameraZoom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
@@ -584,6 +604,28 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""Aim"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""34816688-e925-4a02-bada-8cf0d842df3d"",
+                    ""path"": ""<Keyboard>/g"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""DEBUG_EDITOR_BUFF"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2416b61d-18dc-4a13-aff2-5f601265555a"",
+                    ""path"": ""<Gamepad>/leftStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""DEBUG_EDITOR_BUFF"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -633,6 +675,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_UseHealthConsumable = m_PlayerControls.FindAction("UseHealthConsumable", throwIfNotFound: true);
         m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
         m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
+        m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -726,6 +769,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_UseHealthConsumable;
     private readonly InputAction m_PlayerControls_UseStaminaConsumable;
     private readonly InputAction m_PlayerControls_Aim;
+    private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -789,6 +833,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "PlayerControls/Aim".
         /// </summary>
         public InputAction @Aim => m_Wrapper.m_PlayerControls_Aim;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/DEBUG_EDITOR_BUFF".
+        /// </summary>
+        public InputAction @DEBUG_EDITOR_BUFF => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_BUFF;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -854,6 +902,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Aim.started += instance.OnAim;
             @Aim.performed += instance.OnAim;
             @Aim.canceled += instance.OnAim;
+            @DEBUG_EDITOR_BUFF.started += instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.performed += instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.canceled += instance.OnDEBUG_EDITOR_BUFF;
         }
 
         /// <summary>
@@ -904,6 +955,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Aim.started -= instance.OnAim;
             @Aim.performed -= instance.OnAim;
             @Aim.canceled -= instance.OnAim;
+            @DEBUG_EDITOR_BUFF.started -= instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.performed -= instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.canceled -= instance.OnDEBUG_EDITOR_BUFF;
         }
 
         /// <summary>
@@ -1061,5 +1115,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnAim(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DEBUG_EDITOR_BUFF" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context);
     }
 }

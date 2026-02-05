@@ -11,6 +11,9 @@
 // Ver. 0.3: 27/10/2025: Michael Vogl
 // +Fixed inheritance and access protection
 // +Fixed Init() call to use the proper _InitDefinition
+//
+// Ver. 0.4: 29/01/2026: Filipe Botelho
+// - removed Animator, placed AnimatorOverrideController in WeaponDefinition instead
 
 using InstanceTools;
 using NUnit.Framework;
@@ -23,8 +26,6 @@ using UnityEngine.VFX;
 
 public class ItemObject : HonkObject
 {
-    public Animator myAnimator;
-
     //Override base class stuff
     protected ItemInstance _honkEntity;
     public new ItemInstance honkEntity

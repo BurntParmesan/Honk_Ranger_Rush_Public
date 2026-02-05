@@ -18,6 +18,9 @@
 
 // Ver 0.0.5: 27/01/2026: Michael Vogl
 // +Did some troubleshooting with hit effects to prevent "HitEffect was null!"
+
+// Ver 0.0.6: 02/02/2026: Thomas Rozon
+// + Added Die method
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -57,9 +60,24 @@ public class EnemyInstance : HonkInstance
     public override void ReceiveAttack(DamageData newAttack)
     {
         base.ReceiveAttack(newAttack);
+        // spawn in the damage numbers
+        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage/(float)honkObject.honkEntity.entityStats.defence;
+        if (honkObject.honkEntity.entityStats.lastHitWasCrit)
+        {
+            damage *= 3;
+        }
+        damage *= newAttack.attackDamage;
+        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
+        {
+            honkObject.ReceiveDamage((int)damage, 3.0f);
+        }
+        else
+        {
+            honkObject.ReceiveDamage((int)damage);
+        }
 
-        //Play Hit Effects
-        try
+        // spawn in the hit particles
+        if (hitEffect == null)
         {
             if (hitEffect != null)
             {
@@ -75,9 +93,15 @@ public class EnemyInstance : HonkInstance
                     hitEffect.SendEvent("OnPlay");
             }
         }
-        catch
+    }
+
+    public override void Die()
+    {
+        base.Die();
+
+        if (honkObject)
         {
-            Debug.Log("Enemy hit Effect was null");
+            GameObject.Destroy(honkObject.gameObject);
         }
     }
 

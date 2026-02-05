@@ -265,18 +265,33 @@
 // Ver 0.1.26: 06/12/2025: Thomas Rozon
 // + Changed isLerp to isDropped
 //
-// Ver 0.1.27: 26/01/2026: Michael Vogl
+// Ver 0.1.27: 16/01/2026: Daniel Azevedo
+// + Commented out slot B and added a way to zoom camera on controller
+//
+// Ver. 0.1.28: 26/01/2026: Samuel Hogan
+// + Added OnThrowItem() functionality
+//
+// Ver 0.1.29: 26/01/2026: Michael Vogl
 // + Made the PlayerObject a singleton so that it can be used to run coroutines for weapons
 //
-// Ver 0.1.28: 02/02/2026: Michael Vogl
+// Ver 0.1.30: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
+//
+// Ver 0.1.31: 01/02/2026: Daniel Azevedo
+// + Added skip for cinematic camera 
+// + Fixed bug where player rotation was being done twice
+//
+// Ver 0.1.32: 02/02/2026: Michael Vogl
 // + Added variables to store whether or not the fire button was held
 // + Weapons now drain by real stamina cost
-
 using EditorStyles;
+using Unity.AppUI.Core;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.VFX;
@@ -355,7 +370,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Every x seconds HPRegen function is called
     private const float TimeToRegenHp = 10.0f;
     private const float TimeToRegenStamina = 0.75f;
-    private const float TimeAttackCooldown = 0.5f;
+    private const float TimeAttackCooldown = 0.2f;
 
     private float hpRegenTimer = TimeToRegenHp;
     private float staminaRegenTimer = TimeToRegenStamina;
@@ -378,17 +393,23 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     private float speedPercentage = 1.0f;
 
-
     ///                 Variables - UI                  ///
     [HideInInspector] public GameUIController playerUI;
     [HideInInspector] public InteractionUIController InteractionUI;
     [HideInInspector] public TutorialUI tutorialUI;
+
 
     ///                 Variables - Camera              ///
     [HideInInspector] public CameraController myCameraController;
 
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
+
+    ///                 Variables - Animation           ///
+    // Ver 0.1.28
+    Animator myAnimator;
+    const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -397,6 +418,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+        //get animator and init Animator manager Ver 0.1.28
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+        }
 
         //Find VFX connectors
 
@@ -469,7 +495,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Update();
         honkEntity.playerClass.Update();
-
+        CheckUpperBodyAnimation();
+        CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
@@ -504,6 +531,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
+
     }
 
     public override void LateUpdate()
@@ -633,9 +661,13 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             movementInput = Vector2.zero;
             return;
         }
+
         movementInput = context.ReadValue<Vector2>();
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
@@ -673,7 +705,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
-                attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+                //Removed Attackspeed stat for now
+                attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
                 DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
@@ -690,60 +723,62 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             playerUI.OnSlotA(context);
         }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
 
         if (!playerUI)
             return;
-      
+
         playerUI.OnSlotA(context);
     }
 
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
+        //TO BE REMOVED 
 
-        //If button isn't currently being clicked due to late update but function got called
-        if (context.phase != InputActionPhase.Started)
-            return;
 
-        //Prevent the player from attacking while the inventory is open
-        if (playerUI?.IsInventoryOpen == true)
-            return;
+        ////If button isn't currently being clicked due to late update but function got called
+        //if (context.phase != InputActionPhase.Started)
+        //    return;
 
-        //Prevent a null item slot from being used
-        if (honkEntity.playerInventory.slotB == null)
-            return;
+        ////Prevent the player from attacking while the inventory is open
+        //if (playerUI?.IsInventoryOpen == true)
+        //    return;
 
-        //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotB.StoredItem()?.honkObject == null)
-            return;
+        ////Prevent a null item slot from being used
+        //if (honkEntity.playerInventory.slotB == null)
+        //    return;
 
-        switch (honkEntity.playerInventory.slotB.StoredItem().itemType)
-        {
-            case ItemsGeneric.EItemType.Weapon:
-                (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
-                //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
-                staminaRegenTimer = TimeToRegenStamina;
+        ////Prevent an item that has no honk object from being used
+        //if (honkEntity.playerInventory.slotB.StoredItem()?.honkObject == null)
+        //    return;
 
-                attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina(10);  //Replace 10 with weapon stamina
-                break;
-            case ItemsGeneric.EItemType.Consumable:
-                (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
-                break;
-            case ItemsGeneric.EItemType.Generic:
-                honkEntity.playerInventory.slotB.StoredItem().Use();
-                break;
-            case ItemsGeneric.EItemType.None:
-                break;
-        }
+        //switch (honkEntity.playerInventory.slotB.StoredItem().itemType)
+        //{
+        //    case ItemsGeneric.EItemType.Weapon:
+        //        (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
+        //        //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
+        //        staminaRegenTimer = TimeToRegenStamina;
 
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+        //        attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+        //        DrainStamina(10);  //Replace 10 with weapon stamina
+        //        break;
+        //    case ItemsGeneric.EItemType.Consumable:
+        //        (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
+        //        break;
+        //    case ItemsGeneric.EItemType.Generic:
+        //        honkEntity.playerInventory.slotB.StoredItem().Use();
+        //        break;
+        //    case ItemsGeneric.EItemType.None:
+        //        break;
+        //}
 
-        if (!playerUI)
-            return;
+        //GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
-        playerUI.OnSlotB(context);
+        //if (!playerUI)
+        //    return;
+
+        //playerUI.OnSlotB(context);
     }
 
     public void OnAbility(InputAction.CallbackContext context)
@@ -758,15 +793,30 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             honkEntity.playerClass.UseAbility();
         }
-        GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton())
+        if (!context.ReadValueAsButton() || playerUI?.IsInventoryOpen == true)
             return;
-
-        Debug.Log("Throw Item");
+        if (context.performed)
+        {
+            InventorySlot slotA = honkEntity.playerInventory.slotA;
+            if (slotA.StoredItem() != null)
+            {
+                if (slotA.isOccupied())
+                {
+                    slotA.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                }
+                slotA.RemoveItem(true);
+                playerUI?.BuildAbilitySlots();
+            }
+            Debug.Log("Throw Item");
+        }
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
@@ -781,7 +831,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -803,14 +853,27 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             return;
         }
-        if (myCameraController == null)
+        if (context.performed)
         {
-            Debug.Log("Camera was null, not anymore");
-            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-        }
+            if (myCameraController == null)
+            {
+                Debug.Log("Camera was null, not anymore");
+                myCameraController = GameObject.FindFirstObjectByType<CameraController>();
+            }
+            if (myCameraController != null)
+            {
+                if (controllerType == ControllerType.KeyboardMouse)
+                {
+                    myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+                }
+                else if (controllerType == ControllerType.Controller)
+                {
+                    myCameraController.ControllerZoomCamera();
+                }
+            }
 
-        if (myCameraController != null)
-            myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
+            GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
+        }
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
@@ -830,32 +893,49 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (controllerType == ControllerType.Controller)
+            if (myCameraController != null)
             {
-                myCameraController.RotateAxisY(context.ReadValue<float>());
-            }
-            else
-            {
-                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                if (controllerType == ControllerType.Controller)
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<float>());
+                }
+                else
+                {
+                    myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                }
+
+                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
             }
         }
+
+        //Saw this was here twice, left it in, in case its here for a reason
         if (myCameraController == null)
         {
             Debug.Log("Camera was null, not anymore");
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
-
-        if (myCameraController != null)
-        {
-            myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
-            GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
-        }
-
     }
 
     public void OnAim(InputAction.CallbackContext context)
     {
         controllerAim = context.ReadValue<Vector2>();
+    }
+
+
+    public void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context)
+    {
+#if UNITY_EDITOR
+        Debug.Log("DevBuffAdded");
+        StatList.StatBuffs huuuugeHp = new StatList.StatBuffs();
+        huuuugeHp.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+        huuuugeHp.buffList.Add(StatList.EStats.HealthMax, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.Health, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.StaminaMax, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.Stamina, 10000000);
+        huuuugeHp.buffList.Add(StatList.EStats.AttackSpeed, 100);
+        huuuugeHp.buffList.Add(StatList.EStats.AttackDamage, 1000000);
+        honkEntity.AddBuff(huuuugeHp);
+#endif
     }
 
     public void DisableControls()
@@ -1008,6 +1088,16 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             {
                 connect.UpdatePos(this);
             }
+        }
+    }
+
+    private void SetCameraFollowPlayer()
+    {
+        if (myCameraController != null &&
+            myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
+        {
+            myCameraController.SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer, this.transform);
+            GameManager.Instance.playCameraAnimation = false;
         }
     }
 
@@ -1231,7 +1321,53 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.entityStats.stamina = Mathf.Clamp(honkEntity.entityStats.stamina + (int)staminaRegen, 0, honkEntity.entityStats.staminaMax);
         }
     }
-
+    void CheckUpperBodyAnimation() 
+    {
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
+    void CheckLowerBodyAnimation()
+    {
+        CheckMovementAnimations(LOWER_BODY_LAYER);
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        //TODO this is not correct for our current movement system, needs the models forward
+        if (moveVector.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVector.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVector.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVector.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
+    }
+    void DefaultAnimation(int layer)
+    {
+        if (layer == UPPER_BODY_LAYER)
+        {
+            CheckUpperBodyAnimation();
+        }
+        else
+        {
+            CheckLowerBodyAnimation();
+        }
+    }
+    public Animator GetAnimator()
+    {
+        return myAnimator;
+    }
 
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////
@@ -1273,7 +1409,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
             EditorGUILayout.Space();
 
-            
+
 
             if (PrefabUtility.GetPrefabInstanceStatus(target) == PrefabInstanceStatus.NotAPrefab && PrefabUtility.GetPrefabAssetType(target) == PrefabAssetType.Regular)
             {

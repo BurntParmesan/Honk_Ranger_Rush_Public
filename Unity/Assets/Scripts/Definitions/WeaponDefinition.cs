@@ -1,4 +1,5 @@
 using ItemsGeneric;
+using Newtonsoft.Json;
 using UnityEngine;
 
 // File Created: 22/09/2025
@@ -36,20 +37,34 @@ using UnityEngine;
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
 //
-// Ver. 0.09: 01/26/2026: Michael Vogl
+// Ver 0.09: 20/01/2026: Felix Turgeon
+// +Made class serializable
+//
+// Ver 0.10: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
+//
+// Ver. 0.10: 01/26/2026: Michael Vogl
 // +Added OverrideWeaponBehaviour()
 // +Added virtual void Fire()
 // +Rearranged editor configuration headers
 // +Added projectileFiringRange
 // +Changed firingAngle to projectileFiringAngle
+//
+// Ver. 0.11: 29/01/2026: Filipe Botelho
+// +Added AnimatorOverrideController
+
+[System.Serializable]
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
+
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides
     public override EItemType itemType => EItemType.Weapon;
 
     [Header("Weapon Configuration")]
+    public AnimatorOverrideController AnimatorOverride;         //Weapon Animation
     public EWeaponType weaponType;                              //Defines the type of weapon (direct, swing, ranged)
     public Vector3 weaponRange;                                 //Scalar for the range of the weapon
     public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon
@@ -71,7 +86,7 @@ public class WeaponDefinition : ItemDefinition
     public GameObject? projectilePrefab;                        //Prefab used by this weapon if it's ranged
     public GameObject? projectileFireParticle;                  //Prefab instantiated at the firing point for particles
     public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
-    public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0° being the horizon
+    public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0ï¿½ being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
 
     [Header("Flags")]

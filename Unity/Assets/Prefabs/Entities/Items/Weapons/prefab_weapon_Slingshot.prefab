@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6204394648816645746}
   m_Layer: 0
   m_Name: prefab_weapon_Slingshot
-  m_TagString: Untagged
+  m_TagString: Weapon
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -48,6 +48,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 1ba6f6c331b5b794abef87d54e738ec4, type: 2}
   myAnimator: {fileID: 0}
+  firePosition: {fileID: 0}
+  alpha: 0.5
+  gizmosEnabled: 1
 --- !u!65 &6204394648816645746
 BoxCollider:
   m_ObjectHideFlags: 0

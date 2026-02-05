@@ -51,6 +51,9 @@ using System.Linq;
 
 // 28/11/2025: Patrick McLaren
 // + Added credits button and the ability to show them
+
+// 20/01/2026: Felix Turgeon
+// + Added continue button to load a save file if one exists
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -63,6 +66,7 @@ public class MainMenu_Ui : MonoBehaviour
     private VisualElement credits;
 
     //Buttons
+    private Button continueButton;
     private Button playButton;
     private Button backButton;
     private Button optionsButton;
@@ -97,6 +101,13 @@ public class MainMenu_Ui : MonoBehaviour
         OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
 
         //Registering Buttons
+        continueButton = mainMenuDoc.rootVisualElement.Q("Continue__button") as Button;
+        continueButton.RegisterCallback<ClickEvent>(LoadGame);
+
+        if (GameManager.Instance.CanPlayerResumeGame())
+        {
+            continueButton.SetEnabled(true);
+        }
 
         playButton = mainMenuDoc.rootVisualElement.Q("Play__button") as Button;
         playButton.RegisterCallback<ClickEvent>(OpenClassSelector);
@@ -142,6 +153,10 @@ public class MainMenu_Ui : MonoBehaviour
     //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
     private void AddAnimations()
     {
+        initialState.Add(continueButton, "continueButtonOnScreen");
+        animatedState.Add(continueButton, "continueButtonOffScreen");
+        visualElements.Add(continueButton);
+
         //Play button animations
         initialState.Add(playButton, "playButtonOnScreen");
         animatedState.Add(playButton, "playButtonOffScreen");
@@ -250,32 +265,38 @@ public class MainMenu_Ui : MonoBehaviour
     private void Class1Select(ClickEvent evt) // Scene transition
     {
         GameManager.Instance.currentPlayerClass = DashPreset;
-        SceneTransition();
+        SceneTransition(false, true);
     }
     private void Class2Select(ClickEvent evt) // Scene transition
     {
         GameManager.Instance.currentPlayerClass = ShieldPreset;
-        SceneTransition();
+        SceneTransition(false, true);
     }
     private void Class3Select(ClickEvent evt) // Scene transition
     {
         GameManager.Instance.currentPlayerClass = StealthPreset;
-        SceneTransition();
+        SceneTransition(false, true);
     }
     private void Class4Select(ClickEvent evt) // Scene transition
     {
         GameManager.Instance.currentPlayerClass = ParryPreset;
-        SceneTransition();
+        SceneTransition(false, true);
+    }
+    private void LoadGame(ClickEvent evt)
+    {
+        SceneTransition(true);
     }
     private void ShowOptionsPanel(ClickEvent evt)
     {
         OptionsMenuController.SetActive(true);
     }
-    private void SceneTransition()
+    private void SceneTransition(bool loadSavedData = false, bool createNewSave = false)
     {
-        //SceneManager.LoadScene("PrototypeScene", LoadSceneMode.Single);
-
-        GameManager.Instance.LoadScene(HonkScenes.Game,true);
+        if (createNewSave)
+        {
+            SaveManager.Instance?.ResetSaveFile();
+        }
+        GameManager.Instance.LoadScene(HonkScenes.Game,true, loadSavedData);
     }
 
     private void ShowCredits(ClickEvent evt)

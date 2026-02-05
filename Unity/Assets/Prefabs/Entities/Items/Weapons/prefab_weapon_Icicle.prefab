@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3328884582921457463}
   m_Layer: 0
   m_Name: prefab_weapon_Icicle
-  m_TagString: Untagged
+  m_TagString: Weapon
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -48,6 +48,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 70f022d44e32c9e45a2e22ea42b1bcf2, type: 2}
   myAnimator: {fileID: 0}
+  firePosition: {fileID: 0}
+  alpha: 0.5
+  gizmosEnabled: 1
 --- !u!65 &3328884582921457463
 BoxCollider:
   m_ObjectHideFlags: 0

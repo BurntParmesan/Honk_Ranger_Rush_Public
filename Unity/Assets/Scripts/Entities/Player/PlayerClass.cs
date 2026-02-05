@@ -285,7 +285,7 @@ public class StealthClass : PlayerClass
     {
         Debug.Log("Use Stealth Ability");
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
-        GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
+        EnemyManager.Instance.ResetAggression(150, 5.0f);
     }
     public override void EndAbility()
     {
