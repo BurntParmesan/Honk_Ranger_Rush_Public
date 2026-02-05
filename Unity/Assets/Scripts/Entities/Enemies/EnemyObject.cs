@@ -129,7 +129,8 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
-        healthBarComponent.SetHealthBarVisible(false);
+        if (healthBarComponent != null)
+            healthBarComponent.SetHealthBarVisible(false);
     }
     public override void Update()
     {

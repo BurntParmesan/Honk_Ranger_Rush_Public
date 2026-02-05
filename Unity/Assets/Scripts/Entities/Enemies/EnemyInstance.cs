@@ -32,6 +32,7 @@
 // + Added Die method
 
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
@@ -39,6 +40,8 @@ using UnityEngine.VFX;
 
 public class EnemyInstance : HonkInstance
 {
+    private bool hasSetHealthBar = false;
+
     ///                 Base Class Overrides            ///
     //Automatically cast myDefinition as an EnemyDefinition
     public new EnemyDefinition myDefinition
@@ -125,19 +128,18 @@ public class EnemyInstance : HonkInstance
     {
         base.Die();
 
-        private bool hasSetHealthBar = false;
         if (honkObject)
         {
             GameObject.Destroy(honkObject.gameObject);
         }
     }
+    
 
     ///                 Additional Enemy Data           ///
     public Vector3 HomeLocation         { get; set; }
     public int AggressionMeter          { get; set; }
     public float AggressionMeterIncreaseRate      { get; set; }
     public float AggressionMeterDecreaseRate      { get; set; }
-
     private void ApplyDifficultyModifiers()
     {
         entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "HealthMax"));
