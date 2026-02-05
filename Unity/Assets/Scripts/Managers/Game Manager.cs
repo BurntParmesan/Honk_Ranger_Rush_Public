@@ -190,6 +190,9 @@ using System;
 
 // Ver 0.1.10: 03/02/2026: Felix Turgeon
 // +made available biome list public
+
+// Ver 0.1.11: 05/02/2026: Felix Turgeon
+// +added call to OnSceneLoaded when game manager is injected
 public enum EGameState
 {
     None,
@@ -330,6 +333,7 @@ public class GameManager : MonoBehaviour, ISavable
                 loadOverworldOnSceneLoaded = true;
 
                 SetGameState(EGameState.GameInactive);
+                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
