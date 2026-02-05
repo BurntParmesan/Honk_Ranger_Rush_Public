@@ -202,6 +202,7 @@ public class GameManager : MonoBehaviour, ISavable
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
     public ComicCutsceneManager comicManager { get; private set; }
+    public GraphicsManager graphicsManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassDefinition currentPlayerClass;
 
@@ -296,6 +297,7 @@ public class GameManager : MonoBehaviour, ISavable
 
         audioManager = GetComponent<AudioManager>();
         comicManager = GetComponent<ComicCutsceneManager>();
+        graphicsManager = GetComponent<GraphicsManager>();
         //Create the loading screen if it doesn't exist
         if (LoadingScreen == null)
         {
