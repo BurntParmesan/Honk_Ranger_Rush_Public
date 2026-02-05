@@ -350,7 +350,7 @@ namespace StatList
             int startStaggerResistance = PlayerDefaultStats.baseStaggerResistance,
             int startStaggerResistanceMax = PlayerDefaultStats.baseStaggerResistanceMax,
             float startStaggerImmunityTimeMax = PlayerDefaultStats.baseStaggerImmunityTimeMax,
-            bool startCanStagger = PlayerDefaultStats.baseCanStagger
+            bool startCanStagger = PlayerDefaultStats.baseCanStagger,
             int startLevel = PlayerDefaultStats.baseLevel,
             int startXP = PlayerDefaultStats.baseXP,
             int startXPMax = PlayerDefaultStats.baseXPMax
@@ -403,8 +403,8 @@ namespace StatList
             staggerImmunityTimeMax = source.staggerImmunityTimeMax;
             canStagger = source.canStagger;
             level = source.level;
-            experiencePoints = source.startXP;
-            experiencePointsMax = source.startXPMax;
+            experiencePoints = source.experiencePoints;
+            experiencePointsMax = source.experiencePointsMax;
             activeAttacks = new List<DamageData>();
         }
         [JsonConstructor]

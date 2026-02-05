@@ -255,7 +255,7 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     public void ReceiveXP(int amount)
     {
-        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax)
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax!=0)
         {
             //TODO this needs testing can't brain rn :(
             do
