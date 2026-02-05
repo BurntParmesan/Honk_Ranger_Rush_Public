@@ -100,7 +100,8 @@ public class CameraController : MonoBehaviour
     [SerializeField] float rotationSpeed;
     [SerializeField] float rotationDamping;
 
-    private Transform CameraRig;
+    public Transform CameraRig { get { return cameraRig; } }
+    private Transform cameraRig;
     private Transform GimbalArm;
     public Camera MyCamera { get { return myCamera; } }
     private Camera myCamera;
@@ -123,7 +124,7 @@ public class CameraController : MonoBehaviour
         transparentObjects = new List<GameObject>();
         visibleTrees = new List<GameObject>();
 
-        CameraRig = this.transform;
+        cameraRig = this.transform;
         GimbalArm = this.transform.GetChild(0);
 
         pathCurretIndex = pathStartingIndex;
@@ -506,5 +507,29 @@ public class CameraController : MonoBehaviour
             LookAtPlayer();
             GameManager.Instance.playCameraAnimation = false;
         }
+    }
+
+    public float GetWorldRotation(bool radians = false)
+    {
+        //switch (cameraMode)
+        //{
+        //    case ECameraControllerMode.FollowPlayer:
+        //        {
+                    float returnValue = cameraRig.transform.rotation.eulerAngles.y;
+                    if(radians)
+                    {
+                        returnValue *= Mathf.Deg2Rad;
+                    }
+                    return returnValue;
+        //        }
+        //    default:
+        //        int what = 1;
+        //        what++;
+        //        break;
+
+        //}
+
+
+        return 0.0f;
     }
 }
