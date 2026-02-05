@@ -41,8 +41,11 @@
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
 //
-// Ver 0.05: 05/11/2025: Thomas Rozon
+// Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
+
+// Ver 0.07: 05/02/2026: Aimee Shields
+// ++Added reference to event manager to be able to send custom events
 
 using InstanceTools;
 using UnityEngine;
@@ -53,6 +56,8 @@ public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
     public GameObject damageNumber;
+
+    HonkEventManager honkEventManager;
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
@@ -90,6 +95,9 @@ public class EnemyObject : HonkObject
         {
             script.Init(damage);
         }
+
+        //test event, leaving in as example.
+        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -99,6 +107,7 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
+        honkEventManager = GameObject.FindFirstObjectByType<GameManager>().HonkEventManager;
     }
     public override void LateUpdate()
     {

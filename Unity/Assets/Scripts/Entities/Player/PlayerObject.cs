@@ -280,6 +280,21 @@ using UnityEngine.VFX;
 using static UnityEngine.UI.GridLayoutGroup;
 public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 {
+
+    ////EVENT TESTING
+    HonkEventManager honkEventManager;
+    //public void RegisterListenerTest()
+    //{
+    //    honkEventManager.testEvent.AddListener(TestEventResponse);
+    //    Debug.Log("Listener Added: Player Object");
+    //}
+
+    //public void TestEventResponse()
+    //{
+    //    Debug.Log("Event test success!");
+    //}
+
+
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
@@ -450,8 +465,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
 
-        // Generate task list
-        //instance.taskList.GenerateAllTasks();
+        // EVENT TEST DELETE LATER
+        honkEventManager = GameObject.FindFirstObjectByType<GameManager>().HonkEventManager;
+        //honkEventManager.testEvent.Invoke(HonkEventType.GameEvent, "Player", this, honkEntity);
+
+
     }
 
     ///////////////////////////////////////////////////////

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
 using static HonkEvent;
@@ -9,26 +10,59 @@ using static HonkEvent;
 // A short description of the script's purpose and features
 // 
 //
-// Ver. 0.01: DD/MM/YYYY: AuthorName
-// +Features present in the initial version are listed here.
+// Ver. 0.01: 05/02/2026: Aimee Shields
+// + Includes basic manager structure
+// + Has HonkEvent and EnemyHonkEvent derivative classes.
 //
+public enum HonkEventType
+{
+    GameEvent,
+    InputEvent,
+    EnemyDeathEvent
+}
 
 
 public class HonkEventManager : MonoBehaviour
 {
     private Queue<HonkEvent> eventQueue;
-
+    //UnityEvent
+    //Events TEST
+    public HonkEvent testEvent;
+    public EnemyHonkEvent enemyHitEvent;
+    PlayerObject playerObj;
+    PlayerInstance playerInst;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        testEvent.AddListener(Test);
+        enemyHitEvent.AddListener(EnemyHit);
+        playerObj = GameManager.Instance.GetPlayer;
+        playerInst = GameManager.Instance.PlayerInstance;
+    }
+
+    void Test(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    {
+        Debug.Log("EventManager Test Log");
+        Debug.Log("Type is " + type);
+        Debug.Log("name is " + name);
+        Debug.Log("Object is " + obj);
+        Debug.Log("Object is " + entity);
+    }
+
+    void EnemyHit(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    {
+        Debug.Log("EnemyHit Test Log");
+        Debug.Log("Type is " + type);
+        Debug.Log("name is " + name);
+        Debug.Log("Object is " + obj);
+        Debug.Log("Object is " + entity);
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        //ProcessEvents();
     }
 
     public void AddEvent(HonkEvent newEvent)
@@ -46,7 +80,6 @@ public class HonkEventManager : MonoBehaviour
         while (eventQueue.Count > 0)
         {
             HonkEvent thisEvent = eventQueue.Dequeue();
-
             HonkEventType type = thisEvent.Type;
 
         }
@@ -58,32 +91,30 @@ public class HonkEventManager : MonoBehaviour
 //Base event class
 
 [System.Serializable]
-public class HonkEvent : UnityEvent
+public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, HonkEntity>
 {
-    public enum HonkEventType
-    {
-        GameEvent,
-        InputEvent,
-        EnemyDeathEvent
-    }
 
     //Properties
     HonkEventType eventType;
     string subjectName;
-    GameObject subjectObject = null;
+    HonkObject subjectObject = null;
+    HonkEntity subjecyEntity = null;
     string message;
 
     //Getters
     public HonkEventType Type { get { return eventType; } }
     public string SubjectName { get { return subjectName; } }
-    public GameObject SubjectObject { get { return subjectObject; } }
+    public HonkObject SubjectObject { get { return subjectObject; } }
+
+    public HonkEntity SubjectEntity { get { return subjecyEntity; } }
     public string Message { get { return message; } }
 
-    public virtual void InitHonkEvent(HonkEventType type, string name, GameObject obj = null)
+    public virtual void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null, HonkEntity entity = null)
     {
         eventType = type;
         subjectName = name;
         subjectObject = obj;
+        subjecyEntity = entity;
         message = string.Empty; 
     }
     public virtual void setMessage(string newMessage)
@@ -95,14 +126,27 @@ public class HonkEvent : UnityEvent
 // Derived class
 // Delivers enemy information
 public class EnemyHonkEvent : HonkEvent 
-{ 
-    // TODO add enemy information to init function
-    public override void InitHonkEvent(HonkEventType type, string name, GameObject obj = null)
-    {
-        base.InitHonkEvent (type, name, obj);
-    }
+{
+    // Enemy Specific Data
+    EnemyInstance eventEnemyInstace;
+    EnemyObject eventEnemyObject;
 
-    
+    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null, HonkEntity entity = null)
+    {
+        base.InitHonkEvent (type, name, obj, entity);
+
+        if (SubjectEntity == null) 
+        {
+            Debug.Log("Enemy instance in event is null!");
+        }
+        eventEnemyInstace = entity as EnemyInstance;
+
+        if (obj == null)
+        {
+            Debug.Log("Enemy instance in event is null!");
+        }
+        eventEnemyObject = obj as EnemyObject;
+    }
 }
 
 

@@ -133,7 +133,6 @@ public class PlayerInstance : HonkInstance, ISavable
         InitTaskList();
     }
 
-
     //Initialize the inventory
     [System.Serializable]
     public struct PlayerInventory

@@ -180,6 +180,9 @@ using SavingInterfaces;
 
 // Ver 0.35: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
+
+// Ver 0.36: 05/02/2026: Aimee Shields
+// +Added event manager as member of game manager
 public enum EGameState
 {
     None,
@@ -238,6 +241,9 @@ public class GameManager : MonoBehaviour, ISavable
     public DifficultyManager DifficultyManager { get; private set; }
     public List<DifficultyDefinitionScriptableObject> Difficulties;
 
+    //HonkEvent Manager
+    public HonkEventManager HonkEventManager { get; private set; }
+
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
@@ -270,6 +276,9 @@ public class GameManager : MonoBehaviour, ISavable
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
+
+        //Event Manager init
+        HonkEventManager = GetComponent<HonkEventManager>();
 
         gameSettings.SetBrightness(gameSettings.Brightness);
 
