@@ -72,11 +72,11 @@ public class EnemyInstance : HonkInstance
         damage *= newAttack.attackDamage;
         if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
         {
-            honkObject.ReceiveDamage((int)damage, 3.0f);
+            honkObject.SpawnDamageNumbers((int)damage, 3.0f);
         }
         else
         {
-            honkObject.ReceiveDamage((int)damage);
+            honkObject.SpawnDamageNumbers((int)damage);
         }
 
         // spawn in the hit particles

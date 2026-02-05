@@ -94,11 +94,11 @@ public class EnemyObject : HonkObject
         
     }
 
-    public void ReceiveDamage(int damage, float yValue = 2.0f)
+    public void SpawnDamageNumbers(int damage, float yValue = 2.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-
-        Vector3 offset = transform.position;
+        Transform boneHead = transform.Find("OverheadVFXTransform");
+        Vector3 offset = boneHead.position;
         offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
