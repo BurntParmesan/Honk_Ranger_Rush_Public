@@ -2,6 +2,8 @@
 // Author: Felix Turgeon
 // A manager that holds a reference to all IdentifiableScriptableObjects in the game. Used primarily by the save manager
 //
+// Ver 0.1.0: 05/02/2026: Felix Turgeon
+// +fixed null check in TryGetObjectFromPool
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -83,18 +85,30 @@ public class GameResourceManager : MonoBehaviour
             {
                 ObjectPool.Add(Prefab, new List<GameObject>());
             }
+            else
+            {
+                //check pool for null entries
+
+                var objList = ObjectPool[Prefab];
+                for(int i = objList.Count() - 1; i >= 0; i--)
+                {
+                    if(objList[i] is null)
+                    {
+                        objList.RemoveAt(i);
+                    }
+                }
+            }
 
             var list = ObjectPool[Prefab];
-            var results = list.Where(x => x.activeInHierarchy);
+            var results = list.Where(x => x!= null && x.activeInHierarchy == false);
             if (results.Any())
             {
                 //get er, and return
-                if(results.First() != null)
+                if (results.First() != null)
                 {
-
+                    pooledObject = results.First();
+                    return true;
                 }
-                pooledObject = results.First();
-                return true;
             }
             else
             {
@@ -105,10 +119,11 @@ public class GameResourceManager : MonoBehaviour
                 pooledObject = obj;
                 return true;
             }
+
         }
         catch (Exception ex)
         {
-            Debug.LogError(ex.ToString());
+            Debug.LogError(ex);
         }
         pooledObject = null;
         return false;
