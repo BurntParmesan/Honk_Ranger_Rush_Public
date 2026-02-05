@@ -22,6 +22,8 @@ public class ProgressionManager : MonoBehaviour
     public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }
 
+    public int enemyLevel { get; private set; }
+    public int enemyXP { get; private set; }
     private void OnEnable()
     {
         if (Instance != null && Instance != this)
@@ -30,7 +32,18 @@ public class ProgressionManager : MonoBehaviour
             return;
         }
         Instance = this;
-        ItemSpawner = new ItemSpawner(); 
+        ItemSpawner = new ItemSpawner();
+        enemyLevel = 1; //TODO can change based on difficulty
+        enemyXP = 10;
+    }
+    public void IncrementProgression()
+    {
+        IncrementItemProgression();
+        LevelUpEnemies();
+    }
+    public void ResetProgression()
+    { 
+        //TODO look into how the overworld map reset on death
     }
     public void IncrementItemProgression()
     {
@@ -77,5 +90,10 @@ public class ProgressionManager : MonoBehaviour
             }
         }
         return EItemRarity.Common;
+    }
+    public void LevelUpEnemies()
+    {
+        enemyLevel += 1;//TODO can change based on difficulty
+        enemyXP *= 2;
     }
 }
