@@ -249,6 +249,7 @@ public class PlayerInstance : HonkInstance, ISavable
             do
             {
                 amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
+                entityStats.experiencePoints = 0;
                 LevelUp();   
             } while (amount >= entityStats.experiencePointsMax);
             entityStats.experiencePoints = amount;
