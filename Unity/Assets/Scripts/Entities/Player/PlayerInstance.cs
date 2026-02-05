@@ -90,12 +90,19 @@
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 //
-// Ver 0.1.13: 04/02/2026: Filipe Botelho
+// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// +Added call to assign instance as owner of entity stats
+//
+// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// +added call to give player a health and  stamina consumable at creation
+//
+// Ver 0.1.15: 04/02/2026: Filipe Botelho
 // +added ReceiveXP and LevelUp to handle player level and xp
 
 using UnityEngine;
 using System;
 using SavingInterfaces;
+using System.Resources;
 using StatList;
 
 [System.Serializable]
@@ -105,6 +112,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
+
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -151,7 +159,10 @@ public class PlayerInstance : HonkInstance, ISavable
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotStamina.StoreItem(new ConsumableInstance(myDefinition.StamConsDef));
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth.StoreItem(new ConsumableInstance(myDefinition.HealthConsDef));
+
     }
 
     //Override the Die method in base class
@@ -220,6 +231,7 @@ public class PlayerInstance : HonkInstance, ISavable
         {
             Debug.LogError("Could not load EntityStats from save file, defaulting to base player stats");
             entityStats = new StatList.EntityStats();
+            entityStats.Owner = this;
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
         {

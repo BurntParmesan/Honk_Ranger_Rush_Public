@@ -17,7 +17,10 @@
 // Ver 0.0.4: 10/23/2025: Michael Vogl
 // -Initialized entity stats with a new EntityStats()
 
-// Ver 0.0.5: 04/02/2026: Filipe Botelho
+// Ver 0.0.5: 01/31/2026: Felix Turgeon
+// +Added call to set owner of entity stats
+
+// Ver 0.0.6: 04/02/2026: Filipe Botelho
 // +added LevelUp to adjust the entities level
 
 using PrimordialInterfaces;
@@ -38,6 +41,6 @@ public class HonkEntity : HonkCore, IStats, IHealth
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
     virtual public void Die()                               {                                               }
-    virtual public void Start()                             { entityStats = new EntityStats();              }
     virtual public void LevelUp(int amount=1)               { entityStats.level += amount;                  }
+    virtual public void Start()                             { entityStats = new EntityStats(); entityStats.Owner = this; }
 }

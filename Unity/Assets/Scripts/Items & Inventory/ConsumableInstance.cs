@@ -15,6 +15,9 @@ using UnityEngine;
 
 // Ver 0.0.4: 06/11/2025: Felix Turgeon
 // +Added ApplyDifficultyModifiers function to apply difficulty settings to consumable
+
+// Ver 0.0.5: 02/02/2026: Felix Turgeon
+// +Added support for stamina consumable
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
 {
@@ -61,10 +64,12 @@ public class ConsumableInstance : ItemInstance
             }
           
         }
+        HonkObject obj = internalTarget.GetComponent<HonkObject>();
+
         switch (consumableDefinition.consumableType)
         {
+
             case E_ConsumableType.Health:
-                HonkObject obj = internalTarget.GetComponent<HonkObject>();
                 if (obj != null)
                 {
                     obj.honkEntity.SetHealth(obj.honkEntity.GetHealth() + (int)(((float)consumableDefinition.consumableValue) * GetConsumableValueModifier()));
@@ -76,8 +81,15 @@ public class ConsumableInstance : ItemInstance
                 }
                 break;
             case E_ConsumableType.Stamina:
-                Debug.LogWarning("Stamina consumable used, but ConsumableInstance hasn't been configured for that yet!");
-
+                if (obj != null)
+                {
+                    obj.honkEntity.entityStats.stamina = Mathf.Clamp((obj.honkEntity.entityStats.stamina + (int)(((float)consumableDefinition.consumableValue) * GetConsumableValueModifier())),0, obj.honkEntity.entityStats.staminaMax);
+                    Debug.Log("Get staminaed " + obj.GetType().Name);
+                }
+                else
+                {
+                    Debug.Log("Not a HonkObject thing!!!" + internalTarget.GetType());
+                }
                 break;
             default:
                 Debug.LogError("Consumable used, but has no consumableType set in definition!");

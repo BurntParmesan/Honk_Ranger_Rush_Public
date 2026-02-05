@@ -17,22 +17,25 @@ MonoBehaviour:
   icon: {fileID: 0}
   prefab: {fileID: 2749265833281088949, guid: 45f92ccaf71f5a14198ce42797705b7b, type: 3}
   defaultStats:
-    _attackDamage: 0
+    _attackDamage: 100
     _attackExtraDamage: 0
-    _attackSpeed: 0
-    _attackCriticalHitChance: 0
-    _defence: 0
-    _health: 0
-    _healthMax: 0
+    _attackSpeed: 100
+    _attackCriticalHitChance: 30
+    _defence: 100
+    _health: 100
+    _healthMax: 100
     _healthExtra: 0
-    _healthRegenRate: 0
-    _movementSpeed: 0
-    _stamina: 0
-    _staminaMax: 0
-    _staminaRegenRate: 0
-    _level: 1
-    _experiencePoints: 10
-    _experiencePointsMax: 0
+    _healthRegenRate: 100
+    _movementSpeed: 100
+    _stamina: 100
+    _staminaMax: 100
+    _staminaRegenRate: 100
+    _knockbackResistance: 90
+    _startingStaggerResistance: 100
+    _staggerResistance: 100
+    _staggerResistanceMax: 100
+    _staggerImmunityTimeMax: 5
+    _canStagger: 0
     lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: a1afcb7a63edaea478e0d0882cbc1548, type: 2}

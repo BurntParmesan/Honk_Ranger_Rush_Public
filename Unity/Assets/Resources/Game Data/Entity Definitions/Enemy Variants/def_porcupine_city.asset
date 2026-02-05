@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_porcupine_city
   m_EditorClassIdentifier: 
-  ID: f70f0a25523933d47a75aa6bae2141dc
+  ID: d2e6b9786189ce64c99b6c26566bff49
   entityName: Porcupine
   icon: {fileID: 0}
   prefab: {fileID: 1419077743932993740, guid: 787afbdbab95d344192ee6b5c4f6eff5, type: 3}
@@ -30,9 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _level: 1
-    _experiencePoints: 10
-    _experiencePointsMax: 0
+    _knockbackResistance: 50
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 1
     lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}

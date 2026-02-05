@@ -30,9 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _level: 1
-    _experiencePoints: 10
-    _experiencePointsMax: 0
+    _knockbackResistance: 100
+    _startingStaggerResistance: 100
+    _staggerResistance: 100
+    _staggerResistanceMax: 100
+    _staggerImmunityTimeMax: 5
+    _canStagger: 0
     lastHitWasCrit: 0
   attacks: []
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
