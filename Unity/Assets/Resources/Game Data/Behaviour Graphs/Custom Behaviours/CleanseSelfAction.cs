@@ -10,6 +10,7 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEngine.VFX;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CleanseSelf", story: "Cleanses [Self]", category: "Action/Combat", id: "67f03fc81b77bf4a90070879963054bd")]
@@ -30,6 +31,8 @@ public partial class CleanseSelfAction : Action
         {
             self.GetComponent<MeshRenderer>().enabled = false;
             self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+            self.GetComponentInChildren<VisualEffect>().enabled = true;
+            self.GetComponent<BoxCollider>().enabled = false;
         }
 
         return Status.Success;
