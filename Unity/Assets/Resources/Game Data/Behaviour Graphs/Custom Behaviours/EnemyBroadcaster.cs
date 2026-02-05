@@ -19,10 +19,11 @@ public class EnemyBroadcaster : MonoBehaviour
     {
         HonkObject? hitEntity = null;
 
-        if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
+       if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
             if (hitEntity as PlayerObject || other.CompareTag("Player"))
             {
+                Debug.Log("enemy is activated");
                 gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
             }
         }
