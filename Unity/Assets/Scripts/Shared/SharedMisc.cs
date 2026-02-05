@@ -271,28 +271,28 @@ namespace StatList
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaRegenRate;
 
         //Stats
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackExtraDamage        { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }                      //The player's extra damage on top of base damage at runtime
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackSpeed              { get { return _attackSpeed; } set { _attackSpeed = value; } }                                  //Scalar for how fast the player's attacks happen
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackCriticalHitChance  { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }          //Chance out of 100 the player will score a critical hit
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int defence                  { get { return _defence; } set { _defence = value; } }                                          //The player's defense multiplier in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int health                   { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }  //The player's current health in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthMax                { get { return _healthMax; } set { _healthMax = value; } }                                      //The player's maximum health at runtime
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthExtra              { get { return _healthExtra; } set { _healthExtra = value; } }                                  //The player's extra health on top of base health at runtime
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthRegenRate          { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                          //How fast the player's health regenerates in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int movementSpeed            { get { return _movementSpeed; } set { _movementSpeed = value; } }                              //The player's speed multiplier in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackExtraDamage { get { return _attackExtraDamage; } set { _attackExtraDamage = value; } }                      //The player's extra damage on top of base damage at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackSpeed { get { return _attackSpeed; } set { _attackSpeed = value; } }                                  //Scalar for how fast the player's attacks happen
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackCriticalHitChance { get { return _attackCriticalHitChance; } set { _attackCriticalHitChance = value; } }          //Chance out of 100 the player will score a critical hit
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int defence { get { return _defence; } set { _defence = value; } }                                          //The player's defense multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int health { get { return _health; } set { _health = Mathf.Clamp(value, 0, healthMax + _healthExtra); } }  //The player's current health in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthMax { get { return _healthMax; } set { _healthMax = value; } }                                      //The player's maximum health at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthExtra { get { return _healthExtra; } set { _healthExtra = value; } }                                  //The player's extra health on top of base health at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int healthRegenRate { get { return _healthRegenRate; } set { _healthRegenRate = value; } }                          //How fast the player's health regenerates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int movementSpeed { get { return _movementSpeed; } set { _movementSpeed = value; } }                              //The player's speed multiplier in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int stamina { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaMax { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaRegenRate { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
         [Newtonsoft.Json.JsonIgnore] private const int healthRegenBase = 1;              //Value added to health after every x amount of seconds
         [Newtonsoft.Json.JsonIgnore] private const int staminaRegenBase = 20;            //Value added to Stamina after every x amount of seconds
 
-        [Newtonsoft.Json.JsonIgnore] public int ScalarDivider                            { get { return scalarDivider; } }
-        [Newtonsoft.Json.JsonIgnore] public int HealthRegenBase                          { get { return healthRegenBase; } }
-        [Newtonsoft.Json.JsonIgnore] public int StaminaRegenBase                         { get { return staminaRegenBase; } }
+        [Newtonsoft.Json.JsonIgnore] public int ScalarDivider { get { return scalarDivider; } }
+        [Newtonsoft.Json.JsonIgnore] public int HealthRegenBase { get { return healthRegenBase; } }
+        [Newtonsoft.Json.JsonIgnore] public int StaminaRegenBase { get { return staminaRegenBase; } }
 
         //Other variables for entities to keep track of
         [Newtonsoft.Json.JsonIgnore]
@@ -364,7 +364,7 @@ namespace StatList
                         }
 
                         //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+                        float calculatedDamage = (float)attackerAttack / (float)defenderDefence;
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
@@ -633,22 +633,22 @@ namespace HonkSettings
         [SerializeField] private bool autoAim;
 
         //Public getters and setters
-        [SerializeField] public Vector2 DisplayResolution                   { get { return displayResolution;       } set { displayResolution = value; settingsChanged = true;                                                          } }
-        [SerializeField] public EDisplayMode DisplayMode                    { get { return displayMode;             } set { displayMode = value; settingsChanged = true;                                                                } }
-        [SerializeField] public EColourBlindnessMode ColourBlindnessMode    { get { return colourBlindnessMode;     } set { colourBlindnessMode = value; settingsChanged = true;                                                        } }
-        [SerializeField] public LightShadows LightShadows                   { get { return lightShadows;            } set { lightShadows = value; settingsChanged = true; } }
-        [SerializeField] public float CameraFOV                             { get { return cameraFOV;               } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true;                                     } }
-        [SerializeField] public float CameraSensitivity                     { get { return cameraSensitivity;       } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
-        [SerializeField] public float VolumeMaster                          { get { return volumeMaster;            } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                      } }
-        [SerializeField] public float VolumeMusic                           { get { return volumeMusic;             } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                       } }
-        [SerializeField] public float VolumeSFX                             { get { return volumeSFX;               } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                         } }
-        [SerializeField] public float VolumeGameplay                        { get { return volumeGameplay;          } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true;                                    } }
-        [SerializeField] public float Brightness                            { get { return brightness;              } set { brightness = Mathf.Clamp(value, -0.9f, 2.0f); settingsChanged = true;                                       } }
-        [SerializeField] public bool HighContrastMode                       { get { return highContrastMode;        } set { highContrastMode = value; settingsChanged = true;                                                           } }
-        [SerializeField] public bool InventoryPausesGame                    { get { return inventoryPausesGame;     } set { inventoryPausesGame = value; settingsChanged = true;                                                        } }
-        [SerializeField] public bool AutoAttack                             { get { return autoAttack;              } set { autoAttack = value; settingsChanged = true;                                                                 } }
-        [SerializeField] public bool DisplayHealthBarNumbers                { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true;                                                    } }
-        [SerializeField] public bool AutoAim                                { get { return autoAim;                 } set { autoAim = value; settingsChanged = true;                                                                    } }
+        [SerializeField] public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
+        [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
+        [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField] public LightShadows LightShadows { get { return lightShadows; } set { lightShadows = value; settingsChanged = true; } }
+        [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
+        [SerializeField] public float CameraSensitivity { get { return cameraSensitivity; } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
+        [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeMusic { get { return volumeMusic; } set { volumeMusic = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeSFX { get { return volumeSFX; } set { volumeSFX = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float VolumeGameplay { get { return volumeGameplay; } set { volumeGameplay = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
+        [SerializeField] public float Brightness { get { return brightness; } set { brightness = Mathf.Clamp(value, -0.9f, 2.0f); settingsChanged = true; } }
+        [SerializeField] public bool HighContrastMode { get { return highContrastMode; } set { highContrastMode = value; settingsChanged = true; } }
+        [SerializeField] public bool InventoryPausesGame { get { return inventoryPausesGame; } set { inventoryPausesGame = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAttack { get { return autoAttack; } set { autoAttack = value; settingsChanged = true; } }
+        [SerializeField] public bool DisplayHealthBarNumbers { get { return displayHealthBarNumbers; } set { displayHealthBarNumbers = value; settingsChanged = true; } }
+        [SerializeField] public bool AutoAim { get { return autoAim; } set { autoAim = value; settingsChanged = true; } }
 
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public bool DisplayModeBool()
@@ -680,7 +680,7 @@ namespace HonkSettings
                 return;
 
             Light light = lightObject.GetComponent<Light>();
-            
+
             if (!light)
                 return;
 
@@ -690,12 +690,18 @@ namespace HonkSettings
             {
                 case LightShadows.None:
                     light.shadows = LightShadows.None;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.RemoveShadows();
                     break;
                 case LightShadows.Hard:
                     light.shadows = LightShadows.Hard;
+                    if (GameManager.Instance)
+                    GameManager.Instance.graphicsManager.AddShadows();
                     break;
                 case LightShadows.Soft:
                     light.shadows = LightShadows.Soft;
+                    if (GameManager.Instance)
+                    GameManager.Instance.graphicsManager.AddShadows();
                     break;
             }
         }

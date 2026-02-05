@@ -285,19 +285,18 @@ public class GameManager : MonoBehaviour, ISavable
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
+        //Get Managers
+        audioManager = GetComponent<AudioManager>();
+        comicManager = GetComponent<ComicCutsceneManager>();
+        graphicsManager = GetComponent<GraphicsManager>();
 
+        //Set Settings
         gameSettings.SetBrightness(gameSettings.Brightness);
         gameSettings.SetShadowsSettings(gameSettings.LightShadows);
         //shouldn't be paused, but you never know
         UnpauseGame();
 
-
         //Reset Tutorials
-
-
-        audioManager = GetComponent<AudioManager>();
-        comicManager = GetComponent<ComicCutsceneManager>();
-        graphicsManager = GetComponent<GraphicsManager>();
         //Create the loading screen if it doesn't exist
         if (LoadingScreen == null)
         {

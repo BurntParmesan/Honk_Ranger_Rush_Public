@@ -33,4 +33,21 @@ public class GraphicsManager : MonoBehaviour
     {
 
     }
+    public void AddShadows()
+    {
+        GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
+        foreach (GameObject go in gameObjects)
+        {
+
+            go.SetActive(true);
+        }
+    }
+    public void RemoveShadows()
+    {
+        GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
+        foreach (GameObject go in gameObjects)
+        {
+            go.SetActive(false);
+        }
+    }
 }
