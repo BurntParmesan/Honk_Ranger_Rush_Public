@@ -63,6 +63,8 @@ public class EnemyObject : HonkObject
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
+
+    private Vector3 VFXTransformPosition;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -91,14 +93,15 @@ public class EnemyObject : HonkObject
         }
 
         this.TryGetComponent<NavMeshAgent>(out navAgent);
+
+        VFXTransformPosition = transform.Find("OverheadVFXTransform").position;
         
     }
 
     public void SpawnDamageNumbers(int damage, float yValue = 2.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-        Transform boneHead = transform.Find("OverheadVFXTransform");
-        Vector3 offset = boneHead.position;
+        Vector3 offset = VFXTransformPosition;
         offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
