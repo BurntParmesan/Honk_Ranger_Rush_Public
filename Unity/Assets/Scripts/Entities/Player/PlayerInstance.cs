@@ -76,20 +76,30 @@
 // Ver 0.1.7: 06/11/2025: Thomas Rozon
 // + Removed AssignWeaponHolder
 
+// Ver 0.1.8: 08/11/2025: Felix Turgeon
+// +Updated ApplyDifficultyModifiers to apply to more stats
+// Ver 0.1.9: 24/11/2025: Michael Vogl
+// - Removed references to primary equipped and secondary equipped
+//
+// Ver 0.1.10: 19/01/2026: Felix Turgeon
+// +Expanded class to work with ISavable interface
+
+// Ver 0.1.11: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+//
+// Ver 0.1.12: 25/01/2026: Felix Turgeon
+// +Added proper error handling when loading data
 using UnityEngine;
 using System;
+using SavingInterfaces;
 
 [System.Serializable]
-public class PlayerInstance : HonkInstance
+public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
-    public PlayerClassScriptableObject classScript;
-
-    ///         Player Additional Hand Data             ///
-    public ItemInstance primaryEquipped;
-    public ItemInstance secondaryEquipped;
+    public PlayerClassDefinition classScript;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -110,12 +120,14 @@ public class PlayerInstance : HonkInstance
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassScriptableObject newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
-        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+            ApplyDifficultyModifiers();
     }
+
 
     //Initialize the inventory
     [System.Serializable]
@@ -161,14 +173,67 @@ public class PlayerInstance : HonkInstance
         else
             Debug.Log("Player hit Effect was null");
     }
+    private void ApplyDifficultyModifiers()
+    {
+        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
+        entityStats.health = entityStats.healthMax;
+        entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
+        entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
+        entityStats.attackSpeed = (int)(((float)entityStats.attackSpeed) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackSpeed"));
+        entityStats.attackCriticalHitChance = (int)(((float)entityStats.attackCriticalHitChance) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackCriticalHitChance"));
+        entityStats.defence = (int)(((float)entityStats.defence) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "Defence"));
+        entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthRegenRate"));
+        entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaMax"));
+        entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaRegenRate"));
 
-    ///                 Item/Hand Functions             ///
-    public void SetPrimaryEquipped(ItemInstance primary)
-    {
-        primaryEquipped = primary;
     }
-    public void SetSecondaryEquipped(ItemInstance secondary)
+
+    public void SaveAllData()
     {
-        secondaryEquipped = secondary;
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
+    }
+
+    public void LoadAllData()
+    {
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
+        {
+            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
+        }
+        else
+        {
+            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
+            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
+        {
+            entityStats = mystats;
+        }
+        else
+        {
+            Debug.LogError("Could not load EntityStats from save file, defaulting to base player stats");
+            entityStats = new StatList.EntityStats();
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
+        {
+            playerInventory = l_playerInventory;
+        }
+        else
+        {
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            InitInventory();
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out Inventory l_inventory))
+        {
+            inventory = l_inventory;
+        }
+        else
+        {
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            inventory = new Inventory();
+        }
+
     }
 }

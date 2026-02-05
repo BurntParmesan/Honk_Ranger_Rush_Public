@@ -1,4 +1,4 @@
-// File Created: 11/09/2025
+// File Created: 11/09/202
 // Author: Michael Vogl
 // A script representing an item which exists in the world
 //
@@ -38,15 +38,34 @@
 // +Added comments to mirror other instance structures
 // +Enabled nullable for this script
 
+// Ver. 0.0.10: 02/12/2025: Michael Vogl
+// +Added isDropped bool
+
+// Ver. 0.0.11: 02/12/2025: Thomas Rozon
+// + Added GroundEffect VisualEffect
+
+// Ver. 0.0.12: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+
+// Ver. 0.0.13: 21/01/2026: Felix Turegeon
+// +Added ItemInstanceJsonConverter 
+
+// Ver. 0.0.14: 22/01/2026: Felix Turegeon
+// +updated ItemInstanceJsonConverter to use GameResourceManager
 #nullable enable
-using UnityEngine;
 using ItemsGeneric;
+using Newtonsoft.Json;
+using System;
+using UnityEngine;
+using UnityEngine.VFX;
 using static PlayerObject;
 [System.Serializable]
+[JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class ItemInstance : HonkCore
 {
     ///                 Base Class Overrides            ///
     //Automatically cast myDefinition as an ItemDefinition
+    [JsonIgnore]
     public new ItemDefinition myDefinition
     {
         get => (ItemDefinition)base.myDefinition;
@@ -54,14 +73,16 @@ public class ItemInstance : HonkCore
     }
 
     //ItemObject to maintain parity with other instance types
+    [Newtonsoft.Json.JsonIgnore]
     public ItemObject? honkObject { get; set; } = null;
 
     ///                 Additional item Data            ///
-    public int itemDurability { get; protected set; }
+    [JsonIgnore] public int itemDurability { get; protected set; }
     public EItemType itemType { get; protected set; }
-    public GameObject? Owner;
+    [Newtonsoft.Json.JsonIgnore] public GameObject? Owner;
 
-    public int itemId;
+    [JsonIgnore] public int itemId;
+    [JsonIgnore] public bool isDropped;
  
     virtual public void Use(GameObject? target = null) 
     { 
@@ -81,8 +102,9 @@ public class ItemInstance : HonkCore
     public ItemInstance(ItemDefinition definition)
     {
         Init(definition);
-        this.itemId = Random.Range(0, 32768);
+        this.itemId = UnityEngine.Random.Range(0, 32768);
     }
+    //used for JSON deserialization
     public void SetOwner(GameObject owner)
     {
         Owner = owner;
@@ -99,7 +121,7 @@ public class ItemInstance : HonkCore
         };
     }
 
-    virtual public ItemObject Spawn()
+    virtual public ItemObject Spawn(bool dropped = true)
     {
         ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
 
@@ -108,6 +130,54 @@ public class ItemInstance : HonkCore
         newItemObject.honkEntity = this;
         this.honkObject = newItemObject;
 
+        isDropped = dropped;
+
         return newItemObject;
+    }
+    [Newtonsoft.Json.JsonIgnore]
+    public VisualEffect groundEffect;
+}
+
+public class ItemInstanceJsonConverter : JsonConverter
+{
+    public override bool CanConvert(Type objectType)
+    {
+        return objectType == typeof(ItemInstance);
+    }
+
+    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    {
+        if (reader.Value == null)
+        {
+            return null;
+        }
+        else
+        {
+            string value = reader.Value as string;
+            GameResourceManager.Instance.TryGetDefinitionByID(value, out ItemDefinition id);
+
+            if (id is WeaponDefinition)
+            {
+                return new WeaponInstance(id as WeaponDefinition);
+            }
+            else if (id is ConsumableDefinition)
+            {
+                return new ConsumableInstance(id as ConsumableDefinition);
+            }
+            else if (id is ItemDefinition)
+            {
+                return new ItemInstance(id);
+            }
+            else
+            {
+                throw new JsonSerializationException("Object is not of type ItemInstance");
+            }
+        }
+    }
+
+    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    {
+        var item = (ItemInstance)value;
+        writer.WriteValue(item.Definition.ID);
     }
 }

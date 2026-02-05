@@ -41,7 +41,7 @@
 // + Parry checking re-implemented in parry class Update function
 
 // Ver 0.0.11: 27/10/2025: Felix Turgeon
-// + Added starting weapon defined in PlayerClassScriptableObject
+// + Added starting weapon defined in PlayerClassDefinition
 
 // Ver 0.0.12: 01/11/2025: Felix Turgeon
 // + added call to parry effect controller in triggerParryAttack
@@ -51,14 +51,29 @@
 // + added on ability finish
 // + added shield code
 
-// Ver 0.0.13: 05/11/2025: Patrick McLaren
+// Ver 0.0.14: 05/11/2025: Patrick McLaren
 // + Sound Effects now play when ability is used.
 
-using UnityEngine;
+// Ver 0.0.15: 08/11/2025: Felix Turgeon
+// + Changed health boost to apply to max health instead of regular health// Ver 0.0.16: 26/11/2025: Michael Vogl
+// + Removed references to AttackID since it was never actually being used to check for duplicate attacks
+
+// Ver 0.0.16: 05/12/2025: Michael Vogl
+// + Added abilityActive bool for all Player Classes
+// + Replaced holidngShield with abilityActive
+// + Replaced isParryActive with abilityActive
+// + Stamina regen is now casted to floats during math as ints were being rounded to 0
+// + Stamina no longer regenerates when abilities are active
+// + Added a call to drain stamina in the Dash Class
+
+
+using AudioEnums;
 using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine;
+using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
 public abstract class PlayerClass
@@ -67,19 +82,21 @@ public abstract class PlayerClass
 
     public string className;
     public PlayerClassType classType;
-    public PlayerClassScriptableObject scriptableObject;
-    public PlayerClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public PlayerClassDefinition scriptableObject;
+    protected bool abilityActive;
+    public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
-        Init(scriptableClass, myPlayer);
+        //Init(scriptableClass, myPlayer);
     }
 
-    public void Init(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer)
+    public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
         scriptableObject = scriptableClass;
         player = myPlayer;
 
         if (scriptableClass != null)
         {
+            player.entityStats.healthMax += scriptableClass.healthBoost;
             player.entityStats.health += scriptableClass.healthBoost;
             player.entityStats.attackDamage += scriptableClass.attackBoost;
             player.entityStats.stamina += scriptableClass.staminaBoost;
@@ -100,6 +117,8 @@ public abstract class PlayerClass
     public abstract void UseAbility();
     public abstract void EndAbility();
 
+    public bool AbilityActive() { return abilityActive; }
+
     //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
     public abstract void Update();
     public abstract void FixedUpdate();
@@ -113,7 +132,7 @@ public class DashClass : PlayerClass
 
     private LayerMask dashIgnoreMask;
 
-    public DashClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public DashClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
@@ -152,7 +171,9 @@ public class DashClass : PlayerClass
             Debug.Log("Use Dash Ability");
             dashTimer = dashTimerCooldown;
 
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerDash);
+            player.honkObject.DrainStamina(20);
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
         }
     }
 
@@ -162,20 +183,18 @@ public class DashClass : PlayerClass
 
     public override void SpawnClassObject(PlayerObject player)
     {
-
     }
 }
 
 public class ShieldClass : PlayerClass
 {
-    public ShieldClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ShieldClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
         shieldPrefab = scriptableClass.ClassObjectPrefab;
     }
 
     //Class Specific 
-    private bool holdingShield;
     private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
 
     private Shield shield;
@@ -183,7 +202,7 @@ public class ShieldClass : PlayerClass
     private PlayerObject playerObject;
     public override void Update()
     {
-        if (holdingShield && playerObject != null)
+        if (abilityActive && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
@@ -206,7 +225,7 @@ public class ShieldClass : PlayerClass
                 {
                     foreach (DamageData removeMe in damageToRemove)
                     {
-                        player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                        player.entityStats.RemoveAttack(removeMe);
                     }
                 }
             }
@@ -219,13 +238,13 @@ public class ShieldClass : PlayerClass
     }
     public override void UseAbility()
     {
-        holdingShield = true;
+        abilityActive = true;
         shield.Enable();
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerShield);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
     }
     public override void EndAbility()
     {
-        holdingShield = false;
+        abilityActive = false;
         shield.Disable();
     }
 
@@ -249,7 +268,7 @@ public class ShieldClass : PlayerClass
 }
 public class StealthClass : PlayerClass
 {
-    public StealthClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public StealthClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
@@ -265,8 +284,8 @@ public class StealthClass : PlayerClass
     public override void UseAbility()
     {
         Debug.Log("Use Stealth Ability");
-        AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerStealth);
-        GameObject.FindFirstObjectByType<EnemyManager>().ResetAggression();
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
+        EnemyManager.Instance.ResetAggression(150, 5.0f);
     }
     public override void EndAbility()
     {
@@ -279,11 +298,10 @@ public class StealthClass : PlayerClass
 
 public class ParryClass : PlayerClass
 {
-    public ParryClass(PlayerClassScriptableObject scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
+    public ParryClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
     {
         Init(scriptableClass, myPlayer);
     }
-    public bool isParryActive = false;
     public bool canParry = false;
     float parryWindowLength = 0.25f;
     float parryTimer = 0.0f;
@@ -293,12 +311,12 @@ public class ParryClass : PlayerClass
     public float parryDamageModifier = 0.25f;
     public override void Update()
     {
-        if (isParryActive)
+        if (abilityActive)
         {
             parryTimer -= Time.deltaTime;
             if (parryTimer <= 0.0f)
             {
-                isParryActive = false;
+                abilityActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
             }
@@ -309,7 +327,6 @@ public class ParryClass : PlayerClass
                 {
                     foreach (DamageData attack in player.entityStats.activeAttacks)
                     {
-
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
                     }
@@ -318,11 +335,10 @@ public class ParryClass : PlayerClass
                     {
                         foreach (DamageData removeMe in damageToRemove)
                         {
-                            player.entityStats.activeAttacks.RemoveAll(x => x.attackID == removeMe.attackID);
+                            player.entityStats.RemoveAttack(removeMe);
                         }
                     }
                 }
-
             }
         }
         else
@@ -350,9 +366,9 @@ public class ParryClass : PlayerClass
         if (canParry)
         {
             canParry = false;
-            isParryActive = true;
+            abilityActive = true;
             parryTimer = parryWindowLength;
-            AudioManager.AudioInstance.PlaySoundEffect(AudioEnums.EAudioType.PlayerParry);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
     }
     public override void EndAbility()
@@ -375,7 +391,7 @@ public class ParryClass : PlayerClass
         data.attackOrigin.Owner.GetComponent<Rigidbody>().AddForce(playerForward * 200.0f);
         //send the attack back
         //do I need to switch the sources n stuff?
-        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data.CreateCopy());
+        data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data);
 
     }
 }

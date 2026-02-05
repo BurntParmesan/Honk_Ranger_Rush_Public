@@ -53,25 +53,48 @@
 //
 // Ver 0.11: 06/11/2025: Thomas Rozon
 // + Assigning weaponHolder to the Hands holder
-
+//
+// Ver 0.12: 26/11/2025: Michael Vogl
+// + Swapped "equiped" variables with renamed variables to align with refactor
+//
+// Ver 0.13: 04/12/2025: Thomas Rozon
+// + Set isDropped when item is dropped
+//
+// Ver 0.14: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+//
+// Ver 0.15: 21/01/2026: Felix Turgeon
+// +added JsonProperty and JsonIgnore attributes
+//
+// Ver 0.16: 22/01/2026: Felix Turgeon
+// +added check on init to prevent creating extra inventory slots
+//
+// Ver 1.1.2: 26/01/2026: Samuel Hogan
+// + Added a raycast check to ensure items cannot be thrown out of bounds
+//
 
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using Unity.AppUI.UI;
 using UnityEngine;
+using UnityEngine.VFX;
 
 [System.Serializable]
 public class InventorySlot
 {
-    [SerializeField] private ItemInstance? itemInstance = null;
-    [SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
+
+    [Newtonsoft.Json.JsonProperty][SerializeField] private ItemInstance? itemInstance = null;
+    [Newtonsoft.Json.JsonProperty][SerializeField] private List<ItemInstance?> itemInstances = new List<ItemInstance?>();
     [SerializeField] public EItemType itemType;
     [SerializeField] public bool isStackable;
-    [SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
     public int maxStack = 1;
     [SerializeField]
-    public int stackSize { get { return itemInstances.Count; } }
+    [Newtonsoft.Json.JsonIgnore] public int stackSize { get { return itemInstances.Count; } }
     //Constructor for an inventory slot
     public InventorySlot(HonkInstance myOwner, int maxstack = 1)
     {
@@ -165,22 +188,32 @@ public class InventorySlot
         //Attach the item to the equipped's hand, instantiate it      
         if (itemInstance.myDefinition.prefab != null)
         {
-            ItemObject equippedItem = itemInstance.Spawn();
+            ItemObject equippedItem = itemInstance.Spawn(false);
             equippedItem.honkEntity = this.itemInstance;
             equippedItem.transform.SetParent(myHand.transform, false);
-            equippedItem.transform.SetLocalPositionAndRotation
-            (
-             (itemInstance.myDefinition as WeaponDefinition).equipedPosition,
-             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).equipedRotation)
+            equippedItem.transform.SetLocalPositionAndRotation(
+             (itemInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
+             Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
             );
-            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).equipedScale;
+            equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
-        }
+            
 
-        //WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
-        //equippedWeapon.weaponHolder = myHand.honkEntity;
-        (itemInstance as WeaponInstance).weaponHolder = myHand.honkEntity;
+            if (itemInstance.itemType == EItemType.Weapon)
+            {
+                WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+                equippedWeapon.weaponHolder = myHand.honkEntity;
+
+                if ((itemInstance as WeaponInstance).weaponHolder == null)
+                {
+                    Debug.LogWarning("WeaponHolder was null a second time!");
+                    itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
+                }
+                
+                equippedWeapon.RegenerateDamageData();
+            }
+        }
     }
 
     //Destroy everything in the player's hand, includng this item's world object
@@ -213,14 +246,42 @@ public class InventorySlot
         {
             if (dropItem)
             {
-                Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation);
+                Transform playerPosition = GameObject.FindGameObjectWithTag("Player").transform;
+
+                Vector3 itemPosition = new Vector3();
+
+                LayerMask layerMask = LayerMask.GetMask("Obstruct");
+
+                RaycastHit obstruction;
+                Physics.Raycast(playerPosition.position, playerPosition.forward, out obstruction, 2.0f, layerMask);
+
+                if(obstruction.collider != null)
+                {
+                    itemPosition = obstruction.point;
+                    itemPosition.y = playerPosition.position.y;
+                }
+                else
+                {
+                    itemPosition = playerPosition.position + (playerPosition.forward * 2);
+                }
+
+                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, itemPosition, playerPosition.rotation, GroundItemContainer.Instance.transform);
+
+
+                if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                {
+                    if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                    {
+                        visualEffect.SendEvent("OnStart");
+                        droppedObject.GetComponent<GroundItem>().isDropped = true;
+                    }
+                }
 
                 //Try to throw the object
                 try
                 {
                     Rigidbody droppedRigidbody = droppedObject.GetComponent<Rigidbody>();
-                    droppedRigidbody.AddExplosionForce(1000.0f, dropPosition.position, 10.0f);
+                    droppedRigidbody.AddExplosionForce(1000.0f, playerPosition.position, 10.0f);
                 }
                 catch
                 {
@@ -239,11 +300,11 @@ public class InventorySlot
 [System.Serializable]
 public class Inventory
 {
-    private int inventorySize;
-    public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
-    [SerializeField] public HonkInstance owner;
-    private List<InventorySlot> inventorySlots = new List<InventorySlot>();
-    [SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
+    [Newtonsoft.Json.JsonProperty] private int inventorySize;
+    [Newtonsoft.Json.JsonIgnore]public int InventorySize { get { return inventorySize; } set { inventorySize = value; } }
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public HonkInstance owner;
+    [Newtonsoft.Json.JsonProperty] private List<InventorySlot> inventorySlots = new List<InventorySlot>();
+    [Newtonsoft.Json.JsonIgnore][SerializeField] public List<InventorySlot> Contents { get { return inventorySlots; } }
 
     //Default constructor for an inventory slot
     public Inventory(int inventorysize = 8)
@@ -254,10 +315,18 @@ public class Inventory
     //Initializes the inventory slots
     public void Init(HonkInstance owner)
     {
-        for (int x = 0; x < inventorySize; x++)
+
+        foreach(InventorySlot i in inventorySlots)
+        {
+            i.owner = owner;
+        }
+        int toMake = inventorySize - inventorySlots.Count;
+        //substract already created slots created by loading save data
+        for (int x = 0; x < toMake; x++)
         {
             inventorySlots.Add(new InventorySlot(owner));
         }
+
     }
 
     //Looks for the first free slot and stores an item in it. If there's no space, returns false

@@ -11,6 +11,9 @@
 // Ver. 0.3: 27/10/2025: Michael Vogl
 // +Fixed inheritance and access protection
 // +Fixed Init() call to use the proper _InitDefinition
+//
+// Ver. 0.4: 29/01/2026: Filipe Botelho
+// - removed Animator, placed AnimatorOverrideController in WeaponDefinition instead
 
 using InstanceTools;
 using NUnit.Framework;
@@ -19,11 +22,10 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
 using System.Collections.Generic;
+using UnityEngine.VFX;
 
 public class ItemObject : HonkObject
 {
-    public Animator myAnimator;
-
     //Override base class stuff
     protected ItemInstance _honkEntity;
     public new ItemInstance honkEntity
@@ -37,6 +39,11 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
+
+        if (GetComponent<VisualEffect>())
+        {
+            honkEntity.groundEffect = GetComponent<VisualEffect>();
+        }
     }
 
     //When this object is placed instead of spawned, it'll look for an ItemInstance attached to the same object

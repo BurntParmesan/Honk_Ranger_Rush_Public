@@ -9,7 +9,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
-using UnityEngine.VFX.Utility;
 
 public class VFXConnector : MonoBehaviour
 {
@@ -23,8 +22,10 @@ public class VFXConnector : MonoBehaviour
         VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
 
         Vector3 vector3 = new Vector3(100, 100, 100);
-        visEffect.SetVector3("PlayerPosition", vector3);
-
+        if (visEffect.HasVector3("PlayerPosition"))
+        {
+            visEffect.SetVector3("PlayerPosition", vector3);
+        }
     }
 
     public void Init(PlayerObject player)
@@ -32,7 +33,10 @@ public class VFXConnector : MonoBehaviour
         if (player != null)
         {
             VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
-            visEffect.SetVector3("PlayerPosition", player.transform.position);
+            if (visEffect.HasVector3("PlayerPosition"))
+            {
+                visEffect.SetVector3("PlayerPosition", player.transform.position);
+            }
         }
     }
 
@@ -41,7 +45,10 @@ public class VFXConnector : MonoBehaviour
         if (player != null)
         {
             VisualEffect visEffect = gameObject.GetComponent<VisualEffect>();
-            visEffect.SetVector3("PlayerPosition", transform.InverseTransformPoint(player.transform.position));
+            if (visEffect.HasVector3("PlayerPosition")) 
+            { 
+                visEffect.SetVector3("PlayerPosition", transform.InverseTransformPoint(player.transform.position)); 
+            }           
 
             Rigidbody rb = player.gameObject.GetComponent<Rigidbody>();
 
@@ -49,7 +56,10 @@ public class VFXConnector : MonoBehaviour
             {
                 Vector3 velocity = rb.linearVelocity *Time.fixedDeltaTime * particleXZSpeed;
                 velocity.y = particleYVelocity * Time.fixedDeltaTime * particleYSpeed;
-                visEffect.SetVector3("PlayerVelocity", velocity);
+                if (visEffect.HasVector3("PlayerVelocity"))
+                {
+                    visEffect.SetVector3("PlayerVelocity", velocity);
+                }
             }
         }
     }

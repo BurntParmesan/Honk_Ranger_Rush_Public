@@ -1,4 +1,5 @@
 using ItemsGeneric;
+using Newtonsoft.Json;
 using UnityEngine;
 
 // File Created: 22/09/2025
@@ -17,37 +18,68 @@ using UnityEngine;
 // +Added property for weapon range length
 //
 // Ver. 0.04: 22/10/2025: Michael Vogl
-// +Changed weaponRangeType to the enum EWeaponRangeType
+// +Changed weaponRangeType to the enum EWeaponType
 // +Removed WeaponName and replaced all references to it with WeaponDefinition.name, as it already inherits that property
 // +Unified menuName with other scriptable objects
 //
 // Ver. 0.05: 01/11/2025: Filipe Botelho
 // +added Vector3 equipedPosition,equipedRotation and equipedScale to attach the weapon to the player @see InventorySlot.EquipItem(GameManager)
 //
+// Ver. 0.06: 24/11/2025: Michael Vogl
+// +Refactored, rewrote and removed variable names as a part of the combat redux
+// +Documented variable functions
+//
+// Ver. 0.07: 26/11/2025: Michael Vogl
+// +Converted weaponRange to a Vector3
+// +Added projectileSpeed
+// +Added inspector headers to make configuration more clear
+//
+// Ver. 0.08: 27/11/2025: Michael Vogl
+// +Added attack stamina cost
+//
+// Ver 0.0.09: 20/01/2026: Felix Turgeon
+// +Made class serializable
+//
+// Ver 0.0.1: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
+//
+// Ver. 0.0.11: 29/01/2026: Filipe Botelho
+// +Added AnimatorOverrideController
+
+[System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
+
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides
     public override EItemType itemType => EItemType.Weapon;
 
-    public EWeaponRangeType weaponRangeType;
-    public float rangeLength;
-    public int damagePerHit;
-    public float attackIntervalLength;
-    public float attackDuration;
-    public float cooldown; //How long the cooldown between attacks is
-    public float duration; //How long it takes the attack to execute when triggered    public float chargeTime = 0;
-    public float switchingDelay = 1.0f; //change to length of switching anim later
-    public float knockBack;
+    [Header("Weapon Configuration")]
+    public AnimatorOverrideController AnimatorOverride;         //Weapon Animation
+    public EWeaponType weaponType;                              //Defines the type of weapon (direct, swing, ranged)
+    public Vector3 weaponRange;                                 //Scalar for the range of the weapon
+    public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon
+    public float weaponCooldownTime = 0.5f;                     //The amount of time between attacks
 
-    public bool canParry;
-    public bool canBlock;
-    public bool interuptsAnimations;
+    public Vector3 weaponEquippedPosition;                      //The offset position for when the weapon spawns
+    public Vector3 weaponEquippedRotation;                      //The offset rotation for when the weapon spawns
+    public Vector3 weaponEquippedScale;                         //The scale scalar for when the weapon spawns
 
-    public GameObject ammoPrefab;
+    [Header("Attack Configuration")]
+    public int attackDamage = 5;                                //The amount of damage this weapon does per hit
+    public float attackIntervalTime = 0.0f;                     //The amount of time between hits
+    public float attackDuration = 0.0f;                         //The amount of time this attack stays alive
+    public float attackKnockback = 1.0f;                        //The amount of knockback this attack does on hit
+    public float attackChargeTime = 0.0f;                       //The amount of time it takes for this attack to charge
+    public int attackStaminaCost = 5;                           //The amount of stamina this attack costs to use
 
-    //Weapon equiped POS, ROT and scale
-    public Vector3 equipedPosition;
-    public Vector3 equipedRotation;
-    public Vector3 equipedScale = new Vector3(1f,1f,1f);
+    [Header("Flags")]
+    public bool canBeParried;                                   //Can this attack be parried?
+    public bool canBeBlocked;                                   //Can this attack be blocked?
+    public bool interuptsAnimations;                            //Does this attack interrupt animations?
+
+    [Header("Projectile Weapon Configuration")]
+    public GameObject? projectilePrefab;                        //Prefab used by this weapon if it's ranged
+    public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
 }

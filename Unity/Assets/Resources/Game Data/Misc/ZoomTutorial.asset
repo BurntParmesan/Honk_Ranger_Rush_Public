@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b603c30088dc424db5d587e4bc75f2a, type: 3}
+  m_Name: ZoomTutorial
+  m_EditorClassIdentifier: 
+  WidgetWidth: 200
+  WidgetHeight: 200
+  TutorialTitle: Zoom
+  TutorialKeyboardText: Use the scroll wheel to zoom the camera
+  TutorialControllerText: Click the {0} button to toggle zoom levels
+  InputActionTexts:
+  - CameraZoom
+  KeyboardImage: {fileID: 1624464142, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  ControllerImage: {fileID: -1737944915, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  TutorialCompleted: 1

@@ -1,5 +1,7 @@
+using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
 // File created: 12/09/2025
@@ -132,6 +134,7 @@ using UnityEngine.Splines;
 // + m_tileScale change to vector3, will be set by the SO
 // + call to m_terrainGenerator
 //
+
 // Ver. 0.31: 02/11/2025: Samuel Hogan
 // + Added GenerateMidLevelRoom function, began adding mid level room generation logic
 //
@@ -149,22 +152,58 @@ using UnityEngine.Splines;
 //      now rooms can only generate from tiles that already exist, not next to them
 // + Fixed a bug that caused path to have boundaries where there shouldn't be
 //
-// Ver. 0.35: 07/11/2025: Samuel Hogan
+// Ver. 0.35: 06/11/25: Felix Turgeon
+// + Added new ApplyDifficultyModifiers function that modifies the weights of level generation parameters based on the current difficulty
+//
+// Ver. 0.36: 06/11/25: Felix Turgeon
+// + Updated ApplyDifficultyModifiers to properly apply modifiers
+//
+// Ver. 0.37: 07/11/2025: Samuel Hogan
 // - Removed some commented code that was no longer needed
 //
-// Ver. 0.36: 08/11/2025: Filipe Botelho
+// Ver. 0.38: 08/11/2025: Filipe Botelho
 // + added SpawnEnemies(); to GenerateBossLevel
 // + added m_terrainGenerator.yTerrainPOS to adjust the terrain based on the biome
 // + added some logic in GenerateBossLevel to generate the room for the tundra boss level
 // + Updated the debug functionality of level gen to make it easier to pick which level and biome to test
 //
-// Ver. 0.37: 10/11/2025: Samuel Hogan
+// Ver. 0.39: 10/11/2025: Samuel Hogan
 // - removed some unneeded comments
 //
-// Ver. 0.38: 11/11/2025: Filipe Botelho
+// Ver. 0.40: 11/11/2025: Filipe Botelho
 // +  call to m_terrainGenerator.CreateInitalTerrain to initialize terrain hightMap for elevated tiles
 //
-//TODO boss terrain
+// Ver. 0.39: 11/11/2025: Samuel Hogan
+// + fixed arguments passed into CreateInitalTerrain() and size of 2D float array
+//
+// Ver. 0.40: 16/11/2025: Filipe Botelho
+// + fixed the order of Tile generation terrain generations and positioning 
+// + fixed windstream y position
+// 
+// Ver. 0.41: 28/11/2025: Thomas Rozon
+// + Removed redundant SpawnEnemy() calls
+//
+// Ver. 0.42: 29/11/2025: Filipe Botelho
+// + Added setter for player spawn point for boss level
+// + Added STileGeneratorOptions for more customisation of level tiles
+// + Added SRestRoomPrefabs to place assets needed for rest room levels
+//
+// Ver. 0.43: 30/11/2025: Samuel Hogan
+// + Fixed a bug where an East side was being set when a West side should have been set
+
+// Ver. 0.44: 16/01/2026: Samuel Hogan
+// + Increased the area in which an Entrance or Exit Tile can be present that will prevent a room from generating
+//
+// Ver. 1.0.1: 23/01/2026: Samuel Hogan
+// + Implemented simple safety check for if m_minBranchCount is less than or equal to 0, sets it to 1 if so
+// + Implemented simple safety check for if m_maxBranchCound is less than m_minBranchCount, sets max to be equal to min if so
+//
+// Ver. 1.0.2: 23/01/2026: Samuel Hogan
+// + Added CheckParameters() method to streamline variable safety checking
+//
+// Ver. 1.1.1: 23/01/2026: Samuel Hogan
+// + Levels should now always generate with at least one branch as long as allowBranchlessLevels is set to false
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -172,8 +211,6 @@ public struct SBranch
     public List<bool> branchPositions;
     public List<LevelTile> tiles;
 }
-
-
 public class LevelGenerator : MonoBehaviour
 {
     //data for the node type and the SO LevelData
@@ -184,11 +221,6 @@ public class LevelGenerator : MonoBehaviour
         public LevelData levelData;
     }
     [System.Serializable]
-    //struct SBossRoomData
-    //{
-    //    public EBiome BiomeBoss;
-    //    public BossRoomScriptableObject bossRoomScriptableObject;
-    //}
     struct SWindStreamData
     {
         public GameObject windStreamPrefab;
@@ -196,21 +228,21 @@ public class LevelGenerator : MonoBehaviour
         public SplineAnimate splineAnimate;
     }
     [System.Serializable]
-    struct SLevelGeneratorPrefabs
+    struct SRestRoomPrefabs
     {
-        public GameObject TempRestRoomSign;
-        public GameObject TempRestRoomBrigedTile;
-        public GameObject TempExitPrefab;
-        public GameObject windStreamPrefab;
+        public EBiome biome;
+        public GameObject RestRoomSign;
+        public GameObject RestRoomBridge;
+        public GameObject ExitLevelPrefab;
     }
+
     [SerializeField] bool enableWindStream = true;
-    [SerializeField] bool enableRoadCriticalPath = false;
+    [SerializeField] GameObject windStreamPrefab;
 
     public LevelData levelData;
 
-    [SerializeField] SLevelGeneratorPrefabs levelGeneratorPrefabs = new SLevelGeneratorPrefabs();
+    [SerializeField] List<SRestRoomPrefabs> restRoomPrefabList = new List<SRestRoomPrefabs>();
     [SerializeField] List<SLevelTypes> levelTypesList = new List<SLevelTypes>();
-    //[SerializeField] List<SBossRoomData> bossRoomList = new List<SBossRoomData>();
     [SerializeField] TerrainGenerator m_terrainGenerator;
 
     uint m_minTileCount;
@@ -264,11 +296,13 @@ public class LevelGenerator : MonoBehaviour
     public bool DebugLogCacheAttempts = false;
     public bool DebugLogRoomGen = false;
 
+    public bool allowBranchlessLevels = false;
+
     bool isGenerated = false;
 
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        //if (levelData == null) // only if levelData has not already been set
+        if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
         }
@@ -305,6 +339,7 @@ public class LevelGenerator : MonoBehaviour
             m_minRoomLength = levelData.minRoomLength;
             m_maxRoomLength = levelData.maxRoomLength;
 
+            ApplyDifficultyModifiers();
         }
     }
 
@@ -328,9 +363,8 @@ public class LevelGenerator : MonoBehaviour
             GenerateLevel();
         }
     }
-    void SpawnEnemies()
+    public void SpawnEnemies()
     {
-
         ////TODO spawn enemies bassed on node type and difficulty
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
         if (enemyManager != null)
@@ -376,17 +410,10 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-        // check that parameters are safe
 
-        if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
-            m_minTileCount <= 1 ||                      // make sure minimum length is at least 2
-            m_minTurnCount > m_maxTurnCount ||          // make sure min and max are in the right order
-            m_maxTurnCount > m_maxTileCount ||      // make sure there cannot be more turns than there are tiles
-            m_minBranchCount > m_maxBranchCount ||      // make sure min and max are in the right oreder
-            m_maxBranchCount > m_minTileCount * 2 ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
-            m_minBranchDepth > m_maxBranchDepth ||      // make sure min and max are in the right order
-            m_maxBranchDepth > m_minTileCount / 2 ||      // would result in a level being too wide compared to length
-            m_minBranchLength > m_maxBranchLength)      // make sure that branch length min and max are in the correct order
+
+        bool paramsAreSafe = CheckParameters(true);
+        if (paramsAreSafe == false)
         {
             return 1;
         }
@@ -491,11 +518,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
-        {
-
-        }
-        else
+        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North) == false)
         {
             return 5;
         }
@@ -505,7 +528,6 @@ public class LevelGenerator : MonoBehaviour
         // generate branches
 
         ShuffleBranchBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles * 2 - m_numberOfBranches, false);
-
 
         for (int i = 0; i < criticalPath.branchPositions.Count; i++)
         {
@@ -540,6 +562,7 @@ public class LevelGenerator : MonoBehaviour
                 if (CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1))
                 {
                     branches.Add(newBranch);
+                    //atLeastOneBranch = true;
                 }
                 else
                 {
@@ -549,7 +572,13 @@ public class LevelGenerator : MonoBehaviour
             }
         }
 
+        int branchCount = branches.Count;
 
+
+        if (branchCount <= 1 && allowBranchlessLevels == false) // if there are no branches generated and at least one must generate, force one to be generated
+        {
+            ForceGenerateBranch(ref level, ref criticalPath, ref branches);
+        }
 
         List<bool> midLevelRooms = new List<bool>();
 
@@ -601,32 +630,30 @@ public class LevelGenerator : MonoBehaviour
         {
             m_tileScale = new Vector3(1, 1, 1);
         }
-
-
+        //setup tile data and tile prefab
         for (int i = 0; i < level.Tiles.Count; i++)
         {
+            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
             level.Tiles[i].CorrectTileType();
             level.Tiles[i].biome = currentBiome;
             level.Tiles[i].TileScale = m_tileScale;
-            level.Tiles[i] = TileSelector.ChooseLevelTilePrefab(level.Tiles[i]).GetComponent<LevelTile>();
         }
-
-        // apply heightmap
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        float[,] test = new float[513, 513];
-        if(DEBUG_loadInitialTerrain)
-            m_terrainGenerator.CreateInitalTerrain(ref test);
+        //generate initial Terrain
+        m_terrainGenerator.yTerrainPOS = -1.42f;//TODO get y from terrain prefab
+        level.terrain = m_terrainGenerator.CreateInitalTerrain();
         // ensure Tiles are in the correct world positions
         level.PositionTiles(this, m_tileScale.x);
-        //Generate terrain
-        m_terrainGenerator.yTerrainPOS = -1.42f;
-        m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
+        //call Tile Generator to place boundaries and assets on tiles
+        foreach (var tile in level.Tiles)
+        {
+            TileSelector.CallTileGenerator(tile.gameObject);
+        }
+        //Generate outer terrain
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType, level, criticalPath);
         //create wind stream trail leading to the exit tile
         if (enableWindStream)
             CreateWindStreamTrailForCriticalPath(level, criticalPath);
-        //create a trail on the ground leading to the exit tile
-        if (enableRoadCriticalPath)
-            CreateCriticalPathRoad(level, criticalPath);
+
         level.BakeNavMesh();
 
         //if (DebugLogPath)
@@ -685,7 +712,7 @@ public class LevelGenerator : MonoBehaviour
 
         //    }
         //}
-        SpawnEnemies();//TODO spawn enemies bassed on node type and difficulty
+
 
         return 0;
     }
@@ -1188,112 +1215,92 @@ public class LevelGenerator : MonoBehaviour
     }
     public int GenerateBossLevel()
     {
-        //BossRoomScriptableObject bossRoomData = SelectBossRoomDataScriptableObject(currentBiome);
-        //if (bossRoomData == null)
-        //    return 1;
-        if(currentBiome == EBiome.Tundra)
-            m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
-        else
-            m_terrainGenerator.yTerrainPOS = -1.42f;
-        m_terrainGenerator.Init(currentBiome, currentLevelType);
-        //Vector2 roomDimensions = bossRoomData.roomDimensions;
-        //GameObject bossPrefab = bossRoomData.bossPrefab;
-        Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
-
-        //used to create the entrance tile
+        //Level init
         LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
         GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
         Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(1 + (int)m_maxRoomWidth* (int)m_maxRoomLength);
+        m_maxRoomWidth = (currentBiome == EBiome.StJohn) ? 3 : m_maxRoomWidth;
+        level.InitializeLevel(1 + (int)m_maxRoomWidth * (int)m_maxRoomLength);
         TileSelector.SetLevel(level);
+
+        if (currentBiome == EBiome.Tundra)
+            m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
+        else
+            m_terrainGenerator.yTerrainPOS = -1.42f;
+
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
+        Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
+        //Entrance Tile
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
-        entranceTile.SetTileType((currentBiome == EBiome.Tundra) ? ETileType.Cross:ETileType.Entrance);
+        entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
-
-        //entranceTile.transform.localScale = m_tileScale;
-
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
+        {
+            playerSpawnPoint.z -= 10;
+            playerSpawnPoint.y += 3;
+        }
+        else
+        {
+            TileSelector.CallTileGenerator(entranceTile.gameObject);
+        }
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(roomDimensions.x / 2));
         float z = entranceTile.transform.position.z + ((currentBiome == EBiome.Tundra) ? -20f : tileSize.z);
-        
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
-        TileSelector.UpdateOpeningList(ref openingsList, new Vector2(2, 0), ETileBoundaryCardinal.South);
-
+        Vector2 onening = (currentBiome == EBiome.StJohn) ? new Vector2(1, 0) : new Vector2(2, 0);
+        TileSelector.UpdateOpeningList(ref openingsList, onening, ETileBoundaryCardinal.South);
         //create room
-        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, (currentBiome == EBiome.Tundra));
+        STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
+        generatorOptions.SpawnBoundary = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnDecorativeAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnEnviromentAssets = (currentBiome != EBiome.Tundra);
+        generatorOptions.SpawnUniqueEnviromentAssets = (currentBiome != EBiome.Tundra);
+
+        List<LevelTile> tileList = TileSelector.CreateRoom(currentBiome, roomDimensions, new Vector3(x, 0, z), openingsList, m_tileScale, generatorOptions);
         level.Tiles.AddRange(tileList);
         level.BakeNavMesh();
-        if (currentBiome == EBiome.Tundra)
-        {
-            MeshCollider meshCollider;
-            if (entranceTile.TryGetComponent(out meshCollider)) 
-            {
-                meshCollider.enabled = false;
-            }
-            foreach (var tile in tileList)
-            {
-                if (tile.TryGetComponent(out meshCollider))
-                {
-                    meshCollider.enabled = false;
-                }
-            }
-        }
-            
-        //find center point of room and spawn boss
-        Vector3 bossPOS = tileList[tileList.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        //spawnBoss(bossPrefab, bossPOS);
-        SpawnEnemies();
         return 0;
     }
-    //BossRoomScriptableObject SelectBossRoomDataScriptableObject(EBiome biome)
-    //{
-    //    foreach (var data in bossRoomList)
-    //    {
-    //        if (data.BiomeBoss == biome)
-    //        {
-    //            return data.bossRoomScriptableObject;
-    //        }
-    //    }
-    //    return null;
-    //}
-    //void spawnBoss(GameObject bossToSpawn, Vector3 spawnPOS)
-    //{
-    //    spawnPOS.y += 5;
-
-    //    GameObject bossObj = Instantiate(bossToSpawn, spawnPOS, Quaternion.AngleAxis(90, Vector3.up));
-    //}
     int GenerateRestLevel()
     {
-        //Vector3 terrainSize = m_levelTerrainPrefab.GetComponent<Terrain>().terrainData.size;
-        //Vector3 terrainPOS = new Vector3(-terrainSize.x / 2, -1.42f, -terrainSize.z / 2);
-        //Instantiate(m_levelTerrainPrefab, terrainPOS, Quaternion.identity);
+
+        SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
+        foreach (var data in restRoomPrefabList)
+        {
+            if (data.biome == currentBiome)
+            {
+                restRoomPrefabsToUse = data;
+                break;
+            }
+        }
+        //Level init
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
         m_terrainGenerator.yTerrainPOS = -1.42f;
-        m_terrainGenerator.Init(currentBiome, currentLevelType);
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
 
         //TODO create a bridge prefab for each biome
         Vector2 entranceRoomDimensions = new Vector2(3, 2);
         Vector2 pathDimensions = new Vector2(3, 1);
         Vector2 rewardRoomDimentions = new Vector2(2, 3);
 
-
         //used to create the entrance tile
-        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
-        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
-        Level level = levelGO.GetComponent<Level>();
-        level.InitializeLevel(1);
-        TileSelector.SetLevel(level);
         LevelTile entranceTile = new LevelTile();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
-
-        //entranceTile.transform.localScale = m_tileScale;
+        TileSelector.CallTileGenerator(entranceTile.gameObject);
 
         //calculate tile size and starting position
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
@@ -1309,7 +1316,7 @@ public class LevelGenerator : MonoBehaviour
         //create room
         List<LevelTile> entranceRoomTileList = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(x, 0, z), entranceOpeningsList, m_tileScale);
         Vector3 signPOS = entranceRoomTileList[1].transform.position;
-        GameObject signObj = Instantiate(levelGeneratorPrefabs.TempRestRoomSign, signPOS, Quaternion.identity);
+        GameObject signObj = Instantiate(restRoomPrefabsToUse.RestRoomSign, signPOS, Quaternion.identity);
 
         //items
         {
@@ -1327,7 +1334,7 @@ public class LevelGenerator : MonoBehaviour
 
             //bridge
             Vector3 bridgePOS = itemPathTileList[^1].transform.position;
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(-90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1343,7 +1350,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(itemRoomTileList[2].transform.position.x, 0, itemRoomTileList[2].transform.position.z);
-            GameObject itemExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject itemExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
 
         //healing
@@ -1363,7 +1370,7 @@ public class LevelGenerator : MonoBehaviour
             //Bridge
             Vector3 bridgePOS = healingTileList[0].transform.position;
 
-            GameObject bridgeObj = Instantiate(levelGeneratorPrefabs.TempRestRoomBrigedTile, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject bridgeObj = Instantiate(restRoomPrefabsToUse.RestRoomBridge, bridgePOS, Quaternion.AngleAxis(90, Vector3.up));
             bridgeObj.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f); ;
             OneWayBoxCollider owbc;
             owbc = bridgeObj.GetComponentInChildren<OneWayBoxCollider>();
@@ -1380,7 +1387,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
-            GameObject healingExit = Instantiate(levelGeneratorPrefabs.TempExitPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
         }
         return 0;
     }
@@ -1397,7 +1404,7 @@ public class LevelGenerator : MonoBehaviour
         for (int iWind = 0; iWind < criticalPathTiles.Count; iWind++)
         {
             SWindStreamData windStreamData = new SWindStreamData();
-            windStreamData.windStreamPrefab = levelGeneratorPrefabs.windStreamPrefab;
+            windStreamData.windStreamPrefab = windStreamPrefab;
             windStreamData.speed = UnityEngine.Random.Range(2f, 4f); ;
             windStreamList.Add(windStreamData);
         }
@@ -1423,7 +1430,7 @@ public class LevelGenerator : MonoBehaviour
                     Vector3 windPos = new Vector3();
                     windPos.x = UnityEngine.Random.Range(tile.transform.position.x - 2, tile.transform.position.x + 2); //tile.transform.position.x;
                     windPos.z = UnityEngine.Random.Range(tile.transform.position.z - 2, tile.transform.position.z + 2); //tile.transform.position.z;
-                    windPos.y = UnityEngine.Random.Range(2, 4);
+                    windPos.y = UnityEngine.Random.Range(tile.transform.position.y + 3, tile.transform.position.y + 6);
                     spline.Add(new BezierKnot(windPos));
                 }
 
@@ -1454,7 +1461,7 @@ public class LevelGenerator : MonoBehaviour
             SWindStreamData sw = windStreamList[w];
             GameObject windObj = Instantiate(windStreamList[w].windStreamPrefab, knotPOS, Quaternion.identity);
             windObj.transform.SetParent(windStreamContainer.transform);
-            
+
             sw.splineAnimate = windObj.GetComponent<SplineAnimate>();
             sw.splineAnimate.Container = splineContianerToUse;
             sw.splineAnimate.MaxSpeed = sw.speed;
@@ -1478,28 +1485,6 @@ public class LevelGenerator : MonoBehaviour
         ForceFadeBoxCollider.center = criticalPathTiles[^1].transform.position;
 
 
-    }
-    void CreateCriticalPathRoad(Level level, SBranch criticalPath)
-    {
-        //get critical path tiles
-        List<LevelTile> criticalPathTiles = new List<LevelTile>();
-        criticalPathTiles.AddRange(level.Tiles.Take(criticalPath.tiles.Count));
-        SplineContainer splineCont = gameObject.AddComponent<SplineContainer>();
-        Spline spline = splineCont.Spline;
-        foreach (var tile in criticalPathTiles)
-        {
-            Vector3 knotPOS = new Vector3();
-            knotPOS = tile.transform.position;
-            knotPOS.y += 0.2f;
-            spline.Add(new BezierKnot(knotPOS));
-        }
-        spline.SetTangentMode(new SplineRange(0, spline.Count), TangentMode.AutoSmooth);
-        //TODO switch extrude to change the texture on the path
-        SplineExtrude splineExtrude = GetComponent<SplineExtrude>();
-        splineExtrude.Container = splineCont;
-        splineExtrude.Capped = true;
-        splineExtrude.enabled = false;
-        splineExtrude.enabled = true;//refresh the extrude with the new spline container
     }
     void OnTriggerEnter(Collider other)
     {
@@ -1538,6 +1523,18 @@ public class LevelGenerator : MonoBehaviour
         return size;
     }
 
+    void ApplyDifficultyModifiers()
+    {
+        m_minTileCount = (uint)(((float)m_minTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+        m_maxTileCount = (uint)(((float)m_maxTileCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "LevelLength"));
+
+        m_minBranchCount = (uint)(((float)m_minBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+        m_maxBranchCount = (uint)(((float)m_maxBranchCount) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchFrequency"));
+
+        m_minBranchLength = (uint)(((float)m_minBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        m_maxBranchLength = (uint)(((float)m_maxBranchLength) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "BranchLength"));
+        //TODO: CONSUMABLE SPAWNS, AND STAGE HAZARDS
+    }
     int GenerateMidLevelRoom(ref List<SBranch> branches, ref Level level, ref SBranch branchOfRoom, int tileIndex, int width, int length, int startTileXPosInRoom = -1, int startTileZPosInRoom = -1)
     {
         // check for errors
@@ -1605,14 +1602,14 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y + up);
 
 
-        if (entranceTilePos.x >= roomBottomLeft.x && entranceTilePos.x <= roomTopRight.x && entranceTilePos.y >= roomBottomLeft.y && entranceTilePos.y <= roomTopRight.y)
+        if (entranceTilePos.x >= roomBottomLeft.x - 1 && entranceTilePos.x <= roomTopRight.x + 1 && entranceTilePos.y >= roomBottomLeft.y - 1 && entranceTilePos.y <= roomTopRight.y + 1)
         {
-            // entrance tile is within the bounds of the room
+            // entrance tile is within or adjacent to the bounds of the room
             return 4; // return error 4 for now
         }
-        if (exitTilePos.x >= roomBottomLeft.x && exitTilePos.x <= roomTopRight.x && exitTilePos.y >= roomBottomLeft.y && exitTilePos.y <= roomTopRight.y)
+        if (exitTilePos.x >= roomBottomLeft.x - 1 && exitTilePos.x <= roomTopRight.x + 1 && exitTilePos.y >= roomBottomLeft.y - 1 && exitTilePos.y <= roomTopRight.y + 1)
         {
-            // exit tile is within the bounds of the room
+            // exit tile is within or adjacent to the bounds of the room
             return 5; // return error 5 for now
         }
 
@@ -1663,40 +1660,52 @@ public class LevelGenerator : MonoBehaviour
                 newTile.SetTileType(ETileType.Room);
 
                 // set joint types as needed
-                if (newTile.GetNorthSide() == ETileJointType.None)
+                if (newTile.GetNorthSide() == ETileJointType.None/* || newTile.GetNorthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetNorthSide(ETileJointType.RoomToRoom);
                     if (y == roomTopRight.y)
                     {
                         // tile is on top of room
                         newTile.SetNorthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetNorthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetEastSide() == ETileJointType.None)
+                if (newTile.GetEastSide() == ETileJointType.None /*|| newTile.GetEastSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetEastSide(ETileJointType.RoomToRoom);
                     if (x == roomTopRight.x)
                     {
                         // tile is on far right of room
                         newTile.SetEastSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetEastSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetSouthSide() == ETileJointType.None)
+                if (newTile.GetSouthSide() == ETileJointType.None/* || newTile.GetSouthSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetSouthSide(ETileJointType.RoomToRoom);
                     if (y == roomBottomLeft.y)
                     {
                         // tile is on bottom of room
                         newTile.SetSouthSide(ETileJointType.None);
                     }
+                    else
+                    {
+                        newTile.SetSouthSide(ETileJointType.RoomToRoom);
+                    }
                 }
-                if (newTile.GetWestSide() == ETileJointType.None)
+                if (newTile.GetWestSide() == ETileJointType.None /*|| newTile.GetWestSide() == ETileJointType.Undefined*/)
                 {
-                    newTile.SetWestSide(ETileJointType.RoomToRoom);
                     if (x == roomBottomLeft.x)
                     {
                         // tile is on far left of room
                         newTile.SetWestSide(ETileJointType.None);
+                    }
+                    else
+                    {
+                        newTile.SetWestSide(ETileJointType.RoomToRoom);
                     }
                 }
 
@@ -1844,7 +1853,7 @@ public class LevelGenerator : MonoBehaviour
                     if (otherTileType == ETileType.Room)
                     {
                         // ensures room tiles aren't treated as non room tiles
-                        branches[indexes.x].tiles[indexes.y].SetEastSide(ETileJointType.RoomToRoom);
+                        branches[indexes.x].tiles[indexes.y].SetWestSide(ETileJointType.RoomToRoom);
                     }
                     else
                     {
@@ -1917,8 +1926,6 @@ public class LevelGenerator : MonoBehaviour
             }
         }
         return -1;
-        List<SBranch> temp = new List<SBranch>();
-        GetIndexOfTile(ref temp, 1, 2);
     }
 
     Vector2Int GetIndexOfTile(ref List<SBranch> branches, int x, int y)
@@ -1981,4 +1988,288 @@ public class LevelGenerator : MonoBehaviour
             }
         }
     }
+
+    bool CheckParameters(bool fix = false)
+    {
+        // check that parameters are safe
+
+        //if (m_minTileCount > m_maxTileCount ||          
+        //    m_minTileCount <= 1 ||                      
+        //    m_minTurnCount > m_maxTurnCount ||          
+        //    m_maxTurnCount > m_maxTileCount ||      
+        //    m_minBranchCount > m_maxBranchCount ||      
+        //    m_maxBranchCount > m_minTileCount * 2 ||    
+        //    m_maxBranchDepth > m_minTileCount / 2 ||      // would result in a level being too wide compared to length
+        //    m_minBranchLength > m_maxBranchLength)      
+        //{
+        //    return false;
+        //}
+
+        // if min and max are ordered incorrectly, it is assumed that the minimum is correct and the maximum is incorrect, thus the maximum is set to be equal to the minimum
+
+        // make sure minimum length is at least 2
+        if (m_minTileCount <= 1)
+        {
+            if (fix)
+            {
+                m_minTileCount = 2;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure tile count min and max are in the right order
+        if (m_maxTileCount < m_minTileCount)
+        {
+            if (fix)
+            {
+                m_maxTileCount = m_minTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure turn count min and max are in the right order
+        if (m_maxTurnCount < m_minTurnCount)
+        {
+            if (fix)
+            {
+                m_maxTurnCount = m_minTurnCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure there cannot be more turns than there are tiles
+        if (m_maxTileCount < m_minTurnCount)
+        {
+            if (fix)
+            {
+                m_minTurnCount = m_maxTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        if (m_maxTileCount < m_maxTurnCount)
+        {
+            if (fix)
+            {
+                m_maxTurnCount = m_maxTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        if (allowBranchlessLevels == false)
+        {
+            // make sure that at least one branch will attempt to generate
+            if (m_minBranchCount <= 0)
+            {
+                if (fix)
+                {
+                    m_minBranchCount = 1;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
+
+        // make sure there are not more branches than there are tiles
+        if (m_maxTileCount * 2 < m_minBranchCount)
+        {
+            if (fix)
+            {
+                m_minBranchCount = m_maxTileCount * 2;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure branch count min and max are in the right order
+        if (m_maxBranchCount < m_minBranchCount)
+        {
+            if (fix)
+            {
+                m_maxBranchCount = m_minBranchCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure that branch length min and max are in the correct order
+        if (m_maxBranchLength < m_minBranchLength)
+        {
+            if (fix)
+            {
+                m_maxBranchLength = m_minBranchLength;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool ForceGenerateBranch(ref Level level, ref SBranch criticalPath, ref List<SBranch> levelBranches)
+    {
+        bool aBranchWasGenerated = false;
+
+        //List<int> attemptedPositions; // 0 = no branch, 1 = branch, 2 = invalid location (couldn't generate branch)
+
+        List<bool> triedPositions = new List<bool>();
+
+        CheckParameters(); // extra check for safety
+
+        bool firstRun = true;
+
+        int DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH = 0;
+
+        do
+        {
+            int numBranches = m_numberOfBranches;
+            int numBlanks = m_numberOfTiles * 2 - m_numberOfBranches;
+            int total = numBranches + numBlanks;
+            List<bool> tempList = new List<bool>();
+
+            for (int i = 0; i < total; i++)
+            {
+                if (firstRun == false && triedPositions[i])
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    continue;
+                }
+
+                if (numBranches == 0)
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(false);
+                    }
+                    // only set to be false to fill out space if needed
+                    continue;
+                }
+                if (numBlanks == 0)
+                {
+                    tempList.Add(true);
+                    numBranches--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(true);
+                    }
+                    else
+                    {
+                        triedPositions[i] = true;
+                        // switch to true to mark that the index has already been tried
+                    }
+                    continue;
+                }
+
+                float isBranchOdds = numBranches * 100.0f / (numBranches + numBlanks);
+
+                float isBranchRand = UnityEngine.Random.Range(1.0f, 100.0f);
+
+                if (isBranchRand <= isBranchOdds)
+                {
+                    tempList.Add(true);
+                    numBranches--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(true);
+                    }
+                    else
+                    {
+                        triedPositions[i] = true;
+                    }
+                }
+                else
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(false);
+                    }
+                }
+
+
+            }
+
+            // attempt to generate the branch(es)
+            for (int i = 0; i < tempList.Count; i++)
+            {
+                if(tempList[i])
+                {
+
+                SBranch newBranch = new SBranch();
+                newBranch.isCriticalPath = false;
+                newBranch.turns = new List<bool>();
+                newBranch.branchPositions = new List<bool>();
+                newBranch.tiles = new List<LevelTile>();
+                ETileJointDirection branchDirection;
+                int tileIndex = i;
+                    if (i < criticalPath.branchPositions.Count / 2)
+                    {
+                        branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
+                    }
+                    else
+                    {
+                        // second side generation
+                        tileIndex -= (criticalPath.branchPositions.Count / 2);
+                        if (criticalPath.branchPositions[tileIndex] == true) // checks if the other side has already generated a branch
+                        {
+                            // if the other side has already been used, get the first open joint, it will be the last one available
+                            branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
+                        }
+                        else
+                        {
+                            branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(2);
+                        }
+
+                    }
+
+                    if(aBranchWasGenerated == false)
+                    {
+                        aBranchWasGenerated = CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1);
+                        if(aBranchWasGenerated)
+                        {
+                            levelBranches.Add(newBranch);
+                        }
+                    }
+                    else if(CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1))
+                    {
+                        levelBranches.Add(newBranch);
+                    }
+
+                }
+            }
+            DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH++;
+
+        } while (aBranchWasGenerated == false);
+
+        //Debug.Log("Attempts taken to force generate a branch: " + DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH);
+
+        return true;
+    }
+
 }

@@ -20,6 +20,8 @@ using HonkSceneTools;
 // Ver 0.0.5: 24/10/2025: Michael Vogl
 // + Replaced old scene management interface with HonkScenes
 
+// Ver 0.0.6: 27/01/2026: Michael Vogl
+// + updated load scene call to trigger save after load
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -34,7 +36,7 @@ public class EndLevelHandler : MonoBehaviour
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
-        player.GetComponent<PlayerObject>()?.DisableControls();
+        //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         if (map.currentNodeType != ENodeType.Boss)
         {
@@ -44,7 +46,8 @@ public class EndLevelHandler : MonoBehaviour
         else 
         {
             //load new map when boss is defeated
-            gm.LoadScene(HonkScenes.Menu, true);
+            //gm.LoadScene(HonkScenes.Menu, true);
+            GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
         }
         
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
