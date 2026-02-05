@@ -6,6 +6,9 @@ using static PlayerObject;
 // Author: Félix Turgeon
 // Handles the Interaction UI
 
+//Ver. 0.0.1 27/01/2026: Felix Turgeon
+// + Replaced calls to player object with player input manager
+
 public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
@@ -87,13 +90,9 @@ public class InteractionUIController : MonoBehaviour
     //ripped from the UI controller
     public void SetKeybind()
     {
-        if (GameManager.Instance.PlayerInstance != null)
-        {
-            if (GameManager.Instance.PlayerInstance?.honkObject?.controls != null)
-            {
-                var controls = GameManager.Instance.PlayerInstance.honkObject.controls;
+        var controls = PlayerInputManager.Instance.controls;
                 var InteractAction = controls.asset["Interact"];
-                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(GameManager.Instance.GetPlayer.controllerType.ToString()));
+                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
                 if (InteractAction != null)
                 {
                     string deviceLayout = "";
@@ -105,6 +104,4 @@ public class InteractionUIController : MonoBehaviour
                     }
                 }
             }
-        }
-    }
 }

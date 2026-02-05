@@ -16,7 +16,11 @@
 // Ver 0.0.4: 08/11/2025: Felix Turgeon
 // +Expanded ApplyDifficultyModifiers
 
-// Ver 0.0.5: 02/02/2026: Thomas Rozon
+// Ver 0.0.5: 01/31/2026: Felix Turgeon
+// +Updated constructor to set default stats and owner in entity stats
+using System.Collections;
+
+// Ver 0.0.6: 02/02/2026: Thomas Rozon
 // + Added Die method
 
 using UnityEngine;
@@ -42,7 +46,8 @@ public class EnemyInstance : HonkInstance
     //Override constructor
     public EnemyInstance(EnemyDefinition newDefinition) : base(newDefinition)
     {
-        entityStats = new StatList.EntityStats();
+        entityStats = new StatList.EntityStats(newDefinition.defaultStats);
+        entityStats.Owner = this;
         InitInventory();
         ApplyDifficultyModifiers();
     }
@@ -107,7 +112,6 @@ public class EnemyInstance : HonkInstance
     public int AggressionMeter          { get; set; }
     public float AggressionMeterIncreaseRate      { get; set; }
     public float AggressionMeterDecreaseRate      { get; set; }
-
     private void ApplyDifficultyModifiers()
     {
         entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "HealthMax"));
