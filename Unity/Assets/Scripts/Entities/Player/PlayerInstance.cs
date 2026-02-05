@@ -89,9 +89,14 @@
 //
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
+//
+// Ver 0.1.13: 04/02/2026: Filipe Botelho
+// +added ReceiveXP and LevelUp to handle player level and xp
+
 using UnityEngine;
 using System;
 using SavingInterfaces;
+using StatList;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -235,5 +240,29 @@ public class PlayerInstance : HonkInstance, ISavable
             inventory = new Inventory();
         }
 
+    }
+    public void ReceiveXP(int amount)
+    {
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax)
+        {
+            //TODO this needs testing can't brain rn :(
+            do
+            {
+                amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
+                LevelUp();   
+            } while (amount >= entityStats.experiencePointsMax);
+            entityStats.experiencePoints = amount;
+        }
+        else
+        {
+            entityStats.experiencePoints += amount;
+        }
+        //TODO update UI XP bar
+    }
+    public override void LevelUp(int amount = 1)
+    {
+        base.LevelUp(amount);
+        entityStats.experiencePointsMax *= 2;
+        //TODO incress stats
     }
 }

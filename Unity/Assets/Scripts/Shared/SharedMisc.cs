@@ -107,6 +107,7 @@
 
 // Ver 0.0.29: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
+// + added level, XP and XPMax to entity stats
 
 using System;
 using System.Collections;
@@ -268,6 +269,9 @@ namespace StatList
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _stamina;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaMax;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staminaRegenRate;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _level;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePoints;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePointsMax;
 
         //Stats
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage             { get { return _attackDamage; } set { _attackDamage = value; } }                                //The player's damage multiplier in game
@@ -283,6 +287,9 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int stamina                  { get { return _stamina; } set { _stamina = value; } }                                          //The player's current stamina in game
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaMax               { get { return _staminaMax; } set { _staminaMax = value; } }                                    //The player's maximum stamina at runtime
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staminaRegenRate         { get { return _staminaRegenRate; } set { _staminaRegenRate = value; } }                        //How fast the player's stamina regernates in game
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level                    { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints         { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax      { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
@@ -312,7 +319,10 @@ namespace StatList
             int startMovementSpeed = PlayerDefaultStats.baseMovementSpeed,
             int startStamina = PlayerDefaultStats.baseStaminaMax,
             int startStaminaMax = PlayerDefaultStats.baseStaminaMax,
-            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate
+            int startStaminaRegenRate = PlayerDefaultStats.baseStaminaRegenRate,
+            int startLevel = PlayerDefaultStats.baseLevel,
+            int startXP = PlayerDefaultStats.baseXP,
+            int startXPMax = PlayerDefaultStats.baseXPMax
             )
         {
             attackDamage = startAttackDamage;
@@ -328,6 +338,9 @@ namespace StatList
             stamina = startStamina;
             staminaMax = startStaminaMax;
             staminaRegenRate = startStaminaRegenRate;
+            level = startLevel;
+            experiencePoints = startXP;
+            experiencePointsMax = startXPMax;
 
             activeAttacks = new List<DamageData>();
         }
@@ -447,6 +460,9 @@ namespace StatList
         public const int baseMovementSpeed = 100;           //Scalar for the player's movement speed at a baseline of 100%
         public const int baseStaminaMax = 100;              //The player's maximum stamina at runtime
         public const int baseStaminaRegenRate = 100;        //Scalar for the speed at which the player's stamina regenerates at a baseline of 100%
+        public const int baseLevel = 1;
+        public const int baseXP = 0;
+        public const int baseXPMax = 100;
     }
 
     [System.Serializable]
@@ -458,6 +474,7 @@ namespace StatList
         public int dangerValue;
         public Vector3 spawnPOS;
         public float spawnROT;
+        public int level;
     }
 }
 

@@ -17,7 +17,7 @@ public class ProgressionManager : MonoBehaviour
         public int probabilityLimit;
     }
 
-    [SerializeField] List<SItemRarityProbability> itemProbabilitieList;
+    [SerializeField] List<SItemRarityProbability> itemProbabilitieList; //TODO save to file to track progression
 
     public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }

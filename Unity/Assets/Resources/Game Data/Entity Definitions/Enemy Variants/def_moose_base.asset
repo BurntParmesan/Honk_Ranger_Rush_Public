@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_moose_base
   m_EditorClassIdentifier: 
+  ID: de59077cfb09bb4489802d1d0e9363bc
   entityName: Moose
   icon: {fileID: 0}
   prefab: {fileID: 2749265833281088949, guid: 45f92ccaf71f5a14198ce42797705b7b, type: 3}
@@ -29,7 +30,10 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: de59077cfb09bb4489802d1d0e9363bc
+    _level: 1
+    _experiencePoints: 10
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: a1afcb7a63edaea478e0d0882cbc1548, type: 2}
   - {fileID: 11400000, guid: 4cc5f15cd19f0b94d8d578d40b76bb70, type: 2}

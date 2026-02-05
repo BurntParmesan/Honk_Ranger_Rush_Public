@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_rabbit_forest
   m_EditorClassIdentifier: 
+  ID: db58bc7b896b00f4b85f25236f0459ea
   entityName: Rabbit
   icon: {fileID: 0}
   prefab: {fileID: 7236998806875066208, guid: d2671b9f3f46ee24fafbd9b2b8e3be4e, type: 3}
@@ -29,7 +30,10 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-  ID: db58bc7b896b00f4b85f25236f0459ea
+    _level: 1
+    _experiencePoints: 10
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
