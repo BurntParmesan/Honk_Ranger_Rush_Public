@@ -1,3 +1,10 @@
+// File Created: 06/02/2026
+// Author: Daniel Azevedo
+// This script enacts the changes to graphics settings specified in the setting sharedMisc file
+
+// Ver 0.0.2: 06/02/2026: Daniel Azevedo
+// +Added shadow settings 
+
 using UnityEditor.Rendering.Universal;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -19,6 +26,11 @@ public class GraphicsManager : MonoBehaviour
             return;
         }
 
+       InitializeShadows();
+    }
+
+    private void InitializeShadows()
+    {
         //Shadow calculation
         GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
         foreach (GameObject go in gameObjects)
@@ -26,28 +38,27 @@ public class GraphicsManager : MonoBehaviour
             go.transform.rotation = light.transform.rotation;
             go.transform.rotation = Quaternion.Euler(new Vector3(90, go.transform.rotation.eulerAngles.y, go.transform.rotation.eulerAngles.z));
         }
+
+        
+        switch (GameManager.Instance.gameSettings.LightShadows)
+        {
+            case LightShadows.None:
+                ToggleShadows(false);
+                break;
+            case LightShadows.Hard:
+            case LightShadows.Soft:
+                ToggleShadows(true);
+                break;
+        }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-    public void AddShadows()
+    public void ToggleShadows(bool isActive)
     {
         GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
         foreach (GameObject go in gameObjects)
         {
+            go.SetActive(isActive);
+        }
+    }
 
-            go.SetActive(true);
-        }
-    }
-    public void RemoveShadows()
-    {
-        GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
-        foreach (GameObject go in gameObjects)
-        {
-            go.SetActive(false);
-        }
-    }
 }

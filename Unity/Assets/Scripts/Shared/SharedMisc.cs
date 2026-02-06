@@ -449,7 +449,7 @@ namespace StatList
                             if (attack.isFirstTick)
                             {
                                 //applying knockback
-                                float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                                float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                                 if (knockbackAmount > 0)
                                 {
                                     //determine line between attacker and receiver
@@ -761,6 +761,7 @@ namespace HonkSettings
         [SerializeField] public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
         [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
         [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField] public LightShadows LightShadows { get { return lightShadows; } set { lightShadows = value; settingsChanged = true; } }
         [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
         [SerializeField] public float CameraSensitivity { get { return cameraSensitivity; } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
         [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
@@ -815,17 +816,18 @@ namespace HonkSettings
                 case LightShadows.None:
                     light.shadows = LightShadows.None;
                     if (GameManager.Instance)
-                        GameManager.Instance.graphicsManager.RemoveShadows();
+                        GameManager.Instance.graphicsManager.ToggleShadows(false);
                     break;
                 case LightShadows.Hard:
                     light.shadows = LightShadows.Hard;
                     if (GameManager.Instance)
-                    GameManager.Instance.graphicsManager.AddShadows();
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
+
                     break;
                 case LightShadows.Soft:
                     light.shadows = LightShadows.Soft;
                     if (GameManager.Instance)
-                    GameManager.Instance.graphicsManager.AddShadows();
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
                     break;
             }
         }
