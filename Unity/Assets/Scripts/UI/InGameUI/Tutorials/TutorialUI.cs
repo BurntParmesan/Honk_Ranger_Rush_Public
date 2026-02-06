@@ -13,6 +13,9 @@ using static UnityEngine.GraphicsBuffer;
 //Ver. 0.0.1 10/11/2025: Daniel Azevedo
 // + Setup this clas similar to other UI classes with Felix
 
+//Ver. 0.0.2 27/01/2026: Felix Turgeon
+// + Replaced calls to player object with player input manager
+
 public class TutorialUI : MonoBehaviour
 {
     private GameManager gameManager;
@@ -213,45 +216,40 @@ public class TutorialUI : MonoBehaviour
         if (inputAction == "")
             return "";
 
-        if (GameManager.Instance.PlayerInstance != null)
+
+        var controls = PlayerInputManager.Instance.controls;
+        var InteractAction = controls.asset[inputAction];
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
+        if (InteractAction != null)
         {
-            if (GameManager.Instance.PlayerInstance?.honkObject?.controls != null)
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
             {
-                var controls = GameManager.Instance.PlayerInstance.honkObject.controls;
-                var InteractAction = controls.asset[inputAction];
-                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(GameManager.Instance.GetPlayer.controllerType.ToString()));
-                if (InteractAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        string text = $"<sprite name=\"{controlPath}\" tint=1>";
-                        return text;
-                    }
-                }
+                string text = $"<sprite name=\"{controlPath}\" tint=1>";
+                return text;
             }
         }
-        return "";
+return "";
     }
 
     //ripped from the UI controller
     public void SetControllerType()
+{
+    //If UI is active and Player + Controls are not null
+    if (isActive && GameManager.Instance.GetPlayer != null && PlayerInputManager.Instance.controls != null)
     {
-        //If UI is active and Player + Controls are not null
-        if (isActive && GameManager.Instance.GetPlayer != null && GameManager.Instance.GetPlayer.controls != null)
+        if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
         {
-            if (GameManager.Instance.GetPlayer.controllerType == ControllerType.KeyboardMouse)
-            {
-                usingKeyboard = true;
-                SetContent();
-            }
-            else
-            {
-                usingKeyboard = false;
-                SetContent();
-            }
+            usingKeyboard = true;
+            SetContent();
+        }
+        else
+        {
+            usingKeyboard = false;
+            SetContent();
         }
     }
+}
 }

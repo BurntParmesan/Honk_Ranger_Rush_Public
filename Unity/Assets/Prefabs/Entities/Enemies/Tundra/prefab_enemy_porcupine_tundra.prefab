@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3200886171179477742
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024910850947425564}
+  m_Layer: 0
+  m_Name: OverheadVFXTransform
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1024910850947425564
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3200886171179477742}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000000021855694, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.004, y: 0.422, z: 0.329}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 8061220354243790487}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3598742551034236180
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -206,6 +237,9 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1024910850947425564}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 6185965495103738175}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 69a81d0a85c454d43a40ccdc02eef9ab, type: 3}
       insertIndex: -1
@@ -286,6 +320,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   cleansedVariant: {fileID: 8403226350149891720, guid: 10a91b71263acd14ba1b78c8ee91723f, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
 --- !u!65 &341843113825482555

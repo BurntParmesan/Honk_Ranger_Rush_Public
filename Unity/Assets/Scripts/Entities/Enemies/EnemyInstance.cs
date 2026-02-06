@@ -28,9 +28,13 @@
 // Ver 0.0.8: 27/11/2025: Patrick McLaren
 // + Fixed bug where the health bar would suddenly appear and disappear when the enemy is hit in its cleansed state.
 
-// Ver 0.0.9: 02/02/2026: Thomas Rozon
+// Ver 0.0.9: 01/31/2026: Felix Turgeon
+// +Updated constructor to set default stats and owner in entity stats
+
+// Ver 0.0.10: 02/02/2026: Thomas Rozon
 // + Added Die method
 
+using System.Collections;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
@@ -60,7 +64,8 @@ public class EnemyInstance : HonkInstance
     //Override constructor
     public EnemyInstance(EnemyDefinition newDefinition) : base(newDefinition)
     {
-        entityStats = new StatList.EntityStats();
+        entityStats = new StatList.EntityStats(newDefinition.defaultStats);
+        entityStats.Owner = this;
         InitInventory();
         ApplyDifficultyModifiers();
     }

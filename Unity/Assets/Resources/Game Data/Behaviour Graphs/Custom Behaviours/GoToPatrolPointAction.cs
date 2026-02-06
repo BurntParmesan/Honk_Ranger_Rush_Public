@@ -16,8 +16,12 @@ public partial class GoToPatrolPointAction : Action
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        Vector3 patrolPoint = new Vector3(homeLocation.Value.x + UnityEngine.Random.Range(-10, 10), 0, homeLocation.Value.z + UnityEngine.Random.Range(-10, 10));
-        navAgent.destination = patrolPoint;
+        if(navAgent.isActiveAndEnabled && navAgent.isOnNavMesh)
+        {
+            Vector3 patrolPoint = new Vector3(homeLocation.Value.x + UnityEngine.Random.Range(-10, 10), 0, homeLocation.Value.z + UnityEngine.Random.Range(-10, 10));
+            navAgent.destination = patrolPoint;
+        }
+
 
         return Status.Success;
     }

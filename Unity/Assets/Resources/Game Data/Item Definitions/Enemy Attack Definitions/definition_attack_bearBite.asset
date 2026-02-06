@@ -30,10 +30,15 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
     lastHitWasCrit: 0
   itemDescription: Bites
   isStackable: 0
-  AnimatorOverride: {fileID: 22100000, guid: df0bfbc3e8844564abb6f14a74d71500, type: 2}
   weaponType: 1
   weaponRange: {x: 2, y: 2, z: 2}
   weaponEquipTime: 1
@@ -47,6 +52,8 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  attackStagger: 0
+  attackStaggerDuration: 0
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0

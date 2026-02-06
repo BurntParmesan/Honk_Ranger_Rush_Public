@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08700a0646081cc4db8bdb73b2c76fa1, type: 3}
   m_Name: Player Definition
   m_EditorClassIdentifier: 
+  ID: 75c6ded35a13d64489a5c652bad4c76b
   entityName: Larry The Player
   icon: {fileID: -1406443250, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   prefab: {fileID: 5210014877443932760, guid: 585cb1281f73b974eb587e78f2e0fbc7, type: 3}
@@ -29,4 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-  ID: 75c6ded35a13d64489a5c652bad4c76b
+    _knockbackResistance: 50
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0.5
+    _canStagger: 1
+    lastHitWasCrit: 0
+  HealthConsDef: {fileID: 11400000, guid: 72a92c7d2eb3d44e783d67b72d4cd9ca, type: 2}
+  StamConsDef: {fileID: 11400000, guid: c7957115c7bd42c4cb92dbb5b21abbbd, type: 2}
