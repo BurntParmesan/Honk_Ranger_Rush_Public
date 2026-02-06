@@ -1,9 +1,10 @@
 using System;
 using Unity.Behavior;
 using Unity.VisualScripting;
-using UnityEditor.PackageManager;
 using UnityEngine;
-
+//
+// Ver 0.1: 06/02/2026: Felix Turgeon
+// + Removed usings for build
 [Serializable, Unity.Properties.GeneratePropertyBag]
 [Condition(name: "CheckLineOfSight", story: "[Agent] can see the [Player]", category: "Conditions", id: "d84a751dc23176a7aa7df72d901257d1")]
 public partial class CheckLineOfSightCondition : Condition
