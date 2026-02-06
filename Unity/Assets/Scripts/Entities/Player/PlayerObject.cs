@@ -271,24 +271,31 @@
 // Ver. 1.1.28: 26/01/2026: Samuel Hogan
 // + Added OnThrowItem() functionality
 //
-// Ver 0.1.29: 01/02/2026: Daniel Azevedo
+// Ver 0.1.29: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
+//
+// Ver 0.1.30: 27/01/2026: Felix Turgeon
+// -Moved player input handling to new file named 'PlayerInputManager'
+//
+// Ver 0.1.31: 01/02/2026: Daniel Azevedo
 // + Added skip for cinematic camera 
 // + Fixed bug where player rotation was being done twice
-
+//
+// Ver 0.1.32: 02/02/2026: Felix Turgeon
+// +Refactored logic for picking up consumables
+//
+// Ver 0.1.33: 04/02/2026: Felix Turgeon
+// +Fixed merge conflicts
 using EditorStyles;
-using Unity.AppUI.Core;
-using Unity.VisualScripting;
+
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Users;
-using UnityEngine.InputSystem.Utilities;
-using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
-using static UnityEngine.UI.GridLayoutGroup;
-public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
+public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
@@ -298,11 +305,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         set => base.honkEntity = value;
     }
 
-    ///                 Variables - Input               ///
-
-    //Controller implementation
-    public ControllerType controllerType { get; private set; }
-    public HONKInputActions controls { get; private set; }
 
     //Holdable buttons
     private bool holdingShield;
@@ -396,6 +398,12 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
 
+    ///                 Variables - Animation           ///
+    // Ver 0.1.28
+    Animator myAnimator;
+    const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
+
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
     ///////////////////////////////////////////////////////
@@ -403,6 +411,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     public void Init(PlayerInstance instance)
     {
         base.Init(instance);
+        //get animator and init Animator manager Ver 0.1.28
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+        }
 
         //Find VFX connectors
 
@@ -419,15 +432,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Connect this PlayerObject to the PlayerInstance and vice versa
         this.honkEntity = instance;
         honkEntity.honkObject = this;
-
-        //Initialize Controls
-        if (controls == null)
-        {
-            controls = new HONKInputActions();
-            controls.PlayerControls.SetCallbacks(this);
-        }
-        controls.PlayerControls.Enable();
-        InputUser.onChange += OnControlsChanged;
 
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
@@ -473,7 +477,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         base.Update();
         honkEntity.playerClass.Update();
-
+        CheckUpperBodyAnimation();
+        CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
@@ -496,7 +501,10 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
         // Check Ground Info
         UpdateGroundInfo();
-        MoveRigidbodyOnGround();
+        if (!IsStaggered)
+        {
+            MoveRigidbodyOnGround();
+        }
 
         honkEntity.playerClass.FixedUpdate();
         UpdatePlayerPosVFX();
@@ -504,13 +512,14 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Regen / Cooldowns
 
         HealthRegen();
-
         if (!honkEntity.playerClass.AbilityActive())
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
 
     }
+
+
 
     public override void LateUpdate()
     {
@@ -519,11 +528,6 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("death...he cometh");
         }
         base.LateUpdate();
-    }
-
-    void OnDestroy()
-    {
-        DisableControls();
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
@@ -653,6 +657,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
+        //prevent attack if staggered
+        if (IsStaggered) return;
+
         //Prevent the player from attacking while the inventory is open
 
         if (playerUI?.IsInventoryOpen == true)
@@ -691,7 +698,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 break;
         }
 
-        if (playerUI != null && controllerType != ControllerType.KeyboardMouse)
+        if (playerUI != null && PlayerInputManager.Instance.controllerType != ControllerType.KeyboardMouse)
         {
             playerUI.OnSlotA(context);
         }
@@ -755,7 +762,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton())
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndAbility();
             return;
@@ -774,7 +781,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        if (!context.ReadValueAsButton() || playerUI?.IsInventoryOpen == true)
+        if (!context.ReadValueAsButton() || playerUI?.IsInventoryOpen == true || IsStaggered)
             return;
         if (context.performed)
         {
@@ -835,11 +842,11 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             }
             if (myCameraController != null)
             {
-                if (controllerType == ControllerType.KeyboardMouse)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
                 {
                     myCameraController.ZoomCamera(context.ReadValue<float>() / 2.0f);
                 }
-                else if (controllerType == ControllerType.Controller)
+                else if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     myCameraController.ControllerZoomCamera();
                 }
@@ -855,7 +862,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         {
             if (playerUI?.IsInventoryOpen == true)
             {
-                if (controllerType == ControllerType.Controller)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     playerUI?.SwapTab(context.ReadValue<float>());
                 }
@@ -867,8 +874,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
             if (myCameraController != null)
+            
             {
-                if (controllerType == ControllerType.Controller)
+                if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
                     myCameraController.RotateAxisY(context.ReadValue<float>());
                 }
@@ -887,10 +895,19 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             Debug.Log("Camera was null, not anymore");
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
+
+        if (myCameraController != null)
+        {
+            //myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+            GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
+        }
+
     }
 
     public void OnAim(InputAction.CallbackContext context)
     {
+        if (IsStaggered) return;
+
         controllerAim = context.ReadValue<Vector2>();
     }
 
@@ -911,50 +928,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
 #endif
     }
 
-    public void DisableControls()
-    {
-        controls.PlayerControls.Disable();
-        InputUser.onChange -= OnControlsChanged;
-    }
 
-    private void OnControlsChanged(InputUser user, InputUserChange change, InputDevice device)
-    {
-
-        if (device == null)
-        {
-            return;
-        }
-        Debug.Log("Device:" + device + "- change:" + change.ToString());
-        //Expanded this to be more specific, as it was setting the type to controller when the controller was removed - FT
-        switch (change)
-        {
-            case InputUserChange.Added:
-            case InputUserChange.DeviceRegained:
-            case InputUserChange.ControlsChanged:
-            case InputUserChange.ControlSchemeChanged:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    controllerType = ControllerType.KeyboardMouse;
-                }
-                else
-                {
-                    controllerType = ControllerType.Controller;
-                }
-                break;
-            case InputUserChange.Removed:
-            case InputUserChange.DeviceLost:
-            case InputUserChange.DeviceUnpaired:
-                if (device.displayName.Contains("Keyboard") || device.displayName.Contains("Mouse"))
-                {
-                    controllerType = ControllerType.Controller;
-                }
-                else
-                {
-                    controllerType = ControllerType.KeyboardMouse;
-                }
-                break;
-        }
-    }
     public void UpdateFacing(bool pointPosition, Vector2? direction = null)
     {
         //if(direction.Value.sqrMagnitude == 0)
@@ -1057,7 +1031,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     {
         Vector3 goalRotateDir = Vector3.zero;
 
-        if (controllerType == ControllerType.KeyboardMouse)
+        if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
         {
             goalRotateDir = dirToFace;
         }
@@ -1184,7 +1158,7 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (!context.performed || !context.ReadValueAsButton())
+        if (!context.performed || !context.ReadValueAsButton() || IsStaggered)
             return;
 
         //The player leaves the level
@@ -1199,33 +1173,9 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         //Add the item. If it returns true, it was a success. Otherwise, there was no space
         else if (playerInteractionTrigger.ItemPresent())
         {
-            if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
-            {
-                Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
-                Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
 
-                if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
-                {
-                    playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
-                    playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
-                }
-
-                RefreshItemInteraction(true);
-
-                return;
-            }
-            else
+            if (playerInteractionTrigger.ActiveObject.honkEntity.myDefinition is ConsumableDefinition conDef)
             {
-                Debug.LogWarning("Player's inventory is full!");
-            }
-        }
-        else
-        {
-            try
-            {
-                ConsumableDefinition conDef = playerInteractionTrigger.ActiveObject.honkEntity.myDefinition as ConsumableDefinition;
-                //item is consumable...
                 if (conDef != null)
                 {
                     if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
@@ -1241,13 +1191,37 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }
 
-                    RefreshItemInteraction(true);
+                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    {
+                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                    }
                 }
             }
-            catch
+            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
             {
+                
+                {
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+
+                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    {
+                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                    }
+                }
+
+                return;
+            }
+            else
+            {
+                Debug.LogWarning("Player's inventory is full!");
             }
         }
+        RefreshItemInteraction(true);
+
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -1330,8 +1304,8 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
             if (honkEntity.playerInventory.slotStamina?.stackSize > 0)
             {
                 ConsumableInstance con = (ConsumableInstance)honkEntity.playerInventory.slotStamina?.StoredItem();
-
-                con.Use();
+                con.SetOwner(this.gameObject);
+                con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
             }
             else
@@ -1416,9 +1390,53 @@ public class PlayerObject : HonkObject, HONKInputActions.IPlayerControlsActions
         }
         return mousePos;
     }
-
-
-
+    void CheckUpperBodyAnimation() 
+    {
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
+    void CheckLowerBodyAnimation()
+    {
+        CheckMovementAnimations(LOWER_BODY_LAYER);
+    }
+    void CheckMovementAnimations(int layer)
+    {
+        //TODO this is not correct for our current movement system, needs the models forward
+        if (moveVector.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVector.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVector.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVector.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
+    }
+    void DefaultAnimation(int layer)
+    {
+        if (layer == UPPER_BODY_LAYER)
+        {
+            CheckUpperBodyAnimation();
+        }
+        else
+        {
+            CheckLowerBodyAnimation();
+        }
+    }
+    public Animator GetAnimator()
+    {
+        return myAnimator;
+    }
 
 #if UNITY_EDITOR
     //////////////////////////////////////////////////////////

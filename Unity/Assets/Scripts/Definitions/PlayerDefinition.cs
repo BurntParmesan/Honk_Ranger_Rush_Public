@@ -14,6 +14,8 @@
 // Ver  0.0.4: 22/01/2026: Felix Turgeon
 // +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
 
+// Ver  0.0.5: 02/02/2026: Felix Turgeon
+// +Added health and stamina consumable definitions
 using Newtonsoft.Json;
 using UnityEngine;
 
@@ -21,4 +23,6 @@ using UnityEngine;
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class PlayerDefinition : HonkDefinition
 {
+    public ConsumableDefinition HealthConsDef;
+    public ConsumableDefinition StamConsDef;
 }

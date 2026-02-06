@@ -27,6 +27,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
     [SerializeReference] public BlackboardVariable<float> StealthTimer;
+    [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
 
     private Inventory enemyAttacks;
 
@@ -34,33 +35,48 @@ public partial class UpdateEnemyAction : Action
     {
         AggressionMeter.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.AggressionMeter;
         Health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
-        
 
-        enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
-
-        for(int i = 0; i < enemyAttacks.Contents.Count; i++)
+        //check if staggered
+        if (Agent.Value.GetComponent<EnemyObject>().IsStaggered)
         {
-            (enemyAttacks.Contents[i].StoredItem() as WeaponInstance).UpdateItem();
-        }
-
-        if(WeaponCooldown > 0)
-        {
-            WeaponCooldown.Value -= Time.fixedDeltaTime;
-            if(WeaponCooldown.Value < 0)
+            if (AggroState.Value != EEnemyAggressionState.Stunned)
             {
-                WeaponCooldown.Value = 0;
+                AggroState.Value = EEnemyAggressionState.Stunned;
             }
         }
-
-        if (StealthTimer > 0)
+        else
         {
-            StealthTimer.Value -= Time.fixedDeltaTime;
-            if (StealthTimer.Value < 0)
+            if (AggroState.Value == EEnemyAggressionState.Stunned)
             {
-                StealthTimer.Value = 0;
+                AggroState.Value = EEnemyAggressionState.Attacking;
+            }
+
+            enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+
+
+            for (int i = 0; i < enemyAttacks.Contents.Count; i++)
+            {
+                (enemyAttacks.Contents[i].StoredItem() as WeaponInstance).UpdateItem();
+            }
+
+            if (WeaponCooldown > 0)
+            {
+                WeaponCooldown.Value -= Time.fixedDeltaTime;
+                if (WeaponCooldown.Value < 0)
+                {
+                    WeaponCooldown.Value = 0;
+                }
+            }
+
+            if (StealthTimer > 0)
+            {
+                StealthTimer.Value -= Time.fixedDeltaTime;
+                if (StealthTimer.Value < 0)
+                {
+                    StealthTimer.Value = 0;
+                }
             }
         }
-
         return Status.Success;
     }
 }

@@ -1,19 +1,16 @@
 #nullable enable
-using InstanceTools;
 using HonkSettings;
-using System;
+using InstanceTools;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Mathematics;
-using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using static HonkSceneTools.HonkScenes;
 using UnityEngine.SceneManagement;
-using HonkSceneTools;
-using System.Linq;
+using static HonkSceneTools.HonkScenes;
 using SavingInterfaces;
+using System;
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -159,32 +156,43 @@ using SavingInterfaces;
 //Ver. 1.0.0: 23/01/2026: Patrick McLaren
 // + Fixed bug where the player could move during the loading screen transition
 
-// Ver 0.29: 19/01/2026: Felix Turgeon
+// Ver 1.0.1: 27/01/2026: Felix Turgeon
+// + Updated scene loading logic to accomodate new loading screen
+
+// Ver 1.0.2: 19/01/2026: Felix Turgeon
 // +Expanded class to work with ISavable interface
 
-// Ver 0.30: 20/01/2026: Felix Turgeon
+// Ver 1.0.2: 20/01/2026: Felix Turgeon
 // +Game now saves when loading new level, and added support to load save file before loading level
 
-// Ver 0.31: 23/01/2026: Felix Turgeon
+// Ver 1.0.3: 23/01/2026: Felix Turgeon
 // +Setup to get level data to save
 
-// Ver 0.32: 24/01/2026: Felix Turgeon
+// Ver 1.0.4: 24/01/2026: Felix Turgeon
 // +Updated to save level data and Runtime settings
 
 //Enum which tracks the game state
 
-// Ver 0.33: 25/01/2026: Felix Turgeon
+// Ver 1.0.5: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 
-// Ver 0.34: 27/01/2026: Felix Turgeon
+// Ver 1.0.6: 27/01/2026: Felix Turgeon
 // +Added support to save the game after switching biomes
 
-// Ver 0.35: 27/01/2026: Felix Turgeon
+// Ver 1.0.7: 27/01/2026: Felix Turgeon
 // +Fixed bug where available biomes resets after loading save
 
-// Ver 0.36: 01/02/2026: Daniel Azevedo
+// Ver 1.0.8: 31/01/2026: Felix Turgeon
+// +Removed references to ComicCutsceneManager as it has been absorbed into LoadingScreenControllerV2
+
+// Ver 1.0.9: 01/02/2026: Daniel Azevedo
 // +Added bool for camera animation
 
+// Ver 0.1.10: 03/02/2026: Felix Turgeon
+// +made available biome list public
+
+// Ver 0.1.11: 05/02/2026: Felix Turgeon
+// +added call to OnSceneLoaded when game manager is injected
 public enum EGameState
 {
     None,
@@ -199,7 +207,6 @@ public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
-    public ComicCutsceneManager comicManager { get; private set; }
     public PlayerDefinition playerDefinition;
     public PlayerClassDefinition currentPlayerClass;
 
@@ -239,8 +246,8 @@ public class GameManager : MonoBehaviour, ISavable
     //for the Overworld Map and the biome to load
 
     [SerializeField] public OverworldMapHandler overworldMapPrefab;
-    List<EBiome> availableBiomeList = new List<EBiome>();
-    EBiome currentBiome;
+    public List<EBiome> availableBiomeList = new List<EBiome>();
+    public EBiome currentBiome;
 
     //Difficulty manager
     public DifficultyManager DifficultyManager { get; private set; }
@@ -254,7 +261,10 @@ public class GameManager : MonoBehaviour, ISavable
     public bool shouldLoadSavedData { get; private set; }
     public bool shouldSaveSavedData { get; private set; }
 
-    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
+    protected bool loadLevelOnSceneLoaded = false;
+    protected bool loadOverworldOnSceneLoaded = false;
+
+    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
@@ -267,7 +277,6 @@ public class GameManager : MonoBehaviour, ISavable
             Destroy(gameObject);
             return;
         }
-
 
         Instance = this;
         gameSettings = new RuntimeGameSettings(false);
@@ -290,7 +299,6 @@ public class GameManager : MonoBehaviour, ISavable
 
 
         audioManager = GetComponent<AudioManager>();
-        comicManager = GetComponent<ComicCutsceneManager>();
         //Create the loading screen if it doesn't exist
         if (LoadingScreen == null)
         {
@@ -322,8 +330,10 @@ public class GameManager : MonoBehaviour, ISavable
                     return;
                 }
 
-                SceneManager.sceneLoaded += InitializeNewOverworldMap;
+                loadOverworldOnSceneLoaded = true;
+
                 SetGameState(EGameState.GameInactive);
+                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
@@ -345,35 +355,17 @@ public class GameManager : MonoBehaviour, ISavable
     public void LoadScene(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Debug.Log("LoadScene Called");
-        LoadingScreen.SetActive(true);
         sceneLoaded = false;
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad, SaveAfterLoad));
-    }
-
-    private void SetupComic(EBiome biome)
-    {
-        switch (biome)
-        {
-            case EBiome.Forest:
-                comicManager.UpdateCutsceneType(ECutsceneType.Intro);
-                break;
-            case EBiome.Tundra:
-                comicManager.UpdateCutsceneType(ECutsceneType.Forest);
-                break;
-            case EBiome.StJohn:
-                comicManager.UpdateCutsceneType(ECutsceneType.Tundra);
-                break;
-            default:
-                comicManager.UpdateCutsceneType(ECutsceneType.City);
-                break;
-        }
     }
 
     private IEnumerator LoadSceneAsync(HonkScene sceneToLoad, bool loadNewMap = false, bool loadSavedData = false, bool SaveBeforeLoad = false, bool SaveAfterLoad = false)
     {
         Application.backgroundLoadingPriority = ThreadPriority.Low;
+        SceneManager.sceneLoaded += OnSceneLoaded;
         Debug.Log("LoadSceneAsync Called");
-        yield return new WaitForSeconds(1);
+
+        LoadingScreen.SetActive(true);
 
         shouldLoadSavedData = loadSavedData;
         shouldSaveSavedData = SaveAfterLoad;
@@ -381,6 +373,12 @@ public class GameManager : MonoBehaviour, ISavable
         {
             SaveManager.Instance.TriggerLoadData();
         }
+        yield return new WaitForSeconds(.5f);
+        if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController))
+        {
+            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu,(loadNewMap == true && loadSavedData != true));
+        }
+        yield return new WaitForSeconds(1.0f);
 
         if (SaveBeforeLoad)
         {
@@ -391,25 +389,18 @@ public class GameManager : MonoBehaviour, ISavable
         if (sceneToLoad == HonkScene.EHonkScene.Menu)
         {
             SetGameState(EGameState.MainMenu);
+            GameResourceManager.Instance.ClearObjectPool();
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game && loadNewMap)
         {
-            SceneManager.sceneLoaded += InitializeNewOverworldMap;
+            loadOverworldOnSceneLoaded = true;
             SetGameState(EGameState.GameInactive, loadSavedData);
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive, loadSavedData);
         }
-
-        //setting up async load operation
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
-        LoadingScreenController loadingScreen;
-        //assigning async operation to the loading screen progress bar
-        if (LoadingScreen.TryGetComponent<LoadingScreenController>(out loadingScreen))
-        {
-            loadingScreen.SetLoadingOperation(loadingOperation);
-        }
         //preventing the scene from starting yet
         loadingOperation.allowSceneActivation = false;
 
@@ -427,26 +418,27 @@ public class GameManager : MonoBehaviour, ISavable
         yield return new WaitForSeconds(1);
 
         //OnSceneLoaded();
-        comicManager.levelFinishedLoading = true;
-        // auto loads the level if there's no comic to load
-        if (sceneToLoad == HonkScene.EHonkScene.Menu || !comicManager.shouldImageBeLoaded)
-        {
-            OnSceneLoaded();
-            if (sceneToLoad == HonkScene.EHonkScene.Menu)
-            {
-                comicManager.ResetAllComics();
-            }
-        }
     }
 
-    public void OnSceneLoaded()
+    public void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
     {
-        Debug.Log("OnSceneLoadedCalled");
-        comicManager.SetBiomeComicVisible(false);
-        comicManager.ResetComic();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        if (loadOverworldOnSceneLoaded)
+        {
+            InitializeNewOverworldMap();
+            loadOverworldOnSceneLoaded = false; 
+        }
+        if (loadLevelOnSceneLoaded)
+        {
+            InitializeNewLevel();
+            loadLevelOnSceneLoaded = false;
+        }
         //perform actions here to clean up loading screen
-        LoadingScreen.SetActive(false);
-        sceneLoaded = true;
+        if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController) && LoadingScreen.activeInHierarchy)
+        {
+            LSController.LoadingComplete();
+        }
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
@@ -480,8 +472,7 @@ public class GameManager : MonoBehaviour, ISavable
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
-                //SceneManager.sceneLoaded += InitializeNewOverworldMap;
-                SceneManager.sceneLoaded += InitializeNewLevel;
+                loadLevelOnSceneLoaded = true;
                 SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
@@ -591,9 +582,8 @@ public class GameManager : MonoBehaviour, ISavable
     }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-    void InitializeNewOverworldMap(Scene arg0, LoadSceneMode arg1)
+    void InitializeNewOverworldMap()
     {
-        SceneManager.sceneLoaded -= InitializeNewOverworldMap;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
@@ -654,14 +644,12 @@ public class GameManager : MonoBehaviour, ISavable
     }
     //Ver. 0.1
     //Initialize or load a New OverworldMap with a biome
-    void InitializeNewLevel(Scene arg0, LoadSceneMode arg1)
+    void InitializeNewLevel()
     {
-        SceneManager.sceneLoaded -= InitializeNewLevel;
         OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         if (map != null)
         {
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
-            SetupComic(currentBiome);
         }
         else
         {

@@ -16,6 +16,9 @@
 
 // Ver 0.0.4: 10/23/2025: Michael Vogl
 // -Initialized entity stats with a new EntityStats()
+
+// Ver 0.0.5: 01/31/2026: Felix Turgeon
+// +Added call to set owner of entity stats
 using PrimordialInterfaces;
 using StatList;
 using UnityEngine;
@@ -34,5 +37,5 @@ public class HonkEntity : HonkCore, IStats, IHealth
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
     virtual public void Die()                               {                                               }
-    virtual public void Start()                             { entityStats = new EntityStats();              }
+    virtual public void Start()                             { entityStats = new EntityStats(); entityStats.Owner = this; }
 }
