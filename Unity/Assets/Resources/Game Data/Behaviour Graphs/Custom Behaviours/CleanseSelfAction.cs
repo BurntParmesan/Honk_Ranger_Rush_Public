@@ -33,6 +33,8 @@ public partial class CleanseSelfAction : Action
             self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
             self.GetComponentInChildren<VisualEffect>().enabled = true;
             self.GetComponent<BoxCollider>().enabled = false;
+            self.GetComponent<Rigidbody>().isKinematic = true;
+
         }
 
         return Status.Success;

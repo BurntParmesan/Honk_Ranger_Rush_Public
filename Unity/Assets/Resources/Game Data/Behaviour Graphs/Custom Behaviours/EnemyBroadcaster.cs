@@ -9,6 +9,7 @@
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
 
 using System.Security.Principal;
+using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -16,6 +17,18 @@ using static UnityEditor.PlayerSettings;
 
 public class EnemyBroadcaster : MonoBehaviour
 {
+    float timer = 0.0f;
+
+    protected void Update()
+    {
+        timer -= Time.deltaTime;
+        if(timer < 0)
+        {
+            ResetCollider();
+            timer = 5.0f;
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         HonkObject? hitEntity = null;
@@ -39,7 +52,25 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+                hitInfo.collider.gameObject.GetComponent<EnemyBroadcaster>().CheckCollision();
+            }
+        }
+    }
+
+    private void ResetCollider()
+    {
+        GetComponent<SphereCollider>().enabled = false;
+        GetComponent<SphereCollider>().enabled = true;
+    }
+
+    public void CheckCollision()
+    {
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, GetComponent<SphereCollider>().radius);
+        foreach (var hitCollider in hitColliders)
+        {
+            if (hitCollider.CompareTag("Player"))
+            {
+                gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
             }
         }
     }

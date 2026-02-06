@@ -18,12 +18,12 @@ public partial class ScurryAwayAction : Action
     protected override Status OnStart()
     {
         Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y - 30, Self.Value.transform.position.z);
-        RaycastHit[] hitInfos = Physics.SphereCastAll(pos, 30.0f, Vector3.up, 60);
+        Collider[] hitInfos = Physics.OverlapSphere(pos, 30.0f);
         Vector3 closestBoundary = Vector3.positiveInfinity;
 
-        foreach (RaycastHit hitInfo in hitInfos)
+        foreach (Collider hitInfo in hitInfos)
         {
-            if (hitInfo.collider.CompareTag("Boundary"))
+            if (hitInfo.CompareTag("Boundary"))
             {
                 if(Vector3.Distance(Self.Value.transform.position, hitInfo.transform.position) < Vector3.Distance(Self.Value.transform.position, closestBoundary))
                 {

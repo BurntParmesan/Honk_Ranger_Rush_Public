@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: Moose Head Smash
   m_EditorClassIdentifier: 
+  ID: 7679ad5d663b6da4c88427d34b5e171c
   entityName: 
   icon: {fileID: 0}
   prefab: {fileID: 4738844293792525907, guid: 9481d454bd1a03346826837ad7229251, type: 3}
@@ -29,13 +30,14 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: 7679ad5d663b6da4c88427d34b5e171c
+    lastHitWasCrit: 0
   itemDescription: Nada!
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 1
   weaponRange: {x: 3, y: 3, z: 3}
   weaponEquipTime: 1
-  weaponCooldownTime: 0.5
+  weaponCooldownTime: 3
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
