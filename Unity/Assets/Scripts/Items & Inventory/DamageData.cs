@@ -77,8 +77,9 @@ public struct DamageData
         {
             isFirstTick = false;
         }
-            attackIntervalTimer -= Time.deltaTime;
-        if (attackIntervalTimer <= 0)
+
+        attackIntervalTimer -= Time.deltaTime;
+        if (attackIntervalTimer <= 0 || attackIntervalLength == 0)
         {
             attackIntervalTimer = attackIntervalLength;
             return true;
@@ -93,7 +94,7 @@ public struct DamageData
     public bool AttackDurationTick()
     {
         attackDurationTimer -= Time.deltaTime;
-        if (attackDurationTimer <= 0)
+        if (attackDurationTimer <= 0 || attackDuration == 0)
         {
             return true;
         }

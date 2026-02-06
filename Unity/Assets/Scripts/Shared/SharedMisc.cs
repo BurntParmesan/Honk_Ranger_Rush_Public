@@ -1,5 +1,5 @@
-// File Created: 16/09/2025
 // Author: Michael Vogl
+// File Created: 16/09/2025
 // A script which stores default parameters and things to be reused in custom editor extensions
 
 // Ver 0.0.2: 16/09/2025: Michael Vogl
@@ -102,8 +102,15 @@
 // Ver 0.0.27: 19/01/2026: Felix Turgeon
 // +Added JSON properties to Entity stats for serialization
 
+
 // Ver 0.0.28: 19/01/2026: Filipe Botelho
 // + added a spawn POS and ROT to EnemySpawningData
+
+// Ver 0.0.29: 06/02/2026: Michael Vogl
+// + Removed attack interval timer since that will only be used by the firing weapon
+
+// Ver 0.0.29: 06/02/2026: Michael Vogl
+// + Removed attack interval timer since that will only be used by the firing weapon
 
 // Ver 0.0.28: 31/01/2026: Felix Turgeon
 // +added deep copy constructor
@@ -299,7 +306,7 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int startingStaggerResistance { get { return _startingStaggerResistance; } set { _startingStaggerResistance = value; } }    //How much stagger resistance the entity starts with
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistance { get { return _staggerResistance; } set { _staggerResistance = value; } }                            //How much stagger resistance the entity has once regenerated
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistanceMax { get { return _staggerResistanceMax; } set { _staggerResistanceMax = value; } }                   //How the maximum stagger resistance an entity can have
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }                    //How long the entity is immune to stagger for
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }           //How long the entity is immune to stagger for
         [Newtonsoft.Json.JsonIgnore][SerializeField] public bool canStagger { get { return _canStagger; } set { _canStagger = value; } }                                                //if the entity can recieve stagger 
 
         //Stat Calculation Values
@@ -405,78 +412,76 @@ namespace StatList
             List<DamageData> damageToRemove = new List<DamageData>();
             foreach (DamageData attack in activeAttacks)
             {
+                bool attackOver = attack.AttackDurationTick();
                 try
                 {
-                    if (attack.AttackIntervalTick())
+                    if (attack.attackOrigin.weaponHolder != null)
                     {
-                        if (attack.attackOrigin.weaponHolder != null)
+                        //Accounting for entity's defence
+                        int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                        int defenderDefence = this.defence;
+
+                        //Zero checking
+                        if (attackerAttack == 0)
                         {
-                            //Accounting for entity's defence
-                            int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
-                            int defenderDefence = this.defence;
+                            Debug.Log("Attack was 0? it is now default scalar value");
+                            attackerAttack = scalarDivider;
+                        }
+                        if (defenderDefence == 0)
+                        {
+                            Debug.Log("Defence was 0? it is now default scalar value");
+                            defenderDefence = scalarDivider;
+                        }
 
-                            //Zero checking
-                            if (attackerAttack == 0)
+                        //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
+                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+
+                        //Crit chance
+                        bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                        if (crit)
+                        {
+                            calculatedDamage *= 3;
+                            Debug.Log(crit);
+                        }
+                        lastHitWasCrit = crit;
+
+                        this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+
+                        if (attack.isFirstTick)
+                        {
+                            //applying knockback
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            if (knockbackAmount > 0)
                             {
-                                Debug.Log("Attack was 0? it is now default scalar value");
-                                attackerAttack = scalarDivider;
-                            }
-                            if (defenderDefence == 0)
-                            {
-                                Debug.Log("Defence was 0? it is now default scalar value");
-                                defenderDefence = scalarDivider;
-                            }
-
-                            //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                            float calculatedDamage = (float)attackerAttack / (float)defenderDefence;
-
-                            //Crit chance
-                            bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
-                            if (crit)
-                            {
-                                calculatedDamage *= 3;
-                                Debug.Log(crit);
-                            }
-                            lastHitWasCrit = crit;
-
-                            this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
-
-                            if (attack.isFirstTick)
-                            {
-                                //applying knockback
-                                float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
-                                if (knockbackAmount > 0)
+                                //determine line between attacker and receiver
+                                Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
+                                if (Owner is HonkInstance ownerInstance)
                                 {
-                                    //determine line between attacker and receiver
-                                    Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
-                                    if (Owner is HonkInstance ownerInstance)
+                                    if (ownerInstance?.honkObject?.gameObject != null)
                                     {
-                                        if (ownerInstance?.honkObject?.gameObject != null)
+                                        Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
+                                        Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+                                        //apply force in that direction
+                                        var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
+                                        if (rb != null)
                                         {
-                                            Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
-                                            Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
-                                            //apply force in that direction
-                                            var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
-                                            if (rb != null)
-                                            {
-                                                rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
+                                            rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
 
-                                            }
                                         }
                                     }
                                 }
                             }
+                        }
 
-                            //applying stagger
-                            if (canStagger)
+                        //applying stagger
+                        if (canStagger)
+                        {
+                            staggerResistance -= attack.attackStagger;
+                            if (staggerResistance < 0)
                             {
-                                staggerResistance -= attack.attackStagger;
-                                if (staggerResistance < 0)
+                                if (Owner is HonkInstance ownerInstance)
                                 {
-                                    if (Owner is HonkInstance ownerInstance)
-                                    {
-                                        ownerInstance.honkObject.TriggerStagger(attack.StaggerDuration);
-                                    }
+                                    ownerInstance.honkObject.TriggerStagger(attack.StaggerDuration);
                                 }
                             }
                         }
@@ -490,9 +495,9 @@ namespace StatList
                 catch (Exception e)
                 {
                     Debug.LogError($"Could not process attack. Details: {e.Message} - {e.InnerException} - {e.StackTrace}");
-
                 }
-                if (attack.AttackDurationTick())
+
+                if (attackOver)
                 {
                     damageToRemove.Add(attack);
                 }
