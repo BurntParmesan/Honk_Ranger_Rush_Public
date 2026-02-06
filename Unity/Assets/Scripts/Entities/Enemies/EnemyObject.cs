@@ -48,7 +48,11 @@
 // + Added Animator and CheckMovementAnimations to play movement animations
 // + Added NavMeshAgent to help play the correct movement animations
 //
-
+// Ver 1.00: 06/02/2026: Patrick McLaren
+// + Changed ReceiveDamage() to SpawnDamageNumbers()
+// + Uses VFXTransform instead of transform.position
+// + Applies offset of damage numbers after instantiation
+// + VFXTransform is set in init instead of every time the SpawnDamageNumbers() function is called
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
@@ -64,7 +68,7 @@ public class EnemyObject : HonkObject
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
 
-    private Vector3 VFXTransformPosition;
+    private Transform VFXTransform;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -94,16 +98,17 @@ public class EnemyObject : HonkObject
 
         this.TryGetComponent<NavMeshAgent>(out navAgent);
 
-        VFXTransformPosition = transform.Find("OverheadVFXTransform").position;
+        VFXTransform = transform.Find("OverheadVFXTransform");
         
     }
 
-    public void SpawnDamageNumbers(int damage, float yValue = 2.0f)
+    public void SpawnDamageNumbers(int damage, float yValue = 1.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-        Vector3 offset = VFXTransformPosition;
-        offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
-        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
+        
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform, false);
+        Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
+        damageNumberPrefab.transform.position += offset;
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
         if (script)
         {

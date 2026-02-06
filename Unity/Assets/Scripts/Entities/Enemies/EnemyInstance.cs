@@ -18,11 +18,13 @@
 
 // Ver 0.0.5: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
-using System.Collections;
 
 // Ver 0.0.6: 02/02/2026: Thomas Rozon
 // + Added Die method
 
+// Ver 1.0.0: 06/02/2026: Patrick McLaren
+// - Removed check for SpawnDamageNumbers for different y offsets based on enemy type
+using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -70,14 +72,7 @@ public class EnemyInstance : HonkInstance
             damage *= 3;
         }
         damage *= newAttack.attackDamage;
-        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
-        {
-            honkObject.SpawnDamageNumbers((int)damage, 3.0f);
-        }
-        else
-        {
-            honkObject.SpawnDamageNumbers((int)damage);
-        }
+        honkObject.SpawnDamageNumbers((int)damage);
 
         // spawn in the hit particles
         if (hitEffect == null)
