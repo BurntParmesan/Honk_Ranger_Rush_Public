@@ -1,5 +1,5 @@
-// File Created: 16/09/2025
 // Author: Michael Vogl
+// File Created: 16/09/2025
 // A script which stores default parameters and things to be reused in custom editor extensions
 
 // Ver 0.0.2: 16/09/2025: Michael Vogl
@@ -412,16 +412,14 @@ namespace StatList
             List<DamageData> damageToRemove = new List<DamageData>();
             foreach (DamageData attack in activeAttacks)
             {
+                bool attackOver = attack.AttackDurationTick();
                 try
                 {
-                    if (attack.AttackIntervalTick())
+                    if (attack.attackOrigin.weaponHolder != null)
                     {
-                        bool attackOver = attack.AttackDurationTick();
-                        if (attack.attackOrigin.weaponHolder != null)
-                        {
-                            //Accounting for entity's defence
-                            int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
-                            int defenderDefence = this.defence;
+                        //Accounting for entity's defence
+                        int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                        int defenderDefence = this.defence;
 
                         //Zero checking
                         if (attackerAttack == 0)
@@ -435,56 +433,55 @@ namespace StatList
                             defenderDefence = scalarDivider;
                         }
 
-                    //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                    float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+                        //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
+                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
 
-                            //Crit chance
-                            bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
-                            if (crit)
+                        //Crit chance
+                        bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                        if (crit)
+                        {
+                            calculatedDamage *= 3;
+                            Debug.Log(crit);
+                        }
+                        lastHitWasCrit = crit;
+
+                        this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+
+                        if (attack.isFirstTick)
+                        {
+                            //applying knockback
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            if (knockbackAmount > 0)
                             {
-                                calculatedDamage *= 3;
-                                Debug.Log(crit);
-                            }
-                            lastHitWasCrit = crit;
-
-                            this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
-
-                            if (attack.isFirstTick)
-                            {
-                                //applying knockback
-                                float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
-                                if (knockbackAmount > 0)
+                                //determine line between attacker and receiver
+                                Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
+                                if (Owner is HonkInstance ownerInstance)
                                 {
-                                    //determine line between attacker and receiver
-                                    Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
-                                    if (Owner is HonkInstance ownerInstance)
+                                    if (ownerInstance?.honkObject?.gameObject != null)
                                     {
-                                        if (ownerInstance?.honkObject?.gameObject != null)
+                                        Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
+                                        Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+                                        //apply force in that direction
+                                        var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
+                                        if (rb != null)
                                         {
-                                            Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
-                                            Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
-                                            //apply force in that direction
-                                            var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
-                                            if (rb != null)
-                                            {
-                                                rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
+                                            rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
 
-                                            }
                                         }
                                     }
                                 }
                             }
+                        }
 
-                            //applying stagger
-                            if (canStagger)
+                        //applying stagger
+                        if (canStagger)
+                        {
+                            staggerResistance -= attack.attackStagger;
+                            if (staggerResistance < 0)
                             {
-                                staggerResistance -= attack.attackStagger;
-                                if (staggerResistance < 0)
+                                if (Owner is HonkInstance ownerInstance)
                                 {
-                                    if (Owner is HonkInstance ownerInstance)
-                                    {
-                                        ownerInstance.honkObject.TriggerStagger(attack.StaggerDuration);
-                                    }
+                                    ownerInstance.honkObject.TriggerStagger(attack.StaggerDuration);
                                 }
                             }
                         }
@@ -498,6 +495,7 @@ namespace StatList
                 catch (Exception e)
                 {
                     Debug.LogError($"Could not process attack. Details: {e.Message} - {e.InnerException} - {e.StackTrace}");
+                }
 
                 if (attackOver)
                 {
