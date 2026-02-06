@@ -32,22 +32,28 @@
 #nullable enable
 using InstanceTools;
 using System;
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class HonkObject : AnimatorManager
 {
     // HonkInstance is the class for the soul/object this object is being inhabited by
     [SerializeField] public HonkEntity honkEntityField;
     [SerializeField][HideInInspector] public HonkDefinition? _InitDefinition;
-
+    public GameObject StunEffectPrefab;
     public virtual HonkEntity honkEntity
     {
         get => honkEntityField;
         set => honkEntityField = value;
     }
 
+    private Coroutine StaggerCoroutine;
+
+    public bool IsStaggered { get; private set; }
+    public float staggerImmunityTime { get; private set; }
     public void Init(HonkCore mySoul)
     {
         honkEntity = (HonkEntity)mySoul;
@@ -60,6 +66,7 @@ public class HonkObject : AnimatorManager
         {
             Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
             Init(new HonkInstance(_InitDefinition));
+            staggerImmunityTime = 0.0f;
         }
     }
 
@@ -71,10 +78,51 @@ public class HonkObject : AnimatorManager
             Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");
             Init(new HonkInstance(_InitDefinition));
         }
+        if(staggerImmunityTime >= 0.0f && !IsStaggered)
+        {
+            staggerImmunityTime -= Time.deltaTime;
+        }
     }
     virtual public void LateUpdate()
     {
         honkEntity?.EntityStats().UpdateDamageData();
+    }
+
+    public void TriggerStagger(float staggerDuration)
+    {
+        //dont trigger stagger if it's already happening
+        if(!IsStaggered && staggerImmunityTime <= 0.0f)
+        {
+            if(StaggerCoroutine != null)
+            {
+                StopCoroutine(StaggerCoroutine);
+            }
+            StaggerCoroutine = StartCoroutine(Stagger(staggerDuration));
+        }
+    }
+
+    private IEnumerator Stagger(float staggerDuration)
+    {
+        IsStaggered = true;
+        GameObject effect = null;
+        //this transform should be parented to the head bone
+        Transform t = transform.Find("OverheadVFXTransform");
+        if (t != null)
+        {
+            if(GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
+            {
+                effect.transform.SetParent(t,false);
+                effect.SetActive(true);
+            }
+        }
+        yield return new WaitForSeconds(staggerDuration);
+        honkEntity?.entityStats.ResetStagger();
+        IsStaggered = false;
+        staggerImmunityTime = honkEntity.entityStats.staggerImmunityTimeMax;
+        if(effect!= null)
+        {
+            effect.SetActive(false);
+        }
     }
 }
 

@@ -78,7 +78,7 @@ public class WeaponDefinition : ItemDefinition
     public int attackDamage = 5;                                //The amount of damage this weapon does per hit
     public float attackIntervalTime = 0.0f;                     //The amount of time between hits
     public float attackDuration = 0.0f;                         //The amount of time this attack stays alive
-    public float attackKnockback = 1.0f;                        //The amount of knockback this attack does on hit
+    public int attackKnockback = 1;                             //The amount of knockback this attack does on hit
     public float attackChargeTime = 0.0f;                       //The amount of time it takes for this attack to charge
     public int attackStaminaCost = 5;                           //The amount of stamina this attack costs to use
 
@@ -89,6 +89,8 @@ public class WeaponDefinition : ItemDefinition
     public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0� being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
 
+    public int attackStagger = 0;                               //The amount of stagger this attack does on hit
+    public float attackStaggerDuration = 0;                     //The duration stagger lasts if triggered by this weapon
     [Header("Flags")]
     public bool canBeParried;                                   //Can this attack be parried?
     public bool canBeBlocked;                                   //Can this attack be blocked?

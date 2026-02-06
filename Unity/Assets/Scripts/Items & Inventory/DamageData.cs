@@ -23,13 +23,18 @@ using UnityEngine;
 // +Added warning for null attack origin
 // + Removed references to AttackID since it was never actually being used to check for duplicate attacks
 
+// Ver 0.0.6: 31/01/2025: Felix Turgeon
+// +Added isFirstTick bool
+
 public struct DamageData
 {
     //Attack Data
     public int attackDamage;                                    //The amount of damage this weapon does per hit
     public float attackIntervalLength;                          //The amount of time between hits
     public float attackDuration;                                //The amount of time this attack stays alive
-    public float attackKnockback;                               //The amount of knockback this attack does on hit
+    public int attackKnockback;                                 //The amount of knockback this attack does on hit
+    public int attackStagger;                                   //The amount of stagger this attack does on hit
+    public float StaggerDuration;                               //The duration of the stagger if this attack triggers it
 
     //Flags
     public bool canBeParried;                                   //Can this attack be parried?
@@ -39,6 +44,8 @@ public struct DamageData
     private float attackIntervalTimer;                          //Runtime timer for the time between damage dealt for this attack
     private float attackDurationTimer;                          //Runtime timer for the time left until this attack dies
     public WeaponInstance attackOrigin;                         //Runtime variable to store the origin of this attack
+    public bool isBeforeFirstTick;                              //Runtime bool to check if first interval Tick has begun or not.
+    public bool isFirstTick;                                    //Runtime bool to check if attack is on first interval Tick or not.
     public int attackID { get; private set; }
 
     public DamageData(WeaponInstance origin)
@@ -49,16 +56,28 @@ public struct DamageData
         attackIntervalTimer                                     = origin.myDefinition.attackIntervalTime;
         attackDurationTimer                                     = origin.myDefinition.attackDuration;
         attackKnockback                                         = origin.myDefinition.attackKnockback;
+        attackStagger                                           = origin.myDefinition.attackStagger;
         canBeParried                                            = origin.myDefinition.canBeParried;
         canBeBlocked                                            = origin.myDefinition.canBeBlocked;
-
+        StaggerDuration                                         = origin.myDefinition.attackStaggerDuration;
         attackID                                                = Random.Range(0, 32768);
         attackOrigin                                            = origin;
+        isBeforeFirstTick = true;
+        isFirstTick = true;
     }
 
     //Function to tick the attack interval timer
     public bool AttackIntervalTick()
     {
+        if (isBeforeFirstTick)
+        {
+            isBeforeFirstTick = false;
+        }
+        else if (isFirstTick)
+        {
+            isFirstTick = false;
+        }
+
         attackIntervalTimer -= Time.deltaTime;
         if (attackIntervalTimer <= 0 || attackIntervalLength == 0)
         {

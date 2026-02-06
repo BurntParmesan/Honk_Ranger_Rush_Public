@@ -21,6 +21,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.05: 28/11/2025: Felix Turgeon
 // +Added converters for text in status bar
+//
+// Ver. 0.06: 27/01/2026: Felix Turgeon
+// +Added converter for bool to displaystyle
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -124,5 +127,14 @@ public class GameUIConverters
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);
+
+        var BoolToDisplayConverter = new ConverterGroup("BoolToDisplayConverter");
+
+        BoolToDisplayConverter.AddConverter((ref bool input) =>
+        {
+            return (StyleEnum<DisplayStyle>)(input ? DisplayStyle.Flex : DisplayStyle.None);
+        });
+
+        ConverterGroups.RegisterConverterGroup(BoolToDisplayConverter);
     }
 }
