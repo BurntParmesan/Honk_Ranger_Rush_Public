@@ -21,9 +21,8 @@ public class ProgressionManager : MonoBehaviour
 
     public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }
-
-    public int enemyLevel { get; private set; }
-    public int enemyXP { get; private set; }
+    public int difficultyEnemyLevelIncrement { get; set; }
+    int currentEnemyLevel { get; set; }
     private void OnEnable()
     {
         if (Instance != null && Instance != this)
@@ -33,13 +32,13 @@ public class ProgressionManager : MonoBehaviour
         }
         Instance = this;
         ItemSpawner = new ItemSpawner();
-        enemyLevel = 1; //TODO can change based on difficulty
-        enemyXP = 10;
+        difficultyEnemyLevelIncrement = 1;//TODO change based on difficulty
+        currentEnemyLevel = 0;
     }
     public void IncrementProgression()
     {
         IncrementItemProgression();
-        LevelUpEnemies();
+        currentEnemyLevel += 1;
     }
     public void ResetProgression()
     { 
@@ -91,9 +90,8 @@ public class ProgressionManager : MonoBehaviour
         }
         return EItemRarity.Common;
     }
-    public void LevelUpEnemies()
+    public void LevelUpEnemy( EnemyInstance enemy)
     {
-        enemyLevel += 1;//TODO can change based on difficulty
-        enemyXP *= 2;
+        enemy.LevelUp(difficultyEnemyLevelIncrement + currentEnemyLevel);
     }
 }

@@ -275,7 +275,16 @@ public class PlayerInstance : HonkInstance, ISavable
     public override void LevelUp(int amount = 1)
     {
         base.LevelUp(amount);
-        entityStats.experiencePointsMax *= 2;
-        //TODO incress stats
+        
+        //incress stats
+        for (int i = 0; i < amount; i++)
+        {
+            entityStats.experiencePointsMax *= 2;
+            //TODO don't hardcode values...
+            entityStats.healthMax += 2;
+            entityStats.health += 2;
+            entityStats.attackDamage += 2;
+            entityStats.defence += 2;
+        }
     }
 }

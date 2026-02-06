@@ -18,7 +18,14 @@
 
 // Ver 0.0.5: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
+
+// Ver 0.0.6: 02/05/2026: Filipe Botelho
+// +added LevelUp()
+
+using StatList;
 using System.Collections;
+using UnityEditor;
+
 
 // Ver 0.0.6: 02/02/2026: Thomas Rozon
 // + Added Die method
@@ -126,5 +133,20 @@ public class EnemyInstance : HonkInstance
         entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "StaminaRegenRate"));
         AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncreaseRate");
         AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecreaseRate");
+    }
+    public override void LevelUp(int amount = 1)
+    {
+        base.LevelUp(amount);
+        
+        //incress stats
+        for (int i=0;i<amount ;i++)
+        {
+            entityStats.experiencePoints *= 2;
+            //TODO don't hardcode values...
+            entityStats.healthMax += 2;
+            entityStats.health += 2;
+            entityStats.attackDamage += 2;
+            entityStats.defence += 2; 
+        }
     }
 }
