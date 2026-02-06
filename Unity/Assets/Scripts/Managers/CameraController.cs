@@ -40,6 +40,9 @@ using UnityEngine;
 //
 // Ver 0.11: 01/02/2026: Daniel Azevedo
 // + Added cinematic camera support 
+//
+// Ver 0.2: 06/02/2026: Felix Turgeon
+// + Updated check for tracking player
 
 public class CameraController : MonoBehaviour
 {
@@ -351,7 +354,8 @@ public class CameraController : MonoBehaviour
     {
         try
         {
-            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
+            //player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
+            player = GameManager.Instance.GetPlayer;
             SetTarget(player.transform);
             return true;
         }

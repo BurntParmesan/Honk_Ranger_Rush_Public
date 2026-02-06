@@ -1,3 +1,4 @@
+using AudioEnums;
 using ItemsGeneric;
 using PrimordialInterfaces;
 using System;
@@ -368,8 +369,8 @@ public class WeaponInstance : ItemInstance
                 (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
 
-            //Check for the attack
-            hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
+        //Check for the attack
+        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
 
         //Draw debug if needed
         if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
@@ -406,13 +407,26 @@ public class WeaponInstance : ItemInstance
      * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
-        RangedProjectile firedProjectile = GameObject.Instantiate(
-            myDefinition.projectilePrefab,
-            (honkObject as WeaponObject).firePosition.position,
-            (honkObject as WeaponObject).firePosition.rotation
-        ).GetComponent<RangedProjectile>();
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject, myDefinition, this);
+        }
+        else
+        {
+            RangedProjectile firedProjectile = GameObject.Instantiate(
+                myDefinition.projectilePrefab,
+                (honkObject as WeaponObject).firePosition.position,
+                (honkObject as WeaponObject).firePosition.rotation
+            ).GetComponent<RangedProjectile>();
 
-        firedProjectile.Init(this);
+            Vector3 projectileDirection = honkObject.transform.forward;
+
+            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+
+            if (myDefinition.projectileFireParticle)
+                GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+        }
     }
 
     /* Drop this item into the world */
