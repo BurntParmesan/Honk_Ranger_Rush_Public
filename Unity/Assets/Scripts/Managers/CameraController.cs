@@ -43,6 +43,9 @@ using UnityEngine;
 //
 // Ver. 0.1.2: 05/02/2026: Samuel Hogan
 // + Added GetWorldYawRotation() function, returns the yaw of the camera overall in the world
+//
+// Ver 0.1.2: 06/02/2026: Felix Turgeon
+// + Updated check for tracking player
 
 public class CameraController : MonoBehaviour
 {
@@ -359,7 +362,8 @@ public class CameraController : MonoBehaviour
     {
         try
         {
-            player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
+            //player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerObject>();
+            player = GameManager.Instance.GetPlayer;
             SetTarget(player.transform);
             return true;
         }
