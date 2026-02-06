@@ -451,7 +451,7 @@ public class PlayerObject : HonkObject
         playerHand.honkEntity = this.honkEntity;
 
         //Spawn Class Object 
-        honkEntity.playerClass.SpawnClassObject(this);
+        honkEntity.playerClass.SpawnShield(this);
 
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())

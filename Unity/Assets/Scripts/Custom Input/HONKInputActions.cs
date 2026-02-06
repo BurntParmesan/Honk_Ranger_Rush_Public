@@ -129,13 +129,22 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""Ability"",
+                    ""name"": ""Dash"",
                     ""type"": ""Button"",
                     ""id"": ""fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Shield"",
+                    ""type"": ""Button"",
+                    ""id"": ""5177f0d9-9d52-42c5-bb51-e369022cb91a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 },
                 {
                     ""name"": ""ThrowItem"",
@@ -359,7 +368,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
-                    ""action"": ""Ability"",
+                    ""action"": ""Dash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -370,7 +379,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Controller"",
-                    ""action"": ""Ability"",
+                    ""action"": ""Dash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -626,6 +635,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""DEBUG_EDITOR_BUFF"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d1dc0546-3fa1-4542-b6ff-57e52c4dd831"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Shield"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -666,7 +686,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_SlotA = m_PlayerControls.FindAction("SlotA", throwIfNotFound: true);
         m_PlayerControls_SlotB = m_PlayerControls.FindAction("SlotB", throwIfNotFound: true);
         m_PlayerControls_Interact = m_PlayerControls.FindAction("Interact", throwIfNotFound: true);
-        m_PlayerControls_Ability = m_PlayerControls.FindAction("Ability", throwIfNotFound: true);
+        m_PlayerControls_Dash = m_PlayerControls.FindAction("Dash", throwIfNotFound: true);
+        m_PlayerControls_Shield = m_PlayerControls.FindAction("Shield", throwIfNotFound: true);
         m_PlayerControls_ThrowItem = m_PlayerControls.FindAction("ThrowItem", throwIfNotFound: true);
         m_PlayerControls_OpenInventory = m_PlayerControls.FindAction("OpenInventory", throwIfNotFound: true);
         m_PlayerControls_OpenMenu = m_PlayerControls.FindAction("OpenMenu", throwIfNotFound: true);
@@ -760,7 +781,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_SlotA;
     private readonly InputAction m_PlayerControls_SlotB;
     private readonly InputAction m_PlayerControls_Interact;
-    private readonly InputAction m_PlayerControls_Ability;
+    private readonly InputAction m_PlayerControls_Dash;
+    private readonly InputAction m_PlayerControls_Shield;
     private readonly InputAction m_PlayerControls_ThrowItem;
     private readonly InputAction m_PlayerControls_OpenInventory;
     private readonly InputAction m_PlayerControls_OpenMenu;
@@ -798,9 +820,13 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Interact => m_Wrapper.m_PlayerControls_Interact;
         /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/Ability".
+        /// Provides access to the underlying input action "PlayerControls/Dash".
         /// </summary>
-        public InputAction @Ability => m_Wrapper.m_PlayerControls_Ability;
+        public InputAction @Dash => m_Wrapper.m_PlayerControls_Dash;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/Shield".
+        /// </summary>
+        public InputAction @Shield => m_Wrapper.m_PlayerControls_Shield;
         /// <summary>
         /// Provides access to the underlying input action "PlayerControls/ThrowItem".
         /// </summary>
@@ -875,9 +901,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Interact.started += instance.OnInteract;
             @Interact.performed += instance.OnInteract;
             @Interact.canceled += instance.OnInteract;
-            @Ability.started += instance.OnAbility;
-            @Ability.performed += instance.OnAbility;
-            @Ability.canceled += instance.OnAbility;
+            @Dash.started += instance.OnDash;
+            @Dash.performed += instance.OnDash;
+            @Dash.canceled += instance.OnDash;
+            @Shield.started += instance.OnShield;
+            @Shield.performed += instance.OnShield;
+            @Shield.canceled += instance.OnShield;
             @ThrowItem.started += instance.OnThrowItem;
             @ThrowItem.performed += instance.OnThrowItem;
             @ThrowItem.canceled += instance.OnThrowItem;
@@ -928,9 +957,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Interact.started -= instance.OnInteract;
             @Interact.performed -= instance.OnInteract;
             @Interact.canceled -= instance.OnInteract;
-            @Ability.started -= instance.OnAbility;
-            @Ability.performed -= instance.OnAbility;
-            @Ability.canceled -= instance.OnAbility;
+            @Dash.started -= instance.OnDash;
+            @Dash.performed -= instance.OnDash;
+            @Dash.canceled -= instance.OnDash;
+            @Shield.started -= instance.OnShield;
+            @Shield.performed -= instance.OnShield;
+            @Shield.canceled -= instance.OnShield;
             @ThrowItem.started -= instance.OnThrowItem;
             @ThrowItem.performed -= instance.OnThrowItem;
             @ThrowItem.canceled -= instance.OnThrowItem;
@@ -1053,12 +1085,19 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInteract(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Ability" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Dash" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnAbility(InputAction.CallbackContext context);
+        void OnDash(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Shield" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnShield(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "ThrowItem" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

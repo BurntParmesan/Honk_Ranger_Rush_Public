@@ -43,13 +43,22 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Ability",
+                    "name": "Dash",
                     "type": "Button",
                     "id": "fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "Shield",
+                    "type": "Button",
+                    "id": "5177f0d9-9d52-42c5-bb51-e369022cb91a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 },
                 {
                     "name": "ThrowItem",
@@ -273,7 +282,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
-                    "action": "Ability",
+                    "action": "Dash",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -284,7 +293,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Controller",
-                    "action": "Ability",
+                    "action": "Dash",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -538,6 +547,17 @@
                     "processors": "",
                     "groups": ";Controller",
                     "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d1dc0546-3fa1-4542-b6ff-57e52c4dd831",
+                    "path": "<Keyboard>/leftShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Shield",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

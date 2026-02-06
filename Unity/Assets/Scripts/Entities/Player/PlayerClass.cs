@@ -76,7 +76,7 @@ using UnityEngine;
 using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
-public abstract class PlayerClass
+public class PlayerClass
 {
     public string className;
 
@@ -138,10 +138,6 @@ public abstract class PlayerClass
             player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }
-
-    public abstract void SpawnClassObject(PlayerObject player);
-    public abstract void UseAbility();
-    public abstract void EndAbility();
 
     public bool AbilityActive() { return abilityActive; }
 
