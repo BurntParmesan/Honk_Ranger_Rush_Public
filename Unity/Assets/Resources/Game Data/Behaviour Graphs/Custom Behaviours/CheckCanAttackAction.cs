@@ -30,6 +30,11 @@ public partial class CheckCanAttackAction : Action
         PlayerObject pObject = Self.Value.GetComponent<PlayerObject>();
         if (pObject != null)
         {
+            if (pObject.IsStaggered)
+            {
+                CanAttack.Value = false;
+                return Status.Success;
+            }
             // get PlayerInstance from PlayerObject
             PlayerInstance playerInstance = pObject.honkEntity;
             // get WeaponInstance of primary weapon from playerInstance

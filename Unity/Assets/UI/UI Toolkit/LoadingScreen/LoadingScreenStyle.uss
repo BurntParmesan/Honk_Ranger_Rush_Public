@@ -1,0 +1,113 @@
+:root {
+}
+
+.BackgroundContainerInactive {
+    flex-grow: 1;
+    background-color: rgb(0, 0, 0);
+    position: absolute;
+    translate: 0 -100%;
+    transition-property: translate;
+    transition-duration: 1s;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.BackgroundContainerActive {
+    flex-grow: 1;
+    background-color: rgb(0, 0, 0);
+    position: absolute;
+    translate: 0 0%;
+    transition-duration: 1s;
+    transition-property: translate;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.ContentHeaderInactive {
+    translate: 0 75%;
+    transition-property: translate;
+    transition-duration: 0.5s;
+}
+
+.ContentHeaderActive {
+    translate: 0 0%;
+    transition-property: translate;
+    transition-duration: 0.5s;
+}
+
+.ContentBodyInactive {
+    translate: 0 75%;
+    transition-duration: 0.75s;
+    transition-property: translate;
+}
+
+.ContentBodyActive {
+    translate: 0 0%;
+    transition-duration: 0.75s;
+    transition-property: translate;
+}
+
+.ContinueButtonInactive {
+    translate: 0 75%;
+    transition-duration: 0.75s;
+    transition-property: translate;
+}
+
+.ContinueButtonActive {
+    translate: 0 0%;
+    transition-duration: 0.75s;
+    transition-property: translate;
+}
+
+.PhotoInactive {
+    translate: 0 200%;
+    transition-duration: 0.5s;
+    transition-property: translate;
+}
+
+.PhotoActive {
+    translate: 0 0%;
+    transition-duration: 0.5s;
+    transition-property: translate;
+}
+
+.ComicContainerInactive {
+    flex-grow: 1;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    translate: 0 -100%;
+    transition-property: translate;
+    transition-duration: 1s;
+}
+
+.ComicContainerActive {
+    flex-grow: 1;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    translate: 0 0%;
+    transition-property: translate;
+    transition-duration: 1s;
+}
+
+.ComicPage {
+}
+
+.ComicPanelInactive {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.ComicPanelActive {
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}

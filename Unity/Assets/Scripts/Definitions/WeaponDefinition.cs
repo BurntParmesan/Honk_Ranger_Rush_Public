@@ -36,21 +36,27 @@ using UnityEngine;
 //
 // Ver. 0.08: 27/11/2025: Michael Vogl
 // +Added attack stamina cost
-
-// Ver 0.0.6: 20/01/2026: Felix Turgeon
+//
+// Ver 0.0.09: 20/01/2026: Felix Turgeon
 // +Made class serializable
-
-// Ver 0.0.7: 21/01/2026: Felix Turgeon
+//
+// Ver 0.0.1: 21/01/2026: Felix Turgeon
 // +Added JSON converter attribute
+//
+// Ver. 0.0.11: 29/01/2026: Filipe Botelho
+// +Added AnimatorOverrideController
+
 [System.Serializable]
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
+
 public class WeaponDefinition : ItemDefinition
 {
     //Base class overrides
     public override EItemType itemType => EItemType.Weapon;
 
     [Header("Weapon Configuration")]
+    public AnimatorOverrideController AnimatorOverride;         //Weapon Animation
     public EWeaponType weaponType;                              //Defines the type of weapon (direct, swing, ranged)
     public Vector3 weaponRange;                                 //Scalar for the range of the weapon
     public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon
@@ -64,10 +70,11 @@ public class WeaponDefinition : ItemDefinition
     public int attackDamage = 5;                                //The amount of damage this weapon does per hit
     public float attackIntervalTime = 0.0f;                     //The amount of time between hits
     public float attackDuration = 0.0f;                         //The amount of time this attack stays alive
-    public float attackKnockback = 1.0f;                        //The amount of knockback this attack does on hit
+    public int attackKnockback = 1;                             //The amount of knockback this attack does on hit
     public float attackChargeTime = 0.0f;                       //The amount of time it takes for this attack to charge
     public int attackStaminaCost = 5;                           //The amount of stamina this attack costs to use
-
+    public int attackStagger = 0;                               //The amount of stagger this attack does on hit
+    public float attackStaggerDuration = 0;                     //The duration stagger lasts if triggered by this weapon
     [Header("Flags")]
     public bool canBeParried;                                   //Can this attack be parried?
     public bool canBeBlocked;                                   //Can this attack be blocked?

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: definition_weapon_LacrosseStick
   m_EditorClassIdentifier: 
+  ID: f6e4499f381c68a4598b0cfaadd04aca
   entityName: Lacrosse Stick
   icon: {fileID: 21300000, guid: 634351424d0ce6545a2a5a9dc8a28491, type: 3}
   prefab: {fileID: 3528029534116453174, guid: 37097049a6764e14b83422c76d66a8de, type: 3}
@@ -29,10 +30,17 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: f6e4499f381c68a4598b0cfaadd04aca
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    lastHitWasCrit: 0
   itemDescription: A lacrosse stick that I used back in high school. It has not been
     touched in a loooong time.
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 1
   weaponRange: {x: 2, y: 1, z: 2}
   weaponEquipTime: 1
@@ -46,6 +54,8 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  attackStagger: 5
+  attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0

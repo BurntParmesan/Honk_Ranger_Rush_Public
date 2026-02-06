@@ -33,7 +33,8 @@ public enum EEnemyAggressionState
     Passive,
     Alert,
     Pursuing,
-    Attacking
+    Attacking,
+    Stunned
 }
 
 [BlackboardEnum]

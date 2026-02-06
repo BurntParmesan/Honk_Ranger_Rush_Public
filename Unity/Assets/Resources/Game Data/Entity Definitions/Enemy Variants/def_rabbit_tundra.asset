@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_rabbit_tundra
   m_EditorClassIdentifier: 
+  ID: 3564c344b0b32ec4ab6a6272390821bb
   entityName: Rabbit
   icon: {fileID: 0}
   prefab: {fileID: 2445683857274054719, guid: 742e6b3e87a11644c8d3a1faa0792a49, type: 3}
@@ -29,6 +30,13 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
+    _knockbackResistance: 30
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
