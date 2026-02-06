@@ -4,9 +4,11 @@
 
 // Ver. 0.01: 31/01/2025: Daniel Azevedo
 // + Implemented moving target on spline for camera to follow
+//
+// Ver 0.2: 06/02/2026: Felix Turgeon
+// + Removed usings for build
 using UnityEngine;
 using static CameraController;
-using static UnityEditor.SceneView;
 
 public class CameraTarget : MonoBehaviour
 {
