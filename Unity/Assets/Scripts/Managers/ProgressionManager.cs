@@ -12,17 +12,16 @@ public class ProgressionManager : MonoBehaviour
     struct SItemRarityProbability
     {
         public EItemRarity itemRarity;
-        public int probability;
-        public int probabilityIncrement;
-        public int probabilityLimit;
+        public int probability;         //change of rarity
+        public int probabilityIncrement;//how much the rarity probability should increment
+        public int probabilityLimit;    //max probility of item rarity
     }
 
     [SerializeField] List<SItemRarityProbability> itemProbabilitieList; //TODO save to file to track progression
-
     public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }
-    public int difficultyEnemyLevelIncrement { get; set; }
-    int currentEnemyLevel { get; set; }
+    int difficultyEnemyLevelIncrement { get; set; }//TODO change based on difficulty
+    int currentEnemyLevel { get; set; } //TODO save to file to track progression
     private void OnEnable()
     {
         if (Instance != null && Instance != this)
@@ -32,8 +31,7 @@ public class ProgressionManager : MonoBehaviour
         }
         Instance = this;
         ItemSpawner = new ItemSpawner();
-        difficultyEnemyLevelIncrement = 1;//TODO change based on difficulty
-        currentEnemyLevel = 0;
+        ResetProgression();
     }
     public void IncrementProgression()
     {
@@ -41,10 +39,12 @@ public class ProgressionManager : MonoBehaviour
         currentEnemyLevel += 1;
     }
     public void ResetProgression()
-    { 
-        //TODO look into how the overworld map reset on death
+    {
+        difficultyEnemyLevelIncrement = 1;
+        currentEnemyLevel = 0;
     }
-    public void IncrementItemProgression()
+    //change probability of rarity based on probabilityIncrement
+    void IncrementItemProgression()
     {
         for (int i = 0; i < itemProbabilitieList.Count; i++)
         {
@@ -68,6 +68,7 @@ public class ProgressionManager : MonoBehaviour
             itemProbabilitieList[i] = tempItem;
         }
     }
+    //return a random rarity based on probability
     public EItemRarity RequestItemRarity()
     {
         int totalWeights = 0;

@@ -115,6 +115,7 @@
 // Ver 0.0.29: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
+// + added LevelUpDefaultStats and LevelUpEntity
 
 using System;
 using System.Collections;
@@ -286,6 +287,7 @@ namespace StatList
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _level;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePoints;
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePointsMax;
+
 
         //Stats
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int attackDamage { get { return _attackDamage; } set { _attackDamage = value; } }                                           //The player's damage multiplier in game
@@ -542,6 +544,15 @@ namespace StatList
             staggerResistance = staggerResistanceMax;
         }
 
+        public void LevelUpEntity()
+        {
+            attackDamage += LevelUpDefaultStats.LevelUpAttackDamage;
+            defence += LevelUpDefaultStats.LevelUpDefence;
+            healthMax += LevelUpDefaultStats.LevelUpHealthMax;
+            staminaMax += LevelUpDefaultStats.LevelUpStaminaMax;
+            experiencePointsMax *= LevelUpDefaultStats.LevelUpExperiencePointsMax;
+            level += LevelUpDefaultStats.LevelUpLevel;
+        }
     }
     //Enum of stats for stat buff implementation
     public enum EStats
@@ -589,6 +600,16 @@ namespace StatList
         public const int baseLevel = 1;
         public const int baseXP = 0;
         public const int baseXPMax = 100;
+    }
+    //Stats that will increase on levelup
+    public static class LevelUpDefaultStats
+    {
+        public const int LevelUpAttackDamage = 2;                
+        public const int LevelUpDefence = 2;                    
+        public const int LevelUpHealthMax = 2;                   
+        public const int LevelUpStaminaMax = 2;
+        public const int LevelUpExperiencePointsMax = 2;
+        public const int LevelUpLevel = 1;
     }
 
     [System.Serializable]

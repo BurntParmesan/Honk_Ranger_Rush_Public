@@ -82,7 +82,7 @@ public class ItemSpawner : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Internal function which creates the ItemInstance and spawns the item
-    private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
+    private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
     {
         ItemInstance newItemInstance = SharedTools.CreateItemInstance(item);
 
@@ -95,7 +95,7 @@ public class ItemSpawner : MonoBehaviour
 
         ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
         spawnedItem.Init(newItemInstance);
-        
+        spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
         if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;

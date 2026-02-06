@@ -16,7 +16,6 @@
 // - removed Animator, placed AnimatorOverrideController in WeaponDefinition instead
 //
 // Ver. 0.05: 03/02/2026: Filipe Botelho
-// + set item rarity in Init
 // - removed Init call in Start()
 
 using InstanceTools;
@@ -43,7 +42,6 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
-        honkEntity.itemRarity = (newInstance.itemRarity==ItemsGeneric.EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : newInstance.itemRarity;
         if (GetComponent<VisualEffect>())
         {
             honkEntity.groundEffect = GetComponent<VisualEffect>();

@@ -41,6 +41,12 @@ public class HonkEntity : HonkCore, IStats, IHealth
     virtual public int GetHealth()                          { return entityStats.health;                    }
     virtual public void ReceiveAttack(DamageData newAttack) { entityStats.activeAttacks.Add(newAttack);     }
     virtual public void Die()                               {                                               }
-    virtual public void LevelUp(int amount=1)               { entityStats.level += amount;                  }
+    virtual public void LevelUp(int amount=1)               
+    { 
+        for (int i = 0; i < amount; i++)
+        {
+            entityStats.LevelUpEntity();
+        }    
+    }
     virtual public void Start()                             { entityStats = new EntityStats(); entityStats.Owner = this; }
 }

@@ -138,15 +138,9 @@ public class EnemyInstance : HonkInstance
     {
         base.LevelUp(amount);
         
-        //incress stats
         for (int i=0;i<amount ;i++)
         {
-            entityStats.experiencePoints *= 2;
-            //TODO don't hardcode values...
-            entityStats.healthMax += 2;
-            entityStats.health += 2;
-            entityStats.attackDamage += 2;
-            entityStats.defence += 2; 
+            entityStats.experiencePoints *= 2; //increase the amount of XP the enemy gives
         }
     }
 }

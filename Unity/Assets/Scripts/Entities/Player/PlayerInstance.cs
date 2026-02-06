@@ -97,7 +97,8 @@
 // +added call to give player a health and  stamina consumable at creation
 //
 // Ver 0.1.15: 04/02/2026: Filipe Botelho
-// +added ReceiveXP and LevelUp to handle player level and xp
+// +added ReceiveXP to handle player level and xp
+// +added call to reset progression when the player dies
 
 using UnityEngine;
 using System;
@@ -176,6 +177,7 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            ProgressionManager.Instance.ResetProgression();
         }
     }
 
@@ -271,20 +273,5 @@ public class PlayerInstance : HonkInstance, ISavable
             entityStats.experiencePoints += amount;
         }
         //TODO update UI XP bar
-    }
-    public override void LevelUp(int amount = 1)
-    {
-        base.LevelUp(amount);
-        
-        //incress stats
-        for (int i = 0; i < amount; i++)
-        {
-            entityStats.experiencePointsMax *= 2;
-            //TODO don't hardcode values...
-            entityStats.healthMax += 2;
-            entityStats.health += 2;
-            entityStats.attackDamage += 2;
-            entityStats.defence += 2;
-        }
     }
 }
