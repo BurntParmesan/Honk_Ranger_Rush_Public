@@ -12,6 +12,7 @@ using System.Security.Principal;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 public class EnemyBroadcaster : MonoBehaviour
 {
@@ -25,6 +26,20 @@ public class EnemyBroadcaster : MonoBehaviour
             {
                 Debug.Log("enemy is activated");
                 gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+                ActivateNearby();
+            }
+        }
+    }
+
+    private void ActivateNearby()
+    {
+        RaycastHit[] hitInfos = Physics.SphereCastAll(transform.position, GetComponent<SphereCollider>().radius, Vector3.up, 60);
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            if (hitInfo.collider.CompareTag("Enemy"))
+            {
+                hitInfo.collider.gameObject.GetComponent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
             }
         }
     }

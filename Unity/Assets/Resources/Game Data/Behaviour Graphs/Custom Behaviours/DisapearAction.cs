@@ -24,13 +24,11 @@ public partial class DisapearAction : Action
 
             if (scale.x < Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale.x)
             {
-
                 Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale = scale;
             }
             else
             {
-                Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale = Vector3.zero;
-                
+                Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale = Vector3.zero;                
             }
 
             return Status.Running;

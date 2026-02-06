@@ -32,7 +32,6 @@ public partial class ScurryAwayAction : Action
             }
         }
 
-
         boundaryPosition = closestBoundary;
         Self.Value.GetComponent<NavMeshAgent>().SetDestination(closestBoundary);
 
