@@ -87,19 +87,20 @@ public class EnemyInstance : HonkInstance
         // spawn in the hit particles
         if (hitEffect == null)
         {
-            if (hitEffect != null)
+            
+        }
+        if (hitEffect != null)
+        {
+
+            if (myDefinition.entityName.Contains("Bear"))
             {
-
-                if (myDefinition.entityName.Contains("Bear"))
-                {
-                    //The bear particle effect needs to be scaled a bit higher
-                    hitEffect.SetFloat("BearScale", 0.4f);
-                    hitEffect.SetFloat("BearHeight", 1.0f);
-                }
-
-                if (GetHealth() > 0)
-                    hitEffect.SendEvent("OnPlay");
+                //The bear particle effect needs to be scaled a bit higher
+                hitEffect.SetFloat("BearScale", 0.4f);
+                hitEffect.SetFloat("BearHeight", 1.0f);
             }
+
+            if (GetHealth() > 0)
+                hitEffect.SendEvent("OnPlay");
         }
     }
 
