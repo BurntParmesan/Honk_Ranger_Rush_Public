@@ -26,11 +26,21 @@ public class GraphicsManager : MonoBehaviour
             return;
         }
 
-       InitializeShadows();
+        InitializeShadows();
     }
 
-    private void InitializeShadows()
+
+    public void InitializeShadows()
     {
+        if (light == null)
+            light = GameObject.FindGameObjectWithTag("Main Light");
+
+        if (light == null)
+        {
+            Debug.LogWarning("WEE WOO THIS BAD no light");
+            return;
+        }
+
         //Shadow calculation
         GameObject[] gameObjects = GameObject.FindGameObjectsWithTag("Shadow");
         foreach (GameObject go in gameObjects)
@@ -39,7 +49,7 @@ public class GraphicsManager : MonoBehaviour
             go.transform.rotation = Quaternion.Euler(new Vector3(90, go.transform.rotation.eulerAngles.y, go.transform.rotation.eulerAngles.z));
         }
 
-        
+
         switch (GameManager.Instance.gameSettings.LightShadows)
         {
             case LightShadows.None:

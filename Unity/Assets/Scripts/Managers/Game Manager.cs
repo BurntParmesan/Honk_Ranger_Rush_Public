@@ -451,6 +451,8 @@ public class GameManager : MonoBehaviour, ISavable
         {
             LSController.LoadingComplete();
         }
+
+        graphicsManager.InitializeShadows();
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
