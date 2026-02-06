@@ -133,7 +133,8 @@ public class LevelTileSelector : MonoBehaviour
 
         GameObject levelTile = Instantiate(levelTilePrefab, level.transform);
 
-        LevelTile LT = levelTile.GetComponent<LevelTile>();
+        LevelTile LT = tile;// levelTile.GetComponent<LevelTile>();
+        LT.gameObject = levelTile;
         if (LT != null)
         {
             tile.TileSize = CalculatePrefabSize(levelTilePrefab).x;//can be moved to Start if load time is to long

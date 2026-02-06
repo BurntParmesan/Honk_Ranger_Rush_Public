@@ -82,7 +82,7 @@ public class Level : MonoBehaviour
     //public LevelTile[] Tiles;
     [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
 
-    public List<LevelTile> Tiles/* = new List<LevelTile>()*/;
+    public List<LevelTile> Tiles = new List<LevelTile>();
 
     //public LevelTile[] Branches;
 
@@ -158,12 +158,12 @@ public class Level : MonoBehaviour
             worldPos.z = worldPos.z + (Tile.GetMapZPos() * tileSize * tileScale) - Offset;
             worldPos.y = GetTerrainHeight(worldPos).y;
 
-            if (DEBUG_LOAD_TEST_LEVEL)
-                Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
-            Tile.transform.position = worldPos;
+            //if (DEBUG_LOAD_TEST_LEVEL)
+            //    Tile.transform.rotation = Quaternion.Euler(0, Tile.GetOrientation() * 90.0f, 0);
+            Tile.worldPosition = worldPos;
             if (Tile.GetTileType() == ETileType.Entrance)
             {
-                playerSpawnPoint = Tile.transform.position;
+                playerSpawnPoint = Tile.worldPosition;
             }
         }
     }

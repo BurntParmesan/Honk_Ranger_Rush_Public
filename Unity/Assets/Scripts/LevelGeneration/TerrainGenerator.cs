@@ -439,7 +439,7 @@ public class TerrainGenerator : MonoBehaviour
         if (currentLevel != null)
             foreach (var tile in currentLevel.Tiles)
             {
-                proceduralData.avoidAreaList.Add(tile.transform.position);
+                proceduralData.avoidAreaList.Add(tile.worldPosition);
                 CalculateForbiddenZone(tile);
             }
 
@@ -556,7 +556,7 @@ public class TerrainGenerator : MonoBehaviour
                 //{
                 //    continue;
                 //}
-                PaintPathBetweenPoints(ref splatmapData, criticalPathTiles[i].transform.position, criticalPathTiles[i + 1].transform.position);
+                PaintPathBetweenPoints(ref splatmapData, criticalPathTiles[i].worldPosition, criticalPathTiles[i + 1].worldPosition);
             }
         }
     }
@@ -913,9 +913,9 @@ public class TerrainGenerator : MonoBehaviour
         float edgeDistanceX = ((tileSize * 0.18f));
         STileArea tileArea = new STileArea();
 
-        Vector3 minPOS = tile.transform.position - (Vector3.one) * tileSize * 0.5f;
-        Vector3 maxPOS = tile.transform.position + (Vector3.one) * tileSize * 0.5f;
-        tileArea.center = tile.transform.position;
+        Vector3 minPOS = tile.worldPosition - (Vector3.one) * tileSize * 0.5f;
+        Vector3 maxPOS = tile.worldPosition + (Vector3.one) * tileSize * 0.5f;
+        tileArea.center = tile.worldPosition;
         tileArea.frontLeftCorner = new Vector3(minPOS.x, minPOS.y, minPOS.z);
         tileArea.frontRightCorner = new Vector3(maxPOS.x, minPOS.y, minPOS.z);
         tileArea.backLeftCorner = new Vector3(minPOS.x, minPOS.y, maxPOS.z);
@@ -1170,7 +1170,7 @@ public class TerrainGenerator : MonoBehaviour
             {
                 foreach (var tile in currentLevel.Tiles)
                 {
-                    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tile.transform.position.x, 0, tile.transform.position.z));
+                    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tile.worldPosition.x, 0, tile.worldPosition.z));
                     if (closestTileDistance > distance)
                     {
                         closestTile = tile;
@@ -1178,7 +1178,7 @@ public class TerrainGenerator : MonoBehaviour
                     }
                 }
             }
-            envObject.transform.LookAt(closestTile.transform.position);
+            envObject.transform.LookAt(closestTile.worldPosition);
             //round to nearest 90deg angle
             Vector3 adjustAngleVec = envObject.transform.eulerAngles;
             adjustAngleVec.y = Mathf.Round(adjustAngleVec.y / 90) * 90;

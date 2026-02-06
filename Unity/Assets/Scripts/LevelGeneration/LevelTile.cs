@@ -101,7 +101,7 @@ public enum ETileType : int
     Room
 }
 
-public class LevelTile : MonoBehaviour
+public class LevelTile// : MonoBehaviour
 {
 
     //public float TileSize = 20;
@@ -150,6 +150,8 @@ public class LevelTile : MonoBehaviour
 
     public int GetJointID() { return JointID; }
 
+    public Vector3 worldPosition = new Vector3(0, 0, 0);
+    public GameObject gameObject;
 
     public void SetTileType(ETileType type, int orientation = 0)
     {
