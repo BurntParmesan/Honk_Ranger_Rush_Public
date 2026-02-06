@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8d29771700fb50419f482ba7419e885, type: 3}
   m_Name: definition_weapon_TommyGun_Gun
   m_EditorClassIdentifier: 
+  ID: ee8f72f088a8d4f23be50fb7055ed301
   entityName: Tommy Gun
   icon: {fileID: 21300000, guid: a7d508871bfd07644a4f86a4f3e8e4a9, type: 3}
   prefab: {fileID: 1479116622965445205, guid: 071c723032369ab46a09831a77b8163d, type: 3}
@@ -29,9 +30,11 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
+    lastHitWasCrit: 0
   itemDescription: All right, I believe you...but my Tommy gun don't! Merry Christmas,
     ya filthy animal!
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 3
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1

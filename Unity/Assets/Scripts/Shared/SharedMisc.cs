@@ -101,8 +101,12 @@
 
 // Ver 0.0.27: 19/01/2026: Felix Turgeon
 // +Added JSON properties to Entity stats for serialization
+
 // Ver 0.0.28: 19/01/2026: Filipe Botelho
 // + added a spawn POS and ROT to EnemySpawningData
+
+// Ver 0.0.29: 06/02/2026: Michael Vogl
+// + Removed attack interval timer since that will only be used by the firing weapon
 
 using System;
 using System.Collections;
@@ -337,49 +341,48 @@ namespace StatList
             List<DamageData> damageToRemove = new List<DamageData>();
             foreach (DamageData attack in activeAttacks)
             {
-                if (attack.AttackIntervalTick())
+                //bool isAttacking = attack.AttackIntervalTick();
+                bool attackOver = attack.AttackDurationTick();
+                if (attack.attackOrigin.weaponHolder != null)
                 {
-                    if (attack.attackOrigin.weaponHolder != null)
+
+                    //Accounting for entity's defence
+                    int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
+                    int defenderDefence = this.defence;
+
+                    //Zero checking
+                    if (attackerAttack == 0)
                     {
-
-                        //Accounting for entity's defence
-                        int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
-                        int defenderDefence = this.defence;
-
-                        //Zero checking
-                        if (attackerAttack == 0)
-                        {
-                            Debug.Log("Attack was 0? it is now default scalar value");
-                            attackerAttack = scalarDivider;
-                        }
-                        if (defenderDefence == 0)
-                        {
-                            Debug.Log("Defence was 0? it is now default scalar value");
-                            defenderDefence = scalarDivider;
-                        }
-
-                        //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
-
-                        //Crit chance
-                        bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
-                        if (crit)
-                        {
-                            calculatedDamage *= 3;
-                            Debug.Log(crit);
-                        }
-                        lastHitWasCrit = crit;
-
-                        this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                        Debug.Log("Attack was 0? it is now default scalar value");
+                        attackerAttack = scalarDivider;
                     }
-                    else
+                    if (defenderDefence == 0)
                     {
-                        Debug.Log("WeaponHolder was null ;-; ");
-                        this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
+                        Debug.Log("Defence was 0? it is now default scalar value");
+                        defenderDefence = scalarDivider;
                     }
+
+                    //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
+                    float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+
+                    //Crit chance
+                    bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
+                    if (crit)
+                    {
+                        calculatedDamage *= 3;
+                        Debug.Log(crit);
+                    }
+                    lastHitWasCrit = crit;
+
+                    this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                }
+                else
+                {
+                    Debug.Log("WeaponHolder was null ;-; ");
+                    this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                 }
 
-                if (attack.AttackDurationTick())
+                if (attackOver)
                 {
                     damageToRemove.Add(attack);
                 }
