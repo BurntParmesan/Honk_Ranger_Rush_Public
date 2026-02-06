@@ -149,4 +149,9 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     void Update()
     {
     }
+
+    public void OnPointAim(InputAction.CallbackContext context)
+    {
+        GameManager.Instance.GetPlayer?.OnPointAim(context);
+    }
 }

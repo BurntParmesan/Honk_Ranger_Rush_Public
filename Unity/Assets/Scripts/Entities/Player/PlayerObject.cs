@@ -286,6 +286,11 @@
 //
 // Ver 0.1.33: 04/02/2026: Felix Turgeon
 // +Fixed merge conflicts
+//
+// Ver. 0.1.34: 05/02/2026: Samuel Hogan
+// + Implemented and refined player orientation being based on WASD keyboard inputs
+// + Balanced orientation priority between keyboard and mouse inputs, still to test
+//
 using EditorStyles;
 
 using UnityEditor;
@@ -952,7 +957,7 @@ public class PlayerObject : HonkObject
 
                 float angle = Mathf.Atan2(safeDirection.y, safeDirection.x);
 
-                float cam = myCameraController.GetWorldRotation(true);
+                float cam = myCameraController.GetWorldYawRotation(true);
 
                 float directionAngle = angle - cam;
 
@@ -1035,7 +1040,7 @@ public class PlayerObject : HonkObject
         {
             goalRotateDir = dirToFace;
         }
-        else if (controllerType == ControllerType.Controller)
+        else if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
         {
             if (controllerAim != Vector3.zero)
             {

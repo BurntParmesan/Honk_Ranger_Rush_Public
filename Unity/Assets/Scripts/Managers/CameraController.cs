@@ -40,6 +40,9 @@ using UnityEngine;
 //
 // Ver 0.11: 01/02/2026: Daniel Azevedo
 // + Added cinematic camera support 
+//
+// Ver. 0.1.2: 05/02/2026: Samuel Hogan
+// + Added GetWorldYawRotation() function, returns the yaw of the camera overall in the world
 
 public class CameraController : MonoBehaviour
 {
@@ -509,7 +512,7 @@ public class CameraController : MonoBehaviour
         }
     }
 
-    public float GetWorldRotation(bool radians = false)
+    public float GetWorldYawRotation(bool radians = false)
     {
         //switch (cameraMode)
         //{
