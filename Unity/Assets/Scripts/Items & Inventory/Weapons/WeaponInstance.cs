@@ -1,11 +1,15 @@
+using AudioEnums;
 using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
+using Newtonsoft.Json;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -94,6 +98,10 @@ using UnityEngine.UIElements;
 //
 // Ver  0.20: 29/11/2025: Felix Turgeon
 // +Minor changes to merge into dev
+//
+// Ver  0.21: 29/01/2026: Filipe Botelho
+// +Added override of animator and play weapon animation based on the state of the weapon
+
 //An enum to track the state of the weapon
 public enum EWeaponState
 {
@@ -104,7 +112,7 @@ public enum EWeaponState
     Cooling,
     Switching
 }
-
+[JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class WeaponInstance : ItemInstance
 {
     //////////////////////////////////////////////////////////
@@ -112,6 +120,10 @@ public class WeaponInstance : ItemInstance
     //////////////////////////////////////////////////////////
     //Owner
     public HonkInstance? weaponHolder = null;
+
+    ///                 Variables - Animation           ///
+    private const int UPPER_BODY_LAYER = 0;
+    private const int LOWER_BODY_LAYER = 1;
 
     //Timing Data
     float chargeTimer;
@@ -257,7 +269,13 @@ public class WeaponInstance : ItemInstance
 
         if (weaponState == newState)
             return;
-
+        
+        //Override animator with weapon animator
+        weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
+        //play animation based on current state
+        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER,weaponState==EWeaponState.Attacking,true);
+        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
+        
         switch (newState)
         {
             case EWeaponState.Switching:
@@ -347,8 +365,8 @@ public class WeaponInstance : ItemInstance
                 (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
 
-            //Check for the attack
-            hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
+        //Check for the attack
+        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
 
         //Draw debug if needed
         if ((DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
@@ -366,6 +384,9 @@ public class WeaponInstance : ItemInstance
             if (hit.gameObject == weaponHolder.honkObject.gameObject)
                 continue;
 
+            //preventing enemies from damaging each other
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
             hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
@@ -382,13 +403,26 @@ public class WeaponInstance : ItemInstance
      * -Get the position of the weapon holder           */
     void OnFireProjectile()
     {
-        RangedProjectile firedProjectile = GameObject.Instantiate(
-            myDefinition.projectilePrefab,
-            (honkObject as WeaponObject).firePosition.position,
-            (honkObject as WeaponObject).firePosition.rotation
-        ).GetComponent<RangedProjectile>();
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject, myDefinition, this);
+        }
+        else
+        {
+            RangedProjectile firedProjectile = GameObject.Instantiate(
+                myDefinition.projectilePrefab,
+                (honkObject as WeaponObject).firePosition.position,
+                (honkObject as WeaponObject).firePosition.rotation
+            ).GetComponent<RangedProjectile>();
 
-        firedProjectile.Init(this);
+            Vector3 projectileDirection = honkObject.transform.forward;
+
+            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+
+            if (myDefinition.projectileFireParticle)
+                GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+        }
     }
 
     /* Drop this item into the world */

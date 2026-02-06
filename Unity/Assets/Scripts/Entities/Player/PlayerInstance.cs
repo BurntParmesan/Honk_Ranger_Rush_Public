@@ -80,17 +80,34 @@
 // +Updated ApplyDifficultyModifiers to apply to more stats
 // Ver 0.1.9: 24/11/2025: Michael Vogl
 // - Removed references to primary equipped and secondary equipped
+//
+// Ver 0.1.10: 19/01/2026: Felix Turgeon
+// +Expanded class to work with ISavable interface
 
+// Ver 0.1.11: 20/01/2026: Felix Turgeon
+// +Added support for saving and loading inventory
+//
+// Ver 0.1.12: 25/01/2026: Felix Turgeon
+// +Added proper error handling when loading data
+//
+// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// +Added call to assign instance as owner of entity stats
+//
+// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// +added call to give player a health and  stamina consumable at creation
 using UnityEngine;
 using System;
+using SavingInterfaces;
+using System.Resources;
 
 [System.Serializable]
-public class PlayerInstance : HonkInstance
+public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
+
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -115,8 +132,8 @@ public class PlayerInstance : HonkInstance
     {
         shouldRespawn = true;
         InitInventory();
-        playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
-        ApplyDifficultyModifiers();
+            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
+            ApplyDifficultyModifiers();
     }
 
 
@@ -137,7 +154,10 @@ public class PlayerInstance : HonkInstance
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);
+        this.playerInventory.slotStamina.StoreItem(new ConsumableInstance(myDefinition.StamConsDef));
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
+        this.playerInventory.slotHealth.StoreItem(new ConsumableInstance(myDefinition.HealthConsDef));
+
     }
 
     //Override the Die method in base class
@@ -176,6 +196,56 @@ public class PlayerInstance : HonkInstance
         entityStats.healthRegenRate = (int)(((float)entityStats.healthRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthRegenRate"));
         entityStats.staminaMax = (int)(((float)entityStats.staminaMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaMax"));
         entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "StaminaRegenRate"));
+
+    }
+
+    public void SaveAllData()
+    {
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
+        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
+    }
+
+    public void LoadAllData()
+    {
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
+        {
+            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
+        }
+        else
+        {
+            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
+            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
+        {
+            entityStats = mystats;
+        }
+        else
+        {
+            Debug.LogError("Could not load EntityStats from save file, defaulting to base player stats");
+            entityStats = new StatList.EntityStats();
+            entityStats.Owner = this;
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
+        {
+            playerInventory = l_playerInventory;
+        }
+        else
+        {
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            InitInventory();
+        }
+        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out Inventory l_inventory))
+        {
+            inventory = l_inventory;
+        }
+        else
+        {
+            Debug.LogError("Could not load PlayerInventory from save file, creating empty inventory");
+            inventory = new Inventory();
+        }
 
     }
 }

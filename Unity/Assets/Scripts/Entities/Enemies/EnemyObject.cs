@@ -41,18 +41,29 @@
 // Ver 0.05: 27/10/2025: Felix Turgeon
 // + Added LateUpdate function
 //
-// Ver 0.05: 05/11/2025: Thomas Rozon
+// Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
-
+//
+// Ver 0.07: 31/01/2026: Filipe Botelho
+// + Added Animator and CheckMovementAnimations to play movement animations
+// + Added NavMeshAgent to help play the correct movement animations
+//
+//
+// Ver 0.08: 06/02/2026: Felix Turgeon
+// + Removed usings for build
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.VFX;
+using UnityEngine.AI;
 
 public class EnemyObject : HonkObject
 {
     public GameObject cleansedVariant;
-
+    public GameObject damageNumber;
+    NavMeshAgent navAgent;
+    const int UPPER_BODY_LAYER = 0;
+    Animator myAnimator;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -75,6 +86,27 @@ public class EnemyObject : HonkObject
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
             cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
         }
+        if (this.TryGetComponent<Animator>(out myAnimator))
+        {
+            InitAnimatorManager(EAnimation.Idle1, myAnimator);
+        }
+
+        this.TryGetComponent<NavMeshAgent>(out navAgent);
+        
+    }
+
+    public void ReceiveDamage(int damage, float yValue = 2.0f)
+    {
+        Debug.Log("Enemy hit for: " + damage);
+
+        Vector3 offset = transform.position;
+        offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
+        DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
+        if (script)
+        {
+            script.Init(damage);
+        }
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -85,8 +117,49 @@ public class EnemyObject : HonkObject
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
     }
+    public override void Update()
+    {
+        base.Update();
+        CheckMovementAnimations(UPPER_BODY_LAYER);
+    }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count > 0)
+        {
+            Debug.Log("WEESA UNDER ATTACK!");
+        }
+
         base.LateUpdate();
+    }
+    //TODO this needs testing with real animations
+    void CheckMovementAnimations(int layer)
+    {
+        if (navAgent == null || myAnimator == null) 
+        {
+            return;
+        }
+            
+        Vector3 moveVec = navAgent.velocity;
+        //TODO may switch from 0 to Mathf.Epsilon
+        if (moveVec.z > 0)//w
+        {
+            Play(EAnimation.MoveForward, layer);
+        }
+        else if (moveVec.z < 0)//s
+        {
+            Play(EAnimation.MoveBackward, layer);
+        }
+        else if (moveVec.x > 0)//d
+        {
+            Play(EAnimation.MoveRight, layer);
+        }
+        else if (moveVec.x < 0)//a
+        {
+            Play(EAnimation.MoveLeft, layer);
+        }
+        else
+        {
+            Play(EAnimation.Idle1, layer);
+        }
     }
 }

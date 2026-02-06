@@ -28,8 +28,11 @@
 // + Added stat buff implementation (the add and remove function can be moved to sharedMisc, the jira task just said to put them here)
 
 using StatList;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.VFX;
+using static UnityEngine.UI.GridLayoutGroup;
 
 public class HonkInstance : HonkEntity
 {
@@ -40,6 +43,7 @@ public class HonkInstance : HonkEntity
         //creating new instance of definition, to avoid modifying the actual scriptableObject asset -FT
         base.myDefinition =HonkDefinition.Instantiate(newDefinition);
         base.entityStats = myDefinition.defaultStats;
+        base.entityStats.Owner = this;
         base.entityStats.activeAttacks = new List<DamageData>();
     }
 
@@ -158,4 +162,6 @@ public class HonkInstance : HonkEntity
         }
         statBuffs.Remove(buffs);
     }
+
+
 }
