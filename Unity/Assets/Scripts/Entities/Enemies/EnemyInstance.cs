@@ -66,6 +66,7 @@ public class EnemyInstance : HonkInstance
         base.ReceiveAttack(newAttack);
 
         // spawn in the damage numbers
+        // TODO: replace calculation with event that triggers the SpawnDamageNumbers() function
         float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage/(float)honkObject.honkEntity.entityStats.defence;
         if (honkObject.honkEntity.entityStats.lastHitWasCrit)
         {
