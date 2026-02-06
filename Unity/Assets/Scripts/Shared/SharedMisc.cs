@@ -237,10 +237,10 @@ namespace StatList
             {
                 switch (type)
                 {
-                    case (EPlayerClassType.Dash): return typeof(DashClass);
-                    case (EPlayerClassType.Shield): return typeof(ShieldClass);
-                    case (EPlayerClassType.Stealth): return typeof(StealthClass);
-                    case (EPlayerClassType.Parry): return typeof(ParryClass);
+                    case (EPlayerClassType.Dash): return typeof(PlayerClass);
+                    case (EPlayerClassType.Shield): return typeof(PlayerClass);
+                    case (EPlayerClassType.Stealth): return typeof(PlayerClass);
+                    case (EPlayerClassType.Parry): return typeof(PlayerClass);
                     default: return typeof(void);
                 }
             }
