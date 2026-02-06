@@ -48,13 +48,14 @@
 // + Added Animator and CheckMovementAnimations to play movement animations
 // + Added NavMeshAgent to help play the correct movement animations
 //
-
+//
+// Ver 0.08: 06/02/2026: Felix Turgeon
+// + Removed usings for build
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
 using UnityEngine.VFX;
 using UnityEngine.AI;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class EnemyObject : HonkObject
 {

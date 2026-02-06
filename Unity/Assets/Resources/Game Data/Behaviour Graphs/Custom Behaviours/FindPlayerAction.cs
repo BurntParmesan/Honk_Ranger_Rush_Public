@@ -12,6 +12,9 @@ using Unity.Properties;
 //
 // Ver 0.01: 20/09/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 06/02/2026: Felix Turgeon
+// + reworked check as searching for player wasn't working
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindPlayer", story: "Finds [Player] in Scene", category: "Action", id: "cabe23774d512f7bf4c35ce5d9fb7f71")]
@@ -26,15 +29,15 @@ public partial class FindPlayerAction : Action
 
     protected override Status OnUpdate()
     {
-        Player.ObjectValue = GameObject.FindGameObjectWithTag("Player");
 
-        if (Player.ObjectValue == null)
+        if (GameManager.Instance.GetPlayer == null)
         {
             return Status.Running;
         }
 
         else
         {
+            Player.ObjectValue = GameManager.Instance.GetPlayer.gameObject;
             return Status.Success;
         }
     }
