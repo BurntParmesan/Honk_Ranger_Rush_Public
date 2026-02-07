@@ -49,7 +49,15 @@ public partial class DropItemAction : Action
                 {                    
                     if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
                     {
-                        ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        if ((drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition).itemType != ItemsGeneric.EItemType.Weapon)
+                        {
+                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        }
+                        else
+                        {
+                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation);
+                        }
+                            
                         return Status.Success;
                     }
 

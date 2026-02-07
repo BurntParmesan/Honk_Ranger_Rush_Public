@@ -1812,7 +1812,14 @@ public class TileGenerator : MonoBehaviour
             GameObject spawnedObject = null;
             if (objectToSpawn.GetComponent<ItemObject>())
             {
-                ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, worldPos);
+                if ((objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition).itemType != ItemsGeneric.EItemType.Weapon)
+                {
+                    ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, worldPos);
+                }
+                else
+                {
+                    ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, worldPos);
+                }
                 placedObjectList.Add(objectToSpawn);
             }
             else

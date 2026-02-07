@@ -24,6 +24,7 @@
 // Ver. 0.06: 03/02/2026: Filipe Botelho
 // + added GroundItemContainer.Instance.transform as a parent of the object
 // + added groundItem.isDropped = true when item is spawned
+// + added SpawnWeapons
 
 #nullable enable
 using EditorStyles;
@@ -48,7 +49,11 @@ public class ItemSpawner : MonoBehaviour
         for (int i = 0; i < quantity; i++)
             SpawnItem(item, itemPosition, itemRotation);
     }
-
+    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    {
+        for (int i = 0; i < quantity; i++)
+            SpawnWeapon(item, itemPosition, itemRotation);
+    }
     //Spawns an item using the name of an item from this spawner's internal list
     public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
     {
@@ -101,7 +106,25 @@ public class ItemSpawner : MonoBehaviour
             groundItem.isDropped = true;
         }
     }
+    private void SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
+    {
+        WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
 
+        //If the item position is using the default argument, set it to the spawner's transform 
+        if (itemPosition == default(Vector3))
+            itemPosition = transform.position;
+
+        if (itemRotation == default(Quaternion))
+            itemRotation = transform.rotation;
+
+        WeaponObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<WeaponObject>();
+        spawnedItem.Init(newItemInstance);
+        spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
+        if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
+        {
+            groundItem.isDropped = true;
+        }
+    }
     //////////////////////////////////////////////////////////
     ///                     Utilities                      ///
     //////////////////////////////////////////////////////////
