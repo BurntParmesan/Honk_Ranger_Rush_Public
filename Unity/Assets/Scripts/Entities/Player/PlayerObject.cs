@@ -286,6 +286,9 @@
 //
 // Ver 0.1.33: 04/02/2026: Felix Turgeon
 // +Fixed merge conflicts
+//
+// Ver 0.1.34: 08/02/2026: Felix Turgeon
+// +Updated interaction ui to show weapon information
 using EditorStyles;
 
 using UnityEditor;
@@ -1098,8 +1101,6 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
-
-                return;
             }
             else
             {
@@ -1107,7 +1108,6 @@ public class PlayerObject : HonkObject
             }
         }
         RefreshItemInteraction(true);
-
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -1128,13 +1128,11 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.activeObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject);
-            InteractionUI.SetText(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
-            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
-            InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
+            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject, "Exit Level", "Exit this level and move to the next.");
         }
     }
 

@@ -95,6 +95,9 @@
 //
 // Ver 0.1.14: 02/02/2026: Felix Turgeon
 // +added call to give player a health and  stamina consumable at creation
+//
+// Ver 0.1.15: 08/02/2026: Felix Turgeon
+// +changed inventory slot amount from 8 to 9
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -150,7 +153,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public override void InitInventory()
     {
         //Initialize the inventory
-        base.inventory = new Inventory();
+        base.inventory = new Inventory(9);
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);

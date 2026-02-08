@@ -193,6 +193,9 @@ using System;
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+
+// Ver 0.1.12: 08/02/2026: Felix Turgeon
+// +Added calls to reset biome list when player gets to main menu
 public enum EGameState
 {
     None,
@@ -317,6 +320,7 @@ public class GameManager : MonoBehaviour, ISavable
             case (HonkScene.EHonkScene.Menu):
                 Debug.Log("Starting GameManager in the Menu Scene...");
                 playCameraAnimation = true;
+                ResetBiomeList();
                 SetGameState(EGameState.MainMenu);
                 break;
             case (HonkScene.EHonkScene.Game):
@@ -469,6 +473,8 @@ public class GameManager : MonoBehaviour, ISavable
                 {
                     Destroy(map);
                 }
+                ResetBiomeList();
+
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();

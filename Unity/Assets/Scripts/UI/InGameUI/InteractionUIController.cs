@@ -9,6 +9,9 @@ using static PlayerObject;
 //Ver. 0.0.1 27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
 
+//Ver. 0.0.2 07/02/2026: Felix Turgeon
+// + Added weapon information to panel
+
 public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
@@ -19,6 +22,7 @@ public class InteractionUIController : MonoBehaviour
     private VisualElement container;
     Vector2 startingPosition;
     VisualElement InteractionKeybind;
+    private EInteractPanelMode panelMode;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -51,29 +55,52 @@ public class InteractionUIController : MonoBehaviour
         }
     }
 
-    public void SetTarget(GameObject newTarget)
+    public void SetTarget(GameObject newTarget, string title ="", string body = "")
     {
         target = newTarget;
         if (target != null)
         {
-            SetActive(true);
+            if(target.TryGetComponent(out WeaponObject weapon))
+            {
+                panelMode = EInteractPanelMode.Weapon;
+                container.Q("WeaponPanel").dataSource = weapon.honkEntity.Definition;
+                titleText = weapon.honkEntity.Definition.entityName;
+            }
+            else
+            {
+                panelMode = EInteractPanelMode.Text;
+                titleText = title;
+                bodyText = body;
+            }
+        SetActive(true);
         }
     }
     public void ClearTarget()
     {
         target = null;
+        titleText = "";
+        bodyText = "";
         SetActive(false);
     }
 
     public void SetActive(bool active)
     {
-        if(isActive != active)
+        if (isActive != active)
         {
             isActive = active;
             if (isActive)
             {
                 container.style.display = DisplayStyle.Flex;
-                SetKeybind();
+                if(panelMode == EInteractPanelMode.Text)
+                {
+                    container.Q("DefaultPanel").style.display = DisplayStyle.Flex;
+                    container.Q("WeaponPanel").style.display = DisplayStyle.None;
+                }else if(panelMode == EInteractPanelMode.Weapon)
+                {
+                    container.Q("WeaponPanel").style.display = DisplayStyle.Flex;
+                    container.Q("DefaultPanel").style.display = DisplayStyle.None;
+                }
+            SetKeybind();
             }
             else
             {
@@ -81,27 +108,37 @@ public class InteractionUIController : MonoBehaviour
             }
         }
     }
-    public void SetText(string title,string body)
-    {
-        titleText = title;
-        bodyText = body;
-    }
+    //public void SetText(string title, string body)
+    //{
+    //    titleText = title;
+    //    bodyText = body;
+    //    panelMode = EInteractPanelMode.Text;
+    //}
 
     //ripped from the UI controller
     public void SetKeybind()
     {
         var controls = PlayerInputManager.Instance.controls;
-                var InteractAction = controls.asset["Interact"];
-                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
-                if (InteractAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
+        var InteractAction = controls.asset["Interact"];
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
+        if (InteractAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
+        }
+    }
+}
+
+
+public enum EInteractPanelMode
+{
+    none,
+    Text,
+    Weapon,
+    Consumable
 }

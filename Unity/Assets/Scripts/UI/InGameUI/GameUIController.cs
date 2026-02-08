@@ -141,9 +141,13 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver. 1.1.2: 26/01/2026: Samuel Hogan
 // + Added Unequip item call to Toss item in case it is equipped
 // + Changed BuildAbilitySlots() from private to public
-
+//
 //Ver.  1.1.3  27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
+//
+//Ver.  1.1.4  08/02/2026: Felix Turgeon
+// + Updated ui to display weapon info, and setup for ability swap keybind
+
 
 public class GameUIController : MonoBehaviour
 {
@@ -163,7 +167,7 @@ public class GameUIController : MonoBehaviour
     VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
-    VisualElement ClassAbilityContainer;
+    VisualElement AbilitySwapIcon;
 
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
@@ -199,7 +203,8 @@ public class GameUIController : MonoBehaviour
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
-    private VisualElement ClassAbilityKeybind;
+    private VisualElement DashAbilityKeybind;
+    private VisualElement ShieldAbilityKeybind;
 
     private OptionsMenuController OptionsMenuController;
     protected enum SideMenuPages
@@ -252,7 +257,6 @@ public class GameUIController : MonoBehaviour
         //configuring abilities
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
-        ClassAbilityContainer.dataSource = GameManager.Instance.currentPlayerClass;
         SetKeyBinds();
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;
@@ -282,8 +286,10 @@ public class GameUIController : MonoBehaviour
             SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
             SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
 
-            ClassAbilityContainer = AbilitiesContainer.Q("ScaleContainer");
-            ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
+            AbilitySwapIcon = AbilitiesContainer.Q("AbilitySwapIcon");
+
+            DashAbilityKeybind = AbilitiesContainer.Q("DashAbilityKeybind");
+            ShieldAbilityKeybind = AbilitiesContainer.Q("ShieldAbilityKeybind");
 
             //Side menu, and related pages
             SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
@@ -293,7 +299,7 @@ public class GameUIController : MonoBehaviour
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
             InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
             InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
-            ItemDescriptionContainer = SideMenu.Q("InventoryPage").Q("ItemDescriptionPanel");
+            ItemDescriptionContainer = InventoryPageRight;
             StatusPageLeft = SideMenu.Q("LeftSide").Q("StatusPage");
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
@@ -476,7 +482,6 @@ public class GameUIController : MonoBehaviour
             }
         }
 
-        //this action should probably be renamed, but I don't want to do that in this branch - FT
         var ClassAbilityAction = controls.asset["Ability"];
         if (ClassAbilityAction != null)
         {
@@ -485,9 +490,12 @@ public class GameUIController : MonoBehaviour
             var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
             if (controlPath != null)
             {
-                ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                DashAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                ShieldAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
+
+
 
         //consumable keybinds
         //both are currently set to dash, please rename to the actual ability name later -FT
@@ -513,6 +521,9 @@ public class GameUIController : MonoBehaviour
                 ConsumableStamina.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
+
+        //configure weapon swap keybind here
+
     }
     //creates the inventory ui grid, and assigns the players inventory to it.
     void BuildInventoryGrid()
@@ -725,8 +736,11 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+            ItemDescriptionContainer.Q("ItemDesc").dataSource = slot.StoredItem().myDefinition;
+            if (SelectedItem.StoredItem().myDefinition is WeaponDefinition wd)
             {
+                ItemDescriptionContainer.Q("TopPanelContainer").dataSource = wd;
+
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
                 {
@@ -743,6 +757,11 @@ public class GameUIController : MonoBehaviour
                     EquipSlotBButton.style.display = DisplayStyle.Flex;
                     UnequipItemButton.style.display = DisplayStyle.None;
                 }
+
+                //show weapon specific info here
+                ItemDescriptionContainer.Q("Type").style.visibility = Visibility.Visible;
+                ItemDescriptionContainer.Q("Rarity").style.visibility = Visibility.Visible;
+                ItemDescriptionContainer.Q("WeaponStatContainer").style.visibility = Visibility.Visible;
             }
             else
             {
@@ -750,6 +769,10 @@ public class GameUIController : MonoBehaviour
                 ItemDescriptionContainer.Q("EquipLabel").style.display = DisplayStyle.None;
                 EquipSlotAButton.style.display = DisplayStyle.None;
                 EquipSlotBButton.style.display = DisplayStyle.None;
+
+                ItemDescriptionContainer.Q("Type").style.visibility = Visibility.Hidden;
+                ItemDescriptionContainer.Q("Rarity").style.visibility = Visibility.Hidden;
+                ItemDescriptionContainer.Q("WeaponStatContainer").style.visibility = Visibility.Hidden;
             }
             TossItemButton.style.display = DisplayStyle.Flex;
             ItemDescriptionContainer.style.display = DisplayStyle.Flex;
@@ -827,6 +850,7 @@ public class GameUIController : MonoBehaviour
         //Re-Initialize UI
         BuildInventoryGrid();
         BuildAbilitySlots();
+        SetSelectedItem(destinationSlot, FromAbilitySlot);
     }
 
     //removes item from inventory
@@ -901,6 +925,7 @@ public class GameUIController : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError("Could not swap dragged item! Details:" + ex.Message);
+
         }
         BuildInventoryGrid();
         BuildAbilitySlots();
