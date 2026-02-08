@@ -3,6 +3,7 @@
     <ui:Template name="PlayerAbilityBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBar.uxml?fileID=9197481963319205126&amp;guid=a8d05dcbc2c43ae4d886355f292efb5a&amp;type=3#PlayerAbilityBar" />
     <ui:Template name="PlayerStatusBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=e05c3f032b1498f4fbf0ed5512a5989b&amp;type=3#PlayerStatusBar" />
     <ui:Template name="InventorySlot" src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlot.uxml?fileID=9197481963319205126&amp;guid=51b3c13b2cf69eb469d5d2f98399f773&amp;type=3#InventorySlot" />
+    <ui:Template name="RewardScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreen.uxml?fileID=9197481963319205126&amp;guid=b2b8a017c134ae14bbd8ea63f9aea426&amp;type=3#RewardScreen" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlotStyle.uss?fileID=7433441132597879392&amp;guid=4be765b65dac9e340be8ef0c605aea5b&amp;type=3#InventorySlotStyle" />
     <ui:VisualElement name="SideMenuContainer" style="flex-grow: 1; position: absolute; flex-direction: column; top: 0; bottom: 0; left: 0; right: 0; justify-content: center;">
@@ -18,4 +19,7 @@
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Instance template="InventorySlot" name="DraggedElementContainer" data-source-type="GameUIController, Assembly-CSharp" picking-mode="Ignore" style="position: absolute; visibility: visible; display: flex; overflow: visible; opacity: 1; height: 64px; width: 77px; align-items: stretch; align-self: stretch; background-color: rgba(0, 0, 0, 0);" />
+    <ui:VisualElement name="RewardScreenContainer" style="flex-grow: 1;">
+        <ui:Instance template="RewardScreen" />
+    </ui:VisualElement>
 </ui:UXML>

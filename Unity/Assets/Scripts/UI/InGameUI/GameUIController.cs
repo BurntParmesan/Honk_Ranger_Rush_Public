@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
+using System.Collections.Generic;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -145,6 +146,9 @@ using static UnityEngine.InputSystem.InputAction;
 //Ver.  1.1.3  27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
 
+//Ver.  1.1.4  07/02/2026: Filipe Botelho
+// + added reward screen and logic
+
 public class GameUIController : MonoBehaviour
 {
 
@@ -195,6 +199,11 @@ public class GameUIController : MonoBehaviour
     [HideInInspector] public Length inventorySlotHeight;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
     [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
+
+    //Reward Screen
+    VisualElement RewardMenu;
+    Dictionary<Button,ItemDefinition> RewardButtonList;
+    public bool IsRewardScreenOpen;
 
     //keybind fields
     private VisualElement SlotAKeybind;
@@ -327,6 +336,9 @@ public class GameUIController : MonoBehaviour
             GameUI.rootVisualElement.Q("DraggedElementContainer").dataSource = this;
 
             ClearSelectedItem();
+
+            //Reward Screen
+            RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
 
         }
         else
@@ -1025,5 +1037,39 @@ public class GameUIController : MonoBehaviour
     void OnDifficultyUpdated()
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
+    }
+    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay)
+    {
+        IsRewardScreenOpen = true;
+        GenerateNewRewards(itemsToDisplay);
+        RewardMenu.AddToClassList("Active");
+        RewardMenu.RemoveFromClassList("Inactive");
+        
+    }
+    public void HideRewardScreen()
+    {
+        IsRewardScreenOpen = false;
+        RewardMenu.AddToClassList("Inactive");
+        RewardMenu.RemoveFromClassList("Active");
+    }
+    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay)
+    {
+        if (RewardButtonList == null)
+        {
+            RewardButtonList = new Dictionary<Button, ItemDefinition>();
+        }
+        RewardButtonList.Clear();
+        for (int i = 0; i < RewardMenu.childCount; i++) //TODO don't hardcode
+        {
+            Button button = (Button)RewardMenu.Q("Reward_" + i);
+            button.iconImage = itemsToDisplay[i].icon.texture;
+            RewardButtonList[button] = itemsToDisplay[i];
+            button.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[button]));
+        }  
+    }
+    private void GiveChoosenReward(ItemDefinition item)
+    {
+        Debug.Log("Reward : " + item.entityName);
+        HideRewardScreen();
     }
 }
