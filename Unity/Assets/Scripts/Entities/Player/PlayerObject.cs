@@ -291,6 +291,14 @@
 // + Implemented and refined player orientation being based on WASD keyboard inputs
 // + Balanced orientation priority between keyboard and mouse inputs, still to test
 //
+// Ver. 0.1.35: 08/02/2026: Samuel Hogan
+// + Modified direction facing:
+//      + Player will face the direction of their attack for the duration of their attack
+//      + Player will return to input direction once attack ends if they are moving
+//      + Player will face the mouse if the mouse is moving
+//      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
+//      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
+//
 using EditorStyles;
 
 using UnityEditor;
@@ -353,7 +361,7 @@ public class PlayerObject : HonkObject
 
     private Vector3 dirToFace = Vector3.zero;
     private bool allowPointFacing = true;
-    public bool reorientAfterAttack = true;
+    //public bool reorientAfterAttack = false;
 
     ///             Variables - Stat Interactions        ///
 
@@ -520,7 +528,16 @@ public class PlayerObject : HonkObject
         if (!honkEntity.playerClass.AbilityActive())
             StaminaRegen();
 
-        attackSpeedTimer -= Time.fixedDeltaTime;
+        if(attackSpeedTimer > 0)
+        {
+            attackSpeedTimer -= Time.fixedDeltaTime;
+
+            if(attackSpeedTimer <= 0)
+            {
+                // get the player character to face the direction they are moving if they are still moving, else face attack direction
+                UpdateFacing(false,movementInput);
+            }
+        }
 
     }
 
@@ -650,7 +667,10 @@ public class PlayerObject : HonkObject
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
 
-        UpdateFacing(false, movementInput);
+        if(attackSpeedTimer <= 0)
+        {
+            UpdateFacing(false, movementInput);
+        }
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -767,7 +787,10 @@ public class PlayerObject : HonkObject
 
     public void OnAbility(InputAction.CallbackContext context)
     {
-        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
+        if (playerUI?.IsInventoryOpen == true
+            || !context.ReadValueAsButton() 
+            || IsStaggered                  // ensure player can't use ability while staggered
+            || attackSpeedTimer > 0)        // ensure player isn't attacking while using ability
         {
             honkEntity.playerClass.EndAbility();
             return;
@@ -878,8 +901,7 @@ public class PlayerObject : HonkObject
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
-            if (myCameraController != null)
-            
+            else //if (myCameraController != null)
             {
                 if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
                 {
@@ -891,6 +913,12 @@ public class PlayerObject : HonkObject
                 }
 
                 GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
+
+                if(attackSpeedTimer <= 0) // if the player is not in an attack
+                {
+                    // update the direction the player is facing
+                    UpdateFacing(false, movementInput);
+                }
             }
         }
 
@@ -949,8 +977,7 @@ public class PlayerObject : HonkObject
             // face the direction the player's input is moving them
             if(direction != null && direction.Value.sqrMagnitude != 0)
             {
-                Vector2 safeDirection;
-                safeDirection = direction.Value;
+                Vector2 safeDirection = direction.Value;
                 // NOTE: safeDirection will currently be very simple, increments of 45 degrees, magnitude of 1
 
                 //Vector3 tempVector = new Vector3(safeDirection.x, 0, safeDirection.y);
@@ -1085,10 +1112,10 @@ public class PlayerObject : HonkObject
             transform.rotation = Quaternion.LookRotation(goalTargetPos);
             transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
 
-            if(reorientAfterAttack == false)
-            {
+            //if(reorientAfterAttack == false)
+            //{
                 dirToFace = goalTargetPos;
-            }
+            //}
 
             /*
             Vector3 direction = this.transform.position - goalTargetPos;
