@@ -528,10 +528,13 @@ public class PlayerObject : HonkObject
         if (!honkEntity.playerClass.AbilityActive())
             StaminaRegen();
 
+        // if an attack is happening
         if(attackSpeedTimer > 0)
         {
+            // tick down the attack
             attackSpeedTimer -= Time.fixedDeltaTime;
 
+            // if an attack has ended
             if(attackSpeedTimer <= 0)
             {
                 // get the player character to face the direction they are moving if they are still moving, else face attack direction
@@ -667,8 +670,10 @@ public class PlayerObject : HonkObject
 
         GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
 
+        // if player is not in an attack
         if(attackSpeedTimer <= 0)
         {
+            // face the direction they are moving
             UpdateFacing(false, movementInput);
         }
 
