@@ -1047,13 +1047,14 @@ public class GameUIController : MonoBehaviour
         GenerateNewRewards(itemsToDisplay);
         RewardMenu.AddToClassList("Active");
         RewardMenu.RemoveFromClassList("Inactive");
-        
+        GameManager.Instance.PauseGame();
     }
     public void HideRewardScreen()
     {
         IsRewardScreenOpen = false;
         RewardMenu.AddToClassList("Inactive");
         RewardMenu.RemoveFromClassList("Active");
+        GameManager.Instance.UnpauseGame();
     }
     private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay)
     {
