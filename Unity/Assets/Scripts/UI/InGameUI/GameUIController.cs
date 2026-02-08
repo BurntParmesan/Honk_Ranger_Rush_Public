@@ -8,6 +8,9 @@ using UnityEngine.InputSystem.Users;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
 using System.Collections.Generic;
+using Unity.AppUI.UI;
+using Button = UnityEngine.UIElements.Button;
+using InstanceTools;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -1059,8 +1062,13 @@ public class GameUIController : MonoBehaviour
             RewardButtonList = new Dictionary<Button, ItemDefinition>();
         }
         RewardButtonList.Clear();
-        for (int i = 0; i < RewardMenu.childCount; i++) //TODO don't hardcode
+        
+        for (int i = 0; i < RewardMenu[0].GetChildren<Button>(false).Count<Button>(); i++)
         {
+            if (itemsToDisplay.Count < i)
+            {
+                break;
+            }
             Button button = (Button)RewardMenu.Q("Reward_" + i);
             button.iconImage = itemsToDisplay[i].icon.texture;
             RewardButtonList[button] = itemsToDisplay[i];
@@ -1069,7 +1077,37 @@ public class GameUIController : MonoBehaviour
     }
     private void GiveChoosenReward(ItemDefinition item)
     {
-        Debug.Log("Reward : " + item.entityName);
+        //TODO switch to progression manager to spawn item
+
+        switch (item.itemType)
+        {
+            case ItemsGeneric.EItemType.None:
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+            case ItemsGeneric.EItemType.Generic:
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateItemInstance(item)))
+                {
+                    //Spawn item on ground if inventory is full
+                    ItemSpawner itemSpawner = new ItemSpawner();
+                    itemSpawner.Spawn(item);
+                }
+                break;
+            case ItemsGeneric.EItemType.Weapon:
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateWeaponInstance((WeaponDefinition)item)))
+                {
+                    //Spawn item on ground if inventory is full
+                }
+                break;
+            case ItemsGeneric.EItemType.Buff:
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateBuffInstance((BuffDefinition)item)))
+                {
+                    //Spawn item on ground if inventory is full
+                }
+                break;
+            default:
+                break;
+        }
+
         HideRewardScreen();
     }
 }
