@@ -27,4 +27,15 @@ public class EnemyBroadcaster : MonoBehaviour
             }
         }
     }
+
+    public void UpdateGraphs(float speed, bool isAggroed)
+    {
+        BehaviorGraphAgent[] Graphs = GetComponents<BehaviorGraphAgent>();
+
+        foreach (BehaviorGraphAgent graph in Graphs)
+        {
+            graph.SetVariableValue("Speed", speed);
+            graph.SetVariableValue("IsAggroed", isAggroed);
+        }
+    }
 }

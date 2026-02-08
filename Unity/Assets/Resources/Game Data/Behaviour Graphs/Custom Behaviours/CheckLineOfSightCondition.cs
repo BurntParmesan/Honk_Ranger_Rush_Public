@@ -14,8 +14,8 @@ public partial class CheckLineOfSightCondition : Condition
 
     public override bool IsTrue()
     {
-        Vector3 playerPosition = Player.Value.gameObject.GetComponent<Renderer>().bounds.center;
-        Vector3 agentPosition = Agent.Value.gameObject.GetComponent<Renderer>().bounds.center;
+        Vector3 playerPosition = Player.Value.gameObject.GetComponentInChildren<Renderer>().bounds.center;
+        Vector3 agentPosition = Agent.Value.gameObject.GetComponentInChildren<Renderer>().bounds.center;
         RaycastHit[] hitInfos = Physics.RaycastAll(agentPosition, (playerPosition - agentPosition).normalized, Vector3.Distance(playerPosition, agentPosition));
 
         bool sightIsClear = true;
