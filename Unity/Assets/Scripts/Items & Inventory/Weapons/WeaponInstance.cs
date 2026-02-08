@@ -101,6 +101,9 @@ using Newtonsoft.Json;
 //
 // Ver  0.21: 29/01/2026: Filipe Botelho
 // +Added override of animator and play weapon animation based on the state of the weapon
+//
+// Ver  0.22: 08/02/2026: Filipe Botelho
+// +Added a check in OnDirectAttack for objects with a IHealth interface
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -389,7 +392,14 @@ public class WeaponInstance : ItemInstance
 
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
-            hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
+            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            {
+                honkObject.honkEntity.ReceiveAttack(DamageData);
+            }
+            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+            {
+                damageObject.ReceiveAttack(DamageData);
+            }  
         }
     }
 
