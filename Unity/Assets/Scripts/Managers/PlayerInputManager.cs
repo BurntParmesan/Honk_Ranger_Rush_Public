@@ -4,6 +4,13 @@
 
 // Ver 0.1: 31/01/2026: Felix Turgeon
 // +Added null check in OnDestroy
+//
+// Ver. 1.1.2: 06/02/2026: Samuel Hogan
+// + Added OnPointAim() functions for when the player moves the mouse while in a level
+//
+// Ver. 1.1.3: 08/02/2026: Samuel Hogan
+// + Added safety checks to make sure the player object exists before inputs are called
+//
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,87 +24,138 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     public PlayerInput PlayerInputComponent;
     public void OnAbility(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnAbility(context);
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnAbility(context);
+        }
     }
 
     public void OnAim(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnAim(context);
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnAim(context);
+        }
 
     }
 
     public void OnCameraRotate(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnCameraRotate(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnCameraRotate(context);
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnCameraZoom(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnCameraZoom(context);
+        }
     }
 
     public void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnDEBUG_EDITOR_BUFF(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnDEBUG_EDITOR_BUFF(context);
+        }
     }
 
     public void OnInteract(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnInteract(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnInteract(context);
+        }
     }
 
     public void OnMovement(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnMovement(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnMovement(context);
+        }
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnOpenInventory(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnOpenInventory(context);
+        }
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnOpenMenu(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnOpenMenu(context);
+        }
     }
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnSlotA(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnSlotA(context);
+        }
     }
 
     public void OnSlotB(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnSlotB(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnSlotB(context);
+        }
     }
 
     public void OnThrowItem(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnThrowItem(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnThrowItem(context);
+        }
     }
 
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnUseHealthConsumable(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnUseHealthConsumable(context);
+        }
     }
 
     public void OnUseStaminaConsumable(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnUseStaminaConsumable(context);
-
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnUseStaminaConsumable(context);
+        }
     }
-
+    public void OnPointAim(InputAction.CallbackContext context)
+    {
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnPointAim(context);
+        }
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -150,8 +208,4 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     {
     }
 
-    public void OnPointAim(InputAction.CallbackContext context)
-    {
-        GameManager.Instance.GetPlayer?.OnPointAim(context);
-    }
 }
