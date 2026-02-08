@@ -44,7 +44,7 @@
 // Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
 //
-// Ver 0.07: 31/01/2026: Filipe BotelhoS
+// Ver 0.07: 31/01/2026: Filipe Botelho
 // + Added Animator and CheckMovementAnimations to play movement animations
 // + Added NavMeshAgent to help play the correct movement animations
 //
@@ -124,6 +124,11 @@ public class EnemyObject : HonkObject
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count > 0)
+        {
+            Debug.Log("WEESA UNDER ATTACK!");
+        }
+
         base.LateUpdate();
     }
     //TODO this needs testing with real animations

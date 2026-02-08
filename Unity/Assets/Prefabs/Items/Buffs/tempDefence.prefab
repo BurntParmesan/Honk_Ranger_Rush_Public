@@ -101,7 +101,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: f2bda6005a84bb04aa7c3df5d1f60682, type: 2}
-  myAnimator: {fileID: 0}
 --- !u!65 &8501377377272239430
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -135,6 +134,7 @@ GameObject:
   - component: {fileID: 440229124295054341}
   - component: {fileID: 2544074671456892457}
   - component: {fileID: -7512445945955257996}
+  - component: {fileID: -3910936518436982647}
   m_Layer: 0
   m_Name: tempDefence
   m_TagString: Untagged
@@ -213,7 +213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09060f730b5086e4c8b37f68bcf869a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isLerp: 0
+  isDropped: 0
 --- !u!2083052967 &-7512445945955257996
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -252,3 +252,16 @@ VisualEffect:
       m_Array: []
     m_Bool:
       m_Array: []
+--- !u!114 &-3910936518436982647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761899038188965253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 104c89ed388854d47b0ad2d85439de03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 11400000, guid: f2bda6005a84bb04aa7c3df5d1f60682, type: 2}
