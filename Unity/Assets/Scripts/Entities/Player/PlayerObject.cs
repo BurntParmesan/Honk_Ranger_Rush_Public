@@ -507,7 +507,7 @@ public class PlayerObject : HonkObject
         //Regen / Cooldowns
 
         HealthRegen();
-        if (!honkEntity.playerClass.AbilityActive())
+        if (!honkEntity.playerClass.ShieldActive)
             StaminaRegen();
 
         attackSpeedTimer -= Time.fixedDeltaTime;
@@ -654,17 +654,21 @@ public class PlayerObject : HonkObject
         if (IsStaggered) return;
 
         //Prevent the player from attacking while the inventory is open
-
-        if (playerUI?.IsInventoryOpen == true)
-            return;
+        if (playerUI?.IsInventoryOpen == true) return;
 
         //Prevent a null item slot from being used
-        if (honkEntity.playerInventory.slotA == null)
-            return;
+        if (honkEntity.playerInventory.slotA == null) return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
+
+        //Use Parry if Shield is up
+        if (honkEntity.playerClass.ShieldActive)
+        {
+            honkEntity.playerClass.UseParry();
+            Debug.Log("Parry this casusl!");
             return;
+        }
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
@@ -751,19 +755,37 @@ public class PlayerObject : HonkObject
         //playerUI.OnSlotB(context);
     }
 
-    public void OnAbility(InputAction.CallbackContext context)
+    public void OnDash(InputAction.CallbackContext context)
     {
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
-            honkEntity.playerClass.EndAbility();
+            honkEntity.playerClass.EndDash();
             return;
         }
 
         if (context.performed)
         {
-            honkEntity.playerClass.UseAbility();
+            honkEntity.playerClass.UseDash();
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
+    }
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
+        {
+            honkEntity.playerClass.EndShield();
+            return;
+        }
+
+        if (context.performed)
+        {
+            honkEntity.playerClass.UseShield();
+        }
+        
+        //GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();

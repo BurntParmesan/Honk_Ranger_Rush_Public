@@ -17,7 +17,16 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     public PlayerInput PlayerInputComponent;
     public void OnAbility(InputAction.CallbackContext context)
     {
-        GameManager.Instance.GetPlayer?.OnAbility(context);
+    }
+
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        GameManager.Instance.GetPlayer?.OnDash(context);
+    }
+
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        GameManager.Instance.GetPlayer?.OnShield(context);
     }
 
     public void OnAim(InputAction.CallbackContext context)

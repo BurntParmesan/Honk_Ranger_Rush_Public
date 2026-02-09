@@ -84,7 +84,8 @@ public class PlayerClass
     public PlayerClassType classType;
     public PlayerClassDefinition scriptableObject;
 
-    protected bool abilityActive;
+    protected bool parryActive;
+    protected bool shieldActive;
 
     //Dash
     private float dashDistance = 6.0f;
@@ -100,6 +101,8 @@ public class PlayerClass
 
     private LayerMask dashIgnoreMask;
 
+    public bool ShieldActive { get { return shieldActive; } }
+
     //Parry
     public bool canParry = false;
     public float parryDamageModifier = 0.25f;
@@ -111,7 +114,7 @@ public class PlayerClass
 
     public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
     {
-        //Init(scriptableClass, myPlayer);
+        Init(scriptableClass, myPlayer);
     }
 
     public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
@@ -139,14 +142,10 @@ public class PlayerClass
         }
     }
 
-    public bool AbilityActive() { return abilityActive; }
-
-    //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
-
     public void Update()
     {
         //Shield
-        if (abilityActive && playerObject != null)
+        if (shieldActive && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
@@ -175,12 +174,12 @@ public class PlayerClass
             }
         }
         //Parry
-        if (abilityActive)
+        if (parryActive)
         {
             parryTimer -= Time.deltaTime;
             if (parryTimer <= 0.0f)
             {
-                abilityActive = false;
+                parryActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
             }
@@ -262,13 +261,13 @@ public class PlayerClass
 
     public void UseShield()
     {
-        abilityActive = true;
+        shieldActive = true;
         shield.Enable();
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
     }
     public void EndShield()
     {
-        abilityActive = false;
+        shieldActive = false;
         shield.Disable();
     }
 
@@ -305,13 +304,14 @@ public class PlayerClass
         if (canParry)
         {
             canParry = false;
-            abilityActive = true;
+            parryActive = true;
             parryTimer = parryWindowLength;
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
     }
     public void EndUseParry()
     {
+        parryActive = false;
     }
 
     public void TriggerParryAttack(DamageData data)

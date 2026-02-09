@@ -476,8 +476,7 @@ public class GameUIController : MonoBehaviour
             }
         }
 
-        //this action should probably be renamed, but I don't want to do that in this branch - FT
-        var ClassAbilityAction = controls.asset["Ability"];
+        var ClassAbilityAction = controls.asset["Dash"];
         if (ClassAbilityAction != null)
         {
             string deviceLayout = "";
