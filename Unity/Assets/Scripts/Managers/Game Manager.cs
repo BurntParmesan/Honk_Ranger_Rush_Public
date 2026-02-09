@@ -453,6 +453,7 @@ public class GameManager : MonoBehaviour, ISavable
         }
 
         graphicsManager.InitializeShadows();
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)

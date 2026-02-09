@@ -56,6 +56,8 @@ public class GraphicsManager : MonoBehaviour
                 ToggleShadows(false);
                 break;
             case LightShadows.Hard:
+                ToggleShadows(true);
+                break;
             case LightShadows.Soft:
                 ToggleShadows(true);
                 break;
