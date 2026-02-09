@@ -217,6 +217,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""PointAim"",
+                    ""type"": ""Value"",
+                    ""id"": ""1dc3f35b-34de-49d6-95b5-20c990a580b1"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -626,6 +635,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""DEBUG_EDITOR_BUFF"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a0717e64-0e20-4868-9e66-2c23dec48efd"",
+                    ""path"": ""<Mouse>/delta"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""PointAim"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -676,6 +696,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
         m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
         m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
+        m_PlayerControls_PointAim = m_PlayerControls.FindAction("PointAim", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -770,6 +791,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_UseStaminaConsumable;
     private readonly InputAction m_PlayerControls_Aim;
     private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
+    private readonly InputAction m_PlayerControls_PointAim;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -838,6 +860,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @DEBUG_EDITOR_BUFF => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_BUFF;
         /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/PointAim".
+        /// </summary>
+        public InputAction @PointAim => m_Wrapper.m_PlayerControls_PointAim;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_PlayerControls; }
@@ -905,6 +931,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_BUFF.started += instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.performed += instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.canceled += instance.OnDEBUG_EDITOR_BUFF;
+            @PointAim.started += instance.OnPointAim;
+            @PointAim.performed += instance.OnPointAim;
+            @PointAim.canceled += instance.OnPointAim;
         }
 
         /// <summary>
@@ -958,6 +987,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_BUFF.started -= instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.performed -= instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.canceled -= instance.OnDEBUG_EDITOR_BUFF;
+            @PointAim.started -= instance.OnPointAim;
+            @PointAim.performed -= instance.OnPointAim;
+            @PointAim.canceled -= instance.OnPointAim;
         }
 
         /// <summary>
@@ -1122,5 +1154,13 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "PointAim" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPointAim(InputAction.CallbackContext context);
+
     }
 }
