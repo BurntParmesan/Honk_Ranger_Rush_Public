@@ -21,6 +21,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     Label loadingText;
     VisualElement InteractionKeybind;
     InputAction InteractAction;
+    InputAction SkipAction;
     bool IsLoadingComplete;
     bool WasActionPressed;
     bool SkipConfirmation;
@@ -43,11 +44,16 @@ public class LoadingScreenControllerV2 : MonoBehaviour
         loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
         InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
         InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+        SkipAction = PlayerInputManager.Instance.PlayerInputComponent.actions["OpenInventory"];
 
 
         if (!InteractAction.enabled)
         {
             InteractAction.Enable();
+        }
+        if (!SkipAction.enabled)
+        {
+            SkipAction.Enable();
         }
 
     }
@@ -66,6 +72,14 @@ public class LoadingScreenControllerV2 : MonoBehaviour
                         ShowNextComicPanel();
                     }
                     else
+                    {
+                        WasActionPressed = true;
+                        DisableLoadingScreen();
+                    }
+                }
+                if (SkipAction.WasPerformedThisFrame())
+                {
+                    if (comicInProgress)
                     {
                         WasActionPressed = true;
                         DisableLoadingScreen();
