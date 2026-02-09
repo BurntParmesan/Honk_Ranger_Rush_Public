@@ -36,6 +36,9 @@ public class TaskList : MonoBehaviour
     void Start()
     {
         onTaskComplete.AddListener(TaskComplete);
+
+        GameManager gameManager = GameManager.Instance;
+        gameManager.HonkEventManager.enemyKilledEvent.AddListener(OnEnemyKilled);
     }
     public void Init()
     {
@@ -82,8 +85,7 @@ public class TaskList : MonoBehaviour
 
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
-        //string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyInstance>().myDefinition.name;
-        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().name;
+        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;
         task.AssignTarget(targetName);
 
         // get number of that enemy type in the current list
@@ -122,10 +124,13 @@ public class TaskList : MonoBehaviour
         // TODO: time trial logic
     }
 
-    public void OnEnemyKilled(EnemyInstance enemy)
+    void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
         //todo: go through tasks, check enemy against task quota targets
-        string enemyName = enemy.Definition.entityName;
+        
+        if (TaskOne.Target == name)     { TaskOne.UpdateProgress(1); }
+        if (TaskTwo.Target == name)     { TaskTwo.UpdateProgress(1); }
+        if (TaskThree.Target == name)   { TaskThree.UpdateProgress(1); }
 
     }
 

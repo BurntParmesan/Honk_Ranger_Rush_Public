@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_porcupine_forest
   m_EditorClassIdentifier: 
+  ID: 8fbed457684670b48b9701fa6ff11164
   entityName: Porcupine
   icon: {fileID: 0}
   prefab: {fileID: 3523430693680273990, guid: 324d38ea3980dbb43b96b65ea5b9fec6, type: 3}
@@ -29,7 +30,16 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-  ID: 8fbed457684670b48b9701fa6ff11164
+    _knockbackResistance: 50
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 1
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

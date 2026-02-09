@@ -53,6 +53,9 @@
 //
 // Ver 0.16: 23/01/26: Thomas Rozon
 // + Made this a singleton
+//
+// Ver 0.17: 05/02/26: Filipe Botelho
+// + added AdjustEnemyLevel, Progression Manager levels up enemies
 
 
 
@@ -141,6 +144,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
+        
         ApplyDifficultyModifiers();
         switch (nodeType)
         {
@@ -162,7 +166,7 @@ public class EnemyManager : MonoBehaviour
                     break;
                 }
         }
-
+        AdjustEnemyLevel();
         Debug.Log("Enemies Spawned");
     }
 
@@ -287,6 +291,16 @@ public class EnemyManager : MonoBehaviour
         {
             enemyData.enemyMinCoveragePercentage = (uint)(((float)enemyData.enemyMinCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
             enemyData.enemyMaxCoveragePercentage = (uint)(((float)enemyData.enemyMaxCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
+        }
+    }
+    void AdjustEnemyLevel()
+    {
+        foreach (var enemy in enemies)
+        {
+            if (enemy.TryGetComponent<EnemyObject>(out EnemyObject enemyObj))
+            {
+                ProgressionManager.Instance.LevelUpEnemy(enemyObj.honkEntity);
+            }
         }
     }
 }

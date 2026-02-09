@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_bear_forest
   m_EditorClassIdentifier: 
+  ID: 601594d07a0950447b11f5692a242f21
   entityName: Forest Bear
   icon: {fileID: 0}
   prefab: {fileID: 2784670314237108916, guid: a71a3062111253e4d827a3d2c9e3c8ec, type: 3}
@@ -29,7 +30,16 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-  ID: 601594d07a0950447b11f5692a242f21
+    _knockbackResistance: 90
+    _startingStaggerResistance: 20
+    _staggerResistance: 20
+    _staggerResistanceMax: 20
+    _staggerImmunityTimeMax: 0.25
+    _canStagger: 1
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
+    lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

@@ -18,7 +18,7 @@ public enum HonkEventType
 {
     GameEvent,
     InputEvent,
-    EnemyDeathEvent
+    EnemyEvent
 }
 
 
@@ -29,6 +29,7 @@ public class HonkEventManager : MonoBehaviour
     //Events TEST
     public HonkEvent testEvent;
     public EnemyHonkEvent enemyHitEvent;
+    public EnemyHonkEvent enemyKilledEvent;
     PlayerObject playerObj;
     PlayerInstance playerInst;
 
@@ -37,6 +38,7 @@ public class HonkEventManager : MonoBehaviour
     {
         testEvent.AddListener(Test);
         enemyHitEvent.AddListener(EnemyHit);
+        enemyKilledEvent.AddListener(EnemyKilledEvent);
         playerObj = GameManager.Instance.GetPlayer;
         playerInst = GameManager.Instance.PlayerInstance;
     }
@@ -53,6 +55,15 @@ public class HonkEventManager : MonoBehaviour
     void EnemyHit(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
         Debug.Log("EnemyHit Test Log");
+        Debug.Log("Type is " + type);
+        Debug.Log("name is " + name);
+        Debug.Log("Object is " + obj);
+        Debug.Log("Object is " + entity);
+    }
+
+    void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    {
+        Debug.Log("EnemyKilled Test Log");
         Debug.Log("Type is " + type);
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
   m_Name: def_porcupine_tundra
   m_EditorClassIdentifier: 
-  ID: 608964d4569306641b0f708e80731ea6
+  ID: 37ead9c5ead0816478e420332662962f
   entityName: Porcupine
   icon: {fileID: 0}
   prefab: {fileID: 7247670172153666605, guid: 2a981caa7b928c0458e5e89e22e720a9, type: 3}
@@ -30,6 +30,15 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
+    _knockbackResistance: 50
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 1
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
     lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}

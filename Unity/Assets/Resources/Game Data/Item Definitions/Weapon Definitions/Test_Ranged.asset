@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
   m_Name: Test_Ranged
   m_EditorClassIdentifier: 
+  ID: baba2045aa17749acb1425933c291f20
   entityName: test ranged weapon
   icon: {fileID: 761759719, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
-  prefab: {fileID: 4541750158142723777, guid: 1ea479ff0ff4fe7489adbb10e44a2da2, type: 3}
+  prefab: {fileID: 3375777741126257177, guid: 200ffc1b68f5eea4ca7905c93b7c3d07, type: 3}
   defaultStats:
     _attackDamage: 0
     _attackExtraDamage: 0
@@ -29,24 +30,28 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: af39c2e5954cf1542adc0d0d0f9edee7
+    lastHitWasCrit: 0
   itemDescription: test of the ranged variety
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 3
-  weaponRange: {x: 15, y: 15, z: 15}
+  weaponRange: {x: 100, y: 100, z: 100}
   weaponEquipTime: 1
   weaponCooldownTime: 0.1
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.25, y: 0.25, z: 0.25}
-  attackDamage: 100
+  attackDamage: 1000
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 8231340464075647533, guid: 4da3641f624129f4c9e47c9f9cf7af05, type: 3}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 25
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 8231340464075647533, guid: 7350a1462b935c24eb8683da0e128b7f, type: 3}
-  projectileSpeed: 15

@@ -68,12 +68,21 @@
 //
 // Ver 0.16: 22/01/2026: Felix Turgeon
 // +added check on init to prevent creating extra inventory slots
+//
+// Ver 1.1.2: 26/01/2026: Samuel Hogan
+// + Added a raycast check to ensure items cannot be thrown out of bounds
+//
+// Ver 1.1.3: 04/02/2026: Filipe Botelho
+// - removed vfx for ground item, it's handdled in GroundItem
+// + switched GameObject to ItemObject for droppedObject and call Init
+
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -240,23 +249,39 @@ public class InventorySlot
         {
             if (dropItem)
             {
-                Transform dropPosition = GameObject.FindGameObjectWithTag("Player").transform;
-                GameObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, dropPosition.position + (dropPosition.forward * 2), dropPosition.rotation, GroundItemContainer.Instance.transform);
-                
-                if (droppedObject.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+                Transform playerPosition = GameObject.FindGameObjectWithTag("Player").transform;
+
+                Vector3 itemPosition = new Vector3();
+
+                LayerMask layerMask = LayerMask.GetMask("Obstruct");
+
+                RaycastHit obstruction;
+                Physics.Raycast(playerPosition.position, playerPosition.forward, out obstruction, 2.0f, layerMask);
+
+                if(obstruction.collider != null)
                 {
-                    if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
-                    {
-                        visualEffect.SendEvent("OnStart");
-                        droppedObject.GetComponent<GroundItem>().isDropped = true;
-                    }
+                    itemPosition = obstruction.point;
+                    itemPosition.y = playerPosition.position.y;
+                }
+                else
+                {
+                    itemPosition = playerPosition.position + (playerPosition.forward * 2);
+                }
+
+                ItemObject droppedObject = GameObject.Instantiate(itemInstance.myDefinition.prefab, itemPosition, playerPosition.rotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
+                
+                droppedObject.Init(itemInstance);
+
+                if (droppedObject.TryGetComponent<GroundItem>(out GroundItem item))
+                {
+                    item.isDropped = true;
                 }
 
                 //Try to throw the object
                 try
                 {
                     Rigidbody droppedRigidbody = droppedObject.GetComponent<Rigidbody>();
-                    droppedRigidbody.AddExplosionForce(1000.0f, dropPosition.position, 10.0f);
+                    droppedRigidbody.AddExplosionForce(1000.0f, playerPosition.position, 10.0f);
                 }
                 catch
                 {
