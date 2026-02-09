@@ -161,6 +161,7 @@ public class PlayerClass
                     if (Mathf.Abs(angle) <= 90)
                     {
                         damageToRemove.Add(attack);
+                        shield.DrainStaminaOnHit();
                     }
                 }
                 //reworked how attacks are removed from the list, as they werent being removed beforehand -FT

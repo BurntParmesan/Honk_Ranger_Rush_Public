@@ -78,7 +78,7 @@ public class Shield : MonoBehaviour
         player.DrainStamina(staminaDrainAmount);
     }
 
-    private void DrainStaminaOnHit()
+    public void DrainStaminaOnHit()
     {
         player.DrainStamina(staminaDrainOnHitAmount);
     }
