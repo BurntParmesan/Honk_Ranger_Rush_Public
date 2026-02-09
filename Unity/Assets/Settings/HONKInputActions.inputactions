@@ -131,6 +131,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "PointAim",
+                    "type": "Value",
+                    "id": "1dc3f35b-34de-49d6-95b5-20c990a580b1",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
                 }
             ],
             "bindings": [
@@ -538,6 +547,17 @@
                     "processors": "",
                     "groups": ";Controller",
                     "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a0717e64-0e20-4868-9e66-2c23dec48efd",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "PointAim",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
