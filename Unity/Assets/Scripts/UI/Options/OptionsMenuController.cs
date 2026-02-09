@@ -49,6 +49,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.12: 24/01/2026: Felix Turgeon
 // + Added call to save settings to file when save button is pressed
+//
+// Ver 0.13: 06/02/2026: Felix Turgeon
+// + Moved setup logic to start
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -151,15 +154,8 @@ public class OptionsMenuController : MonoBehaviour
                 v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AccessibliltyButton").Focus(); });
             }
 
-            GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyChanged);
 
-            if (GameManager.Instance.GameState != EGameState.MainMenu)
-            {
-                container.Q("DifficultySettingsList").SetEnabled(false);
-                //container.Q("AccessibilitySettingsList").SetEnabled(false);
-                container.Q("AccessibilitySettingsList").Q("AutoAttackToggle").SetEnabled(false);
-                container.Q("AccessibilitySettingsList").Q("AutoAimToggle").SetEnabled(false);
-            }
+
 
             var invPausesGameToggle = container.Q("AccessibilitySettingsList").Q("InventoryPausesGameToggle") as Toggle;
 
@@ -198,7 +194,14 @@ public class OptionsMenuController : MonoBehaviour
 
     void Start()
     {
-
+        GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyChanged);
+        if (GameManager.Instance.GameState != EGameState.MainMenu)
+        {
+            container.Q("DifficultySettingsList").SetEnabled(false);
+            //container.Q("AccessibilitySettingsList").SetEnabled(false);
+            container.Q("AccessibilitySettingsList").Q("AutoAttackToggle").SetEnabled(false);
+            container.Q("AccessibilitySettingsList").Q("AutoAimToggle").SetEnabled(false);
+        }
     }
 
     // Update is called once per frame

@@ -4,20 +4,27 @@
 //
 // Ver 0.01: 02/12/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.01: 03/02/2025: Filipe Botelho
+// + added SetAuraColor() to change the color of the effect based on rarity
 
+using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Progress;
+using UnityEngine.VFX;
 
 public class GroundItem : MonoBehaviour
 {
     //Pickup movement
     public bool isDropped;
+    private bool auraColorIsSet = false;
     private float startingYPos = 0.0f;
     private float pickupSpeed = 2.0f;
     private float pickupVariance = 0.5f;
     private float yIncrease = 1.0f;
     private float rotationSpeed = 75.0f;
     private float timeOffset = 0.0f;
-
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -29,6 +36,7 @@ public class GroundItem : MonoBehaviour
     {
         if (isDropped)
         {
+            if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
             //Sin movement and rotation for the pickup          
             Vector3 pos = GetComponentInChildren<MeshFilter>().gameObject.transform.position;
             pos.y = Mathf.Sin(pickupSpeed * (Time.time + timeOffset)) * pickupVariance + startingYPos;
@@ -38,5 +46,30 @@ public class GroundItem : MonoBehaviour
             rot.y += Time.fixedDeltaTime * rotationSpeed;
             GetComponentInChildren<MeshFilter>().gameObject.transform.rotation = Quaternion.Euler(rot);
         }
+    }
+
+    bool SetAuraColor()
+    {
+        if (TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+        {
+            if (TryGetComponent<ItemObject>(out ItemObject itemobject))
+            {
+                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                {
+                    visualEffect.SendEvent("OnStart");
+
+                    List<int> rgbColorVals = new List<int>();
+                    //parse enum to a rgb color val
+                    string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
+                    foreach (char digit in rgbColorStr)
+                    {
+                        rgbColorVals.Add(int.Parse(digit.ToString()));
+                    }
+                    visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
