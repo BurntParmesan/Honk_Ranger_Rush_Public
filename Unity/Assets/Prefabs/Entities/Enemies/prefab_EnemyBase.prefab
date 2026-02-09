@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8347988877931585591}
   - component: {fileID: 8297740017287838304}
   - component: {fileID: 8456694631420664221}
+  - component: {fileID: -7676026876770131508}
   - component: {fileID: 2207465002369231377}
   m_Layer: 13
   m_Name: prefab_EnemyBase
@@ -70,9 +71,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
-  StunEffectPrefab: {fileID: 0}
+  StunEffectPrefab: {fileID: 1327109247860035643, guid: 0ec56aad1de14c944a1efdec5bf637be, type: 3}
   cleansedVariant: {fileID: 0}
-  damageNumber: {fileID: 0}
+  damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
 --- !u!114 &8297740017287838304
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,6 +114,25 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 2900186506510135479}
+--- !u!114 &-7676026876770131508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2900186506510135479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Graph: {fileID: 0}
+  m_BlackboardVariableOverridesList: []
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!195 &2207465002369231377
 NavMeshAgent:
   m_ObjectHideFlags: 0
