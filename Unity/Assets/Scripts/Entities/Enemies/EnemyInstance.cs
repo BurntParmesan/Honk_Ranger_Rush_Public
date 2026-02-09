@@ -73,7 +73,7 @@ public class EnemyInstance : HonkInstance
             damage *= 3;
         }
         damage *= newAttack.attackDamage;
-        honkObject.SpawnDamageNumbers((int)damage);
+        honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
 
         // spawn in the hit particles
         if (hitEffect == null)

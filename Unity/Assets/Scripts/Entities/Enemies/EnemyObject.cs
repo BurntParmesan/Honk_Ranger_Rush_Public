@@ -102,7 +102,7 @@ public class EnemyObject : HonkObject
         
     }
 
-    public void SpawnDamageNumbers(int damage, float yValue = 1.0f)
+    public void SpawnDamageNumbers(int damage, bool isCrit = false, float yValue = 1.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
         
@@ -110,9 +110,19 @@ public class EnemyObject : HonkObject
         Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         damageNumberPrefab.transform.position += offset;
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
+        Color textColor = Color.white;
+        if (isCrit)
+        {
+            textColor = Color.red;
+        }
+        else
+        {
+            textColor = Color.yellow;
+        }
+
         if (script)
         {
-            script.Init(damage);
+            script.Init(damage, textColor);
         }
     }
 
