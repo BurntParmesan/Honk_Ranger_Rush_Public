@@ -1,4 +1,5 @@
 
+using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -60,6 +61,10 @@ using Random = UnityEngine.Random;
 // Ver. 0.12
 // 26/01/26: Filipe B
 // + forbiddenZoneList = new List<STileArea>() in init to clear list
+//
+// Ver. 1.1.2: 09/02/2026: Samuel Hogan
+// + Changed CheckForbinddenZone() from float to void
+//
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -510,8 +515,8 @@ public class TerrainGenerator : MonoBehaviour
         {
             foreach (var tileArea in proceduralData.avoidAreaList)
             {
-                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
-                if (distance < avoidAreaRadius)
+                float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(tileArea.x, 0, tileArea.z));
+                if (distance < avoidAreaRadius * avoidAreaRadius)
                 {
                     if (initialTerrainLoaded)
                     {
@@ -520,7 +525,7 @@ public class TerrainGenerator : MonoBehaviour
                     else
                     {
                         //smooth out level area for better transition
-                        float falloff = 1f - (distance / avoidAreaRadius);
+                        float falloff = 1f - (distance * distance / avoidAreaRadius * avoidAreaRadius);
                         float t = falloff * falloff * (3f - 2f * falloff);
                         finalHeight = Mathf.Lerp(finalHeight, 0f, t);
                         //create bump map on tile terrain
@@ -718,8 +723,8 @@ public class TerrainGenerator : MonoBehaviour
             );
             foreach (var (assetPOS, radius) in proceduralData.placedObjectDictionary)
             {
-                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
-                if (distance < radius)
+                float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(assetPOS.x, 0, assetPOS.z));
+                if (distance < radius * radius)
                 {
                     return;
                 }
@@ -922,14 +927,14 @@ public class TerrainGenerator : MonoBehaviour
         tileArea.backRightCorner = new Vector3(maxPOS.x, minPOS.y, maxPOS.z);
         forbiddenZoneList.Add(tileArea);
     }
-    float CheckForbinddenZone(Vector3 positionToCheck, float radius, ref bool inTheRadius, ref bool inTheZone, float offset = .2f)
+    /*float*/void CheckForbinddenZone(Vector3 positionToCheck, float radius, ref bool inTheRadius, ref bool inTheZone, float offset = .2f)
     {
         //float offset = .2f;
         float distance = 0f;
         foreach (var forbiddenZone in forbiddenZoneList)
         {
-            distance = Vector3.Distance(new Vector3(positionToCheck.x, 0, positionToCheck.z), new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
-            if (distance < radius)
+            distance = Vector3.SqrMagnitude(new Vector3(positionToCheck.x, 0, positionToCheck.z) - new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
+            if (distance < radius * radius)
             {
                 inTheRadius = true;
                 if
@@ -945,7 +950,7 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
-        return distance;
+        return;// distance;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
@@ -1013,15 +1018,15 @@ public class TerrainGenerator : MonoBehaviour
             Mathf.Min(alphamapHeight, Mathf.CeilToInt(paintPOS.y + pathSize))
         );
         //paint the area
-        for (int y = minPaintArea.y; y < maxPaintArea.y; y++)
+        for (int y = minPaintArea.y; y < maxPaintArea.y; y++) // NOTE TO SELF: TODO: COME BACK HERE
         {
             for (int x = minPaintArea.x; x < maxPaintArea.x; x++)
             {
                 float distance = Vector2.Distance(new Vector2(x, y), paintPOS);
                 //blend between textures
-                float falloff = Mathf.Clamp01(1f - (distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
+                float falloff = Mathf.Clamp01(1f - (distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));// * (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
                 float paintAmount = opacityOfTexture * falloff;
-                if (distance <= pathSize)
+                if (distance <= pathSize/* * pathSize*/)
                 {
                     foreach (var terrainLayer in terrainLayerList)
                     {
@@ -1128,8 +1133,8 @@ public class TerrainGenerator : MonoBehaviour
         );
         foreach (var (assetPOS, radius) in proceduralData.placedObjectDictionary)
         {
-            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
-            if (distance < (radius))
+            float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(assetPOS.x, 0, assetPOS.z));
+            if (distance < (radius * radius))
             {
                 return;
             }
@@ -1165,16 +1170,16 @@ public class TerrainGenerator : MonoBehaviour
             envObject.transform.localScale = Vector3.one * Random.Range(buildingDataToUse.minScale, buildingDataToUse.maxScale);           
             //rotate object facing center of nearest tile
             LevelTile closestTile = new LevelTile();
-            float closestTileDistance = 1000;
+            float closestTileDistanceSqr = float.MaxValue;
             if (currentLevel != null)
             {
                 foreach (var tile in currentLevel.Tiles)
                 {
-                    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tile.transform.position.x, 0, tile.transform.position.z));
-                    if (closestTileDistance > distance)
+                    float distanceSqr = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(tile.transform.position.x, 0, tile.transform.position.z));
+                    if (closestTileDistanceSqr > distanceSqr)
                     {
                         closestTile = tile;
-                        closestTileDistance = distance;
+                        closestTileDistanceSqr = distanceSqr;
                     }
                 }
             }
