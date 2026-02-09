@@ -5,6 +5,9 @@
 //
 // Ver. 0.03: 03/02/2026: Filipe Botelho
 // - removed Init call in Start()
+//
+// Ver. 0.04: 02/09/2026: Michael Vogl
+// - WeaponObject now checks if it was dropped and will not run the Init call
 
 using InstanceTools;
 using UnityEditor;
@@ -38,7 +41,10 @@ public class WeaponObject : ItemObject
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        //this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
+        //TODO: REPLACE THIS WITH A CHECK TO SEE IF IT WAS DROPPED OR NOT. STORE THE DROPPED STATE IN THE INSTANCE
+        if (!honkEntity.isDropped)
+            this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
+        //I believe Filipe commented this out. I added the if statement in the TODO to see if it fixes the issue. If not, we'll figure something else out
     }
 
     public override void Update()

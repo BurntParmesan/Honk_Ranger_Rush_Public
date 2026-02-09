@@ -104,6 +104,9 @@ using Newtonsoft.Json;
 //
 // Ver. 0.22: 03/02/2026: Filipe Botelho
 // + added itemRarity to Data()
+//
+// Ver. 0.23: 02/09/2026: Michael Vogl
+// - Implemented WeaponDefinition level overrides in Update and Init
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -123,6 +126,7 @@ public class WeaponInstance : ItemInstance
     //////////////////////////////////////////////////////////
     //Owner
     public HonkInstance? weaponHolder = null;
+    private bool usesWeaponDefinitionOverrides = false;
 
     ///                 Variables - Animation           ///
     private const int UPPER_BODY_LAYER = 0;
@@ -176,10 +180,13 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         cooldownTimer = 0;
         attackTimer = 0;
+
+        usesWeaponDefinitionOverrides = weaponDefinition.OverrideWeaponBehavior();
     }
 
     /* Advance the state machine
      * -If there is no weaponHolder, panic and refuse to do anything
+     * -Check to see if there are weapon definition overrides and execute tehm
      * -Update timers
      * -Advance states when appropriate                                 */
     override public void UpdateItem()
@@ -192,6 +199,11 @@ public class WeaponInstance : ItemInstance
             weaponState = EWeaponState.Unknown;
             Debug.LogAssertion("WeaponHolder is null!");
             return;
+        }
+
+        if (usesWeaponDefinitionOverrides)
+        {
+            myDefinition.OverrideUpdate(honkObject);
         }
 
         switch (weaponState)
@@ -289,7 +301,6 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-
                 break;
 
             case EWeaponState.Attacking:

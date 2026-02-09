@@ -1,0 +1,122 @@
+// File Created: 02/09/2026
+// Author: Michael Vogl
+// A derivative class for slingshot weapons with special sling-shotting functionality
+
+// Ver 0.0.1: 02/09/2025: Michael Vogl
+// + Initial implementaion
+// + Added variables to store the line renderer data
+// + Created function to compute line renderer position
+
+using AudioEnums;
+using UnityEngine;
+using System.Collections;
+
+[CreateAssetMenu(fileName = "WeaponSlingshotDefinition", menuName = "Game Data/Item Definitions/WeaponSlingshot")]
+public class WeaponSlingshotDefinition : WeaponDefinition
+{
+    [Header("Slingshot Configuration")]
+    public float lineRendererOffsetX = -0.08f;          //How far left and right the line renderer will appear. Align this to the mesh
+    public float lineRendererOffsetY = 0.3f;            //How far up the line renderer will appear. Align this to the mesh
+    public float lineRendererMaxZ = 0.3f;               //How far back you can visually pull the slingshot
+    public float slingshotChargeSpeed = 1.0f;           //Multiplier for how fast the slingshot will charge. 1 (100%) is the default
+    public float weaponSprayPercentage = 0.025f;        //Adds inaccuracy
+
+    //Runtime, stuff
+    private LineRenderer myLineRenderer;
+    private float lineRendererCurrentZ = 0;
+    private float slingshotCurrentPullPercent = 0;
+
+    private Vector3[] lineRendererPositions = new Vector3[3];
+
+    //Yes, we do have some special stuff here
+    public override bool OverrideWeaponBehavior()
+    {
+        return true;
+    }
+
+    //Function to compute line renderer positions
+    private void ComputeLineRendererPositions()
+    {
+        lineRendererPositions[0] = myLineRenderer.gameObject.transform.position + new Vector3(-lineRendererOffsetX, lineRendererOffsetY, 0);
+        lineRendererPositions[1] = myLineRenderer.gameObject.transform.position + new Vector3(0, lineRendererOffsetY, lineRendererCurrentZ);
+        lineRendererPositions[2] = myLineRenderer.gameObject.transform.position + new Vector3(lineRendererOffsetX, lineRendererOffsetY, 0);
+    }
+
+    /* Initializes the slingshot
+     * -Find the line renderer
+     * -Set up its' positions so it can start updating visually
+     */
+    public override void OverrideInit(HonkObject honkObject)
+    {
+        myLineRenderer = honkObject.gameObject.GetComponentInChildren<LineRenderer>();
+        ComputeLineRendererPositions();
+    }
+
+    /* Update the positions of the slingshot lines
+     * -Index 0 is the left knot, Index 1 is the center, Index 2 is the right knot
+     * -Compute the positions of the line renderers
+     * -Set the positino of the edge knots
+     * -Lerp the position of the center knot
+     */
+    public override void OverrideUpdate(HonkObject honkObject)
+    {
+        ComputeLineRendererPositions();
+
+        myLineRenderer.SetPosition(0, lineRendererPositions[0]);
+        myLineRenderer.SetPosition(1, Vector3.Lerp(myLineRenderer.GetPosition(1), lineRendererPositions[1], Time.deltaTime));
+        myLineRenderer.SetPosition(2, lineRendererPositions[2]);
+    }
+
+    //What we're doing instead of the default firing behaviour
+    public override void Fire(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
+    {
+        PlayerObject.playerObjectInstance.StartCoroutine(FireRepeatedly((honkObject as WeaponObject), myDefinition, myWeaponInstance));
+    }
+
+    /*
+     * -If the player is still holding the fire button, charge the slingshot up to the maimum amount
+     */
+    private IEnumerator FireRepeatedly(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
+    {
+        if (PlayerObject.playerObjectInstance.HoldingFire)
+        {
+            yield return new WaitForSeconds(Time.deltaTime);
+        }
+        else
+        {
+            yield return null;
+        }
+        /*
+        for (int i = 0; i < shotsPerAttack; i++)
+        {
+            RangedProjectile firedProjectile = GameObject.Instantiate(
+                myDefinition.projectilePrefab,
+                (honkObject as WeaponObject).firePosition.position,
+                (honkObject as WeaponObject).firePosition.rotation
+            ).GetComponent<RangedProjectile>();
+
+            Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
+
+            Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
+
+            firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
+
+            if (myDefinition.projectileFireParticle)
+                GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+
+            //If they're holding down the fire button, just keep going!
+            if (PlayerObject.playerObjectInstance.HoldingFire && holdToFire && i == shotsPerAttack -1)
+            {
+                i = 0;
+                yield return new WaitForSeconds(myDefinition.attackChargeTime);
+                //PlayerObject.playerObjectInstance.StartCoroutine(WeaponCooldown(myDefinition.attackChargeTime));
+            }
+
+            yield return new WaitForSeconds(myDefinition.attackIntervalTime);
+        }
+        */
+
+        yield return null;
+    }
+}
