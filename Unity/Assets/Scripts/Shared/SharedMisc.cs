@@ -119,7 +119,11 @@
 // Ver 0.0.28: 04/02/2026: Felix Turgeon
 // +added json specific constructor
 
-using Newtonsoft.Json;
+// Ver 0.0.29: 03/02/2026: Filipe Botelho
+// + added EItemRarity to ItemsGeneric
+// + added level, XP and XPMax to entity stats
+// + added LevelUpDefaultStats and LevelUpEntity
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -130,6 +134,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using Newtonsoft.Json;
 
 namespace EditorStyles
 {
@@ -286,6 +291,9 @@ namespace StatList
         [Newtonsoft.Json.JsonProperty][SerializeField] private int _staggerResistanceMax;
         [Newtonsoft.Json.JsonProperty][SerializeField] private float _staggerImmunityTimeMax;
         [Newtonsoft.Json.JsonProperty][SerializeField] private bool _canStagger;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _level;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePoints;
+        [Newtonsoft.Json.JsonProperty][SerializeField] private int _experiencePointsMax;
 
 
         //Stats
@@ -308,6 +316,9 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistanceMax { get { return _staggerResistanceMax; } set { _staggerResistanceMax = value; } }                   //How the maximum stagger resistance an entity can have
         [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }           //How long the entity is immune to stagger for
         [Newtonsoft.Json.JsonIgnore][SerializeField] public bool canStagger { get { return _canStagger; } set { _canStagger = value; } }                                                //if the entity can recieve stagger 
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level                    { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints         { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax      { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
@@ -348,7 +359,10 @@ namespace StatList
             int startStaggerResistance = PlayerDefaultStats.baseStaggerResistance,
             int startStaggerResistanceMax = PlayerDefaultStats.baseStaggerResistanceMax,
             float startStaggerImmunityTimeMax = PlayerDefaultStats.baseStaggerImmunityTimeMax,
-            bool startCanStagger = PlayerDefaultStats.baseCanStagger
+            bool startCanStagger = PlayerDefaultStats.baseCanStagger,
+            int startLevel = PlayerDefaultStats.baseLevel,
+            int startXP = PlayerDefaultStats.baseXP,
+            int startXPMax = PlayerDefaultStats.baseXPMax
             )
         {
             attackDamage = startAttackDamage;
@@ -370,6 +384,9 @@ namespace StatList
             staggerResistanceMax = startStaggerResistanceMax;
             staggerImmunityTimeMax = startStaggerImmunityTimeMax;
             canStagger = startCanStagger;
+            level = startLevel;
+            experiencePoints = startXP;
+            experiencePointsMax = startXPMax;
             activeAttacks = new List<DamageData>();
         }
 
@@ -394,6 +411,9 @@ namespace StatList
             staggerResistance = source.startingStaggerResistance;
             staggerImmunityTimeMax = source.staggerImmunityTimeMax;
             canStagger = source.canStagger;
+            level = source.level;
+            experiencePoints = source.experiencePoints;
+            experiencePointsMax = source.experiencePointsMax;
             activeAttacks = new List<DamageData>();
         }
         [JsonConstructor]
@@ -529,6 +549,15 @@ namespace StatList
             staggerResistance = staggerResistanceMax;
         }
 
+        public void LevelUpEntity()
+        {
+            attackDamage += LevelUpDefaultStats.LevelUpAttackDamage;
+            defence += LevelUpDefaultStats.LevelUpDefence;
+            healthMax += LevelUpDefaultStats.LevelUpHealthMax;
+            staminaMax += LevelUpDefaultStats.LevelUpStaminaMax;
+            experiencePointsMax *= LevelUpDefaultStats.LevelUpExperiencePointsMax;
+            level += LevelUpDefaultStats.LevelUpLevel;
+        }
     }
     //Enum of stats for stat buff implementation
     public enum EStats
@@ -573,6 +602,19 @@ namespace StatList
         public const int baseStaggerResistanceMax = 75;         //scalar for the player's maxiumu stagger resistance.
         public const float baseStaggerImmunityTimeMax = .5f;       //scalar for the player's maxiumu stagger resistance.
         public const bool baseCanStagger = true;
+        public const int baseLevel = 1;
+        public const int baseXP = 0;
+        public const int baseXPMax = 100;
+    }
+    //Stats that will increase on levelup
+    public static class LevelUpDefaultStats
+    {
+        public const int LevelUpAttackDamage = 2;                
+        public const int LevelUpDefence = 2;                    
+        public const int LevelUpHealthMax = 2;                   
+        public const int LevelUpStaminaMax = 2;
+        public const int LevelUpExperiencePointsMax = 2;
+        public const int LevelUpLevel = 1;
     }
 
     [System.Serializable]
@@ -584,6 +626,7 @@ namespace StatList
         public int dangerValue;
         public Vector3 spawnPOS;
         public float spawnROT;
+        public int level;
     }
 }
 
@@ -611,6 +654,18 @@ namespace ItemsGeneric
         Jab = 1,        //Direct Hits
         Swing = 2,      //Damage Via Swing
         Ranged = 3,     //Damage Via Projectile
+    }
+
+    [System.Serializable]
+    public enum EItemRarity
+    {
+        Common = 111,   //white
+        Uncommon = 010, //green
+        Rare = 001,     //blue
+        Epic = 101,     //purple
+        Legendary = 110,//yellow
+        MAX=2,
+        None=0
     }
 }
 

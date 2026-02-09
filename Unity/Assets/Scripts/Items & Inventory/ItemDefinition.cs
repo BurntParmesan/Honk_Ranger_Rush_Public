@@ -21,6 +21,10 @@
 
 // Ver  0.06: 22/01/2026: Felix Turgeon
 // +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
+
+// Ver  0.07: 05/02/2026: Filipe Botelho
+// +added EItemRarity
+
 using ItemsGeneric;
 using Newtonsoft.Json;
 using NUnit.Framework;
@@ -34,4 +38,5 @@ public class ItemDefinition : HonkDefinition
     public string itemDescription       = "Nada!";
     public bool isStackable             = false;
     public virtual EItemType itemType   => EItemType.Generic;
+    public virtual EItemRarity itemRarity => EItemRarity.None;
 }

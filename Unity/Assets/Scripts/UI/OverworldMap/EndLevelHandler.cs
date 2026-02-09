@@ -22,6 +22,10 @@ using HonkSceneTools;
 
 // Ver 0.0.6: 27/01/2026: Michael Vogl
 // + updated load scene call to trigger save after load
+
+// Ver 0.0.7: 05/02/2026: Filipe Botelho
+// + added ProgressionManager.Instance.IncrementProgression()
+
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -38,6 +42,7 @@ public class EndLevelHandler : MonoBehaviour
         //Have the player despawn in gamemanager
         //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
+        ProgressionManager.Instance.IncrementProgression();
         if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();
