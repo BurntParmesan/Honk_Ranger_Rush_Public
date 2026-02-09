@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using Unity.AppUI.UI;
 using Button = UnityEngine.UIElements.Button;
 using InstanceTools;
+using UnityEngine.VFX;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -1047,6 +1048,7 @@ public class GameUIController : MonoBehaviour
         GenerateNewRewards(itemsToDisplay);
         RewardMenu.AddToClassList("Active");
         RewardMenu.RemoveFromClassList("Inactive");
+        Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
         GameManager.Instance.PauseGame();
     }
     public void HideRewardScreen()
