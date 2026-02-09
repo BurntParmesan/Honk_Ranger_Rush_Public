@@ -101,7 +101,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 0b809ba2c4dba834fad1ccf5ea0564d1, type: 2}
-  myAnimator: {fileID: 0}
 --- !u!65 &8942827244025605171
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -135,6 +134,7 @@ GameObject:
   - component: {fileID: -4200849473634159070}
   - component: {fileID: 5302330525533637607}
   - component: {fileID: 4390160279922490943}
+  - component: {fileID: -1404587959162751274}
   m_Layer: 0
   m_Name: TempHealth
   m_TagString: Untagged
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09060f730b5086e4c8b37f68bcf869a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isLerp: 0
+  isDropped: 0
 --- !u!2083052967 &5302330525533637607
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -252,3 +252,16 @@ VFXRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+--- !u!114 &-1404587959162751274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761899038188965253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 104c89ed388854d47b0ad2d85439de03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 11400000, guid: 0b809ba2c4dba834fad1ccf5ea0564d1, type: 2}

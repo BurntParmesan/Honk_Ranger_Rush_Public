@@ -268,26 +268,36 @@
 // Ver 0.1.27: 16/01/2026: Daniel Azevedo
 // + Commented out slot B and added a way to zoom camera on controller
 //
-// Ver. 1.1.28: 26/01/2026: Samuel Hogan
+// Ver. 0.1.28: 26/01/2026: Samuel Hogan
 // + Added OnThrowItem() functionality
 //
-// Ver 0.1.29: 27/01/2026: Filipe Botelho
+// Ver 0.1.29: 26/01/2026: Michael Vogl
+// + Made the PlayerObject a singleton so that it can be used to run coroutines for weapons
+//
+// Ver 0.1.30: 27/01/2026: Filipe Botelho
+// + added animator manager and all required variables and methods for animation
+
+// Ver 0.1.31: 27/01/2026: Filipe Botelho
 // + added animator manager and all required variables and methods for animation
 //
-// Ver 0.1.30: 27/01/2026: Felix Turgeon
+// Ver 0.1.32: 27/01/2026: Felix Turgeon
 // -Moved player input handling to new file named 'PlayerInputManager'
 //
-// Ver 0.1.31: 01/02/2026: Daniel Azevedo
+// Ver 0.1.33: 01/02/2026: Daniel Azevedo
 // + Added skip for cinematic camera 
 // + Fixed bug where player rotation was being done twice
 //
-// Ver 0.1.32: 02/02/2026: Felix Turgeon
+// Ver 0.1.34: 02/02/2026: Michael Vogl
+// + Added variables to store whether or not the fire button was held
+// + Weapons now drain by real stamina cost
+
+// Ver 0.1.35: 02/02/2026: Felix Turgeon
 // +Refactored logic for picking up consumables
 //
-// Ver 0.1.33: 04/02/2026: Felix Turgeon
+// Ver 0.1.36: 04/02/2026: Felix Turgeon
 // +Fixed merge conflicts
-using EditorStyles;
 
+using EditorStyles;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -304,10 +314,14 @@ public class PlayerObject : HonkObject
         set => base.honkEntity = value;
     }
 
+    public static PlayerObject playerObjectInstance;
 
     //Holdable buttons
     private bool holdingShield;
-    private bool holdingFireRanged;
+    private bool holdingFire;
+    public bool HoldingFire { get { return holdingFire; } }
+    private float holdFireTime;
+    public float HoldFireTime { get { return holdFireTime; } }
 
     //Enum to store current input method
     public enum ControllerType
@@ -339,7 +353,7 @@ public class PlayerObject : HonkObject
     //Rigidbody
     private Rigidbody playerRigidbody;
 
-    //Movement Direction 
+    //Inputs
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
 
@@ -462,6 +476,8 @@ public class PlayerObject : HonkObject
         {
             honkEntity.playerInventory.slotB.EquipItem(playerHand);
         }
+
+        PlayerObject.playerObjectInstance = this;
     }
 
     ///////////////////////////////////////////////////////
@@ -478,7 +494,6 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
 
         CallHoldableButtonActions();
-        //moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         if (honkEntity?.EntityStats().health <= 0)
         {
@@ -625,6 +640,9 @@ public class PlayerObject : HonkObject
 
         //if (holdingFireRanged)
         //    Debug.Log("range weapon");
+
+        if (holdingFire)
+            holdFireTime += Time.deltaTime;
     }
 
     //This is the Input actions function
@@ -646,6 +664,13 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
+        //We're no longer holding the fire button for button-holding weapons
+        if (context.phase == InputActionPhase.Canceled)
+        {
+            holdingFire = false;
+            return;
+        }
+
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
@@ -654,7 +679,6 @@ public class PlayerObject : HonkObject
         if (IsStaggered) return;
 
         //Prevent the player from attacking while the inventory is open
-
         if (playerUI?.IsInventoryOpen == true)
             return;
 
@@ -669,15 +693,16 @@ public class PlayerObject : HonkObject
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
-                int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
+                //Rough implementation of held buttons
+                if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
                 (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 //Removed Attackspeed stat for now
-                attackSpeedTimer = TimeAttackCooldown;   //(honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina(10);  //Replace 10 with weapon stamina
+                attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
+                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
