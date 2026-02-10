@@ -147,7 +147,9 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver.  1.1.4  08/02/2026: Felix Turgeon
 // + Updated ui to display weapon info, and setup for ability swap keybind
-
+//
+//Ver.  1.1.5  09/02/2026: Felix Turgeon
+// + Updated bindings for inventory page
 
 public class GameUIController : MonoBehaviour
 {
@@ -737,9 +739,13 @@ public class GameUIController : MonoBehaviour
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
             ItemDescriptionContainer.Q("ItemDesc").dataSource = slot.StoredItem().myDefinition;
+            ItemDescriptionContainer.Q("TopPanelContainer").dataSource = SelectedItem.StoredItem();
+
             if (SelectedItem.StoredItem().myDefinition is WeaponDefinition wd)
             {
-                ItemDescriptionContainer.Q("TopPanelContainer").dataSource = wd;
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("Type").dataSource = wd;
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("WeaponStatContainer").dataSource = SelectedItem.StoredItem() as WeaponInstance;
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("Cooldown").dataSource = wd;
 
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
