@@ -533,7 +533,7 @@ public class GameManager : MonoBehaviour, ISavable
             return;
         }
 
-        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
     }
 
     //////////////////////////////////////////////////////////

@@ -72,7 +72,6 @@ using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine;
 using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
@@ -81,7 +80,6 @@ public class PlayerClass
     public string className;
 
     public PlayerInstance player;
-    public PlayerClassType classType;
     public PlayerClassDefinition scriptableObject;
 
     protected bool parryActive;
@@ -137,7 +135,6 @@ public class PlayerClass
             player.entityStats.defence += scriptableClass.defenceBoost;
 
             className = scriptableClass.className;
-            classType = scriptableClass.classType;
             player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
         }
     }

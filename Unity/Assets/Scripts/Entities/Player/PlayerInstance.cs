@@ -128,12 +128,11 @@ public class PlayerInstance : HonkInstance, ISavable
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
-            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
-            ApplyDifficultyModifiers();
+        ApplyDifficultyModifiers();
     }
 
 
@@ -186,7 +185,7 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
+        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
         entityStats.health = entityStats.healthMax;
         entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
         entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
@@ -202,22 +201,12 @@ public class PlayerInstance : HonkInstance, ISavable
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
-        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
     }
 
     public void LoadAllData()
     {
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
-        {
-            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
-        }
-        else
-        {
-            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
-            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
-        }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
         {
             entityStats = mystats;

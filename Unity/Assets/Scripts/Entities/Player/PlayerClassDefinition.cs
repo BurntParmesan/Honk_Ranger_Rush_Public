@@ -41,13 +41,9 @@ public class PlayerClassDefinition : IdentifiableScriptableObject
 {
     [Header("Class Configuration")]
     public string className;
-    public PlayerClassType classType;
     public Sprite ClassAbilitySprite;
     public WeaponDefinition StartingWeapon;
     public GameObject ClassObjectPrefab;
-    public Material baseMaterial;
-    public Material classMaterial;
-    public Material skinMaterial;
 
     [Header("Stat Boosts")]
     public int healthBoost;
