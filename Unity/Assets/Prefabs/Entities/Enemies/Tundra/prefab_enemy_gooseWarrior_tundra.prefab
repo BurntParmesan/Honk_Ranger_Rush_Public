@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4543867504282539861}
   - component: {fileID: 7136989868312065173}
   - component: {fileID: 972301296270371109}
+  - component: {fileID: 7296309344369604146}
   m_Layer: 13
   m_Name: prefab_enemy_gooseWarrior_tundra
   m_TagString: Untagged
@@ -176,6 +177,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &7296309344369604146
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1545712207317298833}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1001 &129644472249963748
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -249,9 +277,6 @@ PrefabInstance:
       addedObject: {fileID: 6065183608710221902}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d0ab08b775711b448be5ad48791d460a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7543590127876931675}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d0ab08b775711b448be5ad48791d460a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 8687593176007874542}
   m_SourcePrefab: {fileID: 100100000, guid: d0ab08b775711b448be5ad48791d460a, type: 3}
 --- !u!4 &452101076262335247 stripped
@@ -285,33 +310,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2023383, y: 0.6669286, z: 0.52278745}
   m_Center: {x: 0.0000005364418, y: 0.33366337, z: -2.963526e-16}
---- !u!54 &7543590127876931675
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 940688427534281141}
-  serializedVersion: 5
-  m_Mass: 100
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!95 &8687593176007874542
 Animator:
   serializedVersion: 7

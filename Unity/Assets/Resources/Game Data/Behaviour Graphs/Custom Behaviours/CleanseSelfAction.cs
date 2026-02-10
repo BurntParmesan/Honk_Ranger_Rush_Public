@@ -28,7 +28,7 @@ public partial class CleanseSelfAction : Action
 
         if (self.cleansedVariant)
         {
-            self.GetComponent<MeshRenderer>().enabled = false;
+            self.GetComponentInChildren<MeshRenderer>().enabled = false;
             self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
         }
 

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 876338545185525107}
   - component: {fileID: 7706183988990110921}
   - component: {fileID: 174160726996129001}
+  - component: {fileID: 2639698683223108090}
   m_Layer: 13
   m_Name: prefab_enemy_porcupine_tundra
   m_TagString: Untagged
@@ -176,6 +177,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &2639698683223108090
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7813001384696293233}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1001 &7092771866940657551
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -320,9 +348,6 @@ PrefabInstance:
       addedObject: {fileID: 8588059117915119950}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f174ed59578abdf49a1eaf1c1fd8bba0, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 388848137339605137}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f174ed59578abdf49a1eaf1c1fd8bba0, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1897837871972407227}
   m_SourcePrefab: {fileID: 100100000, guid: f174ed59578abdf49a1eaf1c1fd8bba0, type: 3}
 --- !u!1 &7440856903851250471 stripped
@@ -351,33 +376,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.43735868, y: 0.5443625, z: 1.0069001}
   m_Center: {x: -0.00879395, y: 0.2674202, z: -0.11602394}
---- !u!54 &388848137339605137
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7440856903851250471}
-  serializedVersion: 5
-  m_Mass: 100
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!95 &1897837871972407227
 Animator:
   serializedVersion: 7

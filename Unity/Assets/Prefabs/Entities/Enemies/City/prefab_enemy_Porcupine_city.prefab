@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 3290933614560895946}
   - component: {fileID: 742893717229901568}
   - component: {fileID: 4552810019201229477}
-  - component: {fileID: 7061573440802049486}
   - component: {fileID: 1641479524943324059}
   m_Layer: 0
   m_Name: model_enemy_pocupine_city
@@ -114,33 +113,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.43378294, y: 0.5443625, z: 1.0069001}
   m_Center: {x: -0.007006079, y: 0.2674202, z: -0.11602394}
---- !u!54 &7061573440802049486
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1247415279532914389}
-  serializedVersion: 5
-  m_Mass: 100
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!95 &1641479524943324059
 Animator:
   serializedVersion: 7
@@ -178,8 +150,9 @@ GameObject:
   - component: {fileID: 2530627727593548830}
   - component: {fileID: 7490723151111148011}
   - component: {fileID: 7190864841463616066}
+  - component: {fileID: -5963616799819628865}
   m_Layer: 13
-  m_Name: prefab_enemy_porcupine_city
+  m_Name: prefab_enemy_Porcupine_city
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -339,6 +312,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &-5963616799819628865
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3060451680233860927}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &5151100199925237915
 GameObject:
   m_ObjectHideFlags: 0

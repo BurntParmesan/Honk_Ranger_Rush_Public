@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5194702435210477399}
   - component: {fileID: 296764302500200803}
   - component: {fileID: 7078854696934131392}
+  - component: {fileID: -4878434997685801791}
   m_Layer: 13
   m_Name: prefab_enemy_gooseWarrior_city
   m_TagString: Untagged
@@ -176,6 +177,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &-4878434997685801791
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6599140813702094951}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &6674294923779033519
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,7 +216,6 @@ GameObject:
   - component: {fileID: 6952380139639774384}
   - component: {fileID: 5160887331580110970}
   - component: {fileID: 628958941719465021}
-  - component: {fileID: 4718977472953651635}
   - component: {fileID: 3412061877698075180}
   m_Layer: 0
   m_Name: model_enemy_GooseWarriorCity
@@ -289,33 +316,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2023383, y: 0.67071384, z: 0.52278745}
   m_Center: {x: 0.0000005364418, y: 0.335556, z: -3.605982e-16}
---- !u!54 &4718977472953651635
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6674294923779033519}
-  serializedVersion: 5
-  m_Mass: 100
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!95 &3412061877698075180
 Animator:
   serializedVersion: 7

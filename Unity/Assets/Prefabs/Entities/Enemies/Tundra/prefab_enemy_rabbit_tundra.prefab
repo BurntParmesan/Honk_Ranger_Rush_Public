@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6877337522537988432}
   - component: {fileID: 7204548035707050259}
   - component: {fileID: 3826135630090825959}
+  - component: {fileID: 7330911683187971541}
   m_Layer: 13
   m_Name: prefab_enemy_rabbit_tundra
   m_TagString: Untagged
@@ -176,6 +177,33 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!54 &7330911683187971541
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 686192558242674200}
+  serializedVersion: 5
+  m_Mass: 100
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1001 &218119105040844148
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -241,9 +269,6 @@ PrefabInstance:
       addedObject: {fileID: 7675874845934468935}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4055277736007374034}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 610774655381356398}
   m_SourcePrefab: {fileID: 100100000, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
 --- !u!4 &327728505482830495 stripped
@@ -277,33 +302,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.23251814, y: 0.40184122, z: 0.47741133}
   m_Center: {x: 0.000000003725291, y: 0.19989827, z: 0.000000007450581}
---- !u!54 &4055277736007374034
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1137022542756886565}
-  serializedVersion: 5
-  m_Mass: 100
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!95 &610774655381356398
 Animator:
   serializedVersion: 7
