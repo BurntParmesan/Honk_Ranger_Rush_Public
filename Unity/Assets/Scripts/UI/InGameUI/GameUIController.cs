@@ -163,7 +163,7 @@ public class GameUIController : MonoBehaviour
     VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
-    VisualElement ClassAbilityContainer;
+    VisualElement ClassAbilityContainer; //TODO: REMOVE
 
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
@@ -252,7 +252,6 @@ public class GameUIController : MonoBehaviour
         //configuring abilities
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
-        ClassAbilityContainer.dataSource = GameManager.Instance.currentPlayerClass;
         SetKeyBinds();
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;

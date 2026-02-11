@@ -294,6 +294,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
+using System;
 public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
@@ -323,17 +324,19 @@ public class PlayerObject : HonkObject
 
     // Ground Movement Variables
     public Vector3 GroundNormal { get; private set; }
-
-    public float GroundMoveAccel = 10.0f;
-    public float GroundMaxSpeed = 100.0f;
-    public float GroundStopEaseSpeed = 10.0f;
-
-    public float CheckForGroundRad = 0.5f;
-    public float GroundResOverlap = 0.05f;
-    public float GroundCheckStartOffsetY = 0.5f;
-
-    public float MinAllowedSurfaceAngle = 45.0f;
-
+    [System.Serializable]
+    public struct MovementVariables
+    {
+        [SerializeField] public float GroundMoveAccel;//= 10.0f
+        [SerializeField] public float GroundMaxSpeed;//= 100.0f
+        [SerializeField] public float GroundStopEaseSpeed;// = 10.0f
+        [SerializeField] public float CheckForGroundRad;// =  0.5f
+        [SerializeField] public float GroundResOverlap;// = 0.05f
+        [SerializeField] public float GroundCheckStartOffsetY;// = 0.5f
+        [SerializeField] public float MinAllowedSurfaceAngle;// = 45.0f
+    }
+   
+    public MovementVariables movementVariables = new MovementVariables();
     private bool IsInAir = false;
 
     //Rigidbody
@@ -369,6 +372,8 @@ public class PlayerObject : HonkObject
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public Shield shield;
+    public WeaponDefinition startingWeapon;
     [HideInInspector] public Hand playerHand;
     [HideInInspector] public ItemObject heldItem;
 
@@ -449,9 +454,7 @@ public class PlayerObject : HonkObject
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
-
-        //Spawn Class Object 
-        honkEntity.playerClass.SpawnShield(this);
+        honkEntity.playerClass = new PlayerClass(this);
 
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
@@ -537,12 +540,12 @@ public class PlayerObject : HonkObject
         centerHeight = transform.position.y;
 
         Vector3 rayStart = transform.position;
-        rayStart.y += GroundCheckStartOffsetY;
-
+        rayStart.y += movementVariables.GroundCheckStartOffsetY;
+        
         Vector3 rayDir = -Vector3.up;
-        float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
+        float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
 
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
 
         RaycastHit groundHitInfo = new RaycastHit();
         //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
@@ -557,7 +560,7 @@ public class PlayerObject : HonkObject
             //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
             //case. 
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
-            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
             {
                 continue;
             }
@@ -578,9 +581,9 @@ public class PlayerObject : HonkObject
             groundHitInfo.point,
             transform.position,
             CapsuleCollider.height / 2,
-            CheckForGroundRad);
+            movementVariables.CheckForGroundRad);
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
-        centerHeight += stepUpAmount - GroundResOverlap;
+        centerHeight += stepUpAmount - movementVariables.GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
 
     }
@@ -600,16 +603,16 @@ public class PlayerObject : HonkObject
 
             if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
             {
-                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
             }
             else
             {
-                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
             }
 
-            moveAccel *= GroundMoveAccel;
+            moveAccel *= movementVariables.GroundMoveAccel;
             localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
-            localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
+            localVelocity = Vector3.ClampMagnitude(localVelocity, movementVariables.GroundMaxSpeed);
             playerVelocity = localVelocity;
         }
 

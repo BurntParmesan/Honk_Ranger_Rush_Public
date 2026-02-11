@@ -80,7 +80,6 @@ public class PlayerClass
     public string className;
 
     public PlayerInstance player;
-    public PlayerClassDefinition scriptableObject;
 
     protected bool parryActive;
     protected bool shieldActive;
@@ -91,10 +90,9 @@ public class PlayerClass
     private float dashTimer = 0.0f;
 
     //Shield
-    private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
+    private Vector3 shieldBackOffset = new Vector3(0, 2.5f, -0.0f);
 
     private Shield shield;
-    private GameObject shieldPrefab;
     private PlayerObject playerObject;
 
     private LayerMask dashIgnoreMask;
@@ -110,33 +108,17 @@ public class PlayerClass
     private float parryCooldownLength = 2.0f;
     private float parryCooldownTimer = 0.0f;
 
-    public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
+    public PlayerClass(PlayerObject playerObj)
     {
-        Init(scriptableClass, myPlayer);
+        playerObject = playerObj;
+        Init(playerObj.honkEntity);
+        EquipShield(playerObj);
     }
 
-    public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
+    public void Init(PlayerInstance myPlayer)
     {
-        scriptableObject = scriptableClass;
         player = myPlayer;
-        shieldPrefab = scriptableClass.ClassObjectPrefab;
-
-        if (scriptableClass != null)
-        {
-            player.entityStats.healthMax += scriptableClass.healthBoost;
-            player.entityStats.health += scriptableClass.healthBoost;
-            player.entityStats.attackDamage += scriptableClass.attackBoost;
-            player.entityStats.stamina += scriptableClass.staminaBoost;
-            player.entityStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-            player.entityStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-            player.entityStats.attackSpeed += scriptableClass.attackSpeedBoost;
-            player.entityStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
-            player.entityStats.movementSpeed += scriptableClass.movementSpeedBoost;
-            player.entityStats.defence += scriptableClass.defenceBoost;
-
-            className = scriptableClass.className;
-            player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
-        }
+        player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
     }
 
     public void Update()
@@ -269,16 +251,16 @@ public class PlayerClass
         shield.Disable();
     }
 
-    public void SpawnShield(PlayerObject player)
+    private void EquipShield(PlayerObject player)
     {
         if (playerObject == null)
             playerObject = player;
 
         if (playerObject != null && shield == null)
         {
+            shield = player.shield;
             Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
-            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(0, 0, 0)), playerObject.transform.GetChild(0));
-            shield = shieldObj.GetComponent<Shield>();
+            
             if (shield != null)
             {
                 shield.Init(playerObject);
