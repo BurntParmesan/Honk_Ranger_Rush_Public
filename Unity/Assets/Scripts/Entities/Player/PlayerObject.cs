@@ -309,6 +309,9 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
+// Ver. 0.1.39: 11/02/2026: Filipe Botelho
+// + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
+//
 using EditorStyles;
 
 using EditorStyles;
@@ -319,6 +322,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
+using System.Collections.Generic;
 public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
@@ -1251,6 +1255,12 @@ public class PlayerObject : HonkObject
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                     {
                         honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+                    else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
+                    {
+                        playerUI.ShowRewardScreen(conDef.SetupLootReward());
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }

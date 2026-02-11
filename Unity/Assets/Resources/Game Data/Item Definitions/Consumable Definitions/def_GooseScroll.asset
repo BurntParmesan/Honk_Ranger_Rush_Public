@@ -9,12 +9,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8773f1fea778395409f376698194a354, type: 3}
-  m_Name: def_ScrollRewardBuff
+  m_Script: {fileID: 11500000, guid: 35ab9edc0eeb69f43b17301c68684efd, type: 3}
+  m_Name: def_GooseScroll
   m_EditorClassIdentifier: 
-  ID: 428bf45f0e6a2714b988e6c1d426f165
-  entityName: Reward Scroll
-  icon: {fileID: 21300000, guid: 63c3d81f1a5eecf4d894bf7ce3b38d8b, type: 3}
+  ID: b37294b2d03765c4bb445e71058f9de7
+  entityName: Honk Battle Plans
+  icon: {fileID: 21300000, guid: 172c72c59361dc04c8a14626968510e3, type: 3}
   prefab: {fileID: 4771426031142396626, guid: b20ca0d5b00e04341aeaa3147c6dbe2f, type: 3}
   defaultStats:
     _attackDamage: 0
@@ -40,6 +40,8 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: Reward drop use to trigger Reward screen
+  itemDescription: Peace was never an option
   isStackable: 0
-  buffInitalizations: []
+  consumableType: 3
+  consumableValue: 0
+  dropTable: {fileID: 11400000, guid: e9f8b7459161f8043ae10c88fa9d770f, type: 2}

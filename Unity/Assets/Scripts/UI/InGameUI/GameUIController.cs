@@ -1088,29 +1088,34 @@ public class GameUIController : MonoBehaviour
                 break;
             case ItemsGeneric.EItemType.Consumable:
             case ItemsGeneric.EItemType.Generic:
-                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateItemInstance(item)))
+                ItemInstance itemIns = SharedTools.CreateItemInstance(item);
+                itemIns.itemRarity = ItemsGeneric.EItemRarity.Legendary;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ItemSpawner itemSpawner = new ItemSpawner();
-                    itemSpawner.Spawn(item);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, ItemsGeneric.EItemRarity.Legendary);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
-                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateWeaponInstance((WeaponDefinition)item)))
+                WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)item);
+                weaponIns.itemRarity = ItemsGeneric.EItemRarity.Legendary;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1,default,default, ItemsGeneric.EItemRarity.Legendary);
                 }
                 break;
             case ItemsGeneric.EItemType.Buff:
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateBuffInstance((BuffDefinition)item)))
                 {
                     //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item);
                 }
                 break;
             default:
                 break;
+               
         }
-
         HideRewardScreen();
     }
 }
