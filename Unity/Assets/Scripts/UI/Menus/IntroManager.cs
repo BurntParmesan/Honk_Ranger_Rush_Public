@@ -13,6 +13,7 @@ using UnityEngine;
 using UnityEngine.Video;
 using UnityEngine.SceneManagement;
 using AudioEnums;
+using UnityEngine.InputSystem;
 
 [System.Serializable]
 public struct IntroVideo
@@ -25,15 +26,28 @@ public class IntroManager : MonoBehaviour
 {
     public List<IntroVideo> introVideos;
     public VideoPlayer videoPlayer;
+    private InputAction SkipVideosAction;
 
     private void Start()
     {
+        SkipVideosAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
         StartCoroutine(PlayVideos());
     }
 
     private void Update()
     {
-        //Need to get input callbacks for any key hooked up here
+        if (SkipVideosAction != null)
+        {
+            if (SkipVideosAction.WasPerformedThisFrame())
+            {
+                StopCoroutine(PlayVideos());
+                SkipAll();
+            }
+        }
+        else
+        {
+            Debug.Log("SkipAction isn't real");
+        }
     }
 
     void SkipAll()
