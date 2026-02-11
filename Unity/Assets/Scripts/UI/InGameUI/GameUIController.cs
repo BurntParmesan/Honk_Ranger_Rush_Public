@@ -1,17 +1,18 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System.Linq;
+using InstanceTools;
+using ItemsGeneric;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AppUI.UI;
 using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.UIElements;
+using UnityEngine.VFX;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
-using System.Collections.Generic;
-using Unity.AppUI.UI;
 using Button = UnityEngine.UIElements.Button;
-using InstanceTools;
-using UnityEngine.VFX;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -1042,10 +1043,10 @@ public class GameUIController : MonoBehaviour
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
     }
-    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay)
+    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
     {
         IsRewardScreenOpen = true;
-        GenerateNewRewards(itemsToDisplay);
+        GenerateNewRewards(itemsToDisplay, forcedRarity);
         RewardMenu.AddToClassList("Active");
         RewardMenu.RemoveFromClassList("Inactive");
         Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
@@ -1058,7 +1059,7 @@ public class GameUIController : MonoBehaviour
         RewardMenu.RemoveFromClassList("Active");
         GameManager.Instance.UnpauseGame();
     }
-    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay)
+    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
     {
         if (RewardButtonList == null)
         {
@@ -1075,13 +1076,11 @@ public class GameUIController : MonoBehaviour
             Button button = (Button)RewardMenu.Q("Reward_" + i);
             button.iconImage = itemsToDisplay[i].icon.texture;
             RewardButtonList[button] = itemsToDisplay[i];
-            button.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[button]));
+            button.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[button], forcedRarity));
         }  
     }
-    private void GiveChoosenReward(ItemDefinition item)
+    private void GiveChoosenReward(ItemDefinition item, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
     {
-        //TODO switch to progression manager to spawn item
-
         switch (item.itemType)
         {
             case ItemsGeneric.EItemType.None:
@@ -1089,27 +1088,29 @@ public class GameUIController : MonoBehaviour
             case ItemsGeneric.EItemType.Consumable:
             case ItemsGeneric.EItemType.Generic:
                 ItemInstance itemIns = SharedTools.CreateItemInstance(item);
-                itemIns.itemRarity = ItemsGeneric.EItemRarity.Legendary;
+                itemIns.itemRarity = forcedRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, ItemsGeneric.EItemRarity.Legendary);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, forcedRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
                 WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)item);
-                weaponIns.itemRarity = ItemsGeneric.EItemRarity.Legendary;
+                weaponIns.itemRarity = forcedRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1,default,default, ItemsGeneric.EItemRarity.Legendary);
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1,default,default, forcedRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Buff:
-                if (!GameManager.Instance.PlayerInstance.inventory.Add(SharedTools.CreateBuffInstance((BuffDefinition)item)))
+                BuffInstance buffIns = SharedTools.CreateBuffInstance((BuffDefinition)item);
+                buffIns.itemRarity = forcedRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, forcedRarity);
                 }
                 break;
             default:

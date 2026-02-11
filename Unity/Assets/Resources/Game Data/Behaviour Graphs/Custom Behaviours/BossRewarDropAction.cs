@@ -35,11 +35,11 @@ public partial class BossRewarDropAction : Action
                     {
                         if ((drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition).itemType != ItemsGeneric.EItemType.Weapon)
                         {
-                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation, ItemsGeneric.EItemRarity.Legendary);
+                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation, section.rarity);
                         }
                         else
                         {
-                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation, ItemsGeneric.EItemRarity.Legendary);
+                            ProgressionManager.Instance.ItemSpawner.Spawn(drop.drop.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, Agent.Value.transform.position, Agent.Value.transform.rotation, section.rarity);
                         }
 
                         return Status.Success;

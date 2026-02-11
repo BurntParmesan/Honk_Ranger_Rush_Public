@@ -1260,7 +1260,7 @@ public class PlayerObject : HonkObject
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
                     {
-                        playerUI.ShowRewardScreen(conDef.SetupLootReward());
+                        playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveObject.honkEntity.itemRarity);
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }
