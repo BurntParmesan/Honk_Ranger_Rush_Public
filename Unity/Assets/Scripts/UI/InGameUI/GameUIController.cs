@@ -163,7 +163,7 @@ public class GameUIController : MonoBehaviour
     VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
-    VisualElement ClassAbilityContainer; //TODO: REMOVE
+    VisualElement ClassAbilityContainer;
 
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
@@ -463,17 +463,17 @@ public class GameUIController : MonoBehaviour
         }
 
 
-        var slotBAction = controls.asset["SlotB"];
-        if (slotBAction != null)
-        {
-            string deviceLayout = "";
-            string controlPath = "";
-            var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-            if (controlPath != null)
-            {
-                SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-            }
-        }
+        //var slotBAction = controls.asset["SlotB"];
+        //if (slotBAction != null)
+        //{
+        //    string deviceLayout = "";
+        //    string controlPath = "";
+        //    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+        //    if (controlPath != null)
+        //    {
+        //        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+        //    }
+        //}
 
         var ClassAbilityAction = controls.asset["Dash"];
         if (ClassAbilityAction != null)
