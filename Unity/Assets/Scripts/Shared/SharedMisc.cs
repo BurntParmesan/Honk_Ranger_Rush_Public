@@ -119,7 +119,9 @@
 // Ver 0.0.28: 04/02/2026: Felix Turgeon
 // +added json specific constructor
 
-// Ver 0.0.29: 03/02/2026: Filipe Botelho
+// Ver 0.0.29: 01/02/2026: Daniel Azevedo
+// + Added shadow settings
+// Ver 0.0.30: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
@@ -128,6 +130,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Principal;
+using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -473,6 +477,7 @@ namespace StatList
                             float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
+                             
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)
@@ -798,6 +803,7 @@ namespace HonkSettings
         [SerializeField] private Vector2 displayResolution;
         [SerializeField] private EDisplayMode displayMode;
         [SerializeField] private EColourBlindnessMode colourBlindnessMode;
+        [SerializeField] private LightShadows lightShadows;
         [SerializeField] private float cameraFOV;
         [SerializeField] private float cameraSensitivity;
         [SerializeField] private float volumeMaster;
@@ -815,6 +821,7 @@ namespace HonkSettings
         [SerializeField] public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
         [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
         [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField] public LightShadows LightShadows { get { return lightShadows; } set { lightShadows = value; settingsChanged = true; } }
         [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
         [SerializeField] public float CameraSensitivity { get { return cameraSensitivity; } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
         [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
@@ -850,6 +857,41 @@ namespace HonkSettings
             lift.gain.Override(new Vector4(brightnessValue, brightnessValue, brightnessValue, brightnessValue));
         }
 
+        public void SetShadowsSettings(LightShadows type)
+        {
+            GameObject lightObject = GameObject.Find("Directional Light");
+
+            if (!lightObject)
+                return;
+
+            Light light = lightObject.GetComponent<Light>();
+
+            if (!light)
+                return;
+
+            lightShadows = type;
+
+            switch (type)
+            {
+                case LightShadows.None:
+                    light.shadows = LightShadows.None;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(false);
+                    break;
+                case LightShadows.Hard:
+                    light.shadows = LightShadows.Hard;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
+
+                    break;
+                case LightShadows.Soft:
+                    light.shadows = LightShadows.Soft;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
+                    break;
+            }
+        }
+
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public static EDisplayMode ScreenModeToDisplayMode()
         {
@@ -878,6 +920,7 @@ namespace HonkSettings
 
             this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = EColourBlindnessMode.None;
+            this.lightShadows = LightShadows.Soft;
             this.cameraFOV = 60.0f;
             this.volumeMusic = 0.75f;
             this.volumeSFX = 0.85f;
@@ -897,6 +940,7 @@ namespace HonkSettings
             EDisplayMode defaultDisplayMode = EDisplayMode.Windowed,
             float defaultFOV = 60.0f,
             EColourBlindnessMode defaultColourBlindnessMode = EColourBlindnessMode.None,
+            LightShadows defaultLightShadows = LightShadows.Soft,
             float defaultVolumeMusic = 0.75f,
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
@@ -913,6 +957,7 @@ namespace HonkSettings
             this.displayResolution = defaultResolution;
             this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = defaultColourBlindnessMode;
+            this.lightShadows = defaultLightShadows;
             this.cameraFOV = defaultFOV;
             this.volumeMusic = defaultVolumeMusic;
             this.volumeMaster = defaultVolumeMaster;

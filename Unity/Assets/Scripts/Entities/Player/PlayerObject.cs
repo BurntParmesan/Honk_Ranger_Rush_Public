@@ -560,8 +560,6 @@ public class PlayerObject : HonkObject
 
     }
 
-
-
     public override void LateUpdate()
     {
         if (honkEntity.entityStats.activeAttacks.Count != 0)
