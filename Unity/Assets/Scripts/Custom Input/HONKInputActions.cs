@@ -111,15 +111,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""SlotB"",
-                    ""type"": ""Button"",
-                    ""id"": ""68865b68-17b7-4022-9f0e-2860ceb44273"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": true
-                },
-                {
                     ""name"": ""Interact"",
                     ""type"": ""Button"",
                     ""id"": ""cd02056a-c2f8-4157-a784-53467368a765"",
@@ -314,28 +305,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Controller"",
                     ""action"": ""SlotA"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""74003e12-f235-4398-bc78-60d645329132"",
-                    ""path"": """",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";KeyBoardMouse"",
-                    ""action"": ""SlotB"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""8914bf50-d326-4a41-ae85-0e8bfa4eae15"",
-                    ""path"": """",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Controller"",
-                    ""action"": ""SlotB"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -695,7 +664,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls = asset.FindActionMap("PlayerControls", throwIfNotFound: true);
         m_PlayerControls_Movement = m_PlayerControls.FindAction("Movement", throwIfNotFound: true);
         m_PlayerControls_SlotA = m_PlayerControls.FindAction("SlotA", throwIfNotFound: true);
-        m_PlayerControls_SlotB = m_PlayerControls.FindAction("SlotB", throwIfNotFound: true);
         m_PlayerControls_Interact = m_PlayerControls.FindAction("Interact", throwIfNotFound: true);
         m_PlayerControls_Dash = m_PlayerControls.FindAction("Dash", throwIfNotFound: true);
         m_PlayerControls_Shield = m_PlayerControls.FindAction("Shield", throwIfNotFound: true);
@@ -790,7 +758,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private List<IPlayerControlsActions> m_PlayerControlsActionsCallbackInterfaces = new List<IPlayerControlsActions>();
     private readonly InputAction m_PlayerControls_Movement;
     private readonly InputAction m_PlayerControls_SlotA;
-    private readonly InputAction m_PlayerControls_SlotB;
     private readonly InputAction m_PlayerControls_Interact;
     private readonly InputAction m_PlayerControls_Dash;
     private readonly InputAction m_PlayerControls_Shield;
@@ -822,10 +789,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "PlayerControls/SlotA".
         /// </summary>
         public InputAction @SlotA => m_Wrapper.m_PlayerControls_SlotA;
-        /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/SlotB".
-        /// </summary>
-        public InputAction @SlotB => m_Wrapper.m_PlayerControls_SlotB;
         /// <summary>
         /// Provides access to the underlying input action "PlayerControls/Interact".
         /// </summary>
@@ -906,9 +869,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SlotA.started += instance.OnSlotA;
             @SlotA.performed += instance.OnSlotA;
             @SlotA.canceled += instance.OnSlotA;
-            @SlotB.started += instance.OnSlotB;
-            @SlotB.performed += instance.OnSlotB;
-            @SlotB.canceled += instance.OnSlotB;
             @Interact.started += instance.OnInteract;
             @Interact.performed += instance.OnInteract;
             @Interact.canceled += instance.OnInteract;
@@ -962,9 +922,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SlotA.started -= instance.OnSlotA;
             @SlotA.performed -= instance.OnSlotA;
             @SlotA.canceled -= instance.OnSlotA;
-            @SlotB.started -= instance.OnSlotB;
-            @SlotB.performed -= instance.OnSlotB;
-            @SlotB.canceled -= instance.OnSlotB;
             @Interact.started -= instance.OnInteract;
             @Interact.performed -= instance.OnInteract;
             @Interact.canceled -= instance.OnInteract;
@@ -1081,13 +1038,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSlotA(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "SlotB" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSlotB(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

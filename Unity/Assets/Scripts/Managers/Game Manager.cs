@@ -193,6 +193,9 @@ using System;
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+
+// Ver 0.1.12: 12/02/2026: Daniel Azevedo
+// -Removed mentions of different classes
 public enum EGameState
 {
     None,

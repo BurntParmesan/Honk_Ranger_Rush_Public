@@ -5,6 +5,10 @@
 // Ver 0.1: 31/01/2026: Felix Turgeon
 // +Added null check in OnDestroy
 
+// Ver 0.2: 12/02/2026: Daniel Azevedo
+// - Removed Slot B
+// + Added shield
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
@@ -80,12 +84,6 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     public void OnSlotA(InputAction.CallbackContext context)
     {
         GameManager.Instance.GetPlayer?.OnSlotA(context);
-
-    }
-
-    public void OnSlotB(InputAction.CallbackContext context)
-    {
-        GameManager.Instance.GetPlayer?.OnSlotB(context);
 
     }
 
