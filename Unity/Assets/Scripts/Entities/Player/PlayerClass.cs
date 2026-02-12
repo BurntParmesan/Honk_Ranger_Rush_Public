@@ -72,137 +72,59 @@ using StatList;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine;
 using static AudioEnums.AudioLookupData;
 using static UnityEngine.Rendering.DebugUI;
 
-public abstract class PlayerClass
+public class PlayerClass
 {
+    public string className;
+
     public PlayerInstance player;
 
-    public string className;
-    public PlayerClassType classType;
-    public PlayerClassDefinition scriptableObject;
-    protected bool abilityActive;
-    public PlayerClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
-    {
-        //Init(scriptableClass, myPlayer);
-    }
+    protected bool parryActive;
+    protected bool shieldActive;
 
-    public void Init(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer)
-    {
-        scriptableObject = scriptableClass;
-        player = myPlayer;
-
-        if (scriptableClass != null)
-        {
-            player.entityStats.healthMax += scriptableClass.healthBoost;
-            player.entityStats.health += scriptableClass.healthBoost;
-            player.entityStats.attackDamage += scriptableClass.attackBoost;
-            player.entityStats.stamina += scriptableClass.staminaBoost;
-            player.entityStats.healthRegenRate += scriptableClass.healthRegenRateBoost;
-            player.entityStats.staminaRegenRate += scriptableClass.staminaRegenRateBoost;
-            player.entityStats.attackSpeed += scriptableClass.attackSpeedBoost;
-            player.entityStats.attackCriticalHitChance += scriptableClass.criticalHitChance;
-            player.entityStats.movementSpeed += scriptableClass.movementSpeedBoost;
-            player.entityStats.defence += scriptableClass.defenceBoost;
-
-            className = scriptableClass.className;
-            classType = scriptableClass.classType;
-            player.playerInventory.slotA.StoreItem(new WeaponInstance(scriptableClass.StartingWeapon));
-        }
-    }
-
-    public abstract void SpawnClassObject(PlayerObject player);
-    public abstract void UseAbility();
-    public abstract void EndAbility();
-
-    public bool AbilityActive() { return abilityActive; }
-
-    //these should be called by the owning player's update and fixed update functions, though we could just make PlayerClass inherit from MonoBehavior? -FT
-    public abstract void Update();
-    public abstract void FixedUpdate();
-}
-
-public class DashClass : PlayerClass
-{
+    //Dash
     private float dashDistance = 6.0f;
     private float dashTimerCooldown = 0.0f;
     private float dashTimer = 0.0f;
 
-    private LayerMask dashIgnoreMask;
-
-    public DashClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
-    {
-        Init(scriptableClass, myPlayer);
-        dashIgnoreMask = LayerMask.GetMask("Obstruct");
-    }
-
-    public override void Update()
-    {
-
-    }
-    public override void FixedUpdate()
-    {
-        dashTimer -= Time.fixedDeltaTime;
-    }
-
-    public override void UseAbility()
-    {
-        Debug.Log("Use Dash Ability");
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
-
-        if (dashTimer <= 0.0f)
-        {
-            //TODO make this move to the closest available position
-            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
-            {
-                dashPosition = hit.point;
-            }
-
-            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-            {
-                return;
-            }
-            // Teleport the player to the dash position
-            player.honkObject.transform.position = dashPosition;
-            Debug.Log("Use Dash Ability");
-            dashTimer = dashTimerCooldown;
-
-            player.honkObject.DrainStamina(20);
-
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
-        }
-    }
-
-    public override void EndAbility()
-    {
-    }
-
-    public override void SpawnClassObject(PlayerObject player)
-    {
-    }
-}
-
-public class ShieldClass : PlayerClass
-{
-    public ShieldClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
-    {
-        Init(scriptableClass, myPlayer);
-        shieldPrefab = scriptableClass.ClassObjectPrefab;
-    }
-
-    //Class Specific 
-    private Vector3 shieldBackOffset = new Vector3(0, 0.5f, -0.5f);
+    //Shield
+    private Vector3 shieldBackOffset = new Vector3(0, 2.5f, -0.0f);
 
     private Shield shield;
-    private GameObject shieldPrefab;
     private PlayerObject playerObject;
-    public override void Update()
+
+    private LayerMask dashIgnoreMask;
+
+    public bool ShieldActive { get { return shieldActive; } }
+
+    //Parry
+    public bool canParry = false;
+    public float parryDamageModifier = 0.25f;
+
+    private float parryWindowLength = 0.25f;
+    private float parryTimer = 0.0f;
+    private float parryCooldownLength = 2.0f;
+    private float parryCooldownTimer = 0.0f;
+
+    public PlayerClass(PlayerObject playerObj)
     {
-        if (abilityActive && playerObject != null)
+        playerObject = playerObj;
+        Init(playerObj.honkEntity);
+        EquipShield(playerObj);
+    }
+
+    public void Init(PlayerInstance myPlayer)
+    {
+        player = myPlayer;
+        player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+    }
+
+    public void Update()
+    {
+        //Shield
+        if (shieldActive && playerObject != null)
         {
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
@@ -218,6 +140,7 @@ public class ShieldClass : PlayerClass
                     if (Mathf.Abs(angle) <= 90)
                     {
                         damageToRemove.Add(attack);
+                        shield.DrainStaminaOnHit();
                     }
                 }
                 //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
@@ -230,93 +153,13 @@ public class ShieldClass : PlayerClass
                 }
             }
         }
-    }
-
-    public override void FixedUpdate()
-    {
-
-    }
-    public override void UseAbility()
-    {
-        abilityActive = true;
-        shield.Enable();
-        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
-    }
-    public override void EndAbility()
-    {
-        abilityActive = false;
-        shield.Disable();
-    }
-
-    public override void SpawnClassObject(PlayerObject player)
-    {
-        if (playerObject == null)
-            playerObject = player;
-
-        if (playerObject != null && shield == null)
-        {
-            Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
-            GameObject shieldObj = Object.Instantiate(shieldPrefab, shieldPos, Quaternion.Euler(new Vector3(0, 0, 0)), playerObject.transform.GetChild(0));
-            shield = shieldObj.GetComponent<Shield>();
-            if (shield != null)
-            {
-                shield.Init(playerObject);
-            }
-        }
-    }
-
-}
-public class StealthClass : PlayerClass
-{
-    public StealthClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
-    {
-        Init(scriptableClass, myPlayer);
-    }
-
-    public override void Update()
-    {
-
-    }
-    public override void FixedUpdate()
-    {
-
-    }
-    public override void UseAbility()
-    {
-        Debug.Log("Use Stealth Ability");
-        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
-        EnemyManager.Instance.ResetAggression(150, 5.0f);
-    }
-    public override void EndAbility()
-    {
-    }
-    public override void SpawnClassObject(PlayerObject player)
-    {
-
-    }
-}
-
-public class ParryClass : PlayerClass
-{
-    public ParryClass(PlayerClassDefinition scriptableClass, PlayerInstance myPlayer) : base(scriptableClass, myPlayer)
-    {
-        Init(scriptableClass, myPlayer);
-    }
-    public bool canParry = false;
-    float parryWindowLength = 0.25f;
-    float parryTimer = 0.0f;
-
-    float parryCooldownLength = 2.0f;
-    float parryCooldownTimer = 0.0f;
-    public float parryDamageModifier = 0.25f;
-    public override void Update()
-    {
-        if (abilityActive)
+        //Parry
+        if (parryActive)
         {
             parryTimer -= Time.deltaTime;
             if (parryTimer <= 0.0f)
             {
-                abilityActive = false;
+                parryActive = false;
                 Debug.Log("Parry is over, you can take damage now");
                 parryCooldownTimer = parryCooldownLength;
             }
@@ -356,27 +199,99 @@ public class ParryClass : PlayerClass
             }
         }
     }
-    public override void FixedUpdate()
-    {
 
+    public void FixedUpdate()
+    {
+        dashTimer -= Time.fixedDeltaTime;
     }
-    public override void UseAbility()
+    public void UseDash()
+    {
+        Debug.Log("Use Dash Ability");
+
+        RaycastHit hit;
+        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
+
+        if (dashTimer <= 0.0f)
+        {
+            //TODO make this move to the closest available position
+            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
+            {
+                dashPosition = hit.point;
+            }
+
+            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+            {
+                return;
+            }
+            // Teleport the player to the dash position
+            player.honkObject.transform.position = dashPosition;
+            Debug.Log("Use Dash Ability");
+            dashTimer = dashTimerCooldown;
+
+            player.honkObject.DrainStamina(20);
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
+        }
+    }
+
+    public void EndDash()
+    {
+    }
+
+
+    public void UseShield()
+    {
+        shieldActive = true;
+        shield.Enable();
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
+    }
+    public void EndShield()
+    {
+        shieldActive = false;
+        shield.Disable();
+    }
+
+    private void EquipShield(PlayerObject player)
+    {
+        if (playerObject == null)
+            playerObject = player;
+
+        if (playerObject != null && shield == null)
+        {
+            shield = player.shield;
+            Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
+            
+            if (shield != null)
+            {
+                shield.Init(playerObject);
+            }
+        }
+    }
+
+    public void UseStealth()
+    {
+        Debug.Log("Use Stealth Ability");
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Stealth));
+        EnemyManager.Instance.ResetAggression(150, 5.0f);
+    }
+    public void EndStealth()
+    {
+    }
+
+    public void UseParry()
     {
         Debug.Log("Used Parry Ability");
         if (canParry)
         {
             canParry = false;
-            abilityActive = true;
+            parryActive = true;
             parryTimer = parryWindowLength;
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
         }
     }
-    public override void EndAbility()
+    public void EndUseParry()
     {
-    }
-    public override void SpawnClassObject(PlayerObject player)
-    {
-
+        parryActive = false;
     }
 
     public void TriggerParryAttack(DamageData data)
@@ -394,4 +309,6 @@ public class ParryClass : PlayerClass
         data.attackOrigin.Owner.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(data);
 
     }
+
 }
+

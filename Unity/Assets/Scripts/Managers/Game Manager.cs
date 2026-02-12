@@ -196,6 +196,9 @@ using System;
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+
+// Ver 0.1.12: 12/02/2026: Daniel Azevedo
+// -Removed mentions of different classes
 public enum EGameState
 {
     None,
@@ -214,7 +217,6 @@ public class GameManager : MonoBehaviour, ISavable
     public GraphicsManager graphicsManager { get; private set; }
 
     public PlayerDefinition playerDefinition;
-    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -335,12 +337,6 @@ public class GameManager : MonoBehaviour, ISavable
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
-                if (currentPlayerClass == null)
-                {
-                    Debug.LogError("Cannot load into game Scene—currentPlayerClass is null. Please set a default class scriptable object in the Game Manager's inspector");
-                    return;
-                }
 
                 loadOverworldOnSceneLoaded = true;
 
@@ -542,13 +538,7 @@ public class GameManager : MonoBehaviour, ISavable
             return;
         }
 
-        if (!currentPlayerClass)
-        {
-            Debug.LogError("Failed to Reset Player Instance! currentPlayerClass was null");
-            return;
-        }
-
-        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
     }
 
     //////////////////////////////////////////////////////////
@@ -746,14 +736,12 @@ public class GameManager : MonoBehaviour, ISavable
         {
             if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
             {
-                currentPlayerClass = l_currentPlayerClass;
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
             }
             else
             {
                 Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
-
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
             }
         }
         playerInstance.LoadAllData();
