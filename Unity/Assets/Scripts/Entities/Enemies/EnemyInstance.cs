@@ -116,9 +116,10 @@ public class EnemyInstance : HonkInstance
         base.Die();
 
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
+
         if (honkObject)
         {
+            gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
             GameObject.Destroy(honkObject.gameObject);
         }
     }

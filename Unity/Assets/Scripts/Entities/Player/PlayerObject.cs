@@ -307,20 +307,6 @@ using UnityEngine.VFX;
 public class PlayerObject : HonkObject
 {
 
-    ////EVENT TESTING
-    HonkEventManager honkEventManager;
-    //public void RegisterListenerTest()
-    //{
-    //    honkEventManager.testEvent.AddListener(TestEventResponse);
-    //    Debug.Log("Listener Added: Player Object");
-    //}
-
-    //public void TestEventResponse()
-    //{
-    //    Debug.Log("Event test success!");
-    //}
-
-
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
