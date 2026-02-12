@@ -312,8 +312,10 @@
 // Ver 0.1.39: 12/02/2026: Daniel Azevedo
 // +Added shield
 // - Removed mentions of different classes 
-
-
+//
+// Ver. 0.1.40: 11/02/2026: Filipe Botelho
+// + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
+//
 using EditorStyles;
 
 using EditorStyles;
@@ -325,6 +327,8 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
 using System;
+using System.Collections.Generic;
+
 public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
@@ -1223,6 +1227,12 @@ public class PlayerObject : HonkObject
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                     {
                         honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
+                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
+                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    }
+                    else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
+                    {
+                        playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveObject.honkEntity.itemRarity);
                         Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
                         playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
                     }

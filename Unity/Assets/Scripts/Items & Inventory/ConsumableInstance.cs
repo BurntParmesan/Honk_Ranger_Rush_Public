@@ -18,6 +18,10 @@ using UnityEngine;
 
 // Ver 0.0.5: 02/02/2026: Felix Turgeon
 // +Added support for stamina consumable
+
+// Ver 0.0.6: 11/02/2026: Filipe B
+// +Added GooseScroll to E_ConsumableType
+
 [System.Serializable]
 public class ConsumableInstance : ItemInstance
 {
@@ -26,7 +30,8 @@ public class ConsumableInstance : ItemInstance
     { 
         unknown = 0,
         Health = 1,
-        Stamina = 2
+        Stamina = 2,
+        GooseScroll
     }
 
     // consumable definition parameters
@@ -114,5 +119,5 @@ public class ConsumableInstance : ItemInstance
                 return 1.0f;
         }
         return 1.0f;
-    }
+    } 
 }
