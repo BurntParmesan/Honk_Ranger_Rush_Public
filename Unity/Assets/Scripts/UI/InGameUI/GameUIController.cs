@@ -209,8 +209,9 @@ public class GameUIController : MonoBehaviour
 
     //Reward Screen
     VisualElement RewardMenu;
-    Dictionary<Button,ItemDefinition> RewardButtonList;
+    Dictionary<VisualElement, ItemDefinition> RewardButtonList;
     public bool IsRewardScreenOpen;
+    const int MAX_REWARDS = 3;
 
     //keybind fields
     private VisualElement SlotAKeybind;
@@ -1045,7 +1046,7 @@ public class GameUIController : MonoBehaviour
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
     }
-    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
+    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
     {
         IsRewardScreenOpen = true;
         GenerateNewRewards(itemsToDisplay, forcedRarity);
@@ -1054,40 +1055,43 @@ public class GameUIController : MonoBehaviour
         Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
         GameManager.Instance.PauseGame();
     }
-    public void HideRewardScreen()
+    public void HideRewardScreen()//Ver.  1.1.4
     {
         IsRewardScreenOpen = false;
         RewardMenu.AddToClassList("Inactive");
         RewardMenu.RemoveFromClassList("Active");
         GameManager.Instance.UnpauseGame();
     }
-    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
+    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
     {
         if (RewardButtonList == null)
         {
-            RewardButtonList = new Dictionary<Button, ItemDefinition>();
+            RewardButtonList = new Dictionary<VisualElement, ItemDefinition>();
         }
         RewardButtonList.Clear();
-        
-        for (int i = 0; i < RewardMenu[0].GetChildren<Button>(false).Count<Button>(); i++)
+
+        //Setup rewards to display
+        for (int i = 0; i < MAX_REWARDS; i++)
         {
             if (itemsToDisplay.Count < i)
             {
                 break;
             }
-            Button button = (Button)RewardMenu.Q("Reward_" + i);
-            //button.iconImage = itemsToDisplay[i].icon.texture;
-            //SerializedObject so = new SerializedObject(itemsToDisplay[i]);
-            //button.Bind(so);
-            button.dataSource = itemsToDisplay[i];
-            button.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
-            button.Q<Label>("Rarity").text = forcedRarity.ToString();
-            RewardButtonList[button] = itemsToDisplay[i];
-            button.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[button], forcedRarity));
-        }  
+            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_"+i);
+            rewardContainer.dataSource = itemsToDisplay[i];
+            rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
+            rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
+            RewardButtonList[rewardContainer] = itemsToDisplay[i];
+            rewardContainer.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[rewardContainer], forcedRarity));
+        }
     }
-    private void GiveChoosenReward(ItemDefinition item, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)
+    private void GiveChoosenReward(ItemDefinition item, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
     {
+        foreach (var rewardContainer in RewardButtonList.Keys)
+        {
+            rewardContainer.SetEnabled(false);
+        }
+        //give chosen item to the players inventory
         switch (item.itemType)
         {
             case ItemsGeneric.EItemType.None:
@@ -1098,8 +1102,9 @@ public class GameUIController : MonoBehaviour
                 itemIns.itemRarity = forcedRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
                 {
+                    //TODO maybe add this to inventory logic
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
@@ -1108,7 +1113,7 @@ public class GameUIController : MonoBehaviour
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1,default,default, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Buff:
@@ -1117,7 +1122,7 @@ public class GameUIController : MonoBehaviour
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, default, default, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
                 }
                 break;
             default:
