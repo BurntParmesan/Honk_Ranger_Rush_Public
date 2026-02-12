@@ -309,6 +309,11 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
+// Ver 0.1.39: 12/02/2026: Daniel Azevedo
+// +Added shield
+// - Removed mentions of different classes 
+
+
 using EditorStyles;
 
 using EditorStyles;
@@ -319,6 +324,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
+using System;
 public class PlayerObject : HonkObject
 {
     ///                 Base Class Overrides            ///
@@ -352,17 +358,19 @@ public class PlayerObject : HonkObject
 
     // Ground Movement Variables
     public Vector3 GroundNormal { get; private set; }
-
-    public float GroundMoveAccel = 10.0f;
-    public float GroundMaxSpeed = 100.0f;
-    public float GroundStopEaseSpeed = 10.0f;
-
-    public float CheckForGroundRad = 0.5f;
-    public float GroundResOverlap = 0.05f;
-    public float GroundCheckStartOffsetY = 0.5f;
-
-    public float MinAllowedSurfaceAngle = 45.0f;
-
+    [System.Serializable]
+    public struct MovementVariables
+    {
+        [SerializeField] public float GroundMoveAccel;//= 10.0f
+        [SerializeField] public float GroundMaxSpeed;//= 100.0f
+        [SerializeField] public float GroundStopEaseSpeed;// = 10.0f
+        [SerializeField] public float CheckForGroundRad;// =  0.5f
+        [SerializeField] public float GroundResOverlap;// = 0.05f
+        [SerializeField] public float GroundCheckStartOffsetY;// = 0.5f
+        [SerializeField] public float MinAllowedSurfaceAngle;// = 45.0f
+    }
+   
+    public MovementVariables movementVariables = new MovementVariables();
     private bool IsInAir = false;
 
     //Rigidbody
@@ -402,6 +410,8 @@ public class PlayerObject : HonkObject
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
     public PlayerInteractionTrigger PlayerInteractionTrigger { get { return playerInteractionTrigger; } set { playerInteractionTrigger = value; } }
+    public Shield shield;
+    public WeaponDefinition startingWeapon;
     [HideInInspector] public Hand playerHand;
     [HideInInspector] public ItemObject heldItem;
 
@@ -482,9 +492,7 @@ public class PlayerObject : HonkObject
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
-
-        //Spawn Class Object 
-        honkEntity.playerClass.SpawnClassObject(this);
+        honkEntity.playerClass = new PlayerClass(this);
 
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
@@ -541,7 +549,7 @@ public class PlayerObject : HonkObject
         //Regen / Cooldowns
 
         HealthRegen();
-        if (!honkEntity.playerClass.AbilityActive())
+        if (!honkEntity.playerClass.ShieldActive)
             StaminaRegen();
 
         // if an attack is happening
@@ -581,12 +589,12 @@ public class PlayerObject : HonkObject
         centerHeight = transform.position.y;
 
         Vector3 rayStart = transform.position;
-        rayStart.y += GroundCheckStartOffsetY;
-
+        rayStart.y += movementVariables.GroundCheckStartOffsetY;
+        
         Vector3 rayDir = -Vector3.up;
-        float rayDist = CapsuleCollider.height / 2 + CheckForGroundRad;
+        float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
 
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, CheckForGroundRad, rayDir, rayDist);
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
 
         RaycastHit groundHitInfo = new RaycastHit();
         //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
@@ -601,7 +609,7 @@ public class PlayerObject : HonkObject
             //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
             //case. 
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
-            if (surfaceAngle < MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
+            if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
             {
                 continue;
             }
@@ -622,9 +630,9 @@ public class PlayerObject : HonkObject
             groundHitInfo.point,
             transform.position,
             CapsuleCollider.height / 2,
-            CheckForGroundRad);
+            movementVariables.CheckForGroundRad);
         float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
-        centerHeight += stepUpAmount - GroundResOverlap;
+        centerHeight += stepUpAmount - movementVariables.GroundResOverlap;
         GroundNormal = groundHitInfo.normal;
 
     }
@@ -644,16 +652,16 @@ public class PlayerObject : HonkObject
 
             if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
             {
-                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
             }
             else
             {
-                localVelocity = MathUtils.LerpTo(GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
             }
 
-            moveAccel *= GroundMoveAccel;
+            moveAccel *= movementVariables.GroundMoveAccel;
             localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
-            localVelocity = Vector3.ClampMagnitude(localVelocity, GroundMaxSpeed);
+            localVelocity = Vector3.ClampMagnitude(localVelocity, movementVariables.GroundMaxSpeed);
             playerVelocity = localVelocity;
         }
 
@@ -715,16 +723,21 @@ public class PlayerObject : HonkObject
         if (IsStaggered) return;
 
         //Prevent the player from attacking while the inventory is open
-        if (playerUI?.IsInventoryOpen == true)
-            return;
+        if (playerUI?.IsInventoryOpen == true) return;
 
         //Prevent a null item slot from being used
-        if (honkEntity.playerInventory.slotA == null)
-            return;
+        if (honkEntity.playerInventory.slotA == null) return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
+        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
+
+        //Use Parry if Shield is up
+        if (honkEntity.playerClass.ShieldActive)
+        {
+            honkEntity.playerClass.UseParry();
+            Debug.Log("Parry this casusl!");
             return;
+        }
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
@@ -765,73 +778,41 @@ public class PlayerObject : HonkObject
         playerUI.OnSlotA(context);
     }
 
-
-    public void OnSlotB(InputAction.CallbackContext context)
-    {
-        //TO BE REMOVED 
-
-
-        ////If button isn't currently being clicked due to late update but function got called
-        //if (context.phase != InputActionPhase.Started)
-        //    return;
-
-        ////Prevent the player from attacking while the inventory is open
-        //if (playerUI?.IsInventoryOpen == true)
-        //    return;
-
-        ////Prevent a null item slot from being used
-        //if (honkEntity.playerInventory.slotB == null)
-        //    return;
-
-        ////Prevent an item that has no honk object from being used
-        //if (honkEntity.playerInventory.slotB.StoredItem()?.honkObject == null)
-        //    return;
-
-        //switch (honkEntity.playerInventory.slotB.StoredItem().itemType)
-        //{
-        //    case ItemsGeneric.EItemType.Weapon:
-        //        (honkEntity.playerInventory.slotB.StoredItem() as WeaponInstance).Use();
-        //        //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
-        //        staminaRegenTimer = TimeToRegenStamina;
-
-        //        attackSpeedTimer = TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-        //        DrainStamina(10);  //Replace 10 with weapon stamina
-        //        break;
-        //    case ItemsGeneric.EItemType.Consumable:
-        //        (honkEntity.playerInventory.slotB.StoredItem() as ConsumableInstance).Use();
-        //        break;
-        //    case ItemsGeneric.EItemType.Generic:
-        //        honkEntity.playerInventory.slotB.StoredItem().Use();
-        //        break;
-        //    case ItemsGeneric.EItemType.None:
-        //        break;
-        //}
-
-        //GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
-
-        //if (!playerUI)
-        //    return;
-
-        //playerUI.OnSlotB(context);
-    }
-
-    public void OnAbility(InputAction.CallbackContext context)
+    public void OnDash(InputAction.CallbackContext context)
     {
         if (playerUI?.IsInventoryOpen == true
             || !context.ReadValueAsButton() 
             || IsStaggered                  // ensure player can't use ability while staggered
             || attackSpeedTimer > 0)        // ensure player isn't attacking while using ability
         {
-            honkEntity.playerClass.EndAbility();
+            honkEntity.playerClass.EndDash();
             return;
         }
 
         if (context.performed)
         {
             InstantRotateToFaceInput();
-            honkEntity.playerClass.UseAbility();
+            honkEntity.playerClass.UseDash();
         }
         GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+
+        //Skip camera animation
+        SetCameraFollowPlayer();
+    }
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
+        {
+            honkEntity.playerClass.EndShield();
+            return;
+        }
+
+        if (context.performed)
+        {
+            honkEntity.playerClass.UseShield();
+        }
+        
+        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -869,7 +850,7 @@ public class PlayerObject : HonkObject
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
+        GameManager.Instance.tutorialScriptableObjects[6].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -958,13 +939,6 @@ public class PlayerObject : HonkObject
             Debug.Log("Camera was null, not anymore");
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
-
-        if (myCameraController != null)
-        {
-            //myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
-            GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
-        }
-
     }
 
     public void OnAim(InputAction.CallbackContext context)
