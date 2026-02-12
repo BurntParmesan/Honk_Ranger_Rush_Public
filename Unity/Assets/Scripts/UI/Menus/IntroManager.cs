@@ -26,28 +26,37 @@ public class IntroManager : MonoBehaviour
 {
     public List<IntroVideo> introVideos;
     public VideoPlayer videoPlayer;
-    private InputAction SkipVideosAction;
+    public InputAction SkipVideosAction;
 
     private void Start()
     {
-        SkipVideosAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+        //SkipVideosAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
         StartCoroutine(PlayVideos());
     }
 
     private void Update()
+    {        
+        if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+        {
+            SkipToMenu();
+            Debug.Log("SKIP SKIP SKIP but with keyboard");
+        }
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            SkipToMenu();
+            Debug.Log("SKIP SKIP SKIP but with mouse");
+        }
+        if (Gamepad.current != null && Gamepad.current.aButton.wasPressedThisFrame)
+        {
+            SkipToMenu();
+            Debug.Log("SKIP SKIP SKIP but with gamepad");
+        }
+    }
+
+    private void SkipToMenu()
     {
-        if (SkipVideosAction != null)
-        {
-            if (SkipVideosAction.WasPerformedThisFrame())
-            {
-                StopCoroutine(PlayVideos());
-                SkipAll();
-            }
-        }
-        else
-        {
-            Debug.Log("SkipAction isn't real");
-        }
+        StopCoroutine(PlayVideos());
+        SkipAll();
     }
 
     void SkipAll()
