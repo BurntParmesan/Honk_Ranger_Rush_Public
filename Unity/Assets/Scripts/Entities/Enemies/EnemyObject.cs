@@ -62,6 +62,8 @@
 // + Added colour change for critical hits
 // + Damage numbers now use goose font
 
+// Ver 1.02: 12/02/2026: Patrick McLaren
+// + Damage numbers are no longer automatically parented to the VFXTransform
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
@@ -114,7 +116,7 @@ public class EnemyObject : HonkObject
     {
         Debug.Log("Enemy hit for: " + damage);
         
-        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform, false);
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform.transform.position, Quaternion.identity);
         Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         damageNumberPrefab.transform.position += offset;
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
