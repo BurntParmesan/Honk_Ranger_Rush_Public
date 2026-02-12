@@ -14,7 +14,7 @@ public partial class UpdateSubgraphAction : Action
 
     protected override Status OnStart()
     {
-        Agent.Value.gameObject.GetComponent<EnemyBroadcaster>().UpdateGraphs(speed.Value, isAggroed.Value);
+        Agent.Value.gameObject.GetComponentInChildren<EnemyBroadcaster>().UpdateGraphs(speed.Value, isAggroed.Value);
         return Status.Success;
     }
 }
