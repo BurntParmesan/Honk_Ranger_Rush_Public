@@ -10,7 +10,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using static HonkSceneTools.HonkScenes;
 using SavingInterfaces;
+using UnityEngine.Rendering.Universal;
 using System;
+
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -187,6 +189,7 @@ using System;
 
 // Ver 1.0.9: 01/02/2026: Daniel Azevedo
 // +Added bool for camera animation
+// +Added shadow swapping settings
 
 // Ver 0.1.10: 03/02/2026: Felix Turgeon
 // +made available biome list public
@@ -209,6 +212,9 @@ public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
+
+    public GraphicsManager graphicsManager { get; private set; }
+
     public PlayerDefinition playerDefinition;
     public PlayerClassDefinition currentPlayerClass;
 
@@ -258,6 +264,9 @@ public class GameManager : MonoBehaviour, ISavable
     //HonkEvent Manager
     public HonkEventManager HonkEventManager { get; private set; }
 
+    //Visual Effects
+    public UniversalRenderPipelineAsset universalRenderPipelineAsset;
+
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
@@ -293,20 +302,22 @@ public class GameManager : MonoBehaviour, ISavable
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
-
+        //Get Managers
+        audioManager = GetComponent<AudioManager>();
+        graphicsManager = GetComponent<GraphicsManager>();
         //Event Manager init
         HonkEventManager = GetComponent<HonkEventManager>();
 
+        //Set Settings
         gameSettings.SetBrightness(gameSettings.Brightness);
-
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
         //shouldn't be paused, but you never know
         UnpauseGame();
 
-
         //Reset Tutorials
 
-
         audioManager = GetComponent<AudioManager>();
+
         //Create the loading screen if it doesn't exist
         if (LoadingScreen == null)
         {
@@ -447,6 +458,9 @@ public class GameManager : MonoBehaviour, ISavable
         {
             LSController.LoadingComplete();
         }
+
+        graphicsManager.InitializeShadows();
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
@@ -563,13 +577,14 @@ public class GameManager : MonoBehaviour, ISavable
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
         gameSettings.SetBrightness(gameSettings.Brightness);
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
 
         //Set the volume for things
         audioManager.volumeMaster = gameSettings.VolumeMaster;
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-
+        
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
