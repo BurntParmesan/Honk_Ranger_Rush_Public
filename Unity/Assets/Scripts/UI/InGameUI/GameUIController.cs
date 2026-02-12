@@ -252,7 +252,6 @@ public class GameUIController : MonoBehaviour
         //configuring abilities
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
-        ClassAbilityContainer.dataSource = GameManager.Instance.currentPlayerClass;
         SetKeyBinds();
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;
@@ -464,20 +463,19 @@ public class GameUIController : MonoBehaviour
         }
 
 
-        var slotBAction = controls.asset["SlotB"];
-        if (slotBAction != null)
-        {
-            string deviceLayout = "";
-            string controlPath = "";
-            var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-            if (controlPath != null)
-            {
-                SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-            }
-        }
+        //var slotBAction = controls.asset["SlotB"];
+        //if (slotBAction != null)
+        //{
+        //    string deviceLayout = "";
+        //    string controlPath = "";
+        //    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+        //    if (controlPath != null)
+        //    {
+        //        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+        //    }
+        //}
 
-        //this action should probably be renamed, but I don't want to do that in this branch - FT
-        var ClassAbilityAction = controls.asset["Ability"];
+        var ClassAbilityAction = controls.asset["Dash"];
         if (ClassAbilityAction != null)
         {
             string deviceLayout = "";
