@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.AppUI.UI;
 using Unity.VisualScripting;
+using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -1074,7 +1076,12 @@ public class GameUIController : MonoBehaviour
                 break;
             }
             Button button = (Button)RewardMenu.Q("Reward_" + i);
-            button.iconImage = itemsToDisplay[i].icon.texture;
+            //button.iconImage = itemsToDisplay[i].icon.texture;
+            //SerializedObject so = new SerializedObject(itemsToDisplay[i]);
+            //button.Bind(so);
+            button.dataSource = itemsToDisplay[i];
+            button.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
+            button.Q<Label>("Rarity").text = forcedRarity.ToString();
             RewardButtonList[button] = itemsToDisplay[i];
             button.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[button], forcedRarity));
         }  
