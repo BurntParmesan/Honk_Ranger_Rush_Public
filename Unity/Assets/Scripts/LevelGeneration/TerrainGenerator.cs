@@ -340,7 +340,7 @@ public class TerrainGenerator : MonoBehaviour
                 break;
         }
     }
-    void ProceduralLevelTerrainGenerator()
+    void ProceduralLevelTerrainGenerator() // TEMP NOTE: this function is where things are slowing down most
     {
         SProceduralData proceduralData = new SProceduralData();
         TerrainData terrainData = currentTerrain.terrainData;
@@ -449,7 +449,7 @@ public class TerrainGenerator : MonoBehaviour
             }
 
         //Create terrain hills and bumpmap before textures and assets
-        for (int y = 0; y < mapResolution; y++)
+        for (int y = 0; y < mapResolution; y++) // TEMP NOTE: here is a bit slow
         {
             for (int x = 0; x < mapResolution; x++)
             {
@@ -465,7 +465,7 @@ public class TerrainGenerator : MonoBehaviour
 
         //load textures and assets
         float[,,] splatmapData = new float[terrainData.alphamapWidth, terrainData.alphamapHeight, terrainLayerList.Count];
-        for (float y = 0; y < terrainData.alphamapHeight; y++)
+        for (float y = 0; y < terrainData.alphamapHeight; y++) // TEMP NOTE: this is the main slowener
         {
             for (float x = 0; x < terrainData.alphamapWidth; x++)
             {
@@ -997,7 +997,7 @@ public class TerrainGenerator : MonoBehaviour
             ApplyBrush(ref splatmapData, paintPOS);
         }
     }
-    void ApplyBrush(ref float[,,] splatmapData, Vector2Int paintPOS)
+    void ApplyBrush(ref float[,,] splatmapData, Vector2Int paintPOS) // TEMP NOTE: it is slow before here
     {
         float pathSize = 5f;
         float opacityOfTexture = 1f;
@@ -1022,11 +1022,14 @@ public class TerrainGenerator : MonoBehaviour
         {
             for (int x = minPaintArea.x; x < maxPaintArea.x; x++)
             {
-                float distance = Vector2.Distance(new Vector2(x, y), paintPOS);
+                float distanceSqr = Vector2.SqrMagnitude(new Vector2(x, y) - paintPOS);
+                //float distance = Vector2.Distance(new Vector2(x, y), paintPOS);
                 //blend between textures
-                float falloff = Mathf.Clamp01(1f - (distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));// * (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
+                float distanceModifier = pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth;
+                float falloff = Mathf.Clamp01(1.0f - ((((distanceSqr - (distanceModifier * distanceModifier)) * (distanceSqr - (distanceModifier * distanceModifier))) / -750.0f) + 1));
+                    //falloff = Mathf.Clamp01(1f - ( distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));// * (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
                 float paintAmount = opacityOfTexture * falloff;
-                if (distance <= pathSize/* * pathSize*/)
+                if (distanceSqr <= pathSize * pathSize)
                 {
                     foreach (var terrainLayer in terrainLayerList)
                     {
@@ -1053,6 +1056,8 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
+        int TEMP_bp = 0;
+        TEMP_bp++;
     }
     void GenerateParallaxBG()
     {
