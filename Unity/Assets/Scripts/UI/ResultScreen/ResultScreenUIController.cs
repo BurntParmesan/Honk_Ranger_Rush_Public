@@ -33,7 +33,8 @@ public class ResultScreenUIController : MonoBehaviour
         SaveManager.Instance.TriggerSaveData(true, true);
         WinScreen.RemoveFromClassList("VisibleScreen");
         DeathScreen.AddToClassList("VisibleScreen");
-
+        DeathScreen.dataSource = ScorekeeperManager.Instance.runScoreData;
+        DeathScreen.Q("PrevMax").dataSource = ScorekeeperManager.Instance.HighScoreData;
     }
 
     public void ShowWinScreen()
@@ -45,6 +46,7 @@ public class ResultScreenUIController : MonoBehaviour
 
     void ReturnToMainMenu()
     {
-        GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
+        ScorekeeperManager.Instance.OnAfterDeath();
+        GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: true);
     }
 }

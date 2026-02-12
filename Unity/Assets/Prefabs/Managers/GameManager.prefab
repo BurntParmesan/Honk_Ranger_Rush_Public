@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 1237277613641233225}
   - component: {fileID: 58925869064109378}
   - component: {fileID: -1173376226311080779}
+  - component: {fileID: 7848984947704835937}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -88,6 +89,7 @@ MonoBehaviour:
   enableTutorials: 1
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 580d850c870aad04a8027b388cc5e1ea, type: 3}
+  availableBiomeList: 
   currentBiome: 0
   Difficulties:
   - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
@@ -550,8 +552,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   controllerType: 0
   PlayerInputComponent: {fileID: 0}
-  levelFinishedLoading: 0
-  comicCompleted: 0
 --- !u!114 &1237277613641233225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -588,5 +588,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 777330a8e780bb24fab7952233a43222, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  light: {fileID: 0}
+--- !u!114 &7848984947704835937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2be84e460764ab4cb0f3dc7fe5ea021, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 

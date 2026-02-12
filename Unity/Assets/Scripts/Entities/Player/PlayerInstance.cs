@@ -99,7 +99,9 @@
 // Ver 0.1.15: 04/02/2026: Filipe Botelho
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
-
+//
+// Ver 0.1.16: 11/02/2026: Felix Turgeon
+// +added call to scorekeeper death function
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -178,6 +180,7 @@ public class PlayerInstance : HonkInstance, ISavable
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
             ProgressionManager.Instance.ResetProgression();
+            ScorekeeperManager.Instance.OnDeath();
         }
     }
 
