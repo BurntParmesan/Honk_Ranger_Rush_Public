@@ -158,6 +158,7 @@ using Button = UnityEngine.UIElements.Button;
 
 public class GameUIController : MonoBehaviour
 {
+    
 
     //UIDocument References
     private UIDocument GameUI;
@@ -208,11 +209,17 @@ public class GameUIController : MonoBehaviour
 
 
     //Reward Screen
+    struct SItemRarityDefinition
+    {
+        public VisualElement itemDetailContainer;
+        public ItemDefinition itemDefinition;
+        public EItemRarity itemRarity;
+    }
     VisualElement RewardMenu;
-    Dictionary<VisualElement, ItemDefinition> RewardButtonList;
+    List<SItemRarityDefinition> RewardButtonList;
     public bool IsRewardScreenOpen;
     const int MAX_REWARDS = 3;
-
+    
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
@@ -1066,7 +1073,7 @@ public class GameUIController : MonoBehaviour
     {
         if (RewardButtonList == null)
         {
-            RewardButtonList = new Dictionary<VisualElement, ItemDefinition>();
+            RewardButtonList = new List<SItemRarityDefinition>();
         }
         RewardButtonList.Clear();
 
@@ -1078,56 +1085,60 @@ public class GameUIController : MonoBehaviour
                 break;
             }
             VisualElement rewardContainer = RewardMenu.Q("BodyContainer_"+i);
+            rewardContainer.SetEnabled(true);
             rewardContainer.dataSource = itemsToDisplay[i];
             rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
             rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
-            RewardButtonList[rewardContainer] = itemsToDisplay[i];
-            rewardContainer.RegisterCallback<ClickEvent>(evt => GiveChoosenReward(RewardButtonList[rewardContainer], forcedRarity));
+            SItemRarityDefinition itemRarityDefinition = new SItemRarityDefinition();
+            itemRarityDefinition.itemDetailContainer = rewardContainer;
+            itemRarityDefinition.itemDefinition= itemsToDisplay[i];
+            itemRarityDefinition.itemRarity = forcedRarity;
+            RewardButtonList.Add(itemRarityDefinition);
+            rewardContainer.RegisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward, itemRarityDefinition);
         }
     }
-    private void GiveChoosenReward(ItemDefinition item, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
+    private void GiveChoosenReward(ClickEvent evnt, SItemRarityDefinition itemRarityDefinition)//Ver.  1.1.4
     {
-        foreach (var rewardContainer in RewardButtonList.Keys)
+        foreach (var rewardContainer in RewardButtonList)
         {
-            rewardContainer.SetEnabled(false);
+            rewardContainer.itemDetailContainer.UnregisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward);
         }
         //give chosen item to the players inventory
-        switch (item.itemType)
+        switch (itemRarityDefinition.itemDefinition.itemType)
         {
             case ItemsGeneric.EItemType.None:
                 break;
             case ItemsGeneric.EItemType.Consumable:
             case ItemsGeneric.EItemType.Generic:
-                ItemInstance itemIns = SharedTools.CreateItemInstance(item);
-                itemIns.itemRarity = forcedRarity;
+                ItemInstance itemIns = SharedTools.CreateItemInstance(itemRarityDefinition.itemDefinition);
+                itemIns.itemRarity = itemRarityDefinition.itemRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
                 {
                     //TODO maybe add this to inventory logic
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
-                WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)item);
-                weaponIns.itemRarity = forcedRarity;
+                WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)itemRarityDefinition.itemDefinition);
+                weaponIns.itemRarity = itemRarityDefinition.itemRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Buff:
-                BuffInstance buffIns = SharedTools.CreateBuffInstance((BuffDefinition)item);
-                buffIns.itemRarity = forcedRarity;
+                BuffInstance buffIns = SharedTools.CreateBuffInstance((BuffDefinition)itemRarityDefinition.itemDefinition);
+                buffIns.itemRarity = itemRarityDefinition.itemRarity;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(item,1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, forcedRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
                 }
                 break;
             default:
-                break;
-               
+                break;         
         }
         HideRewardScreen();
     }
