@@ -211,9 +211,9 @@ namespace InstanceTools
             return new WeaponInstance(weaponDefinition);
         }
 
-        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition, PlayerClassDefinition playerClass)
+        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition)
         {
-            return new PlayerInstance(playerDefinition, playerClass);
+            return new PlayerInstance(playerDefinition);
         }
 
         public static EnemyInstance CreateEnemyInstance(EnemyDefinition enemyDefinition)
@@ -225,51 +225,6 @@ namespace InstanceTools
 
 namespace StatList
 {
-    [System.Serializable]
-    public class PlayerClassType
-    {
-        public EPlayerClassType type;
-
-        //Get the colour of this class
-        public Color colour
-        {
-            get
-            {
-                switch (type)
-                {
-                    case (EPlayerClassType.Dash): return Color.red;
-                    case (EPlayerClassType.Shield): return Color.green;
-                    case (EPlayerClassType.Stealth): return Color.blue;
-                    case (EPlayerClassType.Parry): return Color.purple;
-                    default: return Color.white;
-                }
-            }
-        }
-
-        //Get the corresponding script for this class
-        public Type ClassScript
-        {
-            get
-            {
-                switch (type)
-                {
-                    case (EPlayerClassType.Dash): return typeof(DashClass);
-                    case (EPlayerClassType.Shield): return typeof(ShieldClass);
-                    case (EPlayerClassType.Stealth): return typeof(StealthClass);
-                    case (EPlayerClassType.Parry): return typeof(ParryClass);
-                    default: return typeof(void);
-                }
-            }
-        }
-
-        public enum EPlayerClassType
-        {
-            Dash,
-            Shield,
-            Stealth,
-            Parry
-        }
-    }
 
     [System.Serializable]
     public class EntityStats
