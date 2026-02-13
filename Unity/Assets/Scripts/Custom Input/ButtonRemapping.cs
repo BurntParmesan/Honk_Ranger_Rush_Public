@@ -58,10 +58,6 @@ public class ButtonRemapping : MonoBehaviour
         tempInputAction = inputActions.FindAction("SlotA");
         actionList.Add(tempInputAction);
 
-        //SlotB
-        tempInputAction = inputActions.FindAction("SlotB");
-        actionList.Add(tempInputAction);
-
         //Interact
         tempInputAction = inputActions.FindAction("Interact");
         actionList.Add(tempInputAction);

@@ -10,7 +10,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using static HonkSceneTools.HonkScenes;
 using SavingInterfaces;
+using UnityEngine.Rendering.Universal;
 using System;
+
 
 // File Created: 12/09/2025
 // Author: Daniel Azevedo
@@ -187,12 +189,16 @@ using System;
 
 // Ver 1.0.9: 01/02/2026: Daniel Azevedo
 // +Added bool for camera animation
+// +Added shadow swapping settings
 
 // Ver 0.1.10: 03/02/2026: Felix Turgeon
 // +made available biome list public
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+
+// Ver 0.1.12: 12/02/2026: Daniel Azevedo
+// -Removed mentions of different classes
 public enum EGameState
 {
     None,
@@ -207,8 +213,10 @@ public class GameManager : MonoBehaviour, ISavable
 {
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
+
+    public GraphicsManager graphicsManager { get; private set; }
+
     public PlayerDefinition playerDefinition;
-    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -253,6 +261,9 @@ public class GameManager : MonoBehaviour, ISavable
     public DifficultyManager DifficultyManager { get; private set; }
     public List<DifficultyDefinitionScriptableObject> Difficulties;
 
+    //Visual Effects
+    public UniversalRenderPipelineAsset universalRenderPipelineAsset;
+
     //Pausing and unpausing
     //anything should be allowed to access this, but only the manager should modify it
     public bool isPaused { get; private set; }
@@ -288,17 +299,20 @@ public class GameManager : MonoBehaviour, ISavable
                 DifficultyManager.SelectDifficulty(Difficulties.Any(x => x.DifficultyName == "Standard") ? Difficulties.Where(x => x.DifficultyName == "Standard").First() : Difficulties.First());
             }
         }
+        //Get Managers
+        audioManager = GetComponent<AudioManager>();
+        graphicsManager = GetComponent<GraphicsManager>();
 
+        //Set Settings
         gameSettings.SetBrightness(gameSettings.Brightness);
-
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
         //shouldn't be paused, but you never know
         UnpauseGame();
 
-
         //Reset Tutorials
 
-
         audioManager = GetComponent<AudioManager>();
+
         //Create the loading screen if it doesn't exist
         if (LoadingScreen == null)
         {
@@ -323,12 +337,6 @@ public class GameManager : MonoBehaviour, ISavable
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
-                if (currentPlayerClass == null)
-                {
-                    Debug.LogError("Cannot load into game Scene—currentPlayerClass is null. Please set a default class scriptable object in the Game Manager's inspector");
-                    return;
-                }
 
                 loadOverworldOnSceneLoaded = true;
 
@@ -439,6 +447,9 @@ public class GameManager : MonoBehaviour, ISavable
         {
             LSController.LoadingComplete();
         }
+
+        graphicsManager.InitializeShadows();
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
@@ -527,13 +538,7 @@ public class GameManager : MonoBehaviour, ISavable
             return;
         }
 
-        if (!currentPlayerClass)
-        {
-            Debug.LogError("Failed to Reset Player Instance! currentPlayerClass was null");
-            return;
-        }
-
-        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
     }
 
     //////////////////////////////////////////////////////////
@@ -555,13 +560,14 @@ public class GameManager : MonoBehaviour, ISavable
         Display.main.SetRenderingResolution(((int)gameSettings.DisplayResolution.x), ((int)gameSettings.DisplayResolution.y));
         Screen.SetResolution((int)gameSettings.DisplayResolution.x, (int)gameSettings.DisplayResolution.y, gameSettings.DisplayModeBool());
         gameSettings.SetBrightness(gameSettings.Brightness);
+        gameSettings.SetShadowsSettings(gameSettings.LightShadows);
 
         //Set the volume for things
         audioManager.volumeMaster = gameSettings.VolumeMaster;
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-
+        
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
@@ -730,14 +736,12 @@ public class GameManager : MonoBehaviour, ISavable
         {
             if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
             {
-                currentPlayerClass = l_currentPlayerClass;
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
             }
             else
             {
                 Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
-
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
             }
         }
         playerInstance.LoadAllData();

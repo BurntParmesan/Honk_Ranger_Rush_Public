@@ -31,6 +31,8 @@
 // +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
 // +Now inherits from IdentifiableScriptableObject
 
+// Ver 0.0.9: 10/02/2026: Daniel Azevedo
+// +Removed the player class implementention, to be deleted soon if not needed
 using Newtonsoft.Json;
 using StatList;
 using System;
@@ -39,24 +41,20 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
 public class PlayerClassDefinition : IdentifiableScriptableObject
 {
-    [Header("Class Configuration")]
-    public string className;
-    public PlayerClassType classType;
-    public Sprite ClassAbilitySprite;
-    public WeaponDefinition StartingWeapon;
-    public GameObject ClassObjectPrefab;
-    public Material baseMaterial;
-    public Material classMaterial;
-    public Material skinMaterial;
+    //[Header("Class Configuration")]
+    //public string className;
+    //public Sprite ClassAbilitySprite;
+    //public WeaponDefinition StartingWeapon;
+    //public GameObject ClassObjectPrefab;
 
-    [Header("Stat Boosts")]
-    public int healthBoost;
-    public int attackBoost;
-    public int staminaBoost;
-    public int healthRegenRateBoost;
-    public int staminaRegenRateBoost;
-    public int attackSpeedBoost;
-    public int criticalHitChance;
-    public int movementSpeedBoost;
-    public int defenceBoost;
+    //[Header("Stat Boosts")]
+    //public int healthBoost;
+    //public int attackBoost;
+    //public int staminaBoost;
+    //public int healthRegenRateBoost;
+    //public int staminaRegenRateBoost;
+    //public int attackSpeedBoost;
+    //public int criticalHitChance;
+    //public int movementSpeedBoost;
+    //public int defenceBoost;
 }
