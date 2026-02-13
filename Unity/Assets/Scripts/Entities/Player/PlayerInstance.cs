@@ -99,6 +99,9 @@
 // Ver 0.1.15: 04/02/2026: Filipe Botelho
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
+//
+// Ver 0.1.16: 12/02/2026: Daniel Azevedo
+// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
 
 using UnityEngine;
 using System;
@@ -110,6 +113,7 @@ using StatList;
 public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
+    public bool hasBeenInitialized = false;
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;

@@ -509,6 +509,7 @@ public class PlayerObject : HonkObject
         }
 
         PlayerObject.playerObjectInstance = this;
+        honkEntity.hasBeenInitialized = true;
     }
 
     ///////////////////////////////////////////////////////

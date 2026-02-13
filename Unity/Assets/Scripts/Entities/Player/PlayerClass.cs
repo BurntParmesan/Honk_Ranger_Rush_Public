@@ -117,8 +117,12 @@ public class PlayerClass
 
     public void Init(PlayerInstance myPlayer)
     {
-        player = myPlayer;
-        player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+        player = myPlayer;        
+        dashIgnoreMask = LayerMask.GetMask("Obstruct");
+
+        //If game is just starting give player starting weapon
+        if (!player.hasBeenInitialized)
+            player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
     }
 
     public void Update()
