@@ -75,6 +75,9 @@
 // Ver 1.1.3: 04/02/2026: Filipe Botelho
 // - removed vfx for ground item, it's handdled in GroundItem
 // + switched GameObject to ItemObject for droppedObject and call Init
+//
+// Ver 1.1.4: 13/02/2026: Michael Vogl
+// + Changed method of casting for WeaponObjects from brackets to As
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -205,7 +208,7 @@ public class InventorySlot
 
             if (itemInstance.itemType == EItemType.Weapon)
             {
-                WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
+                WeaponInstance equippedWeapon = itemInstance as WeaponInstance;
                 equippedWeapon.weaponHolder = myHand.honkEntity;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)

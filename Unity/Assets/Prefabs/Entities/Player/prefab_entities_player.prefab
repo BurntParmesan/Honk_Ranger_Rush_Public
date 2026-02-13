@@ -440,6 +440,7 @@ GameObject:
   - component: {fileID: 2307400205440094289}
   - component: {fileID: 8103724373332472580}
   - component: {fileID: 8051133014528157594}
+  - component: {fileID: -5254544897902007439}
   m_Layer: 12
   m_Name: prefab_entities_player
   m_TagString: Player
@@ -804,6 +805,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-5254544897902007439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5210014877443932760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f2a21e75a305449a04fae0b5a1aa7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  items:
+  - {fileID: 11400000, guid: 1ba6f6c331b5b794abef87d54e738ec4, type: 2}
+  - {fileID: 11400000, guid: eea62090cf25562418319eb9a4d6be5b, type: 2}
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0
