@@ -4,8 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading;
 using TMPro;
 using Unity.AppUI.UI;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -65,6 +68,10 @@ using Random = UnityEngine.Random;
 // Ver. 1.1.2: 09/02/2026: Samuel Hogan
 // + Changed CheckForbinddenZone() from float to void
 //
+// + Changed float variables in for loop in ProceduralLevelTerrainGenerator() to ints
+// + Changed SProceduralData and SEnviromentTerrainData structs from private to public
+// + Changed LoadTerrainTextures, PlaceBuildingAsset, LoadTerrainAssests, and SpawnBoundaryShrubbery funcitons changed from private to public
+// + Changed all instances of LoadTerrainAssests to LoadTerrainAssets
 //
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
@@ -119,13 +126,13 @@ public struct STerrainLayerData
 
 public class TerrainGenerator : MonoBehaviour
 {
-    struct SEnviromentTerrainData
+    public struct SEnviromentTerrainData
     {
         public TreeInstance treeInstance;
         public float radius;
         public int probabilityWeight;
     }
-    struct SProceduralData
+    public struct SProceduralData
     {
         public float x;
         public float y;
@@ -180,6 +187,7 @@ public class TerrainGenerator : MonoBehaviour
     public float yTerrainPOS = -1.42f;
     public bool initialTerrainLoaded = false;
 
+    public int terrainThreadCount = 4;
 
     public Terrain Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
@@ -474,24 +482,153 @@ public class TerrainGenerator : MonoBehaviour
         // pass the data to the threads
         // wait for all the threads to complete
 
+        List<TerrainGenerationThread.STerrainGenerationThread> terrainThreads = new List<TerrainGenerationThread.STerrainGenerationThread>();
 
+        List<JobHandle> jobHandles = new List<JobHandle>();
 
-        for (float y = 0; y < terrainData.alphamapHeight; y++) // TEMP NOTE: this is the main slowener
+        int portion = terrainData.alphamapHeight / terrainThreadCount;
+        int bufferSpace = 0;
+
+        if (portion * terrainThreadCount != terrainData.alphamapHeight)
         {
-            for (float x = 0; x < terrainData.alphamapWidth; x++)
+            for (int i = 0; i < terrainData.alphamapHeight - (portion * terrainThreadCount); i++)
             {
-                proceduralData.x = x;
-                proceduralData.y = y;
-                LoadTerrainTextures(ref splatmapData, proceduralData);
-                if (proceduralData.x < mapResolution && proceduralData.y < mapResolution)
-                {
-                    PlaceBuildingAsset(proceduralData);
-                    LoadTerrainAssests(ref treeInstanceList, proceduralData);
-                    SpawnBoundaryShrubbery(proceduralData);
-                }
-
+                bufferSpace++;
             }
         }
+
+        for (int i = 0; i < terrainThreadCount; i++)
+        {
+
+            //NativeReference<TerrainGenerator> terrainGenerator = new NativeReference<TerrainGenerator>(this, Allocator.TempJob);
+
+            NativeArray<TreeInstance> trees = new NativeArray<TreeInstance>(treeInstanceList.ToArray(), Allocator.TempJob);
+
+            NativeReference<SProceduralData> procData = new NativeReference<SProceduralData>(proceduralData, Allocator.TempJob);
+
+            if(i + 1 == terrainThreadCount)
+            {
+                var thread = new TerrainGenerationThread.STerrainGenerationThread()
+                {
+                    xStart = 0,
+                    yStart = (portion * i) + 1,
+
+                    xStop = terrainData.alphamapWidth,
+                    yStop = (portion * (i + 1)) + bufferSpace,
+
+                    splatmapData = splatmapData,
+
+                    mapResolution = mapResolution,
+
+                    treeInstanceList = trees,
+
+                    proceduralData = proceduralData,
+
+                    //terrainGenerator = terrainGenerator
+
+                }.Schedule();
+
+                //terrainThreads.Add();
+
+                //terrainThreads[i].Schedule();
+
+                jobHandles.Add(thread);
+                
+                //, , , , , , ref , , ));
+                //terrainThreads[i].Init(0, (portion * i) + 1, terrainData.alphamapWidth, (portion * (i + 1)) + bufferSpace, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+            }
+            else
+            {
+
+                var thread = new TerrainGenerationThread.STerrainGenerationThread()
+                {
+                    xStart = 0,
+                    yStart = (portion * i) + 1,
+
+                    xStop = terrainData.alphamapWidth,
+                    yStop = (portion * (i + 1)) + 1,
+
+                    splatmapData = splatmapData,
+
+                    mapResolution = mapResolution,
+
+                    treeInstanceList = trees,
+
+                    proceduralData = proceduralData,
+
+                    //terrainGenerator = terrainGenerator
+
+                }.Schedule();
+
+                jobHandles.Add(thread);
+
+
+                //terrainThreads.Add(new TerrainGenerationThread.STerrainGenerationThread(0, , , , ref , , ref , , this);
+                //terrainThreads[i].Init(0, (portion * i) + 1, terrainData.alphamapWidth, (portion * (i + 1)) + 1, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+            }
+
+            //if(terrainThreads[i].Run() == false)
+            //{
+            //    Debug.LogError("RUN DID NOT WORK, RUN FOR YOUR LIVES (TODO: remove this)");
+            //}
+        }
+
+        for(int i = 0; i < jobHandles.Count; i++)
+        {
+            jobHandles[i].Complete();
+        }
+
+
+        //TerrainGenerationThread thread1 = new TerrainGenerationThread();
+        //TerrainGenerationThread thread2 = new TerrainGenerationThread();
+        //TerrainGenerationThread thread3 = new TerrainGenerationThread();
+        //TerrainGenerationThread thread4 = new TerrainGenerationThread();
+
+        //int threadCount = 4;
+
+
+
+
+
+
+        //thread1.Init(0, 0, terrainData.alphamapWidth, portion + 1, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+        //thread2.Init(0, portion + 1, terrainData.alphamapWidth, (portion * 2) + 1, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+        //thread3.Init(0, (portion * 2) + 1, terrainData.alphamapWidth, portion * 3 + 1, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+        //thread4.Init(0, (portion * 3) + 1, terrainData.alphamapWidth, (portion * 4) + bufferSpace, ref splatmapData, mapResolution, ref treeInstanceList, proceduralData, this);
+
+        //if(thread1.Run() == false)
+        //{
+        //    Debug.LogError("RUN DID NOT WORK, RUN FOR YOUR LIVES (TODO: remove this)");
+        //}
+        //if (thread2.Run() == false)
+        //{
+        //    Debug.LogError("RUN DID NOT WORK, RUN FOR YOUR LIVES (TODO: remove this)");
+        //}
+        //if (thread3.Run() == false)
+        //{
+        //    Debug.LogError("RUN DID NOT WORK, RUN FOR YOUR LIVES (TODO: remove this)");
+        //}
+        //if (thread4.Run() == false)
+        //{
+        //    Debug.LogError("RUN DID NOT WORK, RUN FOR YOUR LIVES (TODO: remove this)");
+        //}
+
+        //for (int y = 0; y < terrainData.alphamapHeight; y++) // TEMP NOTE: this is the main slowener
+        //{
+        //    for (int x = 0; x < terrainData.alphamapWidth; x++)
+        //    {
+        //        proceduralData.x = x;
+        //        proceduralData.y = y;
+        //        LoadTerrainTextures(ref splatmapData, proceduralData);
+        //        if (proceduralData.x < mapResolution && proceduralData.y < mapResolution)
+        //        {
+        //            PlaceBuildingAsset(proceduralData);
+        //            LoadTerrainAssests(ref treeInstanceList, proceduralData);
+        //            SpawnBoundaryShrubbery(proceduralData);
+        //        }
+
+        //    }
+        //}
 
         terrainData.SetTreeInstances(treeInstanceList.ToArray(), true);
         CreateCriticalPathRoad(ref splatmapData, proceduralData);
@@ -659,7 +796,7 @@ public class TerrainGenerator : MonoBehaviour
         terrainData.SetAlphamaps(0, 0, splatmapData);
         currentTerrain.Flush();
     }
-    void LoadTerrainTextures(ref float[,,] splatmapData, SProceduralData proceduralData)
+    public void LoadTerrainTextures(ref float[,,] splatmapData, SProceduralData proceduralData/*, GameObject owner = null*/)
     {
         //TODO loop threw each layer and blend textutres: example l1=0.1f l2=0.8f l3=0.1f
         //paint terrain 
@@ -709,7 +846,7 @@ public class TerrainGenerator : MonoBehaviour
         }
 
     }
-    void LoadTerrainAssests(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
+    public void LoadTerrainAssets(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
     {
         bool spawnEnviromentAsset = (Random.Range(0, 1000) <= enviromentDensity);
         bool spawnDecoProp = (Random.Range(0, 1000) <= decorativePropsDensity);
@@ -863,7 +1000,15 @@ public class TerrainGenerator : MonoBehaviour
             //proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius); not needed i think ...
         }
     }
-    private void SpawnBoundaryShrubbery(SProceduralData proceduralData)
+    public void LoadTerrainAssets(ref NativeArray<TreeInstance> treeInstanceList, SProceduralData proceduralData)
+    {
+        List<TreeInstance> list = treeInstanceList.ToList();
+
+        LoadTerrainAssets(ref list, proceduralData);
+
+        treeInstanceList = new NativeArray<TreeInstance>(treeInstanceList.ToArray(), Allocator.TempJob);
+    }
+    public void SpawnBoundaryShrubbery(SProceduralData proceduralData)
     {
         bool inTheZone = false;
         bool inTheRadius = false;
@@ -1127,7 +1272,7 @@ public class TerrainGenerator : MonoBehaviour
             bg.SetActive(false);
         }
     }
-    void PlaceBuildingAsset(SProceduralData proceduralData)
+    public void PlaceBuildingAsset(SProceduralData proceduralData)
     {
         if (boundaryBuildingDataList == null || boundaryBuildingDataList.Count <= 0)
         {
