@@ -66,8 +66,6 @@ public class HonkEventManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
-
         // EVENT BASE INIT CALL
         testEvent.InitHonkEvent(HonkEventType.GameEvent, "TEST");
         enemyKilledEvent.InitHonkEvent(HonkEventType.EnemyEvent, "DeathTest");
@@ -75,9 +73,7 @@ public class HonkEventManager : MonoBehaviour
         
         // LISTENERS
         testEvent.AddListener(Test);
-        //enemyKilledEvent.AddListener(EnemyKilledEvent);
-
-
+        enemyKilledEvent.AddListener(EnemyKilledEvent);
 
         playerObj = GameManager.Instance.GetPlayer;
         playerInst = GameManager.Instance.PlayerInstance;
@@ -90,6 +86,7 @@ public class HonkEventManager : MonoBehaviour
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);
         Debug.Log("Object is " + entity);
+        
     }
 
     void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
@@ -99,6 +96,7 @@ public class HonkEventManager : MonoBehaviour
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);
         Debug.Log("Object is " + entity);
+        GameManager.Instance.PlayerInstance.taskList.OnEnemyKilled(type, name, obj, entity);
     }
 
     // Update is called once per frame
@@ -141,6 +139,7 @@ public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, HonkEntit
     {
         message = newMessage;
     }
+    
 }
 
 // Derived class

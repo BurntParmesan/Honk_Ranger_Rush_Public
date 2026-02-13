@@ -176,7 +176,7 @@
                                 </ui:Label>
                                 <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText">
                                     <Bindings>
-                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="EveryUpdate" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>

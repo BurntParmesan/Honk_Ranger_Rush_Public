@@ -131,7 +131,7 @@ public class TaskList : MonoBehaviour
         // TODO: time trial logic
     }
 
-    void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
         //todo: go through tasks, check enemy against task quota targets
         
