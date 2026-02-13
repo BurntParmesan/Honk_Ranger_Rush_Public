@@ -100,10 +100,10 @@ using Newtonsoft.Json;
 // +Minor changes to merge into dev
 //
 // Ver  0.21: 29/01/2026: Filipe Botelho
-// +Added override of animator and play weapon animation based on the state of the weapon
+// + Added override of animator and play weapon animation based on the state of the weapon
 //
-// Ver  0.22: 08/02/2026: Filipe Botelho
-// +Added a check in OnDirectAttack for objects with a IHealth interface
+// Ver. 0.22: 03/02/2026: Filipe Botelho
+// + added itemRarity to Data()
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -245,6 +245,7 @@ public class WeaponInstance : ItemInstance
             myDefinition = this.myDefinition,
             itemDurability = this.itemDurability,
             itemType = (EItemType)this.itemType,
+            itemRarity = this.itemRarity,
             weaponState = this.weaponState,
             DamageData = this.DamageData,
             weaponHolder = this.weaponHolder,
@@ -392,14 +393,7 @@ public class WeaponInstance : ItemInstance
 
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
-            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
-            {
-                honkObject.honkEntity.ReceiveAttack(DamageData);
-            }
-            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
-            {
-                damageObject.ReceiveAttack(DamageData);
-            }  
+            hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
         }
     }
 

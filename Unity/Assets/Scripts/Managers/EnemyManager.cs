@@ -56,6 +56,8 @@
 //
 // Ver 0.17: 12/02/26: Filipe Botelho
 // + added function SpawnEnemy to spawn a single enemy
+// Ver 0.18: 05/02/26: Filipe Botelho
+// + added AdjustEnemyLevel, Progression Manager levels up enemies
 
 
 
@@ -144,6 +146,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
+        
         ApplyDifficultyModifiers();
         switch (nodeType)
         {
@@ -165,7 +168,7 @@ public class EnemyManager : MonoBehaviour
                     break;
                 }
         }
-
+        AdjustEnemyLevel();
         Debug.Log("Enemies Spawned");
     }
 
@@ -298,5 +301,16 @@ public class EnemyManager : MonoBehaviour
         tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyDefinition));
         enemies.Add(tempGO);
         return tempGO;
+    }
+
+    void AdjustEnemyLevel()
+    {
+        foreach (var enemy in enemies)
+        {
+            if (enemy.TryGetComponent<EnemyObject>(out EnemyObject enemyObj))
+            {
+                ProgressionManager.Instance.LevelUpEnemy(enemyObj.honkEntity);
+            }
+        }
     }
 }

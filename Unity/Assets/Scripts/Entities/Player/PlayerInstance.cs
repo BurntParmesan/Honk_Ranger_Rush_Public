@@ -95,10 +95,16 @@
 //
 // Ver 0.1.14: 02/02/2026: Felix Turgeon
 // +added call to give player a health and  stamina consumable at creation
+//
+// Ver 0.1.15: 04/02/2026: Filipe Botelho
+// +added ReceiveXP to handle player level and xp
+// +added call to reset progression when the player dies
+
 using UnityEngine;
 using System;
 using SavingInterfaces;
 using System.Resources;
+using StatList;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -128,12 +134,11 @@ public class PlayerInstance : HonkInstance, ISavable
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
-            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
-            ApplyDifficultyModifiers();
+        ApplyDifficultyModifiers();
     }
 
 
@@ -171,6 +176,7 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            ProgressionManager.Instance.ResetProgression();
         }
     }
 
@@ -186,7 +192,7 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
+        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
         entityStats.health = entityStats.healthMax;
         entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
         entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
@@ -202,22 +208,12 @@ public class PlayerInstance : HonkInstance, ISavable
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
-        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
     }
 
     public void LoadAllData()
     {
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
-        {
-            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
-        }
-        else
-        {
-            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
-            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
-        }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
         {
             entityStats = mystats;
@@ -247,5 +243,24 @@ public class PlayerInstance : HonkInstance, ISavable
             inventory = new Inventory();
         }
 
+    }
+    public void ReceiveXP(int amount)
+    {
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax!=0)
+        {
+            //TODO this needs testing can't brain rn :(
+            do
+            {
+                amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
+                entityStats.experiencePoints = 0;
+                LevelUp();   
+            } while (amount >= entityStats.experiencePointsMax);
+            entityStats.experiencePoints = amount;
+        }
+        else
+        {
+            entityStats.experiencePoints += amount;
+        }
+        //TODO update UI XP bar
     }
 }

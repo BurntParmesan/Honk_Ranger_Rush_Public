@@ -25,11 +25,14 @@
 // Ver 0.0.7: 02/02/2026: Thomas Rozon
 // + Added Die method
 
-// Ver 0.0.8: 02/02/2026: Thomas Rozon
-// + Added Die method
+// Ver 0.0.8: 02/05/2026: Filipe Botelho
+// +added LevelUp()
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
+using StatList;
+using UnityEditor;
 
 public class EnemyInstance : HonkInstance
 {
@@ -133,5 +136,14 @@ public class EnemyInstance : HonkInstance
         entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "StaminaRegenRate"));
         AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncreaseRate");
         AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecreaseRate");
+    }
+    public override void LevelUp(int amount = 1)
+    {
+        base.LevelUp(amount);
+        
+        for (int i=0;i<amount ;i++)
+        {
+            entityStats.experiencePoints *= 2; //increase the amount of XP the enemy gives
+        }
     }
 }

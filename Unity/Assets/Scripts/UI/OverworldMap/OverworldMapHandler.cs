@@ -92,7 +92,7 @@ using Random = UnityEngine.Random;
 // 27/01/26: Felix Turgeon
 // + updated enableConnectedNodes() to handle a case where the player isn't on the map yet (eg switching biomes, then reloading the game)
 // + Added checks to ensure floorNodesList isn't accessed with a negative goose wall value
-
+//
 // SMapNode
 // Used in SFloor to dictate what type of node should spawn and it's probability
 [System.Serializable]
@@ -172,7 +172,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     VisualElement nodeArea;         //the area where the nodes and lines will spawn
     VisualElement gooseLine;        //the goose line that moves acros the map
     Button playerLocationNode;      //Track the players current node
-    
+
     [SerializeField] public LevelGenerator levelGeneratorPrefab;
     [Header("Biome Settings")]
     [SerializeField] public List<SMapData> mapData = new List<SMapData>();
@@ -216,11 +216,11 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     {
         if (Instance != null && Instance == this)
         {
-          Instance = null;
-        }    
+            Instance = null;
+        }
     }
     //initialize overworld map
-    public void Init(EBiome biome,bool skipGeneration = false)
+    public void Init(EBiome biome, bool skipGeneration = false)
     {
         OverworldMapScriptableObject data = SelectOverworldMapScriptableObject(biome);
         if (data == null)
@@ -229,7 +229,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             return;
         }
         floorData = data.floorData;
-        if(!DEBUG_OPEN_MAP)
+        if (!DEBUG_OPEN_MAP)
             ApplyDifficultyModifiers();
         currentBiome = data.biome;
         paperImageTint = data.imageTint;
@@ -304,9 +304,9 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         return null;
     }
     //called to generate a new level using the current node type set in the OnNodeClickHandler
-    public void StartNewLevel(ENodeType forceLoadNodeType= ENodeType.MAX)
+    public void StartNewLevel(ENodeType forceLoadNodeType = ENodeType.MAX)
     {
-        if(forceLoadNodeType!=ENodeType.MAX)
+        if (forceLoadNodeType != ENodeType.MAX)
             currentNodeType = forceLoadNodeType;
         GenerateNewLevel(currentNodeType);
         mainScreenArea.RemoveFromClassList("FadeOut");
@@ -379,10 +379,10 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     void GenerateFloorAreas()
     {
         List<VisualElement> floorList = new List<VisualElement>();
-        for (int i = 0; i<floorData.Count; i++)
+        for (int i = 0; i < floorData.Count; i++)
         {
             VisualElement floor = new VisualElement();
-            floor.name = "Floor"+i;
+            floor.name = "Floor" + i;
             floor.style.flexDirection = FlexDirection.Column;
             floor.style.justifyContent = Justify.SpaceAround;
             nodeArea.Add(floor);
@@ -395,7 +395,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         int floorNumb = 0;
         foreach (var floor in floorData)
         {
-            for (int i = 0; i<floor.numberOfNodesOnThisFloor; i++)
+            for (int i = 0; i < floor.numberOfNodesOnThisFloor; i++)
             {
                 //Find node type to use based on Probability Weight
                 int totalNodeWeights = 0;
@@ -427,7 +427,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
                     StartPulseEffect();
                 }
             }
-            firstFloor=false;
+            firstFloor = false;
             floorNumb++;
         }
     }
@@ -437,7 +437,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         Button button = new Button();
         button.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(button, nodeType));
         button.SetEnabled(false);
-        button.name=nodeType.ToString();
+        button.name = nodeType.ToString();
         if (nodeType == ENodeType.Boss)
         {
             button.iconImage = currentBossNodeIcon.texture;
@@ -454,7 +454,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             }
         }
 
-        button.style.backgroundColor = new Color(0 , 0, 0, 0);
+        button.style.backgroundColor = new Color(0, 0, 0, 0);
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
@@ -462,9 +462,9 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         button.style.flexGrow = 1;
         button.style.position = new StyleEnum<Position>(Position.Relative);
         button.pickingMode = PickingMode.Position;
-        
-        nodeArea.Q<VisualElement>("Floor"+ floorNumber).Add(button);
-        
+
+        nodeArea.Q<VisualElement>("Floor" + floorNumber).Add(button);
+
         return button;
     }
     //move nodes around the map within the floor area to make it less grid like
@@ -513,7 +513,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             }
         }
         //always connect second last floor to last floor (boss)
-        if (!(floorNodesList.Count-2<0))
+        if (!(floorNodesList.Count - 2 < 0))
             foreach (var node in floorNodesList[floorNodesList.Count - 2])
             {
                 CustomLineElement cle = new CustomLineElement(5, Color.black, node.worldBound.center, floorNodesList[floorNodesList.Count - 1][0].worldBound.center);
@@ -659,7 +659,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
 
                 node.Add(RangerHatSetup());
                 node.iconImage = noded.nodeIcon.texture;
-                rangerActive= true;
+                rangerActive = true;
                 playerLocationNode = node;
                 node.name = ENodeType.Ranger.ToString();
                 break;
@@ -683,7 +683,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             //}
             MoveGooseLine(false);
         }
-        if(!DEBUG_OPEN_MAP)
+        if (!DEBUG_OPEN_MAP)
             HideMap();
         //load level
         StartCoroutine(LoadLevel(nodeType));
@@ -730,7 +730,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     //reset map to default
     void ResetMap()
     {
-        if (floorNodesList!=null)
+        if (floorNodesList != null)
             floorNodesList.Clear();
         if (nodeArea != null)
             nodeArea.Clear();
@@ -792,20 +792,21 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     void ApplyDifficultyModifiers()
     {
         //check every node in every floor for rest or elite nodes, and apply the difficulty modifier
-        foreach(SFloor f in floorData)
+        foreach (SFloor f in floorData)
         {
-            for(int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
+            for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
             {
                 SMapNode nodeType = f.nodeTypesForThisFloor[i];
-                if(nodeType.nodeType != ENodeType.Rest && nodeType.nodeType != ENodeType.EliteCombat)
+                if (nodeType.nodeType != ENodeType.Rest && nodeType.nodeType != ENodeType.EliteCombat)
                 {
                     continue;
                 }
                 int newProbability = nodeType.nodeProbabilityWeight;
-                if(nodeType.nodeType == ENodeType.Rest)
+                if (nodeType.nodeType == ENodeType.Rest)
                 {
                     newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "RestLevelFrequency"));
-                }else if(nodeType.nodeType == ENodeType.EliteCombat)
+                }
+                else if (nodeType.nodeType == ENodeType.EliteCombat)
                 {
                     newProbability = (int)(((float)nodeType.nodeProbabilityWeight) * GameManager.Instance.DifficultyManager.GetValue<float>("OverworldDifficultySettings", "EliteLevelFrequency"));
                 }
@@ -817,7 +818,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
 
             //if the total weights dont make it to 100, add to standard combat
             //if the total goes over 100, remove it from the ones we just modified
-            if(gap > 0)
+            if (gap > 0)
             {
                 for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
                 {
@@ -828,15 +829,16 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
                         f.nodeTypesForThisFloor[i] = nodeType;
                     }
                 }
-            }else if (gap < 0)
+            }
+            else if (gap < 0)
             {
                 //TODO: FIX THIS, IT DOESNT DO WHAT i THINK IT DOES
                 for (int i = 0; i < f.nodeTypesForThisFloor.Count; i++)
                 {
                     SMapNode nodeType = f.nodeTypesForThisFloor[i];
-                    
-                        nodeType.nodeProbabilityWeight += gap / f.nodeTypesForThisFloor.Count;
-                        f.nodeTypesForThisFloor[i] = nodeType;
+
+                    nodeType.nodeProbabilityWeight += gap / f.nodeTypesForThisFloor.Count;
+                    f.nodeTypesForThisFloor[i] = nodeType;
                 }
             }
         }
@@ -845,23 +847,7 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
     {
         Button button = new Button();
         button.style.backgroundColor = new Color(0, 0, 0, 0);
-        switch (GameManager.Instance.currentPlayerClass.classType.type)
-        {
-            case StatList.PlayerClassType.EPlayerClassType.Dash:
-                button.AddToClassList("DashClass");
-                break;
-            case StatList.PlayerClassType.EPlayerClassType.Shield:
-                button.AddToClassList("ShieldClass");
-                break;
-            case StatList.PlayerClassType.EPlayerClassType.Stealth:
-                button.AddToClassList("StealthClass");
-                break;
-            case StatList.PlayerClassType.EPlayerClassType.Parry:
-                button.AddToClassList("ParryClass");
-                break;
-            default:
-                break;
-        }
+        button.AddToClassList("DashClass");
         button.style.borderLeftWidth = 0;
         button.style.borderRightWidth = 0;
         button.style.borderTopWidth = 0;
@@ -880,23 +866,24 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
 
         List<SavableFloorNode> savableFloors = new();
         Dictionary<Button, SavableFloorNode> AllButtonIDs = new();
-        floorNodesList.ToList().ForEach(x => x.Value.ForEach(y => {
+        floorNodesList.ToList().ForEach(x => x.Value.ForEach(y =>
+        {
             var node = new SavableFloorNode() { ID = System.Guid.NewGuid().ToString(), floor = x.Key, type = (ENodeType)Enum.Parse(typeof(ENodeType), y.name), closed = closedNodes.Contains(y) };
             savableFloors.Add(node);
             AllButtonIDs.Add(y, node);
-            }));
+        }));
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "FloorNodesList", savableFloors);
 
         List<SavableNodeConnection> savableNodeConnections = new();
-        foreach(var conn in connectedNodesList)
+        foreach (var conn in connectedNodesList)
         {
-            var b1 =AllButtonIDs[conn.connectedNode1];
-            var b2 =AllButtonIDs[conn.connectedNode2];
+            var b1 = AllButtonIDs[conn.connectedNode1];
+            var b2 = AllButtonIDs[conn.connectedNode2];
 
             savableNodeConnections.Add(new SavableNodeConnection() { FromID = b1.ID, ToID = b2.ID });
         }
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savableNodeConnections);
-        if(playerLocationNode != null && AllButtonIDs.ContainsKey(playerLocationNode))
+        if (playerLocationNode != null && AllButtonIDs.ContainsKey(playerLocationNode))
         {
             SaveManager.Instance.TrySaveData("SaveData.LevelData", "playerLocationNode", AllButtonIDs[playerLocationNode].ID);
         }
@@ -918,10 +905,11 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         currentNodeType = l_currentNodeType;
 
         Dictionary<SavableFloorNode, Button> AllButtons = new();
-        foreach (SavableFloorNode node in l_FloorNodesList) {
+        foreach (SavableFloorNode node in l_FloorNodesList)
+        {
             Button b = GenerateNodeButton(node.floor, node.type);
             AllButtons.Add(node, b);
-            AddOrUpdateFloorNodeList(floorNodesList, node.floor,b);
+            AddOrUpdateFloorNodeList(floorNodesList, node.floor, b);
         }
 
         foreach (var button in AllButtons)
@@ -939,11 +927,11 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
         //build connections
         foreach (SavableNodeConnection conn in l_savableNodeConnections)
         {
-            KeyValuePair<SavableFloorNode,Button> b1 = AllButtons.Where(x=> x.Key.ID ==conn.FromID).First();
-            KeyValuePair<SavableFloorNode,Button> b2 = AllButtons.Where(x=> x.Key.ID ==conn.ToID).First();
-            if(b1.Value != null && b2.Value != null)
+            KeyValuePair<SavableFloorNode, Button> b1 = AllButtons.Where(x => x.Key.ID == conn.FromID).First();
+            KeyValuePair<SavableFloorNode, Button> b2 = AllButtons.Where(x => x.Key.ID == conn.ToID).First();
+            if (b1.Value != null && b2.Value != null)
             {
-                CustomLineElement cle = new CustomLineElement(5, Color.black,b1.Value.worldBound.center, b2.Value.worldBound.center);
+                CustomLineElement cle = new CustomLineElement(5, Color.black, b1.Value.worldBound.center, b2.Value.worldBound.center);
                 connectedNodesList.Add(ConnectNodes(b1.Value, b2.Value, cle));
             }
         }
@@ -979,9 +967,9 @@ public class OverworldMapHandler : MonoBehaviour, ISavable
             playerLocationNode = floorNodesList.First().Value.First();
         }
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseArmyCurrentFloor", out int l_gooseArmyCurrentFloor);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseLineMovementDelay",out int l_gooseLineMovementDelay);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseLineMovementDelay", out int l_gooseLineMovementDelay);
 
-        while(gooseArmyCurrentFloor < l_gooseArmyCurrentFloor)
+        while (gooseArmyCurrentFloor < l_gooseArmyCurrentFloor)
         {
             MoveGooseLine(false);
         }
