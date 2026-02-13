@@ -53,6 +53,9 @@
 //
 // Ver 0.16: 23/01/26: Thomas Rozon
 // + Made this a singleton
+//
+// Ver 0.17: 12/02/26: Filipe Botelho
+// + added function SpawnEnemy to spawn a single enemy
 
 
 
@@ -288,5 +291,12 @@ public class EnemyManager : MonoBehaviour
             enemyData.enemyMinCoveragePercentage = (uint)(((float)enemyData.enemyMinCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
             enemyData.enemyMaxCoveragePercentage = (uint)(((float)enemyData.enemyMaxCoveragePercentage) * GameManager.Instance.DifficultyManager.GetValue<float>("LevelGenerationDifficultySettings", "EnemiesPerLevel"));
         }
+    }
+    public GameObject SpawnEnemy(GameObject enemyPrefab, EnemyDefinition enemyDefinition, Vector3 pos, Quaternion rot)
+    {
+        GameObject tempGO = Instantiate(enemyPrefab, pos, rot, transform);
+        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyDefinition));
+        enemies.Add(tempGO);
+        return tempGO;
     }
 }
