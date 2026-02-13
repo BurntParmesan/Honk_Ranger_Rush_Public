@@ -59,18 +59,16 @@ public class GroundItem : MonoBehaviour
     {
         if (TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
         {
-            if (TryGetComponent<ItemObject>(out ItemObject itemobject))
+            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
             {
-                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                visualEffect.SendEvent("OnStart");
+                if (forcedAura)
                 {
-                    visualEffect.SendEvent("OnStart");
-
-                   
-                    if (forcedAura)
-                    {
-                        visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));
-                    }
-                    else
+                    visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));
+                }
+                else
+                {
+                    if (TryGetComponent<ItemObject>(out ItemObject itemobject))
                     {
                         List<int> rgbColorVals = new List<int>();
                         //parse enum to a rgb color val
@@ -81,9 +79,12 @@ public class GroundItem : MonoBehaviour
                         }
                         visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
                     }
-                    
-                    return true;
+                    else
+                    {
+                        visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));//default
+                    }
                 }
+                return true;
             }
         }
         return false;
