@@ -82,6 +82,7 @@ public class TaskItem : MonoBehaviour
         taskDifficulty = TaskDifficulty.Unknown;
         taskTitle = "TITLE_UNSET";
         isComplete = false;
+        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
     }
 
     public void SetTitle()

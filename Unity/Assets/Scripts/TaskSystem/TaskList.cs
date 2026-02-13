@@ -1,3 +1,4 @@
+using NUnit.Framework.Constraints;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -35,16 +36,21 @@ public class TaskList : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        onTaskComplete.AddListener(TaskComplete);
+        
+    }
 
+    public void AssignListeners()
+    {
         GameManager gameManager = GameManager.Instance;
         gameManager.HonkEventManager.enemyKilledEvent.AddListener(OnEnemyKilled);
+        onTaskComplete.AddListener(TaskComplete);
     }
     public void Init()
     {
         taskOne = new TaskItem();
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
+        onTaskComplete = new UnityEvent();
     }
 
     // Update is called once per frame
@@ -92,7 +98,8 @@ public class TaskList : MonoBehaviour
         int numAvailableTargets = 0;
         for (int i = 0; i < enemyManager.Enemies.Count; i++)
         {
-            if (enemyManager.Enemies[i].name == targetName)
+            EnemyObject enemy = enemyManager.Enemies[i].GetComponent<EnemyObject>();
+            if (enemy.honkEntity.myDefinition.entityName == targetName)
             {
                 numAvailableTargets++;
             }

@@ -56,12 +56,17 @@ public class HonkEventManager : MonoBehaviour
     PlayerObject playerObj;
     PlayerInstance playerInst;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public HonkEventManager()
     {
         // EVENT CREATION
         testEvent = new HonkEvent();
         enemyKilledEvent = new EnemyHonkEvent();
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+
 
         // EVENT BASE INIT CALL
         testEvent.InitHonkEvent(HonkEventType.GameEvent, "TEST");
@@ -70,7 +75,7 @@ public class HonkEventManager : MonoBehaviour
         
         // LISTENERS
         testEvent.AddListener(Test);
-        enemyKilledEvent.AddListener(EnemyKilledEvent);
+        //enemyKilledEvent.AddListener(EnemyKilledEvent);
 
 
 
