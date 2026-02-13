@@ -25,7 +25,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     const int NUMB_OF_HITS_TO_BREAK = 3;
     const float SHAKE_DURATION = 0.5f;
     const float SHAKE_AMOUNT = 0.1f;
-
+    float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
     List<GameObject> geeseList = new List<GameObject>();
     //TODO mave this logic to a behaviour tree when ready
@@ -62,6 +62,8 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     }
     void DestroyShrine(DamageData newAttack)
     {
+        tag = "Environment";
+
         Rigidbody gooseShrineBody = GetComponentInChildren<Rigidbody>();
         
         //apply force in that direction
@@ -71,7 +73,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
             Vector3 attackOriginPos = newAttack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
             Vector3 receiverPos = gameObject.transform.position;
             Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
-            gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback*100), ForceMode.Impulse);
+            gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback*10), ForceMode.Impulse);
         }
         bool spawnWarriorGoose = true;
         geeseList.Clear();
@@ -90,7 +92,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
                     geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
                     splineAnimate.Container = geeseSpawnSpline[i];
-                    float time =splineAnimate.Duration;
+                    ACTIVATION_DELAY = splineAnimate.Duration;
                     splineAnimate.Play();
                     
                     
@@ -115,7 +117,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     private IEnumerator EnableAfterAnim()
     {
         float time = 0f;
-        while (time < 1.1f)
+        while (time < ACTIVATION_DELAY+0.1f)
         {
             time += Time.deltaTime;
             yield return null;

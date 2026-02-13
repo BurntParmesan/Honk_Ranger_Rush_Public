@@ -17,6 +17,9 @@ public class GroundItem : MonoBehaviour
 {
     //Pickup movement
     public bool isDropped;
+    [SerializeField] bool forcedAura;
+    [SerializeField] Vector3 forcedAuraColor;
+    [SerializeField] bool forceNoMovement;
     private bool auraColorIsSet = false;
     private float startingYPos = 0.0f;
     private float pickupSpeed = 2.0f;
@@ -34,7 +37,7 @@ public class GroundItem : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isDropped)
+        if (isDropped && !forceNoMovement)
         {
             if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
             //Sin movement and rotation for the pickup          
@@ -45,6 +48,10 @@ public class GroundItem : MonoBehaviour
             Vector3 rot = GetComponentInChildren<MeshFilter>().gameObject.transform.rotation.eulerAngles;
             rot.y += Time.fixedDeltaTime * rotationSpeed;
             GetComponentInChildren<MeshFilter>().gameObject.transform.rotation = Quaternion.Euler(rot);
+        }
+        else 
+        {
+            if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
         }
     }
 
@@ -58,14 +65,23 @@ public class GroundItem : MonoBehaviour
                 {
                     visualEffect.SendEvent("OnStart");
 
-                    List<int> rgbColorVals = new List<int>();
-                    //parse enum to a rgb color val
-                    string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
-                    foreach (char digit in rgbColorStr)
+                   
+                    if (forcedAura)
                     {
-                        rgbColorVals.Add(int.Parse(digit.ToString()));
+                        visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));
                     }
-                    visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
+                    else
+                    {
+                        List<int> rgbColorVals = new List<int>();
+                        //parse enum to a rgb color val
+                        string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
+                        foreach (char digit in rgbColorStr)
+                        {
+                            rgbColorVals.Add(int.Parse(digit.ToString()));
+                        }
+                        visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
+                    }
+                    
                     return true;
                 }
             }

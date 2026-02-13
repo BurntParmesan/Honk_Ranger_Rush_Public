@@ -3,11 +3,14 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static PlayerObject;
 // File Created: 30/10/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles the Interaction UI
 
 //Ver. 0.0.1 27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
+
+// Ver. 0.0.2: 13/02/2026: Filipe Botelho
+// + added bool displayBind = true to functions to not show keybinds (Goose Shrine tooltip)
 
 public class InteractionUIController : MonoBehaviour
 {
@@ -51,12 +54,12 @@ public class InteractionUIController : MonoBehaviour
         }
     }
 
-    public void SetTarget(GameObject newTarget)
+    public void SetTarget(GameObject newTarget,bool displayBind = true)
     {
         target = newTarget;
         if (target != null)
         {
-            SetActive(true);
+            SetActive(true,displayBind);
         }
     }
     public void ClearTarget()
@@ -65,7 +68,7 @@ public class InteractionUIController : MonoBehaviour
         SetActive(false);
     }
 
-    public void SetActive(bool active)
+    public void SetActive(bool active,bool displayBind=true)
     {
         if(isActive != active)
         {
@@ -73,7 +76,7 @@ public class InteractionUIController : MonoBehaviour
             if (isActive)
             {
                 container.style.display = DisplayStyle.Flex;
-                SetKeybind();
+                SetKeybind(displayBind);
             }
             else
             {
@@ -88,20 +91,22 @@ public class InteractionUIController : MonoBehaviour
     }
 
     //ripped from the UI controller
-    public void SetKeybind()
+    public void SetKeybind(bool showBind = true)
     {
         var controls = PlayerInputManager.Instance.controls;
-                var InteractAction = controls.asset["Interact"];
-                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
-                if (InteractAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
+        var InteractAction = controls.asset["Interact"];
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
+        if (InteractAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";  
             }
+        }
+        if (!showBind)
+            InteractionKeybind.Q<Label>("KeybindText").text = "!";
+    }
 }
