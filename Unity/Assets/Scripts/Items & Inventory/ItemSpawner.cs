@@ -46,15 +46,15 @@ public class ItemSpawner : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Spawns an item using any external item
-    public void Spawn(ItemDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(ItemDefinition item,  int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
     {
         for (int i = 0; i < quantity; i++)
-            SpawnItem(item, itemPosition, itemRotation);
+            SpawnItem(item, itemPosition, itemRotation, forcedRarity);
     }
-    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
     {
         for (int i = 0; i < quantity; i++)
-            SpawnWeapon(item, itemPosition, itemRotation);
+            SpawnWeapon(item, itemPosition, itemRotation, forcedRarity);
     }
     //Spawns an item using the name of an item from this spawner's internal list
     public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))

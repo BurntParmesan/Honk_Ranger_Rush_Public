@@ -12,7 +12,15 @@
 // +itemType is now a virtual variable overriden by child classes such as this one
 // +Unified menuName with other scriptable objects
 
+// Ver 0.0.4: 11/02/2026: Filipe
+// TODO maybe create a new definition for breakable/interactible objects and what they can drop
+// +dropTable
+// +SetupLootReward
+
 using ItemsGeneric;
+using Mono.Cecil.Cil;
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 using static ConsumableInstance;
 
@@ -22,4 +30,57 @@ public class ConsumableDefinition : ItemDefinition
     public E_ConsumableType consumableType;
     public int consumableValue;
     public override EItemType itemType => EItemType.Consumable;
+
+    //TODO maybe create a new definition for breakable/interactible objects and what they can drop
+    public EnemyDropTable dropTable;
+    public List<ItemDefinition> SetupLootReward()
+    {
+        List<ItemDefinition> loot = new List<ItemDefinition>();
+        for (int i = 0; i < 3; i++)//TODO hardcoded to 3 for now
+        {
+            foreach (EnemyDropSection section in dropTable.enemyDrops)
+            {
+                int lootCountCheck = loot.Count;
+                //get loot based on propibility
+                if (UnityEngine.Random.Range(0, 100) <= section.sectionRollChance)
+                {
+                    int cumalativeDropChance = 0;
+                    int randomNum = UnityEngine.Random.Range(0, 100);
+
+                    foreach (EnemyDrop drop in section.possibleDrops)
+                    {
+                        ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                        if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance && !loot.Contains(rewardItem))
+                        {
+                            loot.Add(rewardItem);
+                            break;
+                        }
+                        else
+                        {
+                            cumalativeDropChance += drop.dropChance;
+                        }
+                    }
+                }
+                //add loot as a failsafe
+                if (lootCountCheck == loot.Count)
+                {
+                    //find first new item
+                    foreach (EnemyDrop drop in section.possibleDrops)
+                    {
+                        ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                        if (!loot.Contains(rewardItem))
+                        {
+                            loot.Add(rewardItem);
+                        }
+                    }
+                    //if the count is still the same just add the first item in the list as a failsafe
+                    if (lootCountCheck == loot.Count)
+                    {
+                        loot.Add(section.possibleDrops[0].drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                    }
+                }
+            }
+        }
+        return loot;
+    }
 }

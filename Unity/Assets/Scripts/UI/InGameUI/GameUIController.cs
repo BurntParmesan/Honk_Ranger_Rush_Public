@@ -1,12 +1,20 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System.Linq;
+using InstanceTools;
+using ItemsGeneric;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AppUI.UI;
 using Unity.VisualScripting;
+using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.UIElements;
+using UnityEngine.VFX;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
+using Button = UnityEngine.UIElements.Button;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -150,9 +158,16 @@ using static UnityEngine.InputSystem.InputAction;
 //
 //Ver.  1.1.5  09/02/2026: Felix Turgeon
 // + Updated bindings for inventory page
+//
+//Ver.  1.1.6  07/02/2026: Filipe Botelho
+// + added reward screen and logic
+//
+// Ver 1.1.7: 12/02/2026: Felix Turgeon
+// + Updated names of bindings for keybinds and new status bar
 
 public class GameUIController : MonoBehaviour
 {
+    
 
     //UIDocument References
     private UIDocument GameUI;
@@ -202,6 +217,18 @@ public class GameUIController : MonoBehaviour
     [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
 
+    //Reward Screen
+    struct SItemRarityDefinition
+    {
+        public VisualElement itemDetailContainer;
+        public ItemDefinition itemDefinition;
+        public EItemRarity itemRarity;
+    }
+    VisualElement RewardMenu;
+    List<SItemRarityDefinition> RewardButtonList;
+    public bool IsRewardScreenOpen;
+    const int MAX_REWARDS = 3;
+    
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
@@ -247,6 +274,7 @@ public class GameUIController : MonoBehaviour
         }
         healthBinding.dataSource = GameManager.Instance.PlayerInstance;
         HealthBar.Q("mask").SetBinding("style.width", healthBinding);
+        //HealthBar.Q("mask").Q("Body").SetBinding("style.width", healthBinding);
 
         var staminaBinding = new DataBinding();
         if (ConverterGroups.TryGetConverterGroup("ConvertToStaminaPCT", out var staminaConverter))
@@ -255,6 +283,7 @@ public class GameUIController : MonoBehaviour
         }
         staminaBinding.dataSource = GameManager.Instance.PlayerInstance;
         StaminaBar.Q("mask").SetBinding("style.width", staminaBinding);
+        //StaminaBar.Q("mask").Q("Body").SetBinding("style.width", healthBinding);
 
         //configuring abilities
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
@@ -274,8 +303,8 @@ public class GameUIController : MonoBehaviour
         {
             //configuring status bar
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
-            HealthBar = StatusBar.Q("HealthBar");
-            StaminaBar = StatusBar.Q("StaminaBar");
+            HealthBar = StatusBar.Q("HealthStatusBar");
+            StaminaBar = StatusBar.Q("StaminaStatusBar");
 
             ConsumableHealth = StatusBar.Q("HealthConsumable");
             ConsumableStamina = StatusBar.Q("StaminaConsumable");
@@ -335,6 +364,9 @@ public class GameUIController : MonoBehaviour
             GameUI.rootVisualElement.Q("DraggedElementContainer").dataSource = this;
 
             ClearSelectedItem();
+
+            //Reward Screen
+            RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
 
         }
         else
@@ -472,32 +504,40 @@ public class GameUIController : MonoBehaviour
         }
 
 
-        var slotBAction = controls.asset["SlotB"];
-        if (slotBAction != null)
-        {
-            string deviceLayout = "";
-            string controlPath = "";
-            var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-            if (controlPath != null)
-            {
-                SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-            }
-        }
+        //var slotBAction = controls.asset["SlotB"];
+        //if (slotBAction != null)
+        //{
+        //    string deviceLayout = "";
+        //    string controlPath = "";
+        //    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+        //    if (controlPath != null)
+        //    {
+        //        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+        //    }
+        //}
 
-        var ClassAbilityAction = controls.asset["Ability"];
-        if (ClassAbilityAction != null)
+        var DashAbilityAction = controls.asset["Dash"];
+        if (DashAbilityAction != null)
         {
             string deviceLayout = "";
             string controlPath = "";
-            var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            var bindingStr = DashAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
             if (controlPath != null)
             {
                 DashAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
+        var ShieldAbilityAction = controls.asset["Shield"];
+        if (ShieldAbilityAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = ShieldAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
                 ShieldAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
-
-
 
         //consumable keybinds
         //both are currently set to dash, please rename to the actual ability name later -FT
@@ -1056,5 +1096,94 @@ public class GameUIController : MonoBehaviour
     void OnDifficultyUpdated()
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
+    }
+    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
+    {
+        IsRewardScreenOpen = true;
+        GenerateNewRewards(itemsToDisplay, forcedRarity);
+        RewardMenu.AddToClassList("Active");
+        RewardMenu.RemoveFromClassList("Inactive");
+        Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
+        GameManager.Instance.PauseGame();
+    }
+    public void HideRewardScreen()//Ver.  1.1.4
+    {
+        IsRewardScreenOpen = false;
+        RewardMenu.AddToClassList("Inactive");
+        RewardMenu.RemoveFromClassList("Active");
+        GameManager.Instance.UnpauseGame();
+    }
+    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
+    {
+        if (RewardButtonList == null)
+        {
+            RewardButtonList = new List<SItemRarityDefinition>();
+        }
+        RewardButtonList.Clear();
+
+        //Setup rewards to display
+        for (int i = 0; i < MAX_REWARDS; i++)
+        {
+            if (itemsToDisplay.Count < i)
+            {
+                break;
+            }
+            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_"+i);
+            rewardContainer.SetEnabled(true);
+            rewardContainer.dataSource = itemsToDisplay[i];
+            rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
+            rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
+            SItemRarityDefinition itemRarityDefinition = new SItemRarityDefinition();
+            itemRarityDefinition.itemDetailContainer = rewardContainer;
+            itemRarityDefinition.itemDefinition= itemsToDisplay[i];
+            itemRarityDefinition.itemRarity = forcedRarity;
+            RewardButtonList.Add(itemRarityDefinition);
+            rewardContainer.RegisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward, itemRarityDefinition);
+        }
+    }
+    private void GiveChoosenReward(ClickEvent evnt, SItemRarityDefinition itemRarityDefinition)//Ver.  1.1.4
+    {
+        foreach (var rewardContainer in RewardButtonList)
+        {
+            rewardContainer.itemDetailContainer.UnregisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward);
+        }
+        //give chosen item to the players inventory
+        switch (itemRarityDefinition.itemDefinition.itemType)
+        {
+            case ItemsGeneric.EItemType.None:
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+            case ItemsGeneric.EItemType.Generic:
+                ItemInstance itemIns = SharedTools.CreateItemInstance(itemRarityDefinition.itemDefinition);
+                itemIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
+                {
+                    //TODO maybe add this to inventory logic
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                }
+                break;
+            case ItemsGeneric.EItemType.Weapon:
+                WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)itemRarityDefinition.itemDefinition);
+                weaponIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
+                {
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                }
+                break;
+            case ItemsGeneric.EItemType.Buff:
+                BuffInstance buffIns = SharedTools.CreateBuffInstance((BuffDefinition)itemRarityDefinition.itemDefinition);
+                buffIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
+                {
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                }
+                break;
+            default:
+                break;         
+        }
+        HideRewardScreen();
     }
 }
