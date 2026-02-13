@@ -5,21 +5,27 @@
 // Ver 0.01: 02/12/2025: Thomas Rozon
 // + Creation and implementation of script
 //
-// Ver 0.01: 03/02/2025: Filipe Botelho
-// + added SetAuraColor() to change the color of the effect based on rarity
+// Ver 0.02: 03/02/2025: Filipe Botelho
+// + added SetAuraColor() to change the color of the effect based on
+// 
+// Ver 0.03: 13/02/2025: Filipe Botelho
+// + added RequireComponent
+// + added logic to apply aura effect without moving the object
 
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEditor.Progress;
 using UnityEngine.VFX;
 
+[RequireComponent(typeof(VisualEffect))]
 public class GroundItem : MonoBehaviour
 {
     //Pickup movement
     public bool isDropped;
     [SerializeField] bool forcedAura;
-    [SerializeField] Vector3 forcedAuraColor;
+    [SerializeField] Color forcedAuraColor;
     [SerializeField] bool forceNoMovement;
+    [SerializeField] float auraScale = .1f;
     private bool auraColorIsSet = false;
     private float startingYPos = 0.0f;
     private float pickupSpeed = 2.0f;
@@ -37,7 +43,7 @@ public class GroundItem : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isDropped && !forceNoMovement)
+        if (isDropped && forceNoMovement == false)
         {
             if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
             //Sin movement and rotation for the pickup          
@@ -49,9 +55,9 @@ public class GroundItem : MonoBehaviour
             rot.y += Time.fixedDeltaTime * rotationSpeed;
             GetComponentInChildren<MeshFilter>().gameObject.transform.rotation = Quaternion.Euler(rot);
         }
-        else 
+        else if(isDropped)
         {
-            if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
+            if (!auraColorIsSet)auraColorIsSet = SetAuraColor();
         }
     }
 
@@ -64,7 +70,7 @@ public class GroundItem : MonoBehaviour
                 visualEffect.SendEvent("OnStart");
                 if (forcedAura)
                 {
-                    visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));
+                    visualEffect.SetVector4("AuraColor", forcedAuraColor);
                 }
                 else
                 {
@@ -81,9 +87,10 @@ public class GroundItem : MonoBehaviour
                     }
                     else
                     {
-                        visualEffect.SetVector4("AuraColor", new Vector4(forcedAuraColor.x, forcedAuraColor.y, forcedAuraColor.z, 1));//default
+                        visualEffect.SetVector4("AuraColor", forcedAuraColor);//default
                     }
                 }
+                visualEffect.SetFloat("ScaleMulti", auraScale);
                 return true;
             }
         }

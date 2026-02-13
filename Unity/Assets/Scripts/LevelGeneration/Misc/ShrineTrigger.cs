@@ -6,9 +6,13 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Splines;
 using System.Linq;
-
+using UnityEngine.VFX;
+// File Created: 26/02/13
+// Author: Filipe Botelho
+// This file will handle the goose shrine and the geese they spawn
 public class ShrineTrigger : MonoBehaviour, IHealth
 {
+    //used to spawn the geese matching the current biome
     [System.Serializable]
     struct SGooseShrineBiome
     {
@@ -22,24 +26,25 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     [SerializeField] List<SGooseShrineBiome> geeseToSpawnList;
     [SerializeField] List<SplineContainer> geeseSpawnSpline;
     [SerializeField] ItemDefinition RewardScroll;
+
     const int NUMB_OF_HITS_TO_BREAK = 3;
     const float SHAKE_DURATION = 0.5f;
     const float SHAKE_AMOUNT = 0.1f;
+
+    List<GameObject> geeseList = new List<GameObject>();
     float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
-    List<GameObject> geeseList = new List<GameObject>();
-    //TODO mave this logic to a behaviour tree when ready
-    bool itemDroped = false;
+    bool rewardDroped = false;
     void Update()
     {
-        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !itemDroped)
+        //ounce all geese is gone, spawn reward infront of player
+        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
         {
-            itemDroped = true;
+            rewardDroped = true;
             Vector3 pos = GameManager.Instance.GetPlayer.transform.position + GameManager.Instance.GetPlayer.transform.forward;
             ProgressionManager.Instance.ItemSpawner.Spawn(RewardScroll, 1, pos);
         }
     }
-
     public int GetHealth()
     {
         return currentHitCount;
@@ -64,8 +69,10 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     {
         tag = "Environment";
 
-        Rigidbody gooseShrineBody = GetComponentInChildren<Rigidbody>();
-        
+        GetComponentInParent<VisualEffect>().Stop();
+
+        //push top part off pillar
+        Rigidbody gooseShrineBody = GetComponentInChildren<Rigidbody>(); 
         //apply force in that direction
         if (gooseShrineBody != null)
         {
@@ -75,6 +82,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
             Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
             gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback*10), ForceMode.Impulse);
         }
+        //spawn geese, cycle between warrior and ranger
         bool spawnWarriorGoose = true;
         geeseList.Clear();
         for (int i = 0;i<geeseSpawnSpline.Count;i++) 
@@ -85,17 +93,14 @@ public class ShrineTrigger : MonoBehaviour, IHealth
                 if (GameManager.Instance.currentBiome == gooseData.biome)
                 {
                     GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
-                    /*NavMeshAgent navMeshAgent =*/ gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
+                    gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
                     gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
-                    //navMeshAgent.enabled = false;
                     EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
                     geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
                     splineAnimate.Container = geeseSpawnSpline[i];
                     ACTIVATION_DELAY = splineAnimate.Duration;
-                    splineAnimate.Play();
-                    
-                    
+                    splineAnimate.Play(); 
                 }
             }
             spawnWarriorGoose = !spawnWarriorGoose;
@@ -114,6 +119,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
         }
         transform.localPosition = OGPOS;
     }
+    //Start Agent and Behavior after landing on the ground
     private IEnumerator EnableAfterAnim()
     {
         float time = 0f;
