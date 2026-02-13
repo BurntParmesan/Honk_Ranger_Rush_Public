@@ -1,12 +1,11 @@
 using PrimordialInterfaces;
-using StatList;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Splines;
-using static UnityEngine.UI.GridLayoutGroup;
+using System.Linq;
 
 public class ShrineTrigger : MonoBehaviour, IHealth
 {
@@ -22,13 +21,25 @@ public class ShrineTrigger : MonoBehaviour, IHealth
 
     [SerializeField] List<SGooseShrineBiome> geeseToSpawnList;
     [SerializeField] List<SplineContainer> geeseSpawnSpline;
-
+    [SerializeField] ItemDefinition RewardScroll;
     const int NUMB_OF_HITS_TO_BREAK = 3;
     const float SHAKE_DURATION = 0.5f;
     const float SHAKE_AMOUNT = 0.1f;
 
     int currentHitCount = 0;
     List<GameObject> geeseList = new List<GameObject>();
+    //TODO mave this logic to a behaviour tree when ready
+    bool itemDroped = false;
+    void Update()
+    {
+        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !itemDroped)
+        {
+            itemDroped = true;
+            Vector3 pos = GameManager.Instance.GetPlayer.transform.position + GameManager.Instance.GetPlayer.transform.forward;
+            ProgressionManager.Instance.ItemSpawner.Spawn(RewardScroll, 1, pos);
+        }
+    }
+
     public int GetHealth()
     {
         return currentHitCount;
@@ -60,7 +71,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth
             Vector3 attackOriginPos = newAttack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
             Vector3 receiverPos = gameObject.transform.position;
             Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
-            gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback), ForceMode.Impulse);
+            gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback*100), ForceMode.Impulse);
         }
         bool spawnWarriorGoose = true;
         geeseList.Clear();
