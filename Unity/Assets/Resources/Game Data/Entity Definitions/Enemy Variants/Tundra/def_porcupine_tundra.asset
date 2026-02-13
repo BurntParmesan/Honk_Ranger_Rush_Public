@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: def_rabbit_tundra
+  m_Name: def_porcupine_tundra
   m_EditorClassIdentifier: 
-  ID: 3564c344b0b32ec4ab6a6272390821bb
-  entityName: Rabbit
+  ID: 37ead9c5ead0816478e420332662962f
+  entityName: Porcupine
   icon: {fileID: 0}
-  prefab: {fileID: 686192558242674200, guid: 5783d033db53449479165e17295a4042, type: 3}
+  prefab: {fileID: 3800749110730340393, guid: 9a0706482c312ed4e920b171dc645267, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
@@ -30,13 +30,13 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _knockbackResistance: 30
+    _knockbackResistance: 50
     _startingStaggerResistance: 0
     _staggerResistance: 0
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
-    _canStagger: 0
+    _canStagger: 1
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
+  - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

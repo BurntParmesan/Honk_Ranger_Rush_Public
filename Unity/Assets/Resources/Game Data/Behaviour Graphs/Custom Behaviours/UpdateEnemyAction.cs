@@ -4,6 +4,7 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using Unity.VisualScripting;
+using UnityEngine.AI;
 
 // File created: 09/10/2025:
 // Author: Thomas Rozon
@@ -28,6 +29,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
+    [SerializeReference] public BlackboardVariable<float> Speed;
 
     private Inventory enemyAttacks;
 
@@ -45,6 +47,7 @@ public partial class UpdateEnemyAction : Action
         {
             if (AggroState.Value == EEnemyAggressionState.Stunned)
             {
+                Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
                 AggroState.Value = EEnemyAggressionState.Pursuing;
             }
 

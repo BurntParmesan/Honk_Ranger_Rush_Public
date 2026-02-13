@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: def_bear_city
+  m_Name: def_raccoon_base
   m_EditorClassIdentifier: 
-  ID: 22ca5bad62a3363419533e0b9a20c9d5
-  entityName: City Bear
+  ID: 4d6c3bd28f525644db64555e5f2f34d4
+  entityName: Walrus
   icon: {fileID: 0}
-  prefab: {fileID: 3531548554060082986, guid: e8ee6c199ef807141add4ba9a5d16230, type: 3}
+  prefab: {fileID: 4305302348909901035, guid: 2be8d792ffafae946bbd6a6901480a39, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
@@ -30,12 +30,12 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _knockbackResistance: 90
-    _startingStaggerResistance: 20
-    _staggerResistance: 20
-    _staggerResistanceMax: 20
-    _staggerImmunityTimeMax: 0.25
-    _canStagger: 1
+    _knockbackResistance: 75
+    _startingStaggerResistance: 100
+    _staggerResistance: 100
+    _staggerResistanceMax: 100
+    _staggerImmunityTimeMax: 5
+    _canStagger: 0
     lastHitWasCrit: 0
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
