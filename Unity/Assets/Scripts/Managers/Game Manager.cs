@@ -202,6 +202,9 @@ using System;
 
 // Ver 0.1.13: 12/02/2026: Daniel Azevedo
 // -Removed mentions of different classes
+
+// Ver 0.1.14: 13/02/2026: Felix Turgeon
+// -removed calls to load player class
 public enum EGameState
 {
     None,
@@ -740,15 +743,7 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-            if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
-            {
                 playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
-            }
-            else
-            {
-                Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
-            }
         }
         playerInstance.LoadAllData();
     }

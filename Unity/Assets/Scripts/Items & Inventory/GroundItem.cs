@@ -8,9 +8,10 @@
 // Ver 0.01: 03/02/2025: Filipe Botelho
 // + added SetAuraColor() to change the color of the effect based on rarity
 
+// Ver 0.06: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Progress;
 using UnityEngine.VFX;
 
 public class GroundItem : MonoBehaviour

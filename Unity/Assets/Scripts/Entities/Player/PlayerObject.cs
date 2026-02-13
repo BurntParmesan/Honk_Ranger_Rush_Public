@@ -319,11 +319,15 @@
 // Ver. 0.1.41: 11/02/2026: Filipe Botelho
 // + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
 //
+// Ver 0.1.42: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 using EditorStyles;
 
 using EditorStyles;
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.Rendering;
+#endif
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
