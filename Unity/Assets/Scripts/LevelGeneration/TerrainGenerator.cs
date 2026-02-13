@@ -465,6 +465,17 @@ public class TerrainGenerator : MonoBehaviour
 
         //load textures and assets
         float[,,] splatmapData = new float[terrainData.alphamapWidth, terrainData.alphamapHeight, terrainLayerList.Count];
+
+
+        // TODO: the following steps
+
+        // create # of threads, 10? 100? 1,000,000?!?!?
+        // assign each thread a start and end point
+        // pass the data to the threads
+        // wait for all the threads to complete
+
+
+
         for (float y = 0; y < terrainData.alphamapHeight; y++) // TEMP NOTE: this is the main slowener
         {
             for (float x = 0; x < terrainData.alphamapWidth; x++)
