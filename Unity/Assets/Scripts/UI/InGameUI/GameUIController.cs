@@ -219,7 +219,10 @@ public class GameUIController : MonoBehaviour
     List<SItemRarityDefinition> RewardButtonList;
     public bool IsRewardScreenOpen;
     const int MAX_REWARDS = 3;
-    
+
+    //weapon compactor
+    public VisualElement WeaponCompactorContainer;
+
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
@@ -353,6 +356,8 @@ public class GameUIController : MonoBehaviour
 
             //Reward Screen
             RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
+
+            WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
 
         }
         else
@@ -540,11 +545,19 @@ public class GameUIController : MonoBehaviour
         }
     }
     //creates the inventory ui grid, and assigns the players inventory to it.
-    void BuildInventoryGrid()
+    public void BuildInventoryGrid()
     {
         bool slotFocused = false;
         //get container
-        var InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
+        var InventoryGrid = new VisualElement();
+        if (IsInventoryOpen)
+        {
+            InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
+        }
+        else //TODO cehck if weapon compactor is open
+        {
+            InventoryGrid = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("InventoryGrid");
+        } 
         InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)

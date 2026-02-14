@@ -1,5 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="SideMenu" src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenu.uxml?fileID=9197481963319205126&amp;guid=5701d15a93284f943804541e438f50fa&amp;type=3#SideMenu" />
+    <ui:Template name="WeaponCompactorUI" src="project://database/Assets/UI/UI%20Toolkit/InteractibleProps/WeaponCompactorUI.uxml?fileID=9197481963319205126&amp;guid=04e2090c3d0861c4f976861b1fd508f0&amp;type=3#WeaponCompactorUI" />
     <ui:Template name="RewardScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreen.uxml?fileID=9197481963319205126&amp;guid=b2b8a017c134ae14bbd8ea63f9aea426&amp;type=3#RewardScreen" />
     <ui:Template name="PlayerAbilityBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBar.uxml?fileID=9197481963319205126&amp;guid=a8d05dcbc2c43ae4d886355f292efb5a&amp;type=3#PlayerAbilityBar" />
     <ui:Template name="PlayerStatusBar" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerStatusBar.uxml?fileID=9197481963319205126&amp;guid=e05c3f032b1498f4fbf0ed5512a5989b&amp;type=3#PlayerStatusBar" />
@@ -10,6 +11,11 @@
         <ui:Instance template="SideMenu" style="align-self: stretch; align-content: auto; flex-grow: 1; align-items: auto; justify-content: center; max-width: 70%; max-height: 70%;" />
     </ui:VisualElement>
     <ui:VisualElement name="UpperHalfContainer" picking-mode="Ignore" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch; flex-shrink: 1; flex-direction: column; position: relative; top: auto;">
+        <ui:VisualElement name="WeaponCompactorContainer" picking-mode="Ignore" style="flex-grow: 1; align-items: flex-start; width: 100%; height: 200%; align-content: auto; position: absolute; flex-direction: column; left: -45px; top: -90px;">
+            <ui:Instance template="WeaponCompactorUI" picking-mode="Ignore" style="width: 100%; height: 100%;">
+                <AttributeOverrides element-name="WeaponCompactorUI" picking-mode="Ignore" />
+            </ui:Instance>
+        </ui:VisualElement>
         <ui:VisualElement name="RewardScreenContainer" picking-mode="Ignore" style="flex-grow: 1; top: auto; left: auto; position: relative; width: 75%; height: 75%; align-items: flex-start; justify-content: flex-start; align-self: auto; align-content: auto; flex-direction: column; translate: 20% 40%;">
             <ui:Instance template="RewardScreen" picking-mode="Ignore" style="width: 100%; height: 100%;" />
         </ui:VisualElement>
