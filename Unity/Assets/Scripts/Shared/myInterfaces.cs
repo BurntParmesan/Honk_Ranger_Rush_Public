@@ -24,7 +24,18 @@ namespace PrimordialInterfaces
         public EntityStats EntityStats();
     }
 
-
+    public interface IInteractable
+    {
+        struct STitleAndBodyTextForUI
+        {
+            //TODO maybe add interact key here if we need something other then default
+            public string title;
+            public string body;
+        }
+        public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody); //used for Interaction UI
+        public STitleAndBodyTextForUI GetTitleAndBodyText();//used for Interaction UI
+        public void Interact();//used to trigger object
+    }
 }
 
 namespace SavingInterfaces

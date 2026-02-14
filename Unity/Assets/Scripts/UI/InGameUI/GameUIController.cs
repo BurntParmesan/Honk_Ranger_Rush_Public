@@ -1114,7 +1114,7 @@ public class GameUIController : MonoBehaviour
                 {
                     //TODO maybe add this to inventory logic
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation,true, itemRarityDefinition.itemRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
@@ -1123,7 +1123,7 @@ public class GameUIController : MonoBehaviour
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, true, itemRarityDefinition.itemRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Buff:
@@ -1132,7 +1132,7 @@ public class GameUIController : MonoBehaviour
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
                 {
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, itemRarityDefinition.itemRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, true, itemRarityDefinition.itemRarity);
                 }
                 break;
             default:

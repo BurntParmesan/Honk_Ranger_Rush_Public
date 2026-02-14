@@ -21,34 +21,34 @@
 // +Changed WorldItem to ItemObject
 
 
+using PrimordialInterfaces;
 using UnityEngine;
 
 public class PlayerInteractionTrigger : MonoBehaviour
 {
     [HideInInspector] public PlayerObject myPlayer;
-    [HideInInspector] public ItemObject activeObject;
-    [HideInInspector] public EndLevelHandler exitObject;
-
+    [HideInInspector] ItemObject activeItemObject;
+    [HideInInspector] IInteractable interactableObject;
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
     [SerializeField] Material objectAbsentMaterial;
 
-    public ItemObject ActiveObject { get { return activeObject; } }
-
+    public ItemObject ActiveItemObject { get { return activeItemObject; } }
+    public IInteractable ActiveInteractableObject { get { return interactableObject; } }
     //If the object enters the trigger, set it as the active object
     public void OnTriggerEnter(Collider other)
     {
         if (other.GetComponent<ItemObject>())
         { 
-            activeObject = other.GetComponent<ItemObject>();
+            activeItemObject = other.GetComponent<ItemObject>();
             UpdateActiveObject();
 
             gameObject.GetComponent<MeshRenderer>().material = objectDetectedMaterial;
         }
 
-        if (other.GetComponent<EndLevelHandler>())
+        if (other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            exitObject = other.GetComponent<EndLevelHandler>();
+            interactableObject = interactable;
             UpdateActiveObject();
         }
     }
@@ -56,19 +56,23 @@ public class PlayerInteractionTrigger : MonoBehaviour
     //If the object is no longer within the trigger, set the active object to null
     public void OnTriggerExit(Collider other)
     {
-        if (activeObject && other.gameObject == activeObject.gameObject)
+        if (activeItemObject && other.gameObject == activeItemObject.gameObject)
         {
-            activeObject = null;
+            activeItemObject = null;
             UpdateActiveObject();
 
             gameObject.GetComponent<MeshRenderer>().material = objectAbsentMaterial;
         }
 
-        if (exitObject && other.gameObject == exitObject.gameObject)
+        if (other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            exitObject = null;
-            UpdateActiveObject();
+            if (interactableObject != null && interactable == interactableObject)
+            {
+                interactableObject = null;
+                UpdateActiveObject();
+            }
         }
+        
     }
 
     //Returns whether or not there is an item present
@@ -76,7 +80,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
     {
         try
         {
-            return activeObject != null;
+            return activeItemObject != null;
         }
         catch
         { 
@@ -84,11 +88,11 @@ public class PlayerInteractionTrigger : MonoBehaviour
         }
     }
     //Returns whether or not there is an exit object present
-    public bool ExitPresent()
+    public bool InteractablePresent()
     {
         try
         {
-            return exitObject != null;
+            return interactableObject != null;
         }
         catch
         {
