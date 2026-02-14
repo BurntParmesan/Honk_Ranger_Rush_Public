@@ -8,6 +8,9 @@
 // Ver 0.2: 04/02/2026: Felix Turgeon
 // +updated logic for picking biome
 
+// Ver 0.3: 13/02/2026: Patrick McLaren
+// +Fixed bug where the comic can be fully skipped before the level is finished loading
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -79,7 +82,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
                 }
                 if (SkipAction.WasPerformedThisFrame())
                 {
-                    if (comicInProgress)
+                    if (IsLoadingComplete)
                     {
                         WasActionPressed = true;
                         DisableLoadingScreen();
