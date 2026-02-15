@@ -11,6 +11,7 @@ using static PlayerObject;
 using UnityEngine.UIElements;
 using System;
 using Random = UnityEngine.Random;
+using UnityEditor.Build;
 
 public class WeaponCompactor : MonoBehaviour, IInteractable
 {
@@ -24,6 +25,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     WeaponObject spawnedWeapons;
     public InventorySlot CompactorSlot_0 = new InventorySlot(1);
     public InventorySlot CompactorSlot_1 = new InventorySlot(1);
+    bool compactorIsActive = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -35,6 +37,10 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     }
     public void Interact()
     {
+        if (compactorIsActive)
+        { 
+            return;
+        }
         CompactorSlot_0.maxStack = 1;
         CompactorSlot_1.maxStack = 1;
         gameUIController = GameManager.Instance.UI;
@@ -42,7 +48,8 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         gameUIController.BuildWeaponCompactorSlots(CompactorSlot_0, CompactorSlot_1);
         gameUIController.WeaponCompactorContainer.AddToClassList("Active");
         gameUIController.WeaponCompactorContainer.RemoveFromClassList("Inactive");
-        gameUIController.WeaponCompactorContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt=>StartCoroutine(Shake()));   
+        gameUIController.WeaponCompactorContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt=> CheckIfCompactorIsFull());
+        gameUIController.WeaponCompactorContainer.Q("CloseBtn").RegisterCallback<ClickEvent>(env => CloseWeaponCompactorUI());
     }
     public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody)
     {
@@ -77,8 +84,45 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         }
         return pickedWeapon;
     }
+    void CheckIfCompactorIsFull()
+    {
+        if (CompactorSlot_0.isOccupied() && CompactorSlot_1.isOccupied())
+        {
+            gameUIController.CompactorSlot_1.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+            gameUIController.CompactorSlot_0.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+            StartCoroutine(Shake());
+        }
+        else if (CompactorSlot_0.isOccupied())
+        {
+            gameUIController.CompactorSlot_1.style.backgroundColor = Color.red;
+            gameUIController.CompactorSlot_0.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+        }
+        else if (CompactorSlot_1.isOccupied())
+        {
+            gameUIController.CompactorSlot_0.style.backgroundColor = Color.red;
+            gameUIController.CompactorSlot_1.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+        }
+        else
+        {
+            gameUIController.CompactorSlot_1.style.backgroundColor = Color.red;
+            gameUIController.CompactorSlot_0.style.backgroundColor = Color.red;
+        }
+    }
+    void CloseWeaponCompactorUI()
+    {
+        //TESTING REMOVE
+        //StartCoroutine(Shake());
+
+        gameUIController.CompactorSlot_1.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+        gameUIController.CompactorSlot_0.style.backgroundColor = gameUIController.CompactorSlotDefaultColor;
+        gameUIController.WeaponCompactorContainer.AddToClassList("Inactive");
+        gameUIController.WeaponCompactorContainer.RemoveFromClassList("Active");
+    }
     private IEnumerator Shake()
     {
+        compactorIsActive = true;
+        CompactorSlot_0.RemoveItem();
+        CompactorSlot_1.RemoveItem();
         Vector3 OGPOS = transform.localPosition;
         float time = 0f;
         gameUIController.WeaponCompactorContainer.AddToClassList("Inactive");
@@ -113,5 +157,6 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         {
             groundItem.isDropped = true;
         }
+        compactorIsActive = false;
     }
 }

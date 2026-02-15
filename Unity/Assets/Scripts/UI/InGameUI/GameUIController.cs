@@ -227,6 +227,7 @@ public class GameUIController : MonoBehaviour
     public VisualElement WeaponCompactorContainer;
     public VisualElement CompactorSlot_0;
     public VisualElement CompactorSlot_1;
+    public StyleColor CompactorSlotDefaultColor;
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
@@ -364,7 +365,8 @@ public class GameUIController : MonoBehaviour
             WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
             CompactorSlot_0 = WeaponCompactorContainer.Q("Slot_0");
             CompactorSlot_1 = WeaponCompactorContainer.Q("Slot_1");
-        }
+            CompactorSlotDefaultColor = CompactorSlot_0.style.backgroundColor;
+}
         else
         {
             Debug.LogError("UI Document component could not be found.");
@@ -457,7 +459,7 @@ public class GameUIController : MonoBehaviour
         }
         CheckIfShouldBePaused();
     }
-
+    
     void CheckIfShouldBePaused()
     {
         if (!IsInventoryOpen)
@@ -990,6 +992,7 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
+           
             BuildInventoryGrid(GameUI.rootVisualElement.Q("WeaponCompactorContainer"));
         }
         BuildAbilitySlots();
@@ -1054,6 +1057,10 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
+            if ((CompactorSlot_0?.dataSource as InventorySlot).isOccupied())
+                CompactorSlot_0.style.backgroundColor = CompactorSlotDefaultColor;
+            if ((CompactorSlot_1?.dataSource as InventorySlot).isOccupied())
+                CompactorSlot_1.style.backgroundColor = CompactorSlotDefaultColor;
             BuildInventoryGrid(GameUI.rootVisualElement.Q("WeaponCompactorContainer"));
         }
         
