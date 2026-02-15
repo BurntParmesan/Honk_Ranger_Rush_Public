@@ -22,6 +22,8 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI();
     [SerializeField] EnemyDropTable enemyDropTable;
     WeaponObject spawnedWeapons;
+    public InventorySlot CompactorSlot_0 = new InventorySlot(1);
+    public InventorySlot CompactorSlot_1 = new InventorySlot(1);
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -33,8 +35,11 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     }
     public void Interact()
     {
+        CompactorSlot_0.maxStack = 1;
+        CompactorSlot_1.maxStack = 1;
         gameUIController = GameManager.Instance.UI;
-        gameUIController.BuildInventoryGrid();
+        gameUIController.BuildInventoryGrid(gameUIController.GameUI.rootVisualElement.Q("WeaponCompactorContainer"));
+        gameUIController.BuildWeaponCompactorSlots(CompactorSlot_0, CompactorSlot_1);
         gameUIController.WeaponCompactorContainer.AddToClassList("Active");
         gameUIController.WeaponCompactorContainer.RemoveFromClassList("Inactive");
         gameUIController.WeaponCompactorContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt=>StartCoroutine(Shake()));   

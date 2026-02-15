@@ -156,12 +156,15 @@ using Button = UnityEngine.UIElements.Button;
 //Ver.  1.1.4  07/02/2026: Filipe Botelho
 // + added reward screen and logic
 
+//Ver.  1.1.5  15/02/2026: Filipe Botelho
+// + added weapon compactor logic
+
 public class GameUIController : MonoBehaviour
 {
-    
+
 
     //UIDocument References
-    private UIDocument GameUI;
+    [HideInInspector] public UIDocument GameUI;
 
     //Status bar
     private VisualElement StatusBar;
@@ -222,7 +225,8 @@ public class GameUIController : MonoBehaviour
 
     //weapon compactor
     public VisualElement WeaponCompactorContainer;
-
+    public VisualElement CompactorSlot_0;
+    public VisualElement CompactorSlot_1;
     //keybind fields
     private VisualElement SlotAKeybind;
     private VisualElement SlotBKeybind;
@@ -358,7 +362,8 @@ public class GameUIController : MonoBehaviour
             RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
 
             WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
-
+            CompactorSlot_0 = WeaponCompactorContainer.Q("Slot_0");
+            CompactorSlot_1 = WeaponCompactorContainer.Q("Slot_1");
         }
         else
         {
@@ -545,19 +550,19 @@ public class GameUIController : MonoBehaviour
         }
     }
     //creates the inventory ui grid, and assigns the players inventory to it.
-    public void BuildInventoryGrid()
+    public void BuildInventoryGrid(VisualElement elementWithInventoryGrid)
     {
         bool slotFocused = false;
         //get container
-        var InventoryGrid = new VisualElement();
-        if (IsInventoryOpen)
-        {
-            InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
-        }
-        else //TODO cehck if weapon compactor is open
-        {
-            InventoryGrid = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("InventoryGrid");
-        } 
+        var InventoryGrid = elementWithInventoryGrid.Q("InventoryGrid");
+        //if (IsInventoryOpen)
+        //{
+        //    InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
+        //}
+        //else //TODO cehck if weapon compactor is open
+        //{
+        //    InventoryGrid = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("InventoryGrid");
+        //} 
         InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)
@@ -649,6 +654,34 @@ public class GameUIController : MonoBehaviour
 
     }
 
+    public void BuildWeaponCompactorSlots(InventorySlot CompactorSlot_0, InventorySlot CompactorSlot_1)
+    {
+        //Slot A
+        var SlotAContainer = this.CompactorSlot_0.Q("Slot_0");
+        SlotAContainer.Clear();
+        var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+        slotAItem.dataSource = CompactorSlot_0.StoredItem();
+        this.CompactorSlot_0.dataSource = CompactorSlot_0;
+        SlotAContainer.Add(slotAItem);
+        //if (WeaponCompactorContainer.ClassListContains("Active"))
+        {
+            DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+            slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(CompactorSlot_0, true); });
+        }
+
+        //Slot B
+        var SlotBContainer = this.CompactorSlot_1.Q("Slot_1");
+        SlotBContainer.Clear();
+        var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+        slotBItem.dataSource = CompactorSlot_1.StoredItem();
+        this.CompactorSlot_1.dataSource = CompactorSlot_1;
+        SlotBContainer.Add(slotBItem);
+        //if (WeaponCompactorContainer.ClassListContains("Active"))
+        {
+            DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+            slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(CompactorSlot_1, true); });
+        }
+    }
 
     public void ShowInventoryPage(long delayTime = 0)
     {
@@ -666,7 +699,7 @@ public class GameUIController : MonoBehaviour
             InventoryPageRight.AddToClassList("PageActive");
         }).ExecuteLater(delayTime / 2);
 
-        BuildInventoryGrid();
+        BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         ActivePage = SideMenuPages.Inventory;
     }
@@ -828,7 +861,7 @@ public class GameUIController : MonoBehaviour
                 SelectedItem.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
                 SelectedItem.RemoveItem(false);
                 ClearSelectedItem();
-                BuildInventoryGrid();
+                BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
                 BuildAbilitySlots();
             }
         }
@@ -863,7 +896,7 @@ public class GameUIController : MonoBehaviour
         }
 
         //Re-Initialize UI
-        BuildInventoryGrid();
+        BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
     }
 
@@ -878,13 +911,13 @@ public class GameUIController : MonoBehaviour
             }
             SelectedItem.RemoveItem(true);
             ClearSelectedItem();
-            BuildInventoryGrid();
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
             BuildAbilitySlots();
         }
     }
 
     //Swaps the data of two item slots
-    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot)
+    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromCompactor=false)
     {
         try
         {
@@ -895,6 +928,17 @@ public class GameUIController : MonoBehaviour
                 {
                     A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
                     A.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                }
+                else if (fromCompactor)
+                {
+                    if (SlotA == CompactorSlot_0)
+                    {
+                        A = (InventorySlot)CompactorSlot_0?.dataSource;
+                    }
+                    else if (SlotA == CompactorSlot_1)
+                    {
+                        A = (InventorySlot)CompactorSlot_1?.dataSource;
+                    }
                 }
                 else
                 {
@@ -940,8 +984,16 @@ public class GameUIController : MonoBehaviour
         {
             Debug.LogError("Could not swap dragged item! Details:" + ex.Message);
         }
-        BuildInventoryGrid();
+        if (IsInventoryOpen)
+        {
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
+        }
+        else
+        {
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("WeaponCompactorContainer"));
+        }
         BuildAbilitySlots();
+        BuildWeaponCompactorSlots((InventorySlot)CompactorSlot_0.dataSource, (InventorySlot)CompactorSlot_1.dataSource);
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -956,6 +1008,14 @@ public class GameUIController : MonoBehaviour
                 if (FromAbilitySlot)
                 {
                     A = (InventorySlot)ItemSlot.parent.parent.Q("ScaleContainer")?.dataSource;
+                    if (ItemSlot == CompactorSlot_0)
+                    {
+                        A = (InventorySlot)CompactorSlot_0?.dataSource;
+                    }
+                    if (ItemSlot == CompactorSlot_1)
+                    {
+                        A = (InventorySlot)CompactorSlot_1?.dataSource;
+                    }
 
                 }
                 else
@@ -966,19 +1026,39 @@ public class GameUIController : MonoBehaviour
             if (EquipmentSlot != null)
             {
                 InventorySlot B = (InventorySlot)EquipmentSlot.Q("ScaleContainer")?.dataSource;
+                
+                if (EquipmentSlot == CompactorSlot_0)
+                {
+                    B = (InventorySlot)CompactorSlot_0?.dataSource;
+                }
+                if (EquipmentSlot == CompactorSlot_1)
+                {
+                    B = (InventorySlot)CompactorSlot_1?.dataSource;
+                }
+
 
                 if (A != null && B != null && A != B)
                 {
                     EquipItemToSlot(A, B, FromAbilitySlot);
                 }
+                
             }
         }
         catch (Exception ex)
         {
             Debug.LogError("Could not equip dragged item! Details:" + ex.Message);
         }
-        BuildInventoryGrid();
+        if (IsInventoryOpen)
+        {
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
+        }
+        else
+        {
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("WeaponCompactorContainer"));
+        }
+        
         BuildAbilitySlots();
+        BuildWeaponCompactorSlots((InventorySlot)CompactorSlot_0.dataSource, (InventorySlot)CompactorSlot_1.dataSource);
     }
 
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller

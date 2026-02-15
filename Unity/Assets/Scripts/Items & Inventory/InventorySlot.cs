@@ -75,6 +75,9 @@
 // Ver 1.1.3: 04/02/2026: Filipe Botelho
 // - removed vfx for ground item, it's handdled in GroundItem
 // + switched GameObject to ItemObject for droppedObject and call Init
+//
+// Ver 1.1.4: 15/02/2026: Filipe Botelho
+// + added extra Constructor for other objects to have an inventory that are not a HonkIsntance
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -110,7 +113,15 @@ public class InventorySlot
         if (maxStack > 1)   { isStackable = true;  }
         else                { isStackable = false; }
     }
-
+    public InventorySlot(int maxstack = 1)
+    {
+        Mathf.Clamp(maxstack, 1, 99);
+        maxStack = maxstack;
+        if (maxStack > 1) { isStackable = true; }
+        else { isStackable = false; }
+        itemInstance = null;
+        itemInstances = new List<ItemInstance?>();
+    }
     //Initialize the inventory slot
     public void Awake()
     {
