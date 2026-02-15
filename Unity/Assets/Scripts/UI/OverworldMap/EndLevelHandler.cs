@@ -37,7 +37,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     }
     void Start()
     {
-        SetTitleAndBodyText(new IInteractable.STitleAndBodyTextForUI());
+        SetTitleAndBodyText();
 
     }
     void TriggerEndLevel()
@@ -67,7 +67,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         //Debug.Log("set to none");
     }
 
-    public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody)
+    public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
     {
         this.titleAndBody.title = (titleAndBody.title == default || titleAndBody.title == null)? "Exit Level" : titleAndBody.title;
         this.titleAndBody.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Exit this level and move to the next." : titleAndBody.body;
@@ -78,7 +78,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         return this.titleAndBody;
     }
 
-    public void Interact()
+    public void Interact(GameObject interactor = null)
     {
         TriggerEndLevel();
     }

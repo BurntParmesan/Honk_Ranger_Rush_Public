@@ -112,10 +112,10 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             List<VisualElement> overlappingSlots = Slots.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot = FindClosestSlot(overlappingSlots);
 
-            List<VisualElement> Slots2 = root.Q("WeaponCompactorContainer").Q("InventoryGrid").Children().ToList();
+            List<VisualElement> Slots2 = controller.ActiveContainer.Q("InventoryGrid").Children().ToList();
             List<VisualElement> overlappingSlots2 = Slots2.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot2 = FindClosestSlot(overlappingSlots2);
-
+            
             if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)
             {
                 controller.SwapItemSlots(ParentInventorySlot, closestOverlappingSlot, isParentAbilitySlot);
@@ -132,8 +132,8 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 UQueryBuilder<VisualElement> overlappingAbilitySlots = abilitySlots.Where(OverlapsTarget);
                 VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots.ToList());
 
-                VisualElement compactorSlotsContainer = root.Q("CompactorSlots");
-                UQueryBuilder<VisualElement> compactorSlots = compactorSlotsContainer.Query<VisualElement>(className: "CompactorSlot");
+                //VisualElement compactorSlotsContainer = root.Q("CompactorSlots");
+                UQueryBuilder<VisualElement> compactorSlots = root.Query<VisualElement>(className: "ItemSlot");
                 UQueryBuilder<VisualElement> overlappingCompactorSlots = compactorSlots.Where(OverlapsTarget);
                 VisualElement overlappingCompactorSlot = FindClosestSlot(overlappingCompactorSlots.ToList());
 
