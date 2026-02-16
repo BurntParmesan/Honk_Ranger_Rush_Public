@@ -52,6 +52,9 @@ using static HonkSettings.RuntimeGameSettings;
 //
 // Ver 0.13: 06/02/2026: Felix Turgeon
 // + Moved setup logic to start
+// Ver 0.14: 16/02/2026: Felix Turgeon
+// + split difficulty settings into subcategories
+// + merged audio and video sections into one
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -65,20 +68,37 @@ public class OptionsMenuController : MonoBehaviour
         if (TryGetComponent<UIDocument>(out OptionsUI))
         {
             container = OptionsUI.rootVisualElement.Q("ScaleContainer");
-            ((Button)container.Q("GraphicsButton")).clicked += delegate { OnGraphicsButtonPressed(); };
-            ((Button)container.Q("GraphicsButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnGraphicsButtonPressed(); });
-            ((Button)container.Q("GraphicsButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
-            ((Button)container.Q("GraphicsButton")).RegisterCallback<FocusEvent>(delegate { OnGraphicsButtonFocus(); });
-
-            ((Button)container.Q("AudioButton")).clicked += delegate { OnAudioButtonPressed(); };
-            ((Button)container.Q("AudioButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAudioButtonPressed(); });
-            ((Button)container.Q("AudioButton")).RegisterCallback<FocusEvent>(delegate { OnAudioButtonFocus(); });
-            ((Button)container.Q("AudioButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+            ((Button)container.Q("AudioVideoButton")).clicked += delegate { OnAudioVideoButtonPressed(); };
+            ((Button)container.Q("AudioVideoButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnAudioVideoButtonPressed(); });
+            ((Button)container.Q("AudioVideoButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+            ((Button)container.Q("AudioVideoButton")).RegisterCallback<FocusEvent>(delegate { OnAudioVideoButtonFocus(); });
 
             ((Button)container.Q("DifficultyButton")).clicked += delegate { OnDifficultyButtonPressed(); };
             ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnDifficultyButtonPressed(); });
             ((Button)container.Q("DifficultyButton")).RegisterCallback<FocusEvent>(delegate { OnDifficultyButtonFocus(); });
             ((Button)container.Q("DifficultyButton")).RegisterCallback<NavigationCancelEvent>(delegate { container.Q("SaveCancelContainer").Children().First().Focus(); });
+
+            //difficulty subcategories
+            ((Button)container.Q("OverworldDifficultySettingsListButton")).clicked += delegate { OnOverworldDifficultyButtonPressed(); };
+            ((Button)container.Q("OverworldDifficultySettingsListButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnOverworldDifficultyButtonPressed(); });
+            ((Button)container.Q("OverworldDifficultySettingsListButton")).RegisterCallback<FocusEvent>(delegate { OnOverworldDifficultyButtonFocus(); });
+            ((Button)container.Q("OverworldDifficultySettingsListButton")).RegisterCallback<NavigationCancelEvent>(delegate { OnDifficultyButtonFocus(); });
+
+            ((Button)container.Q("LevelGenerationSettingsListButton")).clicked += delegate { OnLevelGenerationDifficultyButtonPressed(); };
+            ((Button)container.Q("LevelGenerationSettingsListButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnLevelGenerationDifficultyButtonPressed(); });
+            ((Button)container.Q("LevelGenerationSettingsListButton")).RegisterCallback<FocusEvent>(delegate { OnLevelGenerationDifficultyButtonFocus(); });
+            ((Button)container.Q("LevelGenerationSettingsListButton")).RegisterCallback<NavigationCancelEvent>(delegate { OnDifficultyButtonFocus(); });
+
+            ((Button)container.Q("PlayerEntityStatSettingsListButton")).clicked += delegate { OnPlayerDifficultyButtonPressed(); };
+            ((Button)container.Q("PlayerEntityStatSettingsListButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnPlayerDifficultyButtonPressed(); });
+            ((Button)container.Q("PlayerEntityStatSettingsListButton")).RegisterCallback<FocusEvent>(delegate { OnPlayerDifficultyButtonFocus(); });
+            ((Button)container.Q("PlayerEntityStatSettingsListButton")).RegisterCallback<NavigationCancelEvent>(delegate { OnDifficultyButtonFocus(); });
+
+            ((Button)container.Q("EnemyEntityStatSettingsListButton")).clicked += delegate { OnEnemyDifficultyButtonPressed(); };
+            ((Button)container.Q("EnemyEntityStatSettingsListButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnEnemyDifficultyButtonPressed(); });
+            ((Button)container.Q("EnemyEntityStatSettingsListButton")).RegisterCallback<FocusEvent>(delegate { OnEnemyDifficultyButtonFocus(); });
+            ((Button)container.Q("EnemyEntityStatSettingsListButton")).RegisterCallback<NavigationCancelEvent>(delegate { OnDifficultyButtonFocus(); });
+
 
             ((Button)container.Q("ControlsButton")).clicked += delegate { OnControlsButtonPressed(); };
             ((Button)container.Q("ControlsButton")).RegisterCallback<NavigationSubmitEvent>(delegate { OnControlsButtonPressed(); });
@@ -137,13 +157,9 @@ public class OptionsMenuController : MonoBehaviour
             });
 
 
-            foreach (VisualElement v in container.Q("GraphicsSettingsList").Query("List").ToList())
+            foreach (VisualElement v in container.Q("AudioVideoSettingsList").Query("List").ToList())
             {
-                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("GraphicsButton").Focus(); });
-            }
-            foreach (VisualElement v in container.Q("AudioSettingsList").Query("List").ToList())
-            {
-                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AudioButton").Focus(); });
+                v.RegisterCallback<NavigationCancelEvent>(delegate { container.Q("AudioVideoButton").Focus(); });
             }
             foreach (VisualElement v in container.Q("DifficultySettingsList").Query("List").ToList())
             {
@@ -241,12 +257,12 @@ public class OptionsMenuController : MonoBehaviour
                 }
                 container.AddToClassList("Active");
                 ((EnumField)container.Q("WindowModeSelector")).value = mySettings.DisplayMode;
-                ((Button)container.Q("GraphicsButton")).Focus();
+                ((Button)container.Q("AudioVideoButton")).Focus();
 
                 if (IsDifficultyDirty || container.Q("MasterDifficultyOptionsContainer").childCount == 0)
                 {
                     newDifficulty = GameManager.Instance.DifficultyManager.BaseDifficultyDefinition;
-                    container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData());
+                    container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData(newDifficulty));
 
                     var masterDiffContainer = container.Q("MasterDifficultyOptionsContainer");
                     masterDiffContainer.Clear();
@@ -254,7 +270,7 @@ public class OptionsMenuController : MonoBehaviour
                     {
                         Button b = new Button();
                         b.text = d.DifficultyName;
-                        b.clicked += delegate { newDifficulty = d; masterDiffContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty"); };
+                        b.clicked += delegate { newDifficulty = d; masterDiffContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty"); container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().ForEach(x => x.PullGameData(newDifficulty,true)); };
 
                         if (d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
                         {
@@ -283,51 +299,80 @@ public class OptionsMenuController : MonoBehaviour
         }
     }
 
-    void OnGraphicsButtonFocus()
+    void OnAudioVideoButtonFocus()
     {
-        container.Q("GraphicsSettingsList").AddToClassList("ActiveCategory");
-        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioVideoSettingsList").AddToClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
 
     }
-    void OnGraphicsButtonPressed()
+    void OnAudioVideoButtonPressed()
     {
-        container.Q("GraphicsSettingsList").Q("List").Children().First().Focus();
-    }
-
-    void OnAudioButtonFocus()
-    {
-        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("AudioSettingsList").AddToClassList("ActiveCategory");
-        container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
-
-    }
-    void OnAudioButtonPressed()
-    {
-        container.Q("AudioSettingsList").Q("List").Children().First().Focus();
+        container.Q("AudioVideoSettingsList").Q("List").Children().First().Focus();
     }
     void OnDifficultyButtonFocus()
     {
-        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioVideoSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").AddToClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
-
     }
     void OnDifficultyButtonPressed()
     {
-        container.Q("DifficultySettingsList").Q("List").Children().First().Focus();
+        container.Q("MasterDifficultyOptionsContainer").Children().First().Focus();
+    }
+
+    void OnOverworldDifficultyButtonFocus()
+    {
+        container.Q("OverworldDifficultySettingsList").AddToClassList("ActiveCategory");
+        container.Q("LevelGenerationSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("PlayerEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("EnemyEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+    }
+    void OnOverworldDifficultyButtonPressed()
+    {
+        container.Q("OverworldDifficultySettingsList").Children().First().Focus();
+    }
+
+    void OnLevelGenerationDifficultyButtonFocus()
+    {
+        container.Q("OverworldDifficultySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("LevelGenerationSettingsList").AddToClassList("ActiveCategory");
+        container.Q("PlayerEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("EnemyEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+    }
+    void OnLevelGenerationDifficultyButtonPressed()
+    {
+        container.Q("LevelGenerationSettingsList").Children().First().Focus();
+    }
+    void OnPlayerDifficultyButtonFocus()
+    {
+        container.Q("OverworldDifficultySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("LevelGenerationSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("PlayerEntityStatSettingsList").AddToClassList("ActiveCategory");
+        container.Q("EnemyEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+    }
+    void OnPlayerDifficultyButtonPressed()
+    {
+        container.Q("PlayerEntityStatSettingsList").Children().First().Focus();
+    }
+
+    void OnEnemyDifficultyButtonFocus()
+    {
+        container.Q("OverworldDifficultySettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("LevelGenerationSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("PlayerEntityStatSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("EnemyEntityStatSettingsList").AddToClassList("ActiveCategory");
+    }
+    void OnEnemyDifficultyButtonPressed()
+    {
+        container.Q("EnemyEntityStatSettingsList").Children().First().Focus();
     }
 
     void OnControlsButtonFocus()
     {
-        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioVideoSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("ControlsSettingsList").AddToClassList("ActiveCategory");
@@ -368,8 +413,7 @@ public class OptionsMenuController : MonoBehaviour
 
     void OnAccessibilityButtonFocus()
     {
-        container.Q("GraphicsSettingsList").RemoveFromClassList("ActiveCategory");
-        container.Q("AudioSettingsList").RemoveFromClassList("ActiveCategory");
+        container.Q("AudioVideoSettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("DifficultySettingsList").RemoveFromClassList("ActiveCategory");
         container.Q("AccessibilitySettingsList").AddToClassList("ActiveCategory");
         container.Q("ControlsSettingsList").RemoveFromClassList("ActiveCategory");
@@ -399,7 +443,8 @@ public class OptionsMenuController : MonoBehaviour
                 //setting difficulty overrides;
 
                 GameManager.Instance.DifficultyManager.ClearOverrides();
-                container.Q("DifficultySettingsList").Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden).ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
+                var overridden = container.Query<DifficultyOptionOverriderControl>().Where(x => x.IsOverridden);
+                overridden.ForEach(x => GameManager.Instance.DifficultyManager.OverrideValueFromDifficulty(x.SelectedDifficulty, x.OptionCategoryName, x.OptionName));
 
                 //save to file
                 SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", mySettings);

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static PlayerObject;
 // File Created: 30/10/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles the Interaction UI
 
 //Ver. 0.0.1 27/01/2026: Felix Turgeon
@@ -14,6 +14,12 @@ using static PlayerObject;
 
 //Ver. 0.0.3 09/02/2026: Felix Turgeon
 // + Updated bindings for weapon info
+
+// Ver. 0.0.4: 13/02/2026: Filipe Botelho
+// + added bool displayBind = true to functions to not show keybinds (Goose Shrine tooltip)
+
+//Ver. 0.0.5 15/02/2026: Felix Turgeon
+// + fixed conflicts
 public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
@@ -57,7 +63,7 @@ public class InteractionUIController : MonoBehaviour
         }
     }
 
-    public void SetTarget(GameObject newTarget, string title ="", string body = "")
+    public void SetTarget(GameObject newTarget,bool displayBind = true, string title ="", string body = "")
     {
         target = newTarget;
         if (target != null)
@@ -76,7 +82,7 @@ public class InteractionUIController : MonoBehaviour
                 titleText = title;
                 bodyText = body;
             }
-        SetActive(true);
+        SetActive(true,displayBind);
         }
     }
     public void ClearTarget()
@@ -87,7 +93,7 @@ public class InteractionUIController : MonoBehaviour
         SetActive(false);
     }
 
-    public void SetActive(bool active)
+    public void SetActive(bool active,bool displayBind=true)
     {
         if (isActive != active)
         {
@@ -95,6 +101,7 @@ public class InteractionUIController : MonoBehaviour
             if (isActive)
             {
                 container.style.display = DisplayStyle.Flex;
+                SetKeybind(displayBind);
                 if(panelMode == EInteractPanelMode.Text)
                 {
                     container.Q("DefaultPanel").style.display = DisplayStyle.Flex;
@@ -104,7 +111,6 @@ public class InteractionUIController : MonoBehaviour
                     container.Q("WeaponPanel").style.display = DisplayStyle.Flex;
                     container.Q("DefaultPanel").style.display = DisplayStyle.None;
                 }
-            SetKeybind();
             }
             else
             {
@@ -120,7 +126,7 @@ public class InteractionUIController : MonoBehaviour
     //}
 
     //ripped from the UI controller
-    public void SetKeybind()
+    public void SetKeybind(bool showBind = true)
     {
         var controls = PlayerInputManager.Instance.controls;
         var InteractAction = controls.asset["Interact"];
@@ -135,6 +141,8 @@ public class InteractionUIController : MonoBehaviour
                 InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
+        if (!showBind)
+            InteractionKeybind.Q<Label>("KeybindText").text = "!";
     }
 }
 

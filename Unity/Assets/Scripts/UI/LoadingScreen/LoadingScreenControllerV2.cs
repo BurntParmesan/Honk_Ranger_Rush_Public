@@ -11,6 +11,9 @@
 // Ver 0.3: 04/02/2026: Felix Turgeon
 // +updated logic for picking biome
 // +Moved things around to show comic after loading is done
+
+// Ver 0.4: 16/02/2026: Felix Turgeon
+// +added ability to continue cutscene with mouse click
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -24,6 +27,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     Label loadingText;
     VisualElement InteractionKeybind;
     InputAction InteractAction;
+    InputAction AttackAction;
     bool IsLoadingComplete;
     bool WasActionPressed;
     bool SkipConfirmation;
@@ -48,6 +52,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
         loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
         InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
         InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+        AttackAction = PlayerInputManager.Instance.PlayerInputComponent.actions["SlotA"];
 
 
         if (!InteractAction.enabled)
@@ -63,7 +68,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
         {
             if (!WasActionPressed)
             {
-                if (InteractAction.WasPerformedThisFrame())
+                if (InteractAction.WasPerformedThisFrame() || AttackAction.WasPressedThisFrame())
                 {
                     if (comicInProgress)
                     {

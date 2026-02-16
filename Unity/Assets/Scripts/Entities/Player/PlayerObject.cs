@@ -319,8 +319,14 @@
 // Ver. 0.1.41: 11/02/2026: Filipe Botelho
 // + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
 //
+// Ver. 0.1.41: 11/02/2026: Filipe Botelho
+// + added interaction for GooseShrine
+//
 // Ver 0.1.42: 13/02/2026: Felix Turgeon
 // -removed usings that broke build
+//
+// Ver 0.1.43: 15/02/2026: Felix Turgeon
+// +Added inventory popup when picking up a weapon
 using EditorStyles;
 
 using EditorStyles;
@@ -516,6 +522,7 @@ public class PlayerObject : HonkObject
         }
 
         PlayerObject.playerObjectInstance = this;
+        honkEntity.hasBeenInitialized = true;
     }
 
     ///////////////////////////////////////////////////////
@@ -1253,7 +1260,7 @@ public class PlayerObject : HonkObject
             }
             else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
             {
-                
+                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition);
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
                     Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
@@ -1283,7 +1290,7 @@ public class PlayerObject : HonkObject
             return;
 
         //If the item was collected or there's nothing there, then we hide the screen
-        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent()))
+        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent() && !playerInteractionTrigger.ShrinePresent()))
         {
             InteractionUI.ClearTarget();
         }
@@ -1292,11 +1299,15 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.activeObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject,true, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
         }
         else if (playerInteractionTrigger.ExitPresent())
         {
-            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject, "Exit Level", "Exit this level and move to the next.");
+            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject,true, "Exit Level", "Exit this level and move to the next.");
+        }
+        else if (playerInteractionTrigger.ShrinePresent())
+        {
+            InteractionUI.SetTarget(PlayerInteractionTrigger.shrineObject.gameObject,false, "Goose Shrine", "Attack the shrine to break, Geese may throw hands");
         }
     }
 

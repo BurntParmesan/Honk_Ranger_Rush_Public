@@ -5,8 +5,12 @@
 // Ver 0.01: 02/12/2025: Thomas Rozon
 // + Creation and implementation of script
 //
-// Ver 0.01: 03/02/2025: Filipe Botelho
-// + added SetAuraColor() to change the color of the effect based on rarity
+// Ver 0.02: 03/02/2025: Filipe Botelho
+// + added SetAuraColor() to change the color of the effect based on
+// 
+// Ver 0.03: 13/02/2025: Filipe Botelho
+// + added RequireComponent
+// + added logic to apply aura effect without moving the object
 
 // Ver 0.06: 13/02/2026: Felix Turgeon
 // -removed usings that broke build
@@ -14,10 +18,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
+[RequireComponent(typeof(VisualEffect))]
 public class GroundItem : MonoBehaviour
 {
     //Pickup movement
     public bool isDropped;
+    [SerializeField] bool forcedAura;
+    [SerializeField] Color forcedAuraColor;
+    [SerializeField] bool forceNoMovement;
+    [SerializeField] float auraScale = .1f;
     private bool auraColorIsSet = false;
     private float startingYPos = 0.0f;
     private float pickupSpeed = 2.0f;
@@ -35,7 +44,7 @@ public class GroundItem : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (isDropped)
+        if (isDropped && forceNoMovement == false)
         {
             if (!auraColorIsSet) auraColorIsSet = SetAuraColor();
             //Sin movement and rotation for the pickup          
@@ -47,28 +56,43 @@ public class GroundItem : MonoBehaviour
             rot.y += Time.fixedDeltaTime * rotationSpeed;
             GetComponentInChildren<MeshFilter>().gameObject.transform.rotation = Quaternion.Euler(rot);
         }
+        else if(isDropped)
+        {
+            if (!auraColorIsSet)auraColorIsSet = SetAuraColor();
+        }
     }
 
     bool SetAuraColor()
     {
         if (TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
         {
-            if (TryGetComponent<ItemObject>(out ItemObject itemobject))
+            if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
             {
-                if (visualEffect.visualEffectAsset.name.Contains("VFX_GroundItem"))
+                visualEffect.SendEvent("OnStart");
+                if (forcedAura)
                 {
-                    visualEffect.SendEvent("OnStart");
-
-                    List<int> rgbColorVals = new List<int>();
-                    //parse enum to a rgb color val
-                    string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
-                    foreach (char digit in rgbColorStr)
-                    {
-                        rgbColorVals.Add(int.Parse(digit.ToString()));
-                    }
-                    visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
-                    return true;
+                    visualEffect.SetVector4("AuraColor", forcedAuraColor);
                 }
+                else
+                {
+                    if (TryGetComponent<ItemObject>(out ItemObject itemobject))
+                    {
+                        List<int> rgbColorVals = new List<int>();
+                        //parse enum to a rgb color val
+                        string rgbColorStr = ((int)(itemobject.honkEntity.itemRarity)).ToString("000");
+                        foreach (char digit in rgbColorStr)
+                        {
+                            rgbColorVals.Add(int.Parse(digit.ToString()));
+                        }
+                        visualEffect.SetVector4("AuraColor", new Vector4(rgbColorVals[0], rgbColorVals[1], rgbColorVals[2], 1));
+                    }
+                    else
+                    {
+                        visualEffect.SetVector4("AuraColor", forcedAuraColor);//default
+                    }
+                }
+                visualEffect.SetFloat("ScaleMulti", auraScale);
+                return true;
             }
         }
         return false;
