@@ -327,6 +327,9 @@
 //
 // Ver 0.1.43: 15/02/2026: Felix Turgeon
 // +Added inventory popup when picking up a weapon
+//
+// Ver 0.1.44: 16/02/2026: Felix Turgeon
+//+Moved call to setup player ui to end of init
 using EditorStyles;
 
 using EditorStyles;
@@ -490,7 +493,6 @@ public class PlayerObject : HonkObject
 
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
-        playerUI?.OnPlayerSpawned();
 
         InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
@@ -523,6 +525,8 @@ public class PlayerObject : HonkObject
 
         PlayerObject.playerObjectInstance = this;
         honkEntity.hasBeenInitialized = true;
+        playerUI?.OnPlayerSpawned();
+
     }
 
     ///////////////////////////////////////////////////////
