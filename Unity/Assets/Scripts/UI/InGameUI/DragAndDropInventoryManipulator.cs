@@ -16,6 +16,9 @@ using UnityEngine.UIElements;
 //
 //Ver. 0.02 05/10/2025: Félix Turgeon
 //+added check to prevent dragging and dropping an item to and from the same slot
+//
+//Ver. 0.03 15/02/2026: Félix Turgeon
+//+updated search logic to work with ability slots in inventory
 public class DragAndDropInventoryManipulator : PointerManipulator
 {
     public DragAndDropInventoryManipulator(VisualElement target, GameUIController controller,bool isParentAbilitySlot)
@@ -114,8 +117,8 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             else
             {
                 //check if overlapping with equipment slots
-                VisualElement abilitySlotsContainer = root.Q("MainAbilityPanel");
-                UQueryBuilder<VisualElement> abilitySlots = abilitySlotsContainer.Query<VisualElement>(className: "AbilitySlot");
+                //VisualElement abilitySlotsContainer = root.Q("PlayerWeapons");
+                UQueryBuilder<VisualElement> abilitySlots = root.Query<VisualElement>(className: "WeaponSlot");
                 UQueryBuilder<VisualElement> overlappingAbilitySlots = abilitySlots.Where(OverlapsTarget);
                 VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots.ToList());
 

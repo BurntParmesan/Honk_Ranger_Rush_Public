@@ -26,6 +26,8 @@
 // + added groundItem.isDropped = true when item is spawned
 // + added SpawnWeapons
 
+// Ver. 0.07: 09/02/2026: Felix Turegeon
+// +added call to RegenerateDamageData when spawning a weapon
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -109,7 +111,7 @@ public class ItemSpawner : MonoBehaviour
     private void SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
-
+        newItemInstance.RegenerateDamageData();
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
             itemPosition = transform.position;

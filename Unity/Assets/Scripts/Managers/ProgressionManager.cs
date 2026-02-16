@@ -1,11 +1,12 @@
 using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Progress;
 // File Created: 26/02/03
 // Author: Filipe Botelho
 // This file will track progression of the player and adjust the rarity of an item that spawns in the game
 
+// Ver 0.0.1: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 public class ProgressionManager : MonoBehaviour
 {
     [System.Serializable]

@@ -17,9 +17,9 @@
 // +dropTable
 // +SetupLootReward
 
+// Ver 0.0.5: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 using ItemsGeneric;
-using Mono.Cecil.Cil;
-using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 using static ConsumableInstance;
