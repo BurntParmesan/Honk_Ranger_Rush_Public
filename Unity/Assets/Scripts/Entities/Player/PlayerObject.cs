@@ -316,6 +316,9 @@
 // Ver. 0.1.40: 11/02/2026: Filipe Botelho
 // + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
 //
+// Ver. 0.1.41: 11/02/2026: Filipe Botelho
+// + added interaction for GooseShrine
+//
 using EditorStyles;
 
 using EditorStyles;
@@ -1280,7 +1283,7 @@ public class PlayerObject : HonkObject
             return;
 
         //If the item was collected or there's nothing there, then we hide the screen
-        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent()))
+        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent() && !playerInteractionTrigger.ShrinePresent()))
         {
             InteractionUI.ClearTarget();
         }
@@ -1296,6 +1299,11 @@ public class PlayerObject : HonkObject
         {
             InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject);
             InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
+        }
+        else if (playerInteractionTrigger.ShrinePresent())
+        {
+            InteractionUI.SetTarget(PlayerInteractionTrigger.shrineObject.gameObject,false);
+            InteractionUI.SetText("Goose Shrine", "Attack the shrine to break, Geese may throw hands");
         }
     }
 
