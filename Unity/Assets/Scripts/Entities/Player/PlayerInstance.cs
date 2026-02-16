@@ -103,6 +103,9 @@
 // Ver 0.1.16: 12/02/2026: Daniel Azevedo
 // +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
 
+//
+// Ver 0.1.16: 08/02/2026: Felix Turgeon
+// +changed inventory slot amount from 8 to 9
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -159,7 +162,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public override void InitInventory()
     {
         //Initialize the inventory
-        base.inventory = new Inventory();
+        base.inventory = new Inventory(9);
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);

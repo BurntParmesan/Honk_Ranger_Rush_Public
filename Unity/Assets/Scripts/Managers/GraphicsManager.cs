@@ -5,9 +5,10 @@
 // Ver 0.0.2: 06/02/2026: Daniel Azevedo
 // +Added shadow settings 
 
-using UnityEditor.Rendering.Universal;
+// Ver 0.0.3: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
+
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 public class GraphicsManager : MonoBehaviour
 {

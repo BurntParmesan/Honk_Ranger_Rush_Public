@@ -12,9 +12,10 @@
 // + added RequireComponent
 // + added logic to apply aura effect without moving the object
 
+// Ver 0.06: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Progress;
 using UnityEngine.VFX;
 
 [RequireComponent(typeof(VisualEffect))]
