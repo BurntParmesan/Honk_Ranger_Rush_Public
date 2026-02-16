@@ -1,17 +1,10 @@
 using PrimordialInterfaces;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.AI;
 using UnityEngine.Splines;
-using static PlayerObject;
 using UnityEngine.UIElements;
-using System;
 using Random = UnityEngine.Random;
-using UnityEditor.Build;
 using static PrimordialInterfaces.IInteractable;
 
 public class WeaponCompactor : MonoBehaviour, IInteractable
@@ -152,10 +145,11 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
             time += Time.deltaTime;
             yield return null;
         }
-        if (spawnedWeapons.TryGetComponent<GroundItem>(out GroundItem groundItem))
+        compactorIsActive = false;
+        if (spawnedWeapons!=null && spawnedWeapons.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;
         }
-        compactorIsActive = false;
+        
     }
 }

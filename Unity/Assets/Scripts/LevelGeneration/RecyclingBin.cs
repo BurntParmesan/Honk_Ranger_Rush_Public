@@ -1,20 +1,26 @@
+using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static PrimordialInterfaces.IInteractable;
+using Random = UnityEngine.Random;
 public class RecyclingBin : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
-    [HideInInspector] public int amountOfXPToGive { get; private set; } = 5;
-
+    Dictionary<EItemRarity, int> amountOfXPToGiveList = new Dictionary<EItemRarity, int>();
     GameUIController gameUIController;
     public InventorySlot CompactorSlot_0 = new InventorySlot(1);
     Label XPlabel;
+    float animTime = 1.5f;
+    float currentTimer = 0;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         SetTitleAndBodyText();
-        amountOfXPToGive *= Mathf.Clamp(ProgressionManager.Instance.currentProgressionLevel, 1, int.MaxValue);
+        SetupWeaponXP();
     }
     public STitleAndBodyTextForUI GetTitleAndBodyText()
     {
@@ -41,12 +47,15 @@ public class RecyclingBin : MonoBehaviour, IInteractable
     {
         if (CompactorSlot_0.isOccupied())
         {
+            currentTimer = 0;
+            int amountOfXPToGive = amountOfXPToGiveList[CompactorSlot_0.StoredItem().itemRarity];
+            GameManager.Instance.PlayerInstance.ReceiveXP(amountOfXPToGive);
             CompactorSlot_0.RemoveItem();
             gameUIController.ItemSlot_0.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
             gameUIController.BuildWeaponCompactorSlots(gameUIController.RecyclingBinContainer, CompactorSlot_0);
-            GameManager.Instance.PlayerInstance.ReceiveXP(amountOfXPToGive);
             XPlabel.text = amountOfXPToGive + " XP";   
             XPlabel.AddToClassList("XPAnim_" + Random.Range(0, 2));
+            StartCoroutine(ResetAfterAnim());
         }
         else
         {
@@ -62,5 +71,49 @@ public class RecyclingBin : MonoBehaviour, IInteractable
         gameUIController.ItemSlot_0.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
         gameUIController.RecyclingBinContainer.AddToClassList("Inactive");
         gameUIController.RecyclingBinContainer.RemoveFromClassList("Active");
+    }
+    private IEnumerator ResetAfterAnim()
+    {
+        while (currentTimer < animTime)
+        {
+            currentTimer += Time.deltaTime;
+            yield return null;
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            XPlabel.RemoveFromClassList("XPAnim_" + i);
+        }
+    }
+    void SetupWeaponXP()
+    {
+        amountOfXPToGiveList.Clear();
+        foreach (EItemRarity rarity in Enum.GetValues(typeof(EItemRarity)))
+        {
+            int baseXP = 0;
+            switch (rarity)
+            {
+                case EItemRarity.MAX:
+                case EItemRarity.None:
+                case EItemRarity.Common:
+                    baseXP = 5;
+                    break;
+                case EItemRarity.Uncommon:
+                    baseXP = 10;
+                    break;
+                case EItemRarity.Rare:
+                    baseXP = 15;
+                    break;
+                case EItemRarity.Epic:
+                    baseXP = 20;
+                    break;
+                case EItemRarity.Legendary:
+                    baseXP = 25;
+                    break;
+                default:
+                    break;
+            }
+            int progressionLevelXP = Mathf.Clamp(ProgressionManager.Instance.currentProgressionLevel, 1, int.MaxValue);
+            amountOfXPToGiveList.Add(rarity, baseXP * progressionLevelXP);
+        }
     }
 }

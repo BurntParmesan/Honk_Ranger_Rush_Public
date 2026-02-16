@@ -887,18 +887,30 @@ public class GameUIController : MonoBehaviour
 
         ItemInstance? destinationSlotItem = null;
 
+        bool playerSlot = true;
+
+        if (destinationSlot == ItemSlot_0?.dataSource)
+        {
+            playerSlot = false;
+        }
+        else if (destinationSlot == ItemSlot_1?.dataSource)
+        {
+            playerSlot = false;
+        }
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
-            destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            if(playerSlot)
+                destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
             destinationSlot.RemoveItem();
         }
 
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
-        destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+        if(playerSlot)
+            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
