@@ -144,7 +144,6 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         StartCoroutine(EnableAfterAnim());
 
     }
-    //Start Agent and Behavior after landing on the ground
     private IEnumerator EnableAfterAnim()
     {
         float time = 0f;

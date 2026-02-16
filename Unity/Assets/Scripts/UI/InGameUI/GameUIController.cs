@@ -1008,6 +1008,11 @@ public class GameUIController : MonoBehaviour
         else if (RecyclingBinContainer.ClassListContains("Active"))
         {
             visualElement = RecyclingBinContainer;
+            Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
+            for (int i = 0; i < 2; i++)
+            {
+                xpLabel.RemoveFromClassList("XPAnim_"+i);
+            }
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
         }
         BuildInventoryGrid(visualElement);
@@ -1086,6 +1091,11 @@ public class GameUIController : MonoBehaviour
             visualElement = RecyclingBinContainer;
             if ((ItemSlot_0?.dataSource as InventorySlot).isOccupied())
                 ItemSlot_0.style.backgroundColor = ItemSlotDefaultColor;
+            Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
+            for (int i = 0; i < 2; i++)
+            {
+                xpLabel.RemoveFromClassList("XPAnim_" + i);
+            }
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
         }
         BuildInventoryGrid(visualElement);

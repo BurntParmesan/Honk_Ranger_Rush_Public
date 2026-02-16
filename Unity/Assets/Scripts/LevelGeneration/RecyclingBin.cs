@@ -1,5 +1,4 @@
 using PrimordialInterfaces;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static PrimordialInterfaces.IInteractable;
@@ -10,6 +9,7 @@ public class RecyclingBin : MonoBehaviour, IInteractable
 
     GameUIController gameUIController;
     public InventorySlot CompactorSlot_0 = new InventorySlot(1);
+    Label XPlabel;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,7 +22,6 @@ public class RecyclingBin : MonoBehaviour, IInteractable
     }
     public void Interact(GameObject interactor = null)
     {
-        
         CompactorSlot_0.maxStack = 1;
         gameUIController = GameManager.Instance.UI;
         gameUIController.BuildInventoryGrid(gameUIController.RecyclingBinContainer);
@@ -31,6 +30,7 @@ public class RecyclingBin : MonoBehaviour, IInteractable
         gameUIController.RecyclingBinContainer.RemoveFromClassList("Inactive");
         gameUIController.RecyclingBinContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt => RecyleItem());
         gameUIController.RecyclingBinContainer.Q("CloseBtn").RegisterCallback<ClickEvent>(env => CloseUI());
+        XPlabel = gameUIController.RecyclingBinContainer.Q<Label>("XPAmountText");
     }
     public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
     {
@@ -45,6 +45,8 @@ public class RecyclingBin : MonoBehaviour, IInteractable
             gameUIController.ItemSlot_0.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
             gameUIController.BuildWeaponCompactorSlots(gameUIController.RecyclingBinContainer, CompactorSlot_0);
             GameManager.Instance.PlayerInstance.ReceiveXP(amountOfXPToGive);
+            XPlabel.text = amountOfXPToGive + " XP";   
+            XPlabel.AddToClassList("XPAnim_" + Random.Range(0, 2));
         }
         else
         {
@@ -53,6 +55,10 @@ public class RecyclingBin : MonoBehaviour, IInteractable
     }
     void CloseUI()
     {
+        for (int i = 0; i < 2; i++)
+        {
+            XPlabel.RemoveFromClassList("XPAnim_" + i);
+        }
         gameUIController.ItemSlot_0.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
         gameUIController.RecyclingBinContainer.AddToClassList("Inactive");
         gameUIController.RecyclingBinContainer.RemoveFromClassList("Active");
