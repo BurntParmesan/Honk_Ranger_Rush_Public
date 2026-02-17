@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using UnityEditor.VersionControl;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.VFX;
+using static UnityEditor.Rendering.FilterWindow;
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour
 {
@@ -12,7 +14,7 @@ public class OverworldMapManager : MonoBehaviour
     struct SNodeTypeData
     {
         public ENodeType nodeType;
-        public VisualTreeAsset nodeIcon;
+        public VisualTreeAsset nodeUXML;
     }
     [System.Serializable]
     struct SNodeTypeProbability
@@ -25,7 +27,7 @@ public class OverworldMapManager : MonoBehaviour
     struct SFloor
     {
         public string floorName;
-        public List<SMapNode> nodeTypesForThisFloor;
+        public List<SNodeTypeProbability> nodeTypesForThisFloor;
     }
     struct SPlayerLocationAndConnectedNodes
     {
@@ -47,6 +49,8 @@ public class OverworldMapManager : MonoBehaviour
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;
 
+    bool displayHelperTips = true;
+
     void OnEnable()
     {
         if (TryGetComponent<UIDocument>(out OverworldMapUI))
@@ -56,9 +60,11 @@ public class OverworldMapManager : MonoBehaviour
             MapPathContainer = OverworldMapRootVE.Q("MapPathContainer");
             HelperContainer = OverworldMapRootVE.Q("HelperContainer");
             MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
+
             connectedNodeList = new Dictionary<Button, List<Button>>();
             playerLocation = new SPlayerLocationAndConnectedNodes();
             floorAndNodesList = new Dictionary<int, List<Button>>();
+
             //setup floors and node list
             for (int i = 0; i < TOTAL_FLOORS; i++)
             {
@@ -69,11 +75,34 @@ public class OverworldMapManager : MonoBehaviour
                     nodeIndex++;
                 }
             }
+
+            //Display helper tips
+            HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
+            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
+            //GenerateMapNodes();
         }
     }
-    void GenerateMap()
-    { 
-        
+    void GenerateMapNodes()
+    {
+        if (floorAndNodesList==null || floorAndNodesList.Count <= 0)
+            return;
+
+        foreach (var (floor,nodeList) in floorAndNodesList)
+        {
+            foreach (var node in nodeList)
+            {
+                TemplateContainer nodeTOadd = CalculateNodeProbability(floor).Instantiate();
+                MapNodesContainer.Q("Floor_" + floor).Add(nodeTOadd);
+                nodeTOadd.style.position = Position.Absolute;
+                //node.RegisterCallback<GeometryChangedEvent>(evt => {
+                    nodeTOadd.style.top = node.resolvedStyle.top;
+                    nodeTOadd.style.left = node.resolvedStyle.left;
+                //});
+                nodeTOadd.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
+                nodeTOadd.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+
+            }
+        }
     }
     void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
     {
@@ -81,5 +110,36 @@ public class OverworldMapManager : MonoBehaviour
             floorDictionary.Add(key, new List<Button>());
 
         floorDictionary[key].Add(value);
+    }
+    VisualTreeAsset CalculateNodeProbability(int floorNumber)
+    {
+        ENodeType nodeTypeToUse = ENodeType.Ranger;
+        int totalWeights = 0;
+        Dictionary<SNodeTypeProbability, int> nodeWeights = new Dictionary<SNodeTypeProbability, int>();
+
+        //find which node type to use
+        foreach (var mapNode in floorDataList[floorNumber].nodeTypesForThisFloor)
+        {
+            totalWeights += mapNode.nodeProbabilityWeight;
+            nodeWeights.Add(mapNode, totalWeights);
+        }
+        int result = Random.Range(0, totalWeights);
+        foreach (var node in nodeWeights)
+        {
+            if (result <= node.Value)
+            {
+                nodeTypeToUse =node.Key.nodeType;
+                break;
+            }
+        }
+        //get node type matching UXML to return
+        foreach (var node in nodeTypeDataList)
+        {
+            if (node.nodeType == nodeTypeToUse)
+            {
+                return node.nodeUXML;
+            }
+        }
+        return null;
     }
 }
