@@ -157,7 +157,7 @@ using Button = UnityEngine.UIElements.Button;
 // + added reward screen and logic
 
 //Ver.  1.1.5  15/02/2026: Filipe Botelho
-// + added weapon compactor logic
+// + added weapon compactor and recycle bin logic
 
 public class GameUIController : MonoBehaviour
 {
@@ -223,7 +223,7 @@ public class GameUIController : MonoBehaviour
     public bool IsRewardScreenOpen;
     const int MAX_REWARDS = 3;
 
-    //used for interactor props
+    //used for Interactive props
     public VisualElement ActiveContainer;
     public VisualElement ItemSlot_0;
     public VisualElement ItemSlot_1;
@@ -260,7 +260,6 @@ public class GameUIController : MonoBehaviour
             OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
             GameManager.Instance.UI = this;
             GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyUpdated);
-
         }
         catch (Exception e)
         {
@@ -371,9 +370,10 @@ public class GameUIController : MonoBehaviour
             //Reward Screen
             RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
 
-            WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");//TODO make more general container
+            WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
 
-            RecyclingBinContainer = GameUI.rootVisualElement.Q("RecyclingBinContainer").Q("WeaponCompactorUI");//TODO make more general container
+            RecyclingBinContainer = GameUI.rootVisualElement.Q("RecyclingBinContainer").Q("WeaponCompactorUI");
+            
         }
         else
         {
@@ -670,12 +670,10 @@ public class GameUIController : MonoBehaviour
         slotAItem.dataSource = Slot_0.StoredItem();
         this.ItemSlot_0.dataSource = Slot_0;
         SlotAContainer.Add(slotAItem);
-        //if (WeaponCompactorContainer.ClassListContains("Active"))
-        {
-            DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
-            slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_0, true); });
-        }
-        if (Slot_1 != null)
+        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_0, true); });
+
+        if (Slot_1 != null)//check if only one slot
         {
             ItemSlot_1 = elementWithSlots.Q("Slot_1");
             //Slot B
@@ -685,13 +683,9 @@ public class GameUIController : MonoBehaviour
             slotBItem.dataSource = Slot_1.StoredItem();
             this.ItemSlot_1.dataSource = Slot_1;
             SlotBContainer.Add(slotBItem);
-            //if (WeaponCompactorContainer.ClassListContains("Active"))
-            {
-                DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
-                slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_1, true); });
-            }
-        }
-        
+            DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+            slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_1, true); });
+        } 
     }
 
     public void ShowInventoryPage(long delayTime = 0)
@@ -887,29 +881,20 @@ public class GameUIController : MonoBehaviour
 
         ItemInstance? destinationSlotItem = null;
 
-        bool playerSlot = true;
-
-        if (destinationSlot == ItemSlot_0?.dataSource)
-        {
-            playerSlot = false;
-        }
-        else if (destinationSlot == ItemSlot_1?.dataSource)
-        {
-            playerSlot = false;
-        }
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
-            if(playerSlot)
+            if(originSlot!= ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5 check if slot is the player equip slot
                 destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
             destinationSlot.RemoveItem();
         }
-
+        if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+            originSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
-        if(playerSlot)
+        if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
             destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
 
         //If the destination slot was occupied, store the item here
@@ -940,10 +925,10 @@ public class GameUIController : MonoBehaviour
     }
 
     //Swaps the data of two item slots
-    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromCompactor=false)
+    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther=false)
     {
         try
-        {
+            {
             InventorySlot A = null;
             if (SlotA != null)
             {
@@ -952,7 +937,7 @@ public class GameUIController : MonoBehaviour
                     A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
                     A.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
                 }
-                else if (fromCompactor)
+                else if (fromOther)//Ver.  1.1.5
                 {
                     if (SlotA == ItemSlot_0)
                     {
@@ -1012,12 +997,12 @@ public class GameUIController : MonoBehaviour
         {
             visualElement = GameUI.rootVisualElement.Q("LeftSide");
         }
-        else if (WeaponCompactorContainer.ClassListContains("Active"))
+        else if (WeaponCompactorContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
             visualElement = WeaponCompactorContainer;
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
         }
-        else if (RecyclingBinContainer.ClassListContains("Active"))
+        else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
             visualElement = RecyclingBinContainer;
             Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
@@ -1044,6 +1029,7 @@ public class GameUIController : MonoBehaviour
                 if (FromAbilitySlot)
                 {
                     A = (InventorySlot)ItemSlot.parent.parent.Q("ScaleContainer")?.dataSource;
+                    //Ver.  1.1.5 check if slot is the player equip slot
                     if (ItemSlot == ItemSlot_0)
                     {
                         A = (InventorySlot)ItemSlot_0?.dataSource;
@@ -1062,7 +1048,7 @@ public class GameUIController : MonoBehaviour
             if (EquipmentSlot != null)
             {
                 InventorySlot B = (InventorySlot)EquipmentSlot.Q("ScaleContainer")?.dataSource;
-                
+                //Ver.  1.1.5 check if slot is the player equip slot
                 if (EquipmentSlot == ItemSlot_0)
                 {
                     B = (InventorySlot)ItemSlot_0?.dataSource;
@@ -1089,7 +1075,7 @@ public class GameUIController : MonoBehaviour
         {
             visualElement = GameUI.rootVisualElement.Q("LeftSide");
         }
-        else if (WeaponCompactorContainer.ClassListContains("Active"))
+        else if (WeaponCompactorContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
             visualElement = WeaponCompactorContainer;
             if ((ItemSlot_0?.dataSource as InventorySlot).isOccupied())
@@ -1098,7 +1084,7 @@ public class GameUIController : MonoBehaviour
                 ItemSlot_1.style.backgroundColor = ItemSlotDefaultColor;
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
         }
-        else if (RecyclingBinContainer.ClassListContains("Active"))
+        else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
             visualElement = RecyclingBinContainer;
             if ((ItemSlot_0?.dataSource as InventorySlot).isOccupied())

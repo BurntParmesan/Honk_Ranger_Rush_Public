@@ -18,7 +18,7 @@ using UnityEngine.UIElements;
 //+added check to prevent dragging and dropping an item to and from the same slot
 //
 //Ver. 0.03 15/02/2026: Filipe Botelho
-//+added check for WeaponCompactorContainer
+//+added logic to handle other UI elemesnt with an Inventory
 
 public class DragAndDropInventoryManipulator : PointerManipulator
 {
@@ -112,17 +112,17 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             List<VisualElement> overlappingSlots = Slots.FindAll(x => OverlapsTarget(x));
             VisualElement closestOverlappingSlot = FindClosestSlot(overlappingSlots);
 
-            List<VisualElement> Slots2 = controller.ActiveContainer.Q("InventoryGrid").Children().ToList();
-            List<VisualElement> overlappingSlots2 = Slots2.FindAll(x => OverlapsTarget(x));
-            VisualElement closestOverlappingSlot2 = FindClosestSlot(overlappingSlots2);
+            List<VisualElement> activeSlots = controller.ActiveContainer.Q("InventoryGrid").Children().ToList();
+            List<VisualElement> activeOverlappingSlots = activeSlots.FindAll(x => OverlapsTarget(x));
+            VisualElement closestActiveOverlappingSlot = FindClosestSlot(activeOverlappingSlots);
             
             if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)
             {
                 controller.SwapItemSlots(ParentInventorySlot, closestOverlappingSlot, isParentAbilitySlot);
             }
-            else if (closestOverlappingSlot2 != null && closestOverlappingSlot2 != ParentInventorySlot)
+            else if (closestActiveOverlappingSlot != null && closestActiveOverlappingSlot != ParentInventorySlot)
             {
-                controller.SwapItemSlots(ParentInventorySlot, closestOverlappingSlot2, false,true);
+                controller.SwapItemSlots(ParentInventorySlot, closestActiveOverlappingSlot, false,true);
             }
             else
             {
@@ -132,18 +132,17 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 UQueryBuilder<VisualElement> overlappingAbilitySlots = abilitySlots.Where(OverlapsTarget);
                 VisualElement overlappingAbilitySlot = FindClosestSlot(overlappingAbilitySlots.ToList());
 
-                //VisualElement compactorSlotsContainer = root.Q("CompactorSlots");
-                UQueryBuilder<VisualElement> compactorSlots = root.Query<VisualElement>(className: "ItemSlot");
-                UQueryBuilder<VisualElement> overlappingCompactorSlots = compactorSlots.Where(OverlapsTarget);
-                VisualElement overlappingCompactorSlot = FindClosestSlot(overlappingCompactorSlots.ToList());
+                UQueryBuilder<VisualElement> activeItemSlots = root.Query<VisualElement>(className: "ItemSlot");
+                UQueryBuilder<VisualElement> activeAverlappingItemSlots = activeItemSlots.Where(OverlapsTarget);
+                VisualElement overlappingActiveItemSlot = FindClosestSlot(activeAverlappingItemSlots.ToList());
 
                 if (overlappingAbilitySlot != null && overlappingAbilitySlot != ParentInventorySlot)
                 {
                     controller.EquipDraggedItem(ParentInventorySlot, overlappingAbilitySlot, isParentAbilitySlot);
                 }
-                else if (overlappingCompactorSlot != null && overlappingCompactorSlot != ParentInventorySlot)
+                else if (overlappingActiveItemSlot != null && overlappingActiveItemSlot != ParentInventorySlot)
                 {
-                    controller.EquipDraggedItem(ParentInventorySlot, overlappingCompactorSlot, isParentAbilitySlot);
+                    controller.EquipDraggedItem(ParentInventorySlot, overlappingActiveItemSlot, isParentAbilitySlot);
                 }
                 else
                 {

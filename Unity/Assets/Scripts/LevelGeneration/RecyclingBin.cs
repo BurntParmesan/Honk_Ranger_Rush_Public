@@ -7,15 +7,21 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using static PrimordialInterfaces.IInteractable;
 using Random = UnityEngine.Random;
+// File Created: 26/02/16
+// Author: Filipe Botelho
+// This file will handle the Recycling Bin logic.
+// it uses the GameUIController to create an inventory panel and 1 slot
+// moving 1 items moved from the inventory to the slot and clicking the recycle button will delete the item and give
+// XP to the player based on rarity and progression.
 public class RecyclingBin : MonoBehaviour, IInteractable
 {
-    IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
-    Dictionary<EItemRarity, int> amountOfXPToGiveList = new Dictionary<EItemRarity, int>();
+    IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();//used for tool tip UI
+    Dictionary<EItemRarity, int> amountOfXPToGiveList = new Dictionary<EItemRarity, int>();//how much XP should each rarity give
     GameUIController gameUIController;
     public InventorySlot CompactorSlot_0 = new InventorySlot(1);
-    Label XPlabel;
-    float animTime = 1.5f;
-    float currentTimer = 0;
+    Label XPlabel;//label to show how much XP was given
+    float animTime = 1.5f;//duration of XPlebel animation
+    float currentTimer = 0;//used to reset XPlabel animation
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

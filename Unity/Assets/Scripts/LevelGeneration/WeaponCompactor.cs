@@ -6,19 +6,30 @@ using UnityEngine.Splines;
 using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 using static PrimordialInterfaces.IInteractable;
+// File Created: 26/02/16
+// Author: Filipe Botelho
+// This file will handle the weapon compactor logic.
+// it uses the GameUIController to create an inventory panel and 2 slots
+// moving 2 items moved from the inventory to the slots and clicking the compact button still spawn a new
+// weapon based on the current progresssion.
 
 public class WeaponCompactor : MonoBehaviour, IInteractable
 {
     GameUIController gameUIController;
     const float SHAKE_DURATION = 1f;
     const float SHAKE_AMOUNT = 0.1f;
-    float ACTIVATION_DELAY = 1f;
-    IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI();
-    [SerializeField] EnemyDropTable enemyDropTable;
+    float ACTIVATION_DELAY = 1f; //delay before ground item effect, it will use the spline animation duration
+
+    IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
+    
+    [SerializeField] EnemyDropTable enemyDropTable; //what items can spawn
     WeaponObject spawnedWeapons;
-    public InventorySlot CompactorSlot_0 = new InventorySlot(1);
-    public InventorySlot CompactorSlot_1 = new InventorySlot(1);
+
+    InventorySlot CompactorSlot_0 = new InventorySlot(1);
+    InventorySlot CompactorSlot_1 = new InventorySlot(1);
+
     bool compactorIsActive = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -47,7 +58,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
     {
         this.tileBodyText.title = (titleAndBody.title == default || titleAndBody.title == null) ? "Weapon Compactor" : titleAndBody.title;
-        this.tileBodyText.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Compact 2 weapons into something new! how does this work? SCIENCE!" : titleAndBody.body;
+        this.tileBodyText.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Compact 2 weapons into something new! How does this work? SCIENCE!" : titleAndBody.body;
     }
     WeaponDefinition PickWeaponFromDropTable()
     {
@@ -66,6 +77,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
                         if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance)
                         {
                             pickedWeapon = drop.drop.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition;
+                            break;
                         }
                         else
                         {
@@ -103,14 +115,15 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     }
     void CloseWeaponCompactorUI()
     {
-        //TESTING REMOVE
-        StartCoroutine(Shake());
+        //FOR TESTING
+        //StartCoroutine(Shake());
 
         gameUIController.ItemSlot_1.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
         gameUIController.ItemSlot_0.style.backgroundColor = gameUIController.ItemSlotDefaultColor;
         gameUIController.WeaponCompactorContainer.AddToClassList("Inactive");
         gameUIController.WeaponCompactorContainer.RemoveFromClassList("Active");
     }
+    //Delete items in slots, get a weapon from PickWeaponFromDropTable(), use the progression manager to spawn the weapon and attack the new weapon to the spline to animate
     private IEnumerator Shake()
     {
         compactorIsActive = true;
@@ -135,8 +148,8 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         splineAnim.Play();
         ACTIVATION_DELAY = splineAnim.Duration;
         StartCoroutine(EnableAfterAnim());
-
     }
+    //Activate Ground Item effect after spling animation
     private IEnumerator EnableAfterAnim()
     {
         float time = 0f;
@@ -149,7 +162,6 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         if (spawnedWeapons!=null && spawnedWeapons.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;
-        }
-        
+        }  
     }
 }

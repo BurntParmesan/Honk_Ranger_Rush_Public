@@ -25,6 +25,9 @@
 // + added GroundItemContainer.Instance.transform as a parent of the object
 // + added groundItem.isDropped = true when item is spawned
 // + added SpawnWeapons
+//
+// Ver. 0.07: 16/02/2026: Filipe Botelho
+// + added logic to spawn an item on start if placed in the game world
 
 #nullable enable
 using EditorStyles;
@@ -38,11 +41,40 @@ using Unity.VisualScripting;
 
 public class ItemSpawner : MonoBehaviour
 {
+    [System.Serializable]
+    struct SItemSpawnerData
+    {
+        public ItemDefinition itemDefinition;
+        public EItemRarity ItemRarity; //None will use to progression manager
+    }
+    [SerializeField] SItemSpawnerData spawnOnStart = new SItemSpawnerData();
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
+
     //////////////////////////////////////////////////////////
     ///                 Item Spawning Interfaces           ///
     //////////////////////////////////////////////////////////
 
+    private void Start()
+    {
+        if (!spawnOnStart.Equals(new SItemSpawnerData()))
+        {
+            switch (spawnOnStart.itemDefinition.itemType)
+            {
+                case EItemType.None:
+                    break;
+                case EItemType.Generic:
+                case EItemType.Consumable:
+                case EItemType.Buff:
+                    Spawn(spawnOnStart.itemDefinition, 1, transform.position, Quaternion.identity, true, spawnOnStart.ItemRarity);
+                    break;
+                case EItemType.Weapon:
+                    Spawn((WeaponDefinition)spawnOnStart.itemDefinition, 1, transform.position, Quaternion.identity, true, spawnOnStart.ItemRarity);
+                    break;
+                default:
+                    break;
+            }
+        } 
+    }
     //Spawns an item using any external item
     public List<ItemObject> Spawn(ItemDefinition item,  int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), bool isDroped=true,EItemRarity forcedRarity = EItemRarity.None)
     {
