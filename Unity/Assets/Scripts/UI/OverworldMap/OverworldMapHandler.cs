@@ -129,7 +129,7 @@ public struct SMapData
 
 // ENodeType
 // all current types of nodes
-public enum ENodeType
+public enum ENodeType //TODO MOVE TO SHARED SCRIPT
 {
     NormalCombat,
     EliteCombat,
