@@ -11,8 +11,21 @@ public class OverworldMapManager : MonoBehaviour
     [System.Serializable]
     struct SNodeTypeData
     {
-        [SerializeField] public ENodeType nodeType;
-        [SerializeField] public VisualTreeAsset nodeIcon;
+        public ENodeType nodeType;
+        public VisualTreeAsset nodeIcon;
+    }
+    [System.Serializable]
+    struct SNodeTypeProbability
+    {
+        public ENodeType nodeType;
+        [Range(0, 100)]
+        public int nodeProbabilityWeight;
+    }
+    [System.Serializable]
+    struct SFloor
+    {
+        public string floorName;
+        public List<SMapNode> nodeTypesForThisFloor;
     }
     struct SPlayerLocationAndConnectedNodes
     {
@@ -28,10 +41,11 @@ public class OverworldMapManager : MonoBehaviour
     VisualElement HelperContainer;
     VisualElement MapNodesContainer;
 
-    [SerializeField] List<SNodeTypeData> nodeTypeDataList = new List<SNodeTypeData>();
-    Dictionary<Button,List<Button>> connectedNodeList = new Dictionary<Button,List<Button>>();
-    SPlayerLocationAndConnectedNodes playerLocation = new SPlayerLocationAndConnectedNodes();
-    Dictionary<int, List<Button>> floorAndNodesList = new Dictionary<int, List<Button>>();
+    [SerializeField] List<SNodeTypeData> nodeTypeDataList;
+    [SerializeField] List<SFloor> floorDataList;
+    Dictionary<Button,List<Button>> connectedNodeList;
+    SPlayerLocationAndConnectedNodes playerLocation;
+    Dictionary<int, List<Button>> floorAndNodesList;
 
     void OnEnable()
     {
@@ -42,15 +56,14 @@ public class OverworldMapManager : MonoBehaviour
             MapPathContainer = OverworldMapRootVE.Q("MapPathContainer");
             HelperContainer = OverworldMapRootVE.Q("HelperContainer");
             MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
-
-            playerLocation.connectedNodeList.Clear();
-            floorAndNodesList.Clear();
-
+            connectedNodeList = new Dictionary<Button, List<Button>>();
+            playerLocation = new SPlayerLocationAndConnectedNodes();
+            floorAndNodesList = new Dictionary<int, List<Button>>();
             //setup floors and node list
             for (int i = 0; i < TOTAL_FLOORS; i++)
             {
                 int nodeIndex = 0;
-                foreach (var node in MapNodesContainer.Query<Button>().ToList())
+                foreach (var node in MapNodesContainer.Q("Floor_" + i).Query<Button>().ToList())
                 {
                     AddFloorNodeList(floorAndNodesList,i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex));
                     nodeIndex++;
