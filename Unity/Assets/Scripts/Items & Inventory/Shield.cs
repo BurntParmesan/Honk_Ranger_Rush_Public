@@ -37,6 +37,8 @@ public class Shield : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (player == null) { Debug.LogWarning("Seriously bad maaan"); return; }
+
         if (player.Stamina <= 0)
             Disable();
 
