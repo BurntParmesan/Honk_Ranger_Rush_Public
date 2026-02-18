@@ -28,38 +28,40 @@ ScoreboardEntryControl #HorizSubContainer {
     flex-grow: 0;
     justify-content: space-between;
     flex-shrink: 1;
-    width: 50%;
+    width: 60%;
 }
 
 ScoreboardEntryControl #ScoreNameLabel {
     flex-direction: row;
     -unity-font-style: bold;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
     font-size: 26px;
 }
 
 ScoreboardEntryControl #ScoreValueLabel {
     -unity-font-style: normal;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
     font-size: 26px;
 }
 
 ScoreboardEntryControl #ScorePointsLabel {
     flex-direction: row;
     -unity-font-style: normal;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
     font-size: 26px;
     align-content: flex-end;
 }
 
 #StatsWindowContainer Label {
     -unity-font-style: bold;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
     font-size: 26px;
+    color: rgb(0, 0, 0);
 }
 
 #StatsWindowContainer .ValueText {
     -unity-font-style: normal;
-    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
     font-size: 26px;
+    color: rgb(0, 0, 0);
 }

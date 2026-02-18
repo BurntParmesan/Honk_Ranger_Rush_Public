@@ -100,8 +100,8 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="StatusPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
-                    <ui:Label text="Buffs" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
-                    <ui:Label text="Coming soon!" name="Title" style="-unity-font-style: normal; font-size: 27px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Buffs" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:ScrollView name="BuffsList" style="height: 100%;" />
                 </ui:VisualElement>
                 <ui:VisualElement name="PausePage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
                     <ui:Button text="Options" name="OptionsButton" />
