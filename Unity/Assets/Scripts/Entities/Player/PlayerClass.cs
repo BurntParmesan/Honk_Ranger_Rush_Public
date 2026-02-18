@@ -66,6 +66,8 @@
 // + Stamina no longer regenerates when abilities are active
 // + Added a call to drain stamina in the Dash Class
 
+//Referenced videos/files
+//https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
 using AudioEnums;
 using StatList;
