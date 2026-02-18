@@ -682,9 +682,10 @@ public class GameUIController : MonoBehaviour
         TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.GenerateTaskText();
 
         // Quota Counter
-        TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskProgressString;
-        TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskProgressString;
-        TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskProgressString;
+        TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
     }
 
     public void ShowInventoryPage(long delayTime = 0)

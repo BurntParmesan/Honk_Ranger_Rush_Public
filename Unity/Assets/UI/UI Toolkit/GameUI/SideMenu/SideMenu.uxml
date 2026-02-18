@@ -176,7 +176,7 @@
                                 </ui:Label>
                                 <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText">
                                     <Bindings>
-                                        <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="EveryUpdate" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" data-source-path="taskProgressString" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
@@ -195,7 +195,7 @@
                                 </ui:Label>
                                 <ui:Label text="TEST" name="QuotaValue" class="ValueText">
                                     <Bindings>
-                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
@@ -214,7 +214,7 @@
                                 </ui:Label>
                                 <ui:Label text="TEST" name="QuotaValue" class="ValueText">
                                     <Bindings>
-                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>

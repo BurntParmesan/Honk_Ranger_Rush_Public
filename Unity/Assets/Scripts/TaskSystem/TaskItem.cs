@@ -48,12 +48,14 @@ public class TaskItem : MonoBehaviour
     public void AssignType(TaskType type)                   {   taskType = type;                }
     public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
 
+    public void SetProgressString() { taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString(); }
 
     // Getters
     public string Target                { get   { return taskObjectiveTarget;   } }
     public int Quota                    { get   { return goalQuota;             } }
     public TaskType Type                { get   { return taskType;              } }
     public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
+    public string TaskProgress          { get   { return taskProgressString;    } }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

@@ -124,6 +124,7 @@ public class TaskList : MonoBehaviour
 
         task.AssignQuota(targetQuota);
         task.SetTitle();
+        task.SetProgressString();
     }
 
     void GenerateTimeTrialTask(TaskItem task)
@@ -133,12 +134,9 @@ public class TaskList : MonoBehaviour
 
     public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
-        //todo: go through tasks, check enemy against task quota targets
-        
-        if (TaskOne.Target == name)     { TaskOne.UpdateProgress(1); }
-        if (TaskTwo.Target == name)     { TaskTwo.UpdateProgress(1); }
-        if (TaskThree.Target == name)   { TaskThree.UpdateProgress(1); }
-
+        if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
+        if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
+        if (TaskThree.Target == name && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
     }
 
     void TaskComplete()
