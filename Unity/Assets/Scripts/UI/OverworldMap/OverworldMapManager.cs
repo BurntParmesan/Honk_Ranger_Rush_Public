@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using System.Linq;
 using UnityEditor.VersionControl;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -78,8 +79,9 @@ public class OverworldMapManager : MonoBehaviour
 
             //Display helper tips
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
+            //Wait for UI to finish loading to get the correct resolvedStyle
             OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
-            //GenerateMapNodes();
+            GeneratePaths();
         }
     }
     void GenerateMapNodes()
@@ -94,13 +96,11 @@ public class OverworldMapManager : MonoBehaviour
                 TemplateContainer nodeTOadd = CalculateNodeProbability(floor).Instantiate();
                 MapNodesContainer.Q("Floor_" + floor).Add(nodeTOadd);
                 nodeTOadd.style.position = Position.Absolute;
-                //node.RegisterCallback<GeometryChangedEvent>(evt => {
-                    nodeTOadd.style.top = node.resolvedStyle.top;
-                    nodeTOadd.style.left = node.resolvedStyle.left;
-                //});
+                nodeTOadd.style.top = node.resolvedStyle.top;
+                nodeTOadd.style.left = node.resolvedStyle.left;
                 nodeTOadd.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
                 nodeTOadd.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
-
+                node.SetEnabled(false);
             }
         }
     }
@@ -141,5 +141,67 @@ public class OverworldMapManager : MonoBehaviour
             }
         }
         return null;
+    }
+    void GeneratePaths()
+    {
+        for (int i = 1; i < TOTAL_FLOORS-1; i++)
+        {
+            VisualElement floorToFloor = MapPathContainer.Q("Floor_" + i + "_Floor_" + (i + 1));
+            int connectedNodeCount = floorToFloor.childCount;
+            for (int n=0;n< floorAndNodesList[i].Count; n++)
+            {
+                for (int k=0;k < floorAndNodesList[i+1].Count; k++)
+                {
+                    //always connect top and bottom nodes
+                    if (n==0 && k==0 || n== floorAndNodesList[i].Count-1 && k== floorAndNodesList[i + 1].Count-1)
+                        { continue; }
+
+                    VisualElement pathContainer = floorToFloor.Q("Node_" + n + "_Node_" + k);
+                    if (pathContainer != null)
+                    {
+                        pathContainer.style.display = DisplayStyle.None;
+                    }
+                }  
+            }
+        }
+    }
+    void OnNodeClickHandler(Button node, ENodeType nodeType)
+    { 
+    
+    }
+    void enableConnectedNodes()
+    { 
+    
+    }
+    //add pulse effect to node
+    void SetupPulseEffect(Button node)
+    {
+        //if (!hasPulseEffectRegistered.Contains(node))
+        //{
+        //    node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
+        //    hasPulseEffectRegistered.Add(node);
+        //}
+    }
+    //start pulse effect on all active nodes
+    void StartPulseEffect()
+    {
+        //foreach (var (floor, nodeList) in floorNodesList)
+        //{
+        //    foreach (var node in nodeList)
+        //    {
+        //        if (node.enabledInHierarchy && hasPulseEffectRegistered.Contains(node))
+        //        {
+        //            paperMap.schedule.Execute(() => node.ToggleInClassList("PulseEffect")).StartingIn(100);
+        //        }
+        //    }
+        //}
+    }
+    //called to generate a new level using the current node type set in the OnNodeClickHandler
+    public void StartNewLevel(ENodeType forceLoadNodeType = ENodeType.MAX)
+    {
+        //if (forceLoadNodeType != ENodeType.MAX)
+        //    currentNodeType = forceLoadNodeType;
+        //GenerateNewLevel(currentNodeType);
+        //mainScreenArea.RemoveFromClassList("FadeOut");
     }
 }
