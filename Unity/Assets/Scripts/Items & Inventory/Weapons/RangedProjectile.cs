@@ -123,13 +123,27 @@ public class RangedProjectile : MonoBehaviour
 
         if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
-            if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
-                return;
+            if (originWeapon.weaponHolder as PlayerInstance != null)
+            {
+                if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
+                    return;
 
-            hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
-            
-            if (hitParticle)
-                Instantiate(hitParticle, transform.position, transform.rotation);
+                hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+
+                if (hitParticle)
+                    Instantiate(hitParticle, transform.position, transform.rotation);
+            }
+
+            else if(originWeapon.weaponHolder as EnemyInstance != null)
+            {
+                if (hitEntity as EnemyObject || other.collider.CompareTag("Enemy"))
+                    return;
+
+                hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+
+                if (hitParticle)
+                    Instantiate(hitParticle, transform.position, transform.rotation);
+            }
         }
 
         DestroyProjectile();
