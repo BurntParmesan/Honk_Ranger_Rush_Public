@@ -30,13 +30,17 @@ public enum TaskDifficulty
 public class TaskItem : MonoBehaviour
 {
     // Task Components
-    private int goalTracker;                 // Tracks the task's ongoing progress towards completion
-    private int goalQuota;                   // Refers to the target number the goal tracker needs to meet    
+    private float goalTracker;                 // Tracks the task's ongoing progress towards completion
+    private float goalQuota;                   // Refers to the target number the goal tracker needs to meet    
     private string taskObjectiveTarget;      // The relevant object to the task; ie. enemy type
     private TaskType taskType;
     private TaskDifficulty taskDifficulty;
     private string taskText;                 // Text that displays in the UI
-    public bool isComplete;
+    private float taskTimer;
+
+    private bool isComplete;
+    private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
+
 
     // string converts for ui usage
     public string taskProgressString;
@@ -44,7 +48,7 @@ public class TaskItem : MonoBehaviour
 
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
-    public void AssignQuota(int quota)                      {   goalQuota = quota;              }
+    public void AssignQuota(float quota)                    {   goalQuota = quota;              }
     public void AssignType(TaskType type)                   {   taskType = type;                }
     public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
 
@@ -52,10 +56,12 @@ public class TaskItem : MonoBehaviour
 
     // Getters
     public string Target                { get   { return taskObjectiveTarget;   } }
-    public int Quota                    { get   { return goalQuota;             } }
+    public float Quota                  { get   { return goalQuota;             } }
     public TaskType Type                { get   { return taskType;              } }
     public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
     public string TaskProgress          { get   { return taskProgressString;    } }
+    public bool TaskComplete            { get   { return isComplete;            } }
+    public bool IsLocked                { get   { return isLocked;              } }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -79,11 +85,13 @@ public class TaskItem : MonoBehaviour
     {
         goalTracker = 0;
         goalQuota = 0;
+        taskTimer = 0.0f;
         taskObjectiveTarget = "TARGET_UNSET";
         taskType = TaskType.Unknown;
         taskDifficulty = TaskDifficulty.Unknown;
         taskTitle = "TITLE_UNSET";
         isComplete = false;
+        isLocked = false;
         taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
     }
 
@@ -111,19 +119,34 @@ public class TaskItem : MonoBehaviour
         {
             taskTitle += "Time Trial";
         }
-
     }
 
-    public void UpdateProgress(int update)
+    public void UpdateProgress(float update)
     {
         goalTracker += update;
         taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
         if (goalTracker >= goalQuota)
         {
-            TriggerComplete();
+            if (taskType == TaskType.KillQuota)
+            {
+                TriggerComplete();
+            }
+            else if (taskType == TaskType.TimeTrial)
+            {
+                isLocked = true;
+            }
         }
     }
 
+    public void UpdateTimer(float deltaTime)
+    { 
+        taskTimer += deltaTime;
+
+        if (taskTimer >= goalQuota && isComplete == false)
+        {
+            UpdateProgress(-1);
+        }
+    }
 
     private void TriggerComplete()
     {

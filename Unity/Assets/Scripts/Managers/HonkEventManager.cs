@@ -56,6 +56,11 @@ public class HonkEventManager : MonoBehaviour
     PlayerObject playerObj;
     PlayerInstance playerInst;
 
+    // Timers, both for time spent in run and time spent in level
+    public float TimeSinceRunStart { get; private set; }
+    public float TimeInCurrentLevel { get; private set; }
+    public bool TimerActive { get; set; }
+
     public HonkEventManager()
     {
         // EVENT CREATION
@@ -77,6 +82,11 @@ public class HonkEventManager : MonoBehaviour
 
         playerObj = GameManager.Instance.GetPlayer;
         playerInst = GameManager.Instance.PlayerInstance;
+
+        //TIMER
+        TimeSinceRunStart = 0.0f;
+        TimeInCurrentLevel = 0.0f;
+        
     }
 
     void Test(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
@@ -86,7 +96,6 @@ public class HonkEventManager : MonoBehaviour
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);
         Debug.Log("Object is " + entity);
-        
     }
 
     void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
@@ -102,6 +111,17 @@ public class HonkEventManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (TimerActive)
+        {
+            TimeSinceRunStart += Time.deltaTime;
+            TimeInCurrentLevel += Time.deltaTime;
+            GameManager.Instance.PlayerInstance.taskList.Update();
+        }
+    }
+
+    public void ResetLevelTime()
+    {
+        TimeInCurrentLevel = 0.0f;
     }
 
 }

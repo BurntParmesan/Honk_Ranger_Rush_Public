@@ -529,6 +529,10 @@ public class GameManager : MonoBehaviour, ISavable
         PlayerObject newPlayer = Instantiate(playerToRespawn.myDefinition.prefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
         newPlayer.Init(playerToRespawn);
 
+        //Event Timer
+        HonkEventManager.TimerActive = true;
+        HonkEventManager.ResetLevelTime();
+
         //UI.OnPlayerSpawned();
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI)
@@ -718,12 +722,14 @@ public class GameManager : MonoBehaviour, ISavable
     {
         isPaused = true;
         Time.timeScale = 0.0f;
+        HonkEventManager.TimerActive = false;
     }
 
     public void UnpauseGame()
     {
         isPaused = false;
         Time.timeScale = 1.0f;
+        HonkEventManager.TimerActive = true;    
     }
 
     public void SaveAllData()

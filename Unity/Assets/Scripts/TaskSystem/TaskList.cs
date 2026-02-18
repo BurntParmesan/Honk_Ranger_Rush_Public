@@ -54,9 +54,22 @@ public class TaskList : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    public void Update()
     {
-        
+        if (taskOne.Type == TaskType.TimeTrial && taskOne.IsLocked == false)
+        {
+            taskOne.UpdateProgress(Time.deltaTime);
+        }
+
+        if (taskTwo.Type == TaskType.TimeTrial && taskTwo.IsLocked == false)
+        {
+            taskTwo.UpdateProgress(Time.deltaTime);
+        }
+
+        if (taskThree.Type == TaskType.TimeTrial && taskThree.IsLocked == false)
+        {
+            taskThree.UpdateProgress(Time.deltaTime);
+        }
     }
 
     
@@ -79,9 +92,13 @@ public class TaskList : MonoBehaviour
 
     public void GenerateTask(TaskItem task)
     {
+
+
         //Auto assign task as kill quota for testing, TODO generate type randomly
-        task.AssignType(TaskType.KillQuota);
-        GenerateKillQuotaTask(task);
+        //task.AssignType(TaskType.KillQuota);
+        task.AssignType(TaskType.TimeTrial);
+        //GenerateKillQuotaTask(task);
+        GenerateTimeTrialTask(task);
     }
 
     void GenerateKillQuotaTask(TaskItem task)
@@ -127,20 +144,43 @@ public class TaskList : MonoBehaviour
         task.SetProgressString();
     }
 
+    // Generates a classic time trial style task where the goal is to reach the end of the level 
+    // in a certain amount of time. Can be adjusted to separately ask for a separate goal 
+    // ie. number of enemies cleansed or shrine beaten in time limit.
     void GenerateTimeTrialTask(TaskItem task)
     {
         // TODO: time trial logic
+
+        // Time trials don't have a kill target by default
+        task.AssignTarget("TIME_TRIAL");
+
+        float targetQuota = 0;
+        if (task.Difficulty == TaskDifficulty.Easy)
+        {
+            targetQuota = 60.0f;
+        }
+        else if (task.Difficulty == TaskDifficulty.Medium)
+        {
+            targetQuota = 90.0f;
+        }
+        else
+        {
+            targetQuota = 120.0f;
+        }
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
+        task.SetProgressString();
     }
 
     public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
-        if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
-        if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
-        if (TaskThree.Target == name && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
+        if (TaskOne.Target == name && TaskOne.TaskComplete == false)     { TaskOne.UpdateProgress(1); }
+        if (TaskTwo.Target == name && TaskTwo.TaskComplete == false)     { TaskTwo.UpdateProgress(1); }
+        if (TaskThree.Target == name && TaskThree.TaskComplete == false)   { TaskThree.UpdateProgress(1); }
     }
 
     void TaskComplete()
     {
-
+        // trigger rewards here
     }
 }
