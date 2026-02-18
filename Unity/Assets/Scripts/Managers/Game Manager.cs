@@ -196,6 +196,15 @@ using System;
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+
+// Ver 0.1.12: 08/02/2026: Felix Turgeon
+// +Added calls to reset biome list when player gets to main menu
+
+// Ver 0.1.13: 12/02/2026: Daniel Azevedo
+// -Removed mentions of different classes
+
+// Ver 0.1.14: 13/02/2026: Felix Turgeon
+// -removed calls to load player class
 public enum EGameState
 {
     None,
@@ -214,7 +223,6 @@ public class GameManager : MonoBehaviour, ISavable
     public GraphicsManager graphicsManager { get; private set; }
 
     public PlayerDefinition playerDefinition;
-    public PlayerClassDefinition currentPlayerClass;
 
     private PlayerInstance? playerInstance = null;
     public PlayerInstance? PlayerInstance => playerInstance;
@@ -329,18 +337,13 @@ public class GameManager : MonoBehaviour, ISavable
             case (HonkScene.EHonkScene.Menu):
                 Debug.Log("Starting GameManager in the Menu Scene...");
                 playCameraAnimation = true;
+                ResetBiomeList();
                 SetGameState(EGameState.MainMenu);
                 break;
             case (HonkScene.EHonkScene.Game):
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
-                if (currentPlayerClass == null)
-                {
-                    Debug.LogError("Cannot load into game Scene—currentPlayerClass is null. Please set a default class scriptable object in the Game Manager's inspector");
-                    return;
-                }
 
                 loadOverworldOnSceneLoaded = true;
 
@@ -484,6 +487,8 @@ public class GameManager : MonoBehaviour, ISavable
                 {
                     Destroy(map);
                 }
+                ResetBiomeList();
+
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
@@ -542,13 +547,7 @@ public class GameManager : MonoBehaviour, ISavable
             return;
         }
 
-        if (!currentPlayerClass)
-        {
-            Debug.LogError("Failed to Reset Player Instance! currentPlayerClass was null");
-            return;
-        }
-
-        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
+        playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
     }
 
     //////////////////////////////////////////////////////////
@@ -744,17 +743,7 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-            if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition l_currentPlayerClass))
-            {
-                currentPlayerClass = l_currentPlayerClass;
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
-            }
-            else
-            {
-                Debug.LogError("Failed to load player class from save file, defaulting to whatever was set in the inspector");
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition, currentPlayerClass);
-
-            }
+                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
         }
         playerInstance.LoadAllData();
     }

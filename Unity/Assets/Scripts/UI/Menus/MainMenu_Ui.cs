@@ -54,13 +54,19 @@ using System.Linq;
 
 // 20/01/2026: Felix Turgeon
 // + Added continue button to load a save file if one exists
+
+// 10/02/2026: Felix Turgeon
+// + Removed Class selection
+
+// 13/02/2026: Felix Turgeon
+// +fixed bug where player could press start button multiple times
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
     private UIDocument mainMenuDoc;
 
     //VisualElements
-    private VisualElement classSelectMenu;
+    private VisualElement difficultySelectMenu;
     private VisualElement backgroundDim;
     private VisualElement gameTitle;
     private VisualElement credits;
@@ -72,10 +78,8 @@ public class MainMenu_Ui : MonoBehaviour
     private Button optionsButton;
     private Button creditsButton;
     private Button quitButton;
-    private Button class1Button; //Class 1 selector
-    private Button class2Button; //Class 1 selector
-    private Button class3Button; //Class 1 selector
-    private Button class4Button; //Class 1 selector
+    private Button startButton;
+
 
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
@@ -85,6 +89,7 @@ public class MainMenu_Ui : MonoBehaviour
     //Variables
     private bool onScreen = true;
     private bool isCreditsPlaying = false;
+    private bool locked = false;
 
     //ScriptableObject
     public PlayerClassDefinition DashPreset;
@@ -96,6 +101,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     void Start()
     {
+        locked = false;
         //Register Doc
         mainMenuDoc = GetComponent<UIDocument>();
         OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
@@ -115,17 +121,8 @@ public class MainMenu_Ui : MonoBehaviour
         backButton = mainMenuDoc.rootVisualElement.Q("Back__button") as Button;
         backButton.RegisterCallback<ClickEvent>(CloseClassSelector);
 
-        class1Button = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
-        class1Button.RegisterCallback<ClickEvent>(Class1Select);
-
-        class2Button = mainMenuDoc.rootVisualElement.Q("class2__button") as Button;
-        class2Button.RegisterCallback<ClickEvent>(Class2Select);
-
-        class3Button = mainMenuDoc.rootVisualElement.Q("class3__button") as Button;
-        class3Button.RegisterCallback<ClickEvent>(Class3Select);
-
-        class4Button = mainMenuDoc.rootVisualElement.Q("class4__button") as Button;
-        class4Button.RegisterCallback<ClickEvent>(Class4Select);
+        startButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
+        startButton.RegisterCallback<ClickEvent>(StartGame);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
         optionsButton.RegisterCallback<ClickEvent>(ShowOptionsPanel);
@@ -135,12 +132,10 @@ public class MainMenu_Ui : MonoBehaviour
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
-        
-        //TODO Implement options menu
 
         //Registering VisualElements
 
-        classSelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
+        difficultySelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
         backgroundDim = mainMenuDoc.rootVisualElement.Q("BackgroundDim");
         gameTitle = mainMenuDoc.rootVisualElement.Q("GameTitle");
         credits = mainMenuDoc.rootVisualElement.Q("CreditsScreen");
@@ -183,9 +178,9 @@ public class MainMenu_Ui : MonoBehaviour
         visualElements.Add(backgroundDim);
 
         //Class select animations
-        initialState.Add(classSelectMenu, "ClassSelectOffScreen");
-        animatedState.Add(classSelectMenu, "ClassSelectOnScreen");
-        visualElements.Add(classSelectMenu);
+        initialState.Add(difficultySelectMenu, "ClassSelectOffScreen");
+        animatedState.Add(difficultySelectMenu, "ClassSelectOnScreen");
+        visualElements.Add(difficultySelectMenu);
 
         //Game name animations
         initialState.Add(gameTitle, "gameNameOnScreen");
@@ -195,7 +190,6 @@ public class MainMenu_Ui : MonoBehaviour
         //Credit state animations
         initialState.Add(credits, "creditsTransition");
         animatedState.Add(credits, "creditsTransitionUndo");
- 
     }
 
     private void OpenClassSelector(ClickEvent evt) //play button
@@ -262,26 +256,11 @@ public class MainMenu_Ui : MonoBehaviour
         onScreen = !onScreen;
     }
 
-    private void Class1Select(ClickEvent evt) // Scene transition
+    private void StartGame(ClickEvent evt) // Scene transition
     {
-        GameManager.Instance.currentPlayerClass = DashPreset;
         SceneTransition(false, true);
     }
-    private void Class2Select(ClickEvent evt) // Scene transition
-    {
-        GameManager.Instance.currentPlayerClass = ShieldPreset;
-        SceneTransition(false, true);
-    }
-    private void Class3Select(ClickEvent evt) // Scene transition
-    {
-        GameManager.Instance.currentPlayerClass = StealthPreset;
-        SceneTransition(false, true);
-    }
-    private void Class4Select(ClickEvent evt) // Scene transition
-    {
-        GameManager.Instance.currentPlayerClass = ParryPreset;
-        SceneTransition(false, true);
-    }
+
     private void LoadGame(ClickEvent evt)
     {
         SceneTransition(true);
@@ -292,11 +271,15 @@ public class MainMenu_Ui : MonoBehaviour
     }
     private void SceneTransition(bool loadSavedData = false, bool createNewSave = false)
     {
-        if (createNewSave)
+        if (!locked)
         {
-            SaveManager.Instance?.ResetSaveFile();
+            locked = true;
+            if (createNewSave)
+            {
+                SaveManager.Instance?.ResetSaveFile();
+            }
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
         }
-        GameManager.Instance.LoadScene(HonkScenes.Game,true, loadSavedData);
     }
 
     private void ShowCredits(ClickEvent evt)

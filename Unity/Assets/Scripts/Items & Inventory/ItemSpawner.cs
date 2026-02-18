@@ -26,6 +26,8 @@
 // + added groundItem.isDropped = true when item is spawned
 // + added SpawnWeapons
 
+// Ver. 0.07: 09/02/2026: Felix Turegeon
+// +added call to RegenerateDamageData when spawning a weapon
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -44,15 +46,15 @@ public class ItemSpawner : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Spawns an item using any external item
-    public void Spawn(ItemDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(ItemDefinition item,  int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
     {
         for (int i = 0; i < quantity; i++)
-            SpawnItem(item, itemPosition, itemRotation);
+            SpawnItem(item, itemPosition, itemRotation, forcedRarity);
     }
-    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
     {
         for (int i = 0; i < quantity; i++)
-            SpawnWeapon(item, itemPosition, itemRotation);
+            SpawnWeapon(item, itemPosition, itemRotation, forcedRarity);
     }
     //Spawns an item using the name of an item from this spawner's internal list
     public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
@@ -109,7 +111,7 @@ public class ItemSpawner : MonoBehaviour
     private void SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
-
+        newItemInstance.RegenerateDamageData();
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
             itemPosition = transform.position;

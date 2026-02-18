@@ -29,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3528029534116453174}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0.9984853, z: 0, w: -0.055019524}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: e1e99391cb6826a40b977558fc2d86c3, type: 2}
-  myAnimator: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   firePosition: {fileID: 0}
   alpha: 0.5
   gizmosEnabled: 1
@@ -169,6 +169,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isDropped: 0
+  forcedAura: 0
+  forcedAuraColor: {r: 0, g: 0, b: 0, a: 0}
+  forceNoMovement: 0
+  auraScale: 0.1
 --- !u!1001 &212151652219523736
 PrefabInstance:
   m_ObjectHideFlags: 0

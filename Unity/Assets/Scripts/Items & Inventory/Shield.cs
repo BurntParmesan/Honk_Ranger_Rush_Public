@@ -21,6 +21,9 @@ public class Shield : MonoBehaviour
     private int staminaDrainAmount = 1;
     private int staminaDrainOnHitAmount = 10;
 
+    private float staminaTimer;
+    private const float staminaMaxTime = 1.0f;
+
     private PlayerObject player;
     private Animator animator;
 
@@ -28,6 +31,7 @@ public class Shield : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         player = playerScript;
+        staminaTimer = staminaMaxTime;
     }
 
     // Update is called once per frame
@@ -37,7 +41,14 @@ public class Shield : MonoBehaviour
             Disable();
 
         if (holdingShield)
-            DrainStaminaWhileHeld();
+        {
+            staminaTimer -= Time.deltaTime;
+            if (staminaTimer < 0)
+            {
+                staminaTimer = staminaMaxTime;
+                DrainStaminaWhileHeld();
+            }
+        }
 
         transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
     }
@@ -50,6 +61,7 @@ public class Shield : MonoBehaviour
                 animator.SetBool("equipped", true);
             player.SlowPlayer(0.3f);
             holdingShield = true;
+            staminaTimer = staminaMaxTime;
         }
     }
     public void Disable()
@@ -66,7 +78,7 @@ public class Shield : MonoBehaviour
         player.DrainStamina(staminaDrainAmount);
     }
 
-    private void DrainStaminaOnHit()
+    public void DrainStaminaOnHit()
     {
         player.DrainStamina(staminaDrainOnHitAmount);
     }

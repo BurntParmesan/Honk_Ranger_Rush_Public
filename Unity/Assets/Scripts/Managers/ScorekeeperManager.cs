@@ -2,12 +2,14 @@
 // Author: Felix Turgeon
 // A manager to handle tracking the player's score through events
 
+//Ver. 0.0.1: 17/02/2026: Felix Turgeon
+// + Added new attribute to hold score valeu and name of an entry
+// + added GetFinalScore to get the final score.
 
 using SavingInterfaces;
 using System;
 using System.Reflection;
 using UnityEngine;
-using UnityEngine.SocialPlatforms.Impl;
 
 public class ScorekeeperManager : MonoBehaviour, ISavable
 {
@@ -15,7 +17,7 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
 
     public ScoreData runScoreData;
     public ScoreData HighScoreData;
-
+    
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -69,8 +71,23 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
     public void OnDeath()
     {
         //Not sure what needs to happen here to be honest
-    }
+        //need to calculate the final score based on the stats, and put it somewhere the UI can access
 
+    }
+    public int GetFinalScore()
+    {
+        double finalScore = 0;
+        Type ScoreDataType = typeof(ScoreData);
+        FieldInfo[] fields = ScoreDataType.GetFields();
+        TypedReference structRef = __makeref(runScoreData);
+
+        foreach (FieldInfo field in fields)
+        {
+            finalScore += Convert.ToDouble(field.GetValue(runScoreData)) * field.GetCustomAttribute<ScoreDataAttribute>().PointsPerValue;
+        }
+
+        return Convert.ToInt32(finalScore);
+    }
     public void OnAfterDeath()
     {
         //update highscore for all values
@@ -109,14 +126,23 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
 
 public struct ScoreData
 {
+    [ScoreData(Name = "Enemies Defeated",PointsPerValue = 10)]
     public int enemiesDefeated;
+    [ScoreData(Name = "Items Collected", PointsPerValue = 1)]
     public int itemsCollected;
+    [ScoreData(Name = "Damage Taken", PointsPerValue = 5)]
     public int damageTaken;
+    [ScoreData(Name = "Damage Dealt", PointsPerValue = 5)]
     public int damageDealt;
+    [ScoreData(Name = "Levels Beat", PointsPerValue = 25)]
     public int levelsBeat;
+    [ScoreData(Name = "Consumables Consumed", PointsPerValue = 5)]
     public int consumablesUsed;
+    [ScoreData(Name = "Buffs Collected", PointsPerValue = 5)]
     public int buffsCollected;
+    [ScoreData(Name = "Time in levels", PointsPerValue = 1)]
     public int timeInLevels;
+    [ScoreData(Name = "Angels on a satellite", PointsPerValue = 10)]
     public int timesPressedAttackButton;
 
     public void Init()
@@ -131,4 +157,10 @@ public struct ScoreData
         timeInLevels = 0;
         timesPressedAttackButton = 0;
     }
+}
+
+public class ScoreDataAttribute : Attribute
+{
+    public string Name;
+    public int PointsPerValue = 1;
 }
