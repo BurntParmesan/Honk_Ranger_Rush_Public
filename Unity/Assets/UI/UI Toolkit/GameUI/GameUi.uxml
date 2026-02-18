@@ -1,6 +1,5 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="RewardScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreen.uxml?fileID=9197481963319205126&amp;guid=b2b8a017c134ae14bbd8ea63f9aea426&amp;type=3#RewardScreen" />
-    <ui:Template name="OverworldMapV2" src="project://database/Assets/UI/UI%20Toolkit/OverworldMap/OverworldMapV2.uxml?fileID=9197481963319205126&amp;guid=ff707af17485aaf49b07ee6e95bca1ee&amp;type=3#OverworldMapV2" />
     <ui:Template name="PlayerStatusBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerStatusBarV2.uxml?fileID=9197481963319205126&amp;guid=1a1969b8c7821ea4abca54cffbb59271&amp;type=3#PlayerStatusBarV2" />
     <ui:Template name="PlayerAbilityBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBarV2.uxml?fileID=9197481963319205126&amp;guid=1034476022d38a14b808f67ecd144b14&amp;type=3#PlayerAbilityBarV2" />
     <ui:Template name="SideMenu" src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenu.uxml?fileID=9197481963319205126&amp;guid=5701d15a93284f943804541e438f50fa&amp;type=3#SideMenu" />
@@ -10,9 +9,6 @@
     <ui:VisualElement name="UpperHalfContainer" picking-mode="Ignore" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch; position: absolute; width: 100%; height: 100%;">
         <ui:VisualElement name="RewardScreenContainer" picking-mode="Ignore" style="flex-grow: 1; top: auto; left: auto; position: relative; width: 75%; height: 75%; align-items: flex-start; justify-content: flex-start; align-self: auto; align-content: auto; flex-direction: column; translate: 20% 40%;">
             <ui:Instance template="RewardScreen" picking-mode="Ignore" style="width: 100%; height: 100%;" />
-        </ui:VisualElement>
-        <ui:VisualElement name="TEMP_REMOVE" style="flex-grow: 1; position: absolute; width: 100%; height: 100%;">
-            <ui:Instance template="OverworldMapV2" style="position: absolute; width: 100%; height: 100%;" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="BottomHalfContainer" picking-mode="Ignore" class="rowFlex" style="flex-grow: 1; align-items: stretch; align-content: center; align-self: stretch; justify-content: space-between;">

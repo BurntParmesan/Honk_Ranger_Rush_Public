@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
 using System.Linq;
@@ -7,11 +9,16 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.VFX;
 using static UnityEditor.Rendering.FilterWindow;
+using static UnityEngine.Rendering.DebugUI.MessageBox;
+using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour
 {
     const int TOTAL_FLOORS = 5;
 
+    /// <summary>
+    /// Setup Structs for Map
+    /// </summary>
     [System.Serializable]
     struct SNodeTypeData
     {
@@ -31,12 +38,20 @@ public class OverworldMapManager : MonoBehaviour
         public string floorName;
         public List<SNodeTypeProbability> nodeTypesForThisFloor;
     }
+
+    /// <summary>
+    /// Structs used to keep track of nodes
+    /// </summary>
     struct SPlayerLocationAndConnectedNodes
     {
-        public Button Node_0;
-        public List<Button> connectedNodeList;
+        public VisualElement node;
+        public List<VisualElement> connectedNodeList;
     }
-
+    //struct SFloorAndTemplates
+    //{
+    //    int floorNumber;
+    //    List<TemplateContainer> templatesOnThisFloor;
+    //}
     //UI
     UIDocument OverworldMapUI;
     VisualElement OverworldMapRootVE;
@@ -47,10 +62,10 @@ public class OverworldMapManager : MonoBehaviour
 
     [SerializeField] List<SNodeTypeData> nodeTypeDataList;
     [SerializeField] List<SFloor> floorDataList;
-    Dictionary<Button,List<Button>> connectedNodeList;
+    Dictionary<VisualElement, List<VisualElement>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
-    Dictionary<int, List<Button>> floorAndNodesList;
-    List<TemplateContainer> templateContainerList = new List<TemplateContainer>();
+    Dictionary<int, List<Button>> floorAndNodesList;//used for setup
+    //Dictionary<int, List<TemplateContainer>> floorAndTemplatesList = new Dictionary<int, List<TemplateContainer>>();//what is currently on the map
     bool displayHelperTips = true;
 
     void OnEnable()
@@ -63,7 +78,7 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer = OverworldMapRootVE.Q("HelperContainer");
             MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
 
-            connectedNodeList = new Dictionary<Button, List<Button>>();
+            connectedNodeList = new Dictionary<VisualElement, List<VisualElement>>();
             playerLocation = new SPlayerLocationAndConnectedNodes();
             floorAndNodesList = new Dictionary<int, List<Button>>();
 
@@ -82,10 +97,11 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
             //Wait for UI to finish loading to get the correct resolvedStyle
             OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
-            //TESTING
+            //TODO TESTING switch to show legend
             HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => ResetMap(), TrickleDown.TrickleDown);
             
             GeneratePaths();
+            
         }
     }
     void GenerateMapNodes()
@@ -97,24 +113,62 @@ public class OverworldMapManager : MonoBehaviour
         {
             foreach (var node in nodeList)
             {
-                templateContainerList.Add(CalculateNodeProbability(floor).Instantiate());
-                MapNodesContainer.Q("Floor_" + floor).Add(templateContainerList[^1]);
-                templateContainerList[^1].style.position = Position.Absolute;
-                templateContainerList[^1].style.top = node.resolvedStyle.top;
-                templateContainerList[^1].style.left = node.resolvedStyle.left;
-                templateContainerList[^1].style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
-                templateContainerList[^1].style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+                TemplateContainer newTemplate = CalculateNodeProbability(floor).Instantiate();
+                //AddFloorTmeplateList(floorAndTemplatesList,floor, newTemplate);
+                MapNodesContainer.Q("Floor_" + floor).Add(newTemplate);
+                newTemplate.style.position = Position.Absolute;
+                newTemplate .style.top = node.resolvedStyle.top;
+                newTemplate.style.left = node.resolvedStyle.left;
+                newTemplate.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
+                newTemplate.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+                
+                foreach (var classes in newTemplate.Q<Button>("Node_Button").GetClasses())
+                {
+                    bool nodeTypeFound = false;
+                    switch (classes)
+                    {
+                        case "Ranger":
+                            {
+                                playerLocation.node = newTemplate;
+                                break;
+                            }
+                        case "NormalCombat":
+                            {
+                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.NormalCombat));
+                                nodeTypeFound = true;
+                                break;
+                            }
+                        case "Rest":
+                            {
+                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.Rest));
+                                nodeTypeFound = true;
+                                break;
+                            }
+                        case "EliteCombat":
+                            {
+                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.EliteCombat));
+                                nodeTypeFound = true;
+                                break;
+                            }
+                        case "Boss":
+                            {
+                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor,newTemplate, ENodeType.Boss));
+                                nodeTypeFound = true;
+                                break;
+                            }
+                        default:
+                            break;
+                    }
+                    if (nodeTypeFound)
+                        break;
+                }
+                newTemplate.SetEnabled(false);
+                newTemplate.style.opacity = 100f;
                 node.SetEnabled(false);
             }
         }
     }
-    void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
-    {
-        if (!floorDictionary.ContainsKey(key))
-            floorDictionary.Add(key, new List<Button>());
-
-        floorDictionary[key].Add(value);
-    }
+    
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
     {
         ENodeType nodeTypeToUse = ENodeType.Ranger;
@@ -148,42 +202,93 @@ public class OverworldMapManager : MonoBehaviour
     }
     void GeneratePaths()
     {
-        for (int i = 1; i < TOTAL_FLOORS-1; i++)
+        for (int i = 0; i < TOTAL_FLOORS; i++)
         {
-            VisualElement floorToFloor = MapPathContainer.Q("Floor_" + i + "_Floor_" + (i + 1));
-            int prevNumbOfPaths = 0;//used to make sure all nodes are connected
-            for (int n=0;n< floorAndNodesList[i].Count; n++)
+            string startingFloor = "Floor_" + i;
+            string destinationFloor = "Floor_" + (i + 1);
+            VisualElement floorToFloor = MapPathContainer.Q(startingFloor +"_"+ destinationFloor);
+            if (floorToFloor != null)
             {
-                int numbOfPaths = Random.Range(1, 3);
-                VisualElement pathContainer = null;
-                if (numbOfPaths == 2)
+                int prevNumbOfPaths = 0;//used to make sure all nodes are connected
+                for (int n = 0; n < floorAndNodesList[i].Count; n++)
                 {
-                    pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + numbOfPaths);
-                    prevNumbOfPaths = 2;
-                }
-                else
-                {
-                    int PathNumb = 1;
-                    if (prevNumbOfPaths==2)
-                        PathNumb = Random.Range(1, 3);
-                    pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + numbOfPaths+"_"+ PathNumb);
-                    prevNumbOfPaths = 1;
-                }
-                if (pathContainer != null)
-                {
-                    pathContainer.style.display = DisplayStyle.Flex;
+                    string nodeFrom = "Node_" + n;
+                    string nodeTo;
+                    int numbOfPaths = Random.Range(1, 3);
+                    VisualElement pathContainer = null;
+                    if (numbOfPaths == 2)
+                    {
+                        pathContainer = floorToFloor.Q(nodeFrom + "_Path_" + numbOfPaths);
+                        prevNumbOfPaths = 2;
+                    }
+                    else
+                    {
+                        int PathNumb = 1;
+                        if (prevNumbOfPaths == 2)
+                            PathNumb = Random.Range(1, 3);
+                        pathContainer = floorToFloor.Q(nodeFrom + "_Path_" + numbOfPaths + "_" + PathNumb);
+                        prevNumbOfPaths = 1;
+                    }
+                    if (pathContainer != null)
+                    {
+                        foreach (var child in pathContainer.Children())
+                        {
+                            //string[] nodeNames = child.name.Split('_', StringSplitOptions.RemoveEmptyEntries);
+                            nodeTo = "Node_" + child.name[^1];
+                            ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
+                        }
+
+                        pathContainer.style.display = DisplayStyle.Flex;
+                    }
+                    else
+                    {
+                        for(int j =0;j< floorToFloor.childCount; j++)
+                        {
+                            nodeTo = "Node_" + j;
+                            if (floorToFloor.Q(nodeFrom + "_" + nodeTo) != null)
+                            {
+                                ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    void OnNodeClickHandler(Button node, ENodeType nodeType)
-    { 
-    
+    void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
+    {
+        AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(nodeFrom).Q(nodeFrom), MapNodesContainer.Q(floorTo).Q(nodeTo));
     }
-    void enableConnectedNodes()
-    { 
-    
+    void EnableConnectedNodes()
+    {
+        //TODO get player position
     }
+    void OnNodeClickHandler(int floor,TemplateContainer node, ENodeType nodeType)
+    {
+        Debug.Log("Node Clicked : "+ nodeType.ToString());
+        if (nodeType != ENodeType.Boss)
+        {
+            //TODO play animation of player moving to new node, maybe use path positions
+
+            //transform the node clicked into a ranger node
+            foreach (var nodeData in nodeTypeDataList)
+            {
+                if (nodeData.nodeType == ENodeType.Ranger)
+                {
+                    TemplateContainer rangerTemplate = nodeData.nodeUXML.Instantiate();
+                    MapNodesContainer.Q("Floor_" + floor).Add(rangerTemplate);
+                    rangerTemplate.style.position = Position.Absolute;
+                    rangerTemplate.style.top = node.style.top;
+                    rangerTemplate.style.left = node.style.left;
+                    rangerTemplate.style.width = Length.Percent(100);
+                    rangerTemplate.style.height = Length.Percent(100);
+                    rangerTemplate.pickingMode = PickingMode.Ignore;
+                    node.parent.parent.Add(rangerTemplate);
+                }
+            }
+        } 
+    }
+
     //add pulse effect to node
     void SetupPulseEffect(Button node)
     {
@@ -261,5 +366,26 @@ public class OverworldMapManager : MonoBehaviour
 
         //TESTING REMOVE
         GeneratePaths();
+    }
+    void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<Button>());
+
+        floorDictionary[key].Add(value);
+    }
+    void AddFloorTmeplateList(Dictionary<int, List<TemplateContainer>> floorDictionary, int key, TemplateContainer value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<TemplateContainer>());
+
+        floorDictionary[key].Add(value);
+    }
+    void AddConnectedNodeList(Dictionary<VisualElement, List<VisualElement>> floorDictionary, VisualElement key, VisualElement value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<VisualElement>());
+
+        floorDictionary[key].Add(value);
     }
 }
