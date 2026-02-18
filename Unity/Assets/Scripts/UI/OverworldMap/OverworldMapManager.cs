@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Data.SqlTypes;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEditor.VersionControl;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -49,7 +50,7 @@ public class OverworldMapManager : MonoBehaviour
     Dictionary<Button,List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;
-
+    List<TemplateContainer> templateContainerList = new List<TemplateContainer>();
     bool displayHelperTips = true;
 
     void OnEnable()
@@ -81,6 +82,9 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
             //Wait for UI to finish loading to get the correct resolvedStyle
             OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
+            //TESTING
+            HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => ResetMap(), TrickleDown.TrickleDown);
+            
             GeneratePaths();
         }
     }
@@ -93,13 +97,13 @@ public class OverworldMapManager : MonoBehaviour
         {
             foreach (var node in nodeList)
             {
-                TemplateContainer nodeTOadd = CalculateNodeProbability(floor).Instantiate();
-                MapNodesContainer.Q("Floor_" + floor).Add(nodeTOadd);
-                nodeTOadd.style.position = Position.Absolute;
-                nodeTOadd.style.top = node.resolvedStyle.top;
-                nodeTOadd.style.left = node.resolvedStyle.left;
-                nodeTOadd.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
-                nodeTOadd.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+                templateContainerList.Add(CalculateNodeProbability(floor).Instantiate());
+                MapNodesContainer.Q("Floor_" + floor).Add(templateContainerList[^1]);
+                templateContainerList[^1].style.position = Position.Absolute;
+                templateContainerList[^1].style.top = node.resolvedStyle.top;
+                templateContainerList[^1].style.left = node.resolvedStyle.left;
+                templateContainerList[^1].style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
+                templateContainerList[^1].style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
                 node.SetEnabled(false);
             }
         }
@@ -147,21 +151,28 @@ public class OverworldMapManager : MonoBehaviour
         for (int i = 1; i < TOTAL_FLOORS-1; i++)
         {
             VisualElement floorToFloor = MapPathContainer.Q("Floor_" + i + "_Floor_" + (i + 1));
-            int connectedNodeCount = floorToFloor.childCount;
+            int prevNumbOfPaths = 0;//used to make sure all nodes are connected
             for (int n=0;n< floorAndNodesList[i].Count; n++)
             {
-                for (int k=0;k < floorAndNodesList[i+1].Count; k++)
+                int numbOfPaths = Random.Range(1, 3);
+                VisualElement pathContainer = null;
+                if (numbOfPaths == 2)
                 {
-                    //always connect top and bottom nodes
-                    if (n==0 && k==0 || n== floorAndNodesList[i].Count-1 && k== floorAndNodesList[i + 1].Count-1)
-                        { continue; }
-
-                    VisualElement pathContainer = floorToFloor.Q("Node_" + n + "_Node_" + k);
-                    if (pathContainer != null)
-                    {
-                        pathContainer.style.display = DisplayStyle.None;
-                    }
-                }  
+                    pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + numbOfPaths);
+                    prevNumbOfPaths = 2;
+                }
+                else
+                {
+                    int PathNumb = 1;
+                    if (prevNumbOfPaths==2)
+                        PathNumb = Random.Range(1, 3);
+                    pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + numbOfPaths+"_"+ PathNumb);
+                    prevNumbOfPaths = 1;
+                }
+                if (pathContainer != null)
+                {
+                    pathContainer.style.display = DisplayStyle.Flex;
+                }
             }
         }
     }
@@ -203,5 +214,52 @@ public class OverworldMapManager : MonoBehaviour
         //    currentNodeType = forceLoadNodeType;
         //GenerateNewLevel(currentNodeType);
         //mainScreenArea.RemoveFromClassList("FadeOut");
+    }
+
+    public void ResetMap()
+    {
+        if (floorAndNodesList == null || floorAndNodesList.Count <= 0)
+            return;
+        //RESET PATH
+        for (int i = 1; i < TOTAL_FLOORS - 1; i++)
+        {
+            VisualElement floorToFloor = MapPathContainer.Q("Floor_" + i + "_Floor_" + (i + 1));
+            for (int n = 0; n < floorAndNodesList[i].Count; n++)
+            {
+                for (int p = 1; p < 3; p++)
+                {
+                    VisualElement pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + p);
+                    if (pathContainer != null)
+                    {
+                        pathContainer.style.display = DisplayStyle.None;
+                    }
+                    for (int k = 1; k < 3; k++)
+                    {
+                        pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + p + "_"+ k);
+                        if (pathContainer != null)
+                        {
+                            pathContainer.style.display = DisplayStyle.None;
+                        }
+                    }
+                        
+                }
+            }
+        }
+        //RESET NODES
+        //if (templateContainerList != null || templateContainerList.Count <= 0)
+        //{
+        //    IEnumerable<VisualElement> children = MapNodesContainer.Children();
+        //    foreach (var child in children)
+        //    {
+        //        if (templateContainerList.Contains(child))
+        //        {
+        //            MapNodesContainer.Remove(child);
+        //        }
+        //    }
+        //}
+
+
+        //TESTING REMOVE
+        GeneratePaths();
     }
 }
