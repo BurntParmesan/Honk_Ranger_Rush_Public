@@ -44,8 +44,8 @@ public class OverworldMapManager : MonoBehaviour
     /// </summary>
     struct SPlayerLocationAndConnectedNodes
     {
-        public VisualElement node;
-        public List<VisualElement> connectedNodeList;
+        public Button node;
+        public List<Button> connectedNodeList;
     }
     //struct SFloorAndTemplates
     //{
@@ -62,7 +62,7 @@ public class OverworldMapManager : MonoBehaviour
 
     [SerializeField] List<SNodeTypeData> nodeTypeDataList;
     [SerializeField] List<SFloor> floorDataList;
-    Dictionary<VisualElement, List<VisualElement>> connectedNodeList;
+    Dictionary<Button, List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
     //Dictionary<int, List<TemplateContainer>> floorAndTemplatesList = new Dictionary<int, List<TemplateContainer>>();//what is currently on the map
@@ -78,8 +78,9 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer = OverworldMapRootVE.Q("HelperContainer");
             MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
 
-            connectedNodeList = new Dictionary<VisualElement, List<VisualElement>>();
+            connectedNodeList = new Dictionary<Button, List<Button>>();
             playerLocation = new SPlayerLocationAndConnectedNodes();
+            playerLocation.connectedNodeList = new List<Button>();
             floorAndNodesList = new Dictionary<int, List<Button>>();
 
             //setup floors and node list
@@ -99,8 +100,8 @@ public class OverworldMapManager : MonoBehaviour
             OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
             //TODO TESTING switch to show legend
             HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => ResetMap(), TrickleDown.TrickleDown);
-            
-            GeneratePaths();
+            //MapPathContainer.RegisterCallback<GeometryChangedEvent>(evt => GeneratePaths());
+            //MapNodesContainer.RegisterCallback<GeometryChangedEvent>(evt => EnableConnectedNodes());
             
         }
     }
@@ -116,6 +117,7 @@ public class OverworldMapManager : MonoBehaviour
                 TemplateContainer newTemplate = CalculateNodeProbability(floor).Instantiate();
                 //AddFloorTmeplateList(floorAndTemplatesList,floor, newTemplate);
                 MapNodesContainer.Q("Floor_" + floor).Add(newTemplate);
+                //newTemplate.name = node.name;
                 newTemplate.style.position = Position.Absolute;
                 newTemplate .style.top = node.resolvedStyle.top;
                 newTemplate.style.left = node.resolvedStyle.left;
@@ -124,16 +126,18 @@ public class OverworldMapManager : MonoBehaviour
                 
                 foreach (var classes in newTemplate.Q<Button>("Node_Button").GetClasses())
                 {
+                    
                     bool nodeTypeFound = false;
                     switch (classes)
                     {
                         case "Ranger":
                             {
-                                playerLocation.node = newTemplate;
+                                playerLocation.node = newTemplate.Q<Button>("Node_Button");
                                 break;
                             }
                         case "NormalCombat":
                             {
+                                
                                 newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.NormalCombat));
                                 nodeTypeFound = true;
                                 break;
@@ -162,11 +166,14 @@ public class OverworldMapManager : MonoBehaviour
                     if (nodeTypeFound)
                         break;
                 }
-                newTemplate.SetEnabled(false);
-                newTemplate.style.opacity = 100f;
+                newTemplate.Q<Button>("Node_Button").SetEnabled(false);
+                newTemplate.Q<Button>("Node_Button").name = node.name;
+                newTemplate.Q<Button>(node.name).style.opacity = 100f;
+                node.name = "placeholder";
                 node.SetEnabled(false);
             }
         }
+        GeneratePaths();
     }
     
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -249,19 +256,28 @@ public class OverworldMapManager : MonoBehaviour
                             {
                                 ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
                             }
+                            if (i == 0)//TODO find better solution in the future
+                            {
+                                playerLocation.connectedNodeList.Add(MapNodesContainer.Q(destinationFloor).Q<Button>(nodeTo));
+                            }
                         }
                     }
                 }
             }
         }
+        EnableConnectedNodes();
     }
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
-        AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(nodeFrom).Q(nodeFrom), MapNodesContainer.Q(floorTo).Q(nodeTo));
+        AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom), MapNodesContainer.Q(floorTo).Q<Button>(nodeTo));
     }
     void EnableConnectedNodes()
     {
-        //TODO get player position
+        foreach (Button node in playerLocation.connectedNodeList)
+        { 
+            if(node !=null)
+                node.SetEnabled(true);
+        }
     }
     void OnNodeClickHandler(int floor,TemplateContainer node, ENodeType nodeType)
     {
@@ -381,10 +397,10 @@ public class OverworldMapManager : MonoBehaviour
 
         floorDictionary[key].Add(value);
     }
-    void AddConnectedNodeList(Dictionary<VisualElement, List<VisualElement>> floorDictionary, VisualElement key, VisualElement value)
+    void AddConnectedNodeList(Dictionary<Button, List<Button>> floorDictionary, Button key, Button value)
     {
         if (!floorDictionary.ContainsKey(key))
-            floorDictionary.Add(key, new List<VisualElement>());
+            floorDictionary.Add(key, new List<Button>());
 
         floorDictionary[key].Add(value);
     }
