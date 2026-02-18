@@ -6,6 +6,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEditor.VersionControl;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using UnityEngine.VFX;
 using static UnityEditor.Rendering.FilterWindow;
@@ -97,13 +98,16 @@ public class OverworldMapManager : MonoBehaviour
             //Display helper tips
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
             //Wait for UI to finish loading to get the correct resolvedStyle
-            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => GenerateMapNodes());
+            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => SetupMap());
             //TODO TESTING switch to show legend
             HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => ResetMap(), TrickleDown.TrickleDown);
-            //MapPathContainer.RegisterCallback<GeometryChangedEvent>(evt => GeneratePaths());
-            //MapNodesContainer.RegisterCallback<GeometryChangedEvent>(evt => EnableConnectedNodes());
-            
         }
+    }
+    void SetupMap()
+    {
+        GenerateMapNodes();
+        GeneratePaths();
+        EnableConnectedNodes();
     }
     void GenerateMapNodes()
     {
@@ -123,8 +127,8 @@ public class OverworldMapManager : MonoBehaviour
                 newTemplate.style.left = node.resolvedStyle.left;
                 newTemplate.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
                 newTemplate.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
-                
-                foreach (var classes in newTemplate.Q<Button>("Node_Button").GetClasses())
+                Button newButton = newTemplate.Q<Button>("Node_Button");
+                foreach (var classes in newButton.GetClasses())
                 {
                     
                     bool nodeTypeFound = false;
@@ -132,31 +136,31 @@ public class OverworldMapManager : MonoBehaviour
                     {
                         case "Ranger":
                             {
-                                playerLocation.node = newTemplate.Q<Button>("Node_Button");
+                                playerLocation.node = newButton;
                                 break;
                             }
                         case "NormalCombat":
                             {
-                                
-                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.NormalCombat));
+
+                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.NormalCombat));
                                 nodeTypeFound = true;
                                 break;
                             }
                         case "Rest":
                             {
-                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.Rest));
+                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Rest));
                                 nodeTypeFound = true;
                                 break;
                             }
                         case "EliteCombat":
                             {
-                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newTemplate, ENodeType.EliteCombat));
+                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.EliteCombat));
                                 nodeTypeFound = true;
                                 break;
                             }
                         case "Boss":
                             {
-                                newTemplate.Q<Button>("Node_Button").RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor,newTemplate, ENodeType.Boss));
+                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Boss));
                                 nodeTypeFound = true;
                                 break;
                             }
@@ -166,14 +170,14 @@ public class OverworldMapManager : MonoBehaviour
                     if (nodeTypeFound)
                         break;
                 }
-                newTemplate.Q<Button>("Node_Button").SetEnabled(false);
-                newTemplate.Q<Button>("Node_Button").name = node.name;
-                newTemplate.Q<Button>(node.name).style.opacity = 100f;
+                newButton.SetEnabled(false);
+                newButton.name = node.name;
+                newButton.style.opacity = 100f;
                 node.name = "placeholder";
                 node.SetEnabled(false);
             }
         }
-        GeneratePaths();
+        //GeneratePaths();
     }
     
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -249,7 +253,7 @@ public class OverworldMapManager : MonoBehaviour
                     }
                     else
                     {
-                        for(int j =0;j< floorToFloor.childCount; j++)
+                        for(int j =0;j< floorAndNodesList[i+1].Count; j++)
                         {
                             nodeTo = "Node_" + j;
                             if (floorToFloor.Q(nodeFrom + "_" + nodeTo) != null)
@@ -265,7 +269,7 @@ public class OverworldMapManager : MonoBehaviour
                 }
             }
         }
-        EnableConnectedNodes();
+        //EnableConnectedNodes();
     }
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
@@ -279,9 +283,18 @@ public class OverworldMapManager : MonoBehaviour
                 node.SetEnabled(true);
         }
     }
-    void OnNodeClickHandler(int floor,TemplateContainer node, ENodeType nodeType)
+    void DisableConnectedNodes()
+    {
+        foreach (Button node in playerLocation.connectedNodeList)
+        {
+            if (node != null)
+                node.SetEnabled(false);
+        }
+    }
+    void OnNodeClickHandler(int floor,Button node, ENodeType nodeType)
     {
         Debug.Log("Node Clicked : "+ nodeType.ToString());
+   
         if (nodeType != ENodeType.Boss)
         {
             //TODO play animation of player moving to new node, maybe use path positions
@@ -299,9 +312,27 @@ public class OverworldMapManager : MonoBehaviour
                     rangerTemplate.style.width = Length.Percent(100);
                     rangerTemplate.style.height = Length.Percent(100);
                     rangerTemplate.pickingMode = PickingMode.Ignore;
-                    node.parent.parent.Add(rangerTemplate);
+                    node.parent.Add(rangerTemplate);
+                }
+                if (nodeData.nodeType == ENodeType.Closed)
+                {
+                    TemplateContainer closedTemplate = nodeData.nodeUXML.Instantiate();
+                    MapNodesContainer.Q("Floor_" + (floor-1)).Add(closedTemplate);
+                    closedTemplate.style.position = Position.Absolute;
+                    closedTemplate.style.top = playerLocation.node.style.top;
+                    closedTemplate.style.left = playerLocation.node.style.left;
+                    closedTemplate.style.width = Length.Percent(100);
+                    closedTemplate.style.height = Length.Percent(100);
+                    closedTemplate.pickingMode = PickingMode.Ignore;
+                    playerLocation.node.parent.Add(closedTemplate);
                 }
             }
+
+            playerLocation.node = node;
+            DisableConnectedNodes();
+            playerLocation.connectedNodeList.Clear();
+            playerLocation.connectedNodeList.AddRange(connectedNodeList[node]);
+            EnableConnectedNodes();
         } 
     }
 
