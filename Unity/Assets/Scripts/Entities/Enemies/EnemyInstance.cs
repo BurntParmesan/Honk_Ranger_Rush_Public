@@ -74,40 +74,45 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
-        base.ReceiveAttack(newAttack);
-        // spawn in the damage numbers
-        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage/(float)honkObject.honkEntity.entityStats.defence;
-        if (honkObject.honkEntity.entityStats.lastHitWasCrit)
+        if (honkObject.cleansedVariant.GetComponent<MeshRenderer>().enabled == false)
         {
-            damage *= 3;
-        }
-        damage *= newAttack.attackDamage;
-        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
-        {
-            honkObject.ReceiveDamage((int)damage, 3.0f);
-        }
-        else
-        {
-            honkObject.ReceiveDamage((int)damage);
-        }
-
-        // spawn in the hit particles
-        if (hitEffect == null)
-        {
-            
-        }
-        if (hitEffect != null)
-        {
-
-            if (myDefinition.entityName.Contains("Bear"))
+            base.ReceiveAttack(newAttack);
+            // spawn in the damage numbers
+            float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
+            if (honkObject.honkEntity.entityStats.lastHitWasCrit)
             {
-                //The bear particle effect needs to be scaled a bit higher
-                hitEffect.SetFloat("BearScale", 0.4f);
-                hitEffect.SetFloat("BearHeight", 1.0f);
+                damage *= 3;
+            }
+            damage *= newAttack.attackDamage;
+            if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
+            {
+                honkObject.ReceiveDamage((int)damage, 3.0f);
+            }
+            else
+            {
+                honkObject.ReceiveDamage((int)damage);
             }
 
-            if (GetHealth() > 0)
-                hitEffect.SendEvent("OnPlay");
+            // spawn in the hit particles
+            if (hitEffect == null)
+            {
+
+            }
+            if (hitEffect != null)
+            {
+
+                if (myDefinition.entityName.Contains("Bear"))
+                {
+                    //The bear particle effect needs to be scaled a bit higher
+                    hitEffect.SetFloat("BearScale", 0.4f);
+                    hitEffect.SetFloat("BearHeight", 1.0f);
+                }
+
+                if (GetHealth() > 0)
+                {
+                    hitEffect.SendEvent("OnPlay");
+                }
+            }
         }
     }
 
@@ -118,7 +123,6 @@ public class EnemyInstance : HonkInstance
         base.Die();
         if (honkObject)
         {
-            
             GameObject.Destroy(honkObject.gameObject);
         }
     }
