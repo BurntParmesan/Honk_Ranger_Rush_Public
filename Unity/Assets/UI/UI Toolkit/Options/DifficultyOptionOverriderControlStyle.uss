@@ -1,51 +1,26 @@
 :root {
+    flex-direction: row;
 }
 
 #OptionDisplayName {
     -unity-font-style: bold;
     font-size: 35px;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
-}
-
-#OptionDescription {
-    -unity-font-style: normal;
-    font-size: 35px;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
-}
-
-#OptionOverrideToggle {
-    -unity-font-style: normal;
-    font-size: 21px;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
-    flex-direction: row-reverse;
-    align-self: flex-start;
-    align-items: flex-start;
-    justify-content: flex-end;
-    align-content: stretch;
-}
-
-#OptionOverrideToggle Label {
-    width: -182%;
-    text-overflow: clip;
-    white-space: normal;
-    -unity-font-style: normal;
-    -unity-text-align: upper-left;
-    align-content: auto;
-    align-self: auto;
-    justify-content: space-evenly;
-    align-items: flex-end;
-    flex-grow: 0;
-    font-size: 25px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
 }
 
 #DifficultyButtonContainer {
     flex-direction: row;
     align-self: stretch;
-    justify-content: flex-start;
-    align-items: center;
+    justify-content: center;
+    align-items: stretch;
+    align-content: center;
 }
 
 #DifficultyButtonContainer Button:focus {
+    background-color: rgba(38, 38, 38, 0.52);
+}
+
+#DifficultyButtonContainer Button:hover {
     background-color: rgba(38, 38, 38, 0.52);
 }
 
@@ -68,9 +43,11 @@
     -unity-slice-top: 27;
     -unity-slice-right: 27;
     -unity-slice-bottom: 27;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
     -unity-font-style: bold;
     font-size: 40px;
+    width: 172px;
+    height: 60px;
 }
 
 Button.SelectedDifficulty:focus {
@@ -95,8 +72,27 @@ Button.SelectedDifficulty:focus {
     -unity-slice-top: 27;
     -unity-slice-right: 27;
     -unity-slice-bottom: 27;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
     -unity-font-style: bold;
     font-size: 40px;
     background-color: rgba(36, 36, 115, 0.5);
+}
+
+#HorizContainer {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: stretch;
+    align-content: center;
+    align-self: stretch;
+    justify-content: space-between;
+}
+
+#OptionDescription {
+    -unity-font-style: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    font-size: 35px;
+    align-self: flex-start;
+    white-space: normal;
+    width: 40%;
+    height: 100%;
 }

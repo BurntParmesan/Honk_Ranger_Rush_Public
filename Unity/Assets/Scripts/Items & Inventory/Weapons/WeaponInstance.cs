@@ -104,6 +104,9 @@ using Newtonsoft.Json;
 //
 // Ver. 0.22: 03/02/2026: Filipe Botelho
 // + added itemRarity to Data()
+//
+// Ver  0.23: 08/02/2026: Filipe Botelho
+// +Added a check in OnDirectAttack for objects with a IHealth interface
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -393,7 +396,14 @@ public class WeaponInstance : ItemInstance
 
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
-            hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
+            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            {
+                honkObject.honkEntity.ReceiveAttack(DamageData);
+            }
+            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+            {
+                damageObject.ReceiveAttack(DamageData);
+            }
         }
     }
 

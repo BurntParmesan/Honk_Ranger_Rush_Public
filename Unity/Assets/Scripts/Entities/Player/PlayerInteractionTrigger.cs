@@ -19,7 +19,9 @@
 //
 // Ver. 0.05: 24/10/2025: Michael Vogl
 // +Changed WorldItem to ItemObject
-
+//
+// Ver. 0.06: 13/13/2026: Filipe Botelho
+// +shrineObject and ShrinePresent() used to interact with the shrine level object
 
 using UnityEngine;
 
@@ -28,6 +30,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
     [HideInInspector] public PlayerObject myPlayer;
     [HideInInspector] public ItemObject activeObject;
     [HideInInspector] public EndLevelHandler exitObject;
+    [HideInInspector] public ShrineTrigger shrineObject;
 
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
@@ -51,6 +54,12 @@ public class PlayerInteractionTrigger : MonoBehaviour
             exitObject = other.GetComponent<EndLevelHandler>();
             UpdateActiveObject();
         }
+
+        if (other.tag== "Shrine")
+        {
+            shrineObject = other.GetComponent<ShrineTrigger>();
+            UpdateActiveObject();
+        }
     }
 
     //If the object is no longer within the trigger, set the active object to null
@@ -67,6 +76,12 @@ public class PlayerInteractionTrigger : MonoBehaviour
         if (exitObject && other.gameObject == exitObject.gameObject)
         {
             exitObject = null;
+            UpdateActiveObject();
+        }
+
+        if (shrineObject && other.gameObject.tag == shrineObject.gameObject.tag)
+        {
+            shrineObject = null;
             UpdateActiveObject();
         }
     }
@@ -95,7 +110,18 @@ public class PlayerInteractionTrigger : MonoBehaviour
             return false;
         }
     }
-
+    //Returns whether or not there is an exit object present
+    public bool ShrinePresent()
+    {
+        try
+        {
+            return shrineObject != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
     //Tells the player there has been a change in active item to trigger a UI refresh
     public void UpdateActiveObject()
     {

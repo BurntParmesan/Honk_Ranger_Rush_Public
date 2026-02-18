@@ -12,6 +12,10 @@
 // + Added safety checks to make sure the player object exists before inputs are called
 //
 
+// Ver 0.2: 12/02/2026: Daniel Azevedo
+// - Removed Slot B
+// + Added shield
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
@@ -22,12 +26,22 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     public ControllerType controllerType;
     public HONKInputActions controls { get; private set; }
     public PlayerInput PlayerInputComponent;
-    public void OnAbility(InputAction.CallbackContext context)
+
+    public void OnDash(InputAction.CallbackContext context)
     {
         PlayerObject playerObject = GameManager.Instance.GetPlayer;
         if (playerObject != null)
         {
-            playerObject.OnAbility(context);
+            playerObject.OnDash(context);
+        }
+    }
+
+    public void OnShield(InputAction.CallbackContext context)
+    {
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnShield(context);
         }
     }
 
@@ -110,15 +124,6 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnSlotA(context);
-        }
-    }
-
-    public void OnSlotB(InputAction.CallbackContext context)
-    {
-        PlayerObject playerObject = GameManager.Instance.GetPlayer;
-        if (playerObject != null)
-        {
-            playerObject.OnSlotB(context);
         }
     }
 

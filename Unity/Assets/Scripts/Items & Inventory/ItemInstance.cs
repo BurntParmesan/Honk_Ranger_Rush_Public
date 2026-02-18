@@ -57,6 +57,9 @@
 // +added EItemRarity itemRarity
 // +added itemRarity to Data()
 
+// Ver. 0.0.16: 09/02/2026: Felix Turegeon
+// -Removed custom getter and setter for item rarity
+
 #nullable enable
 using ItemsGeneric;
 using Newtonsoft.Json;
@@ -88,7 +91,7 @@ public class ItemInstance : HonkCore
 
     [JsonIgnore] public int itemId;
     [JsonIgnore] public bool isDropped;
-    [JsonIgnore] public EItemRarity itemRarity { get; set; }
+    [JsonIgnore] public EItemRarity itemRarity;
     virtual public void Use(GameObject? target = null) 
     { 
         Debug.Log("Use Abstract");
