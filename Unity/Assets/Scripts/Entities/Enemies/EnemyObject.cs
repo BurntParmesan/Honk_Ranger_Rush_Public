@@ -113,9 +113,6 @@ public class EnemyObject : HonkObject
         {
             script.Init(damage);
         }
-
-        //test event, leaving in as example.
-        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);

@@ -19,7 +19,8 @@ public enum HonkEventType
 {
     GameEvent,
     InputEvent,
-    EnemyEvent
+    EnemyEvent,
+    DamageEvent
 }
 
 // EVENT NOTES: 
@@ -49,8 +50,12 @@ public class HonkEventManager : MonoBehaviour
 {
 
     //      ACTIVE GAME EVENTS      //
-    public HonkEvent testEvent;
+    //public HonkEvent testEvent;
     public EnemyHonkEvent enemyKilledEvent;
+    public EnemyHonkEvent enemyDamagedEvent;
+
+    public HonkEvent playerPickedUpItemEvent;
+    public DamageHonkEvent playerDamagedEvent;
 
 
     PlayerObject playerObj;
@@ -59,44 +64,52 @@ public class HonkEventManager : MonoBehaviour
     public HonkEventManager()
     {
         // EVENT CREATION
-        testEvent = new HonkEvent();
+        //testEvent = new HonkEvent();
         enemyKilledEvent = new EnemyHonkEvent();
+        playerPickedUpItemEvent = new HonkEvent();
+        playerDamagedEvent = new DamageHonkEvent();
+        enemyDamagedEvent = new EnemyHonkEvent();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         // EVENT BASE INIT CALL
-        testEvent.InitHonkEvent(HonkEventType.GameEvent, "TEST");
+        //testEvent.InitHonkEvent(HonkEventType.GameEvent, "TEST");
         enemyKilledEvent.InitHonkEvent(HonkEventType.EnemyEvent, "DeathTest");
 
-        
+        playerPickedUpItemEvent.InitHonkEvent(HonkEventType.GameEvent, "playerPickedUpItemEvent");
+
+        enemyDamagedEvent.InitHonkEvent(HonkEventType.DamageEvent, "EnemyDamagedEvent");
+        playerDamagedEvent.InitHonkEvent(HonkEventType.DamageEvent, "PlayerDamagedEvent");
+
+
         // LISTENERS
-        testEvent.AddListener(Test);
+        //testEvent.AddListener(Test);
         enemyKilledEvent.AddListener(EnemyKilledEvent);
 
         playerObj = GameManager.Instance.GetPlayer;
         playerInst = GameManager.Instance.PlayerInstance;
     }
 
-    void Test(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    void Test(HonkEventType type, string name, HonkObject obj, object Value)
     {
         Debug.Log("EventManager Test Log");
         Debug.Log("Type is " + type);
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);
-        Debug.Log("Object is " + entity);
+        //Debug.Log("Object is " + entity);
         
     }
 
-    void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, object Value)
     {
         Debug.Log("EnemyKilled Test Log");
         Debug.Log("Type is " + type);
         Debug.Log("name is " + name);
         Debug.Log("Object is " + obj);
-        Debug.Log("Object is " + entity);
-        GameManager.Instance.PlayerInstance.taskList.OnEnemyKilled(type, name, obj, entity);
+        //Debug.Log("Object is " + entity);
+        //GameManager.Instance.PlayerInstance.taskList.OnEnemyKilled(type, name, obj, entity);
     }
 
     // Update is called once per frame
@@ -109,15 +122,15 @@ public class HonkEventManager : MonoBehaviour
 //Base event class
 
 [System.Serializable]
-public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, HonkEntity>
+public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, object>
 {
 
     //Properties
-    HonkEventType eventType;
-    string subjectName;
-    HonkObject subjectObject = null;
-    HonkEntity subjecyEntity = null;
-    string message;
+    protected HonkEventType eventType;
+    protected string subjectName;
+    protected HonkObject subjectObject = null;
+    protected HonkEntity subjecyEntity = null;
+    protected string message;
 
     //Getters
     public HonkEventType Type { get { return eventType; } }
@@ -127,12 +140,15 @@ public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, HonkEntit
     public HonkEntity SubjectEntity { get { return subjecyEntity; } }
     public string Message { get { return message; } }
 
-    public virtual void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null, HonkEntity entity = null)
+    public virtual void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
     {
         eventType = type;
         subjectName = name;
         subjectObject = obj;
-        subjecyEntity = entity;
+        if (obj != null)
+        {
+            subjecyEntity = obj.honkEntity;
+        }
         message = string.Empty; 
     }
     public virtual void setMessage(string newMessage)
@@ -150,15 +166,15 @@ public class EnemyHonkEvent : HonkEvent
     EnemyInstance eventEnemyInstace;
     EnemyObject eventEnemyObject;
 
-    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null, HonkEntity entity = null)
+    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
     {
-        base.InitHonkEvent (type, name, obj, entity);
+        base.InitHonkEvent (type, name, obj);
 
         if (SubjectEntity == null) 
         {
             Debug.Log("Enemy instance in event is null!");
         }
-        eventEnemyInstace = entity as EnemyInstance;
+        eventEnemyInstace = subjecyEntity as EnemyInstance;
 
         if (obj == null)
         {
@@ -166,6 +182,19 @@ public class EnemyHonkEvent : HonkEvent
         }
         eventEnemyObject = obj as EnemyObject;
     }
+}
+
+// Derived class
+// Delivers damage information
+public class DamageHonkEvent : HonkEvent
+{
+    int damageAmount;
+
+    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
+    {
+        base.InitHonkEvent(type, name, obj);
+    }
+    
 }
 
 

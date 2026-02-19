@@ -425,14 +425,22 @@ namespace StatList
                         lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                        if(Owner is PlayerInstance pI)
+                        {
+                            GameManager.Instance.HonkEventManager.playerDamagedEvent.Invoke(HonkEventType.GameEvent, pI.Definition.entityName, pI.honkObject, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
+                        else if(Owner is EnemyInstance eI)
+                        {
+                            GameManager.Instance.HonkEventManager.enemyDamagedEvent.Invoke(HonkEventType.GameEvent, eI.Definition.entityName, eI.honkObject, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
 
                         if (attack.isFirstTick)
                         {
                             //applying knockback
-                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
-                             
+
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)

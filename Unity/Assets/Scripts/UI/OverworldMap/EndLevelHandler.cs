@@ -46,6 +46,7 @@ public class EndLevelHandler : MonoBehaviour
         //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
+        ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
         if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();

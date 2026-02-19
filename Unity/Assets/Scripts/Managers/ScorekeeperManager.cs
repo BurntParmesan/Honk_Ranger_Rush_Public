@@ -12,6 +12,7 @@
 using SavingInterfaces;
 using System;
 using System.Reflection;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class ScorekeeperManager : MonoBehaviour, ISavable
@@ -44,6 +45,9 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
         //sign up for events here
         //for each type of event, just add a delegate that calls add to score handler for the relevant property
         GameManager.Instance.HonkEventManager.enemyKilledEvent.AddListener(delegate { AddToScoreHandler("enemiesDefeated", 1); });
+        GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.AddListener(delegate { AddToScoreHandler("itemsCollected", 1); });
+        GameManager.Instance.HonkEventManager.playerDamagedEvent.AddListener((HonkEventType et, string s, HonkObject obj, object val) => { AddToScoreHandler("damageTaken",Convert.ToInt32(val));});
+        GameManager.Instance.HonkEventManager.enemyDamagedEvent.AddListener((HonkEventType et, string s, HonkObject obj, object val) => { AddToScoreHandler("damageDealt", Convert.ToInt32(val));});
     }
 
     public void ResetRunData()
@@ -62,12 +66,14 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
         TypedReference structRef = __makeref(runScoreData);
         if (propField != null)
         {
-            if (propField.FieldType == typeof(T))
+            if (propField.FieldType == typeof(T) || propField.FieldType.IsConvertibleTo(typeof(T),false))
             {
                 double newVal = Convert.ToDouble(propField.GetValue(runScoreData));
                 newVal += Convert.ToDouble(value);
                 T castNewVal = (T)Convert.ChangeType(newVal, typeof(T), System.Globalization.CultureInfo.InvariantCulture);
                 propField.SetValueDirect(structRef, castNewVal);
+                Debug.Log(castNewVal);
+
             }
         }
     }

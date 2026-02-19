@@ -1277,6 +1277,7 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
+                GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, this, honkEntity);
             }
             else
             {

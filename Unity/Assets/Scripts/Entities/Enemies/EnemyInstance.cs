@@ -37,6 +37,7 @@ using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Collections.LowLevel.Unsafe;
 
 public class EnemyInstance : HonkInstance
 {

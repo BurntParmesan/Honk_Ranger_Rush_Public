@@ -211,6 +211,7 @@ public class PlayerInstance : HonkInstance, ISavable
             hitEffect.SendEvent("OnPlay");
         else
             Debug.Log("Player hit Effect was null");
+
     }
     private void ApplyDifficultyModifiers()
     {

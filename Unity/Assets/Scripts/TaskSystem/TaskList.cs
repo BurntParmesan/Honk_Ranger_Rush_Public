@@ -132,7 +132,7 @@ public class TaskList : MonoBehaviour
         // TODO: time trial logic
     }
 
-    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, object value)
     {
         if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
         if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
