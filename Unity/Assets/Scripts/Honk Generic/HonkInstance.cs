@@ -49,7 +49,7 @@ public class HonkInstance : HonkEntity
 
     // Inventory
     public Inventory inventory;
-    public VisualEffect hitEffect;
+    public VisualEffect hitEffect { get; set; }
     public virtual void InitInventory() { }
 
     // Buffs
