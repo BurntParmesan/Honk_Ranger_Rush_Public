@@ -120,9 +120,10 @@ public class EnemyInstance : HonkInstance
         if (hitEffect != null)
         {
 
-        if (GetHealth() > 0)
-        {
-            hitEffect.SendEvent("OnPlay");
+            if (GetHealth() > 0)
+            {
+                hitEffect.SendEvent("OnPlay");
+            }
         }
     }
     
