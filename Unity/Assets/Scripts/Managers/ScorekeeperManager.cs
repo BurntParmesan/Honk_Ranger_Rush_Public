@@ -6,6 +6,9 @@
 // + Added new attribute to hold score valeu and name of an entry
 // + added GetFinalScore to get the final score.
 
+//Ver. 0.0.2: 18/02/2026: Felix Turgeon
+// + Merged event manager into branch and tested functionality with this system
+
 using SavingInterfaces;
 using System;
 using System.Reflection;
@@ -40,6 +43,7 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
 
         //sign up for events here
         //for each type of event, just add a delegate that calls add to score handler for the relevant property
+        GameManager.Instance.HonkEventManager.enemyKilledEvent.AddListener(delegate { AddToScoreHandler("enemiesDefeated", 1); });
     }
 
     public void ResetRunData()

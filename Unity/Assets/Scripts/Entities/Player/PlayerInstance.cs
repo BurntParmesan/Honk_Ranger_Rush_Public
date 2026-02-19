@@ -90,13 +90,16 @@
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 //
-// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// Ver. 0.1.13: 26/01/26: Aimee Shields
+// + Added TaskList Component to Player Instance
+
+// Ver 0.1.14: 31/01/2026: Felix Turgeon
 // +Added call to assign instance as owner of entity stats
 //
-// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// Ver 0.1.15: 02/02/2026: Felix Turgeon
 // +added call to give player a health and  stamina consumable at creation
 //
-// Ver 0.1.15: 04/02/2026: Filipe Botelho
+// Ver 0.1.16: 04/02/2026: Filipe Botelho
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
 //
@@ -124,6 +127,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
+    public TaskList taskList;
 
 
     ///         Player Additional Health Data           ///
@@ -150,8 +154,8 @@ public class PlayerInstance : HonkInstance, ISavable
         shouldRespawn = true;
         InitInventory();
         ApplyDifficultyModifiers();
+        InitTaskList();
     }
-
 
     //Initialize the inventory
     [System.Serializable]
@@ -174,6 +178,12 @@ public class PlayerInstance : HonkInstance, ISavable
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
         this.playerInventory.slotHealth.StoreItem(new ConsumableInstance(myDefinition.HealthConsDef));
 
+    }
+
+    public void InitTaskList()
+    {
+        taskList = new TaskList();
+        taskList.Init();
     }
 
     //Override the Die method in base class

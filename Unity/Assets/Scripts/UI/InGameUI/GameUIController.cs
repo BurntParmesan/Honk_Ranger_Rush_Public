@@ -147,26 +147,30 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 0.35: 4/12/2025: Felix Turgeon
 // + Added buffs to buffs page
-// Ver. 1.1.2: 26/01/2026: Samuel Hogan
+
+// Ver. 1.1.2: 19/01/2026: Aimee Shields
+// + Added basic support for a Tasks menu page, including show/hide tasks page functions
+//
+// Ver. 1.1.3: 26/01/2026: Samuel Hogan
 // + Added Unequip item call to Toss item in case it is equipped
 // + Changed BuildAbilitySlots() from private to public
 //
-//Ver.  1.1.3  27/01/2026: Felix Turgeon
+//Ver.  1.1.4  27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
 //
-//Ver.  1.1.4  08/02/2026: Felix Turgeon
+//Ver.  1.1.5  08/02/2026: Felix Turgeon
 // + Updated ui to display weapon info, and setup for ability swap keybind
 //
-//Ver.  1.1.5  09/02/2026: Felix Turgeon
+//Ver.  1.1.6  09/02/2026: Felix Turgeon
 // + Updated bindings for inventory page
 //
-//Ver.  1.1.6  07/02/2026: Filipe Botelho
+//Ver.  1.1.7  07/02/2026: Filipe Botelho
 // + added reward screen and logic
 //
-// Ver 1.1.7: 12/02/2026: Felix Turgeon
+// Ver 1.1.8: 12/02/2026: Felix Turgeon
 // + Updated names of bindings for keybinds and new status bar
 //
-// Ver 1.1.8: 16/02/2026: Felix Turgeon
+// Ver 1.1.9: 16/02/2026: Felix Turgeon
 // + several changes to accomodate new UI elements
 public class GameUIController : MonoBehaviour
 {
@@ -211,6 +215,14 @@ public class GameUIController : MonoBehaviour
     private VisualElement StatusPageRight;
     private VisualElement PausePageLeft;
     private VisualElement PausePageRight;
+    private VisualElement TasksPageLeft;
+    private VisualElement TasksPageRight;
+
+    //Tasks Menu
+    private VisualElement TaskOne;
+    private VisualElement TaskTwo;
+    private VisualElement TaskThree;
+
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
     public VisualTreeAsset InventoryItemUXML;
@@ -244,7 +256,8 @@ public class GameUIController : MonoBehaviour
         Unknown,
         Pause,
         Inventory,
-        Status
+        Status,
+        Tasks
     }
     SideMenuPages ActivePage = SideMenuPages.Unknown;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -314,6 +327,11 @@ public class GameUIController : MonoBehaviour
         OnDifficultyUpdated();
         SetKeyBinds();
 
+
+        // TODO configure TaskList data source
+        TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
+        GameManager.Instance.PlayerInstance.taskList.GenerateAllTasks();
+        BuildTasks();
     }
 
     //Binds UI elements to game data and events
@@ -345,9 +363,11 @@ public class GameUIController : MonoBehaviour
             //Side menu, and related pages
             SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
             SideMenuTabs = SideMenu.Q("Tabs");
-            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { OnInventoryTabClicked(); });
+            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { 
+                OnInventoryTabClicked(); });
             SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
+            SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
             InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
             InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
             ItemDescriptionContainer = InventoryPageRight;
@@ -355,6 +375,8 @@ public class GameUIController : MonoBehaviour
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
+            TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
+            TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -366,6 +388,7 @@ public class GameUIController : MonoBehaviour
                 GameManager.Instance.UnpauseGame();
                 GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
             };
+
             UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
             UseItemButton.clicked += UseSelectedItem;
 
@@ -399,7 +422,6 @@ public class GameUIController : MonoBehaviour
     {
         if (!OptionsMenuController.isActive)
         {
-
             if (!IsInventoryOpen)
             {
                 OpenSideMenu();
@@ -418,11 +440,12 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideStatusPage();
                     HidePausePage();
+                    HideTasksPage();
                 }
             }
+
             CheckIfShouldBePaused();
         }
-
     }
     public void OnStatusTabClicked()
     {
@@ -444,6 +467,33 @@ public class GameUIController : MonoBehaviour
                 //hide others here;
                 HideInventoryPage();
                 HidePausePage();
+                HideTasksPage();
+            }
+        }
+        CheckIfShouldBePaused();
+    }
+
+    //Ver. 0.35: Tasks Tab
+    public void OnTasksTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowTasksPage(500);
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Tasks)
+            {
+                HideTasksPage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowTasksPage();
+                HideInventoryPage();
+                HidePausePage();
+                HideStatusPage();
             }
         }
         CheckIfShouldBePaused();
@@ -476,6 +526,7 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideInventoryPage();
                     HideStatusPage();
+                    HideTasksPage();
                 }
             }
         }
@@ -701,6 +752,34 @@ public class GameUIController : MonoBehaviour
         }
     }
 
+    public void BuildTasks()
+    {
+        //  todo: set data source as player instance tasklist
+        // assign taskone -> tasktwo -> taskthree
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        TaskOne.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+        // gets difficulty, may need to convert difficulty into string
+        TaskOne.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskTitle;
+        TaskTwo.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskTitle;
+        TaskThree.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskTitle;
+
+        // Task instructive text
+        TaskOne.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.GenerateTaskText();
+        TaskTwo.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.GenerateTaskText();
+        TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.GenerateTaskText();
+
+        // Quota Counter
+        TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+    }
 
     public void ShowInventoryPage(long delayTime = 0)
     {
@@ -731,7 +810,6 @@ public class GameUIController : MonoBehaviour
         InventoryPageRight.RemoveFromClassList("PageActive");
         InventoryPageRight.AddToClassList("PageInactive");
         BuildAbilitySlots();
-
     }
 
 
@@ -795,6 +873,34 @@ public class GameUIController : MonoBehaviour
         PausePageRight.AddToClassList("PageInactive");
     }
 
+    public void ShowTasksPage(long delayTime = 0)
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabActive");
+        TasksPageLeft.schedule.Execute(() =>
+        {
+            TasksPageLeft.RemoveFromClassList("PageInactive");
+            TasksPageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+        TasksPageRight.schedule.Execute(() =>
+        {
+            TasksPageRight.RemoveFromClassList("PageInactive");
+            TasksPageRight.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime / 2);
+
+        ActivePage = SideMenuPages.Tasks;
+    }
+
+    public void HideTasksPage()
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabInactive");
+        TasksPageLeft.RemoveFromClassList("PageActive");
+        TasksPageLeft.AddToClassList("PageInactive");
+        TasksPageRight.RemoveFromClassList("PageActive");
+        TasksPageRight.AddToClassList("PageInactive");
+    }
+
     void OpenSideMenu()
     {
         IsInventoryOpen = true;
@@ -832,7 +938,6 @@ public class GameUIController : MonoBehaviour
                     EquipSlotAButton.style.display = DisplayStyle.None;
                     EquipSlotBButton.style.display = DisplayStyle.None;
                     UnequipItemButton.style.display = DisplayStyle.Flex;
-
                 }
                 else
                 {
@@ -879,7 +984,6 @@ public class GameUIController : MonoBehaviour
         EquipSlotBButton.style.display = DisplayStyle.None;
         TossItemButton.style.display = DisplayStyle.None;
         UnequipItemButton.style.display = DisplayStyle.None;
-
     }
     void UseSelectedItem()
     {
@@ -1090,6 +1194,7 @@ public class GameUIController : MonoBehaviour
         OptionsMenuController?.SetActive(true);
     }
 
+
     public void SwapTab(float direction)
     {
         Debug.Log(direction);
@@ -1110,6 +1215,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnInventoryTabClicked();
                             break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked();
+                            break;
                     }
                 }
                 else if (direction > 0.0f)
@@ -1124,6 +1232,9 @@ public class GameUIController : MonoBehaviour
                             break;
                         case SideMenuPages.Status:
                             OnPauseTabClicked();
+                            break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked();
                             break;
                     }
                 }
