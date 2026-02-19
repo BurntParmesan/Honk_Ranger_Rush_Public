@@ -392,7 +392,7 @@ public class WeaponInstance : ItemInstance
                 continue;
 
             //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) break;
 
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
