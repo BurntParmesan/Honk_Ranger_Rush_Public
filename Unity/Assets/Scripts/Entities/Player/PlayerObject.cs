@@ -1265,7 +1265,7 @@ public class PlayerObject : HonkObject
             }
             else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
-                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition);
+                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition);
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.name + " added to player's inventory");
                     Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
@@ -1305,13 +1305,18 @@ public class PlayerObject : HonkObject
                 return;
 
             InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
-            InteractionUI.SetText(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
+            
         }
         else if (playerInteractionTrigger.InteractablePresent())
         {
-            InteractionUI.SetTarget((PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject);
+            InteractionUI.SetTarget
+            (
+                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject, 
+                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(), 
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, 
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body
+            );
             //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
-            InteractionUI.SetText(PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body);
         }
 
     }

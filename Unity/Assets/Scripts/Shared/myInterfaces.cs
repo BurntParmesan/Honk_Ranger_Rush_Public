@@ -36,6 +36,7 @@ namespace PrimordialInterfaces
         public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody=new STitleAndBodyTextForUI()); //used for Interaction UI
         public STitleAndBodyTextForUI GetTitleAndBodyText();//used for Interaction UI
         public void Interact(GameObject interactor=null);//used to trigger object
+        public bool DisplayInteractBind();
     }
 }
 

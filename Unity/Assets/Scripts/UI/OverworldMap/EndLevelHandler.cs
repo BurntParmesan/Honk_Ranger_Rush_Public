@@ -86,4 +86,9 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     {
         TriggerEndLevel();
     }
+
+    public bool DisplayInteractBind()
+    {
+        return true;
+    }
 }

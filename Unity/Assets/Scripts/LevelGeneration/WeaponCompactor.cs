@@ -164,4 +164,9 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
             groundItem.isDropped = true;
         }  
     }
+
+    public bool DisplayInteractBind()
+    {
+        return true;
+    }
 }

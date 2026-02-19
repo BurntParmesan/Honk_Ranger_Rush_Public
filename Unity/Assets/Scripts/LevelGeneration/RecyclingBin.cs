@@ -122,4 +122,9 @@ public class RecyclingBin : MonoBehaviour, IInteractable
             amountOfXPToGiveList.Add(rarity, baseXP * progressionLevelXP);
         }
     }
+
+    public bool DisplayInteractBind()
+    {
+        return true;
+    }
 }
