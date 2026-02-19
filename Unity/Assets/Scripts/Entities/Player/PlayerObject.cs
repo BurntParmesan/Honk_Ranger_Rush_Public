@@ -1,4 +1,4 @@
-// File Created: 08/09/2025
+ // File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -347,6 +347,7 @@ using System.Collections.Generic;
 
 public class PlayerObject : HonkObject
 {
+
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
