@@ -1,47 +1,116 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="Abillity" src="project://database/Assets/UI/UI%20Toolkit/GameUI/Abillity.uxml?fileID=9197481963319205126&amp;guid=afcb17f25a25bb046ad5b890db62a4ac&amp;type=3#Abillity" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenuStyle.uss?fileID=7433441132597879392&amp;guid=d26fdcdda15ee1b4aa7eeb1247b12e77&amp;type=3#SideMenuStyle" />
-    <ui:VisualElement name="ScaleContainer" class="Inactive" style="flex-grow: 1; align-items: flex-start; align-self: auto; align-content: flex-start; flex-direction: row-reverse; position: absolute; bottom: 0; top: 0; left: 0; right: 0;">
+    <ui:VisualElement name="ScaleContainer" picking-mode="Ignore" class="Inactive" style="flex-grow: 1; align-items: flex-start; align-self: auto; align-content: flex-start; flex-direction: row-reverse; position: absolute; bottom: 0; top: 0; left: 0; right: 0;">
         <ui:VisualElement name="RightSide" style="flex-grow: 1; justify-content: center; align-self: stretch; align-items: stretch; flex-direction: column; position: relative; width: 50%; max-width: 40%;">
             <ui:VisualElement name="BackCover" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Back_Cover.png?fileID=2800000&amp;guid=645327bdef2a4504d87d3e9e3b6b9b13&amp;type=3#texture_UI_Side_Menu_Back_Cover&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 0; top: 0; left: 0; right: 0; align-self: stretch; background-size: 91% 100%; -unity-background-image-tint-color: rgb(162, 192, 161);" />
-            <ui:VisualElement name="Tabs" style="flex-grow: 1; position: absolute; align-self: center; align-content: stretch; align-items: center; width: 12%; justify-content: flex-start; top: 10%; bottom: 0; right: auto; left: 85%;">
-                <ui:VisualElement name="PauseTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Pause_Tab.png?fileID=2800000&amp;guid=ad963577360afb142a1ed29697587a5d&amp;type=3#texture_UI_Side_Menu_Pause_Tab&quot;); -unity-background-scale-mode: stretch-to-fill; align-self: auto; align-content: auto; align-items: auto; background-position-y: center 0; background-size: contain; height: 13%; width: 100%; background-position-x: left 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(215, 205, 173);" />
-                <ui:VisualElement name="InventoryTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Inventory_Tab.png?fileID=2800000&amp;guid=607b4feb44190344592bcdcc218e8a96&amp;type=3#texture_UI_Side_Menu_Inventory_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 22%; width: 100%; background-position-x: left 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(216, 205, 174);" />
-                <ui:VisualElement name="StatusTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Status_Tab.png?fileID=2800000&amp;guid=bef5ac63823521c46a1910b49a4cc656&amp;type=3#texture_UI_Side_Menu_Status_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 15%; width: 100%; background-position-x: left 0; -unity-background-image-tint-color: rgb(216, 205, 174);" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Page" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page.png?fileID=2800000&amp;guid=7d7709b7a5dbb314c876de5c8db4ee3b&amp;type=3#texture_UI_Side_Menu_Page&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 1%; top: 1%; left: 0; right: 0; justify-content: center; height: 98%; align-self: auto; background-size: 90% 100%; -unity-background-image-tint-color: rgb(197, 194, 178);">
-                <ui:VisualElement name="InventoryPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
-                    <ui:VisualElement name="ItemDescriptionPanel" data-source-type="InventorySlot, Assembly-CSharp" style="flex-grow: 1; background-color: rgba(0, 0, 0, 0); align-items: flex-start; justify-content: space-around; align-self: stretch; align-content: auto; flex-wrap: nowrap; flex-direction: column; flex-shrink: 1; height: 100%; width: 100%;">
-                        <ui:Label name="ItemName" enabled="true" style="color: rgb(0, 0, 0); -unity-font-style: bold; font-size: 50px; align-items: flex-start; display: flex; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);">
+            <ui:VisualElement name="Tabs" picking-mode="Ignore" style="flex-grow: 1; position: absolute; align-self: center; align-content: stretch; align-items: center; width: 12%; justify-content: flex-start; top: 10%; bottom: 0; right: auto; left: 85%;">
+                <ui:VisualElement name="PauseTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Pause_Tab.png?fileID=2800000&amp;guid=ad963577360afb142a1ed29697587a5d&amp;type=3#texture_UI_Side_Menu_Pause_Tab&quot;); -unity-background-scale-mode: stretch-to-fill; align-self: auto; align-content: auto; align-items: auto; background-position-y: center 0; background-size: contain; height: 13%; width: 100%; background-position-x: left 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(215, 205, 173); transition-duration: 0.25s;" />
+                <ui:VisualElement name="InventoryTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Inventory_Tab.png?fileID=2800000&amp;guid=607b4feb44190344592bcdcc218e8a96&amp;type=3#texture_UI_Side_Menu_Inventory_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 22%; width: 180px; background-position-x: right 0; margin-bottom: 10%; -unity-background-image-tint-color: rgb(216, 205, 174); -unity-slice-type: tiled; -unity-slice-right: 82; -unity-slice-scale: 0.63px; right: 74px; padding-top: 0; padding-right: 26px; padding-bottom: 0; padding-left: 26px;">
+                    <ui:VisualElement name="ItemAddedMessageContainer" data-source-type="ItemDefinition, Assembly-CSharp" style="flex-grow: 1; flex-wrap: wrap; align-self: stretch; align-items: flex-start; flex-direction: column; justify-content: space-between;">
+                        <ui:Label text="NAME" name="ItemName" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular%20SDF.asset?fileID=11400000&amp;guid=4d9634793a45f5a4baeffe087d9ff2d5&amp;type=2#Goosette-Regular SDF&quot;); -unity-font-style: bold; font-size: 24px; flex-shrink: 1; white-space: normal;">
                             <Bindings>
-                                <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" source-to-ui-converters="InventorySlotNameOrDefaultValue" />
+                                <ui:DataBinding property="text" data-source-path="entityName" binding-mode="ToTarget" />
                             </Bindings>
                         </ui:Label>
-                        <ui:ScrollView name="ScrollView" style="width: 100%; align-items: stretch; align-self: auto; justify-content: flex-start; -unity-font-definition: url(&apos;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=3d876a2c7b2441d44ba2f56c8b77a49a&amp;type=3#Goosette-Regular&apos;); font-size: 26px;">
-                            <ui:Label style="flex-wrap: nowrap; white-space: normal; flex-shrink: 0; color: rgb(0, 0, 0); align-items: stretch; align-self: auto; justify-content: flex-start; align-content: flex-start; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);">
-                                <Bindings>
-                                    <ui:DataBinding property="text" binding-mode="ToTarget" source-to-ui-converters="InventorySlotDescOrDefaultValue" data-source-path="itemInstance.myDefinition.itemDescription" />
-                                </Bindings>
-                            </ui:Label>
-                        </ui:ScrollView>
-                        <ui:VisualElement name="ItemActions" style="flex-grow: 1; flex-shrink: 0; align-content: flex-end; align-self: center; align-items: auto; justify-content: space-evenly; flex-wrap: nowrap; height: 30%; max-height: 30%; max-width: 100%;">
-                            <ui:Button text="Use" name="UseButton" class="button" style="align-self: stretch; display: flex;" />
-                            <ui:Button text="Unequip" name="UnequipButton" class="button" style="align-self: stretch; display: flex;" />
-                            <ui:Label text="Equip:" name="EquipLabel" style="align-items: stretch; align-self: stretch; display: flex; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 40px;" />
-                            <ui:VisualElement name="EquipButtonContainer" style="flex-grow: 1; flex-direction: row; align-self: stretch; justify-content: flex-start; align-items: stretch; align-content: flex-end; flex-shrink: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; display: flex;">
-                                <ui:Button text="Slot A" name="EquipSlotAButton" class="button" style="align-self: stretch; display: flex;" />
-                                <ui:Button text="Slot B" name="EquipSlotBButton" class="button" style="align-self: stretch; display: flex;" />
-                            </ui:VisualElement>
-                            <ui:Button text="Toss" name="TossButton" class="button" style="align-self: stretch; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; display: flex;" />
+                        <ui:VisualElement name="ItemIcon" style="flex-grow: 1; width: 50px; height: 50px; position: absolute; justify-content: center; align-self: flex-start; align-content: stretch; bottom: 25%; top: 25%; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit;">
+                            <Bindings>
+                                <ui:DataBinding property="style.backgroundImage" data-source-path="icon" binding-mode="ToTarget" />
+                            </Bindings>
                         </ui:VisualElement>
+                        <ui:Label text="Added to inventory" name="ItemAddedMessage" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular%20SDF.asset?fileID=11400000&amp;guid=4d9634793a45f5a4baeffe087d9ff2d5&amp;type=2#Goosette-Regular SDF&quot;); -unity-font-style: bold; font-size: 24px; white-space: normal;" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="StatusTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Status_Tab.png?fileID=2800000&amp;guid=bef5ac63823521c46a1910b49a4cc656&amp;type=3#texture_UI_Side_Menu_Status_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 15%; width: 100%; background-position-x: left 0; -unity-background-image-tint-color: rgb(216, 205, 174); margin-bottom: 10%;" />
+                <ui:VisualElement name="TasksTab" class="TabInactive" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Tasks_Tab.png?fileID=2800000&amp;guid=f846d65453415764ab6f54f7d7774565&amp;type=3#texture_UI_Side_Menu_Tasks_Tab&quot;); -unity-background-scale-mode: scale-to-fit; height: 15%; width: 100%; background-position-x: left 0; -unity-background-image-tint-color: rgb(216, 205, 174);" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Page" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page.png?fileID=2800000&amp;guid=7d7709b7a5dbb314c876de5c8db4ee3b&amp;type=3#texture_UI_Side_Menu_Page&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 1%; top: 1%; left: 0; right: 0; justify-content: center; height: 98%; align-self: auto; background-size: 90% 100%; -unity-background-image-tint-color: rgb(197, 194, 178);">
+                <ui:VisualElement name="InventoryPage" picking-mode="Ignore" data-source-type="InventorySlot, Assembly-CSharp" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s; justify-content: space-between; align-content: stretch; flex-shrink: 0;">
+                    <ui:VisualElement name="TopHalfContainer" style="flex-grow: 0; flex-shrink: 1; align-content: stretch; align-self: stretch; align-items: stretch;">
+                        <ui:Label text="ITEM NAME" name="ItemName" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 42px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 3px; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-left; align-self: stretch; align-items: flex-start;">
+                            <Bindings>
+                                <ui:DataBinding property="text" data-source-path="itemInstance.myDefinition.entityName" binding-mode="ToTarget" />
+                            </Bindings>
+                        </ui:Label>
+                        <ui:VisualElement name="TopPanelContainer" data-source-type="ItemInstance, Assembly-CSharp" style="flex-direction: row; align-items: center; align-self: stretch; justify-content: space-between;">
+                            <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; width: 150px; flex-shrink: 0;">
+                                <ui:Label text="SWING" name="Type" data-source-type="WeaponDefinition, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 3px; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-center; align-self: center; width: 150px; align-items: stretch;">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" data-source-path="weaponType" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:VisualElement name="WeaponIconContainer" style="align-content: auto; align-items: center;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 150px; height: 150px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                        <Bindings>
+                                            <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:VisualElement>
+                                    <ui:Label text="COMMON&#10;" name="Rarity" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-center; align-self: center; width: 150px;">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="itemRarity" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="WeaponStatContainer" data-source-type="WeaponInstance, Assembly-CSharp" style="flex-grow: 1; flex-direction: row; justify-content: flex-start; top: auto; align-items: flex-start;">
+                                <ui:VisualElement name="Definitions" style="padding-left: 10px; padding-right: 3px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 32px;">
+                                    <ui:Label text="Damage" name="DamageDef" />
+                                    <ui:Label text="Knockback" name="KnockbackDef" />
+                                    <ui:Label text="Stagger" name="StaggerDef" />
+                                    <ui:Label text="Cooldown" name="CooldownDef" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="Values" style="flex-grow: 1; font-size: 32px; -unity-font-style: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);">
+                                    <ui:Label text="value" name="Damage">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="DamageData.attackDamage" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="value" name="Knockback">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="DamageData.attackKnockback" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="value" name="Stagger">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="DamageData.attackStagger" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:Label text="value" name="Cooldown" data-source-type="WeaponDefinition, Assembly-CSharp">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="weaponCooldownTime" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label text="A crude sword fashioned out of good, solid sticks. Not the most powerful, but fast and has a wide range." name="ItemDesc" data-source-type="ItemDefinition, Assembly-CSharp" style="white-space: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 5px; padding-right: 5px; padding-bottom: 5px; padding-left: 5px; text-overflow: clip; flex-shrink: 1; flex-wrap: wrap; width: 100%; -unity-font-style: italic; font-size: 34px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); justify-content: center; align-self: center; align-content: center;">
+                        <Bindings>
+                            <ui:DataBinding property="text" data-source-path="itemDescription" binding-mode="ToTarget" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:VisualElement name="ItemActions" style="flex-grow: 1; flex-shrink: 0; align-content: stretch; align-self: center; align-items: auto; justify-content: flex-end; flex-wrap: nowrap; height: 30%; max-height: 30%; max-width: 100%; bottom: auto; top: auto;">
+                        <ui:Button text="Use" name="UseButton" class="button" style="align-self: stretch; display: flex;" />
+                        <ui:Button text="Unequip" name="UnequipButton" class="button" style="align-self: stretch; display: flex;" />
+                        <ui:Label text="Equip:" name="EquipLabel" style="align-items: stretch; align-self: stretch; display: flex; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 40px;" />
+                        <ui:VisualElement name="EquipButtonContainer" style="flex-grow: 1; flex-direction: row; align-self: stretch; justify-content: flex-start; align-items: stretch; align-content: flex-end; flex-shrink: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; display: flex;">
+                            <ui:Button text="Slot A" name="EquipSlotAButton" class="button" style="align-self: center; display: flex;" />
+                            <ui:Button text="Slot B" name="EquipSlotBButton" class="button" style="align-self: center; display: flex;" />
+                        </ui:VisualElement>
+                        <ui:Button text="Toss" name="TossButton" class="button" style="align-self: stretch; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; display: flex;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="StatusPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
-                    <ui:Label text="Buffs" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
-                    <ui:Label text="Coming soon!" name="Title" style="-unity-font-style: normal; font-size: 27px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Buffs" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Coming soon!" name="Title" style="-unity-font-style: normal; font-size: 27px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
                 </ui:VisualElement>
                 <ui:VisualElement name="PausePage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
                     <ui:Button text="Options" name="OptionsButton" />
                     <ui:Button text="Quit" name="QuitButton" />
+                </ui:VisualElement>
+                <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
+                    <ui:Label text="Rewards" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Available Rewards" name="Title" style="-unity-font-style: normal; font-size: 27px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="PageStitching" picking-mode="Ignore" style="flex-grow: 1; position: absolute; align-self: stretch; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page_Divider.png?fileID=2800000&amp;guid=e3b43f08cbe19894c8f98a1c84d05aa0&amp;type=3#texture_UI_Side_Menu_Page_Divider&quot;); -unity-background-scale-mode: scale-to-fit; top: 3%; bottom: 3%; left: -1%; right: auto; width: 2%; -unity-background-image-tint-color: rgb(188, 180, 180);" />
@@ -51,11 +120,21 @@
             <ui:VisualElement name="BackCover" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Back_Cover.png?fileID=2800000&amp;guid=645327bdef2a4504d87d3e9e3b6b9b13&amp;type=3#texture_UI_Side_Menu_Back_Cover&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 0; top: 0; left: 0; right: 0; align-self: stretch; scale: -1 1; background-size: 91% 100%; -unity-background-image-tint-color: rgb(162, 192, 161);" />
             <ui:VisualElement name="Page" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Side_Menu/texture_UI_Side_Menu_Page.png?fileID=2800000&amp;guid=7d7709b7a5dbb314c876de5c8db4ee3b&amp;type=3#texture_UI_Side_Menu_Page&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: left 0; position: absolute; bottom: 1%; top: 1%; left: 0; right: 0; justify-content: center; align-self: auto; scale: -1 1; background-size: 90% 100%; -unity-background-image-tint-color: rgb(198, 194, 178);">
                 <ui:VisualElement name="InventoryPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 0; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-property: opacity; transition-delay: 0s; transition-duration: 0.25s;">
-                    <ui:Label text="Inventory" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
-                    <ui:VisualElement name="InventoryGrid" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; height: 100%; width: 100%; justify-content: space-around; align-self: center; align-content: flex-start; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&amp;guid=a6d9cb3961015954c81d962582ad8a14&amp;type=3#texture_UI_Shared_Pencil_Border&quot;); -unity-background-scale-mode: stretch-to-fill; background-position-x: left 0; background-position-y: top 0; -unity-slice-type: tiled; -unity-slice-left: 186; -unity-slice-top: 186; -unity-slice-right: 186; -unity-slice-bottom: 186; -unity-slice-scale: 0.5px; -unity-background-image-tint-color: rgb(89, 89, 89);" />
+                    <ui:Label text="Inventory" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:VisualElement name="InventoryGrid" picking-mode="Ignore" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; height: 450px; width: 450px; justify-content: space-around; align-self: center; align-content: flex-start; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&amp;guid=a6d9cb3961015954c81d962582ad8a14&amp;type=3#texture_UI_Shared_Pencil_Border&quot;); -unity-background-scale-mode: stretch-to-fill; background-position-x: left 0; background-position-y: top 0; -unity-slice-type: tiled; -unity-slice-left: 186; -unity-slice-top: 186; -unity-slice-right: 186; -unity-slice-bottom: 186; -unity-slice-scale: 0.5px; -unity-background-image-tint-color: rgb(89, 89, 89);" />
+                    <ui:VisualElement name="PlayerWeapons" style="align-self: stretch; align-content: stretch; position: relative; justify-content: flex-start; align-items: stretch; bottom: -14px; top: auto;">
+                        <ui:Instance template="Abillity" name="SlotB" class="WeaponSlot" style="position: absolute; width: 175px; height: 175px; right: auto; bottom: auto; top: 0; left: 0;" />
+                        <ui:Instance template="Abillity" name="SlotA" class="WeaponSlot" style="position: absolute; width: 250px; height: 250px; left: auto; bottom: auto; right: -43px; top: -42px;" />
+                        <ui:VisualElement name="SlotAArrow" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_curvedArrow.png?fileID=2800000&amp;guid=c0f0e79b88bc9274db3b8bb6dee40e0f&amp;type=3#texture_UI_Shared_curvedArrow&quot;); -unity-background-scale-mode: scale-to-fit; position: absolute; width: 75px; height: 75px; left: 219px; rotate: 47deg; top: -20px;">
+                            <ui:Label text="A" picking-mode="Ignore" style="-unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.ttf?fileID=12800000&amp;guid=f31f5fb26ceb86a4488a3edcbd5089bc&amp;type=3#Goosette-Regular&quot;); font-size: 65px; position: absolute; bottom: -54px; left: -6px; rotate: -34deg;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="SlotAArrow" picking-mode="Ignore" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_curvedArrow.png?fileID=2800000&amp;guid=c0f0e79b88bc9274db3b8bb6dee40e0f&amp;type=3#texture_UI_Shared_curvedArrow&quot;); -unity-background-scale-mode: scale-to-fit; position: absolute; width: 75px; height: 75px; left: 117px; rotate: -127deg; top: 103px; scale: 1 1;">
+                            <ui:Label text="B" picking-mode="Ignore" style="-unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.ttf?fileID=12800000&amp;guid=f31f5fb26ceb86a4488a3edcbd5089bc&amp;type=3#Goosette-Regular&quot;); font-size: 65px; position: absolute; bottom: -49px; left: -14px; rotate: 112deg;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="StatusPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
-                    <ui:Label text="Stats" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Stats" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
                     <ui:VisualElement name="ScaleContainer" data-source-type="StatList.EntityStats, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
                         <ui:VisualElement name="HealthStatsContainer">
                             <ui:Label text="Health" name="HealthSectionTitle" class="Header" />
@@ -152,7 +231,69 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="PausePage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-property: opacity; transition-delay: 0s; transition-duration: 0.25s;">
-                    <ui:Label text="Paused" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:Label text="Paused" name="Title" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                </ui:VisualElement>
+                <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
+                    <ui:Label text="To-Do!" name="Title" parse-escape-sequences="false" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
+                    <ui:VisualElement name="ScaleContainer" data-source-type="TaskList, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
+                        <ui:VisualElement name="TaskOneContainer">
+                            <ui:Label text="TEST:" name="DifficultyTitle" data-source-type="TaskList, Assembly-CSharp" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="EnemyName" name="QuotaTitle" class="SubHeader">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" data-source-path="taskProgressString" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="TaskTwoContainer">
+                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="TaskThreeContainer">
+                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
+                                <Bindings>
+                                    <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" />
+                                    </Bindings>
+                                </ui:Label>
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                    <Bindings>
+                                        <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

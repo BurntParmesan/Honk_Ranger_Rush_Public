@@ -28,19 +28,32 @@
 // Ver 0.0.8: 27/11/2025: Patrick McLaren
 // + Fixed bug where the health bar would suddenly appear and disappear when the enemy is hit in its cleansed state.
 
-// Ver 0.0.9: 01/31/2026: Felix Turgeon
+// Ver 0.0.9: 27/01/2026: Michael Vogl
+// +Did some troubleshooting with hit effects to prevent "HitEffect was null!"
+
+// Ver 0.0.10: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
 
-// Ver 0.0.10: 02/02/2026: Thomas Rozon
+// Ver 0.0.11: 02/02/2026: Thomas Rozon
 // + Added Die method
+
+// Ver 0.0.12: 02/05/2026: Filipe Botelho
+// +added LevelUp()
+
+// Ver. 0.0.13: 09/02/2025: Aimee Shields
+// + Added call to taskList in Die function
 
 using System.Collections;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.VFX;
+using StatList;
+using UnityEngine.Events;
+using UnityEditor;
 
 public class EnemyInstance : HonkInstance
 {
@@ -76,7 +89,8 @@ public class EnemyInstance : HonkInstance
         //Initialize the inventory based on how many attacks we have
         base.inventory = new Inventory(myDefinition.attacks.Count);
     }
-    //Play effect on hit
+
+    //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
         base.ReceiveAttack(newAttack);
@@ -101,16 +115,10 @@ public class EnemyInstance : HonkInstance
         // spawn in the hit particles
         if (hitEffect == null)
         {
-            Debug.Log("Enemy hit Effect was null");
-            return;
+            
         }
-
-        if (myDefinition.entityName.Contains("Bear"))
+        if (hitEffect != null)
         {
-            //The bear particle effect needs to be scaled a bit higher
-            hitEffect.SetFloat("BearScale", 0.4f);
-            hitEffect.SetFloat("BearHeight", 1.0f);
-        }
 
         if (GetHealth() > 0)
         {
@@ -126,15 +134,26 @@ public class EnemyInstance : HonkInstance
             healthBar.SetEntityStats(entityStats);
             healthBar.SetHealthBarVisible(true);
             hasSetHealthBar = true;
+            if (myDefinition.entityName.Contains("Bear"))
+            {
+                //The bear particle effect needs to be scaled a bit higher
+                hitEffect.SetFloat("BearScale", 0.4f);
+                hitEffect.SetFloat("BearHeight", 1.0f);
+            }
+
+            if (GetHealth() > 0)
+                hitEffect.SendEvent("OnPlay");
         }
     }
 
     public override void Die()
     {
+        GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
         base.Die();
-
         if (honkObject)
         {
+            
             GameObject.Destroy(honkObject.gameObject);
         }
     }
@@ -159,5 +178,14 @@ public class EnemyInstance : HonkInstance
         entityStats.staminaRegenRate = (int)(((float)entityStats.staminaRegenRate) * GameManager.Instance.DifficultyManager.GetValue<float>("EnemyEntityStatSettings", "StaminaRegenRate"));
         AggressionMeterIncreaseRate =  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionIncreaseRate");
         AggressionMeterDecreaseRate=  (float)GameManager.Instance.DifficultyManager.GetValue<float>("CombatDifficultySettings", "EnemyAggressionDecreaseRate");
+    }
+    public override void LevelUp(int amount = 1)
+    {
+        base.LevelUp(amount);
+        
+        for (int i=0;i<amount ;i++)
+        {
+            entityStats.experiencePoints *= 2; //increase the amount of XP the enemy gives
+        }
     }
 }

@@ -9,6 +9,8 @@ using UnityEngine.UIElements;
 // To use, place it in any UI toolkit document, and configure the attributes to match the names of a DifficultyDefinition property.
 // This control doesn't actually set any overrides, you must read the values and set them manually. See OptionsMenuController.cs for an example on how to do that.
 
+// Ver 0.1: 06/02/2026: Felix Turgeon
+// +complete overhaul to simplify front end
 [UxmlElement]
 public partial class DifficultyOptionOverriderControl : VisualElement
 {
@@ -19,9 +21,9 @@ public partial class DifficultyOptionOverriderControl : VisualElement
     //to send to difficulty manager
     string _OptionCategoryName = "";
     string _OptionName = "";
-    [SerializeField]
     bool _IsOverridden = false;
     public DifficultyDefinitionScriptableObject SelectedDifficulty; // should only be set by the the game manager
+    public EDifficultyDisplayType _DifficultyDisplayType;
 
     [UxmlAttribute]
     public string OptionDisplayName
@@ -65,6 +67,14 @@ public partial class DifficultyOptionOverriderControl : VisualElement
         }
     }
     [UxmlAttribute]
+    public EDifficultyDisplayType DifficultyDisplayType
+    {
+        get => _DifficultyDisplayType;
+        set
+        {
+            _DifficultyDisplayType = value;
+        }
+    }
     public bool IsOverridden
     {
         get => _IsOverridden;
@@ -78,9 +88,8 @@ public partial class DifficultyOptionOverriderControl : VisualElement
     Label OptionDisplayNameLabel;
     Label OptionDisplayDescriptionLabel;
 
-    Toggle OptionOverrideToggle;
-
     VisualElement DifficultyButtonContainer;
+    VisualElement HorizContainer;
 
 
     public DifficultyOptionOverriderControl()
@@ -89,91 +98,89 @@ public partial class DifficultyOptionOverriderControl : VisualElement
         OptionDisplayNameLabel.name = "OptionDisplayName";
         Add(OptionDisplayNameLabel);
 
+        HorizContainer = new VisualElement();
+        HorizContainer.name = "HorizContainer";
+
         OptionDisplayDescriptionLabel = new Label();
         OptionDisplayDescriptionLabel.name = "OptionDescription";
-        Add(OptionDisplayDescriptionLabel);
-
-        
-        OptionOverrideToggle = new Toggle();
-        OptionOverrideToggle.name = "OptionOverrideToggle";
-        OptionOverrideToggle.label = "Override?";
-        OptionOverrideToggle.RegisterValueChangedCallback(evt => {
-            DifficultyButtonContainer.SetEnabled(evt.newValue);
-            _IsOverridden = evt.newValue;
-            PullGameData(!_IsOverridden);
-        });
-
-        Add(OptionOverrideToggle);
+        HorizContainer.Add(OptionDisplayDescriptionLabel);
 
         DifficultyButtonContainer = new VisualElement();
         DifficultyButtonContainer.name = "DifficultyButtonContainer";
-        DifficultyButtonContainer.SetEnabled(_IsOverridden);
-        Add(DifficultyButtonContainer);
+        HorizContainer.Add(DifficultyButtonContainer);
+
+        Add(HorizContainer);
     }
 
-    public void PullGameData(bool OverrideIsOverridden = false)
+    public void PullGameData(DifficultyDefinitionScriptableObject selectedDiff,bool ResetOverrides = false)
     {
         DifficultyButtonContainer.Clear();
 
         if (GameManager.Instance)
         {
-            if (OverrideIsOverridden)
-            {
-                foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
-                {
-                    var btn = new Button();
-                    btn.text = diff.DifficultyName;
-                        if (diff == SelectedDifficulty)
-                        {
-                            btn.AddToClassList("SelectedDifficulty");
-                        }
-                    DifficultyButtonContainer.Add(btn);
-                }
-            }
-            else
-            {
-                bool alreadyOverridden = GameManager.Instance.DifficultyManager.CheckIfOverridden(_OptionCategoryName, _OptionName, out string sourceName);
-                if (alreadyOverridden)
-                {
-                    OptionOverrideToggle.value = true;
-                }
-                else
-                {
-                    SelectedDifficulty = GameManager.Instance.DifficultyManager.BaseDifficultyDefinition;
-                }
+            SelectedDifficulty = selectedDiff;
+            IsOverridden = GameManager.Instance.DifficultyManager.CheckIfOverridden(_OptionCategoryName, _OptionName, out string sourceName);
 
-                foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
+            if (ResetOverrides)
+            {
+                IsOverridden = false;
+            }
+
+            foreach (DifficultyDefinitionScriptableObject diff in GameManager.Instance.Difficulties)
+            {
+                //create button
+                var btn = new Button();
+                //bind difficulty name to button label
+                btn.text = GetDisplayString(DifficultyDisplayType, diff);
+
+                //bind event to press
+                btn.RegisterCallback<ClickEvent>((evt) =>
                 {
-                    //create button
-                    var btn = new Button();
-                    //bind difficulty name to button label
-                    btn.text = diff.DifficultyName;
-                    //bind event to press
-                    btn.RegisterCallback<ClickEvent>((evt) =>
+                    if(SelectedDifficulty != diff)
                     {
                         SelectedDifficulty = diff;
                         DifficultyButtonContainer.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty"));
                         btn.AddToClassList("SelectedDifficulty");
-                    });
-                    if (alreadyOverridden)
-                    {
-                        if (diff.DifficultyName == sourceName)
-                        {
-                            SelectedDifficulty = diff;
-                            btn.AddToClassList("SelectedDifficulty");
-                        }
+                        IsOverridden = diff != selectedDiff;
                     }
-                    else
+                });
+                if (IsOverridden)
+                {
+                    if (diff.DifficultyName == sourceName)
                     {
-                        if (diff == SelectedDifficulty)
-                        {
-                            btn.AddToClassList("SelectedDifficulty");
-                        }
+                        SelectedDifficulty = diff;
+                        btn.AddToClassList("SelectedDifficulty");
                     }
-
-                    DifficultyButtonContainer.Add(btn);
                 }
+                else
+                {
+                    if (diff == SelectedDifficulty)
+                    {
+                        btn.AddToClassList("SelectedDifficulty");
+                    }
+                }
+
+                DifficultyButtonContainer.Add(btn);
             }
+
+        }
+    }
+
+    protected string GetDisplayString(EDifficultyDisplayType t, DifficultyDefinitionScriptableObject diff)
+    {
+        if (t == EDifficultyDisplayType.Default)
+        {
+            return diff.DifficultyName;
+        }
+
+        var def = diff.DisplayStrings.Where(x => x.DisplayType == t);
+        if (def.Any())
+        {
+            return def.First().DisplayString;
+        }
+        else
+        {
+            return diff.DifficultyName;
         }
     }
 }

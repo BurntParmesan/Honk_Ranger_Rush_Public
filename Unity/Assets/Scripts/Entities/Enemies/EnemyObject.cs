@@ -44,10 +44,16 @@
 // Ver 0.06: 05/11/2025: Thomas Rozon
 // + Added cleansedVariant GameObject and instantiate it
 //
-// Ver 0.07: 31/01/2026: Filipe BotelhoS
+// Ver 0.07: 31/01/2026: Filipe Botelho
 // + Added Animator and CheckMovementAnimations to play movement animations
 // + Added NavMeshAgent to help play the correct movement animations
 //
+//
+// Ver 0.08: 06/02/2026: Felix Turgeon
+// + Removed usings for build
+//
+// Ver 0.07: 05/02/2026: Aimee Shields
+// ++Added reference to event manager to be able to send custom events
 
 // Ver 0.07: 18/11/2025: Patrick McLaren
 // + Added health bar functionality
@@ -66,7 +72,6 @@ using UnityEngine.VFX;
 using UnityEngine.UIElements;
 using StatList;
 using UnityEngine.AI;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class EnemyObject : HonkObject
 {
@@ -77,6 +82,8 @@ public class EnemyObject : HonkObject
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
+    HonkEventManager honkEventManager;
+
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -120,6 +127,9 @@ public class EnemyObject : HonkObject
         {
             script.Init(damage);
         }
+
+        //test event, leaving in as example.
+        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -129,8 +139,11 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
+
         if (healthBarComponent != null)
             healthBarComponent.SetHealthBarVisible(false);
+
+        honkEventManager = GameObject.FindFirstObjectByType<GameManager>().HonkEventManager;
     }
     public override void Update()
     {
@@ -139,6 +152,11 @@ public class EnemyObject : HonkObject
     }
     public override void LateUpdate()
     {
+        if (honkEntity.entityStats.activeAttacks.Count > 0)
+        {
+            Debug.Log("WEESA UNDER ATTACK!");
+        }
+
         base.LateUpdate();
     }
     //TODO this needs testing with real animations

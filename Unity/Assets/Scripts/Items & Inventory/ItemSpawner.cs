@@ -20,29 +20,42 @@
 //
 // Ver. 0.05: 23/10/2025: Michael Vogl
 // + Removed references to WorldItem, switching them over to ItemObject after the refactor
+//
+// Ver. 0.06: 03/02/2026: Filipe Botelho
+// + added GroundItemContainer.Instance.transform as a parent of the object
+// + added groundItem.isDropped = true when item is spawned
+// + added SpawnWeapons
 
+// Ver. 0.07: 09/02/2026: Felix Turegeon
+// +added call to RegenerateDamageData when spawning a weapon
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using InstanceTools;
+using UnityEngine.VFX;
+using ItemsGeneric;
+using Unity.VisualScripting;
 
 public class ItemSpawner : MonoBehaviour
 {
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
-
     //////////////////////////////////////////////////////////
     ///                 Item Spawning Interfaces           ///
     //////////////////////////////////////////////////////////
 
     //Spawns an item using any external item
-    public void Spawn(ItemDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
+    public void Spawn(ItemDefinition item,  int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
     {
         for (int i = 0; i < quantity; i++)
-            SpawnItem(item, itemPosition, itemRotation);
+            SpawnItem(item, itemPosition, itemRotation, forcedRarity);
     }
-
+    public void Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), EItemRarity forcedRarity = EItemRarity.None)
+    {
+        for (int i = 0; i < quantity; i++)
+            SpawnWeapon(item, itemPosition, itemRotation, forcedRarity);
+    }
     //Spawns an item using the name of an item from this spawner's internal list
     public void Spawn(string name, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion))
     {
@@ -76,7 +89,7 @@ public class ItemSpawner : MonoBehaviour
     //////////////////////////////////////////////////////////
 
     //Internal function which creates the ItemInstance and spawns the item
-    private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation)
+    private void SpawnItem(ItemDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
     {
         ItemInstance newItemInstance = SharedTools.CreateItemInstance(item);
 
@@ -87,10 +100,33 @@ public class ItemSpawner : MonoBehaviour
         if (itemRotation == default(Quaternion))
             itemRotation = transform.rotation;
 
-        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation).GetComponent<ItemObject>();
+        ItemObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<ItemObject>();
         spawnedItem.Init(newItemInstance);
+        spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
+        if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
+        {
+            groundItem.isDropped = true;
+        }
     }
+    private void SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, EItemRarity forcedRarity = EItemRarity.None)
+    {
+        WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
+        newItemInstance.RegenerateDamageData();
+        //If the item position is using the default argument, set it to the spawner's transform 
+        if (itemPosition == default(Vector3))
+            itemPosition = transform.position;
 
+        if (itemRotation == default(Quaternion))
+            itemRotation = transform.rotation;
+
+        WeaponObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<WeaponObject>();
+        spawnedItem.Init(newItemInstance);
+        spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
+        if (spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
+        {
+            groundItem.isDropped = true;
+        }
+    }
     //////////////////////////////////////////////////////////
     ///                     Utilities                      ///
     //////////////////////////////////////////////////////////

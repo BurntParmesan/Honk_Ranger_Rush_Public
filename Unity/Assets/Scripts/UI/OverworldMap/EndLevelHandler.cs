@@ -22,6 +22,13 @@ using HonkSceneTools;
 
 // Ver 0.0.6: 27/01/2026: Michael Vogl
 // + updated load scene call to trigger save after load
+
+// Ver 0.0.7: 05/02/2026: Filipe Botelho
+// + added ProgressionManager.Instance.IncrementProgression()
+
+// Ver 0.0.8: 13/02/2026: Felix Turgeon
+// +fixed bug where player could end level multiple times
+
 public class EndLevelHandler : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
@@ -38,6 +45,7 @@ public class EndLevelHandler : MonoBehaviour
         //Have the player despawn in gamemanager
         //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
+        ProgressionManager.Instance.IncrementProgression();
         if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();
@@ -53,5 +61,6 @@ public class EndLevelHandler : MonoBehaviour
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
         //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
         //Debug.Log("set to none");
+        this.gameObject.SetActive(false);
     }
 }
