@@ -24,3 +24,21 @@
     visibility: visible;
     scale: 1 1;
 }
+
+.XPAnim_Start {
+    opacity: 1;
+    display: flex;
+    visibility: hidden;
+}
+
+.XPAnim_0 {
+    opacity: 0;
+    translate: 262px -90px;
+    visibility: visible;
+}
+
+.XPAnim_1 {
+    opacity: 0;
+    translate: -275px -90px;
+    visibility: visible;
+}

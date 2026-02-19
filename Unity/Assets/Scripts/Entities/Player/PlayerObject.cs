@@ -1221,10 +1221,10 @@ public class PlayerObject : HonkObject
             return;
 
         //The player leaves the level
-        if (playerInteractionTrigger.ExitPresent())
+        if (playerInteractionTrigger.InteractablePresent())
         {
             InteractionUI.SetActive(false);
-            playerInteractionTrigger.exitObject.TriggerEndLevel();
+            playerInteractionTrigger.ActiveInteractableObject.Interact();
             return;
 
         }
@@ -1233,48 +1233,48 @@ public class PlayerObject : HonkObject
         else if (playerInteractionTrigger.ItemPresent())
         {
 
-            if (playerInteractionTrigger.ActiveObject.honkEntity.myDefinition is ConsumableDefinition conDef)
+            if (playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition is ConsumableDefinition conDef)
             {
                 if (conDef != null)
                 {
                     if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Health)
                     {
                         honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
-                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                        Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
+                        playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                     {
                         honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
-                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                        Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
+                        playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
                     {
-                        playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveObject.honkEntity.itemRarity);
-                        Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                        playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                        playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveItemObject.honkEntity.itemRarity);
+                        Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
+                        playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
                     }
 
-                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    if (playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect)
                     {
-                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
-                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                        playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
             }
-            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveObject.honkEntity))
+            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
-                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition);
+                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition);
                 {
-                    Debug.Log("Item " + playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name + " added to player's inventory");
-                    Destroy(PlayerInteractionTrigger.ActiveObject.gameObject);
-                    playerInteractionTrigger.ActiveObject.gameObject.SetActive(false);
+                    Debug.Log("Item " + playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.name + " added to player's inventory");
+                    Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
+                    playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
 
-                    if (playerInteractionTrigger.ActiveObject.honkEntity.groundEffect)
+                    if (playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect)
                     {
-                        playerInteractionTrigger.ActiveObject.honkEntity.groundEffect.SendEvent("OnStop");
-                        playerInteractionTrigger.ActiveObject.GetComponent<GroundItem>().isDropped = false;
+                        playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect.SendEvent("OnStop");
+                        playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
             }
@@ -1295,25 +1295,30 @@ public class PlayerObject : HonkObject
             return;
 
         //If the item was collected or there's nothing there, then we hide the screen
-        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.ExitPresent() && !playerInteractionTrigger.ShrinePresent()))
+        if (collected || (!playerInteractionTrigger.ItemPresent() && !playerInteractionTrigger.InteractablePresent()))
         {
             InteractionUI.ClearTarget();
         }
         else if (playerInteractionTrigger.ItemPresent())
         {
-            if (playerInteractionTrigger.activeObject is BuffObject)
+            if (playerInteractionTrigger.ActiveItemObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveObject.gameObject,true, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveObject.honkEntity.myDefinition.itemDescription);
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
+            
         }
-        else if (playerInteractionTrigger.ExitPresent())
+        else if (playerInteractionTrigger.InteractablePresent())
         {
-            InteractionUI.SetTarget(PlayerInteractionTrigger.exitObject.gameObject,true, "Exit Level", "Exit this level and move to the next.");
+            InteractionUI.SetTarget
+            (
+                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject, 
+                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(), 
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, 
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body
+            );
+            //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
         }
-        else if (playerInteractionTrigger.ShrinePresent())
-        {
-            InteractionUI.SetTarget(PlayerInteractionTrigger.shrineObject.gameObject,false, "Goose Shrine", "Attack the shrine to break, Geese may throw hands");
-        }
+
     }
 
     //////////////////////////////////////////////////////////
@@ -1561,11 +1566,11 @@ public class PlayerObject : HonkObject
 
                     if (myPlayer.PlayerInteractionTrigger.ItemPresent())
                     {
-                        label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.name;
+                        label = "Active Object: " + myPlayer.PlayerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.name;
                         EditorGUILayout.LabelField(label);
 
                         Rect rect = GUILayoutUtility.GetRect(GUIContent.none, GUIStyle.none, GUILayout.Height(100));
-                        GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
+                        GUI.DrawTexture(rect, AssetPreview.GetAssetPreview(myPlayer.PlayerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.icon), ScaleMode.ScaleToFit);
                     }
                     else
                     {
