@@ -25,7 +25,7 @@ public class EnemyHealthbar : MonoBehaviour
 {
     public EntityStats? entityStats;
     public GameObject enemyHealthBar;
-    public GameObject enemyHealthBarCanvas;
+    public Image enemyHealthBarCanvas;
     public Slider slider;
 
     public bool IsHealthBarAnimated = false;
