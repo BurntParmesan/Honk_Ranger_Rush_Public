@@ -113,7 +113,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38b5db6d7a6506c47ab63ba756d351ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  BrokenShrinePrefab: {fileID: 2398396070719892510, guid: 98fa06b66bf3a2b45821549e3496ccee, type: 3}
+  geeseToSpawnList:
+  - biome: 0
+    gooseWarriorPrefab: {fileID: 6192783543276460777, guid: 3dde8ee7b2ff0fd4e8c0bc009bb2ce20, type: 3}
+    gooseWarriorDefinition: {fileID: 11400000, guid: d116c586966e3a14b8ccc1373dfe4851, type: 2}
+    gooseRangerPrefab: {fileID: 7578647362812866403, guid: cb62ddef991a5d74cac50783b911a08a, type: 3}
+    gooseRangerDefinition: {fileID: 11400000, guid: 0ffd0a6621112ee4485d652f292452dc, type: 2}
+  - biome: 1
+    gooseWarriorPrefab: {fileID: 1148945835979796309, guid: 77b4efd8e10e1304a8d2acbbcff82543, type: 3}
+    gooseWarriorDefinition: {fileID: 11400000, guid: 6e18a7676200fbd4a8180d3759f10803, type: 2}
+    gooseRangerPrefab: {fileID: 4106345039425304698, guid: ea57833d926e9c642944d58dac789c82, type: 3}
+    gooseRangerDefinition: {fileID: 11400000, guid: 86db200c22f721c409c4d7d7e1540f21, type: 2}
+  - biome: 2
+    gooseWarriorPrefab: {fileID: 3597529203519518628, guid: 5422028c428023b42a00b14e3ff387a4, type: 3}
+    gooseWarriorDefinition: {fileID: 11400000, guid: 6e18a7676200fbd4a8180d3759f10803, type: 2}
+    gooseRangerPrefab: {fileID: 1041845380623773898, guid: 40c9c8933d1f947458d7d455eea1f29e, type: 3}
+    gooseRangerDefinition: {fileID: 11400000, guid: cb41922be25b77248b0946f8de9e9030, type: 2}
+  geeseSpawnSpline: []
+  RewardScroll: {fileID: 11400000, guid: acdf94b1f7a74f842b87dcb3ce3a1a24, type: 2}
 --- !u!1001 &8969887970702459100
 PrefabInstance:
   m_ObjectHideFlags: 0
