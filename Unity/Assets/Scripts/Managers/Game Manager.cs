@@ -215,7 +215,8 @@ public enum EGameState
     MainMenu,
     GameMapGeneration,
     GameInactive,
-    GameActive
+    GameActive,
+    Tutorial
 }
 
 public class GameManager : MonoBehaviour, ISavable
@@ -358,6 +359,11 @@ public class GameManager : MonoBehaviour, ISavable
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
                 break;
+            case (HonkScene.EHonkScene.Tutorial):
+                SetGameState(EGameState.GameInactive);
+                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+                loadLevelOnSceneLoaded = false;
+                break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
         }
@@ -496,7 +502,6 @@ public class GameManager : MonoBehaviour, ISavable
                     Destroy(map);
                 }
                 ResetBiomeList();
-
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();

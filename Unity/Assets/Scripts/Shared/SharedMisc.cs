@@ -640,6 +640,7 @@ namespace HonkSceneTools
         public static HonkScene Intro => new HonkScene(HonkScene.EHonkScene.Intro);
         public static HonkScene Menu => new HonkScene(HonkScene.EHonkScene.Menu);
         public static HonkScene Game => new HonkScene(HonkScene.EHonkScene.Game);
+        public static HonkScene Tutorial => new HonkScene(HonkScene.EHonkScene.Tutorial);
         public static HonkScene Nowhere => new HonkScene(HonkScene.EHonkScene.Nowhere);
 
         public static HonkScene WhereAreWe(int buildIndex)
@@ -649,6 +650,7 @@ namespace HonkSceneTools
                 case (0): return Intro;
                 case (1): return Menu;
                 case (2): return Game;
+                case (3): return Tutorial;
                 default: return Nowhere;
             }
         }
@@ -675,6 +677,7 @@ namespace HonkSceneTools
                 Intro = 0,
                 Menu = 1,
                 Game = 2,
+                Tutorial = 3,
                 Nowhere
             }
 
