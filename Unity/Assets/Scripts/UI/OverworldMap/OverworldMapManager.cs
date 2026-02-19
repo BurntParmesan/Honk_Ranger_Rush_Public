@@ -36,7 +36,12 @@ public class OverworldMapManager : MonoBehaviour
         public string floorName;
         public List<SNodeTypeProbability> nodeTypesForThisFloor;
     }
-
+    [System.Serializable]
+    struct SBossIconData
+    {
+        public EBiome biome;
+        public Sprite BossIcon;
+    }
     /// <summary>
     /// Structs used to keep track of nodes
     /// </summary>
@@ -59,6 +64,7 @@ public class OverworldMapManager : MonoBehaviour
     VisualElement MapNodesContainer;
 
     [SerializeField] List<SNodeTypeData> nodeTypeDataList;
+    [SerializeField] List<SBossIconData> bossIconsList;
     [SerializeField] List<SFloor> floorDataList;
     Dictionary<Button, List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
@@ -202,6 +208,7 @@ public class OverworldMapManager : MonoBehaviour
                             {
                                 newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Boss));
                                 nodeTypeFound = true;
+                                newButton.Q("BossIcon").style.backgroundImage = bossIconsList.FirstOrDefault(SBossIconData => SBossIconData.biome == GameManager.Instance.currentBiome).BossIcon.texture;
                                 break;
                             }
                         default:
