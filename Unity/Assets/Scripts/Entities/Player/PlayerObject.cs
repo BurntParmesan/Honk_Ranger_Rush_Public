@@ -330,6 +330,9 @@
 //
 // Ver 0.1.44: 16/02/2026: Felix Turgeon
 //+Moved call to setup player ui to end of init
+//
+// Ver 0.1.45: 19/02/2026: Daniel Azevedo
+//+ Added on swap slot a/b function
 using EditorStyles;
 
 using EditorStyles;
@@ -968,8 +971,8 @@ public class PlayerObject : HonkObject
         if (!context.performed)
             return;
 
-        honkEntity.playerClass.UpgradeAbility(PlayerClass.EAbilities.Dash);
-        honkEntity.playerClass.UpgradeAbility(PlayerClass.EAbilities.Shield);
+        if (playerUI?.IsInventoryOpen == true)
+            return;
 
         InventorySlot slotA = honkEntity.playerInventory.slotA;
         InventorySlot slotB = honkEntity.playerInventory.slotB;
@@ -1007,10 +1010,7 @@ public class PlayerObject : HonkObject
             return;
         }
 
-
-
-
-        //playerUI.SwapItemSlots()
+        playerUI.BuildAbilitySlots();
     }
     public void OnAim(InputAction.CallbackContext context)
     {
