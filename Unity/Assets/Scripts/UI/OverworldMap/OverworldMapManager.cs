@@ -1,7 +1,13 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.AppUI.UI;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour
@@ -59,7 +65,7 @@ public class OverworldMapManager : MonoBehaviour
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
     //Dictionary<int, List<TemplateContainer>> floorAndTemplatesList = new Dictionary<int, List<TemplateContainer>>();//what is currently on the map
     bool displayHelperTips = true;
-
+    bool nodeClosedAnim = false;
     void OnEnable()
     {
         if (TryGetComponent<UIDocument>(out OverworldMapUI))
@@ -142,6 +148,19 @@ public class OverworldMapManager : MonoBehaviour
         {
             foreach (var node in nodeList)
             {
+                if (floor == 0)
+                {
+                    foreach (var nodeType in nodeTypeDataList)
+                    {
+                        if (nodeType.nodeType == ENodeType.Closed)
+                        {
+                            TemplateContainer closedTemplate = SwapToTemplateContainer(nodeType.nodeUXML, node, false);
+                            MapNodesContainer.Q("Floor_" + floor).Add(closedTemplate);
+                        }
+                    }
+                   
+                }
+
                 TemplateContainer newTemplate = SwapToTemplateContainer(CalculateNodeProbability(floor), node,false);
                 MapNodesContainer.Q("Floor_" + floor).Add(newTemplate);
                 newTemplate.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
@@ -155,6 +174,9 @@ public class OverworldMapManager : MonoBehaviour
                         case "Ranger":
                             {
                                 playerLocation.node = newButton;
+                                playerLocation.node.style.transitionProperty = new StyleList<StylePropertyName>(new List<StylePropertyName> { "translate" });
+                                playerLocation.node.style.transitionDuration = new StyleList<TimeValue>(new List<TimeValue> { new TimeValue(300, TimeUnit.Millisecond) });
+                                playerLocation.node.style.transitionTimingFunction = new StyleList<EasingFunction>(new List<EasingFunction> { new EasingFunction(EasingMode.Linear) });
                                 nodeTypeFound = true;
                                 break;
                             }
@@ -320,26 +342,32 @@ public class OverworldMapManager : MonoBehaviour
         displayHelperTips = false;
         if (nodeType != ENodeType.Boss)
         {
-            //TODO play animation of player moving to new node, maybe use path positions
 
             //transform the node clicked into a ranger node
-            foreach (var nodeData in nodeTypeDataList)
-            {
-                if (nodeData.nodeType == ENodeType.Ranger)
-                {
-                    TemplateContainer rangerTemplate = SwapToTemplateContainer(nodeData.nodeUXML, node);
-                    MapNodesContainer.Q("Floor_" + floor).Add(rangerTemplate);
-                    node.parent.Add(rangerTemplate);
-                }
-                if (nodeData.nodeType == ENodeType.Closed)
-                {
-                    TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
-                    MapNodesContainer.Q("Floor_" + (floor-1)).Add(closedTemplate);
-                    playerLocation.node.parent.Add(closedTemplate);
-                }
-            }
+            //foreach (var nodeData in nodeTypeDataList)
+            //{
+            //    //if (nodeData.nodeType == ENodeType.Ranger)
+            //    //{
+            //    //    TemplateContainer rangerTemplate = SwapToTemplateContainer(nodeData.nodeUXML, node);
+            //    //    MapNodesContainer.Q("Floor_" + floor).Add(rangerTemplate);
+            //    //    node.parent.Add(rangerTemplate);
+            //    //}
+            //    if (nodeData.nodeType == ENodeType.Closed)
+            //    {
+            //        TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
+            //        MapNodesContainer.Q("Floor_" + (floor-1)).Add(closedTemplate);
+            //        playerLocation.node.parent.Add(closedTemplate);
+            //    }
+            //}
 
-            playerLocation.node = node;
+            //playerLocation.node = node;
+
+            
+
+            int initialPathNumb = 0;
+            RangerNodeMovement(node,floor, initialPathNumb);
+            nodeClosedAnim = false;
+            
             DisableConnectedNodes();
             playerLocation.connectedNodeList.Clear();
             playerLocation.connectedNodeList.AddRange(connectedNodeList[node]);
@@ -426,6 +454,85 @@ public class OverworldMapManager : MonoBehaviour
         //    }
         //}
     }
+    void RangerNodeMovement(VisualElement nodeTarget,int floorNumb, int pathNumb)
+    {
+        //find path segments between ranger and target node
+        List<VisualElement> pathSegment = new List<VisualElement>();
+        VisualElement test = MapPathContainer.Q("Floor_" + (floorNumb - 1) + "_Floor_" + floorNumb);
+        if (test!=null)
+        {
+            VisualElement test2 = test.Q(playerLocation.node.name + "_" + nodeTarget.name);
+            if (test2 != null)
+            {
+                pathSegment = test2.Children().ToList();
+            }
+            else
+            {
+                test2 = test.Q(playerLocation.node.name + "_Path_1_1");
+                if (test2 != null && test2.resolvedStyle.display != DisplayStyle.None && test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name)!=null)
+                {
+                    pathSegment = test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name).Children().ToList();
+                }
+                else
+                {
+                    test2 = test.Q(playerLocation.node.name + "_Path_1_2");
+                    if (test2 != null && test2.resolvedStyle.display != DisplayStyle.None && test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name)!=null)
+                    {
+                        pathSegment = test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name).Children().ToList();
+                    }
+                    else
+                    {
+                        test2 = test.Q(playerLocation.node.name + "_Path_2");
+                        if (test2 != null && test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name) != null)
+                        {
+                            pathSegment = test2.Q("P_" + playerLocation.node.name + "_" + nodeTarget.name).Children().ToList();
+
+                        }
+                    }
+                }
+            }
+        }
+        //move ranger node to final destination
+        if (pathNumb>=pathSegment.Count && nodeClosedAnim==false)
+        {
+            nodeClosedAnim = true;
+            foreach (var nodeData in nodeTypeDataList)
+            {
+                if (nodeData.nodeType == ENodeType.Closed)
+                {
+                    TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
+                    MapNodesContainer.Q("Floor_" + (floorNumb - 1)).Add(closedTemplate);
+                    nodeTarget.parent.Add(closedTemplate);
+                }
+            }
+            Vector2 nodePOS = nodeTarget.worldBound.center;
+            Vector2 moveTo = playerLocation.node.parent.WorldToLocal(nodePOS);
+
+            float x = moveTo.x - playerLocation.node.layout.center.x;
+            float y = moveTo.y - playerLocation.node.layout.center.y;
+
+            playerLocation.node.style.translate = new Translate(x, y, 0);
+            playerLocation.node.name = nodeTarget.name;
+            return;
+        }
+        //move ranger node along the path
+        if (pathSegment != null && pathNumb < pathSegment.Count)
+        {
+            Vector2 pathPOS = pathSegment[pathNumb].worldBound.center;
+            Vector2 moveTo = playerLocation.node.parent.WorldToLocal(pathPOS);
+
+            float x = moveTo.x - playerLocation.node.layout.center.x;
+            float y = moveTo.y - playerLocation.node.layout.center.y;
+
+            playerLocation.node.style.translate = new Translate(x, y, 0);
+
+            playerLocation.node.RegisterCallbackOnce<TransitionEndEvent>(evt =>
+            {
+                RangerNodeMovement(nodeTarget, floorNumb, pathNumb + 1);   
+            });
+        }
+        
+    }
     void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
     {
         if (!floorDictionary.ContainsKey(key))
@@ -459,3 +566,5 @@ public class OverworldMapManager : MonoBehaviour
         return templateContainer;
     }
 }
+//REF:
+//https://discussions.unity.com/t/positioning-gameobjects-based-on-visualelement-coordinates/816256
