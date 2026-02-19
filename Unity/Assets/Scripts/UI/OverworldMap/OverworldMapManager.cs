@@ -1,16 +1,7 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data.SqlTypes;
-using System.Linq;
-using Unity.VisualScripting;
-using UnityEditor.VersionControl;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using UnityEngine.VFX;
-using static UnityEditor.Rendering.FilterWindow;
-using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour
@@ -99,8 +90,41 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
             //Wait for UI to finish loading to get the correct resolvedStyle
             OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => SetupMap());
-            //TODO TESTING switch to show legend
-            HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => ResetMap(), TrickleDown.TrickleDown);
+
+            HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Visible; });
+            HelperContainer.Q("Legend").RegisterCallback<MouseLeaveEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Hidden; });
+        }
+    }
+    public void Init(EBiome biome, bool skipGeneration = false)
+    {
+        if (TryGetComponent<UIDocument>(out OverworldMapUI))
+        {
+            OverworldMapRootVE = OverworldMapUI.rootVisualElement.Q("MapContainer");
+            DecorationContainer = OverworldMapRootVE.Q("DecorationContainer");
+            MapPathContainer = OverworldMapRootVE.Q("MapPathContainer");
+            HelperContainer = OverworldMapRootVE.Q("HelperContainer");
+            MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
+
+            connectedNodeList = new Dictionary<Button, List<Button>>();
+            playerLocation = new SPlayerLocationAndConnectedNodes();
+            playerLocation.connectedNodeList = new List<Button>();
+            floorAndNodesList = new Dictionary<int, List<Button>>();
+
+            //setup floors and node list
+            for (int i = 0; i < TOTAL_FLOORS; i++)
+            {
+                int nodeIndex = 0;
+                foreach (var node in MapNodesContainer.Q("Floor_" + i).Query<Button>().ToList())
+                {
+                    AddFloorNodeList(floorAndNodesList, i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex));
+                    nodeIndex++;
+                }
+            }
+
+            //Display helper tips
+            HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
+            //Wait for UI to finish loading to get the correct resolvedStyle
+            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => SetupMap());
         }
     }
     void SetupMap()
@@ -118,30 +142,24 @@ public class OverworldMapManager : MonoBehaviour
         {
             foreach (var node in nodeList)
             {
-                TemplateContainer newTemplate = CalculateNodeProbability(floor).Instantiate();
-                //AddFloorTmeplateList(floorAndTemplatesList,floor, newTemplate);
+                TemplateContainer newTemplate = SwapToTemplateContainer(CalculateNodeProbability(floor), node,false);
                 MapNodesContainer.Q("Floor_" + floor).Add(newTemplate);
-                //newTemplate.name = node.name;
-                newTemplate.style.position = Position.Absolute;
-                newTemplate .style.top = node.resolvedStyle.top;
-                newTemplate.style.left = node.resolvedStyle.left;
                 newTemplate.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
                 newTemplate.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
                 Button newButton = newTemplate.Q<Button>("Node_Button");
                 foreach (var classes in newButton.GetClasses())
                 {
-                    
                     bool nodeTypeFound = false;
                     switch (classes)
                     {
                         case "Ranger":
                             {
                                 playerLocation.node = newButton;
+                                nodeTypeFound = true;
                                 break;
                             }
                         case "NormalCombat":
                             {
-
                                 newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.NormalCombat));
                                 nodeTypeFound = true;
                                 break;
@@ -177,7 +195,6 @@ public class OverworldMapManager : MonoBehaviour
                 node.SetEnabled(false);
             }
         }
-        //GeneratePaths();
     }
     
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -246,6 +263,7 @@ public class OverworldMapManager : MonoBehaviour
                         {
                             //string[] nodeNames = child.name.Split('_', StringSplitOptions.RemoveEmptyEntries);
                             nodeTo = "Node_" + child.name[^1];
+                            
                             ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
                         }
 
@@ -256,11 +274,12 @@ public class OverworldMapManager : MonoBehaviour
                         for(int j =0;j< floorAndNodesList[i+1].Count; j++)
                         {
                             nodeTo = "Node_" + j;
+
                             if (floorToFloor.Q(nodeFrom + "_" + nodeTo) != null)
                             {
                                 ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
                             }
-                            if (i == 0)//TODO find better solution in the future
+                            if (i == 0)//initilize player connected node list
                             {
                                 playerLocation.connectedNodeList.Add(MapNodesContainer.Q(destinationFloor).Q<Button>(nodeTo));
                             }
@@ -269,7 +288,6 @@ public class OverworldMapManager : MonoBehaviour
                 }
             }
         }
-        //EnableConnectedNodes();
     }
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
@@ -282,19 +300,24 @@ public class OverworldMapManager : MonoBehaviour
             if(node !=null)
                 node.SetEnabled(true);
         }
+        StartPulseEffect();
     }
     void DisableConnectedNodes()
     {
         foreach (Button node in playerLocation.connectedNodeList)
         {
             if (node != null)
+            {
+                RemovePulseEffect();
                 node.SetEnabled(false);
+            }     
         }
     }
     void OnNodeClickHandler(int floor,Button node, ENodeType nodeType)
     {
         Debug.Log("Node Clicked : "+ nodeType.ToString());
-   
+        HelperContainer.Q("HelperTipsContainer").style.visibility = Visibility.Hidden;
+        displayHelperTips = false;
         if (nodeType != ENodeType.Boss)
         {
             //TODO play animation of player moving to new node, maybe use path positions
@@ -304,26 +327,14 @@ public class OverworldMapManager : MonoBehaviour
             {
                 if (nodeData.nodeType == ENodeType.Ranger)
                 {
-                    TemplateContainer rangerTemplate = nodeData.nodeUXML.Instantiate();
+                    TemplateContainer rangerTemplate = SwapToTemplateContainer(nodeData.nodeUXML, node);
                     MapNodesContainer.Q("Floor_" + floor).Add(rangerTemplate);
-                    rangerTemplate.style.position = Position.Absolute;
-                    rangerTemplate.style.top = node.style.top;
-                    rangerTemplate.style.left = node.style.left;
-                    rangerTemplate.style.width = Length.Percent(100);
-                    rangerTemplate.style.height = Length.Percent(100);
-                    rangerTemplate.pickingMode = PickingMode.Ignore;
                     node.parent.Add(rangerTemplate);
                 }
                 if (nodeData.nodeType == ENodeType.Closed)
                 {
-                    TemplateContainer closedTemplate = nodeData.nodeUXML.Instantiate();
+                    TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
                     MapNodesContainer.Q("Floor_" + (floor-1)).Add(closedTemplate);
-                    closedTemplate.style.position = Position.Absolute;
-                    closedTemplate.style.top = playerLocation.node.style.top;
-                    closedTemplate.style.left = playerLocation.node.style.left;
-                    closedTemplate.style.width = Length.Percent(100);
-                    closedTemplate.style.height = Length.Percent(100);
-                    closedTemplate.pickingMode = PickingMode.Ignore;
                     playerLocation.node.parent.Add(closedTemplate);
                 }
             }
@@ -335,29 +346,34 @@ public class OverworldMapManager : MonoBehaviour
             EnableConnectedNodes();
         } 
     }
-
     //add pulse effect to node
     void SetupPulseEffect(Button node)
     {
-        //if (!hasPulseEffectRegistered.Contains(node))
-        //{
-        //    node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
-        //    hasPulseEffectRegistered.Add(node);
-        //}
+        if (!node.ClassListContains("PulseEffect"))
+        {
+            node.AddToClassList("PulsingTransition");
+            node.RegisterCallback<TransitionEndEvent>(evt => node.ToggleInClassList("PulseEffect"));
+        }
+    }
+    void RemovePulseEffect()
+    {
+        foreach (var node in MapNodesContainer.Query<VisualElement>(className: "PulseEffect").ToList())
+        {
+            node.RemoveFromClassList("PulseEffect");
+        }
+        foreach (var node in MapNodesContainer.Query<VisualElement>(className: "PulsingTransition").ToList())
+        {
+            node.RemoveFromClassList("PulsingTransition");
+        }
     }
     //start pulse effect on all active nodes
     void StartPulseEffect()
     {
-        //foreach (var (floor, nodeList) in floorNodesList)
-        //{
-        //    foreach (var node in nodeList)
-        //    {
-        //        if (node.enabledInHierarchy && hasPulseEffectRegistered.Contains(node))
-        //        {
-        //            paperMap.schedule.Execute(() => node.ToggleInClassList("PulseEffect")).StartingIn(100);
-        //        }
-        //    }
-        //}
+        foreach(var connectedNode in playerLocation.connectedNodeList)
+        {
+            SetupPulseEffect(connectedNode);
+            MapNodesContainer.schedule.Execute(() => connectedNode.ToggleInClassList("PulseEffect")).StartingIn(100);
+        }
     }
     //called to generate a new level using the current node type set in the OnNodeClickHandler
     public void StartNewLevel(ENodeType forceLoadNodeType = ENodeType.MAX)
@@ -409,10 +425,6 @@ public class OverworldMapManager : MonoBehaviour
         //        }
         //    }
         //}
-
-
-        //TESTING REMOVE
-        GeneratePaths();
     }
     void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
     {
@@ -434,5 +446,16 @@ public class OverworldMapManager : MonoBehaviour
             floorDictionary.Add(key, new List<Button>());
 
         floorDictionary[key].Add(value);
+    }
+    TemplateContainer SwapToTemplateContainer(VisualTreeAsset visualTreeAsset, VisualElement placeHolderVE,bool style=true)
+    {
+        TemplateContainer templateContainer = visualTreeAsset.Instantiate();
+        templateContainer.style.position = Position.Absolute;
+        templateContainer.style.top = (style)? placeHolderVE.style.top : placeHolderVE.resolvedStyle.top;
+        templateContainer.style.left = (style) ? placeHolderVE.style.left : placeHolderVE.resolvedStyle.left;
+        templateContainer.style.width = Length.Percent(100);
+        templateContainer.style.height = Length.Percent(100);
+        templateContainer.pickingMode = PickingMode.Ignore;
+        return templateContainer;
     }
 }

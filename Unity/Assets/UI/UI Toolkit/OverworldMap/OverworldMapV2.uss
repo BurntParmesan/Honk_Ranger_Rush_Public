@@ -1,0 +1,12 @@
+:root {
+}
+
+.PulseEffect {
+    scale: 0.8 0.8;
+}
+.PulsingTransition {
+    transition: scale 0.5s ease-in-out;
+    transition-property: scale;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-in-out;
+}
