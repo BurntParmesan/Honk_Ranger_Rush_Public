@@ -25,7 +25,7 @@ public class TaskList : MonoBehaviour
     TaskItem taskThree;
 
     //Event
-    UnityEvent onTaskComplete;
+    HonkEvent onTaskComplete;
 
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
@@ -50,7 +50,7 @@ public class TaskList : MonoBehaviour
         taskOne = new TaskItem();
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
-        onTaskComplete = new UnityEvent();
+        onTaskComplete = new HonkEvent();
     }
 
     // Update is called once per frame
@@ -92,13 +92,18 @@ public class TaskList : MonoBehaviour
 
     public void GenerateTask(TaskItem task)
     {
+        int taskTypeNum = Random.Range(0, 4);
 
-
-        //Auto assign task as kill quota for testing, TODO generate type randomly
-        //task.AssignType(TaskType.KillQuota);
-        task.AssignType(TaskType.TimeTrial);
-        //GenerateKillQuotaTask(task);
-        GenerateTimeTrialTask(task);
+        if (taskTypeNum % 2 == 0)
+        {
+            task.AssignType(TaskType.TimeTrial);
+            GenerateTimeTrialTask(task);
+        }
+        else
+        {
+            task.AssignType(TaskType.KillQuota);
+            GenerateKillQuotaTask(task);
+        }
     }
 
     void GenerateKillQuotaTask(TaskItem task)
@@ -107,8 +112,21 @@ public class TaskList : MonoBehaviour
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
 
         // Get Enemy List, pull random enemy type from list and assign as target
-        int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
-        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;
+
+        bool isDuplicate = true;
+        int randomEnemy = 0;
+        string targetName = "";
+
+        while (isDuplicate)
+        {
+            randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
+            targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;
+
+            if (TaskOne.Target != targetName && TaskTwo.Target != targetName && TaskThree.Target != targetName) 
+            { 
+                isDuplicate = false;
+            }
+        }
         task.AssignTarget(targetName);
 
         // get number of that enemy type in the current list
@@ -157,7 +175,7 @@ public class TaskList : MonoBehaviour
         float targetQuota = 0;
         if (task.Difficulty == TaskDifficulty.Easy)
         {
-            targetQuota = 60.0f;
+            targetQuota = 120.0f;
         }
         else if (task.Difficulty == TaskDifficulty.Medium)
         {
@@ -165,7 +183,7 @@ public class TaskList : MonoBehaviour
         }
         else
         {
-            targetQuota = 120.0f;
+            targetQuota = 60.0f;
         }
         task.AssignQuota(targetQuota);
         task.SetTitle();
@@ -179,8 +197,22 @@ public class TaskList : MonoBehaviour
         if (TaskThree.Target == name && TaskThree.TaskComplete == false)   { TaskThree.UpdateProgress(1); }
     }
 
-    void TaskComplete()
+    void TaskComplete(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
+
         // trigger rewards here
+        if (name == "TaskOneComplete")
+        {
+            
+        }
+        else if (name == "TaskTwoComplete")
+        {
+
+        }
+        else if (name == "TaskThreeComplete")
+        {
+
+        }
+
     }
 }

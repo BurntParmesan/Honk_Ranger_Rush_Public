@@ -113,7 +113,7 @@ public class TaskItem : MonoBehaviour
 
         if (taskType == TaskType.KillQuota)
         {
-            taskTitle += "Cleanse Corrupted Animals";
+            taskTitle += "Cleanse Corruption";
         }
         else if (taskType == TaskType.TimeTrial)
         {
@@ -151,6 +151,7 @@ public class TaskItem : MonoBehaviour
     private void TriggerComplete()
     {
         isComplete = true;
+        //GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEvent)
         // TODO: trigger rewards
     }
 

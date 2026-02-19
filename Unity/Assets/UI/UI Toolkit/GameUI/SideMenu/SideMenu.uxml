@@ -236,7 +236,7 @@
                 <ui:VisualElement name="TasksPage" picking-mode="Ignore" class="PageInactive" style="flex-grow: 1; position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition-delay: 0s; transition-property: opacity; transition-duration: 0.25s;">
                     <ui:Label text="To-Do!" name="Title" parse-escape-sequences="false" style="-unity-font-style: bold; font-size: 46px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);" />
                     <ui:VisualElement name="ScaleContainer" data-source-type="TaskList, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
-                        <ui:VisualElement name="TaskOneContainer">
+                        <ui:VisualElement name="TaskOneContainer" style="margin-top: 0; margin-right: 0; margin-bottom: 12px; margin-left: 0;">
                             <ui:Label text="TEST:" name="DifficultyTitle" data-source-type="TaskList, Assembly-CSharp" class="Header">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />
@@ -248,14 +248,14 @@
                                         <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
-                                <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText">
+                                <ui:Label text="TEST" name="QuotaValue" parse-escape-sequences="false" class="ValueText" style="font-size: 24px;">
                                     <Bindings>
                                         <ui:DataBinding property="text" binding-mode="ToTarget" update-trigger="OnSourceChanged" data-source-path="taskProgressString" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement name="TaskTwoContainer">
+                        <ui:VisualElement name="TaskTwoContainer" style="margin-bottom: 12px;">
                             <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />
@@ -267,26 +267,26 @@
                                         <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
-                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText" style="font-size: 24px;">
                                     <Bindings>
                                         <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement name="TaskThreeContainer">
-                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header">
+                        <ui:VisualElement name="TaskThreeContainer" style="margin-bottom: 12px; background-color: rgb(185, 182, 169);">
+                            <ui:Label text="TEST:" name="DifficultyTitle" class="Header" style="margin-top: 6px; margin-right: 0; margin-left: 6px;">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />
                                 </Bindings>
                             </ui:Label>
                             <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
-                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader">
+                                <ui:Label text="Enemy Name" name="QuotaTitle" class="SubHeader" style="margin-left: 6px;">
                                     <Bindings>
                                         <ui:DataBinding property="text" binding-mode="ToTarget" />
                                     </Bindings>
                                 </ui:Label>
-                                <ui:Label text="TEST" name="QuotaValue" class="ValueText">
+                                <ui:Label text="TEST" name="QuotaValue" class="ValueText" style="font-size: 24px;">
                                     <Bindings>
                                         <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="taskProgressString" />
                                     </Bindings>

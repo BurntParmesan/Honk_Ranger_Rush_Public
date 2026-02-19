@@ -19,7 +19,8 @@ public enum HonkEventType
 {
     GameEvent,
     InputEvent,
-    EnemyEvent
+    EnemyEvent,
+    TaskEvent
 }
 
 // EVENT NOTES: 
@@ -51,7 +52,7 @@ public class HonkEventManager : MonoBehaviour
     //      ACTIVE GAME EVENTS      //
     public HonkEvent testEvent;
     public EnemyHonkEvent enemyKilledEvent;
-
+    public HonkEvent taskCompleteEvent;
 
     PlayerObject playerObj;
     PlayerInstance playerInst;
@@ -74,11 +75,12 @@ public class HonkEventManager : MonoBehaviour
         // EVENT BASE INIT CALL
         testEvent.InitHonkEvent(HonkEventType.GameEvent, "TEST");
         enemyKilledEvent.InitHonkEvent(HonkEventType.EnemyEvent, "DeathTest");
-
+        taskCompleteEvent.InitHonkEvent(HonkEventType.TaskEvent, "Complete");
         
         // LISTENERS
         testEvent.AddListener(Test);
         enemyKilledEvent.AddListener(EnemyKilledEvent);
+        taskCompleteEvent.AddListener(TaskCompleteEvent);
 
         playerObj = GameManager.Instance.GetPlayer;
         playerInst = GameManager.Instance.PlayerInstance;
@@ -106,6 +108,14 @@ public class HonkEventManager : MonoBehaviour
         Debug.Log("Object is " + obj);
         Debug.Log("Object is " + entity);
         GameManager.Instance.PlayerInstance.taskList.OnEnemyKilled(type, name, obj, entity);
+    }
+
+    void TaskCompleteEvent(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    {
+        // Since the task list is a property of the player instance,
+        // completed tasks will pass in the player instance as 
+        // the entity to access it. 
+
     }
 
     // Update is called once per frame
@@ -161,6 +171,7 @@ public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, HonkEntit
     }
     
 }
+
 
 // Derived class
 // Delivers enemy information
