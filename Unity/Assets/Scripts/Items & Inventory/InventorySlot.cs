@@ -79,6 +79,7 @@
 // Ver 1.1.4: 15/02/2026: Filipe Botelho
 // + added extra Constructor for other objects to have an inventory that are not a HonkIsntance
 
+
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
@@ -113,6 +114,7 @@ public class InventorySlot
         if (maxStack > 1)   { isStackable = true;  }
         else                { isStackable = false; }
     }
+
     public InventorySlot(int maxstack = 1)
     {
         Mathf.Clamp(maxstack, 1, 99);
@@ -122,6 +124,7 @@ public class InventorySlot
         itemInstance = null;
         itemInstances = new List<ItemInstance?>();
     }
+
     //Initialize the inventory slot
     public void Awake()
     {

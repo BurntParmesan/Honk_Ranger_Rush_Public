@@ -1,4 +1,4 @@
-// File Created: 08/09/2025
+ // File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -309,18 +309,34 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
-// Ver 0.1.39: 12/02/2026: Daniel Azevedo
+//
+// Ver 0.1.39: 08/02/2026: Felix Turgeon
+// +Updated interaction ui to show weapon information
+// Ver 0.1.40: 12/02/2026: Daniel Azevedo
 // +Added shield
 // - Removed mentions of different classes 
 //
-// Ver. 0.1.40: 11/02/2026: Filipe Botelho
+// Ver. 0.1.41: 11/02/2026: Filipe Botelho
 // + added interaction for ConsumableInstance.E_ConsumableType.GooseScroll
 //
+// Ver. 0.1.41: 11/02/2026: Filipe Botelho
+// + added interaction for GooseShrine
+//
+// Ver 0.1.42: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
+//
+// Ver 0.1.43: 15/02/2026: Felix Turgeon
+// +Added inventory popup when picking up a weapon
+//
+// Ver 0.1.44: 16/02/2026: Felix Turgeon
+//+Moved call to setup player ui to end of init
 using EditorStyles;
 
 using EditorStyles;
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.Rendering;
+#endif
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -331,6 +347,7 @@ using System.Collections.Generic;
 
 public class PlayerObject : HonkObject
 {
+
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
     public new PlayerInstance honkEntity
@@ -477,7 +494,6 @@ public class PlayerObject : HonkObject
 
         //Tell the UI that the player has spawned
         playerUI = GameObject.FindFirstObjectByType<GameUIController>();
-        playerUI?.OnPlayerSpawned();
 
         InteractionUI = GameObject.FindFirstObjectByType<InteractionUIController>();
 
@@ -510,6 +526,8 @@ public class PlayerObject : HonkObject
 
         PlayerObject.playerObjectInstance = this;
         honkEntity.hasBeenInitialized = true;
+        playerUI?.OnPlayerSpawned();
+
     }
 
     ///////////////////////////////////////////////////////
@@ -1247,7 +1265,7 @@ public class PlayerObject : HonkObject
             }
             else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
-                
+                GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveObject.honkEntity.myDefinition);
                 {
                     Debug.Log("Item " + playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.name + " added to player's inventory");
                     Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
@@ -1259,8 +1277,6 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
-
-                return;
             }
             else
             {
@@ -1268,7 +1284,6 @@ public class PlayerObject : HonkObject
             }
         }
         RefreshItemInteraction(true);
-
     }
 
     /* Called by the PlayerInteractionTrigger to tell the player that there is an item to be interacted with
@@ -1289,7 +1304,7 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.ActiveItemObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject);
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
             InteractionUI.SetText(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
         }
         else if (playerInteractionTrigger.InteractablePresent())
@@ -1298,6 +1313,7 @@ public class PlayerObject : HonkObject
             //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
             InteractionUI.SetText(PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body);
         }
+
     }
 
     //////////////////////////////////////////////////////////

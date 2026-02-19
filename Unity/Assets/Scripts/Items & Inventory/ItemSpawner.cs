@@ -29,6 +29,8 @@
 // Ver. 0.07: 16/02/2026: Filipe Botelho
 // + added logic to spawn an item on start if placed in the game world
 
+// Ver. 0.07: 09/02/2026: Felix Turegeon
+// +added call to RegenerateDamageData when spawning a weapon
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -146,7 +148,7 @@ public class ItemSpawner : MonoBehaviour
     private WeaponObject SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, bool isDroped = true, EItemRarity forcedRarity = EItemRarity.None)
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
-
+        newItemInstance.RegenerateDamageData();
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
             itemPosition = transform.position;

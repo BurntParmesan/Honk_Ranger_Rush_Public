@@ -19,7 +19,12 @@
 //
 // Ver. 0.05: 24/10/2025: Michael Vogl
 // +Changed WorldItem to ItemObject
-
+//
+// Ver. 0.06: 13/13/2026: Filipe Botelho
+// +shrineObject and ShrinePresent() used to interact with the shrine level object
+//
+// Ver. 0.06: 13/19/2026: Filipe Botelho
+// +switched all interactions to us IInteractable
 
 using PrimordialInterfaces;
 using UnityEngine;
@@ -27,8 +32,10 @@ using UnityEngine;
 public class PlayerInteractionTrigger : MonoBehaviour
 {
     [HideInInspector] public PlayerObject myPlayer;
+
     [HideInInspector] ItemObject activeItemObject;
     [HideInInspector] IInteractable interactableObject;
+
     [Header("Debug Materials")]
     [SerializeField] Material objectDetectedMaterial;
     [SerializeField] Material objectAbsentMaterial;
@@ -51,6 +58,7 @@ public class PlayerInteractionTrigger : MonoBehaviour
             interactableObject = interactable;
             UpdateActiveObject();
         }
+
     }
 
     //If the object is no longer within the trigger, set the active object to null
@@ -72,7 +80,6 @@ public class PlayerInteractionTrigger : MonoBehaviour
                 UpdateActiveObject();
             }
         }
-        
     }
 
     //Returns whether or not there is an item present
@@ -99,7 +106,6 @@ public class PlayerInteractionTrigger : MonoBehaviour
             return false;
         }
     }
-
     //Tells the player there has been a change in active item to trigger a UI refresh
     public void UpdateActiveObject()
     {

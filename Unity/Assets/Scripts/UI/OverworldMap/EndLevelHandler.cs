@@ -28,6 +28,9 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.0.7: 05/02/2026: Filipe Botelho
 // + added ProgressionManager.Instance.IncrementProgression()
 
+// Ver 0.0.8: 13/02/2026: Felix Turgeon
+// +fixed bug where player could end level multiple times
+
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -65,6 +68,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
         //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
         //Debug.Log("set to none");
+        this.gameObject.SetActive(false);
     }
 
     public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
