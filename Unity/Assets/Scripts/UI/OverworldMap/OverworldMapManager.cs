@@ -9,11 +9,14 @@ using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static TreeEditor.TreeEditorHelper;
+using static UnityEngine.Rendering.DebugUI;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour
 {
+    [SerializeField] bool DEBUG_OPEN_MAP;
     public static OverworldMapManager Instance { get; private set; }
     const int TOTAL_FLOORS = 5;
 
@@ -69,47 +72,15 @@ public class OverworldMapManager : MonoBehaviour
     [SerializeField] List<SNodeTypeData> nodeTypeDataList;
     [SerializeField] List<SBossIconData> bossIconsList;
     [SerializeField] List<SFloor> floorDataList;
+    [SerializeField] LevelGenerator LevelGeneratorPrefab;
+    public ENodeType currentNodeType { get; private set; }
     Dictionary<Button, List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
     bool displayHelperTips = true;
     bool nodeClosedAnim = false;
-    void OnEnable()
-    {
-        if (TryGetComponent<UIDocument>(out OverworldMapUI))
-        {
-            OverworldMapRootVE = OverworldMapUI.rootVisualElement.Q("MapContainer");
-            DecorationContainer = OverworldMapRootVE.Q("DecorationContainer");
-            MapPathContainer = OverworldMapRootVE.Q("MapPathContainer");
-            HelperContainer = OverworldMapRootVE.Q("HelperContainer");
-            MapNodesContainer = OverworldMapRootVE.Q("MapNodesContainer");
-
-            connectedNodeList = new Dictionary<Button, List<Button>>();
-            playerLocation = new SPlayerLocationAndConnectedNodes();
-            playerLocation.connectedNodeList = new List<Button>();
-            floorAndNodesList = new Dictionary<int, List<Button>>();
-
-            //setup floors and node list
-            for (int i = 0; i < TOTAL_FLOORS; i++)
-            {
-                int nodeIndex = 0;
-                foreach (var node in MapNodesContainer.Q("Floor_" + i).Query<Button>().ToList())
-                {
-                    AddFloorNodeList(floorAndNodesList,i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex));
-                    nodeIndex++;
-                }
-            }
-
-            //Display helper tips
-            HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
-            //Wait for UI to finish loading to get the correct resolvedStyle
-            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => SetupMap());
-
-            HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Visible; });
-            HelperContainer.Q("Legend").RegisterCallback<MouseLeaveEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Hidden; });
-        }
-    }
-    public void Init(EBiome biome, bool skipGeneration = false)
+    
+    public void Init(bool skipGeneration = false)
     {
         if (TryGetComponent<UIDocument>(out OverworldMapUI))
         {
@@ -138,14 +109,18 @@ public class OverworldMapManager : MonoBehaviour
             //Display helper tips
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
             //Wait for UI to finish loading to get the correct resolvedStyle
-            OverworldMapRootVE.RegisterCallback<GeometryChangedEvent>(evt => SetupMap());
+            if(!skipGeneration)
+                OverworldMapRootVE.RegisterCallbackOnce<GeometryChangedEvent>(evt => SetupMap());
+
+            HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Visible; });
+            HelperContainer.Q("Legend").RegisterCallback<MouseLeaveEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Hidden; });
         }
     }
     void SetupMap()
     {
+        //TODO pick background matching the current biome
         GenerateMapNodes();
         GeneratePaths();
-        EnableConnectedNodes();
     }
     void GenerateMapNodes()
     {
@@ -229,7 +204,6 @@ public class OverworldMapManager : MonoBehaviour
             }
         }
     }
-    
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
     {
         ENodeType nodeTypeToUse = ENodeType.Ranger;
@@ -361,19 +335,30 @@ public class OverworldMapManager : MonoBehaviour
     }
     void OnNodeClickHandler(int floor,Button node, ENodeType nodeType)
     {
-        Debug.Log("Node Clicked : "+ nodeType.ToString());
         HelperContainer.Q("HelperTipsContainer").style.visibility = Visibility.Hidden;
         displayHelperTips = false;
-       
+        currentNodeType = nodeType;
         int initialPathNumb = 0;
         RangerNodeMovement(node,floor, initialPathNumb);
         nodeClosedAnim = false;
-            
         DisableConnectedNodes();
+        foreach (var nodeToClose in playerLocation.connectedNodeList)
+        {
+            if (nodeToClose != node)
+            {
+                foreach (var nodeData in nodeTypeDataList)
+                {
+                    if (nodeData.nodeType == ENodeType.Closed)
+                    {
+                        TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
+                        MapNodesContainer.Q("Floor_" + (floor - 1)).Add(closedTemplate);
+                        nodeToClose.parent.Add(closedTemplate);
+                    }
+                }
+            }
+        }
         playerLocation.connectedNodeList.Clear();
         playerLocation.connectedNodeList.AddRange(connectedNodeList.ContainsKey(node)? connectedNodeList[node]:new List<Button>());
-        EnableConnectedNodes();//TODO Move to showMap
-
     }
     //add pulse effect to node
     void SetupPulseEffect(Button node)
@@ -407,10 +392,14 @@ public class OverworldMapManager : MonoBehaviour
     //called to generate a new level using the current node type set in the OnNodeClickHandler
     public void StartNewLevel(ENodeType forceLoadNodeType = ENodeType.MAX)
     {
-        //if (forceLoadNodeType != ENodeType.MAX)
-        //    currentNodeType = forceLoadNodeType;
-        //GenerateNewLevel(currentNodeType);
-        //mainScreenArea.RemoveFromClassList("FadeOut");
+        HideMap();
+        if (forceLoadNodeType != ENodeType.MAX)
+            currentNodeType = forceLoadNodeType;
+        LevelGenerator levelGen = Instantiate(LevelGeneratorPrefab, new Vector3(0, 0, 0), Quaternion.identity);
+
+        levelGen.Init(currentNodeType, GameManager.Instance.currentBiome);
+        levelGen.GenerateLevel();
+        levelGen.SpawnEnemies();
     }
     //uses GameManager to load a new scene based on ENodeType
     IEnumerator LoadNewLevel(VisualElement targetNode)
@@ -419,8 +408,20 @@ public class OverworldMapManager : MonoBehaviour
         {
             yield return null;
         }
-             
+        float time = 0f;
+        while (time < 0.5f)//for better transition to the loading screen
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
         GameManager.Instance.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
+        //time = 0f;
+        //while (time < 0.5f)
+        //{
+        //    time += Time.deltaTime;
+        //    yield return null;
+        //}
+        //HideMap();
     }
     public void ResetMap()
     {
@@ -544,6 +545,100 @@ public class OverworldMapManager : MonoBehaviour
         }
         
     }
+    public void ShowMap()
+    {
+        OverworldMapRootVE.AddToClassList("Active");
+        OverworldMapRootVE.RemoveFromClassList("Inactive");
+        EnableConnectedNodes();
+    }
+    public void HideMap()
+    {
+        OverworldMapRootVE.AddToClassList("Inactive");
+        OverworldMapRootVE.RemoveFromClassList("Active"); 
+    }
+    public void LoadAllData()
+    {
+        //TODO
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentNodeType", out ENodeType l_currentNodeType);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList", out List<SavableFloorNode> l_FloorNodesList);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection> l_savableNodeConnections);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_biome);
+        //Init(l_biome, true);
+        //currentNodeType = l_currentNodeType;
+
+        //Dictionary<SavableFloorNode, Button> AllButtons = new();
+        //foreach (SavableFloorNode node in l_FloorNodesList)
+        //{
+        //    Button b = GenerateNodeButton(node.floor, node.type);
+        //    AllButtons.Add(node, b);
+        //    AddOrUpdateFloorNodeList(floorNodesList, node.floor, b);
+        //}
+
+        //foreach (var button in AllButtons)
+        //{
+        //    if (button.Key.closed)
+        //    {
+        //        closedNodes.Add(button.Value);
+        //    }
+        //}
+
+        //foreach (VisualElement floor in nodeArea.GetChildren<VisualElement>(false))
+        //{
+        //    floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
+        //}
+        ////build connections
+        //foreach (SavableNodeConnection conn in l_savableNodeConnections)
+        //{
+        //    KeyValuePair<SavableFloorNode, Button> b1 = AllButtons.Where(x => x.Key.ID == conn.FromID).First();
+        //    KeyValuePair<SavableFloorNode, Button> b2 = AllButtons.Where(x => x.Key.ID == conn.ToID).First();
+        //    if (b1.Value != null && b2.Value != null)
+        //    {
+        //        CustomLineElement cle = new CustomLineElement(5, Color.black, b1.Value.worldBound.center, b2.Value.worldBound.center);
+        //        connectedNodesList.Add(ConnectNodes(b1.Value, b2.Value, cle));
+        //    }
+        //}
+        //foreach (var connectedNodes in connectedNodesList)
+        //{
+        //    connectedNodes.connectingLine.AddToClassList("LineHidden");
+        //    paperMap.Add(connectedNodes.connectingLine);
+        //    connectedNodes.connectingLine.SendToBack();
+        //}
+
+        ////place player
+        //if (SaveManager.Instance.TryLoadData("SaveData.LevelData", "playerLocationNode", out string l_playerLocationNode))
+        //{
+        //    var match = AllButtons.Where(x => x.Key.ID == l_playerLocationNode);
+        //    if (match.Any())
+        //    {
+        //        rangerActive = true;
+        //        playerLocationNode = AllButtons.Where(x => x.Key.ID == l_playerLocationNode).First().Value;
+        //        playerLocationNode.iconImage = nodeData.Where(x => x.nodeType == ENodeType.Ranger).First().nodeIcon.texture;
+        //        playerLocationNode.name = ENodeType.Ranger.ToString();
+        //    }
+        //    else
+        //    {
+        //        //player has no location on map, what do...
+        //        rangerActive = false;
+        //        playerLocationNode = null;
+        //    }
+
+        //}
+        //else
+        //{
+        //    rangerActive = false;
+        //    playerLocationNode = floorNodesList.First().Value.First();
+        //}
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseArmyCurrentFloor", out int l_gooseArmyCurrentFloor);
+        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseLineMovementDelay", out int l_gooseLineMovementDelay);
+
+        //while (gooseArmyCurrentFloor < l_gooseArmyCurrentFloor)
+        //{
+        //    MoveGooseLine(false);
+        //}
+        //gooseLineMovementDelay = l_gooseLineMovementDelay;
+
+        //AfterLoadSave = true;
+    }
     void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
     {
         if (!floorDictionary.ContainsKey(key))
@@ -584,11 +679,11 @@ public class OverworldMapManager : MonoBehaviour
             return;
         }
         Instance = this;
-        //if (DEBUG_OPEN_MAP)
-        //{
-        //    Init(DEBUG_BIOME);
-        //    ShowMap();
-        //}
+        if (DEBUG_OPEN_MAP)
+        {
+            Init();
+            ShowMap();
+        }
     }
     void OnDestroy()
     {

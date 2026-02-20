@@ -4,9 +4,33 @@
 .PulseEffect {
     scale: 0.8 0.8;
 }
+
 .PulsingTransition {
     transition: scale 0.5s ease-in-out;
     transition-property: scale;
     transition-duration: 0.5s;
     transition-timing-function: ease-in-out;
+}
+.Inactive {
+    transition-duration: 1s;
+    opacity: 0;
+    flex-shrink: initial;
+    flex-grow: initial;
+    flex-basis: 0%;
+    flex-wrap: wrap;
+    display: flex;
+    visibility: visible;
+    scale: 0 0;
+}
+
+.Active {
+    transition-duration: 0.7s;
+    opacity: 1;
+    flex-basis: 100%;
+    flex-grow: initial;
+    flex-shrink: initial;
+    flex-wrap: wrap;
+    display: flex;
+    visibility: visible;
+    scale: 1 1;
 }

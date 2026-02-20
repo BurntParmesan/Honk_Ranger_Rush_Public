@@ -38,18 +38,18 @@ public class EndLevelHandler : MonoBehaviour
 
     public void TriggerEndLevel()
     {
-        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
+        //GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        //OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
         //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+        if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
         {
-            map.ShowMap();
-            gm.PlayerInstance.shouldRespawn = true;
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
         }
         else 
         {

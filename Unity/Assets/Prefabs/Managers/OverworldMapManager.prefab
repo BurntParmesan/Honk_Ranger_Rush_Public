@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 994789583492641939}
   - component: {fileID: 3937982200005490423}
   - component: {fileID: 3391148549915335741}
+  - component: {fileID: 5450347702968097605}
   m_Layer: 0
   m_Name: OverworldMapManager
   m_TagString: Untagged
@@ -48,7 +49,7 @@ MonoBehaviour:
   m_PanelSettings: {fileID: 11400000, guid: 4c5e15427bf655f479d86b28098c3944, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: ff707af17485aaf49b07ee6e95bca1ee, type: 3}
-  m_SortingOrder: 100
+  m_SortingOrder: 2
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
@@ -64,6 +65,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e8730f43a09353499bb897ac8d13a2f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  DEBUG_OPEN_MAP: 0
   nodeTypeDataList:
   - nodeType: 0
     nodeUXML: {fileID: 9197481963319205126, guid: 3227d52b8fb523744a9246eff7b8b105, type: 3}
@@ -113,3 +115,17 @@ MonoBehaviour:
     nodeTypesForThisFloor:
     - nodeType: 5
       nodeProbabilityWeight: 100
+  LevelGeneratorPrefab: {fileID: 2428464777229861820, guid: de36c8c7757da3444b792cb5597a86e9, type: 3}
+--- !u!114 &5450347702968097605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8306996280006681940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60aa8ee1a69642b46a4d82144ca06d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectID: 
