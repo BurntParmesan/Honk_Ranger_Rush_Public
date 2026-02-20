@@ -43,7 +43,7 @@ MonoBehaviour:
   itemDescription: Beloved tool of annoying younger siblings worldwide.
   isStackable: 0
   AnimatorOverride: {fileID: 0}
-  weaponType: 2
+  weaponType: 3
   weaponRange: {x: 0, y: 0, z: 0}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
@@ -56,8 +56,8 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
-  projectilePrefab: {fileID: 0}
-  projectileFireParticle: {fileID: 0}
+  projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
+  projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
@@ -66,8 +66,8 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  lineRendererOffsetX: -0.08
-  lineRendererOffsetY: 0.3
+  lineRendererOffsetX: -0.15
+  lineRendererOffsetY: 0.5
   lineRendererMaxZ: 0.3
   slingshotChargeSpeed: 1
   weaponSprayPercentage: 0.025

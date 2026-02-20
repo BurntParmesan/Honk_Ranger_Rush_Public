@@ -1,14 +1,7 @@
 using AudioEnums;
 using ItemsGeneric;
-using PrimordialInterfaces;
 using System;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.Rendering;
-using UnityEngine.UIElements;
 using Newtonsoft.Json;
 
 // File Created: 22/09/2025
@@ -107,6 +100,10 @@ using Newtonsoft.Json;
 //
 // Ver. 0.23: 02/09/2026: Michael Vogl
 // - Implemented WeaponDefinition level overrides in Update and Init
+//
+// Ver. 0.24: 02/20/2026: Michael Vogl
+// - Removed extraneous includes
+// + Added public getter for the UsesWeaponOverrides boolean
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -127,6 +124,7 @@ public class WeaponInstance : ItemInstance
     //Owner
     public HonkInstance? weaponHolder = null;
     private bool usesWeaponDefinitionOverrides = false;
+    public bool UsesWeaponDefinitionOverrides { get { return usesWeaponDefinitionOverrides; } }
 
     ///                 Variables - Animation           ///
     private const int UPPER_BODY_LAYER = 0;

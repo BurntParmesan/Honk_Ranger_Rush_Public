@@ -5,6 +5,9 @@
 //
 // Ver. 0.03: 03/02/2026: Filipe Botelho
 // - removed Init call in Start()
+//
+// Ver. 0.04: 20/02/2025: Michael Vogl
+// +Added init call for weapon overrides in Start
 
 using InstanceTools;
 using UnityEditor;
@@ -33,13 +36,17 @@ public class WeaponObject : ItemObject
     public void Init(WeaponInstance newInstance)
     {
         base.Init(newInstance);
+
+        if (honkEntity.UsesWeaponDefinitionOverrides)
+        {
+            honkEntity.myDefinition.OverrideInit(this);
+        }
     }
 
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        //TODO: REPLACE THIS WITH A CHECK TO SEE IF IT WAS DROPPED OR NOT. STORE THE DROPPED STATE IN THE INSTANCE
-        //I believe Filipe commented this out. I added the if statement in the TODO to see if it fixes the issue. If not, we'll figure something else out
+        
     }
 
     public override void Update()
