@@ -52,7 +52,7 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponent<EnemyBroadcaster>().CheckCollision();
+                hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
             }
         }
     }

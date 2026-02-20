@@ -11,20 +11,20 @@ public partial class FleeAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Player;
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-    Vector3 temp;
+    Vector3 destination;
     protected override Status OnStart()
     {
-        temp = Self.Value.transform.position - Player.Value.transform.position;
-        temp = Vector3.Normalize(temp);
-        temp = Self.Value.transform.position + (temp * 5.0f);
-        Self.Value.GetComponent<NavMeshAgent>().SetDestination(temp);
+        destination = Self.Value.transform.position - Player.Value.transform.position;
+        destination = Vector3.Normalize(destination);
+        destination = Self.Value.transform.position + (destination * 5.0f);
+        Self.Value.GetComponent<NavMeshAgent>().SetDestination(destination);
 
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if(Vector3.Distance(Self.Value.transform.position, temp) > 2)
+        if(Vector3.Distance(Self.Value.transform.position, destination) > 2)
         {
             return Status.Running;
         }

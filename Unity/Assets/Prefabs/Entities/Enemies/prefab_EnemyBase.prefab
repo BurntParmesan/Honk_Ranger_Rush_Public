@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 230734775794907220}
   m_Layer: 13
   m_Name: prefab_EnemyBase
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -177,6 +177,7 @@ MonoBehaviour:
   StunEffectPrefab: {fileID: 1327109247860035643, guid: 0ec56aad1de14c944a1efdec5bf637be, type: 3}
   cleansedVariant: {fileID: 0}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
+  hitEffectVE: {fileID: 0}
 --- !u!114 &8456694631420664221
 MonoBehaviour:
   m_ObjectHideFlags: 0

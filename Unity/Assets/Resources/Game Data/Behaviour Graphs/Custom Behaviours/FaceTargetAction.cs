@@ -54,9 +54,5 @@ public partial class FaceTargetAction : Action
 
         return Status.Success;
     }
-
-    protected override void OnEnd()
-    {
-    }
 }
 
