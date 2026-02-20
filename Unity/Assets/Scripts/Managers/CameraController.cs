@@ -1,5 +1,7 @@
+using HonkSceneTools;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // File Created: 25/09/2025
 // Author: Michael Vogl
@@ -149,10 +151,13 @@ public class CameraController : MonoBehaviour
         else
             cameraMode = ECameraControllerMode.FollowPlayer;
 
+        if (GameManager.Instance.enableTutorials)
+            cameraMode = ECameraControllerMode.FollowPlayer;
+
         //Do in start because points calculation happens in awake
         if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
         {
-            if (GameObject.Find("CameraTarget").gameObject != null)
+            if (GameObject.Find("CameraTarget") != null)
                 activeTarget = GameObject.Find("CameraTarget").transform;
 
             myCamera.transform.position = transform.TransformPoint(followPath.Points[pathCurretIndex]);
@@ -522,12 +527,12 @@ public class CameraController : MonoBehaviour
         //{
         //    case ECameraControllerMode.FollowPlayer:
         //        {
-                    float returnValue = cameraRig.transform.rotation.eulerAngles.y;
-                    if(radians)
-                    {
-                        returnValue *= Mathf.Deg2Rad;
-                    }
-                    return returnValue;
+        float returnValue = cameraRig.transform.rotation.eulerAngles.y;
+        if (radians)
+        {
+            returnValue *= Mathf.Deg2Rad;
+        }
+        return returnValue;
         //        }
         //    default:
         //        int what = 1;

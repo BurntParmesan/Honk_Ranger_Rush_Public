@@ -288,7 +288,7 @@ public class GameManager : MonoBehaviour, ISavable
     protected bool loadLevelOnSceneLoaded = false;
     protected bool loadOverworldOnSceneLoaded = false;
 
-    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
+    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
@@ -355,14 +355,17 @@ public class GameManager : MonoBehaviour, ISavable
                 SetGameState(EGameState.MainMenu);
 
                 loadOverworldOnSceneLoaded = true;
+                playCameraAnimation = true;
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
                 break;
             case (HonkScene.EHonkScene.Tutorial):
+                SetGameState(EGameState.MainMenu);
+                loadLevelOnSceneLoaded = false;
+                playCameraAnimation = false;
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
-                loadLevelOnSceneLoaded = false;
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
@@ -405,7 +408,7 @@ public class GameManager : MonoBehaviour, ISavable
         yield return new WaitForSeconds(.5f);
         if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController))
         {
-            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu,(loadNewMap == true && loadSavedData != true));
+            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu, (loadNewMap == true && loadSavedData != true));
         }
         yield return new WaitForSeconds(1.0f);
 
@@ -428,6 +431,11 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive, loadSavedData);
+        }
+        else if (sceneToLoad == HonkScene.EHonkScene.Tutorial)
+        {
+            SetGameState(EGameState.GameInactive);
+            
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet
@@ -456,7 +464,7 @@ public class GameManager : MonoBehaviour, ISavable
         if (loadOverworldOnSceneLoaded)
         {
             InitializeNewOverworldMap();
-            loadOverworldOnSceneLoaded = false; 
+            loadOverworldOnSceneLoaded = false;
         }
         if (loadLevelOnSceneLoaded)
         {
@@ -590,7 +598,7 @@ public class GameManager : MonoBehaviour, ISavable
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-        
+
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
@@ -757,7 +765,7 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
+            playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
         }
         playerInstance.LoadAllData();
     }

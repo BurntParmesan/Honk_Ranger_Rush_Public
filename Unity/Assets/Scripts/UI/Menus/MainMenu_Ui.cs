@@ -144,8 +144,7 @@ public class MainMenu_Ui : MonoBehaviour
         AddAnimations();
 
     }
-    //https://www.youtube.com/watch?v=uT6xzj6CWIc
-    //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
+
     private void AddAnimations()
     {
         initialState.Add(continueButton, "continueButtonOnScreen");
@@ -278,7 +277,9 @@ public class MainMenu_Ui : MonoBehaviour
             {
                 SaveManager.Instance?.ResetSaveFile();
             }
-            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+
+            GameManager.Instance.LoadScene(HonkScenes.Tutorial);
+            //GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
         }
     }
 
@@ -311,8 +312,3 @@ public class MainMenu_Ui : MonoBehaviour
     }
 
 }
-
-//Referenced videos/files
-//https://www.youtube.com/watch?v=bRH73cF38c8
-//https://drive.google.com/file/d/1x5nP_OkjZJMyXlCJ8es7J4ITx_L6j9YJ/view
-//https://www.youtube.com/watch?v=FhIvEETXr78
