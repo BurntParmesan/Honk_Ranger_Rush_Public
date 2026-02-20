@@ -1,0 +1,165 @@
+using PrimordialInterfaces;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Behavior;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Splines;
+using System.Linq;
+using UnityEngine.VFX;
+// File Created: 26/02/13
+// Author: Filipe Botelho
+// This file will handle the goose shrine and the geese they spawn
+public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
+{
+    //used to spawn the geese matching the current biome
+    [System.Serializable]
+    struct SGooseShrineBiome
+    {
+        public EBiome biome;
+        public GameObject gooseWarriorPrefab;
+        public EnemyDefinition gooseWarriorDefinition;
+        public GameObject gooseRangerPrefab;
+        public EnemyDefinition gooseRangerDefinition;
+    }
+
+    [SerializeField] List<SGooseShrineBiome> geeseToSpawnList;
+    [SerializeField] List<SplineContainer> geeseSpawnSpline;
+    [SerializeField] ItemDefinition RewardScroll;
+
+    IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
+
+    const int NUMB_OF_HITS_TO_BREAK = 3;
+    const float SHAKE_DURATION = 0.5f;
+    const float SHAKE_AMOUNT = 0.1f;
+
+    List<GameObject> geeseList = new List<GameObject>();
+    float ACTIVATION_DELAY = 1f;
+    int currentHitCount = 0;
+    bool rewardDroped = false;
+    void Start()
+    {
+        SetTitleAndBodyText();
+    }
+    void Update()
+    {
+        //ounce all geese is gone, spawn reward infront of player
+        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
+        {
+            rewardDroped = true;
+            Vector3 pos = GameManager.Instance.GetPlayer.transform.position + GameManager.Instance.GetPlayer.transform.forward;
+            ProgressionManager.Instance.ItemSpawner.Spawn(RewardScroll, 1, pos);
+        }
+    }
+    public int GetHealth()
+    {
+        return currentHitCount;
+    }
+    public void ReceiveAttack(DamageData newAttack)
+    {
+        if (newAttack.attackOrigin.weaponHolder == GameManager.Instance.PlayerInstance && currentHitCount < NUMB_OF_HITS_TO_BREAK)
+        {
+            currentHitCount++;
+            StartCoroutine(Shake());
+            if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
+            {
+                DestroyShrine(newAttack);
+            }
+        }    
+    }
+    public void SetHealth(int amount)
+    {
+        currentHitCount = amount;
+    }
+    void DestroyShrine(DamageData newAttack)
+    {
+        tag = "Environment";
+
+        GetComponentInParent<VisualEffect>().Stop();
+
+        //push top part off pillar
+        Rigidbody gooseShrineBody = GetComponentInChildren<Rigidbody>(); 
+        //apply force in that direction
+        if (gooseShrineBody != null)
+        {
+            gooseShrineBody.constraints = RigidbodyConstraints.None;
+            Vector3 attackOriginPos = newAttack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
+            Vector3 receiverPos = gameObject.transform.position;
+            Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+            gooseShrineBody.AddForce(forceDir * (newAttack.attackKnockback*10), ForceMode.Impulse);
+        }
+        //spawn geese, cycle between warrior and ranger
+        bool spawnWarriorGoose = true;
+        geeseList.Clear();
+        for (int i = 0;i<geeseSpawnSpline.Count;i++) 
+        {
+            foreach (var gooseData in geeseToSpawnList)
+            {
+                SplineAnimate splineAnimate = new SplineAnimate();
+                if (GameManager.Instance.currentBiome == gooseData.biome)
+                {
+                    GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
+                    gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
+                    gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
+                    EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
+                    geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
+                    splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
+                    splineAnimate.Container = geeseSpawnSpline[i];
+                    ACTIVATION_DELAY = splineAnimate.Duration;
+                    splineAnimate.Play(); 
+                }
+            }
+            spawnWarriorGoose = !spawnWarriorGoose;
+        }
+        StartCoroutine(EnableAfterAnim());
+    }
+    private IEnumerator Shake()
+    {
+        Vector3 OGPOS = transform.localPosition;
+        float time = 0f;
+        while (time < SHAKE_DURATION)
+        {
+            transform.localPosition = OGPOS + (Random.insideUnitSphere * SHAKE_AMOUNT);
+            time += Time.deltaTime;
+            yield return null; 
+        }
+        transform.localPosition = OGPOS;
+    }
+    //Start Agent and Behavior after landing on the ground
+    private IEnumerator EnableAfterAnim()
+    {
+        float time = 0f;
+        while (time < ACTIVATION_DELAY+0.1f)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        foreach (var goose in geeseList)
+        {
+            goose.GetComponent<NavMeshAgent>().enabled = true;
+            goose.GetComponent<BehaviorGraphAgent>().enabled = true;
+            goose.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;
+        } 
+    }
+
+    public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = default)
+    {
+        this.tileBodyText.title = (titleAndBody.title == default || titleAndBody.title == null) ? "Goose Shrine" : titleAndBody.title;
+        this.tileBodyText.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Attack the shrine to break, Geese may throw hands" : titleAndBody.body;
+    }
+
+    public IInteractable.STitleAndBodyTextForUI GetTitleAndBodyText()
+    {
+        return this.tileBodyText;
+    }
+
+    public void Interact(GameObject interactor = null)
+    {
+        
+    }
+
+    public bool DisplayInteractBind()
+    {
+        return false;
+    }
+}

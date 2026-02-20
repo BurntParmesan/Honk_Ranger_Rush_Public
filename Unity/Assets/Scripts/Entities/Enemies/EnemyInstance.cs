@@ -28,10 +28,14 @@
 // Ver 0.0.8: 02/05/2026: Filipe Botelho
 // +added LevelUp()
 
+// Ver. 0.0.9: 09/02/2025: Aimee Shields
+// + Added call to taskList in Die function
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 using StatList;
+using UnityEngine.Events;
 using UnityEditor;
 
 public class EnemyInstance : HonkInstance
@@ -109,10 +113,12 @@ public class EnemyInstance : HonkInstance
 
     public override void Die()
     {
+        GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
         base.Die();
-
         if (honkObject)
         {
+            
             GameObject.Destroy(honkObject.gameObject);
         }
     }

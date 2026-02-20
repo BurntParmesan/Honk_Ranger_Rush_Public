@@ -1,5 +1,7 @@
 using UnityEngine;
 using HonkSceneTools;
+using PrimordialInterfaces;
+using static PrimordialInterfaces.IInteractable;
 
 // File Created: 25/10/06
 // Author: Filipe Botelho
@@ -26,14 +28,22 @@ using HonkSceneTools;
 // Ver 0.0.7: 05/02/2026: Filipe Botelho
 // + added ProgressionManager.Instance.IncrementProgression()
 
-public class EndLevelHandler : MonoBehaviour
+// Ver 0.0.8: 13/02/2026: Felix Turgeon
+// +fixed bug where player could end level multiple times
+
+public class EndLevelHandler : MonoBehaviour, IInteractable
 {
+    IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
     private void OnTriggerEnter(Collider other)
     {
        
     }
+    void Start()
+    {
+        SetTitleAndBodyText();
 
-    public void TriggerEndLevel()
+    }
+    void TriggerEndLevel()
     {
         GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
         //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
@@ -58,5 +68,27 @@ public class EndLevelHandler : MonoBehaviour
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
         //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
         //Debug.Log("set to none");
+        this.gameObject.SetActive(false);
+    }
+
+    public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
+    {
+        this.titleAndBody.title = (titleAndBody.title == default || titleAndBody.title == null)? "Exit Level" : titleAndBody.title;
+        this.titleAndBody.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Exit this level and move to the next." : titleAndBody.body;
+    }
+
+    public IInteractable.STitleAndBodyTextForUI GetTitleAndBodyText()
+    {
+        return this.titleAndBody;
+    }
+
+    public void Interact(GameObject interactor = null)
+    {
+        TriggerEndLevel();
+    }
+
+    public bool DisplayInteractBind()
+    {
+        return true;
     }
 }
