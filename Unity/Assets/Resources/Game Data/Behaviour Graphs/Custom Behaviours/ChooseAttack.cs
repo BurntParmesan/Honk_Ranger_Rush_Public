@@ -8,6 +8,9 @@
 // Ver 0.02: 27/11/2025: Michael Vogl
 // + Rebirth of script
 // + Hijacked this script and turned it into the attack node due to values not being passed to UseAttackAction
+//
+// Ver 0.03: 19/02/2026: Thomas Rozon
+// + Cleaned up script
 
 using System;
 using Unity.Behavior;
@@ -27,22 +30,14 @@ public partial class ChooseAttack : Action
     protected override Status OnStart()
     {
         enemyAttacks = Self.Value.GetComponent<EnemyObject>().honkEntity.inventory;
-        return Status.Running;
-    }
 
-    protected override Status OnUpdate()
-    {        
         if (enemyAttacks != null)
         {
-            int temp = UnityEngine.Random.Range(0, enemyAttacks.InventorySize);
-            AttackIndex.Value = temp;
+            AttackIndex.Value = UnityEngine.Random.Range(0, enemyAttacks.InventorySize);
+            return Status.Success;
         }
 
-        return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
+        return Status.Failure;
     }
 }
 

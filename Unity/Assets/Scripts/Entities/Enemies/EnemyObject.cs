@@ -69,7 +69,7 @@ public class EnemyObject : HonkObject
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
     HonkEventManager honkEventManager;
-
+    [SerializeField] VisualEffect hitEffectVE;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -85,8 +85,14 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
-        honkEntity.hitEffect = GetComponent<VisualEffect>();
-
+        if (hitEffectVE!=null)
+        {
+            if (hitEffectVE.name == "VFX_HitEffects")
+            {
+                honkEntity.hitEffect = hitEffectVE;
+            }
+        
+        }
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
