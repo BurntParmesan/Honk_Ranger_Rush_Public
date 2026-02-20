@@ -40,6 +40,9 @@ using Unity.VisualScripting;
 //
 // Ver. 0.07: 26/01/2026: Michael Vogl
 // + Made hit particles conditional
+//
+// Ver. 0.08: 19/02/2026: Thomas Rozon
+// + Added null check for originWeapon.honkObject checking destroy condition
 
 public class RangedProjectile : MonoBehaviour
 {
@@ -100,8 +103,11 @@ public class RangedProjectile : MonoBehaviour
         myVelocity.y += gravityAmount;
         transform.position += myVelocity * Time.fixedDeltaTime;
 
-        if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
-            DestroyProjectile();
+        if (originWeapon.honkObject != null)
+        {
+            if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
+                DestroyProjectile();
+        }
 
         previousPosition = transform.position;
     }
