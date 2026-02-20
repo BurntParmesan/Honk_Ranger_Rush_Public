@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 // File Created: 26/02/13
 // Author: Filipe Botelho
 // This file will handle the goose shrine and the geese they spawn
-public class ShrineTrigger : MonoBehaviour, IHealth
+public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
     [System.Serializable]
@@ -27,6 +27,8 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     [SerializeField] List<SplineContainer> geeseSpawnSpline;
     [SerializeField] ItemDefinition RewardScroll;
 
+    IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
+
     const int NUMB_OF_HITS_TO_BREAK = 3;
     const float SHAKE_DURATION = 0.5f;
     const float SHAKE_AMOUNT = 0.1f;
@@ -35,6 +37,10 @@ public class ShrineTrigger : MonoBehaviour, IHealth
     float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
     bool rewardDroped = false;
+    void Start()
+    {
+        SetTitleAndBodyText();
+    }
     void Update()
     {
         //ounce all geese is gone, spawn reward infront of player
@@ -134,5 +140,26 @@ public class ShrineTrigger : MonoBehaviour, IHealth
             goose.GetComponent<BehaviorGraphAgent>().enabled = true;
             goose.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;
         } 
+    }
+
+    public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = default)
+    {
+        this.tileBodyText.title = (titleAndBody.title == default || titleAndBody.title == null) ? "Goose Shrine" : titleAndBody.title;
+        this.tileBodyText.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Attack the shrine to break, Geese may throw hands" : titleAndBody.body;
+    }
+
+    public IInteractable.STitleAndBodyTextForUI GetTitleAndBodyText()
+    {
+        return this.tileBodyText;
+    }
+
+    public void Interact(GameObject interactor = null)
+    {
+        
+    }
+
+    public bool DisplayInteractBind()
+    {
+        return false;
     }
 }
