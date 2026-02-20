@@ -9,22 +9,80 @@
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
 
 using System.Security.Principal;
+using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 public class EnemyBroadcaster : MonoBehaviour
 {
+    float timer = 0.0f;
+
+    protected void Update()
+    {
+        timer -= Time.deltaTime;
+        if(timer < 0)
+        {
+            ResetCollider();
+            timer = 5.0f;
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         HonkObject? hitEntity = null;
 
-        if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
+       if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
             if (hitEntity as PlayerObject || other.CompareTag("Player"))
             {
+                Debug.Log("enemy is activated");
+                gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+                ActivateNearby();
+            }
+        }
+    }
+
+    private void ActivateNearby()
+    {
+        RaycastHit[] hitInfos = Physics.SphereCastAll(transform.position, GetComponent<SphereCollider>().radius, Vector3.up, 60);
+
+        foreach (RaycastHit hitInfo in hitInfos)
+        {
+            if (hitInfo.collider.CompareTag("Enemy"))
+            {
+                hitInfo.collider.gameObject.GetComponent<EnemyBroadcaster>().CheckCollision();
+            }
+        }
+    }
+
+    private void ResetCollider()
+    {
+        GetComponent<SphereCollider>().enabled = false;
+        GetComponent<SphereCollider>().enabled = true;
+    }
+
+    public void CheckCollision()
+    {
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, GetComponent<SphereCollider>().radius);
+        foreach (var hitCollider in hitColliders)
+        {
+            if (hitCollider.CompareTag("Player"))
+            {
                 gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
             }
+        }
+    }
+
+    public void UpdateGraphs(float speed, bool isAggroed)
+    {
+        BehaviorGraphAgent[] Graphs = GetComponentsInParent<BehaviorGraphAgent>();
+
+        foreach (BehaviorGraphAgent graph in Graphs)
+        {
+            graph.SetVariableValue("Speed", speed);
+            graph.SetVariableValue("IsAggroed", isAggroed);
         }
     }
 }

@@ -41,9 +41,5 @@ public partial class FindPlayerAction : Action
             return Status.Success;
         }
     }
-
-    protected override void OnEnd()
-    {
-    }
 }
 
