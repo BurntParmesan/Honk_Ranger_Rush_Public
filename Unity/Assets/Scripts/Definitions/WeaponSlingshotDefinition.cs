@@ -6,6 +6,10 @@
 // + Initial implementaion
 // + Added variables to store the line renderer data
 // + Created function to compute line renderer position
+//
+// Ver 0.0.2: 02/20/2025: Michael Vogl
+// + Fixed slingshot band transform computation by switching to Transform.TransformPoint
+// + Slingshot band now jiggles and wiggles
 
 using AudioEnums;
 using UnityEngine;
@@ -26,6 +30,9 @@ public class WeaponSlingshotDefinition : WeaponDefinition
     private float lineRendererCurrentZ = 0;
     private float slingshotCurrentPullPercent = 0;
 
+    private Vector3 centerVelocity;
+    public float bandStrength = 200f;
+    public float bandDamping = 10f; 
     private Vector3[] lineRendererPositions = new Vector3[3];
 
     //Yes, we do have some special stuff here
@@ -37,9 +44,22 @@ public class WeaponSlingshotDefinition : WeaponDefinition
     //Function to compute line renderer positions
     private void ComputeLineRendererPositions()
     {
-        lineRendererPositions[0] = myLineRenderer.gameObject.transform.position + new Vector3(-lineRendererOffsetX, lineRendererOffsetY, 0);
-        lineRendererPositions[1] = myLineRenderer.gameObject.transform.position + new Vector3(0, lineRendererOffsetY, lineRendererCurrentZ);
-        lineRendererPositions[2] = myLineRenderer.gameObject.transform.position + new Vector3(lineRendererOffsetX, lineRendererOffsetY, 0);
+        Transform t = myLineRenderer.transform;
+
+        lineRendererPositions[0] = t.TransformPoint(new Vector3(-lineRendererOffsetX, lineRendererOffsetY, 0));
+        
+        //lineRendererPositions[1] = t.TransformPoint(new Vector3(0, lineRendererOffsetY, lineRendererCurrentZ));
+        Vector3 middleBandcurrent = myLineRenderer.GetPosition(1);
+        Vector3 middleBandtarget = lineRendererPositions[1];
+
+        Vector3 displacement = middleBandcurrent - middleBandtarget;
+        Vector3 springForce = -bandStrength * displacement - bandDamping * centerVelocity;
+        centerVelocity += springForce * Time.deltaTime;
+        middleBandcurrent += centerVelocity * Time.deltaTime;
+
+        lineRendererPositions[1] = middleBandcurrent;
+
+        lineRendererPositions[2] = t.TransformPoint(new Vector3(lineRendererOffsetX, lineRendererOffsetY, 0));
     }
 
     /* Initializes the slingshot
@@ -63,7 +83,9 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         ComputeLineRendererPositions();
 
         myLineRenderer.SetPosition(0, lineRendererPositions[0]);
-        myLineRenderer.SetPosition(1, Vector3.Lerp(myLineRenderer.GetPosition(1), lineRendererPositions[1], Time.deltaTime));
+        myLineRenderer.SetPosition(1, lineRendererPositions[1]);
+
+        //myLineRenderer.SetPosition(1, Vector3.Lerp(myLineRenderer.GetPosition(1), lineRendererPositions[1], Time.deltaTime * 10));
         myLineRenderer.SetPosition(2, lineRendererPositions[2]);
     }
 
