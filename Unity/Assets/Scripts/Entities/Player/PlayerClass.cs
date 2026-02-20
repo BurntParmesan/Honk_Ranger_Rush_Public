@@ -133,7 +133,6 @@ public class PlayerClass
     private float parryCooldownLength = 2.0f;
     private float parryCooldownTimer = 0.0f;
 
-
     public PlayerClass(PlayerObject playerObj)
     {
         //Only called once keep player class throughout
@@ -153,6 +152,15 @@ public class PlayerClass
         //Called start of every level
         playerObject = playerObj;
         EquipShield(playerObj);
+    }
+
+
+    public void Update()
+    {
+        //Shield
+        OnShieldActive();
+        //Parry
+        OnParryActive();
     }
 
     public void UpgradeAbility(EAbilities abilityType)
@@ -217,14 +225,6 @@ public class PlayerClass
             return EClassLevel.Gold;
 
         return EClassLevel.Max;
-    }
-    public void Update()
-    {
-        Debug.Log(dashLevel);
-        //Shield
-        OnShieldActive();
-        //Parry
-        OnParryActive();
     }
 
     private void OnParryActive()
