@@ -49,7 +49,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         //Have the player despawn in gamemanager
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+        if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
         {
             OverworldMapManager.Instance.ShowMap();
             GameManager.Instance.PlayerInstance.shouldRespawn = true;
