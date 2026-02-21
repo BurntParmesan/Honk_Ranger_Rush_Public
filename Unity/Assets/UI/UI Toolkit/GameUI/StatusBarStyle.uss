@@ -1,21 +1,29 @@
 :root {
 }
 
-#ScaleContainer > #HealthBar > #ScaleContainer > #BarContainer > #mask > #Fill {
+#ScaleContainer > #HealthBar > #ScaleContainer > #BarContainer > #mask > #Body > #Fill {
     -unity-background-image-tint-color: rgb(255, 90, 77);
 }
 
-#ScaleContainer > #HealthBar > #ScaleContainer > #BarContainer #mask > #BarStart {
+#ScaleContainer > #HealthBar > #ScaleContainer > #BarContainer > #mask > #Body > #BarStart {
     -unity-background-image-tint-color: rgb(255, 90, 76);
 }
 
-#ScaleContainer > #StaminaBar > #ScaleContainer > #BarContainer > #mask > #Fill {
+#ScaleContainer > #StaminaBar #ScaleContainer > #BarContainer > #mask > #Body > #Fill {
     -unity-background-image-tint-color: rgb(83, 182, 255);
 }
 
-#ScaleContainer > #StaminaBar > #ScaleContainer #BarContainer #mask > #BarStart {
+#ScaleContainer > #StaminaBar #ScaleContainer > #BarContainer > #mask > #Body > #BarStart {
     -unity-background-image-tint-color: rgb(83, 183, 255);
 }
 
+#ScaleContainer > #StaminaBar #ScaleContainer > #BarContainer > #mask > #Body > #Fill > #BarEnd {
+    -unity-background-image-tint-color: rgb(83, 182, 255);
+}
+
 .AccessibilityBarNumbers {
+}
+
+#ScaleContainer > #HealthBar > #ScaleContainer > #BarContainer > #mask > #Body > #Fill #BarEnd {
+    -unity-background-image-tint-color: rgb(255, 90, 77);
 }
