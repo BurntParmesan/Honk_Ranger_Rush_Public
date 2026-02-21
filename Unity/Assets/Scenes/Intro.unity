@@ -369,6 +369,7 @@ GameObject:
   - component: {fileID: 1280671321}
   - component: {fileID: 1280671320}
   - component: {fileID: 1280671319}
+  - component: {fileID: 1280671322}
   m_Layer: 0
   m_Name: Pre Alpha Overlay
   m_TagString: Untagged
@@ -423,6 +424,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1280671322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280671318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8c79f76fde089b46a741493fddc47f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1291808488
 GameObject:
   m_ObjectHideFlags: 0

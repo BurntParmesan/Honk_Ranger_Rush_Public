@@ -13,6 +13,10 @@ Button:focus {
     background-color: rgba(38, 38, 38, 0.52);
 }
 
+Button:hover {
+    background-color: rgba(38, 38, 38, 0.52);
+}
+
 Button {
     background-color: rgba(38, 38, 38, 0);
     background-image: url("project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&guid=a6d9cb3961015954c81d962582ad8a14&type=3#texture_UI_Shared_Pencil_Border");
@@ -32,7 +36,7 @@ Button {
     -unity-slice-top: 27;
     -unity-slice-right: 27;
     -unity-slice-bottom: 27;
-    -unity-font-definition: url("project://database/Assets/Textures/UI/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
     -unity-font-style: bold;
     font-size: 40px;
     align-items: center;
@@ -152,4 +156,61 @@ Toggle > .unity-toggle__input {
     border-right-width: 0;
     border-bottom-width: 0;
     border-left-width: 0;
+}
+
+#MasterDifficultyOptionsContainer {
+    flex-direction: row;
+    align-self: stretch;
+    justify-content: flex-end;
+    align-items: flex-start;
+    align-content: flex-start;
+    height: 100%;
+    width: 60%;
+}
+
+#MasterDifficultyOptionsContainer Button {
+    background-color: rgba(38, 38, 38, 0);
+    background-image: url("project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&guid=a6d9cb3961015954c81d962582ad8a14&type=3#texture_UI_Shared_Pencil_Border");
+    -unity-slice-type: tiled;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-bottom: 1%;
+    padding-right: 7px;
+    padding-top: 1%;
+    padding-left: 7px;
+    -unity-background-image-tint-color: rgb(62, 62, 70);
+    display: flex;
+    -unity-slice-scale: 0.6px;
+    -unity-slice-left: 27;
+    -unity-slice-top: 27;
+    -unity-slice-right: 27;
+    -unity-slice-bottom: 27;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 40px;
+    width: 172px;
+    height: 60px;
+    align-content: center;
+    align-self: flex-start;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+#SettingsListButtonContainer Button {
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-bottom: 0%;
+    padding-right: 0%;
+    padding-top: 0%;
+    padding-left: 0%;
+    display: flex;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 32px;
+    width: 190px;
+    height: 60px;
 }

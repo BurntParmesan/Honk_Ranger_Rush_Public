@@ -49,7 +49,10 @@
 // + Added NavMeshAgent to help play the correct movement animations
 //
 
-// Ver 0.08: 06/02/2026: Felix Turgeon
+// Ver 0.08: 05/02/2026: Aimee Shields
+// ++Added reference to event manager to be able to send custom events
+
+// Ver 0.09: 06/02/2026: Felix Turgeon
 // + Removed usings for build
 
 // Ver 1.00: 06/02/2026: Patrick McLaren
@@ -64,6 +67,7 @@
 
 // Ver 1.02: 12/02/2026: Patrick McLaren
 // + Damage numbers are no longer automatically parented to the VFXTransform
+
 using InstanceTools;
 using UnityEngine;
 using NUnit.Framework;
@@ -77,8 +81,9 @@ public class EnemyObject : HonkObject
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
-
     private Transform VFXTransform;
+    HonkEventManager honkEventManager;
+    [SerializeField] VisualEffect hitEffectVE;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -94,8 +99,14 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
-        honkEntity.hitEffect = GetComponent<VisualEffect>();
-
+        if (hitEffectVE!=null)
+        {
+            if (hitEffectVE.name == "VFX_HitEffects")
+            {
+                honkEntity.hitEffect = hitEffectVE;
+            }
+        
+        }
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
@@ -134,6 +145,9 @@ public class EnemyObject : HonkObject
         {
             script.Init(damage, textColor);
         }
+
+        //test event, leaving in as example.
+        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -143,6 +157,7 @@ public class EnemyObject : HonkObject
     {
         if (honkEntity == null)
             Init(SharedTools.CreateEnemyInstance(honkEntity.myDefinition));
+        honkEventManager = GameObject.FindFirstObjectByType<GameManager>().HonkEventManager;
     }
     public override void Update()
     {

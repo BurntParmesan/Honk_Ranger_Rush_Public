@@ -57,6 +57,9 @@ using System.Linq;
 
 // 10/02/2026: Felix Turgeon
 // + Removed Class selection
+
+// 13/02/2026: Felix Turgeon
+// +fixed bug where player could press start button multiple times
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -86,17 +89,14 @@ public class MainMenu_Ui : MonoBehaviour
     //Variables
     private bool onScreen = true;
     private bool isCreditsPlaying = false;
+    private bool locked = false;
 
-    //ScriptableObject
-    public PlayerClassDefinition DashPreset;
-    public PlayerClassDefinition ShieldPreset;
-    public PlayerClassDefinition StealthPreset;
-    public PlayerClassDefinition ParryPreset;
     //options UI
     private OptionsMenuController OptionsMenuController;
 
     void Start()
     {
+        locked = false;
         //Register Doc
         mainMenuDoc = GetComponent<UIDocument>();
         OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
@@ -116,7 +116,7 @@ public class MainMenu_Ui : MonoBehaviour
         backButton = mainMenuDoc.rootVisualElement.Q("Back__button") as Button;
         backButton.RegisterCallback<ClickEvent>(CloseClassSelector);
 
-        startButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
+        startButton = mainMenuDoc.rootVisualElement.Q("StartGame__button") as Button;
         startButton.RegisterCallback<ClickEvent>(StartGame);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
@@ -266,11 +266,15 @@ public class MainMenu_Ui : MonoBehaviour
     }
     private void SceneTransition(bool loadSavedData = false, bool createNewSave = false)
     {
-        if (createNewSave)
+        if (!locked)
         {
-            SaveManager.Instance?.ResetSaveFile();
+            locked = true;
+            if (createNewSave)
+            {
+                SaveManager.Instance?.ResetSaveFile();
+            }
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
         }
-        GameManager.Instance.LoadScene(HonkScenes.Game,true, loadSavedData);
     }
 
     private void ShowCredits(ClickEvent evt)

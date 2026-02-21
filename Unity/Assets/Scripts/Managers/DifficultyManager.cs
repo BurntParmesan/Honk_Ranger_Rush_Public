@@ -28,6 +28,9 @@ using UnityEngine.Events;
 //
 // Ver 0.05: 24/01/2026: Felix Turgeon
 // +Implemnented ISavable Interface
+//
+// Ver 0.06: 16/02/2026: Felix Turgeon
+// +added DifficultyDisplayTypeString
 
 public class DifficultyManager : MonoBehaviour, ISavable
 {
@@ -217,4 +220,22 @@ public class DifficultyManager : MonoBehaviour, ISavable
             SaveManager.Instance.TryLoadData("SettingsData.DifficultyData", "OverriddenValues", out OverriddenValues);
         }
     }
+}
+[Serializable]
+
+public enum EDifficultyDisplayType
+{
+    Default,
+    Frequency,
+    FrequencyInversed,
+    Length,
+    LengthInversed,
+    Quantity,
+    QuantityInversed
+}
+[Serializable]
+public struct DifficultyDisplayTypeString
+{
+    public EDifficultyDisplayType DisplayType;
+    public string DisplayString;
 }
