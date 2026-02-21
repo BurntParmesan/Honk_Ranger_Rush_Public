@@ -137,6 +137,13 @@ public class CameraController : MonoBehaviour
 
         pathCurretIndex = pathStartingIndex;
 
+        if (GameManager.Instance == null)
+        {
+            Debug.Log("Just as I thought, trash");
+            targetZoom = (zoomLimits.max + zoomLimits.min) / 2.0f;
+            return;
+        }
+
         //Set zoom level
         if (GameManager.Instance.ZoomLevel == 0.0f)
             targetZoom = (zoomLimits.max + zoomLimits.min) / 2.0f;

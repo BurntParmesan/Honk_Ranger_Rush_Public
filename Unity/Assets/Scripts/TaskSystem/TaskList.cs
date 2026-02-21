@@ -62,6 +62,9 @@ public class TaskList : MonoBehaviour
     
     public void GenerateAllTasks()
     {
+        if (GameManager.Instance.inTutorial)
+            return;
+
         taskOne.ResetTask();
         taskTwo.ResetTask();
         taskThree.ResetTask();

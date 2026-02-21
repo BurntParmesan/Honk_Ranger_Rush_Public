@@ -247,6 +247,7 @@ public class GameManager : MonoBehaviour, ISavable
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     public List<TutorialScriptableObject> tutorialScriptableObjects;
     public bool enableTutorials = true;
+    public bool inTutorial = false;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
@@ -434,8 +435,8 @@ public class GameManager : MonoBehaviour, ISavable
         }
         else if (sceneToLoad == HonkScene.EHonkScene.Tutorial)
         {
+            inTutorial = true;
             SetGameState(EGameState.GameInactive);
-            
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet
@@ -513,7 +514,8 @@ public class GameManager : MonoBehaviour, ISavable
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
-                loadLevelOnSceneLoaded = true;
+                if (!inTutorial)
+                    loadLevelOnSceneLoaded = true;
                 SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
