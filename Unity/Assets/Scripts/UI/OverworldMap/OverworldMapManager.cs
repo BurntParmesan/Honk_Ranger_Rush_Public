@@ -1,16 +1,11 @@
 using HonkSceneTools;
-using NUnit.Framework.Interfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using Unity.AppUI.UI;
-using Unity.VisualScripting;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UIElements;
-using static TreeEditor.TreeEditorHelper;
-using static UnityEngine.Rendering.DebugUI;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
@@ -56,11 +51,6 @@ public class OverworldMapManager : MonoBehaviour
         public Button node;
         public List<Button> connectedNodeList;
     }
-    //struct SFloorAndTemplates
-    //{
-    //    int floorNumber;
-    //    List<TemplateContainer> templatesOnThisFloor;
-    //}
     //UI
     UIDocument OverworldMapUI;
     VisualElement OverworldMapRootVE;
@@ -80,7 +70,7 @@ public class OverworldMapManager : MonoBehaviour
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
     bool displayHelperTips = true;
     bool nodeClosedAnim = false;
-    
+    int highestNumberOfNodesInAFloor = 0;
     public void Init(bool displayerTips = true,bool skipGeneration = false)
     {
         if (TryGetComponent<UIDocument>(out OverworldMapUI))
@@ -102,16 +92,20 @@ public class OverworldMapManager : MonoBehaviour
                 int nodeIndex = 0;
                 foreach (var node in MapNodesContainer.Q("Floor_" + i).Query<Button>().ToList())
                 {
-                    AddFloorNodeList(floorAndNodesList, i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex));
+                    AddFloorNodeList(floorAndNodesList, i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex+"_P"));
                     nodeIndex++;
+                }
+                if (highestNumberOfNodesInAFloor <= nodeIndex)
+                {
+                    highestNumberOfNodesInAFloor = nodeIndex;
                 }
             }
             displayHelperTips = displayerTips;
             //Display helper tips
             HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
-            //Wait for UI to finish loading to get the correct resolvedStyle
+            
             if(!skipGeneration)
-                OverworldMapRootVE.RegisterCallbackOnce<GeometryChangedEvent>(evt => SetupMap());
+                OverworldMapRootVE.RegisterCallbackOnce<GeometryChangedEvent>(evt => SetupMap());//Wait for UI to finish loading to get the correct resolvedStyle
 
             HelperContainer.Q("LegendPopup").RegisterCallback<MouseEnterEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Visible; });
             HelperContainer.Q("Legend").RegisterCallback<MouseLeaveEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Hidden; });
@@ -122,6 +116,7 @@ public class OverworldMapManager : MonoBehaviour
         //TODO pick background matching the current biome
         GenerateMapNodes();
         GeneratePaths();
+        
     }
     void GenerateMapNodes()
     {
@@ -140,6 +135,7 @@ public class OverworldMapManager : MonoBehaviour
                         {
                             TemplateContainer closedTemplate = SwapToTemplateContainer(nodeType.nodeUXML, node, false);
                             MapNodesContainer.Q("Floor_" + floor).Add(closedTemplate);
+                            closedTemplate.name = node.name[..^2];
                         }
                     }
                    
@@ -198,9 +194,9 @@ public class OverworldMapManager : MonoBehaviour
                         break;
                 }
                 newButton.SetEnabled(false);
-                newButton.name = node.name;
+                newButton.name = node.name[..^2];
                 newButton.style.opacity = 100f;
-                node.name = "placeholder";
+               
                 node.SetEnabled(false);
             }
         }
@@ -312,6 +308,8 @@ public class OverworldMapManager : MonoBehaviour
     }
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
+        VisualElement ve = MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom);
+        VisualElement ve2 = MapNodesContainer.Q(floorTo).Q<Button>(nodeTo);
         AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom), MapNodesContainer.Q(floorTo).Q<Button>(nodeTo));
     }
     void EnableConnectedNodes()
@@ -354,6 +352,7 @@ public class OverworldMapManager : MonoBehaviour
                         TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
                         MapNodesContainer.Q("Floor_" + (floor - 1)).Add(closedTemplate);
                         nodeToClose.parent.Add(closedTemplate);
+                        closedTemplate.name = nodeToClose.name;
                     }
                 }
             }
@@ -415,69 +414,31 @@ public class OverworldMapManager : MonoBehaviour
             time += Time.deltaTime;
             yield return null;
         }
-        GameManager.Instance.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
-        //time = 0f;
-        //while (time < 0.5f)
-        //{
-        //    time += Time.deltaTime;
-        //    yield return null;
-        //}
+        //FOR TESTING
         //HideMap();
-        ResetMap();
+        //ResetMap();
+        GameManager.Instance.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
     }
     public void ResetMap(bool displayTips = false)
     {
-        //OverworldMapRootVE.UnregisterCallback<GeometryChangedEvent>(evt => SetupMap());
-
         //RESET PATHS
-        if (floorAndNodesList != null || floorAndNodesList.Count <= 0)
-        {
-            for (int i = 1; i < TOTAL_FLOORS - 1; i++)
-            {
-                VisualElement floorToFloor = MapPathContainer.Q("Floor_" + i + "_Floor_" + (i + 1));
-                for (int n = 0; n < floorAndNodesList[i].Count; n++)
-                {
-                    for (int p = 1; p < 3; p++)
-                    {
-                        VisualElement pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + p);
-                        if (pathContainer != null)
-                        {
-                            pathContainer.style.display = DisplayStyle.None;
-                        }
-                        for (int k = 1; k < 3; k++)
-                        {
-                            pathContainer = floorToFloor.Q("Node_" + n + "_Path_" + p + "_" + k);
-                            if (pathContainer != null)
-                            {
-                                pathContainer.style.display = DisplayStyle.None;
-                            }
-                        }
+        MapPathContainer.Query<VisualElement>()
+            .Where(ve => ve.name != null && Regex.IsMatch(ve.name, @"^Node_\d_Path_.+$"))
+            .ForEach(ve => ve.style.display = DisplayStyle.None);
 
-                    }
-                }
-            }
-        }
-        //RESET NODES
-        //TODO may need to change node names to "Node_Button"
-        //floorAndNodesList.Clear();
-        //setup floors and node list
-        //for (int i = 0; i < TOTAL_FLOORS; i++)
-        //{
-        //    int nodeIndex = 0;
-        //    foreach (var node in MapNodesContainer.Q("Floor_" + i).Query<Button>().ToList())
-        //    {
-        //        AddFloorNodeList(floorAndNodesList, i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex));
-        //        nodeIndex++;
-        //    }
-        //}
+        RemovePulseEffect();
         displayHelperTips = displayTips;
         HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
-        //playerLocation.connectedNodeList.Clear();
         connectedNodeList.Clear();
         playerLocation.node.visible = false;
-        OverworldMapRootVE.RegisterCallbackOnce<GeometryChangedEvent>(evt => SetupMap());
-        //SetupMap();
+        playerLocation.connectedNodeList.Clear();
 
+        //REMOVE NODES
+        MapNodesContainer.Query<VisualElement>()
+            .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
+            .ForEach(b => b.RemoveFromHierarchy());
+
+        SetupMap();
     }
     void RangerNodeMovement(VisualElement targetNode,int floorNumb, int pathNumb)
     {
@@ -528,6 +489,7 @@ public class OverworldMapManager : MonoBehaviour
                     TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
                     MapNodesContainer.Q("Floor_" + (floorNumb - 1)).Add(closedTemplate);
                     targetNode.parent.Add(closedTemplate);
+                    closedTemplate.name = targetNode.name;
                 }
             }
             Vector2 nodePOS = targetNode.worldBound.center;
