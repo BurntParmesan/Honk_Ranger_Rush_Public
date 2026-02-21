@@ -605,7 +605,7 @@ public class GameManager : MonoBehaviour, ISavable
             if (shouldLoadSavedData) map.LoadAllData();
 
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.Init();
+            map.ResetMap();
         }
         else
         {

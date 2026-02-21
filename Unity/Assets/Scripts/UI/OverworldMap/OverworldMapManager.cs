@@ -432,7 +432,7 @@ public class OverworldMapManager : MonoBehaviour
         connectedNodeList.Clear();
         playerLocation.node.visible = false;
         playerLocation.connectedNodeList.Clear();
-
+        currentNodeType = ENodeType.NormalCombat;
         //REMOVE NODES
         MapNodesContainer.Query<VisualElement>()
             .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
