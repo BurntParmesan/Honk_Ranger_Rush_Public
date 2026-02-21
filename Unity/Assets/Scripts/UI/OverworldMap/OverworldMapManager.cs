@@ -113,7 +113,8 @@ public class OverworldMapManager : MonoBehaviour
     }
     void SetupMap()
     {
-        //TODO pick background matching the current biome
+        //pick background matching the current biome
+        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
         GenerateMapNodes();
         GeneratePaths();
         
@@ -308,8 +309,6 @@ public class OverworldMapManager : MonoBehaviour
     }
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
-        VisualElement ve = MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom);
-        VisualElement ve2 = MapNodesContainer.Q(floorTo).Q<Button>(nodeTo);
         AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom), MapNodesContainer.Q(floorTo).Q<Button>(nodeTo));
     }
     void EnableConnectedNodes()
@@ -421,6 +420,7 @@ public class OverworldMapManager : MonoBehaviour
     }
     public void ResetMap(bool displayTips = false)
     {
+        DecorationContainer.Children().ToList().ForEach(biome => biome.style.display = DisplayStyle.None);
         //RESET PATHS
         MapPathContainer.Query<VisualElement>()
             .Where(ve => ve.name != null && Regex.IsMatch(ve.name, @"^Node_\d_Path_.+$"))
