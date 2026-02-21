@@ -91,11 +91,6 @@ public class MainMenu_Ui : MonoBehaviour
     private bool isCreditsPlaying = false;
     private bool locked = false;
 
-    //ScriptableObject
-    public PlayerClassDefinition DashPreset;
-    public PlayerClassDefinition ShieldPreset;
-    public PlayerClassDefinition StealthPreset;
-    public PlayerClassDefinition ParryPreset;
     //options UI
     private OptionsMenuController OptionsMenuController;
 
@@ -121,7 +116,7 @@ public class MainMenu_Ui : MonoBehaviour
         backButton = mainMenuDoc.rootVisualElement.Q("Back__button") as Button;
         backButton.RegisterCallback<ClickEvent>(CloseClassSelector);
 
-        startButton = mainMenuDoc.rootVisualElement.Q("class1__button") as Button;
+        startButton = mainMenuDoc.rootVisualElement.Q("StartGame__button") as Button;
         startButton.RegisterCallback<ClickEvent>(StartGame);
 
         optionsButton = mainMenuDoc.rootVisualElement.Q("Options__button") as Button;
