@@ -4,10 +4,11 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using Unity.VisualScripting;
+using UnityEngine.AI;
 
 // File created: 09/10/2025:
 // Author: Thomas Rozon
-// This script updates the blackboardwith the values stored in the enemyInstance
+// This script updates the enemy
 //
 // Ver 0.01: 09/10/2025: Thomas Rozon
 // + Creation and implementation of script
@@ -17,25 +18,23 @@ using Unity.VisualScripting;
 //
 // Ver 0.03: 22/01/2026: Thomas Rozon
 // + Moved HomeLocation to Init so that it doesn't get assigned every frame
+//
+// Ver 0.04: 06/02/2026: Thomas Rozon
+// + Moved enemy base specific code to UpdateBaseAction
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "UpdateEnemy", story: "Updates [Agent]", category: "Action", id: "156179d590ca62bb799db7890938b520")]
+[NodeDescription(name: "UpdateEnemy", story: "Updates Enemy", category: "Action", id: "156179d590ca62bb799db7890938b520")]
 public partial class UpdateEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    [SerializeReference] public BlackboardVariable<int> AggressionMeter;
-    [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
-    [SerializeReference] public BlackboardVariable<float> StealthTimer;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
+    [SerializeReference] public BlackboardVariable<float> Speed;
 
     private Inventory enemyAttacks;
 
     protected override Status OnStart()
-    {
-        AggressionMeter.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.AggressionMeter;
-        Health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
-
+    {      
         //check if staggered
         if (Agent.Value.GetComponent<EnemyObject>().IsStaggered)
         {
@@ -48,7 +47,8 @@ public partial class UpdateEnemyAction : Action
         {
             if (AggroState.Value == EEnemyAggressionState.Stunned)
             {
-                AggroState.Value = EEnemyAggressionState.Attacking;
+                Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
+                AggroState.Value = EEnemyAggressionState.Pursuing;
             }
 
             enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
@@ -66,18 +66,9 @@ public partial class UpdateEnemyAction : Action
                 {
                     WeaponCooldown.Value = 0;
                 }
-            }
-
-            if (StealthTimer > 0)
-            {
-                StealthTimer.Value -= Time.fixedDeltaTime;
-                if (StealthTimer.Value < 0)
-                {
-                    StealthTimer.Value = 0;
-                }
-            }
+            }            
         }
+
         return Status.Success;
     }
 }
-
