@@ -354,7 +354,7 @@ public class GameManager : MonoBehaviour, ISavable
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
+                inTutorial = false;
                 loadOverworldOnSceneLoaded = true;
                 playCameraAnimation = true;
 
@@ -367,6 +367,9 @@ public class GameManager : MonoBehaviour, ISavable
                 playCameraAnimation = false;
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+                EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+                
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
@@ -437,6 +440,8 @@ public class GameManager : MonoBehaviour, ISavable
         {
             inTutorial = true;
             SetGameState(EGameState.GameInactive);
+
+            EnemyManager.Instance.SpawnTutorialEnemies();
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet

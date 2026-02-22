@@ -597,11 +597,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 666702416}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  GameUI: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
@@ -620,6 +621,8 @@ MonoBehaviour:
   NumInventoryRows: 3
   NumInventorySlotsPerRow: 3
   IsRewardScreenOpen: 0
+  IsWeaponCompactorOpen: 0
+  IsRecyclingBinOpen: 0
 --- !u!114 &666702419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1193,7 +1196,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8288990371375852331, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6830626874963173106, guid: 3c4734e72816c164ab6f56ebcff99360, type: 3}
       propertyPath: dangerValue

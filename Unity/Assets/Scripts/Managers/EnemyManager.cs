@@ -72,6 +72,7 @@ using UnityEngine.AI;
 using UnityEngine.UIElements;
 using static EnemyData;
 using static InstanceTools.SharedTools;
+using static TreeEditor.TreeEditorHelper;
 
 [System.Serializable]
 struct EnemySpawningTemplates
@@ -170,6 +171,15 @@ public class EnemyManager : MonoBehaviour
         }
         AdjustEnemyLevel();
         Debug.Log("Enemies Spawned");
+    }
+
+    public void SpawnTutorialEnemies()
+    {
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
+
+        GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[0].definition.prefab, new Vector3(0,0,0), Quaternion.identity, transform);
+        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[0].definition));
+        enemies.Add(tempGO);
     }
 
     private void SpawnNormalLevel()
