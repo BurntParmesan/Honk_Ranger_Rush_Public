@@ -31,6 +31,9 @@
 // Ver. 0.0.9: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
 
+// Ver. 0.0.9: 22/02/2025: Felix Turgeon
+// +Updated enemy killed event signature
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -115,7 +118,7 @@ public class EnemyInstance : HonkInstance
     public override void Die()
     {
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this, this);
         base.Die();
         if (honkObject)
         {

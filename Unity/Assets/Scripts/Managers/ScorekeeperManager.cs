@@ -9,6 +9,9 @@
 //Ver. 0.0.2: 18/02/2026: Felix Turgeon
 // + Merged event manager into branch and tested functionality with this system
 
+//Ver. 0.0.3: 22/02/2026: Felix Turgeon
+// + finished implementation of scorekeeper
+
 using SavingInterfaces;
 using System;
 using System.Reflection;
@@ -21,7 +24,7 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
 
     public ScoreData runScoreData;
     public ScoreData HighScoreData;
-    
+    public bool hasHighscore;
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -40,14 +43,18 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
         {
             HighScoreData = new ScoreData();
             HighScoreData.Init();
+            hasHighscore = false;
+        }
+        else
+        {
+            hasHighscore = true;
         }
 
-        //sign up for events here
-        //for each type of event, just add a delegate that calls add to score handler for the relevant property
+            //sign up for events here
         GameManager.Instance.HonkEventManager.enemyKilledEvent.AddListener(delegate { AddToScoreHandler("enemiesDefeated", 1); });
         GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.AddListener(delegate { AddToScoreHandler("itemsCollected", 1); });
-        GameManager.Instance.HonkEventManager.playerDamagedEvent.AddListener((HonkEventType et, string s, HonkObject obj, object val) => { AddToScoreHandler("damageTaken",Convert.ToInt32(val));});
-        GameManager.Instance.HonkEventManager.enemyDamagedEvent.AddListener((HonkEventType et, string s, HonkObject obj, object val) => { AddToScoreHandler("damageDealt", Convert.ToInt32(val));});
+        GameManager.Instance.HonkEventManager.playerDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageTaken",Convert.ToInt32(val));});
+        GameManager.Instance.HonkEventManager.enemyDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageDealt", Convert.ToInt32(val));});
     }
 
     public void ResetRunData()
@@ -59,8 +66,6 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
     //must be a primitive type to work
     public void AddToScoreHandler<T>(string propName, T value) where T : struct, IConvertible
     {
-        //if this works im kinda like the smartest person to ever exist ngl tbh fr ong
-        //though I guess I could've just directly accessed the property through the delegate that calls this... hm
         Type ScoreDataType = typeof(ScoreData);
         FieldInfo propField = ScoreDataType.GetField(propName);
         TypedReference structRef = __makeref(runScoreData);
@@ -78,12 +83,6 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
         }
     }
 
-    public void OnDeath()
-    {
-        //Not sure what needs to happen here to be honest
-        //need to calculate the final score based on the stats, and put it somewhere the UI can access
-
-    }
     public int GetFinalScore()
     {
         double finalScore = 0;
@@ -114,6 +113,7 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
                 field.SetValueDirect(structRef, runScoreValue);
             }
         }
+        hasHighscore = true;
     }
 
     void OnDisable()
@@ -140,9 +140,9 @@ public struct ScoreData
     public int enemiesDefeated;
     [ScoreData(Name = "Items Collected", PointsPerValue = 1)]
     public int itemsCollected;
-    [ScoreData(Name = "Damage Taken", PointsPerValue = 5)]
+    [ScoreData(Name = "Damage Taken", PointsPerValue = 1)]
     public int damageTaken;
-    [ScoreData(Name = "Damage Dealt", PointsPerValue = 5)]
+    [ScoreData(Name = "Damage Dealt", PointsPerValue = 1)]
     public int damageDealt;
     [ScoreData(Name = "Levels Beat", PointsPerValue = 25)]
     public int levelsBeat;
@@ -150,10 +150,9 @@ public struct ScoreData
     public int consumablesUsed;
     [ScoreData(Name = "Buffs Collected", PointsPerValue = 5)]
     public int buffsCollected;
-    [ScoreData(Name = "Time in levels", PointsPerValue = 1)]
-    public int timeInLevels;
-    [ScoreData(Name = "Angels on a satellite", PointsPerValue = 10)]
-    public int timesPressedAttackButton;
+    //[ScoreData(Name = "Time in levels", PointsPerValue = 1)] //commented out temporarily since others are already implementing time tracking
+    //public int timeInLevels;
+
 
     public void Init()
     {
@@ -164,8 +163,7 @@ public struct ScoreData
         levelsBeat = 0;
         consumablesUsed = 0;
         buffsCollected = 0;
-        timeInLevels = 0;
-        timesPressedAttackButton = 0;
+        //timeInLevels = 0;
     }
 }
 

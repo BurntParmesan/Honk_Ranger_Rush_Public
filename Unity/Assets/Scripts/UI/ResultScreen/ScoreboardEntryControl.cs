@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// File Created: 17/02/2025
+// File Created: 17/02/2026
 // Author: Felix Turgeon
 // A custom UI Toolkit control that handles an entry in the score page
 
@@ -14,7 +14,7 @@ public partial class ScoreboardEntryControl : VisualElement
     string _ScoreDisplayName = "";
     string _ScoreValue = "";
     string _ScorePoints = "";
-
+    bool _IsBest = false;
 
     [UxmlAttribute]
     public string ScoreDisplayName
@@ -47,34 +47,62 @@ public partial class ScoreboardEntryControl : VisualElement
         }
     }
 
+    [UxmlAttribute]
+    public bool IsBest
+    {
+        get => _IsBest;
+        set
+        {
+            _IsBest = value;
+            BestIndicator.visible = value;
+        }
+    }
+
+
     Label ScoreNameLabel;
     Label ScoreValueLabel;
     Label ScorePointsLabel;
+    Label BestIndicatorLabel;
     VisualElement HorizContainer;
-    VisualElement HorizSubContainer;
-
+    VisualElement HorizSubContainer1;
+    VisualElement HorizSubContainer2;
+    VisualElement BestIndicator;
 
     public ScoreboardEntryControl()
     {
         HorizContainer = new VisualElement();
         HorizContainer.name = "HorizContainer";
 
-        HorizSubContainer = new VisualElement();
-        HorizSubContainer.name = "HorizSubContainer";
+        HorizSubContainer1 = new VisualElement();
+        HorizSubContainer1.name = "HorizSubContainer1";
 
         ScoreNameLabel = new Label();
         ScoreNameLabel.name = "ScoreNameLabel";
-        HorizSubContainer.Add(ScoreNameLabel);
+        HorizSubContainer1.Add(ScoreNameLabel);
 
         ScoreValueLabel = new Label();
         ScoreValueLabel.name = "ScoreValueLabel";
-        HorizSubContainer.Add(ScoreValueLabel);
+        HorizSubContainer1.Add(ScoreValueLabel);
 
-        HorizContainer.Add(HorizSubContainer);
+        HorizContainer.Add(HorizSubContainer1);
+
+        HorizSubContainer2 = new VisualElement();
+        HorizSubContainer2.name = "HorizSubContainer2";
+
+        BestIndicator = new VisualElement();
+        BestIndicator.name = "BestIndicator";
+
+        BestIndicatorLabel = new Label();
+        BestIndicatorLabel.name = "BestIndicatorLabel";
+        BestIndicatorLabel.text = "!";
+        BestIndicator.Add(BestIndicatorLabel);
+        HorizSubContainer2.Add(BestIndicator);
 
         ScorePointsLabel = new Label();
         ScorePointsLabel.name = "ScorePointsLabel";
-        HorizContainer.Add(ScorePointsLabel);
+        HorizSubContainer2.Add(ScorePointsLabel);
+
+        HorizContainer.Add(HorizSubContainer2);
 
         Add(HorizContainer);
     }

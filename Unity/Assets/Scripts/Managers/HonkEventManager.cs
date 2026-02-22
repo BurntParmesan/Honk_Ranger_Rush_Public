@@ -15,6 +15,9 @@ using static HonkEvent;
 // Ver. 0.01: 05/02/2026: Aimee Shields
 // + Includes basic manager structure
 // + Has HonkEvent and EnemyHonkEvent derivative classes.
+//
+// Ver. 0.02: 22/02/2026: Felix Turgeon
+// + Updated HonkEvent signature, and added events for the scoreboard to use
 public enum HonkEventType
 {
     GameEvent,
@@ -52,10 +55,10 @@ public class HonkEventManager : MonoBehaviour
     //      ACTIVE GAME EVENTS      //
     //public HonkEvent testEvent;
     public EnemyHonkEvent enemyKilledEvent;
-    public EnemyHonkEvent enemyDamagedEvent;
+    public HonkEvent enemyDamagedEvent;
 
     public HonkEvent playerPickedUpItemEvent;
-    public DamageHonkEvent playerDamagedEvent;
+    public HonkEvent playerDamagedEvent;
 
 
     PlayerObject playerObj;
@@ -67,7 +70,7 @@ public class HonkEventManager : MonoBehaviour
         //testEvent = new HonkEvent();
         enemyKilledEvent = new EnemyHonkEvent();
         playerPickedUpItemEvent = new HonkEvent();
-        playerDamagedEvent = new DamageHonkEvent();
+        playerDamagedEvent = new HonkEvent();
         enemyDamagedEvent = new EnemyHonkEvent();
     }
 
@@ -102,12 +105,12 @@ public class HonkEventManager : MonoBehaviour
         
     }
 
-    void EnemyKilledEvent(HonkEventType type, string name, HonkObject obj, object Value)
+    void EnemyKilledEvent(HonkEventType type, string name, HonkEntity entity, object Value)
     {
         Debug.Log("EnemyKilled Test Log");
         Debug.Log("Type is " + type);
         Debug.Log("name is " + name);
-        Debug.Log("Object is " + obj);
+        Debug.Log("entity is " + entity);
         //Debug.Log("Object is " + entity);
         //GameManager.Instance.PlayerInstance.taskList.OnEnemyKilled(type, name, obj, entity);
     }
@@ -122,7 +125,7 @@ public class HonkEventManager : MonoBehaviour
 //Base event class
 
 [System.Serializable]
-public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, object>
+public class HonkEvent : UnityEvent<HonkEventType, string, HonkEntity, object>
 {
 
     //Properties
@@ -140,14 +143,18 @@ public class HonkEvent : UnityEvent<HonkEventType, string, HonkObject, object>
     public HonkEntity SubjectEntity { get { return subjecyEntity; } }
     public string Message { get { return message; } }
 
-    public virtual void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
+    public virtual void InitHonkEvent(HonkEventType type, string name, HonkEntity entity = null)
     {
         eventType = type;
         subjectName = name;
-        subjectObject = obj;
-        if (obj != null)
+        subjecyEntity = entity;
+        if (subjecyEntity != null)
         {
-            subjecyEntity = obj.honkEntity;
+            if(subjecyEntity is HonkInstance hi)
+            {
+                subjectObject = hi.honkObject;
+            }
+
         }
         message = string.Empty; 
     }
@@ -166,9 +173,9 @@ public class EnemyHonkEvent : HonkEvent
     EnemyInstance eventEnemyInstace;
     EnemyObject eventEnemyObject;
 
-    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
+    public override void InitHonkEvent(HonkEventType type, string name, HonkEntity entity = null)
     {
-        base.InitHonkEvent (type, name, obj);
+        base.InitHonkEvent (type, name, entity);
 
         if (SubjectEntity == null) 
         {
@@ -176,25 +183,12 @@ public class EnemyHonkEvent : HonkEvent
         }
         eventEnemyInstace = subjecyEntity as EnemyInstance;
 
-        if (obj == null)
+        if (subjectObject == null)
         {
             Debug.Log("Enemy instance in event is null!");
         }
-        eventEnemyObject = obj as EnemyObject;
+        eventEnemyObject = SubjectObject as EnemyObject;
     }
-}
-
-// Derived class
-// Delivers damage information
-public class DamageHonkEvent : HonkEvent
-{
-    int damageAmount;
-
-    public override void InitHonkEvent(HonkEventType type, string name, HonkObject obj = null)
-    {
-        base.InitHonkEvent(type, name, obj);
-    }
-    
 }
 
 

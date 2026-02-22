@@ -13,7 +13,9 @@ using UnityEngine.Events;
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
-
+//
+// Ver. 0.03: 33/02/2026: Felix Turgeon
+// + updated event signature
 public class TaskList : MonoBehaviour
 {
     // Contained Tasks
@@ -132,7 +134,7 @@ public class TaskList : MonoBehaviour
         // TODO: time trial logic
     }
 
-    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, object value)
+    public void OnEnemyKilled(HonkEventType type, string name, HonkEntity ent, object value)
     {
         if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
         if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }

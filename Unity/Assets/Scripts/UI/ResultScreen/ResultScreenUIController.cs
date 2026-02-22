@@ -1,3 +1,4 @@
+using HonkSceneTools;
 using StatList;
 using System;
 using System.Collections;
@@ -9,12 +10,13 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Button = UnityEngine.UIElements.Button;
 
+// File Created: ??
+// Author: Felix Turgeon
+// A controller for the results screen
 public class ResultScreenUIController : MonoBehaviour
 {
     private UIDocument ResultScreenUI;
-    VisualElement DeathScreen;
     VisualElement DeathScreenV2;
-    VisualElement WinScreen;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -24,11 +26,10 @@ public class ResultScreenUIController : MonoBehaviour
     {
         if (TryGetComponent<UIDocument>(out ResultScreenUI))
         {
-            DeathScreen = ResultScreenUI.rootVisualElement.Q("DeathScreen");
             DeathScreenV2 = ResultScreenUI.rootVisualElement.Q("DeathScreenV2");
-            WinScreen = ResultScreenUI.rootVisualElement.Q("WinScreen");
 
-            ResultScreenUI.rootVisualElement.Query<Button>("BackToMenuButton").ForEach(button => { button.clicked += ReturnToMainMenu; });
+            ResultScreenUI.rootVisualElement.Q<Button>("NewRunButton").clicked += StartNewRun;
+            ResultScreenUI.rootVisualElement.Q<Button>("BackToMenuButton").clicked += ReturnToMainMenu;
         }
     }
     // Update is called once per frame
@@ -41,21 +42,26 @@ public class ResultScreenUIController : MonoBehaviour
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", false);
         SaveManager.Instance.TriggerSaveData(true, true);
-        WinScreen.RemoveFromClassList("VisibleScreen");
         DeathScreenV2.AddToClassList("VisibleScreen");
+        ResultScreenUI.rootVisualElement.Q("GreyOverlay").AddToClassList("VisibleOverlay");
         var Headline = (DeathScreenV2.Q("Headline") as Label);
         var Subtitle = (DeathScreenV2.Q("SubtitleText") as Label);
 
+        var otherHeadline = (DeathScreenV2.Q("AltHeadline") as Label);
+        var otherSubtitle = (DeathScreenV2.Q("AltBody") as Label);
+
         var allMainHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain).ToArray();
-        //var allSubHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain == false).ToArray();
+        var allSubHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain == false).ToArray();
 
         var mainHeadline = allMainHeadlines[UnityEngine.Random.Range(0, (allMainHeadlines.Length))];
-        //var subHeadline = allSubHeadlines[UnityEngine.Random.Range(0, (allSubHeadlines.Length))];
+        var subHeadline = allSubHeadlines[UnityEngine.Random.Range(0, (allSubHeadlines.Length))];
 
-        string KilledBy = "ENEMY NAME HERE";
-        string Biome = GameManager.Instance.currentBiome.ToString().ToUpper();
-        Headline.text = StringFormat(mainHeadline.headline, new { KilledBy, Biome });
-        Subtitle.text = StringFormat(mainHeadline.bodyText, new { KilledBy, Biome });
+        string Biome = GameManager.Instance.currentBiome.ToString();
+        Headline.text = StringFormat(mainHeadline.headline, new { Biome }).ToUpper();
+        Subtitle.text = StringFormat(mainHeadline.bodyText, new { Biome });
+
+        otherHeadline.text = StringFormat(subHeadline.headline, new { Biome }).ToUpper();
+        otherSubtitle.text = StringFormat(subHeadline.bodyText, new { Biome });
 
         StartCoroutine(ResizeFontSizes(Headline,Subtitle));
         //iterate through every score in the scoreList and check if it is a new highscore or not
@@ -63,7 +69,6 @@ public class ResultScreenUIController : MonoBehaviour
         Type ScoreDataType = typeof(ScoreData);
         FieldInfo[] fields = ScoreDataType.GetFields();
         TypedReference structRef = __makeref( ScorekeeperManager.Instance.runScoreData);
-        TypedReference highscoreStructRef = __makeref( ScorekeeperManager.Instance.HighScoreData);
 
         foreach (FieldInfo field in fields)
         {
@@ -71,15 +76,14 @@ public class ResultScreenUIController : MonoBehaviour
             entry.ScoreDisplayName = field.GetCustomAttribute<ScoreDataAttribute>().Name;
             entry.ScoreValue =  Convert.ToString(field.GetValueDirect(structRef));
             entry.ScorePoints = Convert.ToString(Convert.ToDouble(field.GetValueDirect(structRef)) * field.GetCustomAttribute<ScoreDataAttribute>().PointsPerValue);
-            //TODO: add new best indicator
-            if (Convert.ToDouble(field.GetValueDirect(structRef)) > Convert.ToDouble(field.GetValueDirect(highscoreStructRef)))
+            if (ScorekeeperManager.Instance.hasHighscore)
             {
+                TypedReference highscoreStructRef = __makeref(ScorekeeperManager.Instance.HighScoreData);
+
+                entry.IsBest = Convert.ToDouble(field.GetValueDirect(structRef)) > Convert.ToDouble(field.GetValueDirect(highscoreStructRef));
 
             }
-            else
-            {
 
-            }
 
             DeathScreenV2.Q("ScoreList").Add(entry);
         }
@@ -112,17 +116,19 @@ public class ResultScreenUIController : MonoBehaviour
         DeathScreenV2.Q("StatWindowContainer").style.marginTop = Subtitle.style.fontSize.value.value + Headline.style.fontSize.value.value;
 
     }
-    public void ShowWinScreen()
-    {
-        DeathScreen.RemoveFromClassList("VisibleScreen");
-        WinScreen.AddToClassList("VisibleScreen");
-
-    }
-
     void ReturnToMainMenu()
     {
         ScorekeeperManager.Instance.OnAfterDeath();
         GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: true);
+    }
+
+    void StartNewRun()
+    {
+        ScorekeeperManager.Instance.OnAfterDeath();
+        //im doing some workarounds here sorry
+        GameManager.Instance.SetGameState(EGameState.MainMenu);
+        GameManager.Instance.LoadScene(HonkScenes.Game, true, false);
+
     }
 
     //stolen from https://stackoverflow.com/questions/51242089/c-sharp-dynamic-string-interpolation

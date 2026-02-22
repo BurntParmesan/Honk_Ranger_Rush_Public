@@ -111,7 +111,9 @@
 //
 // Ver 0.1.18: 12/02/2026: Daniel Azevedo
 // +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
-
+//
+// Ver 0.1.19: 22/02/2026: Felix Turgeon
+// +Added call to play death effect when the player is defeated
 
 using UnityEngine;
 using System;
@@ -197,8 +199,8 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            GameManager.Instance.StartDeathEffect();
             ProgressionManager.Instance.ResetProgression();
-            ScorekeeperManager.Instance.OnDeath();
         }
     }
 
