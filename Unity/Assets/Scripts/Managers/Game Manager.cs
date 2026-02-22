@@ -440,8 +440,6 @@ public class GameManager : MonoBehaviour, ISavable
         {
             inTutorial = true;
             SetGameState(EGameState.GameInactive);
-
-            EnemyManager.Instance.SpawnTutorialEnemies();
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet
@@ -481,6 +479,14 @@ public class GameManager : MonoBehaviour, ISavable
         if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController) && LoadingScreen.activeInHierarchy)
         {
             LSController.LoadingComplete();
+        }
+
+        if (inTutorial)
+        {
+            if (EnemyManager.Instance != null)
+                EnemyManager.Instance.SpawnTutorialEnemies();
+            else
+                GameObject.Find("EnemyManager").GetComponent<EnemyManager>().SpawnTutorialEnemies(); 
         }
 
         graphicsManager.InitializeShadows();

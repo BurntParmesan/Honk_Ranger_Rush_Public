@@ -634,7 +634,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 666702416}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
@@ -1725,6 +1725,10 @@ PrefabInstance:
     - target: {fileID: 5530362566586315753, guid: 5438e6e3f2879b8468d3841806f2c097, type: 3}
       propertyPath: m_Name
       value: Tutorial
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530362566586315753, guid: 5438e6e3f2879b8468d3841806f2c097, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
