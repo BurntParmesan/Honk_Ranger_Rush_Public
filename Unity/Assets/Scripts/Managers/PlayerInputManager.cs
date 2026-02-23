@@ -19,6 +19,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
+using static TutorialManager;
 
 public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -97,6 +98,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnMovement(context);
+        }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Moving].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Moving);
+            }
         }
     }
 

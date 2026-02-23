@@ -71,7 +71,7 @@ public class TutorialUI : MonoBehaviour
 
             SetActive(true);
             SetControllerType();
-            SetCurrentObject(TutorialManager.Instance.tutorialScriptableObjects[0]);
+            SetCurrentObject(TutorialManager.Instance.tutorials[0]);
         }
 
     }
@@ -86,7 +86,7 @@ public class TutorialUI : MonoBehaviour
         }
 
         //todo change this to a different way to show turoials (not auto go, swap when the next one gets activated)
-        //if (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
+        //if (TutorialManager.Instance.tutorials[tutorialIndex].TutorialCompleted && !changingTutorial)
         //{
         //    changingTutorial = true;
         //    TutorialDisappear();
@@ -110,13 +110,18 @@ public class TutorialUI : MonoBehaviour
         }
     }
 
+    public void SetActiveTutorial(TutorialScriptableObject tutorial)
+    {
+        currentScriptableObject = tutorial;
+        Invoke("TutorialAppear", 0.1f);
+    }
     void IncrementTutorial()
     {
-        //while (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
+        //while (TutorialManager.Instance.tutorials[tutorialIndex].TutorialCompleted)
         //{
-        //    if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+        //    if (tutorialIndex < GameManager.Instance.tutorials.Count - 1)
         //    {
-        //        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex++].TutorialCompleted)
+        //        if (GameManager.Instance.tutorials[tutorialIndex++].TutorialCompleted)
         //            continue;
         //        else
         //            break;
@@ -129,8 +134,7 @@ public class TutorialUI : MonoBehaviour
         //    }
         //}
 
-        //currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
-        Invoke("TutorialAppear", 0.1f);
+        //currentScriptableObject = GameManager.Instance.tutorials[tutorialIndex];
     }
 
     void TutorialAppear()

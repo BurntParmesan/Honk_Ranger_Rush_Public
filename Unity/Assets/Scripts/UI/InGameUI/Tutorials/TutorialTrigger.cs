@@ -19,7 +19,8 @@ public class TutorialTrigger : MonoBehaviour
             {
                 type = tutorialObject.tutorialType;
                 tutorialObject.TutorialCompleted = false;
-                tutorialManager.tutorialScriptableObjects.Add(type, tutorialObject);
+                tutorialObject.IsActive = false;
+                tutorialManager.tutorials.Add(type, tutorialObject);
             }
             else
             {

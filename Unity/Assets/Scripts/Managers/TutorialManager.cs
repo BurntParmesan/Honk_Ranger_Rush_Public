@@ -22,14 +22,14 @@ public class TutorialManager : MonoBehaviour
 
 
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
-    [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorialScriptableObjects;
+    [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
     public bool enableTutorials = true;
 
     public TutorialUI tutorialUI;
 
     private void Awake()
     {
-        tutorialScriptableObjects = new Dictionary<ETutorialType, TutorialScriptableObject>();
+        tutorials = new Dictionary<ETutorialType, TutorialScriptableObject>();
     }
 
     private void OnEnable()
@@ -46,11 +46,14 @@ public class TutorialManager : MonoBehaviour
 
     public void ActivateTutorial(ETutorialType type)
     {
-        
+        tutorials[type].IsActive = true;
+        tutorialUI.SetActiveTutorial(tutorials[type]);
     }
 
     public void CompleteTutorial(ETutorialType type)
     {
+        tutorials[type].IsActive = false;
+        tutorials[type].TutorialCompleted = true;
 
     }
 }
