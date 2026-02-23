@@ -309,6 +309,10 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
+// Ver 0.1.39: 02/20/2026: Michael Vogl
+// + Added call to reset fire hold time when the input is released
+// + Removed logic excluding input action phases other than Started so that we can release buttons
+// + 
 using EditorStyles;
 
 using EditorStyles;
@@ -334,6 +338,8 @@ public class PlayerObject : HonkObject
     //Holdable buttons
     private bool holdingShield;
     private bool holdingFire;
+    private bool holdFireReleased;
+    public bool HoldFireReleased { get { return holdFireReleased; } }
     public bool HoldingFire { get { return holdingFire; } }
     private float holdFireTime;
     public float HoldFireTime { get { return holdFireTime; } }
@@ -557,18 +563,14 @@ public class PlayerObject : HonkObject
                 UpdateFacing(false,movementInput);
             }
         }
-
     }
 
 
 
     public override void LateUpdate()
     {
-        if (honkEntity.entityStats.activeAttacks.Count != 0)
-        {
-            Debug.Log("death...he cometh");
-        }
         base.LateUpdate();
+        holdFireReleased = false;
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
@@ -702,15 +704,8 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        //We're no longer holding the fire button for button-holding weapons
-        if (context.phase == InputActionPhase.Canceled)
-        {
-            holdingFire = false;
-            return;
-        }
-
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
+        if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
         //prevent attack if staggered
@@ -731,8 +726,20 @@ public class PlayerObject : HonkObject
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
+                //We're no longer holding the fire button for button-holding weapons
+                if (context.phase == InputActionPhase.Canceled && holdingFire)
+                {
+                    holdingFire = false;
+                    holdFireReleased = true;
+                    holdFireTime = 0;
+                }
+
                 //Rough implementation of held buttons
-                if (context.phase == InputActionPhase.Started) { holdingFire = true; }
+                if (context.phase == InputActionPhase.Started) 
+                { 
+                    holdingFire = true;
+                }
+
                 InstantRotateToFacePosition(GetMousePointPosition());
 
                 int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;

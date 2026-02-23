@@ -10,10 +10,21 @@
 // Ver 0.0.2: 02/20/2025: Michael Vogl
 // + Fixed slingshot band transform computation by switching to Transform.TransformPoint
 // + Slingshot band now jiggles and wiggles
+// + Updated explanitory comments
+// + Renamed FireRepeatedly to ChargeAndFire in the slingshot definition 
+// - Renamed slingshotCurrentPullPercent to slingshotChargeLevel
+// + Added slingshotMaxChargeTime
+//
+// Ver 0.0.3: 02/23/2025: Michael Vogl
+// + Fixed the wiggle and jiggle of the slingshot band and resolved NaN errors
+// + Added lineRendererTargets variable to update outside of the function call
+// - Removed the Charge function as it is now depricated 
+// + Added variables to track HonkObject, HonkDefinition and HonkInstance
 
 using AudioEnums;
 using UnityEngine;
 using System.Collections;
+using Unity.VisualScripting;
 
 [CreateAssetMenu(fileName = "WeaponSlingshotDefinition", menuName = "Game Data/Item Definitions/WeaponSlingshot")]
 public class WeaponSlingshotDefinition : WeaponDefinition
@@ -23,6 +34,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
     public float lineRendererOffsetY = 0.3f;            //How far up the line renderer will appear. Align this to the mesh
     public float lineRendererMaxZ = 0.3f;               //How far back you can visually pull the slingshot
     public float slingshotChargeSpeed = 1.0f;           //Multiplier for how fast the slingshot will charge. 1 (100%) is the default
+    public float slingshotMaxChargeTime = 2.0f;         //The longest a player can hold down the button before they're wasting their time
     public float weaponSprayPercentage = 0.025f;        //Adds inaccuracy
 
     //Runtime, stuff
@@ -30,10 +42,16 @@ public class WeaponSlingshotDefinition : WeaponDefinition
     private float lineRendererCurrentZ = 0;
     private float slingshotCurrentPullPercent = 0;
 
-    private Vector3 centerVelocity;
+    private Vector3 centerVelocity = new Vector3(0,0,0);
     public float bandStrength = 200f;
     public float bandDamping = 10f; 
+    private Vector3[] lineRendererTargets = new Vector3[3];
     private Vector3[] lineRendererPositions = new Vector3[3];
+
+    bool isArmed;
+    HonkObject honkObject;
+    WeaponDefinition myDefinition;
+    WeaponInstance myInstance;
 
     //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()
@@ -41,25 +59,34 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         return true;
     }
 
-    //Function to compute line renderer positions
-    private void ComputeLineRendererPositions()
+    /* Function to compute line renderer positions
+     * -Grabs the transforms of the line renderer
+     * -Offsets the position of the left band origin to follow the player's position
+     * -Makes the middle of the band bounce
+     * -Offsets the position of the right band origin to follow the player's position
+     */
+    private void ComputelineRendererTargets()
     {
+        lineRendererPositions[0] = myLineRenderer.GetPosition(0);
+        lineRendererPositions[1] = myLineRenderer.GetPosition(1);
+        lineRendererPositions[2] = myLineRenderer.GetPosition(2);
         Transform t = myLineRenderer.transform;
 
-        lineRendererPositions[0] = t.TransformPoint(new Vector3(-lineRendererOffsetX, lineRendererOffsetY, 0));
+        lineRendererTargets[0] = t.TransformPoint(new Vector3(-lineRendererOffsetX, lineRendererOffsetY, 0));
         
-        //lineRendererPositions[1] = t.TransformPoint(new Vector3(0, lineRendererOffsetY, lineRendererCurrentZ));
-        Vector3 middleBandcurrent = myLineRenderer.GetPosition(1);
-        Vector3 middleBandtarget = lineRendererPositions[1];
+        lineRendererTargets[1] = t.TransformPoint(new Vector3(0, lineRendererOffsetY, lineRendererCurrentZ));
+        
+        Vector3 middleBandcurrent = lineRendererPositions[1];
+        Vector3 middleBandtarget = lineRendererTargets[1];
 
         Vector3 displacement = middleBandcurrent - middleBandtarget;
         Vector3 springForce = -bandStrength * displacement - bandDamping * centerVelocity;
         centerVelocity += springForce * Time.deltaTime;
         middleBandcurrent += centerVelocity * Time.deltaTime;
+    
+        lineRendererTargets[1] = middleBandcurrent;
 
-        lineRendererPositions[1] = middleBandcurrent;
-
-        lineRendererPositions[2] = t.TransformPoint(new Vector3(lineRendererOffsetX, lineRendererOffsetY, 0));
+        lineRendererTargets[2] = t.TransformPoint(new Vector3(lineRendererOffsetX, lineRendererOffsetY, 0));
     }
 
     /* Initializes the slingshot
@@ -69,7 +96,8 @@ public class WeaponSlingshotDefinition : WeaponDefinition
     public override void OverrideInit(HonkObject honkObject)
     {
         myLineRenderer = honkObject.gameObject.GetComponentInChildren<LineRenderer>();
-        ComputeLineRendererPositions();
+        centerVelocity = new Vector3(0,0,0);
+        ComputelineRendererTargets();
     }
 
     /* Update the positions of the slingshot lines
@@ -80,65 +108,66 @@ public class WeaponSlingshotDefinition : WeaponDefinition
      */
     public override void OverrideUpdate(HonkObject honkObject)
     {
-        ComputeLineRendererPositions();
+        ComputelineRendererTargets();
 
-        myLineRenderer.SetPosition(0, lineRendererPositions[0]);
-        myLineRenderer.SetPosition(1, lineRendererPositions[1]);
+        myLineRenderer.SetPosition(0, lineRendererTargets[0]);
+        myLineRenderer.SetPosition(1, lineRendererTargets[1]);
 
-        //myLineRenderer.SetPosition(1, Vector3.Lerp(myLineRenderer.GetPosition(1), lineRendererPositions[1], Time.deltaTime * 10));
-        myLineRenderer.SetPosition(2, lineRendererPositions[2]);
+        //myLineRenderer.SetPosition(1, Vector3.Lerp(myLineRenderer.GetPosition(1), lineRendererTargets[1], Time.deltaTime * 10));
+        myLineRenderer.SetPosition(2, lineRendererTargets[2]);
+
+        if (!isArmed) return;
+
+        if (PlayerObject.playerObjectInstance.HoldingFire)
+        {
+            PlayerObject.playerObjectInstance.DrainStamina(1);
+            slingshotCurrentPullPercent = Mathf.Clamp(PlayerObject.playerObjectInstance.HoldFireTime / slingshotMaxChargeTime, 0.0f, 1.0f);
+        }
+
+        if (PlayerObject.playerObjectInstance.HoldFireReleased)
+        {
+            FireSlingshot(honkObject, myDefinition, myInstance);
+            isArmed = false;
+        }
     }
 
     //What we're doing instead of the default firing behaviour
-    public override void Fire(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
+    public override void Fire(HonkObject inHonkObject, WeaponDefinition inMyDefinition, WeaponInstance inMyWeaponInstance)
     {
-        PlayerObject.playerObjectInstance.StartCoroutine(FireRepeatedly((honkObject as WeaponObject), myDefinition, myWeaponInstance));
+        honkObject = inHonkObject;
+        myDefinition = inMyDefinition;
+        myInstance = inMyWeaponInstance;
+        isArmed = true;
+    }
+
+    private void FireSlingshot(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
+    {
+        RangedProjectile firedProjectile = GameObject.Instantiate(
+            myDefinition.projectilePrefab,
+            (honkObject as WeaponObject).firePosition.position,
+            (honkObject as WeaponObject).firePosition.rotation
+        ).GetComponent<RangedProjectile>();
+
+        Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
+
+        Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
+
+        firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
+
+        if (myDefinition.projectileFireParticle)
+            GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+
+        slingshotCurrentPullPercent = 0;
     }
 
     /*
      * -If the player is still holding the fire button, charge the slingshot up to the maimum amount
+     * -When the player releases, fire
      */
-    private IEnumerator FireRepeatedly(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
+    private IEnumerator Charge(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
     {
-        if (PlayerObject.playerObjectInstance.HoldingFire)
-        {
-            yield return new WaitForSeconds(Time.deltaTime);
-        }
-        else
-        {
-            yield return null;
-        }
-        /*
-        for (int i = 0; i < shotsPerAttack; i++)
-        {
-            RangedProjectile firedProjectile = GameObject.Instantiate(
-                myDefinition.projectilePrefab,
-                (honkObject as WeaponObject).firePosition.position,
-                (honkObject as WeaponObject).firePosition.rotation
-            ).GetComponent<RangedProjectile>();
 
-            Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
-
-            Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
-
-            firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
-
-            if (myDefinition.projectileFireParticle)
-                GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
-
-            //If they're holding down the fire button, just keep going!
-            if (PlayerObject.playerObjectInstance.HoldingFire && holdToFire && i == shotsPerAttack -1)
-            {
-                i = 0;
-                yield return new WaitForSeconds(myDefinition.attackChargeTime);
-                //PlayerObject.playerObjectInstance.StartCoroutine(WeaponCooldown(myDefinition.attackChargeTime));
-            }
-
-            yield return new WaitForSeconds(myDefinition.attackIntervalTime);
-        }
-        */
-
-        yield return null;
+        yield return new WaitForSeconds(Time.deltaTime / 2.0f);
     }
 }
