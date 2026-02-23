@@ -93,33 +93,19 @@ public class EnemyInstance : HonkInstance
             }
             damage *= newAttack.attackDamage;
             honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
-
-            // spawn in the hit particles
-            if (hitEffect == null)
-            {
-                
-            }
             if (hitEffect != null)
             {
-                // spawn in the hit particles
-                if (hitEffect == null)
-                {
 
+                if (myDefinition.entityName.Contains("Bear"))
+                {
+                    //The bear particle effect needs to be scaled a bit higher
+                    hitEffect.SetFloat("BearScale", 0.4f);
+                    hitEffect.SetFloat("BearHeight", 1.0f);
                 }
-                if (hitEffect != null)
+
+                if (GetHealth() > 0)
                 {
-
-                    if (myDefinition.entityName.Contains("Bear"))
-                    {
-                        //The bear particle effect needs to be scaled a bit higher
-                        hitEffect.SetFloat("BearScale", 0.4f);
-                        hitEffect.SetFloat("BearHeight", 1.0f);
-                    }
-
-                    if (GetHealth() > 0)
-                    {
-                        hitEffect.SendEvent("OnPlay");
-                    }
+                    hitEffect.SendEvent("OnPlay");
                 }
             }
         }
