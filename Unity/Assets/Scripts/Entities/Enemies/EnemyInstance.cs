@@ -22,13 +22,20 @@
 // Ver 0.0.6: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
 
-// Ver 0.0.7: 02/02/2026: Thomas Rozon
+// Ver 0.0.7: 01/31/2026: Felix Turgeon
+// +Updated constructor to set default stats and owner in entity stats
+
+// Ver 0.0.8: 02/02/2026: Thomas Rozon
 // + Added Die method
 
-// Ver 0.0.8: 02/05/2026: Filipe Botelho
+// Ver 0.0.9: 02/05/2026: Filipe Botelho
 // +added LevelUp()
 
-// Ver. 0.0.9: 09/02/2025: Aimee Shields
+
+// Ver 1.0.0: 06/02/2026: Patrick McLaren
+// - Removed check for SpawnDamageNumbers for different y offsets based on enemy type
+
+// Ver 1.0.1: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
 
 using System.Collections;
@@ -74,6 +81,7 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
+
         if (honkObject.cleansedVariant.GetComponent<MeshRenderer>().enabled == false)
         {
             base.ReceiveAttack(newAttack);
@@ -84,33 +92,34 @@ public class EnemyInstance : HonkInstance
                 damage *= 3;
             }
             damage *= newAttack.attackDamage;
-            if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
-            {
-                honkObject.ReceiveDamage((int)damage, 3.0f);
-            }
-            else
-            {
-                honkObject.ReceiveDamage((int)damage);
-            }
+            honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
 
             // spawn in the hit particles
             if (hitEffect == null)
             {
-
+                
             }
             if (hitEffect != null)
             {
-
-                if (myDefinition.entityName.Contains("Bear"))
+                // spawn in the hit particles
+                if (hitEffect == null)
                 {
-                    //The bear particle effect needs to be scaled a bit higher
-                    hitEffect.SetFloat("BearScale", 0.4f);
-                    hitEffect.SetFloat("BearHeight", 1.0f);
+
                 }
-
-                if (GetHealth() > 0)
+                if (hitEffect != null)
                 {
-                    hitEffect.SendEvent("OnPlay");
+
+                    if (myDefinition.entityName.Contains("Bear"))
+                    {
+                        //The bear particle effect needs to be scaled a bit higher
+                        hitEffect.SetFloat("BearScale", 0.4f);
+                        hitEffect.SetFloat("BearHeight", 1.0f);
+                    }
+
+                    if (GetHealth() > 0)
+                    {
+                        hitEffect.SendEvent("OnPlay");
+                    }
                 }
             }
         }
