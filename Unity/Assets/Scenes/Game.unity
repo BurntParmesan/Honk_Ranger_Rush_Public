@@ -271,7 +271,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: b24cfee32a135c646aa3015b3b02f86b, type: 2}
     - target: {fileID: 919132149155446097, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
       propertyPath: m_Name
-      value: model_enemy_raccoon_base
+      value: prefab_enemy_raccoon_boss
       objectReference: {fileID: 0}
     - target: {fileID: 8321321152573357584, guid: 9d4eda3348d22294d82e2b0ae258fb28, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -290,6 +290,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87e656e832b14ec4fb1a0718ac8f55e3, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -358,10 +362,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87e656e832b14ec4fb1a0718ac8f55e3, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -478,6 +478,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -546,10 +550,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -560,83 +560,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
   m_PrefabInstance: {fileID: 136937407}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &141599172
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -3.0766604
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.004761027
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.9550972
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.000000021855694
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 540b1b9c28c445f42b2eb1184b9cbb40, type: 2}
-    - target: {fileID: -7511558181221131132, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: b83c7bed3440bf24a8e50f7a0381d90b, type: 2}
-    - target: {fileID: -7511558181221131132, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 1045287a7e60be34d8e3caaf17d30920, type: 2}
-    - target: {fileID: -7511558181221131132, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: 'm_Materials.Array.data[3]'
-      value: 
-      objectReference: {fileID: 2100000, guid: abe4510f5277d914abaf9af2dfa603b3, type: 2}
-    - target: {fileID: -7511558181221131132, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: 'm_Materials.Array.data[4]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 1fec0153ba507ad47aeda6643f82a49f, type: 2}
-    - target: {fileID: 919132149155446097, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
-      propertyPath: m_Name
-      value: model_enemy_pocupine_city
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 55e418baeff9b0e4bafc0d4cf67b6e8a, type: 3}
 --- !u!1001 &241632475
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1066,7 +989,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 79a347b617344514dbc74563eca097f2, type: 3}
       propertyPath: m_Name
-      value: model_enemy_moose_base
+      value: prefab_enemy_moose_boss
       objectReference: {fileID: 0}
     - target: {fileID: 6144483876472639317, guid: 79a347b617344514dbc74563eca097f2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -1383,6 +1306,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1885988922}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &666718894
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.118288
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.9425182
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: m_Name
+      value: prefab_enemy_porcupine_city
+      objectReference: {fileID: 0}
+    - target: {fileID: 2533849358633849362, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 540b1b9c28c445f42b2eb1184b9cbb40, type: 2}
+    - target: {fileID: 2533849358633849362, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b83c7bed3440bf24a8e50f7a0381d90b, type: 2}
+    - target: {fileID: 2533849358633849362, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1045287a7e60be34d8e3caaf17d30920, type: 2}
+    - target: {fileID: 2533849358633849362, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1fec0153ba507ad47aeda6643f82a49f, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 54c9a35b8ae2fb14ba1e207ce9a38db2, type: 3}
 --- !u!1 &684938171
 GameObject:
   m_ObjectHideFlags: 0
@@ -1571,7 +1567,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: e2493d17c1973894f85027a973719527, type: 3}
       propertyPath: m_Name
-      value: model_enemy_porcupine_forest
+      value: prefab_enemy_porcupine_forest
       objectReference: {fileID: 0}
     - target: {fileID: 2533849358633849362, guid: e2493d17c1973894f85027a973719527, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -1644,7 +1640,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 136a8beb99af2484e833eb10e05ff943, type: 2}
     - target: {fileID: 919132149155446097, guid: 9e07f80ae55fb1f4b848417bce8d97fc, type: 3}
       propertyPath: m_Name
-      value: model_enemy_rabbit_base
+      value: prefab_enemy_rabbit_base
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2030,7 +2026,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
       propertyPath: m_Name
-      value: model_enemy_rabbit_city
+      value: prefab_enemy_rabbit_city
       objectReference: {fileID: 0}
     - target: {fileID: 7566928282359292815, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -2445,7 +2441,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 056b0143286daaf41ac22d96d91f03a2, type: 3}
       propertyPath: m_Name
-      value: model_entities_player
+      value: prefab_entities_player
       objectReference: {fileID: 0}
     - target: {fileID: 5062925925959880379, guid: 056b0143286daaf41ac22d96d91f03a2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -2545,7 +2541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
       propertyPath: m_Name
-      value: model_enemy_bear_forest
+      value: prefab_enemy_bear_forest
       objectReference: {fileID: 0}
     - target: {fileID: 4717929387203352354, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -2754,7 +2750,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: d8e01f2a1cfa08248b5725a6da704be6, type: 2}
     - target: {fileID: 919132149155446097, guid: 3a6ebb2990413dd4e9484c2d55bf5331, type: 3}
       propertyPath: m_Name
-      value: model_enemy_goose_base
+      value: prefab_enemy_goose_base
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2769,6 +2765,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3df1f342b0890694e97438d94531a759, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.3869
@@ -2833,14 +2837,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 3df1f342b0890694e97438d94531a759, type: 2}
-    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2905,7 +2901,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 02d024c9fe6b8d743be68d7190938edb, type: 2}
     - target: {fileID: 919132149155446097, guid: 5f777b56b01c11843b4294bc3ce075d7, type: 3}
       propertyPath: m_Name
-      value: model_enemy_bear_tundra
+      value: prefab_enemy_bear_tundra
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2993,7 +2989,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b1034c18d9a07af4eb8933d289dc3920, type: 3}
       propertyPath: m_Name
-      value: model_enemy_bear_city
+      value: prefab_enemy_bear_city
       objectReference: {fileID: 0}
     - target: {fileID: 1555475534390328571, guid: b1034c18d9a07af4eb8933d289dc3920, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3066,7 +3062,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 91dafe7d76617b54a87375de3fa3f002, type: 3}
       propertyPath: m_Name
-      value: model_enemy_bear_base
+      value: prefab_enemy_bear_base
       objectReference: {fileID: 0}
     - target: {fileID: 7302668904185399756, guid: 91dafe7d76617b54a87375de3fa3f002, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3474,7 +3470,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4452e044a4f671144ac5a72ebd1f552b, type: 3}
       propertyPath: m_Name
-      value: model_enemy_walrus_base
+      value: prefab_enemy_walrus_boss
       objectReference: {fileID: 0}
     - target: {fileID: 8011134604339383009, guid: 4452e044a4f671144ac5a72ebd1f552b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3493,6 +3489,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -3561,10 +3561,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3575,71 +3571,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
   m_PrefabInstance: {fileID: 1769004874}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1775076181
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -3.6948695
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.004761027
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 3.9723244
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.000000021855694
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 91a5238f0ab317d4d9a09df1311249bb, type: 2}
-    - target: {fileID: -7511558181221131132, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: dd0eec84ffd5f72489f91c9e3702726f, type: 2}
-    - target: {fileID: 919132149155446097, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
-      propertyPath: m_Name
-      value: model_enemy_pocupine_base (2)
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c2ebaafc05d74634986d38e7fbc4ce94, type: 3}
 --- !u!1001 &1864887979
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3690,7 +3621,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
       propertyPath: m_Name
-      value: model_enemy_rabbit_tundra
+      value: prefab_enemy_rabbit_tundra
       objectReference: {fileID: 0}
     - target: {fileID: 5090616880863682654, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3823,7 +3754,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
       propertyPath: m_Name
-      value: model_enemy_rabbit_forest
+      value: prefab_enemy_rabbit_forest
       objectReference: {fileID: 0}
     - target: {fileID: 6779025964269421493, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3898,6 +3829,71 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
+--- !u!1001 &1968964062
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.8791013
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.8104749
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: m_Name
+      value: prefab_enemy_porcupine_base
+      objectReference: {fileID: 0}
+    - target: {fileID: 2533849358633849362, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 91a5238f0ab317d4d9a09df1311249bb, type: 2}
+    - target: {fileID: 2533849358633849362, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dd0eec84ffd5f72489f91c9e3702726f, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0b10322e25b06d549a79dc8fe0fed686, type: 3}
 --- !u!1001 &2108495868
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3948,7 +3944,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 50e3cf4c4fd2c6845b4f19f551a6d2e2, type: 3}
       propertyPath: m_Name
-      value: model_enemy_porcupine_tundra
+      value: prefab_enemy_porcupine_tundra
       objectReference: {fileID: 0}
     - target: {fileID: 2533849358633849362, guid: 50e3cf4c4fd2c6845b4f19f551a6d2e2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4127,8 +4123,6 @@ SceneRoots:
   - {fileID: 1600739228}
   - {fileID: 1513857189}
   - {fileID: 414517050}
-  - {fileID: 141599172}
-  - {fileID: 1775076181}
   - {fileID: 969896049}
   - {fileID: 1061544450}
   - {fileID: 1887583179}
@@ -4138,3 +4132,5 @@ SceneRoots:
   - {fileID: 1370083942}
   - {fileID: 811990723}
   - {fileID: 2108495868}
+  - {fileID: 666718894}
+  - {fileID: 1968964062}
