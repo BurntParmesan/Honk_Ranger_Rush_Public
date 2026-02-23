@@ -117,9 +117,9 @@ public class EnemyObject : HonkObject
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
         if (script)
         {
-            script.Init(damage);
+          script.Init(damage);
         }
-
+        
         //test event, leaving in as example.
         //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
