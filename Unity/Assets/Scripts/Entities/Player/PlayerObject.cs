@@ -721,7 +721,7 @@ public class PlayerObject : HonkObject
 
         movementInput = context.ReadValue<Vector2>();
 
-        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
+        //GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
 
         // if player is not in an attack
         if (attackSpeedTimer <= 0)
@@ -797,7 +797,7 @@ public class PlayerObject : HonkObject
         {
             playerUI.OnSlotA(context);
         }
-        GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
+        //GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
 
         if (!playerUI)
             return;
@@ -821,13 +821,19 @@ public class PlayerObject : HonkObject
             InstantRotateToFaceInput();
             honkEntity.playerClass.UseDash();
         }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
+        //GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
     }
     public void OnShield(InputAction.CallbackContext context)
     {
+        if (GameManager.Instance.inTutorial)
+        {
+            //if (TutorialManager.Instance.tutorialComplete[TutorialManager.ETutorialType.Shield])
+
+        }
+
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndShield();
@@ -839,7 +845,7 @@ public class PlayerObject : HonkObject
             honkEntity.playerClass.UseShield();
         }
 
-        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
+        //GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -877,7 +883,7 @@ public class PlayerObject : HonkObject
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[6].TutorialCompleted = true;
+        //GameManager.Instance.tutorialScriptableObjects[6].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -918,7 +924,7 @@ public class PlayerObject : HonkObject
                 }
             }
 
-            GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
+            //GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
         }
     }
 
@@ -950,7 +956,7 @@ public class PlayerObject : HonkObject
                     myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
                 }
 
-                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
+                //GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
 
                 if (attackSpeedTimer <= 0) // if the player is not in an attack
                 {

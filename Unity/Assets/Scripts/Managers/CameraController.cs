@@ -158,9 +158,6 @@ public class CameraController : MonoBehaviour
         else
             cameraMode = ECameraControllerMode.FollowPlayer;
 
-        if (GameManager.Instance.enableTutorials)
-            cameraMode = ECameraControllerMode.FollowPlayer;
-
         //Do in start because points calculation happens in awake
         if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
         {

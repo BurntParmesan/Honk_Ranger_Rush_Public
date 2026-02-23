@@ -244,9 +244,6 @@ public class GameManager : MonoBehaviour, ISavable
     public Options_Ui optionsUI;
 
     //Tutorials
-    [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
-    public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool enableTutorials = true;
     public bool inTutorial = false;
 
     //PlayerController
@@ -439,6 +436,7 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Tutorial)
         {
             inTutorial = true;
+            playCameraAnimation = false;
             SetGameState(EGameState.GameInactive);
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);

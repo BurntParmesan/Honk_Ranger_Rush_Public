@@ -42,13 +42,9 @@ public class TutorialUI : MonoBehaviour
 
     private void Start()
     {
-        if (GameManager.Instance.enableTutorials)
+        foreach (TutorialScriptableObject obj in TutorialManager.Instance.tutorialScriptableObjects)
         {
-            foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
-            {
-                obj.TutorialCompleted = false;
-            }
-            GameManager.Instance.enableTutorials = false;
+            obj.TutorialCompleted = false;
         }
     }
 
@@ -77,14 +73,9 @@ public class TutorialUI : MonoBehaviour
 
             SetActive(true);
             SetControllerType();
-            SetCurrentObject(GameManager.Instance.tutorialScriptableObjects[0]);
+            SetCurrentObject(TutorialManager.Instance.tutorialScriptableObjects[0]);
         }
 
-        //foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
-        //{
-        //    if (!obj.TutorialCompleted)
-        //        SetActive(true);
-        //}
     }
     // Update is called once per frame
     void LateUpdate()
@@ -96,7 +87,8 @@ public class TutorialUI : MonoBehaviour
             return;
         }
 
-        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
+        //todo change this to a different way to show turoials (not auto go, swap when the next one gets activated)
+        if (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
         {
             changingTutorial = true;
             TutorialDisappear();
@@ -122,24 +114,24 @@ public class TutorialUI : MonoBehaviour
 
     void IncrementTutorial()
     {
-        while (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
-        {
-            if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
-            {
-                if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex++].TutorialCompleted)
-                    continue;
-                else
-                    break;
-            }
-            else
-            {
-                tutorialsFinished = true;
-                Debug.Log("TutorialDone");
-                break;
-            }
-        }
+        //while (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
+        //{
+        //    if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
+        //    {
+        //        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex++].TutorialCompleted)
+        //            continue;
+        //        else
+        //            break;
+        //    }
+        //    else
+        //    {
+        //        tutorialsFinished = true;
+        //        Debug.Log("TutorialDone");
+        //        break;
+        //    }
+        //}
 
-        currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
+        //currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
         Invoke("TutorialAppear", 0.1f);
     }
 
@@ -231,25 +223,26 @@ public class TutorialUI : MonoBehaviour
                 return text;
             }
         }
-return "";
+        return "";
     }
 
     //ripped from the UI controller
     public void SetControllerType()
-{
-    //If UI is active and Player + Controls are not null
-    if (isActive && GameManager.Instance.GetPlayer != null && PlayerInputManager.Instance.controls != null)
     {
-        if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
+        //If UI is active and Player + Controls are not null
+        if (isActive && GameManager.Instance.GetPlayer != null && PlayerInputManager.Instance.controls != null)
         {
-            usingKeyboard = true;
-            SetContent();
-        }
-        else
-        {
-            usingKeyboard = false;
-            SetContent();
+            if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
+            {
+                usingKeyboard = true;
+                SetContent();
+            }
+            else
+            {
+                usingKeyboard = false;
+                SetContent();
+            }
         }
     }
 }
-}
+
