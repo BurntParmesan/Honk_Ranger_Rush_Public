@@ -71,7 +71,6 @@ public class TutorialUI : MonoBehaviour
 
             SetActive(true);
             SetControllerType();
-            SetCurrentObject(TutorialManager.Instance.tutorials[0]);
         }
 
     }
@@ -114,6 +113,12 @@ public class TutorialUI : MonoBehaviour
     {
         currentScriptableObject = tutorial;
         Invoke("TutorialAppear", 0.1f);
+    }
+
+    public void ClearActiveTutorial(TutorialScriptableObject tutorial)
+    {
+        currentScriptableObject.IsActive = false;
+        TutorialDisappear();
     }
     void IncrementTutorial()
     {

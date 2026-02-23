@@ -25,5 +25,4 @@ public class TutorialScriptableObject : ScriptableObject
     public Sprite ControllerImage;
     public bool IsActive = false;
     public bool TutorialCompleted = false;
-
 }
