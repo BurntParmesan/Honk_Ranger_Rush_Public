@@ -92,7 +92,7 @@ public class TaskItem : MonoBehaviour
         taskTitle = "TITLE_UNSET";
         isComplete = false;
         isLocked = false;
-        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
+        taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
     }
 
     public void SetTitle()
@@ -124,7 +124,7 @@ public class TaskItem : MonoBehaviour
     public void UpdateProgress(float update)
     {
         goalTracker += update;
-        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
+        taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
         if (goalTracker >= goalQuota)
         {
             if (taskType == TaskType.KillQuota)
