@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -21,10 +22,15 @@ public class TutorialManager : MonoBehaviour
 
 
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
-    public List<TutorialScriptableObject> tutorialScriptableObjects;
+    [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorialScriptableObjects;
     public bool enableTutorials = true;
 
-    public Dictionary<ETutorialType, bool> tutorialComplete = new Dictionary<ETutorialType, bool>();
+    public TutorialUI tutorialUI;
+
+    private void Awake()
+    {
+        tutorialScriptableObjects = new Dictionary<ETutorialType, TutorialScriptableObject>();
+    }
 
     private void OnEnable()
     {
@@ -39,6 +45,11 @@ public class TutorialManager : MonoBehaviour
     }
 
     public void ActivateTutorial(ETutorialType type)
+    {
+        
+    }
+
+    public void CompleteTutorial(ETutorialType type)
     {
 
     }

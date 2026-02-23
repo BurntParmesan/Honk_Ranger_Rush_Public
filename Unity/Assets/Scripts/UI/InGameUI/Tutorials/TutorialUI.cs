@@ -39,13 +39,11 @@ public class TutorialUI : MonoBehaviour
     private Button closeTutorial;
 
     private TutorialScriptableObject currentScriptableObject;
+    private TutorialScriptableObject nextTutorial;
 
     private void Start()
     {
-        foreach (TutorialScriptableObject obj in TutorialManager.Instance.tutorialScriptableObjects)
-        {
-            obj.TutorialCompleted = false;
-        }
+
     }
 
     void OnEnable()
@@ -88,11 +86,11 @@ public class TutorialUI : MonoBehaviour
         }
 
         //todo change this to a different way to show turoials (not auto go, swap when the next one gets activated)
-        if (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
-        {
-            changingTutorial = true;
-            TutorialDisappear();
-        }
+        //if (TutorialManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
+        //{
+        //    changingTutorial = true;
+        //    TutorialDisappear();
+        //}
 
         SetControllerType();
     }

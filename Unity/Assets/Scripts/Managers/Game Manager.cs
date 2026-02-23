@@ -362,6 +362,7 @@ public class GameManager : MonoBehaviour, ISavable
                 SetGameState(EGameState.MainMenu);
                 loadLevelOnSceneLoaded = false;
                 playCameraAnimation = false;
+                inTutorial = true;
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
 
