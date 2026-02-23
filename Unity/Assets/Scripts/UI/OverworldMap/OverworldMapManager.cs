@@ -1,4 +1,5 @@
 using HonkSceneTools;
+using SavingInterfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using UnityEngine.UIElements;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
-public class OverworldMapManager : MonoBehaviour
+public class OverworldMapManager : MonoBehaviour, ISavable
 {
     [SerializeField] bool DEBUG_OPEN_MAP;
     public static OverworldMapManager Instance { get; private set; }
@@ -111,7 +112,7 @@ public class OverworldMapManager : MonoBehaviour
             HelperContainer.Q("Legend").RegisterCallback<MouseLeaveEvent>(evt => { HelperContainer.Q("Legend").style.visibility = Visibility.Hidden; });
         }
     }
-    void SetupMap()
+    public void SetupMap()
     {
         //pick background matching the current biome
         DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
@@ -418,7 +419,7 @@ public class OverworldMapManager : MonoBehaviour
         //ResetMap();
         GameManager.Instance.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
     }
-    public void ResetMap(bool displayTips = false)
+    public void ResetMapToDefault(bool displayTips = false)
     {
         DecorationContainer.Children().ToList().ForEach(biome => biome.style.display = DisplayStyle.None);
         //RESET PATHS
@@ -437,9 +438,8 @@ public class OverworldMapManager : MonoBehaviour
         MapNodesContainer.Query<VisualElement>()
             .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
             .ForEach(b => b.RemoveFromHierarchy());
-
-        SetupMap();
     }
+
     void RangerNodeMovement(VisualElement targetNode,int floorNumb, int pathNumb)
     {
         //find path segments between ranger and target node
@@ -532,15 +532,123 @@ public class OverworldMapManager : MonoBehaviour
         OverworldMapRootVE.AddToClassList("Inactive");
         OverworldMapRootVE.RemoveFromClassList("Active"); 
     }
+    void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<Button>());
+
+        floorDictionary[key].Add(value);
+    }
+    void AddFloorTmeplateList(Dictionary<int, List<TemplateContainer>> floorDictionary, int key, TemplateContainer value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<TemplateContainer>());
+
+        floorDictionary[key].Add(value);
+    }
+    void AddConnectedNodeList(Dictionary<Button, List<Button>> floorDictionary, Button key, Button value)
+    {
+        if (!floorDictionary.ContainsKey(key))
+            floorDictionary.Add(key, new List<Button>());
+
+        floorDictionary[key].Add(value);
+    }
+    TemplateContainer SwapToTemplateContainer(VisualTreeAsset visualTreeAsset, VisualElement placeHolderVE,bool style=true)
+    {
+        TemplateContainer templateContainer = visualTreeAsset.Instantiate();
+        templateContainer.style.position = Position.Absolute;
+        templateContainer.style.top = (style)? placeHolderVE.style.top : placeHolderVE.resolvedStyle.top;
+        templateContainer.style.left = (style) ? placeHolderVE.style.left : placeHolderVE.resolvedStyle.left;
+        templateContainer.style.width = Length.Percent(100);
+        templateContainer.style.height = Length.Percent(100);
+        templateContainer.pickingMode = PickingMode.Ignore;
+        return templateContainer;
+    }
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        if (DEBUG_OPEN_MAP)
+        {
+            Init();
+            ShowMap();
+        }
+    }
+    void OnDestroy()
+    {
+        if (Instance != null && Instance == this)
+        {
+            Instance = null;
+        }
+    }
+    public void SaveAllData()
+    {
+        //saving the entire level would be insane and not doable in the short time we have, so we're saving what the level should be and generating a new one. Players could abuse this to generate a favorable level but like, is it that big of a deal? -FT
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "CurrentNodeType", currentNodeType);
+
+        //TODO may need to loop all the MapNodesContainer nodes
+
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "MapNodesContainer", MapNodesContainer);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "MapPathContainer", MapPathContainer);
+
+        List<SavableNodeConnection> savableNodeConnections = new();
+        List<SavableNodeConnection2> savableNodeConnections2 = new();
+        foreach (var (nodeFrom,NodeToList) in connectedNodeList)
+        {
+            var b1 = nodeFrom;
+            foreach (var b2 in NodeToList)
+            {
+                savableNodeConnections2.Add(new SavableNodeConnection2() { FromID = b1, ToID = b2 });
+            }
+
+            
+        }
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savableNodeConnections2);
+
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "CurrentPlayerNode", playerLocation.node);
+        
+        List<Button> connectedPlayerNodeList = new();
+       
+        foreach (var connectedPlayerNode in playerLocation.connectedNodeList)
+        {
+            connectedPlayerNodeList.Add(connectedPlayerNode);
+        }
+        
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedPlayerNodeList", connectedPlayerNodeList);
+    }
     public void LoadAllData()
     {
         //TODO
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentNodeType", out ENodeType l_currentNodeType);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentNodeType", out ENodeType l_currentNodeType);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "MapNodesContainer", out VisualElement l_MapNodesContainer);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "MapPathContainer", out VisualElement l_MapPathContainer);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection2> l_savableNodeConnections);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentPlayerNode", out Button l_playerLocationNode);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedPlayerNodeList", out List<Button> l_connectedPlayerNodeList);
+
+        ResetMapToDefault();
+        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
+        currentNodeType = l_currentNodeType;
+        MapPathContainer = l_MapPathContainer;
+        MapNodesContainer = l_MapNodesContainer;
+
+        foreach (var savableNodeConnection in l_savableNodeConnections)
+        {
+            AddConnectedNodeList(connectedNodeList, savableNodeConnection.FromID, savableNodeConnection.ToID);
+        }
+
+        playerLocation.node = l_playerLocationNode;
+        playerLocation.connectedNodeList = l_connectedPlayerNodeList;
+
         //SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList", out List<SavableFloorNode> l_FloorNodesList);
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection> l_savableNodeConnections);
+
         //SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_biome);
         //Init(l_biome, true);
-        //currentNodeType = l_currentNodeType;
+
 
         //Dictionary<SavableFloorNode, Button> AllButtons = new();
         //foreach (SavableFloorNode node in l_FloorNodesList)
@@ -615,58 +723,27 @@ public class OverworldMapManager : MonoBehaviour
 
         //AfterLoadSave = true;
     }
-    void AddFloorNodeList(Dictionary<int, List<Button>> floorDictionary, int key, Button value)
+    private struct SavableFloorNode
     {
-        if (!floorDictionary.ContainsKey(key))
-            floorDictionary.Add(key, new List<Button>());
-
-        floorDictionary[key].Add(value);
+        public string ID;
+        public int floor;
+        public ENodeType type;
+        public bool closed;
     }
-    void AddFloorTmeplateList(Dictionary<int, List<TemplateContainer>> floorDictionary, int key, TemplateContainer value)
+    private struct SavableNodeConnection
     {
-        if (!floorDictionary.ContainsKey(key))
-            floorDictionary.Add(key, new List<TemplateContainer>());
-
-        floorDictionary[key].Add(value);
+        public string ToID;
+        public string FromID;
     }
-    void AddConnectedNodeList(Dictionary<Button, List<Button>> floorDictionary, Button key, Button value)
+    private struct SavableNodeType
     {
-        if (!floorDictionary.ContainsKey(key))
-            floorDictionary.Add(key, new List<Button>());
-
-        floorDictionary[key].Add(value);
+        public string NodeName;
+        public ENodeType NodeType;
     }
-    TemplateContainer SwapToTemplateContainer(VisualTreeAsset visualTreeAsset, VisualElement placeHolderVE,bool style=true)
+    private struct SavableNodeConnection2
     {
-        TemplateContainer templateContainer = visualTreeAsset.Instantiate();
-        templateContainer.style.position = Position.Absolute;
-        templateContainer.style.top = (style)? placeHolderVE.style.top : placeHolderVE.resolvedStyle.top;
-        templateContainer.style.left = (style) ? placeHolderVE.style.left : placeHolderVE.resolvedStyle.left;
-        templateContainer.style.width = Length.Percent(100);
-        templateContainer.style.height = Length.Percent(100);
-        templateContainer.pickingMode = PickingMode.Ignore;
-        return templateContainer;
-    }
-    void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        if (DEBUG_OPEN_MAP)
-        {
-            Init();
-            ShowMap();
-        }
-    }
-    void OnDestroy()
-    {
-        if (Instance != null && Instance == this)
-        {
-            Instance = null;
-        }
+        public Button ToID;
+        public Button FromID;
     }
 }
 //REF:
