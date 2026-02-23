@@ -25,15 +25,6 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "SlotB",
-                    "type": "Button",
-                    "id": "68865b68-17b7-4022-9f0e-2860ceb44273",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
                     "name": "Interact",
                     "type": "Button",
                     "id": "cd02056a-c2f8-4157-a784-53467368a765",
@@ -43,13 +34,22 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Ability",
+                    "name": "Dash",
                     "type": "Button",
                     "id": "fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "Shield",
+                    "type": "Button",
+                    "id": "5177f0d9-9d52-42c5-bb51-e369022cb91a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 },
                 {
                     "name": "ThrowItem",
@@ -122,6 +122,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "DEBUG_EDITOR_BUFF",
+                    "type": "Button",
+                    "id": "a1fd59c1-387b-4be3-9d10-8e1bde59546a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SwapSlot",
+                    "type": "Button",
+                    "id": "6c0f6e76-1d92-48f3-9b2a-471796fb27f6",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -215,28 +233,6 @@
                 },
                 {
                     "name": "",
-                    "id": "74003e12-f235-4398-bc78-60d645329132",
-                    "path": "<Mouse>/rightButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";KeyBoardMouse",
-                    "action": "SlotB",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "8914bf50-d326-4a41-ae85-0e8bfa4eae15",
-                    "path": "<Gamepad>/rightTrigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Controller",
-                    "action": "SlotB",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "e50f8437-c287-43bc-ab48-ffa131c0a7e4",
                     "path": "<Keyboard>/e",
                     "interactions": "",
@@ -260,11 +256,11 @@
                 {
                     "name": "",
                     "id": "99992014-52bf-4bbd-91ef-a7bda9bf2794",
-                    "path": "<Keyboard>/space",
+                    "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
-                    "action": "Ability",
+                    "action": "Dash",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -275,7 +271,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Controller",
-                    "action": "Ability",
+                    "action": "Dash",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -392,7 +388,7 @@
                 {
                     "name": "Modifier",
                     "id": "1dcc8862-16fa-4e19-9791-76627ba49c08",
-                    "path": "<Mouse>/middleButton",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": ";KeyBoardMouse",
@@ -446,6 +442,17 @@
                 },
                 {
                     "name": "",
+                    "id": "90294348-0ba9-4080-8f41-d0d54d540ca7",
+                    "path": "<Gamepad>/rightStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "CameraZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "6999bd96-203a-436f-b96c-7088f16d7adf",
                     "path": "<Keyboard>/1",
                     "interactions": "",
@@ -496,6 +503,83 @@
                     "processors": "",
                     "groups": ";Controller",
                     "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "34816688-e925-4a02-bada-8cf0d842df3d",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2416b61d-18dc-4a13-aff2-5f601265555a",
+                    "path": "<Gamepad>/leftStickPress",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "DEBUG_EDITOR_BUFF",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d1dc0546-3fa1-4542-b6ff-57e52c4dd831",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "Shield",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4bb23724-0583-42f8-b2ed-2998abdf027d",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "Shield",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "98cd2875-b62d-45ed-a7e9-7e8026d6e126",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "SwapSlot",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3f8a8aa4-aa08-4157-be97-54d8f3979f7b",
+                    "path": "<Gamepad>/dpad/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "SwapSlot",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "390880c3-42a6-4165-9352-951e6f2f4db4",
+                    "path": "<Gamepad>/dpad/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Controller",
+                    "action": "SwapSlot",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -1,4 +1,4 @@
-using NUnit.Framework;
+using SavingInterfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,8 +25,14 @@ using UnityEngine.Events;
 //
 // Ver 0.04: 28/11/2025: Felix Turgeon
 // -Removed Unneeded headers 
+//
+// Ver 0.05: 24/01/2026: Felix Turgeon
+// +Implemnented ISavable Interface
+//
+// Ver 0.06: 16/02/2026: Felix Turgeon
+// +added DifficultyDisplayTypeString
 
-public class DifficultyManager : MonoBehaviour
+public class DifficultyManager : MonoBehaviour, ISavable
 {
     public DifficultyDefinitionScriptableObject BaseDifficultyDefinition { get; private set; }
     protected DifficultyDefinition OverriddenDifficultyDefinition;
@@ -192,4 +198,44 @@ public class DifficultyManager : MonoBehaviour
         sourceName = "";
         return false;
     }
+
+    public void SaveAllData()
+    {
+        SaveManager.Instance.TrySaveData("SettingsData.DifficultyData", "BaseDifficultyDefinition", BaseDifficultyDefinition);
+        SaveManager.Instance.TrySaveData("SettingsData.DifficultyData", "OverriddenDifficultyDefinition", OverriddenDifficultyDefinition);
+        SaveManager.Instance.TrySaveData("SettingsData.DifficultyData", "OverriddenValues", OverriddenValues);
+    }
+
+    public void LoadAllData()
+    {
+        //we don't want to change difficulty stuff while we're in a game
+        if (GameManager.Instance.GameState == EGameState.MainMenu)
+        {
+            SaveManager.Instance.TryLoadData("SettingsData.DifficultyData", "BaseDifficultyDefinition", out DifficultyDefinitionScriptableObject l_BaseDifficultyDefinition);
+            if (l_BaseDifficultyDefinition != null)
+            {
+                BaseDifficultyDefinition = l_BaseDifficultyDefinition;
+            }
+            SaveManager.Instance.TryLoadData("SettingsData.DifficultyData", "OverriddenDifficultyDefinition", out OverriddenDifficultyDefinition);
+            SaveManager.Instance.TryLoadData("SettingsData.DifficultyData", "OverriddenValues", out OverriddenValues);
+        }
+    }
+}
+[Serializable]
+
+public enum EDifficultyDisplayType
+{
+    Default,
+    Frequency,
+    FrequencyInversed,
+    Length,
+    LengthInversed,
+    Quantity,
+    QuantityInversed
+}
+[Serializable]
+public struct DifficultyDisplayTypeString
+{
+    public EDifficultyDisplayType DisplayType;
+    public string DisplayString;
 }

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2067980689694272471}
   - component: {fileID: 6293550987835899260}
   - component: {fileID: 1600435836872680420}
+  - component: {fileID: 6206173945959256707}
   m_Layer: 0
   m_Name: TempAttack
   m_TagString: Untagged
@@ -47,7 +48,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09060f730b5086e4c8b37f68bcf869a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isLerp: 0
+  isDropped: 0
 --- !u!2083052967 &6293550987835899260
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -129,6 +130,19 @@ VFXRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+--- !u!114 &6206173945959256707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761899038188965253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 104c89ed388854d47b0ad2d85439de03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _InitDefinition: {fileID: 11400000, guid: 901b9ba22982e914d8038cfce9d2bd70, type: 2}
 --- !u!1 &7167569548623863736
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,7 +244,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 901b9ba22982e914d8038cfce9d2bd70, type: 2}
-  myAnimator: {fileID: 0}
 --- !u!65 &7010709468688279294
 BoxCollider:
   m_ObjectHideFlags: 0

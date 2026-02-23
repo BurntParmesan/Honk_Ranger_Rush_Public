@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using System.Collections;
+using Unity.VisualScripting;
 
 // File Created: 06/10/2025
 // Author: Aimee Shields
@@ -28,38 +29,87 @@ using System.Collections;
 // + Converted damageData and DamageData to DamageData { get; private set; }
 // - Removed damageData since it already comes from the origin weapon
 // + Added placeholder variable for destroyParticlePrefab
+//
+// Ver. 0.05: 16/01/2026: Michael Vogl
+// + Added Projectile Mode
+// + Added arcing projectiles
+//
+// Ver. 0.06: 23/01/2026: Michael Vogl
+// + Removed projectile modes and made everything affected by gravity
+// + Added hit particles
+//
+// Ver. 0.07: 26/01/2026: Michael Vogl
+// + Made hit particles conditional
+//
+// Ver. 0.08: 19/02/2026: Thomas Rozon
+// + Added null check for originWeapon.honkObject checking destroy condition
 
 public class RangedProjectile : MonoBehaviour
 {
     //                  Projectile Configuration                //
     [Header("Projectile Configuration")]
     public float projectileLifespan;
+    public float gravityAmount = -9.8f;
+    public GameObject hitParticle;
+
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
     //                      Runtime Variables                   //
     WeaponInstance originWeapon;
     float speedPerTick;
+    Vector3 myVelocity;
+
+    Vector3 previousPosition;
 
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
-    * -Destroy the projectile if it exceeds its range          */
-    public void Init(WeaponInstance weapon)
+    * -Destroy the projectile if it exceeds its range                               */
+    public void Init(WeaponInstance weapon, Vector3 velocity)
     {
         originWeapon = weapon;
         speedPerTick = originWeapon.myDefinition.projectileSpeed;
 
+        myVelocity = velocity;
+        previousPosition = transform.position;
+
         Destroy(this.gameObject, projectileLifespan);
+    }
+
+    public void Update()
+    {
+        //Rotate the projectile towards the direction vector
+        Vector3 headingDirection = (transform.position - previousPosition).normalized;
+        Quaternion headingChange = Quaternion.FromToRotation(transform.forward, headingDirection);
+        transform.localRotation = Quaternion.Lerp(transform.localRotation, transform.localRotation * headingChange, Time.deltaTime * 3);
+
+        if (originWeapon == null)
+        {
+            Debug.LogError("Origin weapon is null!");
+        }
+
+        if (originWeapon.weaponHolder == null)
+        {
+            Debug.LogError("Origin weaponholder is null!");
+            Debug.LogError(originWeapon.weaponHolder);
+        }
     }
 
     /* Update the projectile
      * -Move the projectile each frame, locked to deltaTime
-     * -Destroy the projectile if it exceeds its range          */
-    void Update()
+     * -Destroy the projectile if it exceeds its range                              */
+    void FixedUpdate()
     {
-        transform.Translate(Vector3.forward * Time.deltaTime * speedPerTick);
+        //Apply gravity and move the projectile in the direction in which it travels
+        myVelocity.y += gravityAmount;
+        transform.position += myVelocity * Time.fixedDeltaTime;
 
-        if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
-            DestroyProjectile();
+        if (originWeapon.honkObject != null)
+        {
+            if (Vector3.Distance(originWeapon.honkObject.transform.position, transform.position) > originWeapon.myDefinition.weaponRange.magnitude)
+                DestroyProjectile();
+        }
+
+        previousPosition = transform.position;
     }
 
     /* Utility function to destroy this projectile
@@ -79,10 +129,27 @@ public class RangedProjectile : MonoBehaviour
 
         if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))
         {
-            if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
-                return;
+            if (originWeapon.weaponHolder as PlayerInstance != null)
+            {
+                if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
+                    return;
 
-            hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+                hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+
+                if (hitParticle)
+                    Instantiate(hitParticle, transform.position, transform.rotation);
+            }
+
+            else if(originWeapon.weaponHolder as EnemyInstance != null)
+            {
+                if (hitEntity as EnemyObject || other.collider.CompareTag("Enemy"))
+                    return;
+
+                hitEntity.honkEntity.ReceiveAttack(originWeapon.DamageData);
+
+                if (hitParticle)
+                    Instantiate(hitParticle, transform.position, transform.rotation);
+            }
         }
 
         DestroyProjectile();

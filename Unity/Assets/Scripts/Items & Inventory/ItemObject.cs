@@ -8,9 +8,15 @@
 // Ver. 0.02: 23/10/2025: Michael Vogl
 // +Added myAnimator to support item animations
 //
-// Ver. 0.3: 27/10/2025: Michael Vogl
+// Ver. 0.03: 27/10/2025: Michael Vogl
 // +Fixed inheritance and access protection
 // +Fixed Init() call to use the proper _InitDefinition
+//
+// Ver. 0.04: 29/01/2026: Filipe Botelho
+// - removed Animator, placed AnimatorOverrideController in WeaponDefinition instead
+//
+// Ver. 0.05: 03/02/2026: Filipe Botelho
+// - removed Init call in Start()
 
 using InstanceTools;
 using NUnit.Framework;
@@ -23,8 +29,6 @@ using UnityEngine.VFX;
 
 public class ItemObject : HonkObject
 {
-    public Animator myAnimator;
-
     //Override base class stuff
     protected ItemInstance _honkEntity;
     public new ItemInstance honkEntity
@@ -38,7 +42,6 @@ public class ItemObject : HonkObject
     {
         honkEntity = newInstance;
         honkEntity.honkObject = this;
-
         if (GetComponent<VisualEffect>())
         {
             honkEntity.groundEffect = GetComponent<VisualEffect>();
@@ -49,7 +52,7 @@ public class ItemObject : HonkObject
     public override void Start()
     {
         //Initialize honk entity
-        Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
+        //Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
     }
 
     public override void Update()

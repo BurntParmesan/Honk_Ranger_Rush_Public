@@ -1,0 +1,250 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreenStyle.uss?fileID=7433441132597879392&amp;guid=19a74dc431a1aa342a779ff1f9f3bc49&amp;type=3#RewardScreenStyle" />
+    <ui:VisualElement name="RewardArea" picking-mode="Ignore" class="Inactive" style="display: flex; background-size: 100% 100%; align-items: auto; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Settings_Menu/texture_UI_Settings_Menu_Background.png?fileID=2800000&amp;guid=c300d254b91b3fc41b086447c88e9cb6&amp;type=3#texture_UI_Settings_Menu_Background&quot;); -unity-background-image-tint-color: rgb(172, 214, 171); flex-direction: column; translate: 0% 0%; width: 100%; height: 100%; visibility: visible;">
+        <ui:VisualElement name="BodyContainer" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Background.png?fileID=2800000&amp;guid=bdc74eca2413c954faafe109f67005a0&amp;type=3#texture_UI_Interact_Prompt_Background&quot;); -unity-background-image-tint-color: rgb(225, 214, 181); position: absolute; align-self: auto; bottom: auto; top: 80%; width: 95%; height: 86%; border-top-width: 5px; border-right-width: 5px; border-bottom-width: 5px; border-left-width: 5px; border-left-color: rgb(38, 67, 32); border-right-color: rgb(38, 67, 32); border-top-color: rgb(38, 67, 32); border-bottom-color: rgb(38, 67, 32); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; opacity: 1; translate: 2.5% -82%;">
+            <ui:Label name="BodyText" text="Tewsr" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 35px; white-space: normal; -unity-font-style: bold;" />
+            <ui:VisualElement name="Background" style="margin-left: 0; align-self: auto; padding-left: 0%; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Background.png?fileID=2800000&amp;guid=e4e1581561c58bc4abe73a315031d8ce&amp;type=3#texture_UI_Interact_Prompt_Title_Background&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 54%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(172, 214, 171); align-content: stretch; height: 100px; position: absolute; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; margin-top: 0; margin-right: 0; margin-bottom: 0; top: 7px; left: 0; translate: -23px -62px; flex-grow: 1;">
+                <ui:VisualElement name="Stitching" style="margin-left: 0; align-self: flex-start; align-items: stretch; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Stitching.png?fileID=2800000&amp;guid=0fdc6eb7b243c264498409c797b3153b&amp;type=3#texture_UI_Interact_Prompt_Title_Stitching&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 93%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 193; -unity-slice-top: 217; -unity-slice-left: 30; -unity-background-image-tint-color: rgb(221, 221, 170); align-content: stretch; height: 85%; position: relative; margin-top: 0; margin-right: 0; margin-bottom: 0; translate: 6px 0;">
+                    <ui:Label text="Reward" name="RewardText" style="color: rgb(233, 215, 171); -unity-font-style: bold; font-size: 31px; position: relative; align-self: flex-start; align-content: center; align-items: auto; margin-top: 0; margin-bottom: 0; margin-left: 30px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-right: 55px; right: auto; left: auto; translate: -7px -2px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="RewardContainer_0" data-source-type="InteractionUIController, Assembly-CSharp" focusable="true" style="flex-grow: initial; position: absolute; align-self: auto; align-content: auto; align-items: auto; flex-direction: row; flex-shrink: initial; flex-wrap: nowrap; width: 23%; left: 5%; justify-content: flex-start; transform-origin: left top; scale: 1 1; height: auto; top: 26%; flex-basis: auto;">
+                <ui:VisualElement name="BodyContainer_0" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Background.png?fileID=2800000&amp;guid=bdc74eca2413c954faafe109f67005a0&amp;type=3#texture_UI_Interact_Prompt_Background&quot;); -unity-background-image-tint-color: rgb(225, 214, 181); position: relative; align-self: auto; bottom: auto; top: 0%; height: auto; border-top-width: 5px; border-right-width: 5px; border-bottom-width: 5px; border-left-width: 5px; border-left-color: rgb(38, 67, 32); border-right-color: rgb(38, 67, 32); border-top-color: rgb(38, 67, 32); border-bottom-color: rgb(38, 67, 32); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; padding-top: 0; padding-right: 13px; padding-bottom: 13px; padding-left: 13px;">
+                    <ui:VisualElement name="BodyContent" style="padding-top: 19px; padding-right: 5px; padding-bottom: 5px; padding-left: 5px;">
+                        <ui:VisualElement name="DefaultPanel" style="flex-grow: 1; display: none;">
+                            <ui:Label text="This is a test message. hello!" name="BodyText" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; width: 275px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="bodyText" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="WeaponPanel" data-source-type="WeaponInstance, Assembly-CSharp" style="flex-grow: 1; display: flex; flex-wrap: nowrap; overflow: visible; flex-direction: column; visibility: visible;">
+                            <ui:Label name="Type" data-source-type="WeaponDefinition, Assembly-CSharp" text="weaponType" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 3px; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start; width: 100px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="weaponType" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
+                                <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                        <Bindings>
+                                            <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:VisualElement>
+                                    <ui:Label text="Rarity&#10;" name="Rarity" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 7px; padding-right: 0; padding-bottom: 3px; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start;">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="itemRarity" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="WeaponStatContainer" style="flex-grow: 1; flex-direction: row; justify-content: space-between; top: auto;">
+                                    <ui:VisualElement name="Definitions" style="flex-grow: 1; padding-left: 10px; padding-right: 3px;">
+                                        <ui:Label text="Damage" name="DamageDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Knockback" name="KnockbackDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Stagger" name="StaggerDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Cooldown" name="CooldownDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="Values" style="flex-grow: 1;">
+                                        <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Cooldown" data-source-type="WeaponDefinition, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="weaponCooldownTime" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:Label text="itemDescription" name="ItemDesc" style="white-space: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; text-overflow: clip; flex-shrink: 1; flex-wrap: wrap; width: 275px; -unity-font-style: italic; font-size: 16px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="itemDescription" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="TitleContainer" style="-unity-background-scale-mode: scale-to-fit; background-position-x: left 0; background-size: contain; position: absolute; right: auto; left: 0%; top: -40px; bottom: auto; height: 50px; align-items: flex-start; align-self: stretch; align-content: stretch; justify-content: center; flex-grow: 1; flex-shrink: 0; width: 120%;">
+                        <ui:VisualElement name="Background" style="margin-left: 0; align-self: auto; padding-left: 0%; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Background.png?fileID=2800000&amp;guid=e4e1581561c58bc4abe73a315031d8ce&amp;type=3#texture_UI_Interact_Prompt_Title_Background&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 100%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(172, 214, 171); align-content: stretch; height: 100%; position: absolute; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; margin-top: 0; margin-right: 0; margin-bottom: 0; left: -12px;">
+                            <ui:VisualElement name="Stitching" style="margin-left: 0; align-self: flex-start; align-items: stretch; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Stitching.png?fileID=2800000&amp;guid=0fdc6eb7b243c264498409c797b3153b&amp;type=3#texture_UI_Interact_Prompt_Title_Stitching&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 95%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 193; -unity-slice-top: 217; -unity-slice-left: 30; -unity-background-image-tint-color: rgb(221, 221, 170); align-content: stretch; height: 85%; position: relative; margin-top: 0; margin-right: 0; margin-bottom: 0;" />
+                        </ui:VisualElement>
+                        <ui:Label text="entityName" name="TitleText" parse-escape-sequences="true" double-click-selects-word="false" selectable="false" style="color: rgb(233, 215, 171); -unity-font-style: bold; font-size: 32px; position: relative; align-self: flex-start; align-content: flex-end; align-items: auto; margin-top: 0; margin-bottom: 0; margin-left: 30px; padding-top: 4px; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-right: 55px; right: auto; left: auto; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-text-align: middle-left;">
+                            <Bindings>
+                                <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="entityName" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                            </Bindings>
+                        </ui:Label>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="RewardContainer_1" data-source-type="InteractionUIController, Assembly-CSharp" focusable="true" style="flex-grow: initial; position: absolute; align-self: auto; align-content: auto; align-items: auto; flex-direction: row; flex-shrink: initial; flex-wrap: nowrap; width: 23%; left: 39%; justify-content: flex-start; transform-origin: left top; scale: 1 1; height: auto; top: 26%; flex-basis: auto;">
+                <ui:VisualElement name="BodyContainer_1" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Background.png?fileID=2800000&amp;guid=bdc74eca2413c954faafe109f67005a0&amp;type=3#texture_UI_Interact_Prompt_Background&quot;); -unity-background-image-tint-color: rgb(225, 214, 181); position: relative; align-self: auto; bottom: auto; top: 0%; height: auto; border-top-width: 5px; border-right-width: 5px; border-bottom-width: 5px; border-left-width: 5px; border-left-color: rgb(38, 67, 32); border-right-color: rgb(38, 67, 32); border-top-color: rgb(38, 67, 32); border-bottom-color: rgb(38, 67, 32); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; padding-top: 0; padding-right: 13px; padding-bottom: 13px; padding-left: 13px;">
+                    <ui:VisualElement name="BodyContent" style="padding-top: 19px; padding-right: 5px; padding-bottom: 5px; padding-left: 5px;">
+                        <ui:VisualElement name="DefaultPanel" style="flex-grow: 1; display: none;">
+                            <ui:Label text="This is a test message. hello!" name="BodyText" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; width: 275px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="bodyText" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="WeaponPanel" data-source-type="WeaponInstance, Assembly-CSharp" style="flex-grow: 1; display: flex; flex-wrap: nowrap; overflow: visible; flex-direction: column; visibility: visible;">
+                            <ui:Label name="Type" data-source-type="WeaponDefinition, Assembly-CSharp" text="Type" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 3px; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start; width: 100px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="weaponType" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
+                                <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                        <Bindings>
+                                            <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:VisualElement>
+                                    <ui:Label text="Rarity&#10;" name="Rarity" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 7px; padding-right: 0; padding-bottom: 3px; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start;">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="itemRarity" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="WeaponStatContainer" style="flex-grow: 1; flex-direction: row; justify-content: space-between; top: auto;">
+                                    <ui:VisualElement name="Definitions" style="flex-grow: 1; padding-left: 10px; padding-right: 3px;">
+                                        <ui:Label text="Damage" name="DamageDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Knockback" name="KnockbackDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Stagger" name="StaggerDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Cooldown" name="CooldownDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="Values" style="flex-grow: 1;">
+                                        <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Cooldown" data-source-type="WeaponDefinition, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="weaponCooldownTime" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:Label text="itemDescription" name="ItemDesc" style="white-space: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; text-overflow: clip; flex-shrink: 1; flex-wrap: wrap; width: 275px; -unity-font-style: italic; font-size: 16px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="itemDescription" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="TitleContainer" style="-unity-background-scale-mode: scale-to-fit; background-position-x: left 0; background-size: contain; position: absolute; right: auto; left: 0%; top: -40px; bottom: auto; height: 50px; align-items: flex-start; align-self: stretch; align-content: stretch; justify-content: center; flex-grow: 1; flex-shrink: 0; width: 120%;">
+                        <ui:VisualElement name="Background" style="margin-left: 0; align-self: auto; padding-left: 0%; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Background.png?fileID=2800000&amp;guid=e4e1581561c58bc4abe73a315031d8ce&amp;type=3#texture_UI_Interact_Prompt_Title_Background&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 100%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(172, 214, 171); align-content: stretch; height: 100%; position: absolute; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; margin-top: 0; margin-right: 0; margin-bottom: 0; left: -12px;">
+                            <ui:VisualElement name="Stitching" style="margin-left: 0; align-self: flex-start; align-items: stretch; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Stitching.png?fileID=2800000&amp;guid=0fdc6eb7b243c264498409c797b3153b&amp;type=3#texture_UI_Interact_Prompt_Title_Stitching&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 95%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 193; -unity-slice-top: 217; -unity-slice-left: 30; -unity-background-image-tint-color: rgb(221, 221, 170); align-content: stretch; height: 85%; position: relative; margin-top: 0; margin-right: 0; margin-bottom: 0;" />
+                        </ui:VisualElement>
+                        <ui:Label text="entityName" name="TitleText" parse-escape-sequences="true" double-click-selects-word="false" selectable="false" style="color: rgb(233, 215, 171); -unity-font-style: bold; font-size: 32px; position: relative; align-self: flex-start; align-content: flex-end; align-items: auto; margin-top: 0; margin-bottom: 0; margin-left: 30px; padding-top: 4px; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-right: 55px; right: auto; left: auto; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-text-align: middle-left;">
+                            <Bindings>
+                                <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="entityName" />
+                            </Bindings>
+                        </ui:Label>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="RewardContainer_2" data-source-type="InteractionUIController, Assembly-CSharp" focusable="true" style="flex-grow: initial; position: absolute; align-self: auto; align-content: auto; align-items: auto; flex-direction: row; flex-shrink: initial; flex-wrap: nowrap; width: 23%; left: 73%; justify-content: flex-start; transform-origin: left top; scale: 1 1; height: auto; top: 26%; flex-basis: auto;">
+                <ui:VisualElement name="BodyContainer_2" style="background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Background.png?fileID=2800000&amp;guid=bdc74eca2413c954faafe109f67005a0&amp;type=3#texture_UI_Interact_Prompt_Background&quot;); -unity-background-image-tint-color: rgb(225, 214, 181); position: relative; align-self: auto; bottom: auto; top: 0%; height: auto; border-top-width: 5px; border-right-width: 5px; border-bottom-width: 5px; border-left-width: 5px; border-left-color: rgb(38, 67, 32); border-right-color: rgb(38, 67, 32); border-top-color: rgb(38, 67, 32); border-bottom-color: rgb(38, 67, 32); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; padding-top: 0; padding-right: 13px; padding-bottom: 13px; padding-left: 13px;">
+                    <ui:VisualElement name="BodyContent" style="padding-top: 19px; padding-right: 5px; padding-bottom: 5px; padding-left: 5px;">
+                        <ui:VisualElement name="DefaultPanel" style="flex-grow: 1; display: none;">
+                            <ui:Label text="This is a test message. hello!" name="BodyText" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; width: 275px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="bodyText" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="WeaponPanel" data-source-type="WeaponInstance, Assembly-CSharp" style="flex-grow: 1; display: flex; flex-wrap: nowrap; overflow: visible; flex-direction: column; visibility: visible;">
+                            <ui:Label name="Type" data-source-type="WeaponDefinition, Assembly-CSharp" text="Type" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 3px; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start; width: 100px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="weaponType" binding-mode="ToTarget" />
+                                </Bindings>
+                            </ui:Label>
+                            <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
+                                <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                        <Bindings>
+                                            <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:VisualElement>
+                                    <ui:Label text="Rarity&#10;" name="Rarity" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 7px; padding-right: 0; padding-bottom: 3px; padding-left: 0; -unity-text-align: upper-center; align-self: flex-start;">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="itemRarity" binding-mode="ToTarget" />
+                                        </Bindings>
+                                    </ui:Label>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="WeaponStatContainer" style="flex-grow: 1; flex-direction: row; justify-content: space-between; top: auto;">
+                                    <ui:VisualElement name="Definitions" style="flex-grow: 1; padding-left: 10px; padding-right: 3px;">
+                                        <ui:Label text="Damage" name="DamageDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Knockback" name="KnockbackDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Stagger" name="StaggerDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                        <ui:Label text="Cooldown" name="CooldownDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="Values" style="flex-grow: 1;">
+                                        <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:Label text="99" name="Cooldown" data-source-type="WeaponDefinition, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="weaponCooldownTime" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:Label text="itemDescription" name="ItemDesc" style="white-space: normal; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; text-overflow: clip; flex-shrink: 1; flex-wrap: wrap; width: 275px; -unity-font-style: italic; font-size: 16px;">
+                                <Bindings>
+                                    <ui:DataBinding property="text" data-source-path="itemDescription" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                </Bindings>
+                            </ui:Label>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="TitleContainer" style="-unity-background-scale-mode: scale-to-fit; background-position-x: left 0; background-size: contain; position: absolute; right: auto; left: 0%; top: -40px; bottom: auto; height: 50px; align-items: flex-start; align-self: stretch; align-content: stretch; justify-content: center; flex-grow: 1; flex-shrink: 0; width: 120%;">
+                        <ui:VisualElement name="Background" style="margin-left: 0; align-self: auto; padding-left: 0%; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Background.png?fileID=2800000&amp;guid=e4e1581561c58bc4abe73a315031d8ce&amp;type=3#texture_UI_Interact_Prompt_Title_Background&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 100%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 243; -unity-slice-top: 217; -unity-slice-left: 10; -unity-background-image-tint-color: rgb(172, 214, 171); align-content: stretch; height: 100%; position: absolute; padding-top: 0%; padding-right: 0%; padding-bottom: 0%; margin-top: 0; margin-right: 0; margin-bottom: 0; left: -12px;">
+                            <ui:VisualElement name="Stitching" style="margin-left: 0; align-self: flex-start; align-items: stretch; justify-content: center; background-image: url(&quot;project://database/Assets/Textures/UI/HUD/texture_UI_Interact_Prompt/texture_UI_Interact_Prompt_Title_Stitching.png?fileID=2800000&amp;guid=0fdc6eb7b243c264498409c797b3153b&amp;type=3#texture_UI_Interact_Prompt_Title_Stitching&quot;); -unity-background-scale-mode: scale-to-fit; background-position-x: right 0; width: 95%; -unity-slice-type: tiled; background-position-y: top 0; background-repeat: repeat no-repeat; -unity-slice-right: 193; -unity-slice-top: 217; -unity-slice-left: 30; -unity-background-image-tint-color: rgb(221, 221, 170); align-content: stretch; height: 85%; position: relative; margin-top: 0; margin-right: 0; margin-bottom: 0;" />
+                        </ui:VisualElement>
+                        <ui:Label text="entityName" name="TitleText" parse-escape-sequences="true" double-click-selects-word="false" selectable="false" style="color: rgb(233, 215, 171); -unity-font-style: bold; font-size: 32px; position: relative; align-self: flex-start; align-content: flex-end; align-items: auto; margin-top: 0; margin-bottom: 0; margin-left: 30px; padding-top: 4px; padding-right: 0; padding-bottom: 0; padding-left: 0; margin-right: 55px; right: auto; left: auto; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-text-align: middle-left;">
+                            <Bindings>
+                                <ui:DataBinding property="text" binding-mode="ToTarget" data-source-path="entityName" />
+                            </Bindings>
+                        </ui:Label>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

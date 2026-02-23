@@ -13,15 +13,27 @@
 
 // Ver. 0.0.4: 08/11/2025: Felix Turgeon
 // + Made default stats not nullable
+
+// Ver 0.0.5: 20/01/2026: Felix Turegeon
+// +Made class serializable
+
+// Ver  0.0.6: 21/01/2026: Felix Turgeon
+// +Added JSON converter attribute
+
+// Ver  0.0.6: 22/01/2026: Felix Turgeon
+// +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
+// +Made class inherit from IdentifiableScriptableObject so that all definitions have an ID
 #nullable enable
+using Newtonsoft.Json;
 using StatList;
 using UnityEngine;
-
 [CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
-public class HonkDefinition : ScriptableObject
+[JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
+public class HonkDefinition : IdentifiableScriptableObject
 {
     public string entityName;
     public Sprite? icon;
     public GameObject? prefab;
     public EntityStats defaultStats;
+   
 }

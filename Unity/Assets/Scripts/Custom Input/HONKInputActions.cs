@@ -111,15 +111,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""SlotB"",
-                    ""type"": ""Button"",
-                    ""id"": ""68865b68-17b7-4022-9f0e-2860ceb44273"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": true
-                },
-                {
                     ""name"": ""Interact"",
                     ""type"": ""Button"",
                     ""id"": ""cd02056a-c2f8-4157-a784-53467368a765"",
@@ -129,13 +120,22 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
-                    ""name"": ""Ability"",
+                    ""name"": ""Dash"",
                     ""type"": ""Button"",
                     ""id"": ""fe5fe6c4-7db0-4a07-8a86-3bc0019fcc18"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Shield"",
+                    ""type"": ""Button"",
+                    ""id"": ""5177f0d9-9d52-42c5-bb51-e369022cb91a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 },
                 {
                     ""name"": ""ThrowItem"",
@@ -208,6 +208,24 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""DEBUG_EDITOR_BUFF"",
+                    ""type"": ""Button"",
+                    ""id"": ""a1fd59c1-387b-4be3-9d10-8e1bde59546a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SwapSlot"",
+                    ""type"": ""Button"",
+                    ""id"": ""6c0f6e76-1d92-48f3-9b2a-471796fb27f6"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -301,28 +319,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
-                    ""id"": ""74003e12-f235-4398-bc78-60d645329132"",
-                    ""path"": ""<Mouse>/rightButton"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";KeyBoardMouse"",
-                    ""action"": ""SlotB"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""8914bf50-d326-4a41-ae85-0e8bfa4eae15"",
-                    ""path"": ""<Gamepad>/rightTrigger"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Controller"",
-                    ""action"": ""SlotB"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
                     ""id"": ""e50f8437-c287-43bc-ab48-ffa131c0a7e4"",
                     ""path"": ""<Keyboard>/e"",
                     ""interactions"": """",
@@ -346,11 +342,11 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""99992014-52bf-4bbd-91ef-a7bda9bf2794"",
-                    ""path"": ""<Keyboard>/space"",
+                    ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
-                    ""action"": ""Ability"",
+                    ""action"": ""Dash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -361,7 +357,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Controller"",
-                    ""action"": ""Ability"",
+                    ""action"": ""Dash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -478,7 +474,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": ""Modifier"",
                     ""id"": ""1dcc8862-16fa-4e19-9791-76627ba49c08"",
-                    ""path"": ""<Mouse>/middleButton"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";KeyBoardMouse"",
@@ -529,6 +525,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""CameraZoom"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""90294348-0ba9-4080-8f41-d0d54d540ca7"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""CameraZoom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
@@ -584,6 +591,83 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""Aim"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""34816688-e925-4a02-bada-8cf0d842df3d"",
+                    ""path"": ""<Keyboard>/g"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""DEBUG_EDITOR_BUFF"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2416b61d-18dc-4a13-aff2-5f601265555a"",
+                    ""path"": ""<Gamepad>/leftStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""DEBUG_EDITOR_BUFF"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d1dc0546-3fa1-4542-b6ff-57e52c4dd831"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""Shield"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4bb23724-0583-42f8-b2ed-2998abdf027d"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""Shield"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""98cd2875-b62d-45ed-a7e9-7e8026d6e126"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f8a8aa4-aa08-4157-be97-54d8f3979f7b"",
+                    ""path"": ""<Gamepad>/dpad/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""390880c3-42a6-4165-9352-951e6f2f4db4"",
+                    ""path"": ""<Gamepad>/dpad/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -622,9 +706,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls = asset.FindActionMap("PlayerControls", throwIfNotFound: true);
         m_PlayerControls_Movement = m_PlayerControls.FindAction("Movement", throwIfNotFound: true);
         m_PlayerControls_SlotA = m_PlayerControls.FindAction("SlotA", throwIfNotFound: true);
-        m_PlayerControls_SlotB = m_PlayerControls.FindAction("SlotB", throwIfNotFound: true);
         m_PlayerControls_Interact = m_PlayerControls.FindAction("Interact", throwIfNotFound: true);
-        m_PlayerControls_Ability = m_PlayerControls.FindAction("Ability", throwIfNotFound: true);
+        m_PlayerControls_Dash = m_PlayerControls.FindAction("Dash", throwIfNotFound: true);
+        m_PlayerControls_Shield = m_PlayerControls.FindAction("Shield", throwIfNotFound: true);
         m_PlayerControls_ThrowItem = m_PlayerControls.FindAction("ThrowItem", throwIfNotFound: true);
         m_PlayerControls_OpenInventory = m_PlayerControls.FindAction("OpenInventory", throwIfNotFound: true);
         m_PlayerControls_OpenMenu = m_PlayerControls.FindAction("OpenMenu", throwIfNotFound: true);
@@ -633,6 +717,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_UseHealthConsumable = m_PlayerControls.FindAction("UseHealthConsumable", throwIfNotFound: true);
         m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
         m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
+        m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
+        m_PlayerControls_SwapSlot = m_PlayerControls.FindAction("SwapSlot", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -715,9 +801,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private List<IPlayerControlsActions> m_PlayerControlsActionsCallbackInterfaces = new List<IPlayerControlsActions>();
     private readonly InputAction m_PlayerControls_Movement;
     private readonly InputAction m_PlayerControls_SlotA;
-    private readonly InputAction m_PlayerControls_SlotB;
     private readonly InputAction m_PlayerControls_Interact;
-    private readonly InputAction m_PlayerControls_Ability;
+    private readonly InputAction m_PlayerControls_Dash;
+    private readonly InputAction m_PlayerControls_Shield;
     private readonly InputAction m_PlayerControls_ThrowItem;
     private readonly InputAction m_PlayerControls_OpenInventory;
     private readonly InputAction m_PlayerControls_OpenMenu;
@@ -726,6 +812,8 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_UseHealthConsumable;
     private readonly InputAction m_PlayerControls_UseStaminaConsumable;
     private readonly InputAction m_PlayerControls_Aim;
+    private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
+    private readonly InputAction m_PlayerControls_SwapSlot;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -746,17 +834,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @SlotA => m_Wrapper.m_PlayerControls_SlotA;
         /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/SlotB".
-        /// </summary>
-        public InputAction @SlotB => m_Wrapper.m_PlayerControls_SlotB;
-        /// <summary>
         /// Provides access to the underlying input action "PlayerControls/Interact".
         /// </summary>
         public InputAction @Interact => m_Wrapper.m_PlayerControls_Interact;
         /// <summary>
-        /// Provides access to the underlying input action "PlayerControls/Ability".
+        /// Provides access to the underlying input action "PlayerControls/Dash".
         /// </summary>
-        public InputAction @Ability => m_Wrapper.m_PlayerControls_Ability;
+        public InputAction @Dash => m_Wrapper.m_PlayerControls_Dash;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/Shield".
+        /// </summary>
+        public InputAction @Shield => m_Wrapper.m_PlayerControls_Shield;
         /// <summary>
         /// Provides access to the underlying input action "PlayerControls/ThrowItem".
         /// </summary>
@@ -790,6 +878,14 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Aim => m_Wrapper.m_PlayerControls_Aim;
         /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/DEBUG_EDITOR_BUFF".
+        /// </summary>
+        public InputAction @DEBUG_EDITOR_BUFF => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_BUFF;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/SwapSlot".
+        /// </summary>
+        public InputAction @SwapSlot => m_Wrapper.m_PlayerControls_SwapSlot;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_PlayerControls; }
@@ -821,15 +917,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SlotA.started += instance.OnSlotA;
             @SlotA.performed += instance.OnSlotA;
             @SlotA.canceled += instance.OnSlotA;
-            @SlotB.started += instance.OnSlotB;
-            @SlotB.performed += instance.OnSlotB;
-            @SlotB.canceled += instance.OnSlotB;
             @Interact.started += instance.OnInteract;
             @Interact.performed += instance.OnInteract;
             @Interact.canceled += instance.OnInteract;
-            @Ability.started += instance.OnAbility;
-            @Ability.performed += instance.OnAbility;
-            @Ability.canceled += instance.OnAbility;
+            @Dash.started += instance.OnDash;
+            @Dash.performed += instance.OnDash;
+            @Dash.canceled += instance.OnDash;
+            @Shield.started += instance.OnShield;
+            @Shield.performed += instance.OnShield;
+            @Shield.canceled += instance.OnShield;
             @ThrowItem.started += instance.OnThrowItem;
             @ThrowItem.performed += instance.OnThrowItem;
             @ThrowItem.canceled += instance.OnThrowItem;
@@ -854,6 +950,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Aim.started += instance.OnAim;
             @Aim.performed += instance.OnAim;
             @Aim.canceled += instance.OnAim;
+            @DEBUG_EDITOR_BUFF.started += instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.performed += instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.canceled += instance.OnDEBUG_EDITOR_BUFF;
+            @SwapSlot.started += instance.OnSwapSlot;
+            @SwapSlot.performed += instance.OnSwapSlot;
+            @SwapSlot.canceled += instance.OnSwapSlot;
         }
 
         /// <summary>
@@ -871,15 +973,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SlotA.started -= instance.OnSlotA;
             @SlotA.performed -= instance.OnSlotA;
             @SlotA.canceled -= instance.OnSlotA;
-            @SlotB.started -= instance.OnSlotB;
-            @SlotB.performed -= instance.OnSlotB;
-            @SlotB.canceled -= instance.OnSlotB;
             @Interact.started -= instance.OnInteract;
             @Interact.performed -= instance.OnInteract;
             @Interact.canceled -= instance.OnInteract;
-            @Ability.started -= instance.OnAbility;
-            @Ability.performed -= instance.OnAbility;
-            @Ability.canceled -= instance.OnAbility;
+            @Dash.started -= instance.OnDash;
+            @Dash.performed -= instance.OnDash;
+            @Dash.canceled -= instance.OnDash;
+            @Shield.started -= instance.OnShield;
+            @Shield.performed -= instance.OnShield;
+            @Shield.canceled -= instance.OnShield;
             @ThrowItem.started -= instance.OnThrowItem;
             @ThrowItem.performed -= instance.OnThrowItem;
             @ThrowItem.canceled -= instance.OnThrowItem;
@@ -904,6 +1006,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @Aim.started -= instance.OnAim;
             @Aim.performed -= instance.OnAim;
             @Aim.canceled -= instance.OnAim;
+            @DEBUG_EDITOR_BUFF.started -= instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.performed -= instance.OnDEBUG_EDITOR_BUFF;
+            @DEBUG_EDITOR_BUFF.canceled -= instance.OnDEBUG_EDITOR_BUFF;
+            @SwapSlot.started -= instance.OnSwapSlot;
+            @SwapSlot.performed -= instance.OnSwapSlot;
+            @SwapSlot.canceled -= instance.OnSwapSlot;
         }
 
         /// <summary>
@@ -985,13 +1093,6 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSlotA(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "SlotB" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSlotB(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -999,12 +1100,19 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInteract(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Ability" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Dash" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnAbility(InputAction.CallbackContext context);
+        void OnDash(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Shield" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnShield(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "ThrowItem" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
@@ -1061,5 +1169,19 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnAim(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DEBUG_EDITOR_BUFF" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "SwapSlot" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSwapSlot(InputAction.CallbackContext context);
     }
 }

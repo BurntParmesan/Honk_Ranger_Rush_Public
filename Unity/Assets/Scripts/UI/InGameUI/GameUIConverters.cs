@@ -21,6 +21,12 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.05: 28/11/2025: Felix Turgeon
 // +Added converters for text in status bar
+//
+// Ver. 0.06: 27/01/2026: Felix Turgeon
+// +Added converter for bool to displaystyle
+//
+// Ver. 0.07: 15/02/2026: Felix Turgeon
+// +Added converter forxp to percentage
 public class GameUIConverters
 {
 #if UNITY_EDITOR
@@ -52,6 +58,16 @@ public class GameUIConverters
         });
 
         ConverterGroups.RegisterConverterGroup(StaminaGroup);
+
+        var xpGroup = new ConverterGroup("ConvertToxpPCT");
+
+        // Add converters to the converter group
+        xpGroup.AddConverter((ref PlayerInstance input) =>
+        {
+            return (StyleLength)(Length.Percent(((float)input.entityStats.experiencePoints / (float)input.entityStats.experiencePointsMax) * 100.0f));
+        });
+
+        ConverterGroups.RegisterConverterGroup(xpGroup);
 
         var ConvertHealthToStringGroup = new ConverterGroup("ConvertHealthToString");
 
@@ -124,5 +140,14 @@ public class GameUIConverters
         });
 
         ConverterGroups.RegisterConverterGroup(InventorySlotDescOrDefaultValue);
+
+        var BoolToDisplayConverter = new ConverterGroup("BoolToDisplayConverter");
+
+        BoolToDisplayConverter.AddConverter((ref bool input) =>
+        {
+            return (StyleEnum<DisplayStyle>)(input ? DisplayStyle.Flex : DisplayStyle.None);
+        });
+
+        ConverterGroups.RegisterConverterGroup(BoolToDisplayConverter);
     }
 }

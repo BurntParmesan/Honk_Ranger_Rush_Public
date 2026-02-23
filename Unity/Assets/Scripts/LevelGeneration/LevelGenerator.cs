@@ -1,5 +1,7 @@
+using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
 // File created: 12/09/2025
@@ -189,6 +191,18 @@ using UnityEngine.Splines;
 // Ver. 0.43: 30/11/2025: Samuel Hogan
 // + Fixed a bug where an East side was being set when a West side should have been set
 
+// Ver. 0.44: 16/01/2026: Samuel Hogan
+// + Increased the area in which an Entrance or Exit Tile can be present that will prevent a room from generating
+//
+// Ver. 1.0.1: 23/01/2026: Samuel Hogan
+// + Implemented simple safety check for if m_minBranchCount is less than or equal to 0, sets it to 1 if so
+// + Implemented simple safety check for if m_maxBranchCound is less than m_minBranchCount, sets max to be equal to min if so
+//
+// Ver. 1.0.2: 23/01/2026: Samuel Hogan
+// + Added CheckParameters() method to streamline variable safety checking
+//
+// Ver. 1.1.1: 23/01/2026: Samuel Hogan
+// + Levels should now always generate with at least one branch as long as allowBranchlessLevels is set to false
 
 public struct SBranch
 {
@@ -282,6 +296,8 @@ public class LevelGenerator : MonoBehaviour
     public bool DebugLogCacheAttempts = false;
     public bool DebugLogRoomGen = false;
 
+    public bool allowBranchlessLevels = false;
+
     bool isGenerated = false;
 
     public void Init(ENodeType nodeType, EBiome biome)
@@ -356,6 +372,12 @@ public class LevelGenerator : MonoBehaviour
             enemyManager.SpawnEnemies(currentLevelType, currentBiome);
         }
     }
+
+    public void GenerateTasks()
+    {
+        // TODO taskList.GenerateTasks(currentLevelType, currentBiome);
+    }
+
     public void AdjustParametersByDifficulty()
     {
         ////Debug.Log("Level Parameters would be adjusted based on dynamic difficulty level");
@@ -394,17 +416,10 @@ public class LevelGenerator : MonoBehaviour
 
     public int GenerateNormalCombatLevel(/*int length, int turnCount*/)
     {
-        // check that parameters are safe
 
-        if (m_minTileCount > m_maxTileCount ||          // make sure min and max are in the right order
-            m_minTileCount <= 1 ||                      // make sure minimum length is at least 2
-            m_minTurnCount > m_maxTurnCount ||          // make sure min and max are in the right order
-            m_maxTurnCount > m_maxTileCount ||      // make sure there cannot be more turns than there are tiles
-            m_minBranchCount > m_maxBranchCount ||      // make sure min and max are in the right oreder
-            m_maxBranchCount > m_minTileCount * 2 ||    // make sure there are not more branches than there are tiles TODO: solve for turn consideration
-            m_minBranchDepth > m_maxBranchDepth ||      // make sure min and max are in the right order
-            m_maxBranchDepth > m_minTileCount / 2 ||      // would result in a level being too wide compared to length
-            m_minBranchLength > m_maxBranchLength)      // make sure that branch length min and max are in the correct order
+
+        bool paramsAreSafe = CheckParameters(true);
+        if (paramsAreSafe == false)
         {
             return 1;
         }
@@ -509,11 +524,7 @@ public class LevelGenerator : MonoBehaviour
 
 
 
-        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North))
-        {
-
-        }
-        else
+        if (CacheCriticalPath(ref level, ref criticalPath, ETileJointDirection.North) == false)
         {
             return 5;
         }
@@ -523,7 +534,6 @@ public class LevelGenerator : MonoBehaviour
         // generate branches
 
         ShuffleBranchBoolDeck(ref criticalPath, m_numberOfBranches, m_numberOfTiles * 2 - m_numberOfBranches, false);
-
 
         for (int i = 0; i < criticalPath.branchPositions.Count; i++)
         {
@@ -558,6 +568,7 @@ public class LevelGenerator : MonoBehaviour
                 if (CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1))
                 {
                     branches.Add(newBranch);
+                    //atLeastOneBranch = true;
                 }
                 else
                 {
@@ -567,7 +578,13 @@ public class LevelGenerator : MonoBehaviour
             }
         }
 
+        int branchCount = branches.Count;
 
+
+        if (branchCount <= 1 && allowBranchlessLevels == false) // if there are no branches generated and at least one must generate, force one to be generated
+        {
+            ForceGenerateBranch(ref level, ref criticalPath, ref branches);
+        }
 
         List<bool> midLevelRooms = new List<bool>();
 
@@ -1243,7 +1260,7 @@ public class LevelGenerator : MonoBehaviour
 
         //list used to tell CreateRoom where the room should have an opening
         Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
-        Vector2 onening = (currentBiome == EBiome.StJohn)? new Vector2(1, 0):new Vector2(2, 0);
+        Vector2 onening = (currentBiome == EBiome.StJohn) ? new Vector2(1, 0) : new Vector2(2, 0);
         TileSelector.UpdateOpeningList(ref openingsList, onening, ETileBoundaryCardinal.South);
         //create room
         STileGeneratorOptions generatorOptions = new STileGeneratorOptions();
@@ -1591,14 +1608,14 @@ public class LevelGenerator : MonoBehaviour
         Vector2Int roomTopRight = new Vector2Int(startTilePos.x + right, startTilePos.y + up);
 
 
-        if (entranceTilePos.x >= roomBottomLeft.x && entranceTilePos.x <= roomTopRight.x && entranceTilePos.y >= roomBottomLeft.y && entranceTilePos.y <= roomTopRight.y)
+        if (entranceTilePos.x >= roomBottomLeft.x - 1 && entranceTilePos.x <= roomTopRight.x + 1 && entranceTilePos.y >= roomBottomLeft.y - 1 && entranceTilePos.y <= roomTopRight.y + 1)
         {
-            // entrance tile is within the bounds of the room
+            // entrance tile is within or adjacent to the bounds of the room
             return 4; // return error 4 for now
         }
-        if (exitTilePos.x >= roomBottomLeft.x && exitTilePos.x <= roomTopRight.x && exitTilePos.y >= roomBottomLeft.y && exitTilePos.y <= roomTopRight.y)
+        if (exitTilePos.x >= roomBottomLeft.x - 1 && exitTilePos.x <= roomTopRight.x + 1 && exitTilePos.y >= roomBottomLeft.y - 1 && exitTilePos.y <= roomTopRight.y + 1)
         {
-            // exit tile is within the bounds of the room
+            // exit tile is within or adjacent to the bounds of the room
             return 5; // return error 5 for now
         }
 
@@ -1915,8 +1932,6 @@ public class LevelGenerator : MonoBehaviour
             }
         }
         return -1;
-        List<SBranch> temp = new List<SBranch>();
-        GetIndexOfTile(ref temp, 1, 2);
     }
 
     Vector2Int GetIndexOfTile(ref List<SBranch> branches, int x, int y)
@@ -1979,4 +1994,288 @@ public class LevelGenerator : MonoBehaviour
             }
         }
     }
+
+    bool CheckParameters(bool fix = false)
+    {
+        // check that parameters are safe
+
+        //if (m_minTileCount > m_maxTileCount ||          
+        //    m_minTileCount <= 1 ||                      
+        //    m_minTurnCount > m_maxTurnCount ||          
+        //    m_maxTurnCount > m_maxTileCount ||      
+        //    m_minBranchCount > m_maxBranchCount ||      
+        //    m_maxBranchCount > m_minTileCount * 2 ||    
+        //    m_maxBranchDepth > m_minTileCount / 2 ||      // would result in a level being too wide compared to length
+        //    m_minBranchLength > m_maxBranchLength)      
+        //{
+        //    return false;
+        //}
+
+        // if min and max are ordered incorrectly, it is assumed that the minimum is correct and the maximum is incorrect, thus the maximum is set to be equal to the minimum
+
+        // make sure minimum length is at least 2
+        if (m_minTileCount <= 1)
+        {
+            if (fix)
+            {
+                m_minTileCount = 2;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure tile count min and max are in the right order
+        if (m_maxTileCount < m_minTileCount)
+        {
+            if (fix)
+            {
+                m_maxTileCount = m_minTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure turn count min and max are in the right order
+        if (m_maxTurnCount < m_minTurnCount)
+        {
+            if (fix)
+            {
+                m_maxTurnCount = m_minTurnCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure there cannot be more turns than there are tiles
+        if (m_maxTileCount < m_minTurnCount)
+        {
+            if (fix)
+            {
+                m_minTurnCount = m_maxTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        if (m_maxTileCount < m_maxTurnCount)
+        {
+            if (fix)
+            {
+                m_maxTurnCount = m_maxTileCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        if (allowBranchlessLevels == false)
+        {
+            // make sure that at least one branch will attempt to generate
+            if (m_minBranchCount <= 0)
+            {
+                if (fix)
+                {
+                    m_minBranchCount = 1;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
+
+        // make sure there are not more branches than there are tiles
+        if (m_maxTileCount * 2 < m_minBranchCount)
+        {
+            if (fix)
+            {
+                m_minBranchCount = m_maxTileCount * 2;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure branch count min and max are in the right order
+        if (m_maxBranchCount < m_minBranchCount)
+        {
+            if (fix)
+            {
+                m_maxBranchCount = m_minBranchCount;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        // make sure that branch length min and max are in the correct order
+        if (m_maxBranchLength < m_minBranchLength)
+        {
+            if (fix)
+            {
+                m_maxBranchLength = m_minBranchLength;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool ForceGenerateBranch(ref Level level, ref SBranch criticalPath, ref List<SBranch> levelBranches)
+    {
+        bool aBranchWasGenerated = false;
+
+        //List<int> attemptedPositions; // 0 = no branch, 1 = branch, 2 = invalid location (couldn't generate branch)
+
+        List<bool> triedPositions = new List<bool>();
+
+        CheckParameters(); // extra check for safety
+
+        bool firstRun = true;
+
+        int DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH = 0;
+
+        do
+        {
+            int numBranches = m_numberOfBranches;
+            int numBlanks = m_numberOfTiles * 2 - m_numberOfBranches;
+            int total = numBranches + numBlanks;
+            List<bool> tempList = new List<bool>();
+
+            for (int i = 0; i < total; i++)
+            {
+                if (firstRun == false && triedPositions[i])
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    continue;
+                }
+
+                if (numBranches == 0)
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(false);
+                    }
+                    // only set to be false to fill out space if needed
+                    continue;
+                }
+                if (numBlanks == 0)
+                {
+                    tempList.Add(true);
+                    numBranches--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(true);
+                    }
+                    else
+                    {
+                        triedPositions[i] = true;
+                        // switch to true to mark that the index has already been tried
+                    }
+                    continue;
+                }
+
+                float isBranchOdds = numBranches * 100.0f / (numBranches + numBlanks);
+
+                float isBranchRand = UnityEngine.Random.Range(1.0f, 100.0f);
+
+                if (isBranchRand <= isBranchOdds)
+                {
+                    tempList.Add(true);
+                    numBranches--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(true);
+                    }
+                    else
+                    {
+                        triedPositions[i] = true;
+                    }
+                }
+                else
+                {
+                    tempList.Add(false);
+                    numBlanks--;
+                    if (firstRun)
+                    {
+                        triedPositions.Add(false);
+                    }
+                }
+
+
+            }
+
+            // attempt to generate the branch(es)
+            for (int i = 0; i < tempList.Count; i++)
+            {
+                if(tempList[i])
+                {
+
+                SBranch newBranch = new SBranch();
+                newBranch.isCriticalPath = false;
+                newBranch.turns = new List<bool>();
+                newBranch.branchPositions = new List<bool>();
+                newBranch.tiles = new List<LevelTile>();
+                ETileJointDirection branchDirection;
+                int tileIndex = i;
+                    if (i < criticalPath.branchPositions.Count / 2)
+                    {
+                        branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
+                    }
+                    else
+                    {
+                        // second side generation
+                        tileIndex -= (criticalPath.branchPositions.Count / 2);
+                        if (criticalPath.branchPositions[tileIndex] == true) // checks if the other side has already generated a branch
+                        {
+                            // if the other side has already been used, get the first open joint, it will be the last one available
+                            branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(1);
+                        }
+                        else
+                        {
+                            branchDirection = criticalPath.tiles[tileIndex + 1].GetOpenJoint(2);
+                        }
+
+                    }
+
+                    if(aBranchWasGenerated == false)
+                    {
+                        aBranchWasGenerated = CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1);
+                        if(aBranchWasGenerated)
+                        {
+                            levelBranches.Add(newBranch);
+                        }
+                    }
+                    else if(CacheBranchOffOf(ref level, ref newBranch, branchDirection, ref criticalPath, tileIndex + 1))
+                    {
+                        levelBranches.Add(newBranch);
+                    }
+
+                }
+            }
+            DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH++;
+
+        } while (aBranchWasGenerated == false);
+
+        //Debug.Log("Attempts taken to force generate a branch: " + DEBUG_NUM_ATTEMPTS_TO_FORCE_GENERATE_BRANCH);
+
+        return true;
+    }
+
 }

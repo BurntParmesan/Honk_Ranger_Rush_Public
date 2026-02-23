@@ -17,6 +17,12 @@ GameObject:
   - component: {fileID: 2168835760247668220}
   - component: {fileID: -7697822051779471177}
   - component: {fileID: 4917766368815308151}
+  - component: {fileID: 4891945849860107536}
+  - component: {fileID: 4908644836878281433}
+  - component: {fileID: 1237277613641233225}
+  - component: {fileID: 58925869064109378}
+  - component: {fileID: -1173376226311080779}
+  - component: {fileID: 4519232641765745330}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -52,12 +58,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerDefinition: {fileID: 11400000, guid: 40a3cf6f17ca1a34aa5d2119ce9856e3, type: 2}
-  currentPlayerClass: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
   gameSettings:
     settingsChanged: 0
     displayResolution: {x: 0, y: 0}
     displayMode: 0
     colourBlindnessMode: 0
+    lightShadows: 2
     cameraFOV: 0
     cameraSensitivity: 0
     volumeMaster: 1
@@ -74,20 +80,26 @@ MonoBehaviour:
   optionsUI: {fileID: 0}
   tutorialScriptableObjects:
   - {fileID: 11400000, guid: 21b615e740b4f6b4c8660d90647baa70, type: 2}
-  - {fileID: 11400000, guid: d83353d71dcb26c409b65af0326fa8a4, type: 2}
-  - {fileID: 11400000, guid: b5f865eb978d0544d92ef13ebea74a2b, type: 2}
-  - {fileID: 11400000, guid: f3457448c80e0f343be1546496b3769f, type: 2}
   - {fileID: 11400000, guid: 1b0d3a1db4ed5aa478cf68ebaaebe80c, type: 2}
-  disableTutorials: 0
+  - {fileID: 11400000, guid: d83353d71dcb26c409b65af0326fa8a4, type: 2}
+  - {fileID: 11400000, guid: 89fd65b2e9c6f0b4fb1a2a53bc0f7511, type: 2}
+  - {fileID: 11400000, guid: b5f865eb978d0544d92ef13ebea74a2b, type: 2}
+  - {fileID: 11400000, guid: 1e2258f963de83845b33088e13cdd435, type: 2}
+  - {fileID: 11400000, guid: f3457448c80e0f343be1546496b3769f, type: 2}
+  enableTutorials: 1
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
   overworldMapPrefab: {fileID: 2636836816608541463, guid: 580d850c870aad04a8027b388cc5e1ea, type: 3}
+  availableBiomeList: 
+  currentBiome: 0
   Difficulties:
   - {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
   - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
   - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
+  universalRenderPipelineAsset: {fileID: 11400000, guid: 2931526bad0f88543bd844e043f656b5, type: 2}
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 0
+  DEBUG_PlayCameraAnimations: 0
 --- !u!114 &3400571695747868228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -496,3 +508,100 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 8692fa94b6de38c45b6fe8c56bfc669e, type: 2}
+--- !u!114 &4891945849860107536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Actions: {fileID: -944628639613478452, guid: 4233e7c3947af534d8e32106bad3a234, type: 3}
+  m_NotificationBehavior: 3
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: PlayerControls
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &4908644836878281433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 485c6d839f0d1454999273e0f82d6480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  controllerType: 0
+  PlayerInputComponent: {fileID: 0}
+--- !u!114 &1237277613641233225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c52f97fa8387bd84db67c3f5e11e4a7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SavePath: Data
+  SaveFileName: SaveData
+--- !u!114 &58925869064109378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 165fd609193c1e24ea235016f0400e66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &-1173376226311080779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 777330a8e780bb24fab7952233a43222, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &4519232641765745330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: beb63131a38058c49b557770e0756379, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  testEvent:
+    m_PersistentCalls:
+      m_Calls: []

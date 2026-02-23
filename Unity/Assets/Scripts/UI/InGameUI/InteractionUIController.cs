@@ -3,9 +3,23 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static PlayerObject;
 // File Created: 30/10/2025
-// Author: Félix Turgeon
+// Author: Fï¿½lix Turgeon
 // Handles the Interaction UI
 
+//Ver. 0.0.1 27/01/2026: Felix Turgeon
+// + Replaced calls to player object with player input manager
+
+//Ver. 0.0.2 07/02/2026: Felix Turgeon
+// + Added weapon information to panel
+
+//Ver. 0.0.3 09/02/2026: Felix Turgeon
+// + Updated bindings for weapon info
+
+// Ver. 0.0.4: 13/02/2026: Filipe Botelho
+// + added bool displayBind = true to functions to not show keybinds (Goose Shrine tooltip)
+
+//Ver. 0.0.5 15/02/2026: Felix Turgeon
+// + fixed conflicts
 public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
@@ -16,6 +30,7 @@ public class InteractionUIController : MonoBehaviour
     private VisualElement container;
     Vector2 startingPosition;
     VisualElement InteractionKeybind;
+    private EInteractPanelMode panelMode;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -48,29 +63,57 @@ public class InteractionUIController : MonoBehaviour
         }
     }
 
-    public void SetTarget(GameObject newTarget)
+    public void SetTarget(GameObject newTarget,bool displayBind = true, string title ="", string body = "")
     {
         target = newTarget;
         if (target != null)
         {
-            SetActive(true);
+            if(target.TryGetComponent(out WeaponObject weapon))
+            {
+                panelMode = EInteractPanelMode.Weapon;
+                if (weapon.honkEntity != null)
+                {
+                    container.Q("WeaponPanel").dataSource = weapon.honkEntity;
+                    container.Q("WeaponPanel").Q("Type").dataSource = weapon.honkEntity.myDefinition;
+                    container.Q("WeaponPanel").Q("Cooldown").dataSource = weapon.honkEntity.myDefinition;
+                    titleText = weapon.honkEntity.Definition.entityName;
+                }
+            }
+            else
+            {
+                panelMode = EInteractPanelMode.Text;
+                titleText = title;
+                bodyText = body;
+            }
+        SetActive(true,displayBind);
         }
     }
     public void ClearTarget()
     {
         target = null;
+        titleText = "";
+        bodyText = "";
         SetActive(false);
     }
 
-    public void SetActive(bool active)
+    public void SetActive(bool active,bool displayBind=true)
     {
-        if(isActive != active)
+        if (isActive != active)
         {
             isActive = active;
             if (isActive)
             {
                 container.style.display = DisplayStyle.Flex;
-                SetKeybind();
+                SetKeybind(displayBind);
+                if(panelMode == EInteractPanelMode.Text)
+                {
+                    container.Q("DefaultPanel").style.display = DisplayStyle.Flex;
+                    container.Q("WeaponPanel").style.display = DisplayStyle.None;
+                }else if(panelMode == EInteractPanelMode.Weapon)
+                {
+                    container.Q("WeaponPanel").style.display = DisplayStyle.Flex;
+                    container.Q("DefaultPanel").style.display = DisplayStyle.None;
+                }
             }
             else
             {
@@ -78,33 +121,39 @@ public class InteractionUIController : MonoBehaviour
             }
         }
     }
-    public void SetText(string title,string body)
-    {
-        titleText = title;
-        bodyText = body;
-    }
+    //public void SetText(string title, string body)
+    //{
+    //    titleText = title;
+    //    bodyText = body;
+    //    panelMode = EInteractPanelMode.Text;
+    //}
 
     //ripped from the UI controller
-    public void SetKeybind()
+    public void SetKeybind(bool showBind = true)
     {
-        if (GameManager.Instance.PlayerInstance != null)
+        var controls = PlayerInputManager.Instance.controls;
+        var InteractAction = controls.asset["Interact"];
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.controllerType.ToString()));
+        if (InteractAction != null)
         {
-            if (GameManager.Instance.PlayerInstance?.honkObject?.controls != null)
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
             {
-                var controls = GameManager.Instance.PlayerInstance.honkObject.controls;
-                var InteractAction = controls.asset["Interact"];
-                var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(GameManager.Instance.GetPlayer.controllerType.ToString()));
-                if (InteractAction != null)
-                {
-                    string deviceLayout = "";
-                    string controlPath = "";
-                    var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
-                    if (controlPath != null)
-                    {
-                        InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
-                    }
-                }
+                InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
+        if (!showBind)
+            InteractionKeybind.Q<Label>("KeybindText").text = "!";
     }
+}
+
+
+public enum EInteractPanelMode
+{
+    none,
+    Text,
+    Weapon,
+    Consumable
 }
