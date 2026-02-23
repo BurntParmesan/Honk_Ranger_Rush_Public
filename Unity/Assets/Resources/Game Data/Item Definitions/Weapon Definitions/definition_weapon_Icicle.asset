@@ -36,9 +36,13 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: Who's ready to be a chilly goose?
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 0
   weaponRange: {x: 0.25, y: 1, z: 2}
   weaponEquipTime: 1
@@ -49,13 +53,16 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 1
-  attackKnockback: 1
+  attackKnockback: 6
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
   attackStagger: 5
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1
