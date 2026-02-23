@@ -54,5 +54,7 @@ public class TutorialManager : MonoBehaviour
     {
         tutorials[type].IsActive = false;
         tutorials[type].TutorialCompleted = true;
+
+        tutorialUI.Com(tutorials[type]);
     }
 }
