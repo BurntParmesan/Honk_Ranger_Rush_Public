@@ -63,6 +63,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnCameraRotate(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.CameraRotate].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.CameraRotate);
+            }
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
@@ -71,6 +79,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnCameraZoom(context);
+        }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.CameraZoom].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.CameraZoom);
+            }
         }
     }
 

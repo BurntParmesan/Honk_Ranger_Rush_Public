@@ -23,8 +23,8 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
-    public bool enableTutorials = true;
-
+    //public bool enableTutorials = true;
+    public List<GameObject> SkillGates;
     public TutorialUI tutorialUI;
 
     private void Awake()
@@ -46,15 +46,36 @@ public class TutorialManager : MonoBehaviour
 
     public void ActivateTutorial(ETutorialType type)
     {
-        tutorials[type].IsActive = true;
-        tutorialUI.SetActiveTutorial(tutorials[type]);
+        TutorialScriptableObject currentTutorial = tutorials[type];
+        currentTutorial.IsActive = true;
+        tutorialUI.SetActiveTutorial(currentTutorial);
     }
 
     public void CompleteTutorial(ETutorialType type)
     {
-        tutorials[type].IsActive = false;
-        tutorials[type].TutorialCompleted = true;
+        TutorialScriptableObject currentTutorial = tutorials[type];
+        currentTutorial.IsActive = false;
+        currentTutorial.TutorialCompleted = true;
 
-        tutorialUI.Com(tutorials[type]);
+        tutorialUI.ClearActiveTutorial(currentTutorial);
+
+        if (currentTutorial.NextTutorial != null)
+        {
+            ActivateTutorial(currentTutorial.NextTutorial.tutorialType);
+        }
+
+        if (currentTutorial.skillGate != null)
+        {
+            LowerSkillGate(currentTutorial.skillGate);
+        }
+    }
+
+    private void LowerSkillGate(GameObject gate)
+    {
+        Animator anim = gate.GetComponent<Animator>();
+        if (anim != null)
+        {
+            anim.SetBool("SkillGateComplete", true);
+        }
     }
 }

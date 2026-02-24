@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using static TutorialManager;
@@ -25,4 +26,10 @@ public class TutorialScriptableObject : ScriptableObject
     public Sprite ControllerImage;
     public bool IsActive = false;
     public bool TutorialCompleted = false;
+
+    //Leave null if this shouldnt go into another tutorial
+    public TutorialScriptableObject? NextTutorial;
+    //Tutorials have the option to have a skill gate 
+    [NonSerialized]
+    public GameObject? skillGate;
 }

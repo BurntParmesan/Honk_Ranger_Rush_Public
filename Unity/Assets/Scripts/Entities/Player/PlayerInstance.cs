@@ -191,7 +191,11 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
-            ProgressionManager.Instance.ResetProgression();
+            //If not in tutorial
+            if (!GameManager.Instance.inTutorial)
+            {
+                ProgressionManager.Instance.ResetProgression();
+            }
         }
     }
 

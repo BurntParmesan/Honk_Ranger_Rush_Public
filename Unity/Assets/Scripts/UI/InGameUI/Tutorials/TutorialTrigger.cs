@@ -6,6 +6,7 @@ using static TutorialManager;
 public class TutorialTrigger : MonoBehaviour
 {
     public TutorialScriptableObject tutorialObject;
+    public GameObject SkillGate;
 
     private TutorialManager tutorialManager;
     private ETutorialType type;
@@ -21,6 +22,24 @@ public class TutorialTrigger : MonoBehaviour
                 tutorialObject.TutorialCompleted = false;
                 tutorialObject.IsActive = false;
                 tutorialManager.tutorials.Add(type, tutorialObject);
+
+                //If there is a subsequent tutorial, do the same steps
+                if (tutorialObject.NextTutorial != null)
+                {
+                    TutorialScriptableObject nextTut = tutorialObject.NextTutorial;
+                    nextTut.TutorialCompleted = false;
+                    tutorialObject.IsActive = false;
+                    tutorialManager.tutorials.Add(nextTut.tutorialType, nextTut);
+                }
+
+                //If there is a skill gate add it to the tutorial SO when it gets sent
+                if (SkillGate != null)
+                {
+                    if (tutorialObject.NextTutorial != null)
+                        tutorialObject.NextTutorial.skillGate = SkillGate;
+                    else
+                        tutorialObject.skillGate = SkillGate;
+                }
             }
             else
             {
@@ -30,13 +49,16 @@ public class TutorialTrigger : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogError("Tutorial trigger could not find Tutorial manager. Details: " + e.Message);
-        }      
+        }
     }
 
     private void OnTriggerEnter(Collider overlapper)
     {
-        Debug.Log(type + " tutorial activated");
-        tutorialManager.ActivateTutorial(type);
+        if (!tutorialObject.TutorialCompleted)
+        {
+            Debug.Log(type + " tutorial activated");
+            tutorialManager.ActivateTutorial(type);
+        }
     }
 }
 
