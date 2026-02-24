@@ -158,7 +158,7 @@ public class EnemyManager : MonoBehaviour
 
             case ENodeType.EliteCombat:
                 {
-                    SpawnEliteLevel();
+                    //SpawnEliteLevel();
                     break;
                 }
 

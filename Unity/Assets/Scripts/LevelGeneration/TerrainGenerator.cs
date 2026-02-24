@@ -329,7 +329,6 @@ public class TerrainGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-            case ENodeType.EliteCombat:
             case ENodeType.TimeTrial:
             case ENodeType.Puzzle:
             case ENodeType.Goosed:
@@ -344,6 +343,11 @@ public class TerrainGenerator : MonoBehaviour
                 GenerateSkybox();
                 break;
             case ENodeType.Boss:
+                LoadTerrain();
+                LoadTerrainTextures();
+                GenerateSkybox();
+                break;
+            case ENodeType.EliteCombat:
                 LoadTerrain();
                 LoadTerrainTextures();
                 GenerateSkybox();
