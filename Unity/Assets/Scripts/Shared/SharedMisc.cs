@@ -275,9 +275,9 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistanceMax { get { return _staggerResistanceMax; } set { _staggerResistanceMax = value; } }                   //How the maximum stagger resistance an entity can have
         [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }           //How long the entity is immune to stagger for
         [Newtonsoft.Json.JsonIgnore][SerializeField] public bool canStagger { get { return _canStagger; } set { _canStagger = value; } }                                                //if the entity can recieve stagger 
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level                    { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints         { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax      { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
@@ -396,6 +396,10 @@ namespace StatList
                 {
                     if (attack.attackOrigin.weaponHolder != null)
                     {
+                        //TUTORIAL Specific
+                        if (GameManager.Instance.inTutorial)
+                            AttackTutorial(attack);
+
                         //Accounting for entity's defence
                         int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                         int defenderDefence = this.defence;
@@ -413,7 +417,7 @@ namespace StatList
                         }
 
                         //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+                        float calculatedDamage = (float)attackerAttack / (float)defenderDefence;
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
@@ -429,10 +433,10 @@ namespace StatList
                         if (attack.isFirstTick)
                         {
                             //applying knockback
-                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
-                             
+
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)
@@ -488,6 +492,24 @@ namespace StatList
                 foreach (DamageData removeMe in damageToRemove)
                 {
                     RemoveAttack(removeMe);
+                }
+            }
+        }
+
+        private static void AttackTutorial(DamageData attack)
+        {
+            //If attacker is player increment tutorial counter
+            if (attack.attackOrigin.weaponHolder.honkObject == GameManager.Instance.GetPlayer)
+            {
+                TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Attack];
+                if (tut.IsActive)
+                {
+                    tut.TimesRepeated++;
+                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                    if (tut.TimesToRepeat == tut.TimesRepeated)
+                    {
+                        TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Attack);
+                    }
                 }
             }
         }
@@ -569,9 +591,9 @@ namespace StatList
     //Stats that will increase on levelup
     public static class LevelUpDefaultStats
     {
-        public const int LevelUpAttackDamage = 2;                
-        public const int LevelUpDefence = 2;                    
-        public const int LevelUpHealthMax = 2;                   
+        public const int LevelUpAttackDamage = 2;
+        public const int LevelUpDefence = 2;
+        public const int LevelUpHealthMax = 2;
         public const int LevelUpStaminaMax = 2;
         public const int LevelUpExperiencePointsMax = 2;
         public const int LevelUpLevel = 1;
@@ -624,8 +646,8 @@ namespace ItemsGeneric
         Rare = 001,     //blue
         Epic = 101,     //purple
         Legendary = 110,//yellow
-        MAX=2,
-        None=0
+        MAX = 2,
+        None = 0
     }
 }
 

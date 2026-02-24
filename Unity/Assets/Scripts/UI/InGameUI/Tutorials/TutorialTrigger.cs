@@ -21,14 +21,15 @@ public class TutorialTrigger : MonoBehaviour
                 type = tutorialObject.tutorialType;
                 tutorialObject.TutorialCompleted = false;
                 tutorialObject.IsActive = false;
+                tutorialObject.TimesRepeated = 0;
                 tutorialManager.tutorials.Add(type, tutorialObject);
-
                 //If there is a subsequent tutorial, do the same steps
                 if (tutorialObject.NextTutorial != null)
                 {
                     TutorialScriptableObject nextTut = tutorialObject.NextTutorial;
                     nextTut.TutorialCompleted = false;
-                    tutorialObject.IsActive = false;
+                    nextTut.IsActive = false;
+                    nextTut.TimesRepeated = 0;
                     tutorialManager.tutorials.Add(nextTut.tutorialType, nextTut);
                 }
 

@@ -186,15 +186,15 @@ public class EnemyManager : MonoBehaviour
             }
         }
         enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
-        int i = 2;
+        int i = 2; //This is awful someone take the keyboard away from me
         foreach (Transform enemyLocation in tm.EnemySpawnLocations)
         {
-            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, tm.EnemySpawnLocations[0].position, Quaternion.identity, transform);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, enemyLocation.position, Quaternion.identity, transform);
             tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
             enemies.Add(tempGO);
-            tempGO.GetComponent<NavMeshAgent>().speed = 0;
-            tempGO.GetComponent<NavMeshAgent>().angularSpeed = 0;
-            tempGO.GetComponent<NavMeshAgent>().acceleration = 0;
+            //tempGO.GetComponent<NavMeshAgent>().speed = 0;
+            //tempGO.GetComponent<NavMeshAgent>().angularSpeed = 0;
+            //tempGO.GetComponent<NavMeshAgent>().acceleration = 0;
             i--;
         }
     }

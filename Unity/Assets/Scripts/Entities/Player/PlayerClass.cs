@@ -134,9 +134,6 @@ public class PlayerClass
     private float parryCooldownLength = 2.0f;
     private float parryCooldownTimer = 0.0f;
 
-    //Tutorial Specific
-    private int blockCount = 0;
-
     public PlayerClass(PlayerObject playerObj)
     {
         //Only called once keep player class throughout
@@ -307,15 +304,12 @@ public class PlayerClass
                             }
                             else if (TutorialManager.Instance.tutorials[ETutorialType.Shield].IsActive)
                             {
-                                if (TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesToRepeat == blockCount)
+                                TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated++;
+                                TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                                if (TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesToRepeat == 
+                                    TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated)
                                 {
                                     TutorialManager.Instance.CompleteTutorial(ETutorialType.Shield);
-                                }
-                                else
-                                {
-                                    blockCount++;
-                                    TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated = blockCount;
-                                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
                                 }
                             }
                         }
