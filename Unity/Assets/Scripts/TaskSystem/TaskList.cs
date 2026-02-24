@@ -89,6 +89,13 @@ public class TaskList : MonoBehaviour
         // note: needs to run AFTER rest of level loads for this to work.
         EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
 
+        if (enemyManager != null)
+        {
+            if (enemyManager.Enemies.Count <= 0)
+            {
+                return;
+            }
+        }
         // Get Enemy List, pull random enemy type from list and assign as target
         int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
         string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;

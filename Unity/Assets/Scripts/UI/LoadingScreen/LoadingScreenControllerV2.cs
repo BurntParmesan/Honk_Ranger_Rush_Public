@@ -12,7 +12,10 @@
 // +updated logic for picking biome
 // +Moved things around to show comic after loading is done
 
-// Ver 0.4: 16/02/2026: Felix Turgeon
+// Ver 0.4: 13/02/2026: Patrick McLaren
+// +Fixed bug where the comic can be fully skipped before the level is finished loading
+
+// Ver 0.5: 16/02/2026: Felix Turgeon
 // +added ability to continue cutscene with mouse click
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +30,7 @@ public class LoadingScreenControllerV2 : MonoBehaviour
     Label loadingText;
     VisualElement InteractionKeybind;
     InputAction InteractAction;
+    InputAction SkipAction;
     InputAction AttackAction;
     bool IsLoadingComplete;
     bool WasActionPressed;
@@ -52,12 +56,17 @@ public class LoadingScreenControllerV2 : MonoBehaviour
         loadingText = LoadingScreenDoc.rootVisualElement.Q("LoadingText") as Label;
         InteractionKeybind = LoadingScreenDoc.rootVisualElement.Q("InteractionKeybind");
         InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+        SkipAction = PlayerInputManager.Instance.PlayerInputComponent.actions["OpenInventory"];
         AttackAction = PlayerInputManager.Instance.PlayerInputComponent.actions["SlotA"];
 
 
         if (!InteractAction.enabled)
         {
             InteractAction.Enable();
+        }
+        if (!SkipAction.enabled)
+        {
+            SkipAction.Enable();
         }
 
     }
@@ -75,6 +84,14 @@ public class LoadingScreenControllerV2 : MonoBehaviour
                         ShowNextComicPanel();
                     }
                     else
+                    {
+                        WasActionPressed = true;
+                        DisableLoadingScreen();
+                    }
+                }
+                if (SkipAction.WasPerformedThisFrame())
+                {
+                    if (IsLoadingComplete)
                     {
                         WasActionPressed = true;
                         DisableLoadingScreen();

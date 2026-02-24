@@ -71,10 +71,13 @@ public class InteractionUIController : MonoBehaviour
             if(target.TryGetComponent(out WeaponObject weapon))
             {
                 panelMode = EInteractPanelMode.Weapon;
-                container.Q("WeaponPanel").dataSource = weapon.honkEntity;
-                container.Q("WeaponPanel").Q("Type").dataSource = weapon.honkEntity.myDefinition;
-                container.Q("WeaponPanel").Q("Cooldown").dataSource = weapon.honkEntity.myDefinition;
-                titleText = weapon.honkEntity.Definition.entityName;
+                if (weapon.honkEntity != null)
+                {
+                    container.Q("WeaponPanel").dataSource = weapon.honkEntity;
+                    container.Q("WeaponPanel").Q("Type").dataSource = weapon.honkEntity.myDefinition;
+                    container.Q("WeaponPanel").Q("Cooldown").dataSource = weapon.honkEntity.myDefinition;
+                    titleText = weapon.honkEntity.Definition.entityName;
+                }
             }
             else
             {
