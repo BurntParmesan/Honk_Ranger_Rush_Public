@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 [RequireComponent(typeof(UIDocument))]
@@ -49,8 +50,28 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     /// </summary>
     struct SPlayerLocationAndConnectedNodes
     {
+        public string playerFLoorID;
+        public string playerNodeID;
         public Button node;
         public List<Button> connectedNodeList;
+    }
+    struct SavableFloorAndNode
+    {
+        public string FloorID;
+        public string NodeID;
+        public ENodeType NodeType;
+    }
+    struct SavableActivePaths
+    {
+        public string FloorToFloorID;
+        public string NodePathID;
+    }
+    struct SavebleConnectedNodes
+    { 
+        public string FloorID;
+        public string NodeID;
+        public string ConnectedFloorID;
+        public string ConnectedNodeID;
     }
     //UI
     UIDocument OverworldMapUI;
@@ -69,6 +90,9 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     Dictionary<Button, List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
+    List<SavableFloorAndNode> savableFloorAndNodeList;
+    List<SavableActivePaths> savableActivePathsList; //save paths that need to flex
+    List<SavebleConnectedNodes> savebleConnectedNodeList;
     bool displayHelperTips = true;
     bool nodeClosedAnim = false;
     int highestNumberOfNodesInAFloor = 0;
@@ -86,6 +110,11 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             playerLocation = new SPlayerLocationAndConnectedNodes();
             playerLocation.connectedNodeList = new List<Button>();
             floorAndNodesList = new Dictionary<int, List<Button>>();
+            savableFloorAndNodeList = new List<SavableFloorAndNode>();  
+            savableActivePathsList = new List<SavableActivePaths>();
+            savebleConnectedNodeList = new List<SavebleConnectedNodes>();
+            savableFloorAndNodeList.Clear();
+            savableActivePathsList.Clear();
             floorAndNodesList.Clear();
             //setup floors and node list
             for (int i = 0; i < TOTAL_FLOORS; i++)
@@ -118,9 +147,8 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
         GenerateMapNodes();
         GeneratePaths();
-        
     }
-    void GenerateMapNodes()
+    void GenerateMapNodes(bool loadSavedData = false)
     {
         if (floorAndNodesList==null || floorAndNodesList.Count <= 0)
             return;
@@ -129,79 +157,98 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         {
             foreach (var node in nodeList)
             {
-                if (floor == 0)
+                string currentFloorName = "Floor_" + floor;
+
+                
+                if (floor == 0)//place closed node on first node under player
                 {
                     foreach (var nodeType in nodeTypeDataList)
                     {
                         if (nodeType.nodeType == ENodeType.Closed)
                         {
                             TemplateContainer closedTemplate = SwapToTemplateContainer(nodeType.nodeUXML, node, false);
-                            MapNodesContainer.Q("Floor_" + floor).Add(closedTemplate);
+                            MapNodesContainer.Q(currentFloorName).Add(closedTemplate);
                             closedTemplate.name = node.name[..^2];
                         }
                     }
                    
                 }
-
-                TemplateContainer newTemplate = SwapToTemplateContainer(CalculateNodeProbability(floor), node,false);
-                MapNodesContainer.Q("Floor_" + floor).Add(newTemplate);
-                newTemplate.style.width = (TOTAL_FLOORS - 1 != floor)?Length.Percent(100) : Length.Percent(150);
-                newTemplate.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
-                Button newButton = newTemplate.Q<Button>("Node_Button");
-                foreach (var classes in newButton.GetClasses())
-                {
-                    bool nodeTypeFound = false;
-                    switch (classes)
-                    {
-                        case "Ranger":
-                            {
-                                playerLocation.node = newButton;
-                                playerLocation.node.style.transitionProperty = new StyleList<StylePropertyName>(new List<StylePropertyName> { "translate" });
-                                playerLocation.node.style.transitionDuration = new StyleList<TimeValue>(new List<TimeValue> { new TimeValue(PlayerIconSpeed, TimeUnit.Millisecond) });
-                                playerLocation.node.style.transitionTimingFunction = new StyleList<EasingFunction>(new List<EasingFunction> { new EasingFunction(EasingMode.Linear) });
-                                nodeTypeFound = true;
-                                break;
-                            }
-                        case "NormalCombat":
-                            {
-                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.NormalCombat));
-                                nodeTypeFound = true;
-                                break;
-                            }
-                        case "Rest":
-                            {
-                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Rest));
-                                nodeTypeFound = true;
-                                break;
-                            }
-                        case "EliteCombat":
-                            {
-                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.EliteCombat));
-                                nodeTypeFound = true;
-                                break;
-                            }
-                        case "Boss":
-                            {
-                                newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Boss));
-                                nodeTypeFound = true;
-                                Texture2D bossIcon = bossIconsList.FirstOrDefault(SBossIconData => SBossIconData.biome == GameManager.Instance.currentBiome).BossIcon.texture;
-                                newButton.Q("BossIcon").style.backgroundImage = bossIcon;
-                                HelperContainer.Q("Legend").Q("BossIcon").style.backgroundImage = bossIcon;
-                                break;
-                            }
-                        default:
-                            break;
-                    }
-                    if (nodeTypeFound)
-                        break;
-                }
-                newButton.SetEnabled(false);
-                newButton.name = node.name[..^2];
-                newButton.style.opacity = 100f;
-               
-                node.SetEnabled(false);
+                
+                TemplateContainer newTemplate = SwapToTemplateContainer(CalculateNodeProbability(floor), node, false);
+                AddToMapNodesContainer(newTemplate,floor,node.name);
+                
             }
         }
+    }
+    void AddToMapNodesContainer(TemplateContainer templateContainer, int floor,string nodeName)
+    {
+
+        string currentFloorName = "Floor_" + floor;
+        SavableFloorAndNode savableFloorAndNode = new SavableFloorAndNode();
+        savableFloorAndNode.FloorID = currentFloorName;
+        savableFloorAndNode.NodeID = nodeName;
+
+        MapNodesContainer.Q(currentFloorName).Add(templateContainer);
+        templateContainer.style.width = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+        templateContainer.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
+        Button newButton = templateContainer.Q<Button>("Node_Button");
+        foreach (var classes in newButton.GetClasses())
+        {
+            bool nodeTypeFound = false;
+            switch (classes)
+            {
+                case "Ranger":
+                    {
+                        playerLocation.node = newButton;
+                        playerLocation.node.style.transitionProperty = new StyleList<StylePropertyName>(new List<StylePropertyName> { "translate" });
+                        playerLocation.node.style.transitionDuration = new StyleList<TimeValue>(new List<TimeValue> { new TimeValue(PlayerIconSpeed, TimeUnit.Millisecond) });
+                        playerLocation.node.style.transitionTimingFunction = new StyleList<EasingFunction>(new List<EasingFunction> { new EasingFunction(EasingMode.Linear) });
+                        savableFloorAndNode.NodeType = ENodeType.Ranger;
+                        nodeTypeFound = true;
+                        break;
+                    }
+                case "NormalCombat":
+                    {
+                        newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.NormalCombat));
+                        savableFloorAndNode.NodeType = ENodeType.NormalCombat;
+                        nodeTypeFound = true;
+                        break;
+                    }
+                case "Rest":
+                    {
+                        newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Rest));
+                        savableFloorAndNode.NodeType = ENodeType.Rest;
+                        nodeTypeFound = true;
+                        break;
+                    }
+                case "EliteCombat":
+                    {
+                        newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.EliteCombat));
+                        savableFloorAndNode.NodeType = ENodeType.EliteCombat;
+                        nodeTypeFound = true;
+                        break;
+                    }
+                case "Boss":
+                    {
+                        newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.Boss));
+                        nodeTypeFound = true;
+                        Texture2D bossIcon = bossIconsList.FirstOrDefault(SBossIconData => SBossIconData.biome == GameManager.Instance.currentBiome).BossIcon.texture;
+                        newButton.Q("BossIcon").style.backgroundImage = bossIcon;
+                        HelperContainer.Q("Legend").Q("BossIcon").style.backgroundImage = bossIcon;
+                        savableFloorAndNode.NodeType = ENodeType.Boss;
+                        break;
+                    }
+                default:
+                    break;
+            }
+            if (nodeTypeFound)
+                break;
+        }
+        newButton.SetEnabled(false);
+        newButton.name = nodeName[..^2];
+        newButton.style.opacity = 100f;
+        //node.SetEnabled(false);
+        savableFloorAndNodeList.Add(savableFloorAndNode);
     }
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
     {
@@ -238,9 +285,11 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     {
         for (int i = 0; i < TOTAL_FLOORS; i++)
         {
+            SavableActivePaths savableActivePaths = new SavableActivePaths();
             string startingFloor = "Floor_" + i;
             string destinationFloor = "Floor_" + (i + 1);
             VisualElement floorToFloor = MapPathContainer.Q(startingFloor +"_"+ destinationFloor);
+            savableActivePaths.FloorToFloorID = startingFloor + "_" + destinationFloor;
             if (floorToFloor != null)
             {
                 int prevNumbOfPaths = 0;//used to make sure all nodes are connected
@@ -287,6 +336,8 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                         }
 
                         pathContainer.style.display = DisplayStyle.Flex;
+                        savableActivePaths.NodePathID = pathContainer.name;
+                        savableActivePathsList.Add(savableActivePaths);
                     }
                     else
                     {
@@ -311,6 +362,12 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     void ConnectNodes(string floorFrom,string nodeFrom, string floorTo, string nodeTo)
     {
         AddConnectedNodeList(connectedNodeList, MapNodesContainer.Q(floorFrom).Q<Button>(nodeFrom), MapNodesContainer.Q(floorTo).Q<Button>(nodeTo));
+        SavebleConnectedNodes savebleConnectedNodes = new SavebleConnectedNodes();
+        savebleConnectedNodes.FloorID = floorFrom;
+        savebleConnectedNodes.NodeID = nodeFrom;
+        savebleConnectedNodes.ConnectedFloorID = floorTo;
+        savebleConnectedNodes.ConnectedNodeID = nodeTo;
+        savebleConnectedNodeList.Add(savebleConnectedNodes);
     }
     void EnableConnectedNodes()
     {
@@ -350,15 +407,29 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                     if (nodeData.nodeType == ENodeType.Closed)
                     {
                         TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
-                        MapNodesContainer.Q("Floor_" + (floor - 1)).Add(closedTemplate);
+                        string floorID = "Floor_" + floor;
+                        MapNodesContainer.Q(floorID).Add(closedTemplate);
                         nodeToClose.parent.Add(closedTemplate);
                         closedTemplate.name = nodeToClose.name;
+                        for (int i = 0; i < savableFloorAndNodeList.Count; i++)
+                        {
+                            SavableFloorAndNode savableFloorAndNode = new();
+                            savableFloorAndNode = savableFloorAndNodeList[i];
+                            if (savableFloorAndNode.NodeID == nodeToClose.name+"_P" && savableFloorAndNode.FloorID == floorID)
+                            {
+                                savableFloorAndNode.NodeType = ENodeType.Closed;
+                                savableFloorAndNodeList[i] = savableFloorAndNode;
+                                
+                            }
+                        }
                     }
                 }
             }
         }
         playerLocation.connectedNodeList.Clear();
         playerLocation.connectedNodeList.AddRange(connectedNodeList.ContainsKey(node)? connectedNodeList[node]:new List<Button>());
+        playerLocation.playerFLoorID = "Floor_"+floor;
+        playerLocation.playerNodeID = node.name;
     }
     //add pulse effect to node
     void SetupPulseEffect(Button node)
@@ -431,7 +502,10 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         displayHelperTips = displayTips;
         HelperContainer.Q("HelperTipsContainer").style.display = displayHelperTips ? DisplayStyle.Flex : DisplayStyle.None;
         connectedNodeList.Clear();
-        playerLocation.node.visible = false;
+        if (playerLocation.node != null)
+        {
+            playerLocation.node.visible = false;
+        }
         playerLocation.connectedNodeList.Clear();
         currentNodeType = ENodeType.NormalCombat;
         //REMOVE NODES
@@ -439,7 +513,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
             .ForEach(b => b.RemoveFromHierarchy());
     }
-
     void RangerNodeMovement(VisualElement targetNode,int floorNumb, int pathNumb)
     {
         //find path segments between ranger and target node
@@ -487,9 +560,21 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                 if (nodeData.nodeType == ENodeType.Closed)
                 {
                     TemplateContainer closedTemplate = SwapToTemplateContainer(nodeData.nodeUXML, playerLocation.node);
-                    MapNodesContainer.Q("Floor_" + (floorNumb - 1)).Add(closedTemplate);
+                    string floorID = "Floor_" + floorNumb;
+                    MapNodesContainer.Q(floorID).Add(closedTemplate);
                     targetNode.parent.Add(closedTemplate);
                     closedTemplate.name = targetNode.name;
+                    for (int i = 0; i < savableFloorAndNodeList.Count; i++)
+                    {
+                        SavableFloorAndNode savableFloorAndNode = new();
+                        savableFloorAndNode = savableFloorAndNodeList[i];
+                        if (savableFloorAndNode.NodeID == targetNode.name + "_P" && savableFloorAndNode.FloorID == floorID)
+                        {
+                            savableFloorAndNode.NodeType = ENodeType.Closed;
+                            savableFloorAndNodeList[i] = savableFloorAndNode;
+                            break;
+                        }
+                    }
                 }
             }
             Vector2 nodePOS = targetNode.worldBound.center;
@@ -590,161 +675,110 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         //saving the entire level would be insane and not doable in the short time we have, so we're saving what the level should be and generating a new one. Players could abuse this to generate a favorable level but like, is it that big of a deal? -FT
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "CurrentNodeType", currentNodeType);
 
-        //TODO may need to loop all the MapNodesContainer nodes
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "FloorAndNodeList", savableFloorAndNodeList);
 
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "MapNodesContainer", MapNodesContainer);
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "MapPathContainer", MapPathContainer);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ActivePathsList", savableActivePathsList);
 
-        List<SavableNodeConnection> savableNodeConnections = new();
-        List<SavableNodeConnection2> savableNodeConnections2 = new();
-        foreach (var (nodeFrom,NodeToList) in connectedNodeList)
-        {
-            var b1 = nodeFrom;
-            foreach (var b2 in NodeToList)
-            {
-                savableNodeConnections2.Add(new SavableNodeConnection2() { FromID = b1, ToID = b2 });
-            }
-
-            
-        }
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savableNodeConnections2);
-
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "CurrentPlayerNode", playerLocation.node);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savebleConnectedNodeList);
         
-        List<Button> connectedPlayerNodeList = new();
-       
-        foreach (var connectedPlayerNode in playerLocation.connectedNodeList)
-        {
-            connectedPlayerNodeList.Add(connectedPlayerNode);
-        }
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationFloor", playerLocation.playerFLoorID);
         
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedPlayerNodeList", connectedPlayerNodeList);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationNode", playerLocation.playerNodeID);
     }
     public void LoadAllData()
     {
-        //TODO
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentNodeType", out ENodeType l_currentNodeType);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "MapNodesContainer", out VisualElement l_MapNodesContainer);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "MapPathContainer", out VisualElement l_MapPathContainer);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavableNodeConnection2> l_savableNodeConnections);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "CurrentPlayerNode", out Button l_playerLocationNode);
-        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedPlayerNodeList", out List<Button> l_connectedPlayerNodeList);
-
-        ResetMapToDefault();
-        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
         currentNodeType = l_currentNodeType;
-        MapPathContainer = l_MapPathContainer;
-        MapNodesContainer = l_MapNodesContainer;
+        Init(false,true);
+        OverworldMapRootVE.RegisterCallbackOnce<GeometryChangedEvent>(evt => LoadDataAfterGeometryChangedEvent());//Wait for UI to finish loading to get the correct resolvedStyle
+    }
+    void LoadDataAfterGeometryChangedEvent()
+    {
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorAndNodeList", out List<SavableFloorAndNode> l_savableFloorAndNodeList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ActivePathsList", out List<SavableActivePaths> l_savableActivePathsList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavebleConnectedNodes> l_savebleConnectedNodeList);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationFloor", out string l_playerFLoorID);
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationNode", out string l_playerNodeID);
+        
+        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
 
-        foreach (var savableNodeConnection in l_savableNodeConnections)
+        //PATH SETUP
+        foreach (var pathToFlex in l_savableActivePathsList)
         {
-            AddConnectedNodeList(connectedNodeList, savableNodeConnection.FromID, savableNodeConnection.ToID);
+            MapPathContainer.Q(pathToFlex.FloorToFloorID).Q(pathToFlex.NodePathID).style.display = DisplayStyle.Flex;
         }
 
-        playerLocation.node = l_playerLocationNode;
-        playerLocation.connectedNodeList = l_connectedPlayerNodeList;
+        //NODE SETUP
+        foreach (var floorAndNode in l_savableFloorAndNodeList)
+        {
+            VisualElement floor = MapNodesContainer.Q(floorAndNode.FloorID);
+            int floorNumb = int.Parse(floorAndNode.FloorID.Substring(floorAndNode.FloorID.Length-1));
+            if (floor != null)
+            {
+                VisualElement nodePlaceholder = floor.Q(floorAndNode.NodeID);
+                if (l_playerFLoorID == floorAndNode.FloorID && l_playerNodeID + "_P" == floorAndNode.NodeID)
+                {
+                    //add closed node behind player
+                    AddToMapNodesContainer(
+                        SwapToTemplateContainer(
+                            nodeTypeDataList.AsQueryable().Where(b => b.nodeType == ENodeType.Closed).First().nodeUXML,
+                            nodePlaceholder,
+                            false),
+                        floorNumb,
+                        floorAndNode.NodeID);
+                    //add player
+                    AddToMapNodesContainer(
+                        SwapToTemplateContainer(
+                            nodeTypeDataList.AsQueryable().Where(b => b.nodeType == ENodeType.Ranger).First().nodeUXML,
+                            nodePlaceholder,
+                            false),
+                        floorNumb,
+                        floorAndNode.NodeID);
+                }
+                else if (floorAndNode.NodeType != ENodeType.Ranger)
+                {
+                    AddToMapNodesContainer(
+                        SwapToTemplateContainer(
+                            nodeTypeDataList.AsQueryable().Where(b => b.nodeType == floorAndNode.NodeType).First().nodeUXML,
+                            nodePlaceholder,
+                            false),
+                        floorNumb,
+                        floorAndNode.NodeID);
+                }
+                else
+                {
+                    //closed node in the first node
+                    AddToMapNodesContainer(
+                            SwapToTemplateContainer(
+                                nodeTypeDataList.AsQueryable().Where(b => b.nodeType == ENodeType.Closed).First().nodeUXML,
+                                nodePlaceholder,
+                                false),
+                            floorNumb,
+                            floorAndNode.NodeID);
+                }
+                
+            }
+        }
 
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "FloorNodesList", out List<SavableFloorNode> l_FloorNodesList);
+        //CONNECT NODES
+        foreach (var connectID in l_savebleConnectedNodeList)
+        {
+            ConnectNodes(connectID.FloorID, connectID.NodeID, connectID.ConnectedFloorID, connectID.ConnectedNodeID);
+        }
 
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_biome);
-        //Init(l_biome, true);
+        //SETUP PLAYER
+        Button targetNode = MapNodesContainer.Q(l_playerFLoorID).Q<Button>(l_playerNodeID);
+        playerLocation.connectedNodeList.Clear();
+        playerLocation.connectedNodeList.AddRange(connectedNodeList.ContainsKey(targetNode) ? connectedNodeList[targetNode] : new List<Button>());
 
-
-        //Dictionary<SavableFloorNode, Button> AllButtons = new();
-        //foreach (SavableFloorNode node in l_FloorNodesList)
-        //{
-        //    Button b = GenerateNodeButton(node.floor, node.type);
-        //    AllButtons.Add(node, b);
-        //    AddOrUpdateFloorNodeList(floorNodesList, node.floor, b);
-        //}
-
-        //foreach (var button in AllButtons)
-        //{
-        //    if (button.Key.closed)
-        //    {
-        //        closedNodes.Add(button.Value);
-        //    }
-        //}
-
-        //foreach (VisualElement floor in nodeArea.GetChildren<VisualElement>(false))
-        //{
-        //    floor.RegisterCallback<GeometryChangedEvent, VisualElement>(AjustNodePOS, floor);
-        //}
-        ////build connections
-        //foreach (SavableNodeConnection conn in l_savableNodeConnections)
-        //{
-        //    KeyValuePair<SavableFloorNode, Button> b1 = AllButtons.Where(x => x.Key.ID == conn.FromID).First();
-        //    KeyValuePair<SavableFloorNode, Button> b2 = AllButtons.Where(x => x.Key.ID == conn.ToID).First();
-        //    if (b1.Value != null && b2.Value != null)
-        //    {
-        //        CustomLineElement cle = new CustomLineElement(5, Color.black, b1.Value.worldBound.center, b2.Value.worldBound.center);
-        //        connectedNodesList.Add(ConnectNodes(b1.Value, b2.Value, cle));
-        //    }
-        //}
-        //foreach (var connectedNodes in connectedNodesList)
-        //{
-        //    connectedNodes.connectingLine.AddToClassList("LineHidden");
-        //    paperMap.Add(connectedNodes.connectingLine);
-        //    connectedNodes.connectingLine.SendToBack();
-        //}
-
-        ////place player
-        //if (SaveManager.Instance.TryLoadData("SaveData.LevelData", "playerLocationNode", out string l_playerLocationNode))
-        //{
-        //    var match = AllButtons.Where(x => x.Key.ID == l_playerLocationNode);
-        //    if (match.Any())
-        //    {
-        //        rangerActive = true;
-        //        playerLocationNode = AllButtons.Where(x => x.Key.ID == l_playerLocationNode).First().Value;
-        //        playerLocationNode.iconImage = nodeData.Where(x => x.nodeType == ENodeType.Ranger).First().nodeIcon.texture;
-        //        playerLocationNode.name = ENodeType.Ranger.ToString();
-        //    }
-        //    else
-        //    {
-        //        //player has no location on map, what do...
-        //        rangerActive = false;
-        //        playerLocationNode = null;
-        //    }
-
-        //}
-        //else
-        //{
-        //    rangerActive = false;
-        //    playerLocationNode = floorNodesList.First().Value.First();
-        //}
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseArmyCurrentFloor", out int l_gooseArmyCurrentFloor);
-        //SaveManager.Instance.TryLoadData("SaveData.LevelData", "GooseLineMovementDelay", out int l_gooseLineMovementDelay);
-
-        //while (gooseArmyCurrentFloor < l_gooseArmyCurrentFloor)
-        //{
-        //    MoveGooseLine(false);
-        //}
-        //gooseLineMovementDelay = l_gooseLineMovementDelay;
-
-        //AfterLoadSave = true;
+        //transfer saved data
+        savableFloorAndNodeList = l_savableFloorAndNodeList;
+        savableActivePathsList = l_savableActivePathsList;
+        savebleConnectedNodeList = l_savebleConnectedNodeList;
+        playerLocation.playerFLoorID = l_playerFLoorID;
+        playerLocation.playerNodeID = l_playerNodeID;
     }
-    private struct SavableFloorNode
-    {
-        public string ID;
-        public int floor;
-        public ENodeType type;
-        public bool closed;
-    }
-    private struct SavableNodeConnection
-    {
-        public string ToID;
-        public string FromID;
-    }
-    private struct SavableNodeType
-    {
-        public string NodeName;
-        public ENodeType NodeType;
-    }
-    private struct SavableNodeConnection2
-    {
-        public Button ToID;
-        public Button FromID;
-    }
+
 }
 //REF:
 //https://discussions.unity.com/t/positioning-gameobjects-based-on-visualelement-coordinates/816256
