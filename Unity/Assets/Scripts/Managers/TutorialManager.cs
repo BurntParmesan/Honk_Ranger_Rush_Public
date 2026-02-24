@@ -24,7 +24,7 @@ public class TutorialManager : MonoBehaviour
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
     //public bool enableTutorials = true;
-    public List<GameObject> SkillGates;
+    public List<Transform> EnemySpawnLocations; 
     public TutorialUI tutorialUI;
 
     private void Awake()

@@ -90,7 +90,7 @@ struct EnemyVariantData
 
 public class EnemyManager : MonoBehaviour
 {
-    public static EnemyManager Instance { get; private set; }    
+    public static EnemyManager Instance { get; private set; }
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
@@ -147,7 +147,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
-        
+
         ApplyDifficultyModifiers();
         switch (nodeType)
         {
@@ -175,11 +175,28 @@ public class EnemyManager : MonoBehaviour
 
     public void SpawnTutorialEnemies()
     {
+        TutorialManager tm = TutorialManager.Instance;
+        if (tm == null)
+        {
+            tm = GameObject.Find("TutorialManager").GetComponent<TutorialManager>();
+            if (tm == null)
+            {
+                Debug.LogError("NoTutorialManager");
+                return;
+            }
+        }
         enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
-
-        GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[0].definition.prefab, new Vector3(0,0,0), Quaternion.identity, transform);
-        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[0].definition));
-        enemies.Add(tempGO);
+        int i = 2;
+        foreach (Transform enemyLocation in tm.EnemySpawnLocations)
+        {
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, tm.EnemySpawnLocations[0].position, Quaternion.identity, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
+            enemies.Add(tempGO);
+            tempGO.GetComponent<NavMeshAgent>().speed = 0;
+            tempGO.GetComponent<NavMeshAgent>().angularSpeed = 0;
+            tempGO.GetComponent<NavMeshAgent>().acceleration = 0;
+            i--;
+        }
     }
 
     private void SpawnNormalLevel()
@@ -265,7 +282,7 @@ public class EnemyManager : MonoBehaviour
         // TODO: Implement spawning of boss level
         level = GameObject.FindFirstObjectByType<Level>();
         //Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        
+
         for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
         {
             Vector3 bossPOS = enemyData.enemiesToSpawn[i].spawnPOS;

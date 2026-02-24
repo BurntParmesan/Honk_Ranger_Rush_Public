@@ -54,6 +54,9 @@ public class TutorialTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider overlapper)
     {
+        if (!overlapper.CompareTag(("Player")))
+            return;
+
         if (!tutorialObject.TutorialCompleted)
         {
             Debug.Log(type + " tutorial activated");

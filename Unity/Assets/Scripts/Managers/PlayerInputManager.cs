@@ -35,6 +35,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnDash(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Dash].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Dash);
+            }
+        }
     }
 
     public void OnShield(InputAction.CallbackContext context)
