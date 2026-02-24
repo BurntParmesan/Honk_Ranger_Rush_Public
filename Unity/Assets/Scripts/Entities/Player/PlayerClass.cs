@@ -75,6 +75,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using static AudioEnums.AudioLookupData;
+using static TutorialManager;
 using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerClass
@@ -132,6 +133,9 @@ public class PlayerClass
     private float parryTimer = 0.0f;
     private float parryCooldownLength = 2.0f;
     private float parryCooldownTimer = 0.0f;
+
+    //Tutorial Specific
+    private int blockCount = 0;
 
     public PlayerClass(PlayerObject playerObj)
     {
@@ -294,6 +298,27 @@ public class PlayerClass
                     {
                         damageToRemove.Add(attack);
                         shield.DrainStaminaOnHit();
+
+                        if (GameManager.Instance.inTutorial)
+                        {
+                            if (TutorialManager.Instance == null)
+                            {
+                                Debug.LogWarning("In Tutorial but no tutorial :(");
+                            }
+                            else if (TutorialManager.Instance.tutorials[ETutorialType.Shield].IsActive)
+                            {
+                                if (TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesToRepeat == blockCount)
+                                {
+                                    TutorialManager.Instance.CompleteTutorial(ETutorialType.Shield);
+                                }
+                                else
+                                {
+                                    blockCount++;
+                                    TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated = blockCount;
+                                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                                }
+                            }
+                        }
                     }
                     else
                     {

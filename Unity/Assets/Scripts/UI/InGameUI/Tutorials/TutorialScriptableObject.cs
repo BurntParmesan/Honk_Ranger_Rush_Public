@@ -26,7 +26,9 @@ public class TutorialScriptableObject : ScriptableObject
     public Sprite ControllerImage;
     public bool IsActive = false;
     public bool TutorialCompleted = false;
-
+    //If a tutorial action needs to be done multiple times
+    public int TimesToRepeat = 0;
+    public int TimesRepeated = 0;
     //Leave null if this shouldnt go into another tutorial
     public TutorialScriptableObject? NextTutorial;
     //Tutorials have the option to have a skill gate 

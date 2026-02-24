@@ -35,6 +35,7 @@ public class TutorialUI : MonoBehaviour
 
     private Label TitleText;
     private Label BodyText;
+    private Label TimesCompleted;
 
     private Button closeTutorial;
 
@@ -68,6 +69,7 @@ public class TutorialUI : MonoBehaviour
 
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
+            TimesCompleted = container.Q<Label>("TimesCompleted");
 
             SetActive(true);
             SetControllerType();
@@ -206,8 +208,13 @@ public class TutorialUI : MonoBehaviour
             }
 
         }
-
+        UpdateTimesCompleted();
         //sprite.style.unityBackgroundImageTintColor = Color.black;
+    }
+
+    public void UpdateTimesCompleted()
+    {
+        TimesCompleted.text = (currentScriptableObject.TimesRepeated + " / " + currentScriptableObject.TimesToRepeat);
     }
 
     public string GetKeybind(string inputAction)
