@@ -36,6 +36,9 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: 'A plastic grabber left on the path by a negligant child. Todo:
     review camera footage and sue child'
@@ -45,8 +48,8 @@ MonoBehaviour:
   weaponRange: {x: 0.1, y: 1, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 3
-  weaponEquippedPosition: {x: 0, y: 0, z: 1}
-  weaponEquippedRotation: {x: 90, y: 0, z: 0}
+  weaponEquippedPosition: {x: 0, y: 0, z: -1}
+  weaponEquippedRotation: {x: -90, y: 0, z: 0}
   weaponEquippedScale: {x: 1.25, y: 1.25, z: 1.25}
   attackDamage: 5
   attackIntervalTime: 0
@@ -54,10 +57,13 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
   attackStagger: 2
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1
