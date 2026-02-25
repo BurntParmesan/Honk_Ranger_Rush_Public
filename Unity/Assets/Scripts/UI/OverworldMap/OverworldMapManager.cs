@@ -7,15 +7,49 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UIElements;
-using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
+
+// File Created: 26/02/24
+// Author: Filipe Botelho
+// This file will Handle the logic for the overworld map.
+// - New runs will generate a random map
+// - Random nodes bassed on odds will fill the map
+// - Paths randomly connect nodes
+// - Clicking nodes will generate a new level
+// - Player can only pick attached nodes
+//
+
+// ENodeType
+// all current types of nodes
+public enum ENodeType
+{
+    NormalCombat,
+    EliteCombat,
+    Rest,
+    TimeTrial,
+    Puzzle,
+    Boss,
+    Goosed,
+    Closed,
+    Ranger,
+    MAX
+}
+//Current Biomes, list order matters
+public enum EBiome
+{
+    Forest,
+    Tundra,
+    StJohn,
+    MAX
+}
 [RequireComponent(typeof(UIDocument))]
 public class OverworldMapManager : MonoBehaviour, ISavable
 {
     [SerializeField] bool DEBUG_OPEN_MAP;
     public static OverworldMapManager Instance { get; private set; }
-    const int TOTAL_FLOORS = 5;
+
+    const int TOTAL_FLOORS = 5;//TODO may switch to query MapNodesContainer to find out number of floors
 
     /// <summary>
     /// Setup Structs for Map
@@ -55,6 +89,9 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         public Button node;
         public List<Button> connectedNodeList;
     }
+    /// <summary>
+    /// Structs used to save data
+    /// </summary>
     struct SavableFloorAndNode
     {
         public string FloorID;
@@ -80,6 +117,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     VisualElement MapPathContainer;
     VisualElement HelperContainer;
     VisualElement MapNodesContainer;
+    //Inspector settings
     [Range(0, 500)]
     [SerializeField] float PlayerIconSpeed = 300;// how fast the player icon moves on the map in Millisecond
     [SerializeField] List<SNodeTypeData> nodeTypeDataList;
@@ -90,12 +128,14 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     Dictionary<Button, List<Button>> connectedNodeList;
     SPlayerLocationAndConnectedNodes playerLocation;
     Dictionary<int, List<Button>> floorAndNodesList;//used for setup
+    //Lists to save
     List<SavableFloorAndNode> savableFloorAndNodeList;
     List<SavableActivePaths> savableActivePathsList; //save paths that need to flex
     List<SavebleConnectedNodes> savebleConnectedNodeList;
+
     bool displayHelperTips = true;
-    bool nodeClosedAnim = false;
-    int highestNumberOfNodesInAFloor = 0;
+    bool nodeClosedAnim = false;//used to help handle the Player moving on the map
+
     public void Init(bool displayerTips = true,bool skipGeneration = false)
     {
         if (TryGetComponent<UIDocument>(out OverworldMapUI))
@@ -124,10 +164,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                 {
                     AddFloorNodeList(floorAndNodesList, i, MapNodesContainer.Q("Floor_" + i).Q<Button>("Node_" + nodeIndex+"_P"));
                     nodeIndex++;
-                }
-                if (highestNumberOfNodesInAFloor <= nodeIndex)
-                {
-                    highestNumberOfNodesInAFloor = nodeIndex;
                 }
             }
             displayHelperTips = displayerTips;
@@ -158,8 +194,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             foreach (var node in nodeList)
             {
                 string currentFloorName = "Floor_" + floor;
-
-                
                 if (floor == 0)//place closed node on first node under player
                 {
                     foreach (var nodeType in nodeTypeDataList)
@@ -171,18 +205,14 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                             closedTemplate.name = node.name[..^2];
                         }
                     }
-                   
                 }
-                
                 TemplateContainer newTemplate = SwapToTemplateContainer(CalculateNodeProbability(floor), node, false);
                 AddToMapNodesContainer(newTemplate,floor,node.name);
-                
             }
         }
     }
     void AddToMapNodesContainer(TemplateContainer templateContainer, int floor,string nodeName)
     {
-
         string currentFloorName = "Floor_" + floor;
         SavableFloorAndNode savableFloorAndNode = new SavableFloorAndNode();
         savableFloorAndNode.FloorID = currentFloorName;
@@ -247,7 +277,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         newButton.SetEnabled(false);
         newButton.name = nodeName[..^2];
         newButton.style.opacity = 100f;
-        //node.SetEnabled(false);
         savableFloorAndNodeList.Add(savableFloorAndNode);
     }
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -329,9 +358,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                     {
                         foreach (var child in pathContainer.Children())
                         {
-                            //string[] nodeNames = child.name.Split('_', StringSplitOptions.RemoveEmptyEntries);
                             nodeTo = "Node_" + child.name[^1];
-                            
                             ConnectNodes(startingFloor, nodeFrom, destinationFloor, nodeTo);
                         }
 
@@ -398,7 +425,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         RangerNodeMovement(node,floor, initialPathNumb);
         nodeClosedAnim = false;
         DisableConnectedNodes();
-        foreach (var nodeToClose in playerLocation.connectedNodeList)
+        foreach (var nodeToClose in playerLocation.connectedNodeList) //TODO may switch to close all nodes on a floor
         {
             if (nodeToClose != node)
             {
@@ -419,7 +446,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                             {
                                 savableFloorAndNode.NodeType = ENodeType.Closed;
                                 savableFloorAndNodeList[i] = savableFloorAndNode;
-                                
                             }
                         }
                     }
@@ -485,9 +511,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             time += Time.deltaTime;
             yield return null;
         }
-        //FOR TESTING
-        //HideMap();
-        //ResetMap();
         GameManager.Instance.LoadScene(HonkScenes.Game, SaveBeforeLoad: true);
     }
     public void ResetMapToDefault(bool displayTips = false)
@@ -603,8 +626,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             {
                 RangerNodeMovement(targetNode, floorNumb, pathNumb + 1);   
             });
-        }
-        
+        } 
     }
     public void ShowMap()
     {
@@ -778,7 +800,6 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         playerLocation.playerFLoorID = l_playerFLoorID;
         playerLocation.playerNodeID = l_playerNodeID;
     }
-
 }
 //REF:
 //https://discussions.unity.com/t/positioning-gameobjects-based-on-visualelement-coordinates/816256

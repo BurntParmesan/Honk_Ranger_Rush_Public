@@ -9,6 +9,7 @@ using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static OverworldMapHandler;
 using Button = UnityEngine.UIElements.Button;
 using Random = UnityEngine.Random;
 
@@ -93,15 +94,9 @@ using Random = UnityEngine.Random;
 // + updated enableConnectedNodes() to handle a case where the player isn't on the map yet (eg switching biomes, then reloading the game)
 // + Added checks to ensure floorNodesList isn't accessed with a negative goose wall value
 //
-// SMapNode
-// Used in SFloor to dictate what type of node should spawn and it's probability
-[System.Serializable]
-public struct SMapNode
-{
-    [SerializeField] public ENodeType nodeType;
-    [Range(0, 100)]
-    [SerializeField] public int nodeProbabilityWeight;
-}
+//Obsolete
+//keeping this class for reference 
+
 // SFloor
 // Dynamicly create the number of floors, the number of nodes on said floor and the type of nodes that should spawn
 [System.Serializable]
@@ -111,55 +106,44 @@ public struct SFloor
     [SerializeField] public int numberOfNodesOnThisFloor;
     [SerializeField] public List<SMapNode> nodeTypesForThisFloor;
 }
-// SNodeData
-// used to match the node type with the node icon 
-//TODO switch to ScriptableObject
-[System.Serializable]
-public struct SNodeData
-{
-    [SerializeField] public ENodeType nodeType;
-    [SerializeField] public Sprite nodeIcon;
-}
-[System.Serializable]
-public struct SMapData
-{
-    [SerializeField] public EBiome biome;
-    [SerializeField] public OverworldMapScriptableObject mapScriptableObject;
-}
-
-// ENodeType
-// all current types of nodes
-public enum ENodeType //TODO MOVE TO SHARED SCRIPT
-{
-    NormalCombat,
-    EliteCombat,
-    Rest,
-    TimeTrial,
-    Puzzle,
-    Boss,
-    Goosed,
-    Closed,
-    Ranger,
-    MAX
-}
-// ConnectedNodes
-// class to keep track of all nodes that are connected to eachother and the line it uses
-public class ConnectedNodes
-{
-    public Button connectedNode1 { get; set; }
-    public Button connectedNode2 { get; set; }
-    public CustomLineElement connectingLine { get; set; }
-}
-//Current Biomes, list order matters
-public enum EBiome
-{
-    Forest,
-    Tundra,
-    StJohn,
-    MAX
-}
+[Obsolete("OverworldMapHandler is deprecated. Use OverworldMapManager instead.")]
 public class OverworldMapHandler : MonoBehaviour, ISavable
 {
+    // SMapNode
+    // Used in SFloor to dictate what type of node should spawn and it's probability
+    [System.Serializable]
+    public struct SMapNode
+    {
+        [SerializeField] public ENodeType nodeType;
+        [Range(0, 100)]
+        [SerializeField] public int nodeProbabilityWeight;
+    }
+    
+    // SNodeData
+    // used to match the node type with the node icon 
+    //TODO switch to ScriptableObject
+    [System.Serializable]
+    public struct SNodeData
+    {
+        [SerializeField] public ENodeType nodeType;
+        [SerializeField] public Sprite nodeIcon;
+    }
+    [System.Serializable]
+    public struct SMapData
+    {
+        [SerializeField] public EBiome biome;
+        [SerializeField] public OverworldMapScriptableObject mapScriptableObject;
+    }
+
+
+    // ConnectedNodes
+    // class to keep track of all nodes that are connected to eachother and the line it uses
+    public class ConnectedNodes
+    {
+        public Button connectedNode1 { get; set; }
+        public Button connectedNode2 { get; set; }
+        public CustomLineElement connectingLine { get; set; }
+    }
     [Header("Debug Settings")]
     [SerializeField] bool DEBUG_OPEN_MAP = false;
     [SerializeField] EBiome DEBUG_BIOME;
