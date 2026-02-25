@@ -62,6 +62,10 @@ public class TutorialTrigger : MonoBehaviour
         {
             Debug.Log(type + " tutorial activated");
             tutorialManager.ActivateTutorial(type);
+            BoxCollider boxCollider = this.GetComponent<BoxCollider>();
+            
+            if (boxCollider != null)
+                Destroy(boxCollider);
         }
     }
 }

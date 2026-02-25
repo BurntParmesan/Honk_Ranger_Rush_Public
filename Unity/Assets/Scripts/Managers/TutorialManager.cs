@@ -18,6 +18,7 @@ public class TutorialManager : MonoBehaviour
         Shield,
         Consumable,
         Inventory,
+        Recycling,
     }
 
 

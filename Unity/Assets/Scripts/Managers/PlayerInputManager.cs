@@ -140,6 +140,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnOpenInventory(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Inventory].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Inventory);
+            }
+        }
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
