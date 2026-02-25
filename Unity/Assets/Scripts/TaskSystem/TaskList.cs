@@ -14,7 +14,7 @@ using UnityEngine.Events;
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
 
-public class TaskList : MonoBehaviour
+public class TaskList
 {
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,
@@ -33,11 +33,6 @@ public class TaskList : MonoBehaviour
     public TaskItem TaskThree   { get { return taskThree;   } }
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     public void AssignListeners()
     {
@@ -51,12 +46,6 @@ public class TaskList : MonoBehaviour
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
         onTaskComplete = new UnityEvent();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     

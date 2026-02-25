@@ -27,8 +27,7 @@ public enum TaskDifficulty
     Hard
 }
 
-public class TaskItem : MonoBehaviour
-{
+public class TaskItem {
     // Task Components
     private int goalTracker;                 // Tracks the task's ongoing progress towards completion
     private int goalQuota;                   // Refers to the target number the goal tracker needs to meet    
@@ -57,17 +56,6 @@ public class TaskItem : MonoBehaviour
     public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
     public string TaskProgress          { get   { return taskProgressString;    } }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
     public void Init()
     {
         ResetTask();

@@ -72,6 +72,7 @@ using UnityEngine.AI;
 using UnityEngine.UIElements;
 using static EnemyData;
 using static InstanceTools.SharedTools;
+using static TreeEditor.TreeEditorHelper;
 
 [System.Serializable]
 struct EnemySpawningTemplates
@@ -158,7 +159,7 @@ public class EnemyManager : MonoBehaviour
 
             case ENodeType.EliteCombat:
                 {
-                    //SpawnEliteLevel();
+                    //SpawnEliteLevel(); do nothin
                     break;
                 }
 
@@ -244,10 +245,80 @@ public class EnemyManager : MonoBehaviour
         } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
     }
 
-    private void SpawnEliteLevel()
+    public List<GameObject> SpawnEliteLevel(List<LevelTile> roomToSpawnIn)
     {
-        // TODO: Implement spawning of elite level
-        SpawnNormalLevel();
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.EliteCombat, GameManager.Instance.currentBiome);
+
+        enemyData.CurrentDanger = 0;
+        level = GameObject.FindFirstObjectByType<Level>();
+        List<int> currentPopulation = new List<int>();
+        int maxLevelPopulation = 0;
+        float maxTileDanger = 0;
+        float maxTotalDanger = 0;
+        List < GameObject > enemiesSpawned = new List<GameObject>();
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            for (int j = 0; j < enemyData.enemiesToSpawn[i].maxPopulation; j++)
+            {
+                maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+            }
+        }
+
+        //maxTotalDanger = level.Tiles.Count() * maxTileDanger - (maxTileDanger * 2);        
+
+        for (int i = 0; i < roomToSpawnIn.Count; i++)
+        {
+            if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+            {
+                maxTotalDanger += maxTileDanger;
+            }
+
+            foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
+            {
+                currentPopulation.Add(0);
+
+                if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+                {
+                    maxLevelPopulation += enemy.maxPopulation;
+                }
+            }
+        }
+
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyMinCoveragePercentage / 100)), maxTotalDanger * (enemyData.enemyMaxCoveragePercentage / 100));
+
+        int getMeOut = 0;
+
+        do
+        {
+            for (int i = 0; i < roomToSpawnIn.Count; i++)
+            {
+                if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+                {
+                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
+                    {
+                        for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
+                        {
+                            int temp = Random.Range(0, 100);
+
+                            if (temp <= enemyData.enemiesToSpawn[j].probability
+                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
+                                && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
+                            {
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, roomToSpawnIn[i].transform.position, Quaternion.identity, transform);
+                                tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
+                                enemies.Add(tempGO);
+                                enemiesSpawned.Add(tempGO);
+                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
+                                enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+                            }
+                        }
+                    }
+                }
+            }
+
+            getMeOut++;
+        } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
+        return enemiesSpawned;
     }
 
     private void SpawnBossLevel()

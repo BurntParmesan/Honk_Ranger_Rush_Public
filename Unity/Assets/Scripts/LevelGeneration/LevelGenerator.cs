@@ -5,6 +5,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
+using UnityEngine.UIElements;
 using static UnityEngine.Rendering.DebugUI.Table;
 // File created: 12/09/2025
 // Author: Samuel Hogan
@@ -1422,7 +1423,10 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
-        m_terrainGenerator.yTerrainPOS = -1.42f;
+        if (currentBiome == EBiome.Tundra)
+            m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
+        else
+            m_terrainGenerator.yTerrainPOS = -1.42f;
         level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
         
         //base room sizes
@@ -1437,6 +1441,7 @@ public class LevelGenerator : MonoBehaviour
         entranceTile.TileScale = m_tileScale;
         entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
+        level.Tiles.Add(entranceTile);
 
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
         float x = entranceTile.transform.position.x - (tileSize.x * (int)(entranceRoomDimensions.x / 2));
@@ -1475,7 +1480,7 @@ public class LevelGenerator : MonoBehaviour
 
             roomControllerObject.transform.position = room[0].transform.position;
             var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
-
+            roomController.SetRoomTiles(room);
             var startTriggerPos = path[0].transform.position;
             startTriggerPos.z +=tileSize.z /2;
 
@@ -1487,6 +1492,8 @@ public class LevelGenerator : MonoBehaviour
             var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y -(tileSize.z /2));
 
             roomController.SetExitTrigger(exitTriggerPos, triggerSize);
+            level.Tiles.AddRange(path);
+            level.Tiles.AddRange(room);
 
         }
 
@@ -1499,12 +1506,11 @@ public class LevelGenerator : MonoBehaviour
         Dictionary<Vector2, List<ETileBoundaryCardinal>> exitRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref exitRoomBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.South);
         var exitRoom = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), exitRoomBoundaries, m_tileScale);
+        level.Tiles.AddRange(exitRoom);
 
         Vector3 pos = new Vector3(exitRoom[0].transform.position.x, 0, exitRoom[0].transform.position.z);
         GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
-        
-        Vector3 playerSpawnPoint = entranceTile.transform.position;
-        level.SetPlayerSpawnPoint(playerSpawnPoint);
+        level.BakeNavMesh();
         return 0;
     }
     void CreateWindStreamTrailForCriticalPath(Level level, SBranch criticalPath)
