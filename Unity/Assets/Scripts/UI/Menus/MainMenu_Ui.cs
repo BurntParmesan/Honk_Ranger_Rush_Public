@@ -273,8 +273,8 @@ public class MainMenu_Ui : MonoBehaviour
                 SaveManager.Instance?.ResetSaveFile();
             }
 
-            GameManager.Instance.LoadScene(HonkScenes.Tutorial);
-            //GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+            //GameManager.Instance.LoadScene(HonkScenes.Tutorial);
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
         }
     }
 

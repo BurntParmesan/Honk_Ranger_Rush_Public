@@ -53,16 +53,23 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+
+        if (GameManager.Instance.inTutorial)
+        {
+            GameManager.Instance.inTutorial = false;
+            GameManager.Instance.playCameraAnimation = true;
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+        }
+        else if (map.currentNodeType != ENodeType.Boss)
         {
             map.ShowMap();
             gm.PlayerInstance.shouldRespawn = true;
         }
-        else 
+        else
         {
             //load new map when boss is defeated
             //gm.LoadScene(HonkScenes.Menu, true);
-            GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
         }
         
         //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();

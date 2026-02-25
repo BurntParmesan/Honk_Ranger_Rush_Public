@@ -353,7 +353,7 @@ public class GameManager : MonoBehaviour, ISavable
                 SetGameState(EGameState.MainMenu);
                 inTutorial = false;
                 loadOverworldOnSceneLoaded = true;
-                playCameraAnimation = true;
+                playCameraAnimation = false;
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
