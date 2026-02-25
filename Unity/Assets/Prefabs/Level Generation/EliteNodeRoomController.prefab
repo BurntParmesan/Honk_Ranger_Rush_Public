@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6858779576779617122}
   - component: {fileID: 8106919769611166248}
   - component: {fileID: 461530900468872334}
+  - component: {fileID: 2501774830490093749}
   m_Layer: 0
   m_Name: EntranceCollider
   m_TagString: Untagged
@@ -48,7 +49,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -68,6 +69,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Trigger: {fileID: 8106919769611166248}
   parent: {fileID: 0}
+  OneWay: {fileID: 0}
+--- !u!114 &2501774830490093749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1021910623817555184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96096f71badb4ae42b08410ef4b364ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entryDirection: {x: 0, y: 0, z: 1}
+  localDirection: 1
+  triggerScale: {x: 1.25, y: 1.25, z: 1.25}
+  penetrationDepthThreshold: 0.2
+  collider: {fileID: 8106919769611166248}
+  collisionCheckTrigger: {fileID: 0}
+  canPassThrew: 1
 --- !u!1 &2879154691839345743
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,7 +99,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7530849141863030526}
   - component: {fileID: 8378882202231127939}
-  - component: {fileID: 4318159046445955250}
   m_Layer: 0
   m_Name: ExitCollider
   m_TagString: Untagged
@@ -116,26 +136,12 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4318159046445955250
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2879154691839345743}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c26635be427b54d7eaadd8c3339254a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Trigger: {fileID: 8378882202231127939}
-  parent: {fileID: 0}
 --- !u!1 &8406480885693343055
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,4 +189,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   entranceTrigger: {fileID: 461530900468872334}
-  exitTrigger: {fileID: 4318159046445955250}
+  exitTrigger: {fileID: 8378882202231127939}
+  RoomTiles: []

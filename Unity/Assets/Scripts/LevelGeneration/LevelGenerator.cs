@@ -209,7 +209,9 @@ using static UnityEngine.Rendering.DebugUI.Table;
 //
 // Ver. 1.1.2: 24/02/2026: Felix Turgeon
 // + WIP: began working on Elite node generation.
-
+//
+// Ver. 1.1.3: 25/02/2026: Felix Turgeon
+// + Bugfixes with elite level generation, and added reward at end of elite level
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -306,7 +308,7 @@ public class LevelGenerator : MonoBehaviour
     public bool allowBranchlessLevels = false;
 
     bool isGenerated = false;
-
+    [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
@@ -1432,7 +1434,7 @@ public class LevelGenerator : MonoBehaviour
         //base room sizes
         Vector2 entranceRoomDimensions = new Vector2(1, 1);
         Vector2 pathDimensions = new Vector2(1, 1);
-        Vector2 CombatRoomDimentions = new Vector2(5, 5);
+        Vector2 CombatRoomDimentions = new Vector2(3, 3);
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
@@ -1464,17 +1466,17 @@ public class LevelGenerator : MonoBehaviour
             var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
 
             //generate at least a 2x2 room
-            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y));
+            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x+1), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y+1));
             //creating combat room
-            int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x - 1);
-            int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x - 1);
-            Debug.Log($"Room {i}: entrance {entrancePos}, exit {exitPos}");
+            int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);
             Dictionary<Vector2, List<ETileBoundaryCardinal>> combatRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(exitPos, roomSize.y -1), ETileBoundaryCardinal.North);
             connectPoint.x -= tileSize.x * entrancePos;
             var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
-            int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y - 1;
+            //int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y-1;
+            int index = (int)roomSize.y-1 * (int)roomSize.y + exitPos;
             connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = room.Last().transform.position.z + tileSize.z;
 
@@ -1509,7 +1511,11 @@ public class LevelGenerator : MonoBehaviour
         level.Tiles.AddRange(exitRoom);
 
         Vector3 pos = new Vector3(exitRoom[0].transform.position.x, 0, exitRoom[0].transform.position.z);
-        GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+        GameObject levelExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+
+        Vector3 rewardPos = pos - new Vector3(0, 0, 10);
+        ProgressionManager.Instance.ItemSpawner.Spawn(EliteNodeRewardScroll, 1, rewardPos);
+
         level.BakeNavMesh();
         return 0;
     }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Rendering;
 
 // File Created: 16/01/2026
@@ -10,7 +11,9 @@ using UnityEngine.Rendering;
 // +Created TaskType and TaskDifficulty enumerators
 // +Set up basic properties and functions (ie. setters/getters)
 // +Tasks generate their own UI text based on given properties
-
+// 
+// Ver. 0.02: 25/02/2026: Felix Turgeon
+// + Added event for when task is completed, an support for any target instead of one specific enemy type
 //Refers to the type of task the player has to execute
 public enum TaskType
 {
@@ -36,11 +39,11 @@ public class TaskItem {
     private TaskDifficulty taskDifficulty;
     private string taskText;                 // Text that displays in the UI
     public bool isComplete;
-
+    public bool anyTarget;
+    public UnityEvent onTaskComplete;
     // string converts for ui usage
     public string taskProgressString;
     public string taskTitle;
-
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
     public void AssignQuota(int quota)                      {   goalQuota = quota;              }
@@ -56,6 +59,10 @@ public class TaskItem {
     public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
     public string TaskProgress          { get   { return taskProgressString;    } }
 
+    public TaskItem()
+    {
+        onTaskComplete = new UnityEvent();
+    }
     public void Init()
     {
         ResetTask();
@@ -117,6 +124,7 @@ public class TaskItem {
     {
         isComplete = true;
         // TODO: trigger rewards
+        onTaskComplete.Invoke();
     }
 
     public string GenerateTaskText()

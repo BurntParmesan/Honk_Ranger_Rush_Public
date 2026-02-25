@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using NUnit.Framework.Constraints;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,7 +15,9 @@ using UnityEngine.Events;
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
-
+// 
+// Ver. 0.03: 25/02/2026: Felix Turgeon
+// + Added Elite room task, and moved onTaskComplete to be at the task level
 public class TaskList
 {
     // Contained Tasks
@@ -23,9 +27,6 @@ public class TaskList
     TaskItem taskOne;
     TaskItem taskTwo;
     TaskItem taskThree;
-
-    //Event
-    UnityEvent onTaskComplete;
 
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
@@ -38,14 +39,12 @@ public class TaskList
     {
         GameManager gameManager = GameManager.Instance;
         gameManager.HonkEventManager.enemyKilledEvent.AddListener(OnEnemyKilled);
-        onTaskComplete.AddListener(TaskComplete);
     }
     public void Init()
     {
         taskOne = new TaskItem();
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
-        onTaskComplete = new UnityEvent();
     }
 
     
@@ -127,12 +126,24 @@ public class TaskList
     {
         // TODO: time trial logic
     }
+    public void GenerateEliteRoomTask(TaskItem task,List<GameObject> enemiesToKill)
+    {
+        task.AssignType(TaskType.KillQuota);
+        task.anyTarget = true;
+        task.AssignTarget("All enemies");
+
+        int targetQuota = enemiesToKill.Count;
+
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
+        task.SetProgressString();
+    }
 
     public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
-        if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
-        if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
-        if (TaskThree.Target == name && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
+        if ((TaskOne.Target == name || TaskOne.anyTarget) && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
+        if ((TaskTwo.Target == name || TaskTwo.anyTarget) && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
+        if ((TaskThree.Target == name || TaskThree.anyTarget) && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
     }
 
     void TaskComplete()
