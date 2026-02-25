@@ -48,7 +48,7 @@ public class TutorialManager : MonoBehaviour
 
     public void RemoveUI()
     {
-        Destroy(gameObject);
+        Destroy(tutorialUI.gameObject);
     }
     public void ActivateTutorial(ETutorialType type)
     {

@@ -214,7 +214,14 @@ public class TutorialUI : MonoBehaviour
 
     public void UpdateTimesCompleted()
     {
-        TimesCompleted.text = (currentScriptableObject.TimesRepeated + " / " + currentScriptableObject.TimesToRepeat);
+        if (currentScriptableObject.TimesRepeated == 0 && currentScriptableObject.TimesToRepeat == 0)
+        {
+            TimesCompleted.text = "";
+        }
+        else
+        {
+            TimesCompleted.text = (currentScriptableObject.TimesRepeated + " / " + currentScriptableObject.TimesToRepeat);
+        }
     }
 
     public string GetKeybind(string inputAction)
