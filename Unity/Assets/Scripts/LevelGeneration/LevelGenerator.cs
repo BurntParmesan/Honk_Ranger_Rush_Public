@@ -287,6 +287,7 @@ public class LevelGenerator : MonoBehaviour
     public int m_numberOfBranches;
     public int m_numberOfRooms;
     public GameObject levelPrefab;
+    public GameObject eliteRoomePrefab;
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
     [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
@@ -1455,6 +1456,8 @@ public class LevelGenerator : MonoBehaviour
             connectPoint.x = path[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = path[0].transform.position.z + tileSize.z;
 
+            var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
+
             //generate at least a 2x2 room
             Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y));
             //creating combat room
@@ -1469,6 +1472,22 @@ public class LevelGenerator : MonoBehaviour
             int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y - 1;
             connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = room.Last().transform.position.z + tileSize.z;
+
+            roomControllerObject.transform.position = room[0].transform.position;
+            var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
+
+            var startTriggerPos = path[0].transform.position;
+            startTriggerPos.z +=tileSize.z /2;
+
+            var triggerSize = tileSize;
+            triggerSize.z = 5;
+            triggerSize.y = triggerSize.x;
+            roomController.SetEntranceTrigger(startTriggerPos, triggerSize);
+
+            var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y -(tileSize.z /2));
+
+            roomController.SetExitTrigger(exitTriggerPos, triggerSize);
+
         }
 
         //add end room here
