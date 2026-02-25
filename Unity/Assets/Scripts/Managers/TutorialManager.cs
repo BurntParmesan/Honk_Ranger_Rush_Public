@@ -56,7 +56,8 @@ public class TutorialManager : MonoBehaviour
         TutorialScriptableObject currentTutorial = tutorials[type];
         currentTutorial.IsActive = false;
         currentTutorial.TutorialCompleted = true;
-
+        currentTutorial.TimesRepeated = currentTutorial.TimesToRepeat;
+        tutorialUI.UpdateTimesCompleted();
         tutorialUI.ClearActiveTutorial(currentTutorial);
 
         if (currentTutorial.NextTutorial != null)

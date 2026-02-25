@@ -1,4 +1,4 @@
- // File Created: 08/09/2025
+// File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -347,6 +347,7 @@ using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
+using static TutorialManager;
 
 public class PlayerObject : HonkObject
 {
@@ -1319,7 +1320,7 @@ public class PlayerObject : HonkObject
                     }
                 }
             }
-            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
+            else if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
                 GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition);
                 {
@@ -1360,16 +1361,16 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.ActiveItemObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
-            
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject, true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
+
         }
         else if (playerInteractionTrigger.InteractablePresent())
         {
             InteractionUI.SetTarget
             (
-                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject, 
-                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(), 
-                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, 
+                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject,
+                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(),
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title,
                 PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body
             );
             //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
@@ -1465,6 +1466,15 @@ public class PlayerObject : HonkObject
         //Return if dead
         if (honkEntity.GetHealth() <= 0)
             return;
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (!TutorialManager.Instance.tutorials[ETutorialType.Shield].TutorialCompleted)
+            {
+                //Huge Regen if in tutorial
+                honkEntity.SetHealth(honkEntity.GetHealth() + 10);
+            }
+        }
 
         //Timer - Decrease only if hp is less than max
         if (honkEntity.GetHealth() != honkEntity.entityStats.healthMax)

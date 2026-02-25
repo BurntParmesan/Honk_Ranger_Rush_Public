@@ -310,6 +310,7 @@ public class PlayerClass
                                     TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated)
                                 {
                                     TutorialManager.Instance.CompleteTutorial(ETutorialType.Shield);
+                                    playerObject.honkEntity.SetHealth(playerObject.honkEntity.GetHealth() - 20);
                                 }
                             }
                         }

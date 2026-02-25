@@ -176,6 +176,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnUseHealthConsumable(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Consumable].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
+            }
+        }
     }
 
     public void OnUseStaminaConsumable(InputAction.CallbackContext context)
