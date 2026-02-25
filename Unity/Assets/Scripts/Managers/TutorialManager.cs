@@ -19,6 +19,7 @@ public class TutorialManager : MonoBehaviour
         Consumable,
         Inventory,
         Recycling,
+        Done,
     }
 
 
@@ -45,6 +46,10 @@ public class TutorialManager : MonoBehaviour
         Instance = this;
     }
 
+    public void RemoveUI()
+    {
+        Destroy(gameObject);
+    }
     public void ActivateTutorial(ETutorialType type)
     {
         TutorialScriptableObject currentTutorial = tutorials[type];

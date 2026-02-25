@@ -59,6 +59,10 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             GameManager.Instance.inTutorial = false;
             GameManager.Instance.playCameraAnimation = true;
             GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            //Reset progression before going to game
+            ProgressionManager.Instance.ResetProgression();
+            gm.ResetPlayerInstance();
+            TutorialManager.Instance.RemoveUI();
         }
         else if (map.currentNodeType != ENodeType.Boss)
         {

@@ -572,7 +572,7 @@ public class GameManager : MonoBehaviour, ISavable
     }
 
     //Creates a new PlayerInstance, overwriting the old one
-    private void ResetPlayerInstance()
+    public void ResetPlayerInstance()
     {
         if (!playerDefinition)
         {
