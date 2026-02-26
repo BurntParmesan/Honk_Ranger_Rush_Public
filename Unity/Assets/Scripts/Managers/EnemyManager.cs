@@ -245,7 +245,7 @@ public class EnemyManager : MonoBehaviour
         } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
     }
 
-    public List<GameObject> SpawnEliteLevel(List<LevelTile> roomToSpawnIn)
+    public List<GameObject> SpawnEliteLevel(List<LevelTile> roomToSpawnIn, float roomRadius)
     {
         enemyData = SelectEnemyDataScriptableObject(ENodeType.EliteCombat, GameManager.Instance.currentBiome);
 
@@ -306,6 +306,7 @@ public class EnemyManager : MonoBehaviour
                             {
                                 GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, roomToSpawnIn[i].transform.position, Quaternion.identity, transform);
                                 tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
+                                tempGO.GetComponentInChildren<EnemyBroadcaster>().GetComponent<SphereCollider>().radius = roomRadius;
                                 enemies.Add(tempGO);
                                 enemiesSpawned.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;

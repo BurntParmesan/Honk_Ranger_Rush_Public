@@ -21,7 +21,7 @@ public class EliteCombatRoomController : MonoBehaviour
     //     and add some visual to show that the exits are blocked off
     //      and and give a lil reward when you beat the level - done
     public EliteCombatTrigger entranceTrigger;
-    public BoxCollider exitTrigger;
+    public EliteCombatTrigger exitTrigger;
     public List<LevelTile> RoomTiles;
     List<GameObject> enemies;
     bool inProgress = false;
@@ -39,15 +39,16 @@ public class EliteCombatRoomController : MonoBehaviour
 
     public void SetEntranceTrigger(Vector3 pos,Vector3 size)
     {
-        entranceTrigger.SetTrigger(this,pos,size);
+        entranceTrigger.SetTrigger(this,pos,size,false);
     }
 
     public void SetExitTrigger(Vector3 pos,Vector3 size)
     {
-        exitTrigger.transform.position = pos;
-        exitTrigger.transform.position += new Vector3(0, size.y / 2, 0);
-        exitTrigger.size = new Vector3(size.x, size.y, 1);
-        exitTrigger.isTrigger = true;
+        exitTrigger.SetTrigger(this, pos, size, true);
+        //exitTrigger.transform.position = pos;
+        //exitTrigger.transform.position += new Vector3(0, size.y / 2, 0);
+        //exitTrigger.size = new Vector3(size.x, size.y, 1);
+        //exitTrigger.isTrigger = true;
     }
     public void SetRoomTiles(List<LevelTile> tiles)
     {
@@ -63,7 +64,7 @@ public class EliteCombatRoomController : MonoBehaviour
         if(direction.z < 0)
         {
             //entranceTrigger.Trigger.isTrigger = false;
-            exitTrigger.isTrigger = false;
+            exitTrigger.Trigger.isTrigger = false;
 
             if(collider == entranceTrigger.Trigger)
             {
@@ -92,7 +93,13 @@ public class EliteCombatRoomController : MonoBehaviour
     void spawnEnemies()
     {
         //make enemies spawn in the room
-        enemies = EnemyManager.Instance.SpawnEliteLevel(RoomTiles);
+        var roomSize = Vector3.Distance(RoomTiles.First().transform.position, RoomTiles.Last().transform.position);
+        enemies = EnemyManager.Instance.SpawnEliteLevel(RoomTiles, roomSize);
+        enemies.ForEach(x=>
+        {
+            x.GetComponentInChildren<EnemyBroadcaster>().MakeAngry();
+            x.GetComponent<EnemyObject>().honkEntity.AggressionMeter = 1000;
+        });
     }
     public void RoomTaskCompleted()
     {

@@ -1517,6 +1517,10 @@ public class LevelGenerator : MonoBehaviour
         ProgressionManager.Instance.ItemSpawner.Spawn(EliteNodeRewardScroll, 1, rewardPos);
 
         level.BakeNavMesh();
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+
+            playerSpawnPoint.y += 3;
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
         return 0;
     }
     void CreateWindStreamTrailForCriticalPath(Level level, SBranch criticalPath)

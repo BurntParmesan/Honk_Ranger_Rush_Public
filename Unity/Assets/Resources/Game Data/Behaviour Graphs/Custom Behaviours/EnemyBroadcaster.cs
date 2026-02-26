@@ -85,4 +85,21 @@ public class EnemyBroadcaster : MonoBehaviour
             graph.SetVariableValue("IsAggroed", isAggroed);
         }
     }
+    public void MakeAngry()
+    {
+        gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+
+        BehaviorGraphAgent[] Graphs = GetComponentsInParent<BehaviorGraphAgent>();
+
+        foreach (BehaviorGraphAgent graph in Graphs)
+        {
+            graph.SetVariableValue("IsAggroed", true);
+            graph.SetVariableValue("IsActivated", true);
+            graph.SetVariableValue("State", EEnemyState.Active);
+            graph.SetVariableValue("InEliteNode", true);
+            graph.SetVariableValue("AggroMeter", 1000);
+        }
+        CheckCollision();
+        ActivateNearby();
+    }
 }
