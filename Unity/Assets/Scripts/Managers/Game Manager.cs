@@ -364,6 +364,7 @@ public class GameManager : MonoBehaviour, ISavable
                 playCameraAnimation = false;
                 inTutorial = true;
                 SetGameState(EGameState.GameInactive);
+                graphicsManager.InitializeShadows();
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
 
                 EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
