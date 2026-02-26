@@ -2,10 +2,12 @@
 }
 
 .tutorialVisible {
-    transition-duration: 0.5s;
+    left: -36px;
 }
 
 .tutorialInvisible {
     transition-duration: 1s;
     opacity: 0;
+    transition-timing-function: ease-in;
+    left: 82px;
 }
