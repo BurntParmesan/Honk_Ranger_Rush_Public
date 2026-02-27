@@ -96,5 +96,9 @@ public class EliteCombatTrigger : MonoBehaviour
     {
         SplineInstantiate splineInstantiateComponent = GetComponent<SplineInstantiate>();
         splineInstantiateComponent.enabled = true;
+        foreach (Transform child in splineInstantiateComponent.transform.GetChild(0))
+        {
+            GameObject.Instantiate(parent.VfxPoofPrefab, child.transform.position, Quaternion.identity);
+        }
     }
 }

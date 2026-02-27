@@ -4,22 +4,19 @@
 // 
 // Ver. 0.1: 25/02/2026: Felix Turgeon
 // + Added task support, but front end don't work :(
+// 
+// Ver. 0.2: 26/02/2026: Felix Turgeon
+// + added wall models and poof effect when things spawn
 using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Splines;
 
 public class EliteCombatRoomController : MonoBehaviour
 {
-    //this whole thing needs a bit of a rework already, the triggers should be replaced with the one way ones used in the rest rooms - done
-    // there are two bugs, one where the exits and paths don't align, and another where something is out of range and it crashes and burns and dies and crashes and burns and burns and burns and oh god everything is bad forever - FIXED :D
-    //  and the player spawns below the floor, why -done
-    //   next is to figure out the task thing to get it to give you a task when you enter the room, and then clear the room when you complete it - Done
-    //    then, reduce the amount of enemies that spawn, add gooses
-    //     and add some visual to show that the exits are blocked off
-    //      and and give a lil reward when you beat the level - done
     public EliteCombatTrigger entranceTrigger;
     public EliteCombatTrigger exitTrigger;
     public List<LevelTile> RoomTiles;
@@ -27,6 +24,7 @@ public class EliteCombatRoomController : MonoBehaviour
     bool inProgress = false;
     bool complete = false;
     public TileScriptableObject tileData;
+    public GameObject VfxPoofPrefab;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -72,42 +70,53 @@ public class EliteCombatRoomController : MonoBehaviour
             if(collider == entranceTrigger.Trigger)
             {
                 //player entered the room, spawn enemies and create a task to defeat them
-                spawnEnemies();
+                StartCoroutine(spawnEnemies());
                 if(GameManager.Instance.PlayerInstance.taskList.TaskOne == null)
                 {
                     GameManager.Instance.PlayerInstance.taskList.Init();
                 }
                 GameManager.Instance.PlayerInstance.taskList.TaskOne.ResetTask();
                 GameManager.Instance.PlayerInstance.taskList.GenerateEliteRoomTask(GameManager.Instance.PlayerInstance.taskList.TaskOne,enemies);
-                GameManager.Instance.PlayerInstance.taskList.TaskOne.taskTitle = "PLEASEPLEASEPLEASEPLEASEPLEASEPLEASEPLEASEPLEASE";
-                Debug.Log("NEW TASK GIVEN GO CHECK");
+                GameManager.Instance.PlayerInstance.taskList.TaskOne.taskTitle = "Defeat all enemies! Go on, git em!";
                 GameManager.Instance.PlayerInstance.taskList.TaskOne.onTaskComplete.AddListener(RoomTaskCompleted);
-
-                //this isn't working :()
             }
             else if(collider == exitTrigger)
             {
                 //despawn the enemies? remove the task?
                 //who knows
+                this.enabled = false;
             }
         }
     }
 
-    void spawnEnemies()
+    IEnumerator spawnEnemies()
     {
         //make enemies spawn in the room
         var roomSize = Vector3.Distance(RoomTiles.First().transform.position, RoomTiles.Last().transform.position);
         enemies = EnemyManager.Instance.SpawnEliteLevel(RoomTiles, roomSize);
+        //wait for them to exist
+        yield return null;
         enemies.ForEach(x=>
         {
             x.GetComponentInChildren<EnemyBroadcaster>().MakeAngry();
             x.GetComponent<EnemyObject>().honkEntity.AggressionMeter = 1000;
         });
+
+        enemies.ForEach(x => GameObject.Instantiate(VfxPoofPrefab, x.transform.position, Quaternion.identity));
     }
     public void RoomTaskCompleted()
     {
         GameManager.Instance.PlayerInstance.taskList.TaskOne.onTaskComplete.RemoveListener(RoomTaskCompleted);
         Debug.Log("levelDone!");
+
+        foreach (Transform child in entranceTrigger.GetComponent<SplineInstantiate>().transform.GetChild(0))
+        {
+            GameObject.Instantiate(VfxPoofPrefab, child.transform.position, Quaternion.identity);
+        }
+        foreach (Transform child in exitTrigger.GetComponent<SplineInstantiate>().transform.GetChild(0))
+        {
+            GameObject.Instantiate(VfxPoofPrefab, child.transform.position, Quaternion.identity);
+        }
         entranceTrigger.gameObject.SetActive(false);
         exitTrigger.gameObject.SetActive(false);
         complete = true;

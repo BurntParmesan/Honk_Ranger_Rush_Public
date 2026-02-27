@@ -7,6 +7,9 @@
 //
 // Ver. 0.02: 02/02/2026: Thomas Rozon
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
+//
+// Ver. 0.03: 26/02/2026: Felix Turgeon
+// + Added function to aggro the enemy
 
 using System.Security.Principal;
 using Unity.AppUI.UI;
@@ -97,7 +100,6 @@ public class EnemyBroadcaster : MonoBehaviour
             graph.SetVariableValue("IsActivated", true);
             graph.SetVariableValue("State", EEnemyState.Active);
             graph.SetVariableValue("InEliteNode", true);
-            graph.SetVariableValue("AggroMeter", 1000);
         }
         CheckCollision();
         ActivateNearby();
