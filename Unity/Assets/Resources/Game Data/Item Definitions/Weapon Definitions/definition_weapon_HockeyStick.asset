@@ -36,6 +36,9 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: A hockey stick from the ranger cabin. I've used this to swat away
     rabbid raccoons before.
@@ -51,13 +54,16 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 12
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
   attackStagger: 5
   attackStaggerDuration: 2
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1
