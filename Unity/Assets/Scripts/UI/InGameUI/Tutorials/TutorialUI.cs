@@ -79,20 +79,6 @@ public class TutorialUI : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
-        if (tutorialsFinished)
-        {
-            DisableUI();
-            Destroy(this);
-            return;
-        }
-
-        //todo change this to a different way to show turoials (not auto go, swap when the next one gets activated)
-        //if (TutorialManager.Instance.tutorials[tutorialIndex].TutorialCompleted && !changingTutorial)
-        //{
-        //    changingTutorial = true;
-        //    TutorialDisappear();
-        //}
-
         SetControllerType();
     }
 
@@ -122,27 +108,6 @@ public class TutorialUI : MonoBehaviour
         currentScriptableObject.IsActive = false;
         TutorialDisappear();
     }
-    void IncrementTutorial()
-    {
-        //while (TutorialManager.Instance.tutorials[tutorialIndex].TutorialCompleted)
-        //{
-        //    if (tutorialIndex < GameManager.Instance.tutorials.Count - 1)
-        //    {
-        //        if (GameManager.Instance.tutorials[tutorialIndex++].TutorialCompleted)
-        //            continue;
-        //        else
-        //            break;
-        //    }
-        //    else
-        //    {
-        //        tutorialsFinished = true;
-        //        Debug.Log("TutorialDone");
-        //        break;
-        //    }
-        //}
-
-        //currentScriptableObject = GameManager.Instance.tutorials[tutorialIndex];
-    }
 
     void TutorialAppear()
     {
@@ -153,9 +118,6 @@ public class TutorialUI : MonoBehaviour
 
     void TutorialDisappear()
     {
-        if (!tutorialsFinished)
-            Invoke("IncrementTutorial", 1.0f);
-
         container.RemoveFromClassList("tutorialVisible");
         container.AddToClassList("tutorialInvisible");
     }

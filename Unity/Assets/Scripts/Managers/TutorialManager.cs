@@ -22,11 +22,16 @@ public class TutorialManager : MonoBehaviour
         Done,
     }
 
+    [System.Serializable]
+    public class TutorialEnemyInfo
+    {
+        public Transform enemyLocation;
+        public EnemyDefinition enemyDefinition;
+    }
 
+    public List<TutorialEnemyInfo> tutorialEnemyInfo = new List<TutorialEnemyInfo>();
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
-    //public bool enableTutorials = true;
-    public List<Transform> EnemySpawnLocations; 
     public TutorialUI tutorialUI;
 
     private void Awake()

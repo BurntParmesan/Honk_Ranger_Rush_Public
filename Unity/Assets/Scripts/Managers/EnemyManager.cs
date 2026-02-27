@@ -73,6 +73,7 @@ using UnityEngine.UIElements;
 using static EnemyData;
 using static InstanceTools.SharedTools;
 using static TreeEditor.TreeEditorHelper;
+using static TutorialManager;
 
 [System.Serializable]
 struct EnemySpawningTemplates
@@ -186,16 +187,22 @@ public class EnemyManager : MonoBehaviour
             }
         }
         enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
-        int i = 2; //This is awful someone take the keyboard away from me
-        foreach (Transform enemyLocation in tm.EnemySpawnLocations)
+
+        foreach (TutorialEnemyInfo enemyInfo in tm.tutorialEnemyInfo)
         {
-            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, enemyLocation.position, Quaternion.identity, transform);
-            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
+            GameObject tempGO = Instantiate(enemyInfo.enemyDefinition.prefab, enemyInfo.enemyLocation.transform.position, Quaternion.identity, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyInfo.enemyDefinition));
             enemies.Add(tempGO);
-            //tempGO.GetComponent<NavMeshAgent>().speed = 0;
-            //tempGO.GetComponent<NavMeshAgent>().angularSpeed = 0;
-            //tempGO.GetComponent<NavMeshAgent>().acceleration = 0;
-            i--;
+
+            //Buff the shield tutorial bear so player doesnt kill it
+            if (enemyInfo.enemyDefinition == enemyData.enemiesToSpawn[0].definition)
+            {
+                StatBuffs bearBuff = new StatBuffs();
+                bearBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                bearBuff.buffList.Add(EStats.HealthMax, 100000);
+                bearBuff.buffList.Add(EStats.Health, 100000);
+                tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
+            }
         }
     }
 
