@@ -115,6 +115,7 @@ public class HonkEventManager : MonoBehaviour
         // Since the task list is a property of the player instance,
         // completed tasks will pass in the player instance as 
         // the entity to access it. 
+        //GameManager.Instance.UI.ShowRewardScreen();
 
     }
 
