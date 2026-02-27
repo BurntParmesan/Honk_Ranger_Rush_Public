@@ -45,29 +45,21 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     }
     void TriggerEndLevel()
     {
-        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
-        //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
-        //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+        if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
         {
-            map.ShowMap();
-            gm.PlayerInstance.shouldRespawn = true;
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
         }
         else 
         {
             //load new map when boss is defeated
-            //gm.LoadScene(HonkScenes.Menu, true);
             GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
         }
-        
-        //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
-        //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
-        //Debug.Log("set to none");
+
         this.gameObject.SetActive(false);
     }
 
