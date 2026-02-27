@@ -30,8 +30,6 @@ public enum EEnemyState
 [BlackboardEnum]
 public enum EEnemyAggressionState
 {
-    Passive,
-    Alert,
     Pursuing,
     Attacking,
     Stunned
@@ -60,7 +58,6 @@ public enum EMooseAttacks
 public enum EGooseCaptainAttacks
 {
     Invalid,
-    FireGarbage,
     FireMushroom,
     CallDroneStrike
 }

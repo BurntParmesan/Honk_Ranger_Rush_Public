@@ -59,7 +59,7 @@ using UnityEngine.UIElements;
 // Ver. 0.14: 11/11/2025: Samuel Hogan
 // + added worldPos.y being set when tiles are being positioned, still broken, using exaggerated values for the time being
 //
-// Ver 0.15: 12/11/2025: Samuel Hogan
+// Ver. 0.15: 12/11/2025: Samuel Hogan
 // + Filled in SetTileHeights, currently working, slow to process, can be optimized
 //
 // Ver 0.16: 16/11/2025: Filipe Botelho
@@ -70,10 +70,15 @@ using UnityEngine.UIElements;
 // + add setter for player spawn point
 // + change set spawnpoint in PositionTiles to use tile type VS using first index
 //
-// Ver 0.18: 22/01/2026: Samuel Hogan
+// Ver. 0.18: 22/01/2026: Samuel Hogan
 // + Added naveMeshBakeTimer and preparingForNavMeshBake variables to delay the baking of the nav mesh
 // + Moved nav mesh baking into update, will occur naveMeshBakeTimer (0.1) seconds after level generation ends
 //
+// Ver. 0.19: 19/02/2026: Samuel Hogan
+// + Added bottomLeftMapSpace and topRightMapSpace Vector2Ints to track "box area" that the level takes up to minimize
+//      unnecessary terrain generation
+// + Added bottomLeftWorldSpace and topRightWorldSpace Vector2s to track world space bounds
+// + Added getters for world space extents
 
 public class Level : MonoBehaviour
 {
@@ -99,6 +104,18 @@ public class Level : MonoBehaviour
     float navMeshBakeTimer = 0.1f;
     bool preparingForNavMeshBake = false;
 
+    private Vector2Int bottomLeftMapSpace;
+    private Vector2Int topRightMapSpace;
+
+    private Vector2 bottomLeftWorldSpace = new Vector2(0, 0);
+    private Vector2 topRightWorldSpace = new Vector2(0, 0);
+
+    public float GetTopWorldSpace() { return topRightWorldSpace.y; }
+    public float GetBottomWorldSpace() { return bottomLeftWorldSpace.y; }
+    public float GetLeftWorldSpace() { return bottomLeftWorldSpace.x; }
+    public float GetRightWorldSpace() { return topRightWorldSpace.x; }
+
+
     public void Update()
     {
         if (preparingForNavMeshBake)
@@ -122,6 +139,9 @@ public class Level : MonoBehaviour
         Tiles = new List<LevelTile>();
         TileSpaceCacheRootSize = (tileCount + 2) * 2;
         TileSpaceCache = new bool[TileSpaceCacheRootSize, TileSpaceCacheRootSize];
+
+        bottomLeftMapSpace = new Vector2Int((int)(TileSpaceCacheRootSize / 2), (int)(TileSpaceCacheRootSize / 2));
+        topRightMapSpace = new Vector2Int((int)(TileSpaceCacheRootSize / 2), (int)(TileSpaceCacheRootSize / 2));
 
         for (int x = 0; x < TileSpaceCacheRootSize; x++)
         {
@@ -166,6 +186,11 @@ public class Level : MonoBehaviour
                 playerSpawnPoint = Tile.transform.position;
             }
         }
+
+        //float bufferSize = 60.0f;
+
+        bottomLeftWorldSpace =  new Vector2(origin.transform.position.x + (bottomLeftMapSpace.x * tileSize * tileScale) - Offset /*- bufferSize*/, origin.transform.position.y + (bottomLeftMapSpace.y  * tileSize * tileScale) - Offset /*- bufferSize*/);
+        topRightWorldSpace =    new Vector2(origin.transform.position.x + (topRightMapSpace.x   * tileSize * tileScale) - Offset /*+ bufferSize*/, origin.transform.position.y + (topRightMapSpace.y    * tileSize * tileScale) - Offset /*+ bufferSize*/);
     }
 
     public void BakeNavMesh()
@@ -263,7 +288,25 @@ public class Level : MonoBehaviour
         }
         TileSpaceCache[x, y] = true;
 
-        return true;
+        if(x > topRightMapSpace.x)
+        {
+            topRightMapSpace.x = x;
+        }
+        else if (x < bottomLeftMapSpace.x)
+        {
+            bottomLeftMapSpace.x = x;
+        }
+
+        if (y > topRightMapSpace.y)
+        {
+            topRightMapSpace.y = y;
+        }
+        else if (y < bottomLeftMapSpace.y)
+        {
+            bottomLeftMapSpace.y = y;
+        }
+
+            return true;
     }
     public bool CachePosition(int x, int y, ETileJointDirection direction)
     {

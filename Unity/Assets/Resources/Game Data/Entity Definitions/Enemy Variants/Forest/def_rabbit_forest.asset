@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
+  m_Name: def_rabbit_forest
+  m_EditorClassIdentifier: 
+  ID: db58bc7b896b00f4b85f25236f0459ea
+  entityName: Rabbit
+  icon: {fileID: 0}
+  prefab: {fileID: 3185211943330000812, guid: d2671b9f3f46ee24fafbd9b2b8e3be4e, type: 3}
+  defaultStats:
+    _attackDamage: 100
+    _attackExtraDamage: 0
+    _attackSpeed: 100
+    _attackCriticalHitChance: 30
+    _defence: 100
+    _health: 100
+    _healthMax: 100
+    _healthExtra: 0
+    _healthRegenRate: 100
+    _movementSpeed: 100
+    _stamina: 100
+    _staminaMax: 100
+    _staminaRegenRate: 100
+    _knockbackResistance: 30
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 1
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
+    lastHitWasCrit: 0
+  attacks:
+  - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
+  dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}

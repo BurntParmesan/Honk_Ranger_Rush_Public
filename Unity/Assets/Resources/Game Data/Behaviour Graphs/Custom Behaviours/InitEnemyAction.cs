@@ -13,6 +13,9 @@
 //
 // Ver 0.04: 22/01/2026: Thomas Rozon
 // + Moved HomeLocation from Update so that it doesn't get assigned every frame
+//
+// Ver 0.05: 06/02/2026: Thomas Rozon
+// + Moved HomeLocation to InitBase action
 
 using System;
 using System.Collections.Generic;
@@ -24,12 +27,12 @@ using Action = Unity.Behavior.Action;
 using InstanceTools;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "InitEnemy", story: "initialize [self]", category: "Action", id: "ee4a6e9bc30ed26cb85e790d38cd0511")]
+[NodeDescription(name: "InitEnemy", story: "Initialize Enemy", category: "Action", id: "ee4a6e9bc30ed26cb85e790d38cd0511")]
 public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
-    [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
+    
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -48,9 +51,7 @@ public partial class InitEnemyAction : Action
                     (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
-        }
-
-        HomeLocation.Value = self.honkEntity.HomeLocation;
+        }        
 
         return Status.Success;
     }

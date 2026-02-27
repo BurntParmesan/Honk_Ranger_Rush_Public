@@ -153,6 +153,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
             playerObject.OnUseStaminaConsumable(context);
         }
     }
+    public void OnSwapSlot(InputAction.CallbackContext context)
+    {
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnSwapSlots(context);
+        }
+    }
     public void OnPointAim(InputAction.CallbackContext context)
     {
         PlayerObject playerObject = GameManager.Instance.GetPlayer;
@@ -161,6 +169,7 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
             playerObject.OnPointAim(context);
         }
     }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -213,4 +222,5 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     {
     }
 
+  
 }
