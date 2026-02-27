@@ -1,15 +1,16 @@
 using AudioEnums;
 using ItemsGeneric;
+using Newtonsoft.Json;
 using PrimordialInterfaces;
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
-using Newtonsoft.Json;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -107,6 +108,15 @@ using Newtonsoft.Json;
 //
 // Ver  0.23: 08/02/2026: Filipe Botelho
 // +Added a check in OnDirectAttack for objects with a IHealth interface
+//
+// Ver. 0.1.1: 27/02/2026: Samuel Hogan
+// + Added AdjustParametersByRarity function which increases the damage, knockback, and stagger and decreases the cooldown based on rarity
+//      + Common:   1x
+//      + Uncommon: 1.2x
+//      + Rare:     1.5x
+//      + Epic:     2x
+//      + Legendary:3x
+// + Added RandomizeStats function which will increase or decrease damage, knockback, stagger, and cooldown randomly based on value passed in
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -145,15 +155,19 @@ public class WeaponInstance : ItemInstance
 
     public DamageData DamageData;
 
+    bool isInitialized = false;
+
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
     //////////////////////////////////////////////////////////
 
+    public WeaponDefinition Definition;
     public new WeaponDefinition myDefinition
     {
         get => (WeaponDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
+
 
     public WeaponInstance(WeaponDefinition weaponDefinition) : base(weaponDefinition)
     {
@@ -498,5 +512,63 @@ public class WeaponInstance : ItemInstance
                 (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);
             }
         }
+    }
+
+    public void AdjustParametersByRarity()
+    {
+        float modifier = 1.0f;
+
+        switch(this.Data().itemRarity)
+        {
+            case EItemRarity.None:
+            case EItemRarity.Common:
+                {
+                    break;
+                }
+            case EItemRarity.Uncommon:
+                {
+                    modifier = 1.2f;
+                    break;
+                }
+            case EItemRarity.Rare:
+                {
+                    modifier = 1.5f;
+                    break;
+                }
+            case EItemRarity.Epic:
+                {
+                    modifier = 2.0f;
+                    break;
+                }
+            case EItemRarity.Legendary:
+                {
+                    modifier = 3.0f;
+                    break;
+                }
+        }
+
+        DamageData.attackDamage =       (int)(DamageData.attackDamage * modifier);
+        DamageData.attackKnockback =    (int)(DamageData.attackKnockback * modifier);
+        DamageData.attackStagger =      (int)(DamageData.attackStagger * modifier);
+
+        myDefinition.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / modifier);
+        int rounded = (int)(myDefinition.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return;
+    }
+
+    public void RandomizeStats(float variancePercent)
+    {
+
+        DamageData.attackDamage =       (int)(DamageData.attackDamage       * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        DamageData.attackKnockback =    (int)(DamageData.attackKnockback    * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        DamageData.attackStagger =      (int)(DamageData.attackStagger      * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+
+        myDefinition.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        int rounded = (int)(myDefinition.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return;
     }
 }
