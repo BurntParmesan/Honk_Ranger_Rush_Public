@@ -1430,7 +1430,6 @@ public class LevelGenerator : MonoBehaviour
         else
             m_terrainGenerator.yTerrainPOS = -1.42f;
         level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
-        
         //base room sizes
         Vector2 entranceRoomDimensions = new Vector2(1, 1);
         Vector2 pathDimensions = new Vector2(1, 1);
@@ -1482,7 +1481,9 @@ public class LevelGenerator : MonoBehaviour
 
             roomControllerObject.transform.position = room[0].transform.position;
             var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
-            roomController.SetRoomTiles(room);
+            var tileGen =  entranceTile.GetComponent<TileGenerator>();
+            
+            roomController.SetRoomTiles(room, tileGen.SelectTileScriptableObject(currentBiome));
             var startTriggerPos = path[0].transform.position;
             startTriggerPos.z +=tileSize.z /2;
 
@@ -1494,6 +1495,7 @@ public class LevelGenerator : MonoBehaviour
             var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y -(tileSize.z /2));
 
             roomController.SetExitTrigger(exitTriggerPos, triggerSize);
+
             level.Tiles.AddRange(path);
             level.Tiles.AddRange(room);
 

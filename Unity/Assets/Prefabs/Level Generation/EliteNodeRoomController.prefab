@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Space: 0
   m_Spacing: {x: 1, y: 1}
   m_Up: 1
-  m_Forward: 2
+  m_Forward: 0
   m_PositionOffset:
     setup: 0
     min: {x: 0, y: 0, z: 0}
@@ -189,6 +189,8 @@ GameObject:
   - component: {fileID: 7530849141863030526}
   - component: {fileID: 8378882202231127939}
   - component: {fileID: 7298610708147160083}
+  - component: {fileID: 2214453033767197812}
+  - component: {fileID: 6079746024628271618}
   m_Layer: 0
   m_Name: ExitCollider
   m_TagString: Untagged
@@ -248,6 +250,92 @@ MonoBehaviour:
   parent: {fileID: 0}
   OneWay: {fileID: 0}
   isExit: 1
+--- !u!114 &2214453033767197812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2879154691839345743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!114 &6079746024628271618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2879154691839345743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b74686beb0670a4ea61325c0acf4411, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Container: {fileID: 2214453033767197812}
+  m_ItemsToInstantiate: []
+  m_Method: 1
+  m_Space: 0
+  m_Spacing: {x: 1, y: 1}
+  m_Up: 1
+  m_Forward: 0
+  m_PositionOffset:
+    setup: 0
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+    randomX: 0
+    randomY: 0
+    randomZ: 0
+    space: 0
+  m_RotationOffset:
+    setup: 0
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+    randomX: 0
+    randomY: 0
+    randomZ: 0
+    space: 0
+  m_ScaleOffset:
+    setup: 0
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+    randomX: 0
+    randomY: 0
+    randomZ: 0
+    space: 0
+  m_DeprecatedInstances: []
+  m_AutoRefresh: 1
+  m_Seed: -43762
 --- !u!1 &8406480885693343055
 GameObject:
   m_ObjectHideFlags: 0
@@ -297,3 +385,4 @@ MonoBehaviour:
   entranceTrigger: {fileID: 461530900468872334}
   exitTrigger: {fileID: 7298610708147160083}
   RoomTiles: []
+  tileData: {fileID: 0}

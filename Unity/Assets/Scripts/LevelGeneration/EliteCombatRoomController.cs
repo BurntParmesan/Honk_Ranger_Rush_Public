@@ -13,9 +13,9 @@ using UnityEngine;
 
 public class EliteCombatRoomController : MonoBehaviour
 {
-    //this whole thing needs a bit of a rework already, the triggers should be replaced with the one way ones used in the rest rooms
+    //this whole thing needs a bit of a rework already, the triggers should be replaced with the one way ones used in the rest rooms - done
     // there are two bugs, one where the exits and paths don't align, and another where something is out of range and it crashes and burns and dies and crashes and burns and burns and burns and oh god everything is bad forever - FIXED :D
-    //  and the player spawns below the floor, why
+    //  and the player spawns below the floor, why -done
     //   next is to figure out the task thing to get it to give you a task when you enter the room, and then clear the room when you complete it - Done
     //    then, reduce the amount of enemies that spawn, add gooses
     //     and add some visual to show that the exits are blocked off
@@ -26,6 +26,7 @@ public class EliteCombatRoomController : MonoBehaviour
     List<GameObject> enemies;
     bool inProgress = false;
     bool complete = false;
+    public TileScriptableObject tileData;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -50,9 +51,10 @@ public class EliteCombatRoomController : MonoBehaviour
         //exitTrigger.size = new Vector3(size.x, size.y, 1);
         //exitTrigger.isTrigger = true;
     }
-    public void SetRoomTiles(List<LevelTile> tiles)
+    public void SetRoomTiles(List<LevelTile> tiles,TileScriptableObject tileData)
     {
         RoomTiles = tiles;
+        this.tileData = tileData;
     }
     public void PlayerLeftTrigger(BoxCollider collider, Collider other)
     {
@@ -65,7 +67,8 @@ public class EliteCombatRoomController : MonoBehaviour
         {
             //entranceTrigger.Trigger.isTrigger = false;
             exitTrigger.Trigger.isTrigger = false;
-
+            entranceTrigger.EnableWall();
+            exitTrigger.EnableWall();
             if(collider == entranceTrigger.Trigger)
             {
                 //player entered the room, spawn enemies and create a task to defeat them
