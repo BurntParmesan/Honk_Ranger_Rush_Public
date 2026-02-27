@@ -4,7 +4,9 @@
 //
 // Ver. 0.01: 24/11/2025: Daniel Azevedo
 // +Creating the class
-
+//
+// Ver. 0.02: 22/02/2026: Felix Turgeon
+// +Added call to scoreboard manager
 
 using StatList;
 using System.Collections.Generic;
@@ -71,5 +73,7 @@ public class BuffInstance : ItemInstance
         StatBuffs statBuffs = new StatBuffs();
         statBuffs.buffList = buffValue;
         player.AddBuff(statBuffs);
+        ScorekeeperManager.Instance.AddToScoreHandler("buffsCollected", 1);
+
     }
 }

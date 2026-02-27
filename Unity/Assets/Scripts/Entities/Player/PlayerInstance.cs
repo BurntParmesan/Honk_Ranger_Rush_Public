@@ -103,12 +103,18 @@
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
 //
-// Ver 0.1.16: 12/02/2026: Daniel Azevedo
-// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
-
-//
 // Ver 0.1.16: 08/02/2026: Felix Turgeon
 // +changed inventory slot amount from 8 to 9
+//
+// Ver 0.1.17: 11/02/2026: Felix Turgeon
+// +added call to scorekeeper death function
+//
+// Ver 0.1.18: 12/02/2026: Daniel Azevedo
+// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
+//
+// Ver 0.1.19: 22/02/2026: Felix Turgeon
+// +Added call to play death effect when the player is defeated
+
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -191,6 +197,7 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            GameManager.Instance.StartDeathEffect();
             ProgressionManager.Instance.ResetProgression();
         }
     }
@@ -207,6 +214,7 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         else
             Debug.Log("Player hit Effect was null");
+
     }
     private void ApplyDifficultyModifiers()
     {

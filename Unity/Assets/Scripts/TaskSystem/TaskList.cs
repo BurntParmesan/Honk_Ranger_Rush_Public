@@ -15,8 +15,11 @@ using UnityEngine.Events;
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
+//
+// Ver. 0.03: 22/02/2026: Felix Turgeon
+// + updated event signature
 // 
-// Ver. 0.03: 25/02/2026: Felix Turgeon
+// Ver. 0.04: 25/02/2026: Felix Turgeon
 // + Added Elite room task, and moved onTaskComplete to be at the task level
 public class TaskList : MonoBehaviour 
 {
@@ -131,7 +134,6 @@ public class TaskList : MonoBehaviour
         task.AssignType(TaskType.KillQuota);
         task.anyTarget = true;
         task.AssignTarget("All enemies");
-
         int targetQuota = enemiesToKill.Count;
 
         task.AssignQuota(targetQuota);
@@ -139,7 +141,7 @@ public class TaskList : MonoBehaviour
         task.SetProgressString();
     }
 
-    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+ public void OnEnemyKilled(HonkEventType type, string name, HonkEntity ent, object value)
     {
         if ((TaskOne.Target == name || TaskOne.anyTarget) && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
         if ((TaskTwo.Target == name || TaskTwo.anyTarget) && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }

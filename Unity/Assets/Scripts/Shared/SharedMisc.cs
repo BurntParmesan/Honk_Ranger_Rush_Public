@@ -121,10 +121,15 @@
 
 // Ver 0.0.29: 01/02/2026: Daniel Azevedo
 // + Added shadow settings
+
 // Ver 0.0.30: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
+
+
+// Ver 0.0.31: 04/02/2026: Felix Turgeon
+// +added calls to death events
 
 using System;
 using System.Collections;
@@ -425,14 +430,22 @@ namespace StatList
                         lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                        if(Owner is PlayerInstance pI)
+                        {
+                            GameManager.Instance.HonkEventManager.playerDamagedEvent.Invoke(HonkEventType.GameEvent, pI.Definition.entityName, pI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
+                        else if(Owner is EnemyInstance eI)
+                        {
+                            GameManager.Instance.HonkEventManager.enemyDamagedEvent.Invoke(HonkEventType.GameEvent, eI.Definition.entityName, eI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
 
                         if (attack.isFirstTick)
                         {
                             //applying knockback
-                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
-                             
+
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)

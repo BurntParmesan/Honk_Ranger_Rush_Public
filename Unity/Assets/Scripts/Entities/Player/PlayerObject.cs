@@ -1,4 +1,4 @@
- // File Created: 08/09/2025
+// File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -333,6 +333,9 @@
 //
 // Ver 0.1.45: 19/02/2026: Daniel Azevedo
 //+ Added on swap slot a/b function
+//
+// Ver 0.1.46: 22/02/2026: Felix Turgeon
+//+Added player picked up item event for when the player picks up an item
 using EditorStyles;
 
 using EditorStyles;
@@ -1327,6 +1330,7 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
+                GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, honkEntity, honkEntity);
             }
             else
             {
@@ -1409,6 +1413,7 @@ public class PlayerObject : HonkObject
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
@@ -1428,6 +1433,7 @@ public class PlayerObject : HonkObject
                 con.SetOwner(this.gameObject);
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
