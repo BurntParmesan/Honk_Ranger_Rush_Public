@@ -15,5 +15,9 @@
                 </Bindings>
             </ui:Label>
         </ui:VisualElement>
+        <ui:VisualElement name="BossBackground" style="flex-grow: 1; position: absolute; left: 90px; bottom: 140px; background-image: url(&quot;project://database/Assets/Textures/UI/LoadingScreen/Texture_UI_LoadingScreen_Body.png?fileID=2800000&amp;guid=f40a29ee93df2e348a0fcd37f44c47c8&amp;type=3#Texture_UI_LoadingScreen_Body&quot;); width: 41%; height: 55%; -unity-background-scale-mode: stretch-to-fill;" />
+        <ui:VisualElement name="BossBackground" style="flex-grow: 1; position: absolute; left: 90px; bottom: 136px; background-image: url(&quot;project://database/Assets/Textures/UI/LoadingScreen/Texture_UI_LoadingScreen_Body.png?fileID=2800000&amp;guid=f40a29ee93df2e348a0fcd37f44c47c8&amp;type=3#Texture_UI_LoadingScreen_Body&quot;); width: 41%; height: 55%; -unity-background-scale-mode: stretch-to-fill; rotate: 180deg;">
+            <ui:VisualElement name="BossIcon" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/Tutorials/PlayersBoss.png?fileID=2800000&amp;guid=54a3143cdbe86824ea56702479d561ae&amp;type=3#PlayersBoss&quot;); -unity-background-scale-mode: scale-to-fit; width: 102%; height: 95%; top: 4px; left: 0; position: absolute; rotate: 180deg;" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
