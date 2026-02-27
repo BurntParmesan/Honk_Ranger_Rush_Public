@@ -1409,7 +1409,6 @@ public class LevelGenerator : MonoBehaviour
 
     int GenerateEliteLevel()
     {
-        //girl... idk what i'm doing
         //Level init
         SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
         foreach (var data in restRoomPrefabList)

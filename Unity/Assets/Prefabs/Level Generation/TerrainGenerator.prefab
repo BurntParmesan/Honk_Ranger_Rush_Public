@@ -55,11 +55,15 @@ MonoBehaviour:
     biome: 0
     terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
     terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
+  - nodeTypeList: 01000000
+    biome: 0
+    terrainPrefab: {fileID: 9197501729821746219, guid: 87de4961cdc677e439f21c2c3c65560f, type: 3}
+    terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
   - nodeTypeList: 02000000
     biome: 0
     terrainPrefab: {fileID: 1318866046202195417, guid: f5ec8ae247ba6544887a1cb396cc8403, type: 3}
     terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
-  - nodeTypeList: 0000000001000000030000000400000006000000
+  - nodeTypeList: 00000000030000000400000006000000
     biome: 0
     terrainPrefab: {fileID: 7329991971507595647, guid: 913decc4afc76bd45b21feb06a239282, type: 3}
     terrainScriptableObject: {fileID: 11400000, guid: 0af126f497590124bbb2495a1a2eb60d, type: 2}
@@ -93,3 +97,5 @@ MonoBehaviour:
     terrainScriptableObject: {fileID: 11400000, guid: c1e9090bd9b96a24ebb21710ccbbf7d8, type: 2}
   yTerrainPOS: -1.42
   initialTerrainLoaded: 1
+  terrainThreadCount: 4
+  environmentAssetBufferLength: 60

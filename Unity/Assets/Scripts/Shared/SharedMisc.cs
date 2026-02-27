@@ -677,8 +677,9 @@ namespace ItemsGeneric
         Rare = 001,     //blue
         Epic = 101,     //purple
         Legendary = 110,//yellow
-        MAX = 2,
-        None = 0
+        //DEBUG = 100,    //red
+        MAX=2,
+        None=0
     }
 }
 

@@ -47,14 +47,14 @@ MonoBehaviour:
   weaponType: 1
   weaponRange: {x: 0.1, y: 1, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0.25
   weaponEquippedPosition: {x: 0, y: 0, z: -1}
   weaponEquippedRotation: {x: -90, y: 0, z: 0}
   weaponEquippedScale: {x: 1.25, y: 1.25, z: 1.25}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 12
+  attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -62,7 +62,7 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  attackStagger: 2
+  attackStagger: 5
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0

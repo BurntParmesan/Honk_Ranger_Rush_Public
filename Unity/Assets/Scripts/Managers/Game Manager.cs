@@ -268,7 +268,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     //for the Overworld Map and the biome to load
 
-    [SerializeField] public OverworldMapHandler overworldMapPrefab;
+    [SerializeField] public OverworldMapManager overworldMapPrefab;
     public List<EBiome> availableBiomeList = new List<EBiome>();
     public EBiome currentBiome;
 
@@ -499,7 +499,7 @@ public class GameManager : MonoBehaviour, ISavable
         switch (newState)
         {
             case (EGameState.MainMenu):
-                GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                GameObject map = GameObject.FindFirstObjectByType< OverworldMapManager> ()?.gameObject;
                 if (map != null)
                 {
                     Destroy(map);
@@ -620,13 +620,14 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewOverworldMap()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             if (shouldLoadSavedData) map.LoadAllData();
 
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.LoadNewMap(currentBiome);
+            map.ResetMapToDefault();
+            map.SetupMap();
         }
         else
         {
@@ -634,7 +635,7 @@ public class GameManager : MonoBehaviour, ISavable
 
             if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            if (!shouldLoadSavedData) map.Init(currentBiome);
+            if (!shouldLoadSavedData) map.Init();
             if (shouldLoadSavedData) map.LoadAllData();
 
         }
@@ -682,7 +683,7 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewLevel()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);

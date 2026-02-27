@@ -336,6 +336,12 @@
 //
 // Ver 0.1.46: 22/02/2026: Felix Turgeon
 //+Added player picked up item event for when the player picks up an item
+//
+// Ver. 0.1.47: 26/02/2026: Samuel Hogan
+// + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
+// + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
+//
+
 using EditorStyles;
 
 using EditorStyles;
@@ -753,6 +759,13 @@ public class PlayerObject : HonkObject
         //prevent attack if staggered
         if (IsStaggered) return;
 
+        //Use Parry if Shield is up
+        if (honkEntity.playerClass.ShieldActive)
+        {
+            honkEntity.playerClass.UseParry();
+            return;
+        }
+
         //Prevent the player from attacking while the inventory is open
         if (playerUI?.IsInventoryOpen == true) return;
 
@@ -762,18 +775,16 @@ public class PlayerObject : HonkObject
         //Prevent an item that has no honk object from being used
         if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
 
-        //Use Parry if Shield is up
-        if (honkEntity.playerClass.ShieldActive)
-        {
-            honkEntity.playerClass.UseParry();
-            return;
-        }
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
                 //Rough implementation of held buttons
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
+
+                // check if weapon is ready to be used
+                if((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
+                
                 InstantRotateToFacePosition(GetMousePointPosition());
 
                 int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
