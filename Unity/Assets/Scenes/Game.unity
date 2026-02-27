@@ -1567,6 +1567,7 @@ MonoBehaviour:
       Owner: {fileID: 0}
       itemId: 0
       isDropped: 0
+      itemRarity: 0
       groundEffect: {fileID: 0}
     itemInstances: []
     itemType: 0
@@ -1576,12 +1577,6 @@ MonoBehaviour:
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
   NumInventoryRows: 3
   NumInventorySlotsPerRow: 3
-  inventorySlotHeight:
-    m_Value: 0
-    m_Unit: 0
-  inventorySlotWidth:
-    m_Value: 0
-    m_Unit: 0
   IsRewardScreenOpen: 0
 --- !u!114 &1016224145
 MonoBehaviour:
@@ -2475,7 +2470,7 @@ Camera:
   m_ShutterSpeed: 0.005
   m_Aperture: 16
   m_FocusDistance: 10
-  m_FocalLength: 50
+  m_FocalLength: 20.78461
   m_BladeCount: 5
   m_Curvature: {x: 2, y: 11}
   m_BarrelClipping: 0.25
@@ -2489,8 +2484,8 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 10000
-  field of view: 60
+  far clip plane: 1000
+  field of view: 60.000004
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
