@@ -126,6 +126,9 @@
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
 
+// Ver 0.0.31: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

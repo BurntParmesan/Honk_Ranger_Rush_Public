@@ -333,7 +333,10 @@
 //
 // Ver 0.1.45: 19/02/2026: Daniel Azevedo
 //+ Added on swap slot a/b function
-using EditorStyles;
+
+// Ver 0.1.46: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+// - Removed old tutorial calls
 
 using EditorStyles;
 #if UNITY_EDITOR
@@ -722,8 +725,6 @@ public class PlayerObject : HonkObject
 
         movementInput = context.ReadValue<Vector2>();
 
-        //GameManager.Instance.tutorials[0].TutorialCompleted = true;
-
         // if player is not in an attack
         if (attackSpeedTimer <= 0)
         {
@@ -798,7 +799,6 @@ public class PlayerObject : HonkObject
         {
             playerUI.OnSlotA(context);
         }
-        //GameManager.Instance.tutorials[1].TutorialCompleted = true;
 
         if (!playerUI)
             return;
@@ -822,19 +822,12 @@ public class PlayerObject : HonkObject
             InstantRotateToFaceInput();
             honkEntity.playerClass.UseDash();
         }
-        //GameManager.Instance.tutorials[4].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
     }
     public void OnShield(InputAction.CallbackContext context)
     {
-        if (GameManager.Instance.inTutorial)
-        {
-            //if (TutorialManager.Instance.tutorialComplete[TutorialManager.ETutorialType.Shield])
-
-        }
-
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndShield();
@@ -845,8 +838,6 @@ public class PlayerObject : HonkObject
         {
             honkEntity.playerClass.UseShield();
         }
-
-        //GameManager.Instance.tutorials[5].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -884,7 +875,6 @@ public class PlayerObject : HonkObject
                 playerUI.OnInventoryTabClicked();
             }
         }
-        //GameManager.Instance.tutorials[6].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -924,8 +914,6 @@ public class PlayerObject : HonkObject
                     myCameraController.ControllerZoomCamera();
                 }
             }
-
-            //GameManager.Instance.tutorials[3].TutorialCompleted = true;
         }
     }
 
@@ -956,8 +944,6 @@ public class PlayerObject : HonkObject
                 {
                     myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
                 }
-
-                //GameManager.Instance.tutorials[2].TutorialCompleted = true;
 
                 if (attackSpeedTimer <= 0) // if the player is not in an attack
                 {

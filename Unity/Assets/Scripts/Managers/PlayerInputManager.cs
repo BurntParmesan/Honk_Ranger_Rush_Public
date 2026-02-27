@@ -2,20 +2,22 @@
 // Author: Felix Turgeon
 // A manager to handle and query player input regardless of if a player object exists or not
 
-// Ver 0.1: 31/01/2026: Felix Turgeon
+// Ver 0.1.1: 31/01/2026: Felix Turgeon
 // +Added null check in OnDestroy
 //
-// Ver. 1.1.2: 06/02/2026: Samuel Hogan
+// Ver. 0.1.2: 06/02/2026: Samuel Hogan
 // + Added OnPointAim() functions for when the player moves the mouse while in a level
 //
-// Ver. 1.1.3: 08/02/2026: Samuel Hogan
+// Ver. 0.1.3: 08/02/2026: Samuel Hogan
 // + Added safety checks to make sure the player object exists before inputs are called
 //
 
-// Ver 0.2: 12/02/2026: Daniel Azevedo
+// Ver 0.1.4: 12/02/2026: Daniel Azevedo
 // - Removed Slot B
 // + Added shield
 
+// Ver 0.1.5: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;

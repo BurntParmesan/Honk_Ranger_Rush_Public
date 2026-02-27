@@ -31,6 +31,9 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.0.8: 13/02/2026: Felix Turgeon
 // +fixed bug where player could end level multiple times
 
+// Ver 0.0.9: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();

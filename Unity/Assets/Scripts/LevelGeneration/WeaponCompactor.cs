@@ -13,6 +13,8 @@ using static PrimordialInterfaces.IInteractable;
 // moving 2 items moved from the inventory to the slots and clicking the compact button still spawn a new
 // weapon based on the current progresssion.
 
+// Ver 0.0.1: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 public class WeaponCompactor : MonoBehaviour, IInteractable
 {
     GameUIController gameUIController;

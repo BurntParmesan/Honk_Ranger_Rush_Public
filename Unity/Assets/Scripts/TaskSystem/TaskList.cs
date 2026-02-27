@@ -13,6 +13,10 @@ using UnityEngine.Events;
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
+//
+// Ver 0.03: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
 
 public class TaskList : MonoBehaviour
 {
