@@ -42,11 +42,6 @@ public class TutorialUI : MonoBehaviour
     private TutorialScriptableObject currentScriptableObject;
     private TutorialScriptableObject nextTutorial;
 
-    private void Start()
-    {
-
-    }
-
     void OnEnable()
     {
         //Any UI related setup needs to be done within OnEnable, as the UIDocument isn't ready before then.
@@ -113,7 +108,6 @@ public class TutorialUI : MonoBehaviour
     {
         container.RemoveFromClassList("tutorialInvisible");
         container.AddToClassList("tutorialVisible");
-        changingTutorial = false;
     }
 
     void TutorialDisappear()
@@ -130,11 +124,6 @@ public class TutorialUI : MonoBehaviour
         SetActive(false);
     }
 
-    public void SetCurrentObject(TutorialScriptableObject tutorial)
-    {
-        currentScriptableObject = tutorial;
-        SetContent();
-    }
     public void SetContent()
     {
         if (currentScriptableObject == null)
