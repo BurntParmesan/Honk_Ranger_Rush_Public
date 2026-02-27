@@ -217,6 +217,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SwapSlot"",
+                    ""type"": ""Button"",
+                    ""id"": ""6c0f6e76-1d92-48f3-9b2a-471796fb27f6"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -626,6 +635,39 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""Shield"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""98cd2875-b62d-45ed-a7e9-7e8026d6e126"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f8a8aa4-aa08-4157-be97-54d8f3979f7b"",
+                    ""path"": ""<Gamepad>/dpad/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""390880c3-42a6-4165-9352-951e6f2f4db4"",
+                    ""path"": ""<Gamepad>/dpad/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Controller"",
+                    ""action"": ""SwapSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -676,6 +718,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_UseStaminaConsumable = m_PlayerControls.FindAction("UseStaminaConsumable", throwIfNotFound: true);
         m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
         m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
+        m_PlayerControls_SwapSlot = m_PlayerControls.FindAction("SwapSlot", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -770,6 +813,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_UseStaminaConsumable;
     private readonly InputAction m_PlayerControls_Aim;
     private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
+    private readonly InputAction m_PlayerControls_SwapSlot;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -838,6 +882,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @DEBUG_EDITOR_BUFF => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_BUFF;
         /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/SwapSlot".
+        /// </summary>
+        public InputAction @SwapSlot => m_Wrapper.m_PlayerControls_SwapSlot;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_PlayerControls; }
@@ -905,6 +953,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_BUFF.started += instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.performed += instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.canceled += instance.OnDEBUG_EDITOR_BUFF;
+            @SwapSlot.started += instance.OnSwapSlot;
+            @SwapSlot.performed += instance.OnSwapSlot;
+            @SwapSlot.canceled += instance.OnSwapSlot;
         }
 
         /// <summary>
@@ -958,6 +1009,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_BUFF.started -= instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.performed -= instance.OnDEBUG_EDITOR_BUFF;
             @DEBUG_EDITOR_BUFF.canceled -= instance.OnDEBUG_EDITOR_BUFF;
+            @SwapSlot.started -= instance.OnSwapSlot;
+            @SwapSlot.performed -= instance.OnSwapSlot;
+            @SwapSlot.canceled -= instance.OnSwapSlot;
         }
 
         /// <summary>
@@ -1122,5 +1176,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "SwapSlot" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSwapSlot(InputAction.CallbackContext context);
     }
 }

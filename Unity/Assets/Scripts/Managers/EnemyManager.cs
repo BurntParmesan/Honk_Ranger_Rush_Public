@@ -145,6 +145,9 @@ public class EnemyManager : MonoBehaviour
 
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
+        //TODO remove when EliteCombat is implemented
+        nodeType = (nodeType == ENodeType.EliteCombat) ? ENodeType.NormalCombat : nodeType;
+
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
         
         ApplyDifficultyModifiers();

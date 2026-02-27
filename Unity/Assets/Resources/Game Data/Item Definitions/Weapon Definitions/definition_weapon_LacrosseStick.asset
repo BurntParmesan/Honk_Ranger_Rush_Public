@@ -45,16 +45,16 @@ MonoBehaviour:
   isStackable: 0
   AnimatorOverride: {fileID: 0}
   weaponType: 1
-  weaponRange: {x: 2, y: 1, z: 2}
+  weaponRange: {x: 2, y: 1, z: 1}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0.3
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
-  attackDamage: 10
+  attackDamage: 7
   attackIntervalTime: 0
-  attackDuration: 0.25
-  attackKnockback: 1
+  attackDuration: 0
+  attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -62,7 +62,7 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  attackStagger: 5
+  attackStagger: 15
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0

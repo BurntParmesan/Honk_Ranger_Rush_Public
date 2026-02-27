@@ -25,7 +25,7 @@ public partial class CheckDistanceAdjustedCondition : Condition
         {
             return false;
         }
-        Collider agentCollider = Agent.Value.GetComponent<Collider>();
+        Collider agentCollider = Agent.Value.GetComponentInChildren<BoxCollider>();
         Collider targetCollider = Target.Value.GetComponent<Collider>();
 
         Vector3 agentPositionCorrected;

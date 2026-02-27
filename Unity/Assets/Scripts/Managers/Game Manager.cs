@@ -196,15 +196,18 @@ using System;
 
 // Ver 0.1.11: 05/02/2026: Felix Turgeon
 // +added call to OnSceneLoaded when game manager is injected
+// Ver 0.1.12: 05/02/2026: Aimee Shields
+// +Added event manager as member of game manager
 
-// Ver 0.1.12: 08/02/2026: Felix Turgeon
+// Ver 0.1.13: 08/02/2026: Felix Turgeon
 // +Added calls to reset biome list when player gets to main menu
 
-// Ver 0.1.13: 12/02/2026: Daniel Azevedo
+// Ver 0.1.14: 12/02/2026: Daniel Azevedo
 // -Removed mentions of different classes
 
-// Ver 0.1.14: 13/02/2026: Felix Turgeon
+// Ver 0.1.15: 13/02/2026: Felix Turgeon
 // -removed calls to load player class
+
 public enum EGameState
 {
     None,
@@ -259,13 +262,16 @@ public class GameManager : MonoBehaviour, ISavable
 
     //for the Overworld Map and the biome to load
 
-    [SerializeField] public OverworldMapHandler overworldMapPrefab;
+    [SerializeField] public OverworldMapManager overworldMapPrefab;
     public List<EBiome> availableBiomeList = new List<EBiome>();
     public EBiome currentBiome;
 
     //Difficulty manager
     public DifficultyManager DifficultyManager { get; private set; }
     public List<DifficultyDefinitionScriptableObject> Difficulties;
+
+    //HonkEvent Manager
+    public HonkEventManager HonkEventManager { get; private set; }
 
     //Visual Effects
     public UniversalRenderPipelineAsset universalRenderPipelineAsset;
@@ -308,6 +314,8 @@ public class GameManager : MonoBehaviour, ISavable
         //Get Managers
         audioManager = GetComponent<AudioManager>();
         graphicsManager = GetComponent<GraphicsManager>();
+        //Event Manager init
+        HonkEventManager = GetComponent<HonkEventManager>();
 
         //Set Settings
         gameSettings.SetBrightness(gameSettings.Brightness);
@@ -482,7 +490,7 @@ public class GameManager : MonoBehaviour, ISavable
         switch (newState)
         {
             case (EGameState.MainMenu):
-                GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                GameObject map = GameObject.FindFirstObjectByType< OverworldMapManager> ()?.gameObject;
                 if (map != null)
                 {
                     Destroy(map);
@@ -548,6 +556,7 @@ public class GameManager : MonoBehaviour, ISavable
         }
 
         playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
+        playerInstance.taskList.AssignListeners();
     }
 
     //////////////////////////////////////////////////////////
@@ -599,13 +608,14 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewOverworldMap()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             if (shouldLoadSavedData) map.LoadAllData();
 
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.LoadNewMap(currentBiome);
+            map.ResetMapToDefault();
+            map.SetupMap();
         }
         else
         {
@@ -613,7 +623,7 @@ public class GameManager : MonoBehaviour, ISavable
 
             if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            if (!shouldLoadSavedData) map.Init(currentBiome);
+            if (!shouldLoadSavedData) map.Init();
             if (shouldLoadSavedData) map.LoadAllData();
 
         }
@@ -661,7 +671,7 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewLevel()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);

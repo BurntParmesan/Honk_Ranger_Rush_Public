@@ -90,13 +90,16 @@
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 //
-// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// Ver. 0.1.13: 26/01/26: Aimee Shields
+// + Added TaskList Component to Player Instance
+
+// Ver 0.1.14: 31/01/2026: Felix Turgeon
 // +Added call to assign instance as owner of entity stats
 //
-// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// Ver 0.1.15: 02/02/2026: Felix Turgeon
 // +added call to give player a health and  stamina consumable at creation
 //
-// Ver 0.1.15: 04/02/2026: Filipe Botelho
+// Ver 0.1.16: 04/02/2026: Filipe Botelho
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
 //
@@ -116,11 +119,10 @@ using StatList;
 public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
-    public bool hasBeenInitialized = false;
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
-
+    public TaskList taskList;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -146,8 +148,8 @@ public class PlayerInstance : HonkInstance, ISavable
         shouldRespawn = true;
         InitInventory();
         ApplyDifficultyModifiers();
+        InitTaskList();
     }
-
 
     //Initialize the inventory
     [System.Serializable]
@@ -172,6 +174,12 @@ public class PlayerInstance : HonkInstance, ISavable
 
     }
 
+    public void InitTaskList()
+    {
+        taskList = new TaskList();
+        taskList.Init();
+    }
+
     //Override the Die method in base class
     public override void Die()
     {
@@ -193,7 +201,10 @@ public class PlayerInstance : HonkInstance, ISavable
         base.ReceiveAttack(newAttack);
 
         if (hitEffect != null && GetHealth() > 0)
-            hitEffect.SendEvent("OnPlay");
+        {
+            if (!playerClass.ShieldActive)
+                hitEffect.SendEvent("OnPlay");
+        }
         else
             Debug.Log("Player hit Effect was null");
     }
@@ -253,14 +264,14 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     public void ReceiveXP(int amount)
     {
-        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax!=0)
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax != 0)
         {
             //TODO this needs testing can't brain rn :(
             do
             {
                 amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
                 entityStats.experiencePoints = 0;
-                LevelUp();   
+                LevelUp();
             } while (amount >= entityStats.experiencePointsMax);
             entityStats.experiencePoints = amount;
         }
