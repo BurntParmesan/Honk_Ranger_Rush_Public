@@ -793,6 +793,9 @@ public class GameUIController : MonoBehaviour
         TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
         TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
+        //Complete Tab Texture
+
+
     }
     
     public void BuildWeaponCompactorSlots(VisualElement elementWithSlots,InventorySlot Slot_0, InventorySlot Slot_1 = null)

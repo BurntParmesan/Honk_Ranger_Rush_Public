@@ -1,3 +1,4 @@
+using Mono.Cecil.Cil;
 using NUnit.Framework.Constraints;
 using UnityEngine;
 using UnityEngine.Events;
@@ -206,19 +207,19 @@ public class TaskList : MonoBehaviour
 
     void TaskComplete(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
     {
-
         // trigger rewards here
+        ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
         if (name == "TaskOneComplete")
         {
-            
+            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
         }
         else if (name == "TaskTwoComplete")
         {
-
+            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
         }
         else if (name == "TaskThreeComplete")
         {
-
+            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
         }
 
     }
