@@ -18,7 +18,7 @@ using UnityEngine.Events;
 // 
 // Ver. 0.03: 25/02/2026: Felix Turgeon
 // + Added Elite room task, and moved onTaskComplete to be at the task level
-public class TaskList
+public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,

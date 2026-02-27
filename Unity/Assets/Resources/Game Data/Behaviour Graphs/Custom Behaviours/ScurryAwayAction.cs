@@ -43,7 +43,7 @@ public partial class ScurryAwayAction : Action
 
     protected override Status OnUpdate()
     {
-        if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
+        if (Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
         {
             return Status.Running;
         }

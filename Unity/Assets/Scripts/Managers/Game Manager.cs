@@ -208,6 +208,8 @@ using System;
 // Ver 0.1.15: 13/02/2026: Felix Turgeon
 // -removed calls to load player class
 
+// Ver 0.1.16: 26/02/2026: Felix Turgeon
+// +Added call to destroy player instance if one already exists when creating the player instance
 public enum EGameState
 {
     None,
@@ -554,7 +556,10 @@ public class GameManager : MonoBehaviour, ISavable
             Debug.LogError("Failed to Reset Player Instance! playerDefinition was null");
             return;
         }
-
+        if(PlayerInstance != null)
+        {
+            playerInstance = null;
+        }
         playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
         playerInstance.taskList.AssignListeners();
     }
