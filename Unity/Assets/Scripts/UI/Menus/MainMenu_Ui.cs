@@ -80,6 +80,8 @@ public class MainMenu_Ui : MonoBehaviour
     private Button quitButton;
     private Button startButton;
 
+    //Toggle
+    private Toggle tutorialToggle;
 
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
@@ -127,6 +129,8 @@ public class MainMenu_Ui : MonoBehaviour
 
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
+
+        tutorialToggle = mainMenuDoc.rootVisualElement.Q("Tutorial__toggle") as Toggle;
 
         //Registering VisualElements
 
@@ -196,11 +200,11 @@ public class MainMenu_Ui : MonoBehaviour
         var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
         difficultyGroup.Clear();
 
-        foreach(var d in GameManager.Instance.Difficulties)
+        foreach (var d in GameManager.Instance.Difficulties)
         {
             RadioButton b = new();
             b.text = d.DifficultyName;
-            if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+            if (d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
             {
                 b.value = true;
             }
@@ -273,8 +277,15 @@ public class MainMenu_Ui : MonoBehaviour
                 SaveManager.Instance?.ResetSaveFile();
             }
 
-            //GameManager.Instance.LoadScene(HonkScenes.Tutorial);
-            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+
+            if (tutorialToggle.value)
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Tutorial);
+            }
+            else
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+            }
         }
     }
 
