@@ -7,6 +7,9 @@
 //
 // Ver. 0.02: 02/02/2026: Thomas Rozon
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
+//
+// Ver. 0.03: 02/03/2026: Thomas Rozon
+// + Swapped GetComponent to GetComponentInChildren when getting EnemyBroadcaster
 
 using System.Security.Principal;
 using Unity.AppUI.UI;
@@ -52,7 +55,7 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponent<EnemyBroadcaster>().CheckCollision();
+                hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
             }
         }
     }
