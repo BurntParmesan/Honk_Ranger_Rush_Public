@@ -107,6 +107,9 @@ using Newtonsoft.Json;
 //
 // Ver  0.23: 08/02/2026: Filipe Botelho
 // +Added a check in OnDirectAttack for objects with a IHealth interface
+//
+// Ver  0.24: 04/03/2026: Felix Turgeon
+// +added aoe attack function
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -306,6 +309,9 @@ public class WeaponInstance : ItemInstance
                     case EWeaponType.Ranged:
                         OnFireProjectile();
                         break;
+                        case EWeaponType.AOE:
+                        OnAOEAttack();
+                        break;
                     case EWeaponType.Unknown:
                     default:
                         break;
@@ -323,6 +329,34 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         cooldownTimer = 0;
         attackTimer = 0;
+    }
+
+    private void OnAOEAttack()
+    {
+        //spawn a sphere collider at this location and set things up to hurt 
+        //ideally the collider stays alive for the attack duration
+        Collider[] hitObject = null;
+        hitObject = Physics.OverlapSphere(weaponHolder.honkObject.transform.position, myDefinition.AOERadius);
+        Debug.DrawLine(weaponHolder.honkObject.transform.position,weaponHolder.honkObject.transform.up * myDefinition.AOERadius,Color.azure,500.0f);
+        if(hitObject == null) return;
+
+        foreach (Collider hit in hitObject)
+        {
+            if (hit.gameObject == weaponHolder.honkObject.gameObject)
+                continue;
+
+            //preventing enemies from damaging each other
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+
+            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            {
+                honkObject.honkEntity.ReceiveAttack(DamageData);
+            }
+            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+            {
+                damageObject.ReceiveAttack(DamageData);
+            }
+        }
     }
 
     /* Attempt to use the weapon

@@ -52,7 +52,9 @@ using UnityEngine;
 //
 // Ver. 0.11: 29/01/2026: Filipe Botelho
 // +Added AnimatorOverrideController
-
+//
+// Ver. 0.12: 04/03/2026: Felix Turgeon
+// +Added setup for aoe attacks
 [System.Serializable]
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
@@ -88,6 +90,10 @@ public class WeaponDefinition : ItemDefinition
     public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
     public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0� being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
+    
+    [Header("Attack Configuration (Ranged Weapons)")]
+    public float AOERadius = 1.0f;                              //The radius of the attack
+    public float SizeChangePerSecond = 0.0f;                    //The direction in size the radius should grow in.
 
     [Header("Attack Stagger Configuration")]
     public int attackStagger = 0;                               //The amount of stagger this attack does on hit
@@ -97,6 +103,8 @@ public class WeaponDefinition : ItemDefinition
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
 
+
+    
     //Returns false by default. If it returns true, the derivative Fire function will be used. 
     public virtual bool OverrideWeaponBehavior()
     {
