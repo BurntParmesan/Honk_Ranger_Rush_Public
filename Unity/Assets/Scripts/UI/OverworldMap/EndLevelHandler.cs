@@ -60,7 +60,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
             //Reset progression before going to game
             ProgressionManager.Instance.ResetProgression();
-            gm.ResetPlayerInstance();
+            GameManager.Instance.ResetPlayerInstance();
             TutorialManager.Instance.RemoveUI();
         }
         else if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)

@@ -233,6 +233,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
+    public HonkScene? previousScene;
     //Temporary Stuff
     Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
 
@@ -491,6 +492,7 @@ public class GameManager : MonoBehaviour, ISavable
 
         graphicsManager.InitializeShadows();
         gameSettings.SetShadowsSettings(gameSettings.LightShadows);
+        previousScene = WhereAreWe(SceneManager.GetActiveScene().buildIndex);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)

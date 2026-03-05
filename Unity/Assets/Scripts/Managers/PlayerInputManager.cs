@@ -181,19 +181,24 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
-        PlayerObject playerObject = GameManager.Instance.GetPlayer;
-        if (playerObject != null)
-        {
-            playerObject.OnUseHealthConsumable(context);
-        }
-
         if (GameManager.Instance.inTutorial)
         {
             if (TutorialManager.Instance.tutorials[ETutorialType.Consumable].IsActive)
             {
                 TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
             }
+            else if (!TutorialManager.Instance.tutorials[ETutorialType.Consumable].TutorialCompleted)
+            {
+                return;
+            }
         }
+
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.OnUseHealthConsumable(context);
+        }
+
     }
 
     public void OnUseStaminaConsumable(InputAction.CallbackContext context)
