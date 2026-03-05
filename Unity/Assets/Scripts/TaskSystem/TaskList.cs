@@ -9,8 +9,8 @@ using UnityEngine.Events;
 // when progress towards their goals are made.
 //
 // Ver. 0.01: 16/01/2026: Aimee Shields
-// +Set up tasks contained by task list
-// +Set up task generation logic on load
+// + Set up tasks contained by task list
+// + Set up task generation logic on load
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function

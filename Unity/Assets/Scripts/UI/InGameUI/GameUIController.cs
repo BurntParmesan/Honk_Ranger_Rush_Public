@@ -315,6 +315,8 @@ public class GameUIController : MonoBehaviour
         xpBinding.dataSource = GameManager.Instance.PlayerInstance;
         XPBar.Q("mask").SetBinding("style.width", xpBinding);
 
+        
+
         //configuring weapons
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
@@ -340,6 +342,8 @@ public class GameUIController : MonoBehaviour
         TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
         GameManager.Instance.PlayerInstance.taskList.GenerateAllTasks();
         BuildTasks();
+
+
     }
 
     //Binds UI elements to game data and events
@@ -385,6 +389,12 @@ public class GameUIController : MonoBehaviour
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
             TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
             TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
+
+            // Tasks Toggle on Complete 
+            TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskOneClicked(); });
+            TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskTwoClicked(); });
+            TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskThreeClicked(); });
+
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -564,6 +574,26 @@ public class GameUIController : MonoBehaviour
             }
         }
     }
+
+    //Tasks Toggle TODO: HOOK UP TASK REWARD TRIGGER
+    void OnTaskOneClicked()
+    {
+
+    }
+
+    void OnTaskTwoClicked()
+    {
+
+    }
+
+    void OnTaskThreeClicked()
+    {
+
+    }
+
+
+
+
     private void OnDisable()
     {
         GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyUpdated);
@@ -794,7 +824,26 @@ public class GameUIController : MonoBehaviour
         TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
         //Complete Tab Texture
+        //TaskOne.Q("PullTab").style.backgroundImage = new StyleBackground(AssetDatabase.LoadAssetAtPath()
 
+        // Task Converter Binding
+        var taskOneBGBinding = new DataBinding();
+        var taskTwoBGBinding = new DataBinding();
+        var taskThreeBGBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("TaskBackgroundOnCompleteConverter", out var bgConverter))
+        {
+            taskOneBGBinding.ApplyConverterGroupToUI(bgConverter);
+            taskTwoBGBinding.ApplyConverterGroupToUI(bgConverter);
+            taskThreeBGBinding.ApplyConverterGroupToUI(bgConverter);
+        }
+        taskOneBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete;
+        TaskOne.Q("PullTab").SetBinding("style.backgroundImage", taskOneBGBinding);
+
+        taskTwoBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete;
+        TaskTwo.Q("PullTab").SetBinding("style.backgroundImage", taskTwoBGBinding);
+
+        taskThreeBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete;
+        TaskThree.Q("PullTab").SetBinding("style.backgroundImage", taskThreeBGBinding);
 
     }
     
