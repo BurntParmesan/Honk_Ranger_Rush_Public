@@ -138,6 +138,7 @@ public class WeaponInstance : ItemInstance
     float cooldownTimer;
 
     EWeaponState weaponState;
+    public EWeaponState WeaponState() { return weaponState; }
     GameObject weaponTarget;
 
     public Hand myHand = null;
