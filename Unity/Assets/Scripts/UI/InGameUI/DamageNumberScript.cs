@@ -25,9 +25,10 @@ public class DamageNumberScript : MonoBehaviour
     private float visTimer;
     private float halfDuration;
 
-    public void Init(int damage)
+    public void Init(int damage, Color color)
     {
         text.text = damage.ToString();
+        text.color = color;
     }
 
     private void Start()
