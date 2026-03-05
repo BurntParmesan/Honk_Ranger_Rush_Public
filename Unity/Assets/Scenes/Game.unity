@@ -1560,6 +1560,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  GameUI: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
@@ -1578,6 +1579,8 @@ MonoBehaviour:
   NumInventoryRows: 3
   NumInventorySlotsPerRow: 3
   IsRewardScreenOpen: 0
+  IsWeaponCompactorOpen: 0
+  IsRecyclingBinOpen: 0
 --- !u!114 &1016224145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2718,6 +2721,64 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
   m_PrefabInstance: {fileID: 1769004874}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1774659380
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.1840458
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4.7016587
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2385810841655271740, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3051130462632360838, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+      propertyPath: m_Name
+      value: prefab_enemy_rabbit_base
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects:
+    - {fileID: 5618397345509594923, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
 --- !u!1 &1885988919
 GameObject:
   m_ObjectHideFlags: 0
@@ -3008,3 +3069,4 @@ SceneRoots:
   - {fileID: 1885988922}
   - {fileID: 1461601673}
   - {fileID: 5137456523973173197}
+  - {fileID: 1774659380}
