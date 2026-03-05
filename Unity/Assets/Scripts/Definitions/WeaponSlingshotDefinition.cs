@@ -160,14 +160,4 @@ public class WeaponSlingshotDefinition : WeaponDefinition
 
         slingshotCurrentPullPercent = 0;
     }
-
-    /*
-     * -If the player is still holding the fire button, charge the slingshot up to the maimum amount
-     * -When the player releases, fire
-     */
-    private IEnumerator Charge(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
-    {
-
-        yield return new WaitForSeconds(Time.deltaTime / 2.0f);
-    }
 }
