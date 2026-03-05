@@ -342,7 +342,9 @@ public class PlayerObject : HonkObject
     public bool HoldFireReleased { get { return holdFireReleased; } }
     public bool HoldingFire { get { return holdingFire; } }
     private float holdFireTime;
+    private float heldFireTime;
     public float HoldFireTime { get { return holdFireTime; } }
+    public float HeldFireTime { get { return heldFireTime; } }
 
     //Enum to store current input method
     public enum ControllerType

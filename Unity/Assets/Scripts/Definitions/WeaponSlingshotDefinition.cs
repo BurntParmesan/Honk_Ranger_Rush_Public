@@ -122,6 +122,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         {
             PlayerObject.playerObjectInstance.DrainStamina(1);
             slingshotCurrentPullPercent = Mathf.Clamp(PlayerObject.playerObjectInstance.HoldFireTime / slingshotMaxChargeTime, 0.0f, 1.0f);
+            //Debug.Log(slingshotCurrentPullPercent + "%");
         }
 
         if (PlayerObject.playerObjectInstance.HoldFireReleased)
@@ -153,7 +154,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
 
         firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
-
+        
         if (myDefinition.projectileFireParticle)
             GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
