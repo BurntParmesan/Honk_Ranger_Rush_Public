@@ -341,10 +341,8 @@ public class PlayerObject : HonkObject
     private bool holdFireReleased;
     public bool HoldFireReleased { get { return holdFireReleased; } }
     public bool HoldingFire { get { return holdingFire; } }
-    private float holdFireTime;
-    private float heldFireTime;
-    public float HoldFireTime { get { return holdFireTime; } }
-    public float HeldFireTime { get { return heldFireTime; } }
+    public float holdFireTime;
+    public float heldFireTime;
 
     //Enum to store current input method
     public enum ControllerType
@@ -567,8 +565,6 @@ public class PlayerObject : HonkObject
         }
     }
 
-
-
     public override void LateUpdate()
     {
         base.LateUpdate();
@@ -665,6 +661,7 @@ public class PlayerObject : HonkObject
 
         ApplyVelocity();
     }
+
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -677,7 +674,9 @@ public class PlayerObject : HonkObject
         //    Debug.Log("range weapon");
 
         if (holdingFire)
+        {
             holdFireTime += Time.deltaTime;
+        }
     }
 
     //This is the Input actions function
@@ -725,22 +724,28 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null)
             return;
 
+        //We're no longer holding the fire button for button-holding weapons
+        if (context.phase == InputActionPhase.Canceled && holdingFire)
+        {
+            Debug.Log("UP!! UP!!");
+            holdingFire = false;
+            holdFireReleased = true;
+            heldFireTime = holdFireTime;
+            holdFireTime = 0;
+            Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
+            return;
+        }
+
+        //Rough implementation of held buttons
+        if (context.phase == InputActionPhase.Started)
+        {
+            Debug.Log("DOOWWWNNN");
+            holdingFire = true;
+        }
+
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
-                //We're no longer holding the fire button for button-holding weapons
-                if (context.phase == InputActionPhase.Canceled && holdingFire)
-                {
-                    holdingFire = false;
-                    holdFireReleased = true;
-                    holdFireTime = 0;
-                }
-
-                //Rough implementation of held buttons
-                if (context.phase == InputActionPhase.Started) 
-                { 
-                    holdingFire = true;
-                }
 
                 InstantRotateToFacePosition(GetMousePointPosition());
 
@@ -752,7 +757,7 @@ public class PlayerObject : HonkObject
 
                 //Removed Attackspeed stat for now
                 attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
+                //DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();

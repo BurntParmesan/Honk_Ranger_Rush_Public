@@ -44,7 +44,7 @@ MonoBehaviour:
   isStackable: 0
   AnimatorOverride: {fileID: 0}
   weaponType: 3
-  weaponRange: {x: 0, y: 0, z: 0}
+  weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
@@ -56,10 +56,10 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
-  projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
+  projectilePrefab: {fileID: 6788907271915863275, guid: 8269dfc4a26d8434a8e4ccc80d216726, type: 3}
   projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
-  projectileSpeed: 1
-  projectileFiringAngle: 0
+  projectileSpeed: 25
+  projectileFiringAngle: 0.3
   projectileFiringRange: 0
   attackStagger: 0
   attackStaggerDuration: 0
@@ -70,6 +70,7 @@ MonoBehaviour:
   lineRendererOffsetY: 0.3
   lineRendererMaxZ: 0.3
   slingshotChargeSpeed: 1
+  slingshotMaxChargeTime: 2
   weaponSprayPercentage: 0.025
   bandStrength: 200
   bandDamping: 10

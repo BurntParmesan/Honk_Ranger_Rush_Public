@@ -120,15 +120,13 @@ public class WeaponSlingshotDefinition : WeaponDefinition
 
         if (PlayerObject.playerObjectInstance.HoldingFire)
         {
-            PlayerObject.playerObjectInstance.DrainStamina(1);
-            slingshotCurrentPullPercent = Mathf.Clamp(PlayerObject.playerObjectInstance.HoldFireTime / slingshotMaxChargeTime, 0.0f, 1.0f);
-            //Debug.Log(slingshotCurrentPullPercent + "%");
         }
 
         if (PlayerObject.playerObjectInstance.HoldFireReleased)
         {
+            slingshotCurrentPullPercent = Mathf.Clamp(slingshotMaxChargeTime / PlayerObject.playerObjectInstance.holdFireTime, 0.0f, 10.0f);
+            Debug.Log(slingshotCurrentPullPercent + "%");
             FireSlingshot(honkObject, myDefinition, myInstance);
-            isArmed = false;
         }
     }
 
@@ -153,7 +151,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
 
         Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
 
-        firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * myDefinition.projectileSpeed);
+        firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * (myDefinition.projectileSpeed * (Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0, slingshotMaxChargeTime) / slingshotMaxChargeTime)));
         
         if (myDefinition.projectileFireParticle)
             GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
