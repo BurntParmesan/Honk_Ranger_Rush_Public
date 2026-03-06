@@ -40,6 +40,7 @@ using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Behavior;
 
 public class EnemyInstance : HonkInstance
 {
@@ -79,6 +80,8 @@ public class EnemyInstance : HonkInstance
     {
         if (newAttack.attackOrigin.honkObject == this.honkObject)
             return;
+
+        honkObject.GetComponentInChildren<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
 
         base.ReceiveAttack(newAttack);
         // spawn in the damage numbers
