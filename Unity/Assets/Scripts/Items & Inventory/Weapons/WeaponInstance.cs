@@ -128,6 +128,32 @@ public enum EWeaponState
     Cooling,
     Switching
 }
+public struct SWeaponConfiguration
+{
+    public EWeaponType weaponType;
+    public Vector3 weaponRange;
+    public float weaponEquipTime;
+    public float weaponCooldownTime;
+
+    public float attackChargeTime;
+    public SWeaponConfiguration(WeaponDefinition weaponDefinition)
+    {
+        weaponType = weaponDefinition.weaponType;
+        weaponRange = weaponDefinition.weaponRange;
+        weaponEquipTime = weaponDefinition.weaponEquipTime;
+        weaponCooldownTime = weaponDefinition.weaponCooldownTime;
+
+        attackChargeTime = weaponDefinition.attackChargeTime;
+    }
+}
+//public struct SMeleeWeaponConfiguration
+//{
+
+//}
+//public struct SRangedWeaponConfiguration
+//{
+
+//}
 [JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class WeaponInstance : ItemInstance
 {
@@ -155,13 +181,17 @@ public class WeaponInstance : ItemInstance
 
     public DamageData DamageData;
 
+    public WeaponDefinition myWeaponDefinition;
+
+    public SWeaponConfiguration myWeaponConfiguration;
+    public float coolDownTime;
+
     bool isInitialized = false;
 
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
     //////////////////////////////////////////////////////////
 
-    public WeaponDefinition Definition;
     public new WeaponDefinition myDefinition
     {
         get => (WeaponDefinition)base.myDefinition;
@@ -185,8 +215,15 @@ public class WeaponInstance : ItemInstance
     * -Create damage data
     * -Set runtime state machine variables to their default values  */
     public void Init(WeaponDefinition weaponDefinition)
-    {   
+    {
         base.Init(weaponDefinition);
+
+        myWeaponDefinition = weaponDefinition;
+
+        if (myWeaponConfiguration.Equals(default(SWeaponConfiguration)))
+        {
+            myWeaponConfiguration = new SWeaponConfiguration(weaponDefinition);
+        }
 
         weaponState = EWeaponState.Resting;
 
@@ -216,7 +253,7 @@ public class WeaponInstance : ItemInstance
         {
             //Switching State - The weapon is being equipped/unequipped
             case EWeaponState.Switching:
-                if (equipTimer >= myDefinition.weaponEquipTime)
+                if (equipTimer >= myWeaponConfiguration.weaponEquipTime)
                     SetState(EWeaponState.Resting);
 
                 equipTimer += Time.deltaTime;
@@ -229,7 +266,7 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime)
+                if (chargeTimer >= myWeaponConfiguration.attackChargeTime)
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -237,14 +274,14 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                if (attackTimer >= myDefinition.attackDuration)
+                if (attackTimer >= DamageData.attackDuration)
                     SetState(EWeaponState.Cooling);
 
                 attackTimer += Time.deltaTime;
                 break;
 
             case EWeaponState.Cooling:
-                if (cooldownTimer >= myDefinition.weaponCooldownTime)
+                if (cooldownTimer >= myWeaponConfiguration.weaponCooldownTime)
                     SetState(EWeaponState.Resting);
 
                 cooldownTimer += Time.deltaTime;
@@ -291,13 +328,13 @@ public class WeaponInstance : ItemInstance
 
         if (weaponState == newState)
             return;
-        
+
         //Override animator with weapon animator
         weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
         //play animation based on current state
-        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER,weaponState==EWeaponState.Attacking,true);
+        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, weaponState == EWeaponState.Attacking, true);
         weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
-        
+
         switch (newState)
         {
             case EWeaponState.Switching:
@@ -311,7 +348,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                switch (myDefinition.weaponType)
+                switch (myWeaponConfiguration.weaponType)
                 {
                     case EWeaponType.Jab:
                     case EWeaponType.Swing:
@@ -426,7 +463,7 @@ public class WeaponInstance : ItemInstance
     {
         return weaponState;
     }
-    
+
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
      * -Get the position of the weapon holder           */
@@ -518,7 +555,7 @@ public class WeaponInstance : ItemInstance
     {
         float modifier = 1.0f;
 
-        switch(this.Data().itemRarity)
+        switch (this.Data().itemRarity)
         {
             case EItemRarity.None:
             case EItemRarity.Common:
@@ -551,8 +588,8 @@ public class WeaponInstance : ItemInstance
         DamageData.attackKnockback =    (int)(DamageData.attackKnockback * modifier);
         DamageData.attackStagger =      (int)(DamageData.attackStagger * modifier);
 
-        myDefinition.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / modifier);
-        int rounded = (int)(myDefinition.weaponCooldownTime * 100);
+        myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
+        int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
         //myDefinition.weaponCooldownTime = rounded;
 
         return;
@@ -565,8 +602,8 @@ public class WeaponInstance : ItemInstance
         DamageData.attackKnockback =    (int)(DamageData.attackKnockback    * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
         DamageData.attackStagger =      (int)(DamageData.attackStagger      * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
 
-        myDefinition.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
-        int rounded = (int)(myDefinition.weaponCooldownTime * 100);
+        myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
         //myDefinition.weaponCooldownTime = rounded;
 
         return;

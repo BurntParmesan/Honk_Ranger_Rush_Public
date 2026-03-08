@@ -33,7 +33,8 @@ public partial class UseAttackAction : Action
     {
         enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
         enemyAttacks.Contents[Index.Value].StoredItem().Use();
-        Cooldown.Value = (enemyAttacks.Contents[Index.Value].StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
+        Cooldown.Value = (enemyAttacks.Contents[Index.Value].StoredItem() as WeaponInstance).myWeaponConfiguration.weaponCooldownTime;
+            //.myDefinition as WeaponDefinition).weaponCooldownTime;
         return Status.Success;
     }
 }
