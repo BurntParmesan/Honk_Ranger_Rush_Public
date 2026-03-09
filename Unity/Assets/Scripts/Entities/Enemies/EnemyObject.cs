@@ -109,7 +109,7 @@ public class EnemyObject : HonkObject
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+            cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
         }
         if (this.TryGetComponent<Animator>(out myAnimator))
         {

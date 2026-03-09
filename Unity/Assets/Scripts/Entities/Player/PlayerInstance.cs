@@ -192,6 +192,7 @@ public class PlayerInstance : HonkInstance, ISavable
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
             ProgressionManager.Instance.ResetProgression();
+
         }
     }
 
