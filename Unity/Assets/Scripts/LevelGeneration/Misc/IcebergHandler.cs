@@ -33,16 +33,16 @@ public class IcebergHandler : MonoBehaviour
     //[SerializeField] SplineContainer loopContainer;
     [SerializeField] SplineContainer spawnContainer;
     [SerializeField] int spawnAnimationSpeed;
-    [SerializeField] List<SplineContainer> DiveSplineContainer;
-    //[SerializeField] SplineContainer bottomLeftDiveContainer;
-    //[SerializeField] SplineContainer bottomRightDiveContainer;
-    //[SerializeField] SplineContainer TopLeftDiveContainer;
-    //[SerializeField] SplineContainer TopRightDiveContainer;
+    //[SerializeField] List<SplineContainer> DiveSplineContainer;
+    [SerializeField] SplineContainer bottomLeftDiveContainer;
+    [SerializeField] SplineContainer bottomRightDiveContainer;
+    [SerializeField] SplineContainer topLeftDiveContainer;
+    [SerializeField] SplineContainer topRightDiveContainer;
 
     [SerializeField] SplineContainer bottomLeftContainer;
     [SerializeField] SplineContainer bottomRightContainer;
-    [SerializeField] SplineContainer TopLeftContainer;
-    [SerializeField] SplineContainer TopRightContainer;
+    [SerializeField] SplineContainer topLeftContainer;
+    [SerializeField] SplineContainer topRightContainer;
     [SerializeField] int animationSpeed;
 
     [SerializeField] GameObject icebergCore;
@@ -154,24 +154,15 @@ public class IcebergHandler : MonoBehaviour
         //check if boss health triggers phase change
         if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
         {
+            
             if(!icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
                 triggerPhaseChange = true;
             
             if (triggerPhaseChange)
             {
-                boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
-                boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
-                boss.GetComponent<NavMeshAgent>().enabled = false;
-                
+                //TODO switch to boss dives in water, shoots stuff, dives back into the center and break off iceberg, can trigger at the start to to show the player that the edge breaks off
                 currentPhase++;
-                //TODO removed for testing
-                //StartCoroutine(BreakIcebergScetion());
-                //TODO nav to spline
-                walrusAnim.Container = DiveSplineContainer[0];
-                walrusAnim.Loop = SplineAnimate.LoopMode.Once;
-                walrusAnim.Duration = spawnAnimationSpeed;
-                
-                walrusAnim.Play();
+                StartCoroutine(BreakIcebergScetion());
             } 
         }  
     }
@@ -207,12 +198,12 @@ public class IcebergHandler : MonoBehaviour
                     iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
                     break;
                 case EIcebergSection.TopLeft:
-                    TopLeftContainer.transform.position = iceberg.transform.position;
-                    iceberg.GetComponent<HonkSplineAnim>().Container = TopLeftContainer;
+                    topLeftContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = topLeftContainer;
                     break;
                 case EIcebergSection.TopRight:
-                    TopRightContainer.transform.position = iceberg.transform.position;
-                    iceberg.GetComponent<HonkSplineAnim>().Container = TopRightContainer;
+                    topRightContainer.transform.position = iceberg.transform.position;
+                    iceberg.GetComponent<HonkSplineAnim>().Container = topRightContainer;
                     break;
                 case EIcebergSection.MAX:
                     break;
@@ -282,5 +273,44 @@ public class IcebergHandler : MonoBehaviour
         boss.GetComponents<BehaviorGraphAgent>()[1].enabled = true;
         boss.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;
         walrusAnim.Pause();
+    }
+    void Dive()
+    {
+        
+        //Find nearest dive spline
+        if (boss.transform.position.z > 0)
+        {
+            if (boss.transform.position.x > 0)
+            {
+                //topright
+                walrusAnim.Container = topRightDiveContainer;
+            }
+            else
+            {
+                //topleft
+                walrusAnim.Container = topLeftDiveContainer;
+            }
+        }
+        else
+        {
+            if (boss.transform.position.x > 0)
+            {
+                //bottomright
+                walrusAnim.Container = bottomRightDiveContainer;
+            }
+            else
+            {
+                //bottomleft
+                walrusAnim.Container = bottomLeftDiveContainer;
+            }
+        }
+        //TODO nav to spline
+        walrusAnim.Loop = SplineAnimate.LoopMode.Once;
+        walrusAnim.Duration = spawnAnimationSpeed;
+        boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
+        boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
+        boss.GetComponent<NavMeshAgent>().enabled = false;
+        walrusAnim.Restart(false);
+        walrusAnim.Play();
     }
 }
