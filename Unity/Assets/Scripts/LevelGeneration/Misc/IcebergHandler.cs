@@ -24,9 +24,9 @@ public class IcebergHandler : MonoBehaviour
         TopRight,
         MAX    
     }
-    HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
-    [SerializeField] SplineContainer startContainer;
-    [SerializeField] SplineContainer loopContainer;
+    //HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
+    //[SerializeField] SplineContainer startContainer;
+    //[SerializeField] SplineContainer loopContainer;
     [SerializeField] SplineContainer bottomLeftContainer;
     [SerializeField] SplineContainer bottomRightContainer;
     [SerializeField] SplineContainer TopLeftContainer;
@@ -56,11 +56,12 @@ public class IcebergHandler : MonoBehaviour
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
         killBox = GetComponent<BoxCollider>();
 
-        honkSplineAnim = GetComponent<HonkSplineAnim>();
-        honkSplineAnim.Container = startContainer;
-        honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Once;
-        honkSplineAnim.MaxSpeed = animationSpeed;
-        honkSplineAnim.Play();
+        //honkSplineAnim = GetComponent<HonkSplineAnim>();
+        //honkSplineAnim.Container = startContainer;
+        //honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Once;
+        //honkSplineAnim.MaxSpeed = animationSpeed;
+        //honkSplineAnim.Play();
+
         //get all iceberg sections
         for (int i=1;i<=3 ;i++)
         {
@@ -86,7 +87,6 @@ public class IcebergHandler : MonoBehaviour
             }
             catch
             { }
-            
         }
         //attach tiles to platform
         if (level == null)
@@ -96,16 +96,14 @@ public class IcebergHandler : MonoBehaviour
                 level = GameObject.FindGameObjectWithTag("Environment");
                 level.transform.SetParent(transform);
             } catch { }
-            
         }
         //attach boss to platform
         if (boss == null)
         {
             try
             {
-                boss = GameObject.FindGameObjectWithTag("Enemy");
+                boss = EnemyManager.Instance.Enemies[0];//this assumes that the first enemy is the boss...
                 boss.transform.SetParent(transform);
-
                 if (boss != null && boss.TryGetComponent(out hunkObj))
                 {
                     bossMaxHealth = hunkObj.honkEntity.entityStats.healthMax;
@@ -123,20 +121,18 @@ public class IcebergHandler : MonoBehaviour
             bossCurrentHealth = hunkObj.honkEntity.GetHealth();
 
         }
-        if (!honkSplineAnim.IsPlaying)
-        {
-            honkSplineAnim.Container = loopContainer;
-            honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Loop;
-            honkSplineAnim.Restart(true);
-            honkSplineAnim.Play();
-        }
+        //if (!honkSplineAnim.IsPlaying)
+        //{
+        //    honkSplineAnim.Container = loopContainer;
+        //    honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Loop;
+        //    honkSplineAnim.Restart(true);
+        //    honkSplineAnim.Play();
+        //}
         //check if boss health triggers phase change
         if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
         {
-            if(icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
+            if(!icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
                 triggerPhaseChange = true;
-            
-            //icebergSectionTest = transform.Find("IcebergPhase"+currentPhase);//used for testing
             
             if (triggerPhaseChange)
             {
