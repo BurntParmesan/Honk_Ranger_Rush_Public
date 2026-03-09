@@ -183,7 +183,7 @@ public class WeaponInstance : ItemInstance
 
     public WeaponDefinition myWeaponDefinition;
 
-    public SWeaponConfiguration myWeaponConfiguration;
+    //public SWeaponConfiguration myWeaponConfiguration;
     public float coolDownTime;
 
     bool isInitialized = false;
@@ -220,10 +220,10 @@ public class WeaponInstance : ItemInstance
 
         myWeaponDefinition = weaponDefinition;
 
-        if (myWeaponConfiguration.Equals(default(SWeaponConfiguration)))
-        {
-            myWeaponConfiguration = new SWeaponConfiguration(weaponDefinition);
-        }
+        //if (myWeaponConfiguration.Equals(default(SWeaponConfiguration)))
+        //{
+        //    myWeaponConfiguration = new SWeaponConfiguration(weaponDefinition);
+        //}
 
         weaponState = EWeaponState.Resting;
 
@@ -253,7 +253,7 @@ public class WeaponInstance : ItemInstance
         {
             //Switching State - The weapon is being equipped/unequipped
             case EWeaponState.Switching:
-                if (equipTimer >= myWeaponConfiguration.weaponEquipTime)
+                if (equipTimer >= myDefinition.weaponEquipTime) // TODO: use instance definition
                     SetState(EWeaponState.Resting);
 
                 equipTimer += Time.deltaTime;
@@ -266,7 +266,7 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myWeaponConfiguration.attackChargeTime)
+                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -281,7 +281,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Cooling:
-                if (cooldownTimer >= myWeaponConfiguration.weaponCooldownTime)
+                if (cooldownTimer >= myDefinition.weaponCooldownTime) // TODO: use instance definition
                     SetState(EWeaponState.Resting);
 
                 cooldownTimer += Time.deltaTime;
@@ -348,7 +348,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                switch (myWeaponConfiguration.weaponType)
+                switch (myDefinition.weaponType) // TODO: use instance definition
                 {
                     case EWeaponType.Jab:
                     case EWeaponType.Swing:
@@ -588,8 +588,8 @@ public class WeaponInstance : ItemInstance
         DamageData.attackKnockback =    (int)(DamageData.attackKnockback * modifier);
         DamageData.attackStagger =      (int)(DamageData.attackStagger * modifier);
 
-        myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
-        int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
         //myDefinition.weaponCooldownTime = rounded;
 
         return;
@@ -602,8 +602,8 @@ public class WeaponInstance : ItemInstance
         DamageData.attackKnockback =    (int)(DamageData.attackKnockback    * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
         DamageData.attackStagger =      (int)(DamageData.attackStagger      * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
 
-        myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
-        int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
         //myDefinition.weaponCooldownTime = rounded;
 
         return;
