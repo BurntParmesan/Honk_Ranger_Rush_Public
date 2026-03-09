@@ -438,6 +438,7 @@ public class PlayerObject : HonkObject
     private float attackSpeedTimer = 0.0f;
 
     ///             Variables - Item Interaction        ///
+    public Sprite DashIcon = null, ShieldIcon = null;
 
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;

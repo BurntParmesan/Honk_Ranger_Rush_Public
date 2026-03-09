@@ -41,20 +41,4 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
 public class PlayerClassDefinition : IdentifiableScriptableObject
 {
-    //[Header("Class Configuration")]
-    //public string className;
-    //public Sprite ClassAbilitySprite;
-    //public WeaponDefinition StartingWeapon;
-    //public GameObject ClassObjectPrefab;
-
-    //[Header("Stat Boosts")]
-    //public int healthBoost;
-    //public int attackBoost;
-    //public int staminaBoost;
-    //public int healthRegenRateBoost;
-    //public int staminaRegenRateBoost;
-    //public int attackSpeedBoost;
-    //public int criticalHitChance;
-    //public int movementSpeedBoost;
-    //public int defenceBoost;
 }

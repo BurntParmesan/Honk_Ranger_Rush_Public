@@ -12,6 +12,7 @@ using UnityEngine.UIElements;
 using UnityEngine.VFX;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
+using static UnityEngine.Rendering.DebugUI.MessageBox;
 using Button = UnityEngine.UIElements.Button;
 
 // File Created: 12/09/2025
@@ -1377,11 +1378,38 @@ public class GameUIController : MonoBehaviour
     public void ShowAblilityRewardScreen()
     {
         IsRewardScreenOpen = true;
-
+        UpgradeAbility();
         AbilityRewardMenu.AddToClassList("Active");
         AbilityRewardMenu.RemoveFromClassList("Inactive");
         Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
         GameManager.Instance.PauseGame();
+    }
+    public void UpgradeAbility()
+    {
+
+
+        for (int i = 0; i < 2; i++)
+        {
+            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_" + i);
+            rewardContainer.SetEnabled(true);
+            VisualElement test = rewardContainer.Q<VisualElement>("WeaponIcon");
+            test.style.backgroundImage = GameManager.Instance.GetPlayer.DashIcon.texture;
+            rewardContainer.Q<Label>("Rarity").text = "WEEEEW";
+            rewardContainer.RegisterCallback<ClickEvent>(AbilityUpgradeButton);
+        }
+    }
+
+    public void AbilityUpgradeButton(ClickEvent evnt)
+    {
+        HideAbilityRewardScreen();
+    }
+
+    public void HideAbilityRewardScreen()//Ver.  1.1.4
+    {
+        IsRewardScreenOpen = false;
+        RewardMenu.AddToClassList("Inactive");
+        RewardMenu.RemoveFromClassList("Active");
+        GameManager.Instance.UnpauseGame();
     }
 
     public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
