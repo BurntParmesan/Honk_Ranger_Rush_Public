@@ -1,12 +1,18 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System.Linq;
+using InstanceTools;
+using ItemsGeneric;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AppUI.UI;
 using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
+using UnityEngine.UIElements;
+using UnityEngine.VFX;
 using static PlayerObject;
 using static UnityEngine.InputSystem.InputAction;
+using Button = UnityEngine.UIElements.Button;
 
 // File Created: 12/09/2025
 // Author: F�lix Turgeon
@@ -138,23 +144,44 @@ using static UnityEngine.InputSystem.InputAction;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
-// Ver. 1.1.2: 26/01/2026: Samuel Hogan
+// Ver. 1.1.2: 19/01/2026: Aimee Shields
+// + Added basic support for a Tasks menu page, including show/hide tasks page functions// Ver. 1.1.3: 26/01/2026: Samuel Hogan
 // + Added Unequip item call to Toss item in case it is equipped
 // + Changed BuildAbilitySlots() from private to public
-
-//Ver.  1.1.3  27/01/2026: Felix Turgeon
+//
+//Ver.  1.1.4  27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
+//
+//Ver.  1.1.4  08/02/2026: Felix Turgeon
+// + Updated ui to display weapon info, and setup for ability swap keybind
+//
+//Ver.  1.1.5  09/02/2026: Felix Turgeon
+// + Updated bindings for inventory page
+//
+//Ver.  1.1.6  07/02/2026: Filipe Botelho
+// + added reward screen and logic
+//
+// Ver 1.1.7: 12/02/2026: Felix Turgeon
+// + Updated names of bindings for keybinds and new status bar
+//
+// Ver 1.1.8: 16/02/2026: Felix Turgeon
+// + several changes to accomodate new UI elements
+
+//Ver.  1.1.5  15/02/2026: Filipe Botelho
+// + added weapon compactor and recycle bin logic
 
 public class GameUIController : MonoBehaviour
 {
 
+
     //UIDocument References
-    private UIDocument GameUI;
+    [HideInInspector] public UIDocument GameUI;
 
     //Status bar
     private VisualElement StatusBar;
     private VisualElement HealthBar;
     private VisualElement StaminaBar;
+    private VisualElement XPBar;
 
     private VisualElement ConsumableHealth;
     private VisualElement ConsumableStamina;
@@ -163,7 +190,6 @@ public class GameUIController : MonoBehaviour
     VisualElement AbilitiesContainer;
     VisualElement SlotA;
     VisualElement SlotB;
-    VisualElement ClassAbilityContainer;
 
     public bool IsInventoryOpen;
     public InventorySlot SelectedItem;
@@ -187,19 +213,51 @@ public class GameUIController : MonoBehaviour
     private VisualElement StatusPageRight;
     private VisualElement PausePageLeft;
     private VisualElement PausePageRight;
+    private VisualElement TasksPageLeft;
+    private VisualElement TasksPageRight;
+
+    //Tasks Menu
+    private VisualElement TaskOne;
+    private VisualElement TaskTwo;
+    private VisualElement TaskThree;
+
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
     public VisualTreeAsset InventoryItemUXML;
     public int NumInventoryRows;
     public int NumInventorySlotsPerRow;
-    [HideInInspector] public Length inventorySlotHeight;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
-    [HideInInspector] public Length inventorySlotWidth;  //The physical size a slot should be, this value is generated automatically, and is only public to be exposed to the ui document
 
+    //Reward Screen
+    struct SItemRarityDefinition
+    {
+        public VisualElement itemDetailContainer;
+        public ItemDefinition itemDefinition;
+        public EItemRarity itemRarity;
+    }
+    VisualElement RewardMenu;
+    List<SItemRarityDefinition> RewardButtonList;
+    public bool IsRewardScreenOpen;
+    const int MAX_REWARDS = 3;
+
+    //used for Interactive props
+    public VisualElement ActiveContainer;
+    public VisualElement ItemSlot_0;
+    public VisualElement ItemSlot_1;
+    public StyleColor ItemSlotDefaultColor;
+
+    //weapon compactor
+    public VisualElement WeaponCompactorContainer;
+    public bool IsWeaponCompactorOpen;
+
+    //Recycling Bin
+    public VisualElement RecyclingBinContainer;
+    public bool IsRecyclingBinOpen;
 
     //keybind fields
     private VisualElement SlotAKeybind;
-    private VisualElement SlotBKeybind;
-    private VisualElement ClassAbilityKeybind;
+    private VisualElement WeaponSwapKeybind;
+    private VisualElement DashAbilityKeybind;
+    private VisualElement ShieldAbilityKeybind;
 
     private OptionsMenuController OptionsMenuController;
     protected enum SideMenuPages
@@ -207,7 +265,8 @@ public class GameUIController : MonoBehaviour
         Unknown,
         Pause,
         Inventory,
-        Status
+        Status,
+        Tasks
     }
     SideMenuPages ActivePage = SideMenuPages.Unknown;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -219,7 +278,6 @@ public class GameUIController : MonoBehaviour
             OptionsMenuController = GameObject.FindFirstObjectByType<OptionsMenuController>()?.GetComponent<OptionsMenuController>();
             GameManager.Instance.UI = this;
             GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.AddListener(OnDifficultyUpdated);
-
         }
         catch (Exception e)
         {
@@ -249,16 +307,39 @@ public class GameUIController : MonoBehaviour
         staminaBinding.dataSource = GameManager.Instance.PlayerInstance;
         StaminaBar.Q("mask").SetBinding("style.width", staminaBinding);
 
-        //configuring abilities
+        var xpBinding = new DataBinding();
+        if (ConverterGroups.TryGetConverterGroup("ConvertToxpPCT", out var xpConverter))
+        {
+            xpBinding.ApplyConverterGroupToUI(xpConverter);
+        }
+        xpBinding.dataSource = GameManager.Instance.PlayerInstance;
+        XPBar.Q("mask").SetBinding("style.width", xpBinding);
+
+        //configuring weapons
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
-        ClassAbilityContainer.dataSource = GameManager.Instance.currentPlayerClass;
-        SetKeyBinds();
+
+        //configuring abilities
         ConsumableHealth.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotHealth;
         ConsumableStamina.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotStamina;
+
+        //configuring side menu pages
         StatusPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats;
+        StatusPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats;
+
+        InventoryPageLeft.Q("SlotA").Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
+        InventoryPageLeft.Q("SlotB").Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
+
         BuildAbilitySlots();
+
         OnDifficultyUpdated();
+        SetKeyBinds();
+
+
+        // TODO configure TaskList data source
+        TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
+        GameManager.Instance.PlayerInstance.taskList.GenerateAllTasks();
+        BuildTasks();
     }
 
     //Binds UI elements to game data and events
@@ -268,36 +349,42 @@ public class GameUIController : MonoBehaviour
         {
             //configuring status bar
             StatusBar = GameUI.rootVisualElement.Q("PlayerStatus");
-            HealthBar = StatusBar.Q("HealthBar");
-            StaminaBar = StatusBar.Q("StaminaBar");
+            HealthBar = StatusBar.Q("HealthStatusBar");
+            StaminaBar = StatusBar.Q("StaminaStatusBar");
+            XPBar = StatusBar.Q("XPStatusBar");
 
             ConsumableHealth = StatusBar.Q("HealthConsumable");
             ConsumableStamina = StatusBar.Q("StaminaConsumable");
 
             //configuring abilities
-            AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilities");
-            SlotA = AbilitiesContainer.Q("AbilitySlotA").Q("ScaleContainer");
-            SlotAKeybind = AbilitiesContainer.Q("AbilityAKeybind");
+            AbilitiesContainer = GameUI.rootVisualElement.Q("PlayerAbilitiesContainer");
+            SlotA = AbilitiesContainer.Q("SlotA").Q("ScaleContainer");
+            SlotAKeybind = AbilitiesContainer.Q("SlotAKeybind");
 
-            SlotB = AbilitiesContainer.Q("AbilitySlotB").Q("ScaleContainer");
-            SlotBKeybind = AbilitiesContainer.Q("AbilityBKeybind");
+            SlotB = AbilitiesContainer.Q("SlotB").Q("ScaleContainer");
 
-            ClassAbilityContainer = AbilitiesContainer.Q("ScaleContainer");
-            ClassAbilityKeybind = AbilitiesContainer.Q("ClassAbilityKeybind");
+            WeaponSwapKeybind = AbilitiesContainer.Q("WeaponSwapKeybind");
+
+            DashAbilityKeybind = AbilitiesContainer.Q("DashAbilityKeybind");
+            ShieldAbilityKeybind = AbilitiesContainer.Q("ShieldAbilityKeybind");
 
             //Side menu, and related pages
             SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
             SideMenuTabs = SideMenu.Q("Tabs");
-            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { OnInventoryTabClicked(); });
+            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { 
+                OnInventoryTabClicked(); });
             SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
+            SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
             InventoryPageLeft = SideMenu.Q("LeftSide").Q("InventoryPage");
             InventoryPageRight = SideMenu.Q("RightSide").Q("InventoryPage");
-            ItemDescriptionContainer = SideMenu.Q("InventoryPage").Q("ItemDescriptionPanel");
+            ItemDescriptionContainer = InventoryPageRight;
             StatusPageLeft = SideMenu.Q("LeftSide").Q("StatusPage");
             StatusPageRight = SideMenu.Q("RightSide").Q("StatusPage");
             PausePageLeft = SideMenu.Q("LeftSide").Q("PausePage");
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
+            TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
+            TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -309,6 +396,7 @@ public class GameUIController : MonoBehaviour
                 GameManager.Instance.UnpauseGame();
                 GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false);
             };
+
             UseItemButton = (Button)ItemDescriptionContainer.Q("UseButton");
             UseItemButton.clicked += UseSelectedItem;
 
@@ -328,6 +416,13 @@ public class GameUIController : MonoBehaviour
 
             ClearSelectedItem();
 
+            //Reward Screen
+            RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
+
+            WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
+
+            RecyclingBinContainer = GameUI.rootVisualElement.Q("RecyclingBinContainer").Q("WeaponCompactorUI");
+            
         }
         else
         {
@@ -339,7 +434,6 @@ public class GameUIController : MonoBehaviour
     {
         if (!OptionsMenuController.isActive)
         {
-
             if (!IsInventoryOpen)
             {
                 OpenSideMenu();
@@ -358,11 +452,12 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideStatusPage();
                     HidePausePage();
+                    HideTasksPage();
                 }
             }
+
             CheckIfShouldBePaused();
         }
-
     }
     public void OnStatusTabClicked()
     {
@@ -384,6 +479,33 @@ public class GameUIController : MonoBehaviour
                 //hide others here;
                 HideInventoryPage();
                 HidePausePage();
+                HideTasksPage();
+            }
+        }
+        CheckIfShouldBePaused();
+    }
+
+    //Ver. 0.35: Tasks Tab
+    public void OnTasksTabClicked()
+    {
+        if (!IsInventoryOpen)
+        {
+            OpenSideMenu();
+            ShowTasksPage(500);
+        }
+        else
+        {
+            if (ActivePage == SideMenuPages.Tasks)
+            {
+                HideTasksPage();
+                CloseSideMenu();
+            }
+            else
+            {
+                ShowTasksPage();
+                HideInventoryPage();
+                HidePausePage();
+                HideStatusPage();
             }
         }
         CheckIfShouldBePaused();
@@ -416,12 +538,13 @@ public class GameUIController : MonoBehaviour
                     //hide others here;
                     HideInventoryPage();
                     HideStatusPage();
+                    HideTasksPage();
                 }
             }
         }
         CheckIfShouldBePaused();
     }
-
+    
     void CheckIfShouldBePaused()
     {
         if (!IsInventoryOpen)
@@ -464,28 +587,38 @@ public class GameUIController : MonoBehaviour
         }
 
 
-        var slotBAction = controls.asset["SlotB"];
-        if (slotBAction != null)
+        //var slotBAction = controls.asset["SlotB"];
+        //if (slotBAction != null)
+        //{
+        //    string deviceLayout = "";
+        //    string controlPath = "";
+        //    var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+        //    if (controlPath != null)
+        //    {
+        //        SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+        //    }
+        //}
+
+        var DashAbilityAction = controls.asset["Dash"];
+        if (DashAbilityAction != null)
         {
             string deviceLayout = "";
             string controlPath = "";
-            var bindingStr = slotBAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            var bindingStr = DashAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
             if (controlPath != null)
             {
-                SlotBKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                DashAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
-
-        //this action should probably be renamed, but I don't want to do that in this branch - FT
-        var ClassAbilityAction = controls.asset["Ability"];
-        if (ClassAbilityAction != null)
+        var ShieldAbilityAction = controls.asset["Shield"];
+        if (ShieldAbilityAction != null)
         {
             string deviceLayout = "";
             string controlPath = "";
-            var bindingStr = ClassAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            var bindingStr = ShieldAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
             if (controlPath != null)
             {
-                ClassAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+                ShieldAbilityKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
 
@@ -513,13 +646,18 @@ public class GameUIController : MonoBehaviour
                 ConsumableStamina.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
             }
         }
+
+        //configure weapon swap keybind here
+
     }
     //creates the inventory ui grid, and assigns the players inventory to it.
-    void BuildInventoryGrid()
+    public void BuildInventoryGrid(VisualElement elementWithInventoryGrid)
     {
+        ActiveContainer = elementWithInventoryGrid;
         bool slotFocused = false;
         //get container
-        var InventoryGrid = GameUI.rootVisualElement.Q("LeftSide").Q("InventoryGrid");
+        var InventoryGrid = elementWithInventoryGrid.Q("InventoryGrid");
+         
         InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)
@@ -565,17 +703,6 @@ public class GameUIController : MonoBehaviour
             }
         }
 
-        //Setting the size of the slots based on desired configuration
-        //Casting them to ints is INTentional, as it cuts off the fractionals
-        //-FT
-        float widthRatio = 1.0f / NumInventorySlotsPerRow;
-        float widthPct = (int)Mathf.Lerp(0, 100, widthRatio);
-        inventorySlotWidth = Length.Percent(widthPct);
-
-        float heightRatio = 1.0f / NumInventoryRows;
-        float heightPct = (int)Mathf.Lerp(0, 100, heightRatio);
-        inventorySlotHeight = Length.Percent(heightPct);
-
         if (IsInventoryOpen && PlayerInputManager.Instance.controllerType == ControllerType.Controller && !slotFocused)
         {
             //focus first slot
@@ -586,31 +713,117 @@ public class GameUIController : MonoBehaviour
     public void BuildAbilitySlots()
     {
         //Slot A
-        var SlotAContainer = SlotA.Q("ItemContainer");
-        SlotAContainer.Clear();
-        var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotAItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem();
-        SlotAContainer.Add(slotAItem);
+        if(true){
+            var SlotAContainer = SlotA.Q("ItemContainer");
+            SlotAContainer.Clear();
+            var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+            slotAItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem();
+            SlotAContainer.Add(slotAItem);
+            if (IsInventoryOpen)
+            {
+                DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+                slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotA, true); });
+            }
+
+            //Slot B
+            var SlotBContainer = SlotB.Q("ItemContainer");
+            SlotBContainer.Clear();
+            var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+            slotBItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB.StoredItem();
+            SlotBContainer.Add(slotBItem);
+            if (IsInventoryOpen)
+            {
+                DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+                slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotB, true); });
+            }
+        }
         if (IsInventoryOpen)
         {
-            DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
-            slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotA, true); });
-        }
+            var InventorySlotContainer = GameUI.rootVisualElement.Q("LeftSide").Q("PlayerWeapons");
+            //Slot A Inventory
+            var SlotAContainer = InventorySlotContainer.Q("SlotA").Q("ItemContainer");
+            SlotAContainer.Clear();
+            var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+            slotAItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem();
+            SlotAContainer.Add(slotAItem);
+            if (IsInventoryOpen)
+            {
+                DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+                slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotA, true); });
+            }
 
-        //Slot B
-        var SlotBContainer = SlotB.Q("ItemContainer");
-        SlotBContainer.Clear();
-        var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
-        slotBItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB.StoredItem();
-        SlotBContainer.Add(slotBItem);
-        if (IsInventoryOpen)
-        {
-            DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
-            slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotB, true); });
+            //Slot B Inventory
+            var SlotBContainer = InventorySlotContainer.Q("SlotB").Q("ItemContainer");
+            SlotBContainer.Clear();
+            var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+            slotBItem.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB.StoredItem();
+            SlotBContainer.Add(slotBItem);
+            if (IsInventoryOpen)
+            {
+                DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+                slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(GameManager.Instance.PlayerInstance.playerInventory.slotB, true); });
+            }
         }
-
     }
 
+    public void BuildTasks()
+    {
+        //  todo: set data source as player instance tasklist
+        // assign taskone -> tasktwo -> taskthree
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        TaskOne.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+        // gets difficulty, may need to convert difficulty into string
+        TaskOne.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskTitle;
+        TaskTwo.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskTitle;
+        TaskThree.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskTitle;
+
+        // Task instructive text
+        TaskOne.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.GenerateTaskText();
+        TaskTwo.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.GenerateTaskText();
+        TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.GenerateTaskText();
+
+        // Quota Counter
+        TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+        TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+        TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+    }
+    
+    public void BuildWeaponCompactorSlots(VisualElement elementWithSlots,InventorySlot Slot_0, InventorySlot Slot_1 = null)
+    {
+        ItemSlot_0 = elementWithSlots.Q("Slot_0");
+        
+        ItemSlotDefaultColor = ItemSlot_0.style.backgroundColor;
+        //Slot A
+        var SlotAContainer = this.ItemSlot_0.Q("Slot_0");
+        SlotAContainer.Clear();
+        var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+        slotAItem.dataSource = Slot_0.StoredItem();
+        this.ItemSlot_0.dataSource = Slot_0;
+        SlotAContainer.Add(slotAItem);
+        DragAndDropInventoryManipulator manipulatorA = new(slotAItem, this, true);
+        slotAItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_0, true); });
+
+        if (Slot_1 != null)//check if only one slot
+        {
+            ItemSlot_1 = elementWithSlots.Q("Slot_1");
+            //Slot B
+            var SlotBContainer = this.ItemSlot_1.Q("Slot_1");
+            SlotBContainer.Clear();
+            var slotBItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
+            slotBItem.dataSource = Slot_1.StoredItem();
+            this.ItemSlot_1.dataSource = Slot_1;
+            SlotBContainer.Add(slotBItem);
+            DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
+            slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_1, true); });
+        } 
+    }
 
     public void ShowInventoryPage(long delayTime = 0)
     {
@@ -628,7 +841,7 @@ public class GameUIController : MonoBehaviour
             InventoryPageRight.AddToClassList("PageActive");
         }).ExecuteLater(delayTime / 2);
 
-        BuildInventoryGrid();
+        BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         ActivePage = SideMenuPages.Inventory;
     }
@@ -641,7 +854,6 @@ public class GameUIController : MonoBehaviour
         InventoryPageRight.RemoveFromClassList("PageActive");
         InventoryPageRight.AddToClassList("PageInactive");
         BuildAbilitySlots();
-
     }
 
 
@@ -704,6 +916,34 @@ public class GameUIController : MonoBehaviour
         PausePageRight.AddToClassList("PageInactive");
     }
 
+    public void ShowTasksPage(long delayTime = 0)
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabInactive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabActive");
+        TasksPageLeft.schedule.Execute(() =>
+        {
+            TasksPageLeft.RemoveFromClassList("PageInactive");
+            TasksPageLeft.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime);
+        TasksPageRight.schedule.Execute(() =>
+        {
+            TasksPageRight.RemoveFromClassList("PageInactive");
+            TasksPageRight.AddToClassList("PageActive");
+        }).ExecuteLater(delayTime / 2);
+
+        ActivePage = SideMenuPages.Tasks;
+    }
+
+    public void HideTasksPage()
+    {
+        SideMenuTabs.Q("TasksTab").RemoveFromClassList("TabActive");
+        SideMenuTabs.Q("TasksTab").AddToClassList("TabInactive");
+        TasksPageLeft.RemoveFromClassList("PageActive");
+        TasksPageLeft.AddToClassList("PageInactive");
+        TasksPageRight.RemoveFromClassList("PageActive");
+        TasksPageRight.AddToClassList("PageInactive");
+    }
+
     void OpenSideMenu()
     {
         IsInventoryOpen = true;
@@ -725,8 +965,15 @@ public class GameUIController : MonoBehaviour
         {
             SelectedItem = slot;
             ItemDescriptionContainer.dataSource = slot;
-            if (SelectedItem.StoredItem().myDefinition.IsConvertibleTo<WeaponDefinition>(true))
+            ItemDescriptionContainer.Q("ItemDesc").dataSource = slot.StoredItem().myDefinition;
+            ItemDescriptionContainer.Q("TopPanelContainer").dataSource = SelectedItem.StoredItem();
+
+            if (SelectedItem.StoredItem().myDefinition is WeaponDefinition wd)
             {
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("Type").dataSource = wd;
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("WeaponStatContainer").dataSource = SelectedItem.StoredItem() as WeaponInstance;
+                ItemDescriptionContainer.Q("TopPanelContainer").Q("Cooldown").dataSource = wd;
+
                 UseItemButton.style.display = DisplayStyle.None;
                 if (FromEquipmentSlot)
                 {
@@ -734,7 +981,6 @@ public class GameUIController : MonoBehaviour
                     EquipSlotAButton.style.display = DisplayStyle.None;
                     EquipSlotBButton.style.display = DisplayStyle.None;
                     UnequipItemButton.style.display = DisplayStyle.Flex;
-
                 }
                 else
                 {
@@ -743,6 +989,11 @@ public class GameUIController : MonoBehaviour
                     EquipSlotBButton.style.display = DisplayStyle.Flex;
                     UnequipItemButton.style.display = DisplayStyle.None;
                 }
+
+                //show weapon specific info here
+                ItemDescriptionContainer.Q("Type").style.visibility = Visibility.Visible;
+                ItemDescriptionContainer.Q("Rarity").style.visibility = Visibility.Visible;
+                ItemDescriptionContainer.Q("WeaponStatContainer").style.visibility = Visibility.Visible;
             }
             else
             {
@@ -750,6 +1001,10 @@ public class GameUIController : MonoBehaviour
                 ItemDescriptionContainer.Q("EquipLabel").style.display = DisplayStyle.None;
                 EquipSlotAButton.style.display = DisplayStyle.None;
                 EquipSlotBButton.style.display = DisplayStyle.None;
+
+                ItemDescriptionContainer.Q("Type").style.visibility = Visibility.Hidden;
+                ItemDescriptionContainer.Q("Rarity").style.visibility = Visibility.Hidden;
+                ItemDescriptionContainer.Q("WeaponStatContainer").style.visibility = Visibility.Hidden;
             }
             TossItemButton.style.display = DisplayStyle.Flex;
             ItemDescriptionContainer.style.display = DisplayStyle.Flex;
@@ -772,7 +1027,6 @@ public class GameUIController : MonoBehaviour
         EquipSlotBButton.style.display = DisplayStyle.None;
         TossItemButton.style.display = DisplayStyle.None;
         UnequipItemButton.style.display = DisplayStyle.None;
-
     }
     void UseSelectedItem()
     {
@@ -790,7 +1044,7 @@ public class GameUIController : MonoBehaviour
                 SelectedItem.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
                 SelectedItem.RemoveItem(false);
                 ClearSelectedItem();
-                BuildInventoryGrid();
+                BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
                 BuildAbilitySlots();
             }
         }
@@ -809,14 +1063,17 @@ public class GameUIController : MonoBehaviour
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
-            destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            if(originSlot!= ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5 check if slot is the player equip slot
+                destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
             destinationSlot.RemoveItem();
         }
-
+        if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+            originSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
-        destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+        if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -825,8 +1082,9 @@ public class GameUIController : MonoBehaviour
         }
 
         //Re-Initialize UI
-        BuildInventoryGrid();
+        BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
+        SetSelectedItem(destinationSlot, FromAbilitySlot);
     }
 
     //removes item from inventory
@@ -840,16 +1098,16 @@ public class GameUIController : MonoBehaviour
             }
             SelectedItem.RemoveItem(true);
             ClearSelectedItem();
-            BuildInventoryGrid();
+            BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
             BuildAbilitySlots();
         }
     }
 
     //Swaps the data of two item slots
-    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot)
+    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther=false)
     {
         try
-        {
+            {
             InventorySlot A = null;
             if (SlotA != null)
             {
@@ -857,6 +1115,17 @@ public class GameUIController : MonoBehaviour
                 {
                     A = (InventorySlot)SlotA.parent.parent.Q("ScaleContainer")?.dataSource;
                     A.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                }
+                else if (fromOther)//Ver.  1.1.5
+                {
+                    if (SlotA == ItemSlot_0)
+                    {
+                        A = (InventorySlot)ItemSlot_0?.dataSource;
+                    }
+                    else if (SlotA == ItemSlot_1)
+                    {
+                        A = (InventorySlot)ItemSlot_1?.dataSource;
+                    }
                 }
                 else
                 {
@@ -901,9 +1170,31 @@ public class GameUIController : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError("Could not swap dragged item! Details:" + ex.Message);
+
         }
-        BuildInventoryGrid();
+        VisualElement visualElement = null;
+        if (IsInventoryOpen)
+        {
+            visualElement = GameUI.rootVisualElement.Q("LeftSide");
+        }
+        else if (WeaponCompactorContainer.ClassListContains("Active"))//Ver.  1.1.5
+        {
+            visualElement = WeaponCompactorContainer;
+            BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
+        }
+        else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
+        {
+            visualElement = RecyclingBinContainer;
+            Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
+            for (int i = 0; i < 2; i++)
+            {
+                xpLabel.RemoveFromClassList("XPAnim_"+i);
+            }
+            BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
+        }
+        BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
+        
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -918,6 +1209,15 @@ public class GameUIController : MonoBehaviour
                 if (FromAbilitySlot)
                 {
                     A = (InventorySlot)ItemSlot.parent.parent.Q("ScaleContainer")?.dataSource;
+                    //Ver.  1.1.5 check if slot is the player equip slot
+                    if (ItemSlot == ItemSlot_0)
+                    {
+                        A = (InventorySlot)ItemSlot_0?.dataSource;
+                    }
+                    if (ItemSlot == ItemSlot_1)
+                    {
+                        A = (InventorySlot)ItemSlot_1?.dataSource;
+                    }
 
                 }
                 else
@@ -928,19 +1228,57 @@ public class GameUIController : MonoBehaviour
             if (EquipmentSlot != null)
             {
                 InventorySlot B = (InventorySlot)EquipmentSlot.Q("ScaleContainer")?.dataSource;
+                //Ver.  1.1.5 check if slot is the player equip slot
+                if (EquipmentSlot == ItemSlot_0)
+                {
+                    B = (InventorySlot)ItemSlot_0?.dataSource;
+                }
+                if (EquipmentSlot == ItemSlot_1)
+                {
+                    B = (InventorySlot)ItemSlot_1?.dataSource;
+                }
+
 
                 if (A != null && B != null && A != B)
                 {
                     EquipItemToSlot(A, B, FromAbilitySlot);
                 }
+                
             }
         }
         catch (Exception ex)
         {
             Debug.LogError("Could not equip dragged item! Details:" + ex.Message);
         }
-        BuildInventoryGrid();
+        VisualElement visualElement = null;
+        if (IsInventoryOpen)
+        {
+            visualElement = GameUI.rootVisualElement.Q("LeftSide");
+        }
+        else if (WeaponCompactorContainer.ClassListContains("Active"))//Ver.  1.1.5
+        {
+            visualElement = WeaponCompactorContainer;
+            if ((ItemSlot_0?.dataSource as InventorySlot).isOccupied())
+                ItemSlot_0.style.backgroundColor = ItemSlotDefaultColor;
+            if ((ItemSlot_1?.dataSource as InventorySlot).isOccupied())
+                ItemSlot_1.style.backgroundColor = ItemSlotDefaultColor;
+            BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
+        }
+        else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
+        {
+            visualElement = RecyclingBinContainer;
+            if ((ItemSlot_0?.dataSource as InventorySlot).isOccupied())
+                ItemSlot_0.style.backgroundColor = ItemSlotDefaultColor;
+            Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
+            for (int i = 0; i < 2; i++)
+            {
+                xpLabel.RemoveFromClassList("XPAnim_" + i);
+            }
+            BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
+        }
+        BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
+       
     }
 
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
@@ -981,6 +1319,7 @@ public class GameUIController : MonoBehaviour
         OptionsMenuController?.SetActive(true);
     }
 
+
     public void SwapTab(float direction)
     {
         Debug.Log(direction);
@@ -1001,6 +1340,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnInventoryTabClicked();
                             break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked();
+                            break;
                     }
                 }
                 else if (direction > 0.0f)
@@ -1016,6 +1358,9 @@ public class GameUIController : MonoBehaviour
                         case SideMenuPages.Status:
                             OnPauseTabClicked();
                             break;
+                        case SideMenuPages.Tasks:
+                            OnTasksTabClicked();
+                            break;
                     }
                 }
             }
@@ -1025,5 +1370,110 @@ public class GameUIController : MonoBehaviour
     void OnDifficultyUpdated()
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
+    }
+    public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
+    {
+        IsRewardScreenOpen = true;
+        GenerateNewRewards(itemsToDisplay, forcedRarity);
+        RewardMenu.AddToClassList("Active");
+        RewardMenu.RemoveFromClassList("Inactive");
+        Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
+        GameManager.Instance.PauseGame();
+    }
+    public void HideRewardScreen()//Ver.  1.1.4
+    {
+        IsRewardScreenOpen = false;
+        RewardMenu.AddToClassList("Inactive");
+        RewardMenu.RemoveFromClassList("Active");
+        GameManager.Instance.UnpauseGame();
+    }
+    private void GenerateNewRewards(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
+    {
+        if (RewardButtonList == null)
+        {
+            RewardButtonList = new List<SItemRarityDefinition>();
+        }
+        RewardButtonList.Clear();
+
+        //Setup rewards to display
+        for (int i = 0; i < MAX_REWARDS; i++)
+        {
+            if (itemsToDisplay.Count < i)
+            {
+                break;
+            }
+            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_"+i);
+            rewardContainer.SetEnabled(true);
+            rewardContainer.dataSource = itemsToDisplay[i];
+            rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
+            rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
+            SItemRarityDefinition itemRarityDefinition = new SItemRarityDefinition();
+            itemRarityDefinition.itemDetailContainer = rewardContainer;
+            itemRarityDefinition.itemDefinition= itemsToDisplay[i];
+            itemRarityDefinition.itemRarity = forcedRarity;
+            RewardButtonList.Add(itemRarityDefinition);
+            rewardContainer.RegisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward, itemRarityDefinition);
+        }
+    }
+    private void GiveChoosenReward(ClickEvent evnt, SItemRarityDefinition itemRarityDefinition)//Ver.  1.1.4
+    {
+        foreach (var rewardContainer in RewardButtonList)
+        {
+            rewardContainer.itemDetailContainer.UnregisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward);
+        }
+        //give chosen item to the players inventory
+        switch (itemRarityDefinition.itemDefinition.itemType)
+        {
+            case ItemsGeneric.EItemType.None:
+                break;
+            case ItemsGeneric.EItemType.Consumable:
+            case ItemsGeneric.EItemType.Generic:
+                ItemInstance itemIns = SharedTools.CreateItemInstance(itemRarityDefinition.itemDefinition);
+                itemIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(itemIns))
+                {
+                    //TODO maybe add this to inventory logic
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation,true, itemRarityDefinition.itemRarity);
+                }
+                break;
+            case ItemsGeneric.EItemType.Weapon:
+                WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)itemRarityDefinition.itemDefinition);
+                weaponIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
+                {
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn((WeaponDefinition)itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, true, itemRarityDefinition.itemRarity);
+                }
+                break;
+            case ItemsGeneric.EItemType.Buff:
+                BuffInstance buffIns = SharedTools.CreateBuffInstance((BuffDefinition)itemRarityDefinition.itemDefinition);
+                buffIns.itemRarity = itemRarityDefinition.itemRarity;
+                if (!GameManager.Instance.PlayerInstance.inventory.Add(buffIns))
+                {
+                    //Spawn item on ground if inventory is full
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, true, itemRarityDefinition.itemRarity);
+                }
+                break;
+            default:
+                break;         
+        }
+        HideRewardScreen();
+    }
+
+    public void ShowItemAddedMessage(ItemDefinition def)
+    {
+        if (!IsInventoryOpen)
+        {
+            SideMenu.Q("InventoryTab").AddToClassList("TabMessage");
+            SideMenu.Q("InventoryTab").Q("ItemAddedMessageContainer").dataSource = def;
+
+            SideMenu.Q("InventoryTab").schedule.Execute(() =>
+            {
+                SideMenu.Q("InventoryTab").RemoveFromClassList("TabMessage");
+
+            }).ExecuteLater(1500);
+
+        }
     }
 }

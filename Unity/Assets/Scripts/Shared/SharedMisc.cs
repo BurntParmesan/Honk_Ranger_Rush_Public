@@ -119,15 +119,22 @@
 // Ver 0.0.28: 04/02/2026: Felix Turgeon
 // +added json specific constructor
 
-// Ver 0.0.29: 03/02/2026: Filipe Botelho
+// Ver 0.0.29: 01/02/2026: Daniel Azevedo
+// + Added shadow settings
+// Ver 0.0.30: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
+
+// Ver 0.0.31: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Principal;
+using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -207,9 +214,9 @@ namespace InstanceTools
             return new WeaponInstance(weaponDefinition);
         }
 
-        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition, PlayerClassDefinition playerClass)
+        public static PlayerInstance CreatePlayerInstance(PlayerDefinition playerDefinition)
         {
-            return new PlayerInstance(playerDefinition, playerClass);
+            return new PlayerInstance(playerDefinition);
         }
 
         public static EnemyInstance CreateEnemyInstance(EnemyDefinition enemyDefinition)
@@ -221,51 +228,6 @@ namespace InstanceTools
 
 namespace StatList
 {
-    [System.Serializable]
-    public class PlayerClassType
-    {
-        public EPlayerClassType type;
-
-        //Get the colour of this class
-        public Color colour
-        {
-            get
-            {
-                switch (type)
-                {
-                    case (EPlayerClassType.Dash): return Color.red;
-                    case (EPlayerClassType.Shield): return Color.green;
-                    case (EPlayerClassType.Stealth): return Color.blue;
-                    case (EPlayerClassType.Parry): return Color.purple;
-                    default: return Color.white;
-                }
-            }
-        }
-
-        //Get the corresponding script for this class
-        public Type ClassScript
-        {
-            get
-            {
-                switch (type)
-                {
-                    case (EPlayerClassType.Dash): return typeof(DashClass);
-                    case (EPlayerClassType.Shield): return typeof(ShieldClass);
-                    case (EPlayerClassType.Stealth): return typeof(StealthClass);
-                    case (EPlayerClassType.Parry): return typeof(ParryClass);
-                    default: return typeof(void);
-                }
-            }
-        }
-
-        public enum EPlayerClassType
-        {
-            Dash,
-            Shield,
-            Stealth,
-            Parry
-        }
-    }
 
     [System.Serializable]
     public class EntityStats
@@ -316,9 +278,9 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistanceMax { get { return _staggerResistanceMax; } set { _staggerResistanceMax = value; } }                   //How the maximum stagger resistance an entity can have
         [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }           //How long the entity is immune to stagger for
         [Newtonsoft.Json.JsonIgnore][SerializeField] public bool canStagger { get { return _canStagger; } set { _canStagger = value; } }                                                //if the entity can recieve stagger 
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level                    { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints         { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax      { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
@@ -437,6 +399,10 @@ namespace StatList
                 {
                     if (attack.attackOrigin.weaponHolder != null)
                     {
+                        //TUTORIAL Specific
+                        if (GameManager.Instance.inTutorial)
+                            AttackTutorial(attack);
+
                         //Accounting for entity's defence
                         int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                         int defenderDefence = this.defence;
@@ -454,7 +420,7 @@ namespace StatList
                         }
 
                         //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+                        float calculatedDamage = (float)attackerAttack / (float)defenderDefence;
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
@@ -470,9 +436,10 @@ namespace StatList
                         if (attack.isFirstTick)
                         {
                             //applying knockback
-                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
+
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)
@@ -528,6 +495,24 @@ namespace StatList
                 foreach (DamageData removeMe in damageToRemove)
                 {
                     RemoveAttack(removeMe);
+                }
+            }
+        }
+
+        private static void AttackTutorial(DamageData attack)
+        {
+            //If attacker is player increment tutorial counter
+            if (attack.attackOrigin.weaponHolder.honkObject == GameManager.Instance.GetPlayer)
+            {
+                TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Attack];
+                if (tut.IsActive)
+                {
+                    tut.TimesRepeated++;
+                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                    if (tut.TimesToRepeat == tut.TimesRepeated)
+                    {
+                        TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Attack);
+                    }
                 }
             }
         }
@@ -609,9 +594,9 @@ namespace StatList
     //Stats that will increase on levelup
     public static class LevelUpDefaultStats
     {
-        public const int LevelUpAttackDamage = 2;                
-        public const int LevelUpDefence = 2;                    
-        public const int LevelUpHealthMax = 2;                   
+        public const int LevelUpAttackDamage = 2;
+        public const int LevelUpDefence = 2;
+        public const int LevelUpHealthMax = 2;
         public const int LevelUpStaminaMax = 2;
         public const int LevelUpExperiencePointsMax = 2;
         public const int LevelUpLevel = 1;
@@ -664,6 +649,7 @@ namespace ItemsGeneric
         Rare = 001,     //blue
         Epic = 101,     //purple
         Legendary = 110,//yellow
+        //DEBUG = 100,    //red
         MAX=2,
         None=0
     }
@@ -680,6 +666,7 @@ namespace HonkSceneTools
         public static HonkScene Intro => new HonkScene(HonkScene.EHonkScene.Intro);
         public static HonkScene Menu => new HonkScene(HonkScene.EHonkScene.Menu);
         public static HonkScene Game => new HonkScene(HonkScene.EHonkScene.Game);
+        public static HonkScene Tutorial => new HonkScene(HonkScene.EHonkScene.Tutorial);
         public static HonkScene Nowhere => new HonkScene(HonkScene.EHonkScene.Nowhere);
 
         public static HonkScene WhereAreWe(int buildIndex)
@@ -689,6 +676,7 @@ namespace HonkSceneTools
                 case (0): return Intro;
                 case (1): return Menu;
                 case (2): return Game;
+                case (3): return Tutorial;
                 default: return Nowhere;
             }
         }
@@ -715,6 +703,7 @@ namespace HonkSceneTools
                 Intro = 0,
                 Menu = 1,
                 Game = 2,
+                Tutorial = 3,
                 Nowhere
             }
 
@@ -798,6 +787,7 @@ namespace HonkSettings
         [SerializeField] private Vector2 displayResolution;
         [SerializeField] private EDisplayMode displayMode;
         [SerializeField] private EColourBlindnessMode colourBlindnessMode;
+        [SerializeField] private LightShadows lightShadows;
         [SerializeField] private float cameraFOV;
         [SerializeField] private float cameraSensitivity;
         [SerializeField] private float volumeMaster;
@@ -815,6 +805,7 @@ namespace HonkSettings
         [SerializeField] public Vector2 DisplayResolution { get { return displayResolution; } set { displayResolution = value; settingsChanged = true; } }
         [SerializeField] public EDisplayMode DisplayMode { get { return displayMode; } set { displayMode = value; settingsChanged = true; } }
         [SerializeField] public EColourBlindnessMode ColourBlindnessMode { get { return colourBlindnessMode; } set { colourBlindnessMode = value; settingsChanged = true; } }
+        [SerializeField] public LightShadows LightShadows { get { return lightShadows; } set { lightShadows = value; settingsChanged = true; } }
         [SerializeField] public float CameraFOV { get { return cameraFOV; } set { cameraFOV = Mathf.Clamp(value, fovMin, fovMax); settingsChanged = true; } }
         [SerializeField] public float CameraSensitivity { get { return cameraSensitivity; } set { cameraSensitivity = Mathf.Clamp(value, cameraSensitivityMin, cameraSensitivityMax); settingsChanged = true; } }
         [SerializeField] public float VolumeMaster { get { return volumeMaster; } set { volumeMaster = Mathf.Clamp(value, 0.0f, 1.0f); settingsChanged = true; } }
@@ -850,6 +841,41 @@ namespace HonkSettings
             lift.gain.Override(new Vector4(brightnessValue, brightnessValue, brightnessValue, brightnessValue));
         }
 
+        public void SetShadowsSettings(LightShadows type)
+        {
+            GameObject lightObject = GameObject.Find("Directional Light");
+
+            if (!lightObject)
+                return;
+
+            Light light = lightObject.GetComponent<Light>();
+
+            if (!light)
+                return;
+
+            lightShadows = type;
+
+            switch (type)
+            {
+                case LightShadows.None:
+                    light.shadows = LightShadows.None;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(false);
+                    break;
+                case LightShadows.Hard:
+                    light.shadows = LightShadows.Hard;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
+
+                    break;
+                case LightShadows.Soft:
+                    light.shadows = LightShadows.Soft;
+                    if (GameManager.Instance)
+                        GameManager.Instance.graphicsManager.ToggleShadows(true);
+                    break;
+            }
+        }
+
         //Returns DisplayMode as a bool compatible with Screen.SetResolution
         public static EDisplayMode ScreenModeToDisplayMode()
         {
@@ -878,6 +904,7 @@ namespace HonkSettings
 
             this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = EColourBlindnessMode.None;
+            this.lightShadows = LightShadows.Soft;
             this.cameraFOV = 60.0f;
             this.volumeMusic = 0.75f;
             this.volumeSFX = 0.85f;
@@ -897,6 +924,7 @@ namespace HonkSettings
             EDisplayMode defaultDisplayMode = EDisplayMode.Windowed,
             float defaultFOV = 60.0f,
             EColourBlindnessMode defaultColourBlindnessMode = EColourBlindnessMode.None,
+            LightShadows defaultLightShadows = LightShadows.Soft,
             float defaultVolumeMusic = 0.75f,
             float defaultVolumeSFX = 0.85f,
             float defaultVolumeGameplay = 1.0f,
@@ -913,6 +941,7 @@ namespace HonkSettings
             this.displayResolution = defaultResolution;
             this.displayMode = ScreenModeToDisplayMode();
             this.colourBlindnessMode = defaultColourBlindnessMode;
+            this.lightShadows = defaultLightShadows;
             this.cameraFOV = defaultFOV;
             this.volumeMusic = defaultVolumeMusic;
             this.volumeMaster = defaultVolumeMaster;

@@ -90,16 +90,25 @@
 // Ver 0.1.12: 25/01/2026: Felix Turgeon
 // +Added proper error handling when loading data
 //
-// Ver 0.1.13: 31/01/2026: Felix Turgeon
+// Ver. 0.1.13: 26/01/26: Aimee Shields
+// + Added TaskList Component to Player Instance
+
+// Ver 0.1.14: 31/01/2026: Felix Turgeon
 // +Added call to assign instance as owner of entity stats
 //
-// Ver 0.1.14: 02/02/2026: Felix Turgeon
+// Ver 0.1.15: 02/02/2026: Felix Turgeon
 // +added call to give player a health and  stamina consumable at creation
 //
-// Ver 0.1.15: 04/02/2026: Filipe Botelho
+// Ver 0.1.16: 04/02/2026: Filipe Botelho
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
+//
+// Ver 0.1.16: 12/02/2026: Daniel Azevedo
+// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
 
+//
+// Ver 0.1.16: 08/02/2026: Felix Turgeon
+// +changed inventory slot amount from 8 to 9
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -113,7 +122,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
-
+    public TaskList taskList;
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -134,14 +143,13 @@ public class PlayerInstance : HonkInstance, ISavable
     }
 
     //Override constructor & initialize class
-    public PlayerInstance(PlayerDefinition newDefinition, PlayerClassDefinition newClass) : base(newDefinition)
+    public PlayerInstance(PlayerDefinition newDefinition) : base(newDefinition)
     {
         shouldRespawn = true;
         InitInventory();
-            playerClass = (PlayerClass)Activator.CreateInstance(newClass.classType.ClassScript, newClass, this);
-            ApplyDifficultyModifiers();
+        ApplyDifficultyModifiers();
+        InitTaskList();
     }
-
 
     //Initialize the inventory
     [System.Serializable]
@@ -156,7 +164,7 @@ public class PlayerInstance : HonkInstance, ISavable
     public override void InitInventory()
     {
         //Initialize the inventory
-        base.inventory = new Inventory();
+        base.inventory = new Inventory(9);
         this.playerInventory.slotA = new InventorySlot(this);
         this.playerInventory.slotB = new InventorySlot(this);
         this.playerInventory.slotStamina = new InventorySlot(this, 8);
@@ -164,6 +172,12 @@ public class PlayerInstance : HonkInstance, ISavable
         this.playerInventory.slotHealth = new InventorySlot(this, 8);
         this.playerInventory.slotHealth.StoreItem(new ConsumableInstance(myDefinition.HealthConsDef));
 
+    }
+
+    public void InitTaskList()
+    {
+        taskList = new TaskList();
+        taskList.Init();
     }
 
     //Override the Die method in base class
@@ -178,6 +192,7 @@ public class PlayerInstance : HonkInstance, ISavable
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
             ProgressionManager.Instance.ResetProgression();
+
         }
     }
 
@@ -187,13 +202,16 @@ public class PlayerInstance : HonkInstance, ISavable
         base.ReceiveAttack(newAttack);
 
         if (hitEffect != null && GetHealth() > 0)
-            hitEffect.SendEvent("OnPlay");
+        {
+            if (!playerClass.ShieldActive)
+                hitEffect.SendEvent("OnPlay");
+        }
         else
             Debug.Log("Player hit Effect was null");
     }
     private void ApplyDifficultyModifiers()
     {
-        entityStats.healthMax = (int)(((float)entityStats.healthMax)*GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
+        entityStats.healthMax = (int)(((float)entityStats.healthMax) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "HealthMax"));
         entityStats.health = entityStats.healthMax;
         entityStats.attackDamage = (int)(((float)entityStats.attackDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackDamage"));
         entityStats.attackExtraDamage = (int)(((float)entityStats.attackExtraDamage) * GameManager.Instance.DifficultyManager.GetValue<float>("PlayerEntityStatSettings", "AttackExtraDamage"));
@@ -209,22 +227,12 @@ public class PlayerInstance : HonkInstance, ISavable
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "EntityStats", entityStats);
-        SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "ClassScript", playerClass.scriptableObject);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "PlayerInventory", playerInventory);
         SaveManager.Instance.TrySaveData("SaveData.PlayerInstance", "Inventory", inventory);
     }
 
     public void LoadAllData()
     {
-        if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "ClassScript", out PlayerClassDefinition def))
-        {
-            playerClass = (PlayerClass)Activator.CreateInstance(def.classType.ClassScript, def, this);
-        }
-        else
-        {
-            Debug.LogError("Could not load ClassScript from save file, defaulting to class set in game manager");
-            playerClass = (PlayerClass)Activator.CreateInstance(GameManager.Instance.currentPlayerClass.classType.ClassScript, GameManager.Instance.currentPlayerClass, this);
-        }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "EntityStats", out StatList.EntityStats mystats))
         {
             entityStats = mystats;
@@ -257,14 +265,14 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     public void ReceiveXP(int amount)
     {
-        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax!=0)
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax != 0)
         {
             //TODO this needs testing can't brain rn :(
             do
             {
                 amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
                 entityStats.experiencePoints = 0;
-                LevelUp();   
+                LevelUp();
             } while (amount >= entityStats.experiencePointsMax);
             entityStats.experiencePoints = amount;
         }

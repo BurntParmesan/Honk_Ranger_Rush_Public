@@ -1,11 +1,12 @@
 using ItemsGeneric;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Progress;
 // File Created: 26/02/03
 // Author: Filipe Botelho
 // This file will track progression of the player and adjust the rarity of an item that spawns in the game
 
+// Ver 0.0.1: 13/02/2026: Felix Turgeon
+// -removed usings that broke build
 public class ProgressionManager : MonoBehaviour
 {
     [System.Serializable]
@@ -21,7 +22,7 @@ public class ProgressionManager : MonoBehaviour
     public static ProgressionManager Instance { get; private set; }
     public ItemSpawner ItemSpawner { get; private set; }
     int difficultyEnemyLevelIncrement { get; set; }//TODO change based on difficulty
-    int currentEnemyLevel { get; set; } //TODO save to file to track progression
+    [HideInInspector] public int currentProgressionLevel { get;  private set; } //TODO save to file to track progression
     private void OnEnable()
     {
         if (Instance != null && Instance != this)
@@ -36,12 +37,12 @@ public class ProgressionManager : MonoBehaviour
     public void IncrementProgression()
     {
         IncrementItemProgression();
-        currentEnemyLevel += 1;
+        currentProgressionLevel += 1;
     }
     public void ResetProgression()
     {
         difficultyEnemyLevelIncrement = 1;
-        currentEnemyLevel = 0;
+        currentProgressionLevel = 0;
     }
     //change probability of rarity based on probabilityIncrement
     void IncrementItemProgression()
@@ -93,6 +94,6 @@ public class ProgressionManager : MonoBehaviour
     }
     public void LevelUpEnemy( EnemyInstance enemy)
     {
-        enemy.LevelUp(difficultyEnemyLevelIncrement + currentEnemyLevel);
+        enemy.LevelUp(difficultyEnemyLevelIncrement + currentProgressionLevel);
     }
 }

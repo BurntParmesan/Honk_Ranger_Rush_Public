@@ -10,6 +10,7 @@
 // +Added init call for weapon overrides in Start
 
 using InstanceTools;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ public class WeaponObject : ItemObject
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
-        get => (WeaponInstance)base.honkEntity;
+        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true)? (WeaponInstance)base.honkEntity:null;
         set => base.honkEntity = value;
     }
 

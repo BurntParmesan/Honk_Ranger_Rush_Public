@@ -10,6 +10,7 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEngine.VFX;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CleanseSelf", story: "Cleanses [Self]", category: "Action/Combat", id: "67f03fc81b77bf4a90070879963054bd")]
@@ -28,15 +29,21 @@ public partial class CleanseSelfAction : Action
 
         if (self.cleansedVariant)
         {
-            self.GetComponent<MeshRenderer>().enabled = false;
-            self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+            if (self.TryGetComponent<VisualEffect>(out VisualEffect visualEffect))
+            {
+                if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
+                {
+                    self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+                    self.cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = true;
+                    visualEffect.SendEvent("OnStart");
+                    self.GetComponent<BoxCollider>().enabled = false;
+                    self.GetComponent<Rigidbody>().isKinematic = true;
+                    return Status.Success;
+                }
+            }
         }
 
-        return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
+        return Status.Running;
     }
 }
 

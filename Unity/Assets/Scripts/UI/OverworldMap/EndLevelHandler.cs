@@ -1,5 +1,7 @@
 using UnityEngine;
 using HonkSceneTools;
+using PrimordialInterfaces;
+using static PrimordialInterfaces.IInteractable;
 
 // File Created: 25/10/06
 // Author: Filipe Botelho
@@ -26,37 +28,73 @@ using HonkSceneTools;
 // Ver 0.0.7: 05/02/2026: Filipe Botelho
 // + added ProgressionManager.Instance.IncrementProgression()
 
-public class EndLevelHandler : MonoBehaviour
+// Ver 0.0.8: 13/02/2026: Felix Turgeon
+// +fixed bug where player could end level multiple times
+
+// Ver 0.0.9: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
+public class EndLevelHandler : MonoBehaviour, IInteractable
 {
+    IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
     private void OnTriggerEnter(Collider other)
     {
        
     }
-
-    public void TriggerEndLevel()
+    void Start()
     {
-        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
-        //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        SetTitleAndBodyText();
+
+    }
+    void TriggerEndLevel()
+    {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
-        //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+        
+        if (GameManager.Instance.inTutorial)
         {
-            map.ShowMap();
-            gm.PlayerInstance.shouldRespawn = true;
+            GameManager.Instance.inTutorial = false;
+            GameManager.Instance.playCameraAnimation = true;
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            //Reset progression before going to game
+            ProgressionManager.Instance.ResetProgression();
+            GameManager.Instance.ResetPlayerInstance();
+            TutorialManager.Instance.RemoveUI();
         }
-        else 
+        else if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
+        {
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
+        }
+        else
         {
             //load new map when boss is defeated
-            //gm.LoadScene(HonkScenes.Menu, true);
             GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
         }
-        
-        //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
-        //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
-        //Debug.Log("set to none");
+
+        this.gameObject.SetActive(false);
+    }
+
+    public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
+    {
+        this.titleAndBody.title = (titleAndBody.title == default || titleAndBody.title == null)? "Exit Level" : titleAndBody.title;
+        this.titleAndBody.body = (titleAndBody.body == default || titleAndBody.body == null) ? "Exit this level and move to the next." : titleAndBody.body;
+    }
+
+    public IInteractable.STitleAndBodyTextForUI GetTitleAndBodyText()
+    {
+        return this.titleAndBody;
+    }
+
+    public void Interact(GameObject interactor = null)
+    {
+        TriggerEndLevel();
+    }
+
+    public bool DisplayInteractBind()
+    {
+        return true;
     }
 }

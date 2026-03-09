@@ -104,6 +104,9 @@ using Newtonsoft.Json;
 // Ver. 0.24: 02/20/2026: Michael Vogl
 // - Removed extraneous includes
 // + Added public getter for the UsesWeaponOverrides boolean
+//
+// Ver  0.23: 08/02/2026: Filipe Botelho
+// +Added a check in OnDirectAttack for objects with a IHealth interface
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -137,6 +140,7 @@ public class WeaponInstance : ItemInstance
     float cooldownTimer;
 
     EWeaponState weaponState;
+    public EWeaponState WeaponState() { return weaponState; }
     GameObject weaponTarget;
 
     public Hand myHand = null;
@@ -398,11 +402,18 @@ public class WeaponInstance : ItemInstance
                 continue;
 
             //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) break;
 
             if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
 
-            hit.gameObject.GetComponent<HonkObject>()?.honkEntity.ReceiveAttack(DamageData);
+            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            {
+                honkObject.honkEntity.ReceiveAttack(DamageData);
+            }
+            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+            {
+                damageObject.ReceiveAttack(DamageData);
+            }
         }
     }
 
