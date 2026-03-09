@@ -1,6 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
+using Unity.Behavior;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Splines;
 using static UnityEngine.Tilemaps.Tile;
 // File Created: 25/11/08
@@ -27,11 +31,20 @@ public class IcebergHandler : MonoBehaviour
     //HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
     //[SerializeField] SplineContainer startContainer;
     //[SerializeField] SplineContainer loopContainer;
+    [SerializeField] SplineContainer spawnContainer;
+    [SerializeField] int spawnAnimationSpeed;
+    [SerializeField] List<SplineContainer> DiveSplineContainer;
+    //[SerializeField] SplineContainer bottomLeftDiveContainer;
+    //[SerializeField] SplineContainer bottomRightDiveContainer;
+    //[SerializeField] SplineContainer TopLeftDiveContainer;
+    //[SerializeField] SplineContainer TopRightDiveContainer;
+
     [SerializeField] SplineContainer bottomLeftContainer;
     [SerializeField] SplineContainer bottomRightContainer;
     [SerializeField] SplineContainer TopLeftContainer;
     [SerializeField] SplineContainer TopRightContainer;
     [SerializeField] int animationSpeed;
+
     [SerializeField] GameObject icebergCore;
     //[SerializeField] Material crackedIceMat;
     BoxCollider killBox;
@@ -51,6 +64,7 @@ public class IcebergHandler : MonoBehaviour
     GameObject level;
     GameObject boss;
     HonkObject hunkObj;
+    SplineAnimate walrusAnim;
     void Start()
     {
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
@@ -112,6 +126,15 @@ public class IcebergHandler : MonoBehaviour
                     {
                         phaseChangeTreshold.Add((int)(bossMaxHealth *(i*phaseChangeHealthPerc)));
                     }
+                    boss.GetComponent<NavMeshAgent>().enabled = false;
+                    boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
+                    boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
+                    walrusAnim = boss.AddComponent<SplineAnimate>();
+                    walrusAnim.Container = spawnContainer;
+                    walrusAnim.Loop = SplineAnimate.LoopMode.Once;
+                    walrusAnim.Duration = spawnAnimationSpeed;
+                    walrusAnim.Play();
+                    StartCoroutine(EnableAfterAnim());
                 }
             }
             catch { }
@@ -136,8 +159,19 @@ public class IcebergHandler : MonoBehaviour
             
             if (triggerPhaseChange)
             {
+                boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
+                boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
+                boss.GetComponent<NavMeshAgent>().enabled = false;
+                
                 currentPhase++;
-                StartCoroutine(BreakIcebergScetion());
+                //TODO removed for testing
+                //StartCoroutine(BreakIcebergScetion());
+                //TODO nav to spline
+                walrusAnim.Container = DiveSplineContainer[0];
+                walrusAnim.Loop = SplineAnimate.LoopMode.Once;
+                walrusAnim.Duration = spawnAnimationSpeed;
+                
+                walrusAnim.Play();
             } 
         }  
     }
@@ -233,5 +267,20 @@ public class IcebergHandler : MonoBehaviour
             dictionaryToAddTO.Add(key1, new Dictionary<EIcebergSection, GameObject>());
             dictionaryToAddTO[key1].Add(key2, gameObjectToAdd);
         }
+    }
+    //Start Agent and Behavior after landing on the ground
+    private IEnumerator EnableAfterAnim()
+    {
+        float time = 0f;
+        while (time < spawnAnimationSpeed + 0.1f)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        boss.GetComponent<NavMeshAgent>().enabled = true;
+        boss.GetComponents<BehaviorGraphAgent>()[0].enabled = true;
+        boss.GetComponents<BehaviorGraphAgent>()[1].enabled = true;
+        boss.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;
+        walrusAnim.Pause();
     }
 }
