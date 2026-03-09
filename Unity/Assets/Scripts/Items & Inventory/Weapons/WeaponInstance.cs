@@ -117,6 +117,9 @@ using UnityEngine.UIElements;
 //      + Epic:     2x
 //      + Legendary:3x
 // + Added RandomizeStats function which will increase or decrease damage, knockback, stagger, and cooldown randomly based on value passed in
+//
+// Ver. 0.1.2: 09/03/2026: Samuel Hogan
+// - Removed cooldown decrease for the time being as it is currently non functional
 
 //An enum to track the state of the weapon
 public enum EWeaponState
