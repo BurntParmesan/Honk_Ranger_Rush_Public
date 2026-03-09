@@ -19,6 +19,7 @@ public partial class BearChargeAttackAction : Action
 
     [SerializeReference] public BlackboardVariable<float> Speed;
     [SerializeReference] public BlackboardVariable<float> Duration;
+    [SerializeReference] public BlackboardVariable<float> ChargeStopDist;
     [SerializeReference] public BlackboardVariable<bool> ChargeActive;
     [SerializeReference] public BlackboardVariable<WeaponDefinition> ChargeAttackDef;
     NavMeshAgent navAgent;
@@ -53,7 +54,7 @@ public partial class BearChargeAttackAction : Action
             return Status.Success;
         }
 
-        if(Vector3.Distance(Agent.Value.gameObject.transform.position,Player.Value.gameObject.transform.position) <= 2.0f)
+        if(Vector3.Distance(Agent.Value.gameObject.transform.position,Player.Value.gameObject.transform.position) <= ChargeStopDist)
         {
             //close enough to player
             Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
