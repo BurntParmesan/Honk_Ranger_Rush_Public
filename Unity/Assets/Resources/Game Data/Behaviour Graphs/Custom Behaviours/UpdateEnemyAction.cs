@@ -72,7 +72,11 @@ public partial class UpdateEnemyAction : Action
                 }
             }            
         }
-        HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);
+        if (HealthPCT != null)
+        {
+            HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);
+
+        }
         return Status.Success;
     }
 }

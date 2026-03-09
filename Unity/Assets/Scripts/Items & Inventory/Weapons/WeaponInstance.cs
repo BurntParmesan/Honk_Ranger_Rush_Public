@@ -1,15 +1,17 @@
 using AudioEnums;
 using ItemsGeneric;
+using Newtonsoft.Json;
 using PrimordialInterfaces;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
-using Newtonsoft.Json;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -110,6 +112,9 @@ using Newtonsoft.Json;
 //
 // Ver  0.24: 04/03/2026: Felix Turgeon
 // +added aoe attack function
+//
+// Ver. 0.25: 09/03/2026: Felix Turgeon
+// + added support for proper aoe Attacks
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -147,6 +152,8 @@ public class WeaponInstance : ItemInstance
     public Hand myHand = null;
 
     public DamageData DamageData;
+
+    public Vector3? AoeWorldPosition;
 
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
@@ -336,27 +343,53 @@ public class WeaponInstance : ItemInstance
         //spawn a sphere collider at this location and set things up to hurt 
         //ideally the collider stays alive for the attack duration
         Collider[] hitObject = null;
-        hitObject = Physics.OverlapSphere(weaponHolder.honkObject.transform.position, myDefinition.AOERadius);
-        Debug.DrawLine(weaponHolder.honkObject.transform.position,weaponHolder.honkObject.transform.up * myDefinition.AOERadius,Color.azure,500.0f);
-        if(hitObject == null) return;
-
-        foreach (Collider hit in hitObject)
+        Vector3 attackPoint;
+        if (AoeWorldPosition != null)
         {
-            if (hit.gameObject == weaponHolder.honkObject.gameObject)
-                continue;
-
-            //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
-
-            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
-            {
-                honkObject.honkEntity.ReceiveAttack(DamageData);
-            }
-            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
-            {
-                damageObject.ReceiveAttack(DamageData);
-            }
+            attackPoint = AoeWorldPosition.Value;
+            AoeWorldPosition = null;
         }
+        else
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position;
+        }
+        else
+        {
+            attackPoint = myHand.transform.position +
+               (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+
+        if(honkObject is WeaponObject wO)
+        {
+            wO.TriggerAoeAttack(attackPoint);
+        }
+        else
+        {
+            Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND");
+        }
+
+        //hitObject = Physics.OverlapSphere(attackPoint, myDefinition.AOERadius);
+        //if (hitObject == null) return;
+
+        //foreach (Collider hit in hitObject)
+        //{
+        //    if (hit.gameObject == weaponHolder.honkObject.gameObject)
+        //        continue;
+
+        //    //preventing enemies from damaging each other
+        //    if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+
+        //    if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+        //    {
+        //        honkObject.honkEntity.ReceiveAttack(DamageData);
+        //    }
+        //    else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+        //    {
+        //        damageObject.ReceiveAttack(DamageData);
+        //    }
+        //}
     }
 
     /* Attempt to use the weapon

@@ -57,10 +57,12 @@ public partial class BearChargeAttackAction : Action
         if(Vector3.Distance(Agent.Value.gameObject.transform.position,Player.Value.gameObject.transform.position) <= ChargeStopDist)
         {
             //close enough to player
+            Debug.Log("Enemy was " + Vector3.Distance(Agent.Value.gameObject.transform.position, Player.Value.gameObject.transform.position) + " away from player when it stopped");
             Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
             navAgent.destination = Agent.Value.gameObject.transform.position;
             Inventory enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
             var attack = enemyAttacks.Contents.Where(x=> x.StoredItem().Definition == ChargeAttackDef).FirstOrDefault();
+            Debug.Log(attack);
             attack.StoredItem().Use();
             //Cooldown.Value = (attack.StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
             return Status.Success;
