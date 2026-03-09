@@ -235,6 +235,7 @@ public class GameUIController : MonoBehaviour
         public EItemRarity itemRarity;
     }
     VisualElement RewardMenu;
+    VisualElement AbilityRewardMenu;
     List<SItemRarityDefinition> RewardButtonList;
     public bool IsRewardScreenOpen;
     const int MAX_REWARDS = 3;
@@ -418,6 +419,7 @@ public class GameUIController : MonoBehaviour
 
             //Reward Screen
             RewardMenu = GameUI.rootVisualElement.Q("RewardScreenContainer").Q("RewardArea");
+            AbilityRewardMenu = GameUI.rootVisualElement.Q("AbilityScreenContainer").Q("RewardArea");
 
             WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
 
@@ -1371,6 +1373,17 @@ public class GameUIController : MonoBehaviour
     {
         StatusBar.Query(className: "AccessibilityBarNumbers").ForEach(x => x.visible = GameManager.Instance.gameSettings.DisplayHealthBarNumbers);
     }
+
+    public void ShowAblilityRewardScreen()
+    {
+        IsRewardScreenOpen = true;
+
+        AbilityRewardMenu.AddToClassList("Active");
+        AbilityRewardMenu.RemoveFromClassList("Inactive");
+        Camera.main.GetComponent<VisualEffect>().SendEvent("PlayRewardBurst");
+        GameManager.Instance.PauseGame();
+    }
+
     public void ShowRewardScreen(List<ItemDefinition> itemsToDisplay, ItemsGeneric.EItemRarity forcedRarity = ItemsGeneric.EItemRarity.None)//Ver.  1.1.4
     {
         IsRewardScreenOpen = true;
