@@ -67,6 +67,7 @@ public class HonkEventManager : MonoBehaviour
         // EVENT CREATION
         testEvent = new HonkEvent();
         enemyKilledEvent = new EnemyHonkEvent();
+        taskCompleteEvent = new HonkEvent();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -117,6 +118,24 @@ public class HonkEventManager : MonoBehaviour
         // the entity to access it. 
         //GameManager.Instance.UI.ShowRewardScreen();
 
+        if (name == "TaskOneComplete")
+        {
+            GameManager.Instance.UI.ShowCheckedPullTab(1);
+            GameManager.Instance.UI.HidePullTab(1);
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
+        }
+        else if (name == "TaskTwoComplete")
+        {
+            GameManager.Instance.UI.ShowCheckedPullTab(2);
+            GameManager.Instance.UI.HidePullTab(2);
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
+        }
+        else if (name == "TaskThreeComplete")
+        {
+            GameManager.Instance.UI.ShowCheckedPullTab(3);
+            GameManager.Instance.UI.HidePullTab(3);
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
+        }
     }
 
     // Update is called once per frame

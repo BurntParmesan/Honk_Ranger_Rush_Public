@@ -38,6 +38,7 @@ public class TaskItem : MonoBehaviour
     private string taskText;                 // Text that displays in the UI
     private float taskTimer;
 
+
     private bool isComplete;
     private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
 
@@ -53,6 +54,7 @@ public class TaskItem : MonoBehaviour
     public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
 
     public void SetProgressString() { taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString(); }
+    public int TaskNum { get; set; }
 
     // Getters
     public string Target                { get   { return taskObjectiveTarget;   } }
@@ -151,7 +153,18 @@ public class TaskItem : MonoBehaviour
     private void TriggerComplete()
     {
         isComplete = true;
-        //GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEvent)
+        if (TaskNum == 1)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskOneComplete", null, GameManager.Instance.PlayerInstance);
+        }
+        if (TaskNum == 2)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskTwoComplete", null, GameManager.Instance.PlayerInstance);
+        }
+        if (TaskNum == 3)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
+        }
         // TODO: trigger rewards
     }
 

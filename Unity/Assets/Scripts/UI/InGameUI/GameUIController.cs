@@ -827,26 +827,154 @@ public class GameUIController : MonoBehaviour
         //TaskOne.Q("PullTab").style.backgroundImage = new StyleBackground(AssetDatabase.LoadAssetAtPath()
 
         // Task Converter Binding
-        var taskOneBGBinding = new DataBinding();
-        var taskTwoBGBinding = new DataBinding();
-        var taskThreeBGBinding = new DataBinding();
-        if (ConverterGroups.TryGetConverterGroup("TaskBackgroundOnCompleteConverter", out var bgConverter))
-        {
-            taskOneBGBinding.ApplyConverterGroupToUI(bgConverter);
-            taskTwoBGBinding.ApplyConverterGroupToUI(bgConverter);
-            taskThreeBGBinding.ApplyConverterGroupToUI(bgConverter);
-        }
-        taskOneBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete;
-        TaskOne.Q("PullTab").SetBinding("style.backgroundImage", taskOneBGBinding);
+        //var taskOneBGBinding = new DataBinding();
+        //var taskTwoBGBinding = new DataBinding();
+        //var taskThreeBGBinding = new DataBinding();
+        //if (ConverterGroups.TryGetConverterGroup("TaskBackgroundOnCompleteConverter", out var bgConverter))
+        //{
+        //    taskOneBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //    taskTwoBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //    taskThreeBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //}
+        //taskOneBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete;
+        //TaskOne.Q("PullTab").SetBinding("style.backgroundImage", taskOneBGBinding);
 
-        taskTwoBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete;
-        TaskTwo.Q("PullTab").SetBinding("style.backgroundImage", taskTwoBGBinding);
+        //taskTwoBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete;
+        //TaskTwo.Q("PullTab").SetBinding("style.backgroundImage", taskTwoBGBinding);
 
-        taskThreeBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete;
-        TaskThree.Q("PullTab").SetBinding("style.backgroundImage", taskThreeBGBinding);
+        //taskThreeBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete;
+        //TaskThree.Q("PullTab").SetBinding("style.backgroundImage", taskThreeBGBinding);
+
+        ShowPullTab(1);
+        ShowPullTab(2);
+        ShowPullTab(3);
+        HideCheckedPullTab(1);
+        HideCheckedPullTab(2);
+        HideCheckedPullTab(3);
 
     }
-    
+
+
+    //Show the checked pull tab element, called when task is complete
+    public void ShowCheckedPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+            
+            TaskOne.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskOne.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskOne.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskTwo.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskTwo.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskTwo.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskThree.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskThree.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskThree.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+    }
+
+    public void HideCheckedPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1) 
+        {
+            TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskOne.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 2) 
+        {
+            TaskTwo.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskTwo.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 3) 
+        {
+            TaskThree.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskThree.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+    }
+
+    public void ShowPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+
+            TaskOne.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskOne.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskOne.Q("PullTab").AddToClassList("PageActive");
+                TaskOne.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskTwo.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskTwo.Q("PullTab").AddToClassList("PageActive");
+                TaskTwo.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskThree.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskThree.Q("PullTab").AddToClassList("PageActive");
+                TaskThree.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+    }
+
+    public void HidePullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+            TaskOne.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskOne.Q("PullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskTwo.Q("PullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskThree.Q("PullTab").AddToClassList("PageInactive");
+        }
+    }
+
+
     public void BuildWeaponCompactorSlots(VisualElement elementWithSlots,InventorySlot Slot_0, InventorySlot Slot_1 = null)
     {
         ItemSlot_0 = elementWithSlots.Q("Slot_0");

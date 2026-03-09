@@ -243,11 +243,8 @@
                     <ui:VisualElement name="ScaleContainer" data-source-type="TaskList, Assembly-CSharp" style="flex-grow: 1; padding-top: 10px; padding-right: 5px; padding-bottom: 10px; padding-left: 10px;">
                         <ui:VisualElement name="TaskOneContainer" style="margin-top: 0; margin-right: 0; margin-bottom: 12px; margin-left: 0; position: relative;">
                             <ui:VisualElement name="PullTabShadow" style="flex-grow: 1; position: absolute; top: 6px; left: 12px; right: 0; bottom: 0; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTabShadow.png?fileID=2800000&amp;guid=b9e4cb8a6110ba947a0ead8ddfa9dcfd&amp;type=3#texture_UI_shared_pullTabShadow&quot;); -unity-background-image-tint-color: rgb(126, 116, 94);" />
-                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png?fileID=2800000&amp;guid=46866754c3668fa4dbb9e1887e30aa9e&amp;type=3#texture_UI_shared_pullTab&quot;); -unity-background-image-tint-color: rgb(120, 170, 116);">
-                                <Bindings>
-                                    <ui:DataBinding property="style.backgroundImage" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:VisualElement>
+                            <ui:VisualElement name="CheckedPullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png?fileID=2800000&amp;guid=dabf874e80be0f149a5289016dfdb97f&amp;type=3#texture_UI_shared_checkedPullTab&quot;); -unity-background-image-tint-color: rgb(120, 170, 116);" />
+                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png?fileID=2800000&amp;guid=46866754c3668fa4dbb9e1887e30aa9e&amp;type=3#texture_UI_shared_pullTab&quot;); -unity-background-image-tint-color: rgb(120, 170, 116);" />
                             <ui:Label text="TEST:" name="DifficultyTitle" data-source-type="TaskList, Assembly-CSharp" class="Header" style="margin-top: 18px; margin-left: 6px; color: rgb(0, 0, 0);">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />
@@ -268,11 +265,8 @@
                         </ui:VisualElement>
                         <ui:VisualElement name="TaskTwoContainer" style="margin-bottom: 12px;">
                             <ui:VisualElement name="PullTabShadow" style="flex-grow: 1; position: absolute; top: 6px; left: 12px; right: 0; bottom: 0; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTabShadow.png?fileID=2800000&amp;guid=b9e4cb8a6110ba947a0ead8ddfa9dcfd&amp;type=3#texture_UI_shared_pullTabShadow&quot;); -unity-background-image-tint-color: rgb(126, 116, 94);" />
-                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png?fileID=2800000&amp;guid=dabf874e80be0f149a5289016dfdb97f&amp;type=3#texture_UI_shared_checkedPullTab&quot;); -unity-background-image-tint-color: rgb(235, 191, 65);">
-                                <Bindings>
-                                    <ui:DataBinding property="style.backgroundImage" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:VisualElement>
+                            <ui:VisualElement name="CheckedPullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png?fileID=2800000&amp;guid=dabf874e80be0f149a5289016dfdb97f&amp;type=3#texture_UI_shared_checkedPullTab&quot;); -unity-background-image-tint-color: rgb(235, 191, 65);" />
+                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png?fileID=2800000&amp;guid=46866754c3668fa4dbb9e1887e30aa9e&amp;type=3#texture_UI_shared_pullTab&quot;); -unity-background-image-tint-color: rgb(235, 191, 65);" />
                             <ui:Label text="TEST:" name="DifficultyTitle" class="Header" style="margin-top: 18px; margin-left: 6px; color: rgb(0, 0, 0);">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />
@@ -293,11 +287,8 @@
                         </ui:VisualElement>
                         <ui:VisualElement name="TaskThreeContainer" style="margin-bottom: 12px;">
                             <ui:VisualElement name="PullTabShadow" style="flex-grow: 1; position: absolute; top: 6px; left: 12px; right: 0; bottom: 0; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTabShadow.png?fileID=2800000&amp;guid=b9e4cb8a6110ba947a0ead8ddfa9dcfd&amp;type=3#texture_UI_shared_pullTabShadow&quot;); -unity-background-image-tint-color: rgb(126, 116, 94);" />
-                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png?fileID=2800000&amp;guid=46866754c3668fa4dbb9e1887e30aa9e&amp;type=3#texture_UI_shared_pullTab&quot;); -unity-background-image-tint-color: rgb(208, 90, 87);">
-                                <Bindings>
-                                    <ui:DataBinding property="style.backgroundImage" binding-mode="ToTarget" />
-                                </Bindings>
-                            </ui:VisualElement>
+                            <ui:VisualElement name="CheckedPullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png?fileID=2800000&amp;guid=dabf874e80be0f149a5289016dfdb97f&amp;type=3#texture_UI_shared_checkedPullTab&quot;); -unity-background-image-tint-color: rgb(208, 90, 87);" />
+                            <ui:VisualElement name="PullTab" style="flex-grow: 1; position: absolute; top: 0; left: 0; right: 6px; bottom: 6px; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png?fileID=2800000&amp;guid=46866754c3668fa4dbb9e1887e30aa9e&amp;type=3#texture_UI_shared_pullTab&quot;); -unity-background-image-tint-color: rgb(208, 90, 87);" />
                             <ui:Label text="TEST:" name="DifficultyTitle" class="Header" style="margin-top: 18px; margin-right: 0; margin-left: 6px; color: rgb(0, 0, 0);">
                                 <Bindings>
                                     <ui:DataBinding property="text" binding-mode="ToTarget" />

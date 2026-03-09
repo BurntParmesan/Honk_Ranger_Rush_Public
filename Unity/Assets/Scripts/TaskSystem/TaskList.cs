@@ -89,11 +89,15 @@ public class TaskList : MonoBehaviour
         GenerateTask(taskOne);
         GenerateTask(taskTwo);
         GenerateTask(taskThree);
+        taskOne.TaskNum = 1;
+        taskTwo.TaskNum = 2;
+        taskThree.TaskNum = 3;
     }
 
     public void GenerateTask(TaskItem task)
     {
-        int taskTypeNum = Random.Range(0, 4);
+        //int taskTypeNum = Random.Range(0, 4);
+        int taskTypeNum = 1;
 
         if (taskTypeNum % 2 == 0)
         {
@@ -154,15 +158,15 @@ public class TaskList : MonoBehaviour
 
         if (task.Difficulty == TaskDifficulty.Easy)
         {
-            targetQuota = numAvailableTargets / 4; // rounds to nearest even number
+            targetQuota = numAvailableTargets / 6; // rounds to nearest even number
         }
         else if (task.Difficulty == TaskDifficulty.Medium)
         {
-            targetQuota = numAvailableTargets / 3;
+            targetQuota = numAvailableTargets / 5;
         }
         else
         {
-            targetQuota = numAvailableTargets / 2;
+            targetQuota = numAvailableTargets / 4;
         }
 
         task.AssignQuota(targetQuota);
@@ -211,15 +215,22 @@ public class TaskList : MonoBehaviour
         ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
         if (name == "TaskOneComplete")
         {
-            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
+            GameManager.Instance.UI.ShowCheckedPullTab(1);
+            GameManager.Instance.UI.HidePullTab(1);
+
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
         }
         else if (name == "TaskTwoComplete")
         {
-            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
+            GameManager.Instance.UI.ShowCheckedPullTab(2);
+            GameManager.Instance.UI.HidePullTab(2);
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
         }
         else if (name == "TaskThreeComplete")
         {
-            GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
+            GameManager.Instance.UI.ShowCheckedPullTab(3);
+            GameManager.Instance.UI.HidePullTab(3);
+            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
         }
 
     }
