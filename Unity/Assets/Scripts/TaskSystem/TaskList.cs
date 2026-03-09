@@ -1,7 +1,9 @@
 using Mono.Cecil.Cil;
 using NUnit.Framework.Constraints;
+using RewardTools;
 using UnityEngine;
 using UnityEngine.Events;
+
 
 // File Created: 16/01/2026
 // Author: Aimee Shields
@@ -26,13 +28,15 @@ public class TaskList : MonoBehaviour
     TaskItem taskThree;
 
     //Event
-    HonkEvent onTaskComplete;
+    public HonkEvent onTaskComplete;
 
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
     public TaskItem TaskTwo     { get { return taskTwo;     } }
     public TaskItem TaskThree   { get { return taskThree;   } }
 
+    LootGeneration lootGenerator;
+    public LootGeneration LootGenerator {  get { return lootGenerator; } }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -52,6 +56,7 @@ public class TaskList : MonoBehaviour
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
         onTaskComplete = new HonkEvent();
+        lootGenerator = new LootGeneration();
     }
 
     // Update is called once per frame
@@ -232,6 +237,8 @@ public class TaskList : MonoBehaviour
             GameManager.Instance.UI.HidePullTab(3);
             //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
         }
-
     }
+
+
+
 }

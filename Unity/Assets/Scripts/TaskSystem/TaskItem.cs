@@ -37,7 +37,7 @@ public class TaskItem : MonoBehaviour
     private TaskDifficulty taskDifficulty;
     private string taskText;                 // Text that displays in the UI
     private float taskTimer;
-
+    private TaskList taskList;
 
     private bool isComplete;
     private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
@@ -81,6 +81,7 @@ public class TaskItem : MonoBehaviour
         ResetTask();
         taskText = GenerateTaskText();
         SetTitle();
+        taskList = GameManager.Instance.PlayerInstance.taskList;
     }
 
     public void ResetTask()
@@ -156,14 +157,17 @@ public class TaskItem : MonoBehaviour
         if (TaskNum == 1)
         {
             GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskOneComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskOneComplete", null, GameManager.Instance.PlayerInstance);
         }
         if (TaskNum == 2)
         {
             GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskTwoComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskTwoComplete", null, GameManager.Instance.PlayerInstance);
         }
         if (TaskNum == 3)
         {
             GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
         }
         // TODO: trigger rewards
     }
@@ -185,5 +189,22 @@ public class TaskItem : MonoBehaviour
         }
 
         return TaskText;
+    }
+
+    public void GenerateTaskReward()
+    {
+        //ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
+        if (Difficulty == TaskDifficulty.Easy)
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
+        }
+        else if (Difficulty == TaskDifficulty.Medium)
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
+        }
+        else
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
+        }
     }
 }

@@ -578,17 +578,47 @@ public class GameUIController : MonoBehaviour
     //Tasks Toggle TODO: HOOK UP TASK REWARD TRIGGER
     void OnTaskOneClicked()
     {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskOne;
 
+        if (task.TaskComplete)
+        {
+            //Rewards
+            task.GenerateTaskReward(); 
+        }
+        else
+        {
+            //do other thing
+        }
     }
 
     void OnTaskTwoClicked()
     {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
 
+        if (task.TaskComplete)
+        {
+            //Rewards
+            task.GenerateTaskReward();
+        }
+        else
+        {
+            //do other thing
+        }
     }
 
     void OnTaskThreeClicked()
     {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
+        if (task.TaskComplete)
+        {
+            //Rewards
+            task.GenerateTaskReward();
+        }
+        else
+        {
+            //do other thing
+        }
     }
 
 
