@@ -140,6 +140,8 @@ public class WeaponInstance : ItemInstance
     EWeaponState weaponState;
     GameObject weaponTarget;
 
+    public EWeaponState WeaponState { get { return weaponState;  } }
+
     public Hand myHand = null;
 
     public DamageData DamageData;
@@ -410,6 +412,11 @@ public class WeaponInstance : ItemInstance
     public EWeaponState GetState()
     {
         return weaponState;
+    }
+
+    public void DontUseThis()
+    {
+        OnFireProjectile();
     }
     
     /* Instantiates a projectile
