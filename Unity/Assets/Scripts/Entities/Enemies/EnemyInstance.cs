@@ -38,6 +38,9 @@
 // Ver 1.0.1: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
 
+// Ver 1.0.2: 02/03/2026: Thomas Rozon
+// + Removed redundant check for EnemyMeshRenderer
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -81,32 +84,28 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
-
-        if (honkObject.cleansedVariant.GetComponent<MeshRenderer>().enabled == false)
+        base.ReceiveAttack(newAttack);
+        // spawn in the damage numbers
+        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
+        if (honkObject.honkEntity.entityStats.lastHitWasCrit)
         {
-            base.ReceiveAttack(newAttack);
-            // spawn in the damage numbers
-            float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
-            if (honkObject.honkEntity.entityStats.lastHitWasCrit)
+            damage *= 3;
+        }
+        damage *= newAttack.attackDamage;
+        honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
+        if (hitEffect != null)
+        {
+
+            if (myDefinition.entityName.Contains("Bear"))
             {
-                damage *= 3;
+                //The bear particle effect needs to be scaled a bit higher
+                hitEffect.SetFloat("BearScale", 0.4f);
+                hitEffect.SetFloat("BearHeight", 1.0f);
             }
-            damage *= newAttack.attackDamage;
-            honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
-            if (hitEffect != null)
+
+            if (GetHealth() > 0)
             {
-
-                if (myDefinition.entityName.Contains("Bear"))
-                {
-                    //The bear particle effect needs to be scaled a bit higher
-                    hitEffect.SetFloat("BearScale", 0.4f);
-                    hitEffect.SetFloat("BearHeight", 1.0f);
-                }
-
-                if (GetHealth() > 0)
-                {
-                    hitEffect.SendEvent("OnPlay");
-                }
+                hitEffect.SendEvent("OnPlay");
             }
         }
     }

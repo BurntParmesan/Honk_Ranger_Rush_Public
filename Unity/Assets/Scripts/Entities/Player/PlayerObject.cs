@@ -1,4 +1,4 @@
- // File Created: 08/09/2025
+// File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -338,8 +338,9 @@
 // + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
 // + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
 //
-
-using EditorStyles;
+// Ver 0.1.47: 27/02/2025: Daniel Azevedo
+// + Added tutorial support
+// - Removed old tutorial calls
 
 using EditorStyles;
 #if UNITY_EDITOR
@@ -353,6 +354,7 @@ using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
+using static TutorialManager;
 
 public class PlayerObject : HonkObject
 {
@@ -727,8 +729,6 @@ public class PlayerObject : HonkObject
 
         movementInput = context.ReadValue<Vector2>();
 
-        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
-
         // if player is not in an attack
         if (attackSpeedTimer <= 0)
         {
@@ -808,7 +808,6 @@ public class PlayerObject : HonkObject
         {
             playerUI.OnSlotA(context);
         }
-        GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
 
         if (!playerUI)
             return;
@@ -832,7 +831,6 @@ public class PlayerObject : HonkObject
             InstantRotateToFaceInput();
             honkEntity.playerClass.UseDash();
         }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -849,8 +847,6 @@ public class PlayerObject : HonkObject
         {
             honkEntity.playerClass.UseShield();
         }
-
-        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -888,7 +884,6 @@ public class PlayerObject : HonkObject
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[6].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -928,8 +923,6 @@ public class PlayerObject : HonkObject
                     myCameraController.ControllerZoomCamera();
                 }
             }
-
-            GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
         }
     }
 
@@ -960,8 +953,6 @@ public class PlayerObject : HonkObject
                 {
                     myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
                 }
-
-                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
 
                 if (attackSpeedTimer <= 0) // if the player is not in an attack
                 {
@@ -1324,7 +1315,7 @@ public class PlayerObject : HonkObject
                     }
                 }
             }
-            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
+            else if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
                 GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition);
                 {
@@ -1365,16 +1356,16 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.ActiveItemObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
-            
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject, true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
+
         }
         else if (playerInteractionTrigger.InteractablePresent())
         {
             InteractionUI.SetTarget
             (
-                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject, 
-                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(), 
-                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, 
+                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject,
+                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(),
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title,
                 PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body
             );
             //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
@@ -1470,6 +1461,15 @@ public class PlayerObject : HonkObject
         //Return if dead
         if (honkEntity.GetHealth() <= 0)
             return;
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (!TutorialManager.Instance.tutorials[ETutorialType.Shield].TutorialCompleted)
+            {
+                //Huge Regen if in tutorial
+                honkEntity.SetHealth(honkEntity.GetHealth() + 10);
+            }
+        }
 
         //Timer - Decrease only if hp is less than max
         if (honkEntity.GetHealth() != honkEntity.entityStats.healthMax)
