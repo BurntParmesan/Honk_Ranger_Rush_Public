@@ -383,6 +383,8 @@ public class WeaponInstance : ItemInstance
             (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, weaponHolder.honkObject.transform.rotation);
         }
 
+        // TODO: ADD VISUAL HITBOX HERE
+
         if (hitObject == null)
             return;
 
