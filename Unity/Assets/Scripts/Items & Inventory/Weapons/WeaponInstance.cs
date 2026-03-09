@@ -120,6 +120,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.1.2: 09/03/2026: Samuel Hogan
 // - Removed cooldown decrease for the time being as it is currently non functional
+//
+// Ver. 0.1.3: 09/03/2026: Samuel Hogan
+// + Changed OnDirectAttack() function's for each loop when checking attack hits to use "continue;" instead of "break;"
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -447,17 +450,23 @@ public class WeaponInstance : ItemInstance
                 continue;
 
             //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) break;
-
-            if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
-
-            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject)
             {
-                honkObject.honkEntity.ReceiveAttack(DamageData);
+                continue;
             }
-            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+
+            else
             {
-                damageObject.ReceiveAttack(DamageData);
+                if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
+
+                if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+                {
+                    honkObject.honkEntity.ReceiveAttack(DamageData);
+                }
+                else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+                {
+                    damageObject.ReceiveAttack(DamageData);
+                }
             }
         }
     }
