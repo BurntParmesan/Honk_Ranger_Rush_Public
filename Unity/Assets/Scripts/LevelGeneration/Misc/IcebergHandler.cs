@@ -21,11 +21,11 @@ public class IcebergHandler : MonoBehaviour
 {
     enum EIcebergSection
     { 
-        Center,
         BottomLeft,
         BottomRight,
         TopLeft,
         TopRight,
+        Center,
         MAX    
     }
     //HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
@@ -69,7 +69,7 @@ public class IcebergHandler : MonoBehaviour
     GameObject boss;
     HonkObject hunkObj;
     SplineAnimate walrusAnim;
-
+    List<Vector3> waterPhasePOS = new List<Vector3>();
     void Start()
     {
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
@@ -175,36 +175,46 @@ public class IcebergHandler : MonoBehaviour
     }
     IEnumerator BreakIcebergScetion()
     {
-        
+        waterPhasePOS.Clear();
         foreach (var (section, iceberg) in driftIcebergSections[currentPhase])
         {
+            Vector3 waterPOS = iceberg.transform.position;
             //move splines to center of icerberg sections and attach the container to them
             switch (section)
             {
                 case EIcebergSection.BottomLeft:
                     bottomLeftContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = bottomLeftContainer;
+                    waterPOS.x -= 4;
+                    waterPOS.y += 2;
                     break;
                 case EIcebergSection.BottomRight:
                     bottomRightContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
+                    waterPOS.x += 2;
+                    waterPOS.y += 2;
                     break;
                 case EIcebergSection.TopLeft:
                     topLeftContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = topLeftContainer;
+                    waterPOS.z += 2;
+                    waterPOS.y += 2;
                     break;
                 case EIcebergSection.TopRight:
                     topRightContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = topRightContainer;
+                    waterPOS.z += 2;
+                    waterPOS.y += 2;
                     break;
                 case EIcebergSection.MAX:
                     break;
                 default:
                     break;
             }
+            
+            
+            waterPhasePOS.Add(waterPOS);
             StartCoroutine(Shake(iceberg, SHAKE_ICEBERG_DURATION));
-            //if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
-            //    iceberg.GetComponent<HonkSplineAnim>().Play();
         }
         float totalTime = 0f;
         //renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
@@ -216,41 +226,9 @@ public class IcebergHandler : MonoBehaviour
         //drift iceberg sections
         foreach (var (section, iceberg) in driftIcebergSections[currentPhase])
         {
-            //move splines to center of icerberg sections and attach the container to them
-            //switch (section)
-            //{
-            //    case EIcebergSection.BottomLeft:
-            //        bottomLeftContainer.transform.position = iceberg.transform.position;
-            //        iceberg.GetComponent<HonkSplineAnim>().Container = bottomLeftContainer;
-            //        break;
-            //    case EIcebergSection.BottomRight:
-            //        bottomRightContainer.transform.position = iceberg.transform.position;
-            //        iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
-            //        break;
-            //    case EIcebergSection.TopLeft:
-            //        topLeftContainer.transform.position = iceberg.transform.position;
-            //        iceberg.GetComponent<HonkSplineAnim>().Container = topLeftContainer;
-            //        break;
-            //    case EIcebergSection.TopRight:
-            //        topRightContainer.transform.position = iceberg.transform.position;
-            //        iceberg.GetComponent<HonkSplineAnim>().Container = topRightContainer;
-            //        break;
-            //    case EIcebergSection.MAX:
-            //        break;
-            //    default:
-            //        break;
-            //}
             if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
                 iceberg.GetComponent<HonkSplineAnim>().Play();
         }
-        ////sink platform, used for testing
-        //while (icebergSectionTest.position.y > -10)
-        //{
-        //    sectionPosition = icebergSectionTest.position;
-        //    sectionPosition.y -= Time.deltaTime;
-        //    icebergSectionTest.position = sectionPosition;
-        //    yield return null;
-        //}
         triggerPhaseChange = false;
     }
     //killbox in the water near the platform
@@ -308,18 +286,20 @@ public class IcebergHandler : MonoBehaviour
     }
     void Dive()
     {
-        
+        EIcebergSection icebergSection = new EIcebergSection();
         //Find nearest dive spline
         if (boss.transform.position.z > 0)
         {
             if (boss.transform.position.x > 0)
             {
                 //topright
+                icebergSection = EIcebergSection.TopRight;
                 walrusAnim.Container = topRightDiveContainer;
             }
             else
             {
                 //topleft
+                icebergSection = EIcebergSection.TopLeft;
                 walrusAnim.Container = topLeftDiveContainer;
             }
         }
@@ -328,14 +308,19 @@ public class IcebergHandler : MonoBehaviour
             if (boss.transform.position.x > 0)
             {
                 //bottomright
+                icebergSection = EIcebergSection.BottomRight;
                 walrusAnim.Container = bottomRightDiveContainer;
             }
             else
             {
                 //bottomleft
+                icebergSection = EIcebergSection.BottomLeft;
                 walrusAnim.Container = bottomLeftDiveContainer;
             }
         }
+        Vector3 newPosition = driftIcebergSections[currentPhase][icebergSection].transform.position;
+        newPosition.y += 3;
+        walrusAnim.Container.transform.position = newPosition;
         //TODO nav to spline
         walrusAnim.Loop = SplineAnimate.LoopMode.Once;
         walrusAnim.Duration = spawnAnimationSpeed;
@@ -344,7 +329,7 @@ public class IcebergHandler : MonoBehaviour
         boss.GetComponent<NavMeshAgent>().enabled = false;
         walrusAnim.Restart(false);
         walrusAnim.Play();
-        StartCoroutine(BreachBackToLand(waterPhaseDuration));
+        StartCoroutine(WaterPhase(waterPhaseDuration));
     }
     IEnumerator BreachBackToLand(float delay)
     {
@@ -375,5 +360,23 @@ public class IcebergHandler : MonoBehaviour
             yield return null;
         }
         objectToShake.transform.localPosition = OGPOS;
+    }
+    IEnumerator WaterPhase(float delay)
+    {
+        float time = 0f;
+        while (time < delay + 0.1f)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        //GameObject iceberg = driftIcebergSections[currentPhase - 1][RandomSection()];
+        boss.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
+        boss.transform.position = waterPhasePOS[Random.Range(0, waterPhasePOS.Count)];//iceberg.GetComponent<HonkSplineAnim>().Container.transform.position;
+        boss.transform.LookAt(new Vector3(0, 0, 0));
+        StartCoroutine(WaterPhase(delay));
+    }
+    EIcebergSection RandomSection()
+    { 
+        return (EIcebergSection)Random.Range(0, 4);
     }
 }
