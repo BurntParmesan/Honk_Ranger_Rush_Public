@@ -7,13 +7,15 @@
 //
 // Ver. 0.02: 02/02/2026: Thomas Rozon
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
+//
+// Ver. 0.03: 02/03/2026: Thomas Rozon
+// + Swapped GetComponent to GetComponentInChildren when getting EnemyBroadcaster
 
 using System.Security.Principal;
 using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 public class EnemyBroadcaster : MonoBehaviour
 {

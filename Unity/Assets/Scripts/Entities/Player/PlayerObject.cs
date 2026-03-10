@@ -1,4 +1,4 @@
- // File Created: 08/09/2025
+// File Created: 08/09/2025
 // Author: Patrick McLaren
 // This script handles the movement of the player.
 
@@ -330,7 +330,17 @@
 //
 // Ver 0.1.44: 16/02/2026: Felix Turgeon
 //+Moved call to setup player ui to end of init
-using EditorStyles;
+//
+// Ver 0.1.45: 19/02/2026: Daniel Azevedo
+//+ Added on swap slot a/b function
+//
+// Ver. 0.1.46: 26/02/2026: Samuel Hogan
+// + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
+// + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
+//
+// Ver 0.1.47: 27/02/2025: Daniel Azevedo
+// + Added tutorial support
+// - Removed old tutorial calls
 
 using EditorStyles;
 #if UNITY_EDITOR
@@ -344,6 +354,7 @@ using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
+using static TutorialManager;
 
 public class PlayerObject : HonkObject
 {
@@ -390,7 +401,7 @@ public class PlayerObject : HonkObject
         [SerializeField] public float GroundCheckStartOffsetY;// = 0.5f
         [SerializeField] public float MinAllowedSurfaceAngle;// = 45.0f
     }
-   
+
     public MovementVariables movementVariables = new MovementVariables();
     private bool IsInAir = false;
 
@@ -512,8 +523,11 @@ public class PlayerObject : HonkObject
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
-        honkEntity.playerClass = new PlayerClass(this);
 
+        if (honkEntity.playerClass == null)
+            honkEntity.playerClass = new PlayerClass(this);
+
+        honkEntity.playerClass.Init(this);
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
@@ -525,7 +539,6 @@ public class PlayerObject : HonkObject
         }
 
         PlayerObject.playerObjectInstance = this;
-        honkEntity.hasBeenInitialized = true;
         playerUI?.OnPlayerSpawned();
 
     }
@@ -576,16 +589,16 @@ public class PlayerObject : HonkObject
             StaminaRegen();
 
         // if an attack is happening
-        if(attackSpeedTimer > 0)
+        if (attackSpeedTimer > 0)
         {
             // tick down the attack
             attackSpeedTimer -= Time.fixedDeltaTime;
 
             // if an attack has ended
-            if(attackSpeedTimer <= 0)
+            if (attackSpeedTimer <= 0)
             {
                 // get the player character to face the direction they are moving if they are still moving, else face attack direction
-                UpdateFacing(false,movementInput);
+                UpdateFacing(false, movementInput);
             }
         }
 
@@ -613,7 +626,7 @@ public class PlayerObject : HonkObject
 
         Vector3 rayStart = transform.position;
         rayStart.y += movementVariables.GroundCheckStartOffsetY;
-        
+
         Vector3 rayDir = -Vector3.up;
         float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
 
@@ -716,10 +729,8 @@ public class PlayerObject : HonkObject
 
         movementInput = context.ReadValue<Vector2>();
 
-        GameManager.Instance.tutorialScriptableObjects[0].TutorialCompleted = true;
-
         // if player is not in an attack
-        if(attackSpeedTimer <= 0)
+        if (attackSpeedTimer <= 0)
         {
             // face the direction they are moving
             UpdateFacing(false, movementInput);
@@ -745,6 +756,13 @@ public class PlayerObject : HonkObject
         //prevent attack if staggered
         if (IsStaggered) return;
 
+        //Use Parry if Shield is up
+        if (honkEntity.playerClass.ShieldActive)
+        {
+            honkEntity.playerClass.UseParry();
+            return;
+        }
+
         //Prevent the player from attacking while the inventory is open
         if (playerUI?.IsInventoryOpen == true) return;
 
@@ -754,19 +772,16 @@ public class PlayerObject : HonkObject
         //Prevent an item that has no honk object from being used
         if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
 
-        //Use Parry if Shield is up
-        if (honkEntity.playerClass.ShieldActive)
-        {
-            honkEntity.playerClass.UseParry();
-            Debug.Log("Parry this casusl!");
-            return;
-        }
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
                 //Rough implementation of held buttons
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
+
+                // check if weapon is ready to be used
+                if((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
+                
                 InstantRotateToFacePosition(GetMousePointPosition());
 
                 int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
@@ -793,7 +808,6 @@ public class PlayerObject : HonkObject
         {
             playerUI.OnSlotA(context);
         }
-        GameManager.Instance.tutorialScriptableObjects[1].TutorialCompleted = true;
 
         if (!playerUI)
             return;
@@ -804,7 +818,7 @@ public class PlayerObject : HonkObject
     public void OnDash(InputAction.CallbackContext context)
     {
         if (playerUI?.IsInventoryOpen == true
-            || !context.ReadValueAsButton() 
+            || !context.ReadValueAsButton()
             || IsStaggered                  // ensure player can't use ability while staggered
             || attackSpeedTimer > 0)        // ensure player isn't attacking while using ability
         {
@@ -817,7 +831,6 @@ public class PlayerObject : HonkObject
             InstantRotateToFaceInput();
             honkEntity.playerClass.UseDash();
         }
-        GameManager.Instance.tutorialScriptableObjects[4].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -834,8 +847,6 @@ public class PlayerObject : HonkObject
         {
             honkEntity.playerClass.UseShield();
         }
-        
-        GameManager.Instance.tutorialScriptableObjects[5].TutorialCompleted = true;
 
         //Skip camera animation
         SetCameraFollowPlayer();
@@ -873,7 +884,6 @@ public class PlayerObject : HonkObject
                 playerUI.OnInventoryTabClicked();
             }
         }
-        GameManager.Instance.tutorialScriptableObjects[6].TutorialCompleted = true;
     }
 
     public void OnOpenMenu(InputAction.CallbackContext context)
@@ -913,8 +923,6 @@ public class PlayerObject : HonkObject
                     myCameraController.ControllerZoomCamera();
                 }
             }
-
-            GameManager.Instance.tutorialScriptableObjects[3].TutorialCompleted = true;
         }
     }
 
@@ -946,9 +954,7 @@ public class PlayerObject : HonkObject
                     myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
                 }
 
-                GameManager.Instance.tutorialScriptableObjects[2].TutorialCompleted = true;
-
-                if(attackSpeedTimer <= 0) // if the player is not in an attack
+                if (attackSpeedTimer <= 0) // if the player is not in an attack
                 {
                     // update the direction the player is facing
                     UpdateFacing(false, movementInput);
@@ -963,15 +969,58 @@ public class PlayerObject : HonkObject
             myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         }
     }
+    public void OnSwapSlots(InputAction.CallbackContext context)
+    {
+        if (!context.performed)
+            return;
 
+        if (playerUI?.IsInventoryOpen == true)
+            return;
+
+        InventorySlot slotA = honkEntity.playerInventory.slotA;
+        InventorySlot slotB = honkEntity.playerInventory.slotB;
+
+        if (slotA.isOccupied() && slotB.isOccupied())
+        {
+            ItemInstance temp = slotA.StoredItem();
+            slotA.UnequipItem(playerHand);
+            slotB.UnequipItem(playerHand);
+
+            slotA.RemoveItem();
+
+            slotA.StoreItem(slotB.StoredItem());
+            slotB.StoreItem(temp);
+
+            slotA.EquipItem(playerHand);
+        }
+        else if (slotA.isOccupied() && !slotB.isOccupied())
+        {
+            slotA.UnequipItem(playerHand);
+
+            slotB.StoreItem(slotA.StoredItem());
+            slotA.RemoveItem();
+        }
+        else if (!slotA.isOccupied() && slotB.isOccupied())
+        {
+            slotB.UnequipItem(playerHand);
+
+            slotA.StoreItem(slotB.StoredItem());
+            slotB.RemoveItem();
+            slotA.EquipItem(playerHand);
+        }
+        else if (!slotA.isOccupied() && !slotB.isOccupied())
+        {
+            return;
+        }
+
+        playerUI.BuildAbilitySlots();
+    }
     public void OnAim(InputAction.CallbackContext context)
     {
         if (IsStaggered) return;
 
         controllerAim = context.ReadValue<Vector2>();
     }
-
-
     public void OnDEBUG_EDITOR_BUFF(InputAction.CallbackContext context)
     {
 #if UNITY_EDITOR
@@ -985,6 +1034,9 @@ public class PlayerObject : HonkObject
         huuuugeHp.buffList.Add(StatList.EStats.AttackSpeed, 100);
         huuuugeHp.buffList.Add(StatList.EStats.AttackDamage, 1000000);
         honkEntity.AddBuff(huuuugeHp);
+
+        honkEntity.playerClass.dashTimerCooldown = 0;
+
 #endif
     }
 
@@ -995,14 +1047,14 @@ public class PlayerObject : HonkObject
         //{
         //    allowPointFacing = true;
         //}
-        if(pointPosition && movementInput.sqrMagnitude == 0)
+        if (pointPosition && movementInput.sqrMagnitude == 0)
         {
             dirToFace = GetMousePointPosition();
         }
         else
         {
             // face the direction the player's input is moving them
-            if(direction != null && direction.Value.sqrMagnitude != 0)
+            if (direction != null && direction.Value.sqrMagnitude != 0)
             {
                 Vector2 safeDirection = direction.Value;
                 // NOTE: safeDirection will currently be very simple, increments of 45 degrees, magnitude of 1
@@ -1141,7 +1193,7 @@ public class PlayerObject : HonkObject
 
             //if(reorientAfterAttack == false)
             //{
-                dirToFace = goalTargetPos;
+            dirToFace = goalTargetPos;
             //}
 
             /*
@@ -1263,7 +1315,7 @@ public class PlayerObject : HonkObject
                     }
                 }
             }
-            else if(honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
+            else if (honkEntity.inventory.Add(playerInteractionTrigger.ActiveItemObject.honkEntity))
             {
                 GameManager.Instance.UI?.ShowItemAddedMessage(playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition);
                 {
@@ -1304,22 +1356,24 @@ public class PlayerObject : HonkObject
             if (playerInteractionTrigger.ActiveItemObject is BuffObject)
                 return;
 
-            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject,true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
-            
+            InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject, true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
+
         }
         else if (playerInteractionTrigger.InteractablePresent())
         {
             InteractionUI.SetTarget
             (
-                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject, 
-                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(), 
-                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title, 
+                (PlayerInteractionTrigger.ActiveInteractableObject as MonoBehaviour)?.gameObject,
+                PlayerInteractionTrigger.ActiveInteractableObject.DisplayInteractBind(),
+                PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().title,
                 PlayerInteractionTrigger.ActiveInteractableObject.GetTitleAndBodyText().body
             );
             //InteractionUI.SetText("Exit Level", "Exit this level and move to the next.");
         }
 
     }
+
+
 
     //////////////////////////////////////////////////////////
     ///                    Combat Functions                ///
@@ -1408,6 +1462,15 @@ public class PlayerObject : HonkObject
         if (honkEntity.GetHealth() <= 0)
             return;
 
+        if (GameManager.Instance.inTutorial)
+        {
+            if (!TutorialManager.Instance.tutorials[ETutorialType.Shield].TutorialCompleted)
+            {
+                //Huge Regen if in tutorial
+                honkEntity.SetHealth(honkEntity.GetHealth() + 10);
+            }
+        }
+
         //Timer - Decrease only if hp is less than max
         if (honkEntity.GetHealth() != honkEntity.entityStats.healthMax)
             hpRegenTimer -= Time.fixedDeltaTime;
@@ -1459,7 +1522,7 @@ public class PlayerObject : HonkObject
         }
         return mousePos;
     }
-    void CheckUpperBodyAnimation() 
+    void CheckUpperBodyAnimation()
     {
         CheckMovementAnimations(UPPER_BODY_LAYER);
     }

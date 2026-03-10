@@ -33,8 +33,8 @@ public partial class CleanseSelfAction : Action
             {
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
                 {
-                    self.GetComponentInChildren<MeshRenderer>().enabled = false;
-                    self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+                    self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+                    self.cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = true;
                     visualEffect.SendEvent("OnStart");
                     self.GetComponent<BoxCollider>().enabled = false;
                     self.GetComponent<Rigidbody>().isKinematic = true;

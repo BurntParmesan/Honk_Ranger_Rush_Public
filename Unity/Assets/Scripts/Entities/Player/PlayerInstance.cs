@@ -119,12 +119,10 @@ using StatList;
 public class PlayerInstance : HonkInstance, ISavable
 {
     ///                 Player Runtime Data             ///
-    public bool hasBeenInitialized = false;
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
     public PlayerClassDefinition classScript;
     public TaskList taskList;
-
 
     ///         Player Additional Health Data           ///
     public bool shouldRespawn { get; set; } = true;
@@ -194,6 +192,7 @@ public class PlayerInstance : HonkInstance, ISavable
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
             ProgressionManager.Instance.ResetProgression();
+
         }
     }
 
@@ -203,7 +202,10 @@ public class PlayerInstance : HonkInstance, ISavable
         base.ReceiveAttack(newAttack);
 
         if (hitEffect != null && GetHealth() > 0)
-            hitEffect.SendEvent("OnPlay");
+        {
+            if (!playerClass.ShieldActive)
+                hitEffect.SendEvent("OnPlay");
+        }
         else
             Debug.Log("Player hit Effect was null");
     }
@@ -263,14 +265,14 @@ public class PlayerInstance : HonkInstance, ISavable
     }
     public void ReceiveXP(int amount)
     {
-        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax!=0)
+        if (entityStats.experiencePoints + amount >= entityStats.experiencePointsMax && entityStats.experiencePointsMax != 0)
         {
             //TODO this needs testing can't brain rn :(
             do
             {
                 amount = (entityStats.experiencePoints + amount) - entityStats.experiencePointsMax;
                 entityStats.experiencePoints = 0;
-                LevelUp();   
+                LevelUp();
             } while (amount >= entityStats.experiencePointsMax);
             entityStats.experiencePoints = amount;
         }
