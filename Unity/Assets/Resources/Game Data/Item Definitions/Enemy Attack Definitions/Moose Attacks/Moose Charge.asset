@@ -46,13 +46,13 @@ MonoBehaviour:
   weaponType: 4
   weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 1
-  weaponCooldownTime: 0
+  weaponCooldownTime: 2
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
-  attackDamage: 50
+  attackDamage: 10
   attackIntervalTime: 1
-  attackDuration: 0.5
+  attackDuration: 0
   attackKnockback: 20
   attackChargeTime: 0
   attackStaminaCost: 5
@@ -61,8 +61,11 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
+  AOETriggerInterval: 0.1
+  AOEDuration: 1
   AOERadius: 4
   SizeChangePerSecond: 5
+  DestroyAfterSuccessfulHit: 1
   attackStagger: 5000
   attackStaggerDuration: 0.5
   canBeParried: 0

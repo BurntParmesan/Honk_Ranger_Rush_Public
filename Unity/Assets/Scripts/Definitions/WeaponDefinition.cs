@@ -55,6 +55,9 @@ using UnityEngine;
 //
 // Ver. 0.12: 04/03/2026: Felix Turgeon
 // +Added setup for aoe attacks
+//
+// Ver. 0.13: 09/03/2026: Felix Turgeon
+// +Expanded aoe attack settings
 [System.Serializable]
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
@@ -90,10 +93,16 @@ public class WeaponDefinition : ItemDefinition
     public float projectileSpeed = 1.0f;                        //Speed of the weapon if it's ranged
     public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0� being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
+
     
-    [Header("Attack Configuration (Ranged Weapons)")]
+    [Header("Attack Configuration (AOE Weapons)")]
+    public float AOETriggerInterval = 0.0f;                     //The amount of time between hits
+    public float AOEDuration = 0.0f;                            //The amount of time this attack stays alive
     public float AOERadius = 1.0f;                              //The radius of the attack
     public float SizeChangePerSecond = 0.0f;                    //The direction in size the radius should grow in.
+    public bool DestroyAfterSuccessfulHit = false;              //if the aoe should end upon a successful hit
+    public AOEPresentationData AOEPresentationData;
+    public GameObject? AOEPresentationPrefab;
 
     [Header("Attack Stagger Configuration")]
     public int attackStagger = 0;                               //The amount of stagger this attack does on hit

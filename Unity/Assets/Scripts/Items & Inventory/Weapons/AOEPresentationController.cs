@@ -1,0 +1,96 @@
+// File created: 09/03/2026:
+// Author: Felix Turgeon
+// Handles visual effects before and during an AOE attack
+using System.Collections;
+using Unity.AppUI.UI;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
+using UnityEngine.VFX;
+
+public class AOEPresentationController : MonoBehaviour
+{
+    public WeaponDefinition data;
+    public GameObject groundWarningObject;
+    public bool readyToDie = false;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (readyToDie)
+        {
+            Destroy(this.gameObject);
+        }
+    }
+
+    public void SetEffect(WeaponDefinition newData, Vector3 spawnPos)
+    {
+        data = newData;
+        if (data != null && data.AOEPresentationData != null)
+        {
+            transform.position = spawnPos;
+            switch (data.AOEPresentationData.WarningType)
+            {
+                case EAOEWarningType.None:
+                    //do nothin
+                    break;
+                case EAOEWarningType.Burst:
+                    //for now also nothing?
+                    break;
+                case EAOEWarningType.Falling:
+                    //start coroutine to grow or shrink the effect over time, while making the projectile fall from the sky
+                    StartCoroutine(StartFallingEffect());
+                    break;
+            }
+        }
+    }
+
+    IEnumerator StartFallingEffect()
+    {
+        var projector = groundWarningObject.GetComponent<DecalProjector>();
+        projector.enabled = true;
+        projector.material.SetTexture("Base_Map", data.AOEPresentationData.FallingWarningTexture);
+        float myTimer = 0.0f;
+        GameObject fallingObjPrefab = GameObject.Instantiate(data.AOEPresentationData.fallingObjPrefab,gameObject.transform);
+        yield return null; //wait a frame to let the thing instanciate itself
+        Vector3 fallingObjStartPos = this.gameObject.transform.position + data.AOEPresentationData.fallingObjStartingOffset;
+        fallingObjPrefab.transform.position = fallingObjStartPos;
+
+        while ((myTimer += Time.deltaTime) <= data.attackChargeTime)
+        {
+            float t = myTimer / data.attackChargeTime;
+            groundWarningObject.transform.localScale = new Vector3(groundWarningObject.transform.localScale.x + (data.AOEPresentationData.FallingWarningScaleOverTime * Time.deltaTime),
+                groundWarningObject.transform.localScale.y + (data.AOEPresentationData.FallingWarningScaleOverTime * Time.deltaTime),
+                groundWarningObject.transform.localScale.z + (data.AOEPresentationData.FallingWarningScaleOverTime * Time.deltaTime));
+
+            //move the falling object down.
+            Vector3 fallingPos = Vector3.Lerp(fallingObjStartPos, gameObject.transform.position, t);
+
+            fallingObjPrefab.transform.position = fallingPos;
+            yield return null;
+        }
+        projector.enabled = false;
+        Destroy(fallingObjPrefab);
+        //perform active aoe stuff here.
+        float radius = data.AOERadius;
+        var vfxComponent = gameObject.GetComponent<VisualEffect>();
+        if (vfxComponent != null)
+        {
+            vfxComponent.visualEffectAsset = data.AOEPresentationData.ActiveEffect;
+            myTimer = 0.0f;
+            while ((myTimer += Time.deltaTime) <= data.AOEDuration)
+            {
+                radius += data.SizeChangePerSecond * Time.deltaTime;
+                vfxComponent.SetFloat("Radius", radius);
+                yield return null;
+            }
+        }
+        readyToDie = true;
+        yield return null;
+    }
+}

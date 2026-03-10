@@ -1,7 +1,9 @@
 // File created: 04/03/2026:
 // Author: Felix Turgeon
 // Launches the enemy in the direction of the player, attacking if it gets close
-
+//
+// Ver. 0.01: 09/03/2026: Felix Turgeon
+// + added cooldown property
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -17,6 +19,7 @@ public partial class BearChargeAttackAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Player;
 
+    [SerializeReference] public BlackboardVariable<float> Cooldown;
     [SerializeReference] public BlackboardVariable<float> Speed;
     [SerializeReference] public BlackboardVariable<float> Duration;
     [SerializeReference] public BlackboardVariable<float> ChargeStopDist;
@@ -64,7 +67,7 @@ public partial class BearChargeAttackAction : Action
             var attack = enemyAttacks.Contents.Where(x=> x.StoredItem().Definition == ChargeAttackDef).FirstOrDefault();
             Debug.Log(attack);
             attack.StoredItem().Use();
-            //Cooldown.Value = (attack.StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
+            Cooldown.Value = (attack.StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
             return Status.Success;
         }
         
