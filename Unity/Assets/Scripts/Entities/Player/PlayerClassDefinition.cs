@@ -36,9 +36,50 @@
 using Newtonsoft.Json;
 using StatList;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using static PlayerClass;
+
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
 public class PlayerClassDefinition : IdentifiableScriptableObject
 {
+    [Serializable]
+    public struct AbilityRarities
+    {
+        public Sprite Bronze;
+        public Sprite Silver;
+        public Sprite Gold;
+    }
+
+    public AbilityRarities DashIcons;    
+    public AbilityRarities ShieldIcons;
+
+    public Dictionary<EClassLevel, Sprite> dashIcons = new Dictionary<EClassLevel, Sprite>();
+    public Dictionary<EClassLevel, Sprite> shieldIcons = new Dictionary<EClassLevel, Sprite>();
+    public void Init()
+    {
+        dashIcons.Add(EClassLevel.Bronze, DashIcons.Bronze);
+        dashIcons.Add(EClassLevel.Silver, DashIcons.Silver);
+        dashIcons.Add(EClassLevel.Gold, DashIcons.Gold);
+        dashIcons.Add(EClassLevel.Max, DashIcons.Gold);
+        shieldIcons.Add(EClassLevel.Bronze, ShieldIcons.Bronze);
+        shieldIcons.Add(EClassLevel.Silver, ShieldIcons.Silver);
+        shieldIcons.Add(EClassLevel.Gold, ShieldIcons.Gold);
+        shieldIcons.Add(EClassLevel.Max, ShieldIcons.Gold);
+    }
+    public Sprite GetSprite(EAbilities type, EClassLevel level)
+    {
+        switch (type)
+        {
+            case EAbilities.Dash:
+                return dashIcons[level];
+                break; //Just in case
+            case EAbilities.Shield:
+                return shieldIcons[level];
+                break;
+        }
+        //Just in case, should never get here
+        return null;
+    }
 }

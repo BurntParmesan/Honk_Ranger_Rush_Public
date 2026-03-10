@@ -408,6 +408,9 @@ public class PlayerObject : HonkObject
     //Rigidbody
     private Rigidbody playerRigidbody;
 
+    //Player Class Definition
+    public PlayerClassDefinition classScript;
+
     //Inputs
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -438,7 +441,6 @@ public class PlayerObject : HonkObject
     private float attackSpeedTimer = 0.0f;
 
     ///             Variables - Item Interaction        ///
-    public Sprite DashIcon = null, ShieldIcon = null;
 
     //Item Interaction
     private PlayerInteractionTrigger playerInteractionTrigger;
@@ -541,7 +543,7 @@ public class PlayerObject : HonkObject
 
         PlayerObject.playerObjectInstance = this;
         playerUI?.OnPlayerSpawned();
-
+        classScript.Init();
     }
 
     ///////////////////////////////////////////////////////
@@ -1037,6 +1039,8 @@ public class PlayerObject : HonkObject
         honkEntity.AddBuff(huuuugeHp);
 
         honkEntity.playerClass.dashTimerCooldown = 0;
+
+        playerUI.ShowAblilityRewardScreen();
 
 #endif
     }

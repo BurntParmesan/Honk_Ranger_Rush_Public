@@ -373,8 +373,10 @@ public class GameUIController : MonoBehaviour
             //Side menu, and related pages
             SideMenu = GameUI.rootVisualElement.Q("SideMenuContainer").Q("ScaleContainer");
             SideMenuTabs = SideMenu.Q("Tabs");
-            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate { 
-                OnInventoryTabClicked(); });
+            SideMenuTabs.Q("InventoryTab").RegisterCallback<PointerDownEvent>(delegate
+            {
+                OnInventoryTabClicked();
+            });
             SideMenuTabs.Q("StatusTab").RegisterCallback<PointerDownEvent>(delegate { OnStatusTabClicked(); });
             SideMenuTabs.Q("PauseTab").RegisterCallback<PointerDownEvent>(delegate { OnPauseTabClicked(); });
             SideMenuTabs.Q("TasksTab").RegisterCallback<PointerDownEvent>(delegate { OnTasksTabClicked(); });
@@ -425,7 +427,7 @@ public class GameUIController : MonoBehaviour
             WeaponCompactorContainer = GameUI.rootVisualElement.Q("WeaponCompactorContainer").Q("WeaponCompactorUI");
 
             RecyclingBinContainer = GameUI.rootVisualElement.Q("RecyclingBinContainer").Q("WeaponCompactorUI");
-            
+
         }
         else
         {
@@ -547,7 +549,7 @@ public class GameUIController : MonoBehaviour
         }
         CheckIfShouldBePaused();
     }
-    
+
     void CheckIfShouldBePaused()
     {
         if (!IsInventoryOpen)
@@ -660,7 +662,7 @@ public class GameUIController : MonoBehaviour
         bool slotFocused = false;
         //get container
         var InventoryGrid = elementWithInventoryGrid.Q("InventoryGrid");
-         
+
         InventoryGrid.Clear();
         //loop to create row
         for (int i = 0; i < NumInventoryRows; i++)
@@ -716,7 +718,8 @@ public class GameUIController : MonoBehaviour
     public void BuildAbilitySlots()
     {
         //Slot A
-        if(true){
+        if (true)
+        {
             var SlotAContainer = SlotA.Q("ItemContainer");
             SlotAContainer.Clear();
             var slotAItem = InventoryItemUXML.Instantiate().Q("InventoryItem");
@@ -797,11 +800,11 @@ public class GameUIController : MonoBehaviour
         TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
     }
-    
-    public void BuildWeaponCompactorSlots(VisualElement elementWithSlots,InventorySlot Slot_0, InventorySlot Slot_1 = null)
+
+    public void BuildWeaponCompactorSlots(VisualElement elementWithSlots, InventorySlot Slot_0, InventorySlot Slot_1 = null)
     {
         ItemSlot_0 = elementWithSlots.Q("Slot_0");
-        
+
         ItemSlotDefaultColor = ItemSlot_0.style.backgroundColor;
         //Slot A
         var SlotAContainer = this.ItemSlot_0.Q("Slot_0");
@@ -825,7 +828,7 @@ public class GameUIController : MonoBehaviour
             SlotBContainer.Add(slotBItem);
             DragAndDropInventoryManipulator manipulatorB = new(slotBItem, this, true);
             slotBItem.RegisterCallback<PointerDownEvent>(delegate { SetSelectedItem(Slot_1, true); });
-        } 
+        }
     }
 
     public void ShowInventoryPage(long delayTime = 0)
@@ -1066,7 +1069,7 @@ public class GameUIController : MonoBehaviour
         if (destinationSlot.isOccupied())
         {
             destinationSlotItem = destinationSlot.StoredItem();
-            if(originSlot!= ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5 check if slot is the player equip slot
+            if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5 check if slot is the player equip slot
                 destinationSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
             destinationSlot.RemoveItem();
         }
@@ -1095,7 +1098,7 @@ public class GameUIController : MonoBehaviour
     {
         if (SelectedItem != null)
         {
-            if(SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
+            if (SelectedItem.isOccupied() && IsSelectedItemFromEquipmentSlot)
             {
                 SelectedItem.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
             }
@@ -1107,10 +1110,10 @@ public class GameUIController : MonoBehaviour
     }
 
     //Swaps the data of two item slots
-    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther=false)
+    public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther = false)
     {
         try
-            {
+        {
             InventorySlot A = null;
             if (SlotA != null)
             {
@@ -1191,13 +1194,13 @@ public class GameUIController : MonoBehaviour
             Label xpLabel = RecyclingBinContainer.Q<Label>("XPAmountText");
             for (int i = 0; i < 2; i++)
             {
-                xpLabel.RemoveFromClassList("XPAnim_"+i);
+                xpLabel.RemoveFromClassList("XPAnim_" + i);
             }
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-        
+
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1246,7 +1249,7 @@ public class GameUIController : MonoBehaviour
                 {
                     EquipItemToSlot(A, B, FromAbilitySlot);
                 }
-                
+
             }
         }
         catch (Exception ex)
@@ -1281,7 +1284,7 @@ public class GameUIController : MonoBehaviour
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-       
+
     }
 
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
@@ -1386,29 +1389,41 @@ public class GameUIController : MonoBehaviour
     }
     public void UpgradeAbility()
     {
+        PlayerClass playerClass = GameManager.Instance.PlayerInstance.playerClass;
+        //Dash Upgrade
+        PlayerClass.EClassLevel dashLevel = playerClass.DashLevel;
+        if (dashLevel != PlayerClass.EClassLevel.Max)
+            dashLevel++;
+        VisualElement rewardContainer = AbilityRewardMenu.Q("RewardContainer_0");
+        rewardContainer.SetEnabled(true);
+        VisualElement dash = rewardContainer.Q<VisualElement>("WeaponIcon");
+        dash.style.backgroundImage = GameManager.Instance.GetPlayer.classScript.GetSprite(PlayerClass.EAbilities.Dash, dashLevel).texture;
+        rewardContainer.Q<Label>("Rarity").text = dashLevel.ToString();
+        rewardContainer.RegisterCallback<ClickEvent, PlayerClass.EAbilities>(AbilityUpgradeButton, PlayerClass.EAbilities.Dash);
 
-
-        for (int i = 0; i < 2; i++)
-        {
-            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_" + i);
-            rewardContainer.SetEnabled(true);
-            VisualElement test = rewardContainer.Q<VisualElement>("WeaponIcon");
-            test.style.backgroundImage = GameManager.Instance.GetPlayer.DashIcon.texture;
-            rewardContainer.Q<Label>("Rarity").text = "WEEEEW";
-            rewardContainer.RegisterCallback<ClickEvent>(AbilityUpgradeButton);
-        }
+        //Shield Upgrade
+        PlayerClass.EClassLevel shieldLevel = playerClass.ShieldLevel;
+        if (shieldLevel != PlayerClass.EClassLevel.Max)
+            shieldLevel++;
+        VisualElement shieldContainer = AbilityRewardMenu.Q("RewardContainer_1");
+        shieldContainer.SetEnabled(true);
+        VisualElement shield = shieldContainer.Q<VisualElement>("WeaponIcon");
+        shield.style.backgroundImage = GameManager.Instance.GetPlayer.classScript.GetSprite(PlayerClass.EAbilities.Shield, shieldLevel).texture;
+        shieldContainer.Q<Label>("Rarity").text = shieldLevel.ToString();
+        shieldContainer.RegisterCallback<ClickEvent, PlayerClass.EAbilities>(AbilityUpgradeButton, PlayerClass.EAbilities.Shield);
     }
 
-    public void AbilityUpgradeButton(ClickEvent evnt)
+    public void AbilityUpgradeButton(ClickEvent evnt, PlayerClass.EAbilities abilityUpgrade)
     {
+        GameManager.Instance.PlayerInstance.playerClass.UpgradeAbility(abilityUpgrade);
         HideAbilityRewardScreen();
     }
 
     public void HideAbilityRewardScreen()//Ver.  1.1.4
     {
         IsRewardScreenOpen = false;
-        RewardMenu.AddToClassList("Inactive");
-        RewardMenu.RemoveFromClassList("Active");
+        AbilityRewardMenu.AddToClassList("Inactive");
+        AbilityRewardMenu.RemoveFromClassList("Active");
         GameManager.Instance.UnpauseGame();
     }
 
@@ -1443,14 +1458,14 @@ public class GameUIController : MonoBehaviour
             {
                 break;
             }
-            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_"+i);
+            VisualElement rewardContainer = RewardMenu.Q("BodyContainer_" + i);
             rewardContainer.SetEnabled(true);
             rewardContainer.dataSource = itemsToDisplay[i];
             rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
             rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
             SItemRarityDefinition itemRarityDefinition = new SItemRarityDefinition();
             itemRarityDefinition.itemDetailContainer = rewardContainer;
-            itemRarityDefinition.itemDefinition= itemsToDisplay[i];
+            itemRarityDefinition.itemDefinition = itemsToDisplay[i];
             itemRarityDefinition.itemRarity = forcedRarity;
             RewardButtonList.Add(itemRarityDefinition);
             rewardContainer.RegisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward, itemRarityDefinition);
@@ -1475,7 +1490,7 @@ public class GameUIController : MonoBehaviour
                 {
                     //TODO maybe add this to inventory logic
                     //Spawn item on ground if inventory is full
-                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation,true, itemRarityDefinition.itemRarity);
+                    ProgressionManager.Instance.ItemSpawner.Spawn(itemRarityDefinition.itemDefinition, 1, playerObjectInstance.transform.position, playerObjectInstance.transform.rotation, true, itemRarityDefinition.itemRarity);
                 }
                 break;
             case ItemsGeneric.EItemType.Weapon:
@@ -1497,7 +1512,7 @@ public class GameUIController : MonoBehaviour
                 }
                 break;
             default:
-                break;         
+                break;
         }
         HideRewardScreen();
     }
