@@ -46,13 +46,17 @@ public class IcebergHandler : MonoBehaviour
     [SerializeField] int animationSpeed;
 
     [SerializeField] GameObject icebergCore;
+    const float SHAKE_MAIN_DURATION = 0.5f;
+    const float SHAKE_ICEBERG_DURATION = 2f;
+    const float SHAKE_AMOUNT = 0.1f;
     //[SerializeField] Material crackedIceMat;
     BoxCollider killBox;
     Transform icebergSectionTest;
     Dictionary<int, Dictionary<EIcebergSection, GameObject>> driftIcebergSections;
     int bossCurrentHealth = 100;
     int bossMaxHealth = 100;
-    int currentPhase = 0;
+    int currentPhase = 1;
+    float waterPhaseDuration = 2;
     float driftDelay = 2f;
     float phaseChangeHealthPerc = 0.25f;
     List<int> phaseChangeTreshold = new List<int>();
@@ -65,6 +69,7 @@ public class IcebergHandler : MonoBehaviour
     GameObject boss;
     HonkObject hunkObj;
     SplineAnimate walrusAnim;
+
     void Start()
     {
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
@@ -126,15 +131,8 @@ public class IcebergHandler : MonoBehaviour
                     {
                         phaseChangeTreshold.Add((int)(bossMaxHealth *(i*phaseChangeHealthPerc)));
                     }
-                    boss.GetComponent<NavMeshAgent>().enabled = false;
-                    boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
-                    boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
-                    walrusAnim = boss.AddComponent<SplineAnimate>();
-                    walrusAnim.Container = spawnContainer;
-                    walrusAnim.Loop = SplineAnimate.LoopMode.Once;
-                    walrusAnim.Duration = spawnAnimationSpeed;
-                    walrusAnim.Play();
-                    StartCoroutine(EnableAfterAnim());
+
+                    StartCoroutine(BreachBackToLand(5));
                 }
             }
             catch { }
@@ -152,7 +150,7 @@ public class IcebergHandler : MonoBehaviour
         //    honkSplineAnim.Play();
         //}
         //check if boss health triggers phase change
-        if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && bossCurrentHealth != bossMaxHealth && !triggerPhaseChange)
+        if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentPhase] && /*bossCurrentHealth != bossMaxHealth &&*/ !triggerPhaseChange)
         {
             
             if(!icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
@@ -162,7 +160,8 @@ public class IcebergHandler : MonoBehaviour
             {
                 //TODO switch to boss dives in water, shoots stuff, dives back into the center and break off iceberg, can trigger at the start to to show the player that the edge breaks off
                 currentPhase++;
-                StartCoroutine(BreakIcebergScetion());
+                Dive();
+                //StartCoroutine(BreakIcebergScetion());
             } 
         }  
     }
@@ -176,14 +175,7 @@ public class IcebergHandler : MonoBehaviour
     }
     IEnumerator BreakIcebergScetion()
     {
-        float totalTime = 0f;
-        //renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
-        while (totalTime < driftDelay)
-        {
-            totalTime += Time.deltaTime;
-            yield return null;
-        }
-        //drift iceberg sections
+        
         foreach (var (section, iceberg) in driftIcebergSections[currentPhase])
         {
             //move splines to center of icerberg sections and attach the container to them
@@ -210,6 +202,44 @@ public class IcebergHandler : MonoBehaviour
                 default:
                     break;
             }
+            StartCoroutine(Shake(iceberg, SHAKE_ICEBERG_DURATION));
+            //if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
+            //    iceberg.GetComponent<HonkSplineAnim>().Play();
+        }
+        float totalTime = 0f;
+        //renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
+        while (totalTime < driftDelay)
+        {
+            totalTime += Time.deltaTime;
+            yield return null;
+        }
+        //drift iceberg sections
+        foreach (var (section, iceberg) in driftIcebergSections[currentPhase])
+        {
+            //move splines to center of icerberg sections and attach the container to them
+            //switch (section)
+            //{
+            //    case EIcebergSection.BottomLeft:
+            //        bottomLeftContainer.transform.position = iceberg.transform.position;
+            //        iceberg.GetComponent<HonkSplineAnim>().Container = bottomLeftContainer;
+            //        break;
+            //    case EIcebergSection.BottomRight:
+            //        bottomRightContainer.transform.position = iceberg.transform.position;
+            //        iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
+            //        break;
+            //    case EIcebergSection.TopLeft:
+            //        topLeftContainer.transform.position = iceberg.transform.position;
+            //        iceberg.GetComponent<HonkSplineAnim>().Container = topLeftContainer;
+            //        break;
+            //    case EIcebergSection.TopRight:
+            //        topRightContainer.transform.position = iceberg.transform.position;
+            //        iceberg.GetComponent<HonkSplineAnim>().Container = topRightContainer;
+            //        break;
+            //    case EIcebergSection.MAX:
+            //        break;
+            //    default:
+            //        break;
+            //}
             if (!iceberg.GetComponent<HonkSplineAnim>().IsPlaying)
                 iceberg.GetComponent<HonkSplineAnim>().Play();
         }
@@ -273,6 +303,8 @@ public class IcebergHandler : MonoBehaviour
         boss.GetComponents<BehaviorGraphAgent>()[1].enabled = true;
         boss.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;
         walrusAnim.Pause();
+        StartCoroutine(Shake(this.gameObject, SHAKE_MAIN_DURATION));
+        StartCoroutine(BreakIcebergScetion());
     }
     void Dive()
     {
@@ -312,5 +344,36 @@ public class IcebergHandler : MonoBehaviour
         boss.GetComponent<NavMeshAgent>().enabled = false;
         walrusAnim.Restart(false);
         walrusAnim.Play();
+        StartCoroutine(BreachBackToLand(waterPhaseDuration));
+    }
+    IEnumerator BreachBackToLand(float delay)
+    {
+        float time = 0f;
+        while (time < delay + 0.1f)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        boss.GetComponent<NavMeshAgent>().enabled = false;
+        boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
+        boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
+        walrusAnim = boss.AddComponent<SplineAnimate>();
+        walrusAnim.Container = spawnContainer;
+        walrusAnim.Loop = SplineAnimate.LoopMode.Once;
+        walrusAnim.Duration = spawnAnimationSpeed;
+        walrusAnim.Play();
+        StartCoroutine(EnableAfterAnim());
+    }
+    private IEnumerator Shake(GameObject objectToShake, float duration)
+    {
+        Vector3 OGPOS = objectToShake.transform.localPosition;
+        float time = 0f;
+        while (time < duration)
+        {
+            objectToShake.transform.localPosition = OGPOS + (Random.insideUnitSphere * SHAKE_AMOUNT);
+            time += Time.deltaTime;
+            yield return null;
+        }
+        objectToShake.transform.localPosition = OGPOS;
     }
 }
