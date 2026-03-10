@@ -107,6 +107,9 @@ using Newtonsoft.Json;
 //
 // Ver  0.23: 08/02/2026: Filipe Botelho
 // +Added a check in OnDirectAttack for objects with a IHealth interface
+//
+// Ver. 0.1.1: 10/03/2026: Samuel Hogan
+// + Added call to display visual effect of hitbox in OnDirectAttack()
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -240,6 +243,7 @@ public class WeaponInstance : ItemInstance
                 break;
         }
     }
+
 
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
@@ -383,7 +387,12 @@ public class WeaponInstance : ItemInstance
             (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, weaponHolder.honkObject.transform.rotation);
         }
 
-        // TODO: ADD VISUAL HITBOX HERE
+        HitboxEffectController hitboxEffect = weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+        if(hitboxEffect != null)
+        {
+            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
+        }
 
         if (hitObject == null)
             return;
