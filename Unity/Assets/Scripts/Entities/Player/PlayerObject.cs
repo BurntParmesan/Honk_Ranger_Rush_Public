@@ -355,9 +355,14 @@ using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
 using static TutorialManager;
+using static System.Collections.Specialized.BitVector32;
+using ItemsGeneric;
 
 public class PlayerObject : HonkObject
 {
+    // DEBUGGING //
+    public WeaponDefinition DEBUG_GoosecaliburDef;
+
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
@@ -1571,6 +1576,13 @@ public class PlayerObject : HonkObject
     }
 
 #if UNITY_EDITOR
+    //////////////////////////////////////////////////////////
+    ///                    Debugging tool                  ///
+    //////////////////////////////////////////////////////////
+    public void DEBUG_SpawnGooseCalibur()
+    {
+        ProgressionManager.Instance.ItemSpawner.Spawn(DEBUG_GoosecaliburDef, 1, transform.position, transform.rotation, true, EItemRarity.Legendary);
+    }
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////

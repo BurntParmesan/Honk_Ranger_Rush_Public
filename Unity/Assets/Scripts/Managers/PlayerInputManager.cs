@@ -21,6 +21,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
+using static System.Collections.Specialized.BitVector32;
 using static TutorialManager;
 
 public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControlsActions
@@ -108,6 +109,18 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
             playerObject.OnDEBUG_EDITOR_BUFF(context);
         }
     }
+
+    public void OnDEBUG_EDITOR_SpawnGoosecalibur(InputAction.CallbackContext context)
+    {
+#if UNITY_EDITOR
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.DEBUG_SpawnGooseCalibur();
+        }
+#endif
+    }
+
 
     public void OnInteract(InputAction.CallbackContext context)
     {
