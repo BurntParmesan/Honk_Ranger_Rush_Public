@@ -341,6 +341,9 @@
 // Ver 0.1.47: 27/02/2025: Daniel Azevedo
 // + Added tutorial support
 // - Removed old tutorial calls
+//
+// Ver. 0.1.48: 11/03/2026: Samuel Hogan
+// + Added true arg to EquipItem() calls in Init()
 
 using EditorStyles;
 #if UNITY_EDITOR
@@ -536,11 +539,11 @@ public class PlayerObject : HonkObject
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, true);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, true);
         }
 
         PlayerObject.playerObjectInstance = this;
