@@ -107,7 +107,7 @@ public class PlayerClass
 
     public EClassLevel DashLevel { get { return dashLevel; } }
     private EClassLevel dashLevel = EClassLevel.Bronze;
-    public EClassLevel ShieldLevel { get { return dashLevel; } }
+    public EClassLevel ShieldLevel { get { return shieldLevel; } }
     private EClassLevel shieldLevel = EClassLevel.Bronze;
 
     //Dash

@@ -1039,9 +1039,6 @@ public class PlayerObject : HonkObject
         honkEntity.AddBuff(huuuugeHp);
 
         honkEntity.playerClass.dashTimerCooldown = 0;
-
-        playerUI.ShowAblilityRewardScreen();
-
 #endif
     }
 

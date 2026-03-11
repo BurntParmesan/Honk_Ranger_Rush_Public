@@ -33,10 +33,15 @@
 
 // Ver 0.0.9: 10/02/2026: Daniel Azevedo
 // +Removed the player class implementention, to be deleted soon if not needed
+
+// Ver 0.0.10: 11/03/2026: Daniel Azevedo
+// +Repurposed PlayerClassDefinition to have things for class upgrades
+
 using Newtonsoft.Json;
 using StatList;
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using static PlayerClass;
 
@@ -45,41 +50,34 @@ using static PlayerClass;
 public class PlayerClassDefinition : IdentifiableScriptableObject
 {
     [Serializable]
-    public struct AbilityRarities
+    public struct RarityInfo
     {
-        public Sprite Bronze;
-        public Sprite Silver;
-        public Sprite Gold;
+        public EClassLevel level;
+        public EAbilities abilityType;
+        public string levelText;
+        public Sprite sprite;
     }
+    public List<RarityInfo> rarityInfos;
 
-    public AbilityRarities DashIcons;    
-    public AbilityRarities ShieldIcons;
-
-    public Dictionary<EClassLevel, Sprite> dashIcons = new Dictionary<EClassLevel, Sprite>();
-    public Dictionary<EClassLevel, Sprite> shieldIcons = new Dictionary<EClassLevel, Sprite>();
+    public Dictionary<EClassLevel, RarityInfo> dashIcons = new Dictionary<EClassLevel, RarityInfo>();
+    public Dictionary<EClassLevel, RarityInfo> shieldIcons = new Dictionary<EClassLevel, RarityInfo>();
+    
     public void Init()
     {
-        dashIcons.Add(EClassLevel.Bronze, DashIcons.Bronze);
-        dashIcons.Add(EClassLevel.Silver, DashIcons.Silver);
-        dashIcons.Add(EClassLevel.Gold, DashIcons.Gold);
-        dashIcons.Add(EClassLevel.Max, DashIcons.Gold);
-        shieldIcons.Add(EClassLevel.Bronze, ShieldIcons.Bronze);
-        shieldIcons.Add(EClassLevel.Silver, ShieldIcons.Silver);
-        shieldIcons.Add(EClassLevel.Gold, ShieldIcons.Gold);
-        shieldIcons.Add(EClassLevel.Max, ShieldIcons.Gold);
-    }
-    public Sprite GetSprite(EAbilities type, EClassLevel level)
-    {
-        switch (type)
+        foreach (RarityInfo info in rarityInfos)
         {
-            case EAbilities.Dash:
-                return dashIcons[level];
-                break; //Just in case
-            case EAbilities.Shield:
-                return shieldIcons[level];
-                break;
+            if (info.abilityType == EAbilities.Dash)
+                dashIcons.Add(info.level, info);
+            else
+                shieldIcons.Add(info.level, info);
         }
-        //Just in case, should never get here
-        return null;
+    }
+
+    public RarityInfo GetRarityInfo(EClassLevel level, EAbilities type)
+    {
+        if (type == EAbilities.Dash)
+            return dashIcons[level];
+        else
+            return shieldIcons[level];
     }
 }

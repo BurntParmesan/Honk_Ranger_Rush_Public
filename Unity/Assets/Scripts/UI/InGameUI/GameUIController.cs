@@ -171,6 +171,9 @@ using Button = UnityEngine.UIElements.Button;
 //Ver.  1.1.5  15/02/2026: Filipe Botelho
 // + added weapon compactor and recycle bin logic
 
+//Ver.  1.1.6  11/03/2026: Daniel Azevedo
+// + added logic for ability upgrades
+
 public class GameUIController : MonoBehaviour
 {
 
@@ -1390,27 +1393,36 @@ public class GameUIController : MonoBehaviour
     public void UpgradeAbility()
     {
         PlayerClass playerClass = GameManager.Instance.PlayerInstance.playerClass;
-        //Dash Upgrade
-        PlayerClass.EClassLevel dashLevel = playerClass.DashLevel;
-        if (dashLevel != PlayerClass.EClassLevel.Max)
-            dashLevel++;
-        VisualElement rewardContainer = AbilityRewardMenu.Q("RewardContainer_0");
-        rewardContainer.SetEnabled(true);
-        VisualElement dash = rewardContainer.Q<VisualElement>("WeaponIcon");
-        dash.style.backgroundImage = GameManager.Instance.GetPlayer.classScript.GetSprite(PlayerClass.EAbilities.Dash, dashLevel).texture;
-        rewardContainer.Q<Label>("Rarity").text = dashLevel.ToString();
-        rewardContainer.RegisterCallback<ClickEvent, PlayerClass.EAbilities>(AbilityUpgradeButton, PlayerClass.EAbilities.Dash);
 
-        //Shield Upgrade
-        PlayerClass.EClassLevel shieldLevel = playerClass.ShieldLevel;
-        if (shieldLevel != PlayerClass.EClassLevel.Max)
-            shieldLevel++;
-        VisualElement shieldContainer = AbilityRewardMenu.Q("RewardContainer_1");
-        shieldContainer.SetEnabled(true);
-        VisualElement shield = shieldContainer.Q<VisualElement>("WeaponIcon");
-        shield.style.backgroundImage = GameManager.Instance.GetPlayer.classScript.GetSprite(PlayerClass.EAbilities.Shield, shieldLevel).texture;
-        shieldContainer.Q<Label>("Rarity").text = shieldLevel.ToString();
-        shieldContainer.RegisterCallback<ClickEvent, PlayerClass.EAbilities>(AbilityUpgradeButton, PlayerClass.EAbilities.Shield);
+        //Setup currentLevel
+        PlayerClass.EClassLevel currentLevel = PlayerClass.EClassLevel.Bronze;
+        PlayerClassDefinition.RarityInfo abilityInfo;
+
+        for (int i = 0; i < 2; i++)
+        {
+            if (i == (int)PlayerClass.EAbilities.Dash)
+            {
+                currentLevel = playerClass.DashLevel;
+            }
+            else if (i == (int)PlayerClass.EAbilities.Shield)
+            {
+                currentLevel = playerClass.ShieldLevel;
+            }
+            //Show next level
+            if (currentLevel != PlayerClass.EClassLevel.Max)
+                currentLevel++;
+            //Get info on class level
+            abilityInfo = GameManager.Instance.GetPlayer.classScript.GetRarityInfo(currentLevel, (PlayerClass.EAbilities)i);
+
+            VisualElement rewardContainer = AbilityRewardMenu.Q("RewardContainer_" + i);
+            rewardContainer.SetEnabled(true);
+            //Set info
+            rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = abilityInfo.sprite.texture;
+            rewardContainer.Q<Label>("Rarity").text = currentLevel.ToString();
+            rewardContainer.Q<Label>("abilityDesc").text = abilityInfo.levelText;
+            //Register button click
+            rewardContainer.RegisterCallback<ClickEvent, PlayerClass.EAbilities>(AbilityUpgradeButton, (PlayerClass.EAbilities)i);
+        }
     }
 
     public void AbilityUpgradeButton(ClickEvent evnt, PlayerClass.EAbilities abilityUpgrade)
