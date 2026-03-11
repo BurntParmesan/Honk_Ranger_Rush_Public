@@ -129,7 +129,14 @@
 // Ver 0.0.31: 04/02/2026: Felix Turgeon
 // +added calls to death events
 
-// Ver 0.0.31: 22/02/2026: Felix Turgeon
+// Ver 0.0.31: 20/02/2026: Thomas Rozon
+// + Commented out second damage calc. Was duplicating damage
+
+// Ver 0.0.32: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
+
+// Ver 0.0.33: 22/02/2026: Felix Turgeon
 // +knockback now accounts for the normal of the ground
 
 using Newtonsoft.Json;
@@ -403,6 +410,10 @@ namespace StatList
                 {
                     if (attack.attackOrigin.weaponHolder != null)
                     {
+                        //TUTORIAL Specific
+                        if (GameManager.Instance.inTutorial)
+                            AttackTutorial(attack);
+
                         //Accounting for entity's defence
                         int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                         int defenderDefence = this.defence;
@@ -464,7 +475,6 @@ namespace StatList
                                         if (rb != null)
                                         {
                                             rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
-
                                         }
                                     }
                                 }
@@ -485,8 +495,8 @@ namespace StatList
                         }
                         else
                         {
-                            Debug.Log("WeaponHolder was null ;-; ");
-                            this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
+                            //Debug.Log("WeaponHolder was null ;-; ");
+                            //this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                         }
                     }
                 }
@@ -506,6 +516,24 @@ namespace StatList
                 foreach (DamageData removeMe in damageToRemove)
                 {
                     RemoveAttack(removeMe);
+                }
+            }
+        }
+
+        private static void AttackTutorial(DamageData attack)
+        {
+            //If attacker is player increment tutorial counter
+            if (attack.attackOrigin.weaponHolder.honkObject == GameManager.Instance.GetPlayer)
+            {
+                TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Attack];
+                if (tut.IsActive)
+                {
+                    tut.TimesRepeated++;
+                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                    if (tut.TimesToRepeat == tut.TimesRepeated)
+                    {
+                        TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Attack);
+                    }
                 }
             }
         }
@@ -694,6 +722,7 @@ namespace HonkSceneTools
         public static HonkScene Intro => new HonkScene(HonkScene.EHonkScene.Intro);
         public static HonkScene Menu => new HonkScene(HonkScene.EHonkScene.Menu);
         public static HonkScene Game => new HonkScene(HonkScene.EHonkScene.Game);
+        public static HonkScene Tutorial => new HonkScene(HonkScene.EHonkScene.Tutorial);
         public static HonkScene Nowhere => new HonkScene(HonkScene.EHonkScene.Nowhere);
 
         public static HonkScene WhereAreWe(int buildIndex)
@@ -703,6 +732,7 @@ namespace HonkSceneTools
                 case (0): return Intro;
                 case (1): return Menu;
                 case (2): return Game;
+                case (3): return Tutorial;
                 default: return Nowhere;
             }
         }
@@ -729,6 +759,7 @@ namespace HonkSceneTools
                 Intro = 0,
                 Menu = 1,
                 Game = 2,
+                Tutorial = 3,
                 Nowhere
             }
 

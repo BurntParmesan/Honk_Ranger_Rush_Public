@@ -204,6 +204,7 @@ public class PlayerInstance : HonkInstance, ISavable
             ResultScreen?.ShowDeathScreen();
             GameManager.Instance.StartDeathEffect();
             ProgressionManager.Instance.ResetProgression();
+
         }
     }
 

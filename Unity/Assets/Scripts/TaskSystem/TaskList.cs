@@ -16,11 +16,16 @@ using UnityEngine.Events;
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
 //
-// Ver. 0.03: 22/02/2026: Felix Turgeon
+// Ver 0.03: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
+//
+// Ver. 0.04: 22/02/2026: Felix Turgeon
 // + updated event signature
 // 
-// Ver. 0.04: 25/02/2026: Felix Turgeon
+// Ver. 0.05: 25/02/2026: Felix Turgeon
 // + Added Elite room task, and moved onTaskComplete to be at the task level
+
 public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
@@ -53,6 +58,9 @@ public class TaskList : MonoBehaviour
     
     public void GenerateAllTasks()
     {
+        if (GameManager.Instance.inTutorial)
+            return;
+
         taskOne.ResetTask();
         taskTwo.ResetTask();
         taskThree.ResetTask();

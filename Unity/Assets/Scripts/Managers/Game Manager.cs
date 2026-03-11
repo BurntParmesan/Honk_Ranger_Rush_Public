@@ -221,7 +221,8 @@ public enum EGameState
     MainMenu,
     GameMapGeneration,
     GameInactive,
-    GameActive
+    GameActive,
+    Tutorial
 }
 
 public class GameManager : MonoBehaviour, ISavable
@@ -238,6 +239,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
+    public HonkScene? previousScene;
     //Temporary Stuff
     Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
 
@@ -249,9 +251,7 @@ public class GameManager : MonoBehaviour, ISavable
     public Options_Ui optionsUI;
 
     //Tutorials
-    [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
-    public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool enableTutorials = true;
+    public bool inTutorial = false;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
@@ -292,10 +292,8 @@ public class GameManager : MonoBehaviour, ISavable
 
     protected bool loadLevelOnSceneLoaded = false;
     protected bool loadOverworldOnSceneLoaded = false;
-
     private Coroutine DeathEffectCoroutine;
-
-    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
+    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
@@ -360,11 +358,24 @@ public class GameManager : MonoBehaviour, ISavable
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
+                inTutorial = false;
                 loadOverworldOnSceneLoaded = true;
+                playCameraAnimation = false;
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+                break;
+            case (HonkScene.EHonkScene.Tutorial):
+                SetGameState(EGameState.MainMenu);
+                loadLevelOnSceneLoaded = false;
+                playCameraAnimation = false;
+                inTutorial = true;
+                SetGameState(EGameState.GameInactive);
+                graphicsManager.InitializeShadows();
+                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+                EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+                
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
@@ -408,7 +419,7 @@ public class GameManager : MonoBehaviour, ISavable
         yield return new WaitForSeconds(.5f);
         if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController))
         {
-            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu,(loadNewMap == true && loadSavedData != true));
+            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu, (loadNewMap == true && loadSavedData != true));
         }
         yield return new WaitForSeconds(1.0f);
 
@@ -431,6 +442,12 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive, loadSavedData);
+        }
+        else if (sceneToLoad == HonkScene.EHonkScene.Tutorial)
+        {
+            inTutorial = true;
+            playCameraAnimation = false;
+            SetGameState(EGameState.GameInactive);
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet
@@ -459,7 +476,7 @@ public class GameManager : MonoBehaviour, ISavable
         if (loadOverworldOnSceneLoaded)
         {
             InitializeNewOverworldMap();
-            loadOverworldOnSceneLoaded = false; 
+            loadOverworldOnSceneLoaded = false;
         }
         if (loadLevelOnSceneLoaded)
         {
@@ -472,8 +489,17 @@ public class GameManager : MonoBehaviour, ISavable
             LSController.LoadingComplete();
         }
 
+        if (inTutorial)
+        {
+            if (EnemyManager.Instance != null)
+                EnemyManager.Instance.SpawnTutorialEnemies();
+            else
+                GameObject.Find("EnemyManager").GetComponent<EnemyManager>().SpawnTutorialEnemies(); 
+        }
+
         graphicsManager.InitializeShadows();
         gameSettings.SetShadowsSettings(gameSettings.LightShadows);
+        previousScene = WhereAreWe(SceneManager.GetActiveScene().buildIndex);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
@@ -509,7 +535,8 @@ public class GameManager : MonoBehaviour, ISavable
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
-                loadLevelOnSceneLoaded = true;
+                if (!inTutorial)
+                    loadLevelOnSceneLoaded = true;
                 SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
@@ -556,7 +583,7 @@ public class GameManager : MonoBehaviour, ISavable
     }
 
     //Creates a new PlayerInstance, overwriting the old one
-    private void ResetPlayerInstance()
+    public void ResetPlayerInstance()
     {
         if (!playerDefinition)
         {
@@ -596,7 +623,7 @@ public class GameManager : MonoBehaviour, ISavable
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-        
+
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
@@ -803,7 +830,7 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
+            playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
         }
         playerInstance.LoadAllData();
     }

@@ -75,6 +75,7 @@ using UnityEngine.UIElements;
 using static EnemyData;
 using static InstanceTools.SharedTools;
 using static TreeEditor.TreeEditorHelper;
+using static TutorialManager;
 
 [System.Serializable]
 struct EnemySpawningTemplates
@@ -92,7 +93,7 @@ struct EnemyVariantData
 
 public class EnemyManager : MonoBehaviour
 {
-    public static EnemyManager Instance { get; private set; }    
+    public static EnemyManager Instance { get; private set; }
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
@@ -149,7 +150,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
-        
+
         ApplyDifficultyModifiers();
         switch (nodeType)
         {
@@ -177,6 +178,38 @@ public class EnemyManager : MonoBehaviour
         }
         AdjustEnemyLevel();
         Debug.Log("Enemies Spawned");
+    }
+
+    public void SpawnTutorialEnemies()
+    {
+        TutorialManager tm = TutorialManager.Instance;
+        if (tm == null)
+        {
+            tm = GameObject.Find("TutorialManager").GetComponent<TutorialManager>();
+            if (tm == null)
+            {
+                Debug.LogError("NoTutorialManager");
+                return;
+            }
+        }
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
+
+        foreach (TutorialEnemyInfo enemyInfo in tm.tutorialEnemyInfo)
+        {
+            GameObject tempGO = Instantiate(enemyInfo.enemyDefinition.prefab, enemyInfo.enemyLocation.transform.position, Quaternion.identity, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyInfo.enemyDefinition));
+            enemies.Add(tempGO);
+
+            //Buff the shield tutorial bear so player doesnt kill it
+            if (enemyInfo.enemyDefinition == enemyData.enemiesToSpawn[0].definition)
+            {
+                StatBuffs bearBuff = new StatBuffs();
+                bearBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                bearBuff.buffList.Add(EStats.HealthMax, 100000);
+                bearBuff.buffList.Add(EStats.Health, 100000);
+                tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
+            }
+        }
     }
 
     private void SpawnNormalLevel()
@@ -333,7 +366,7 @@ public class EnemyManager : MonoBehaviour
         // TODO: Implement spawning of boss level
         level = GameObject.FindFirstObjectByType<Level>();
         //Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        
+
         for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
         {
             Vector3 bossPOS = enemyData.enemiesToSpawn[i].spawnPOS;

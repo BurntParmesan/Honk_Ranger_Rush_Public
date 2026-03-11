@@ -33,6 +33,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using UnityEngine;
+using static HonkSceneTools.HonkScenes;
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
@@ -257,6 +258,10 @@ public class SaveManager : MonoBehaviour
     //this only works on items that are managed by unity
     public void TriggerSaveData(bool writeToFile, bool skipSavableCall = false)
     {
+        //Dont save if we were just in tutorial
+        if (GameManager.Instance.previousScene == HonkScene.EHonkScene.Tutorial)
+            return;
+
         if (!skipSavableCall)
         {
             foreach (var savable in FindObjectsByType<UnityEngine.Object>(FindObjectsSortMode.None).OfType<ISavable>())
