@@ -408,6 +408,9 @@ public class PlayerObject : HonkObject
     //Rigidbody
     private Rigidbody playerRigidbody;
 
+    //Player Class Definition
+    public PlayerClassDefinition classScript;
+
     //Inputs
     public Vector2 MovementInput { get { return movementInput; } }
     private Vector2 movementInput;
@@ -540,7 +543,6 @@ public class PlayerObject : HonkObject
 
         PlayerObject.playerObjectInstance = this;
         playerUI?.OnPlayerSpawned();
-
     }
 
     ///////////////////////////////////////////////////////
@@ -1036,7 +1038,6 @@ public class PlayerObject : HonkObject
         honkEntity.AddBuff(huuuugeHp);
 
         honkEntity.playerClass.dashTimerCooldown = 0;
-
 #endif
     }
 

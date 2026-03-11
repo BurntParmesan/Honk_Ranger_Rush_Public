@@ -1,0 +1,44 @@
+:root {
+}
+
+.Inactive {
+    transition-duration: 1s;
+    opacity: 0;
+    flex-shrink: initial;
+    flex-grow: initial;
+    flex-basis: 0%;
+    flex-wrap: wrap;
+    display: flex;
+    visibility: visible;
+    scale: 0 0;
+}
+
+.Active {
+    transition-duration: 0.7s;
+    opacity: 1;
+    flex-basis: 100%;
+    flex-grow: initial;
+    flex-shrink: initial;
+    flex-wrap: wrap;
+    display: flex;
+    visibility: visible;
+    scale: 1.3 1.3;
+}
+
+.XPAnim_Start {
+    opacity: 1;
+    display: flex;
+    visibility: hidden;
+}
+
+.XPAnim_0 {
+    opacity: 0;
+    translate: 262px -90px;
+    visibility: visible;
+}
+
+.XPAnim_1 {
+    opacity: 0;
+    translate: -275px -90px;
+    visibility: visible;
+}
