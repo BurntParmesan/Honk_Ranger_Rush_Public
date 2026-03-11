@@ -1,6 +1,7 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <ui:Template name="WeaponCompactorUI" src="project://database/Assets/UI/UI%20Toolkit/InteractibleProps/WeaponCompactorUI.uxml?fileID=9197481963319205126&amp;guid=04e2090c3d0861c4f976861b1fd508f0&amp;type=3#WeaponCompactorUI" />
     <ui:Template name="RewardScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreen.uxml?fileID=9197481963319205126&amp;guid=b2b8a017c134ae14bbd8ea63f9aea426&amp;type=3#RewardScreen" />
+    <ui:Template name="AbilityUpgrade" src="project://database/Assets/UI/UI%20Toolkit/GameUI/AbilityUpgrade.uxml?fileID=9197481963319205126&amp;guid=c7707445093e9b14297a7fe9d9903dd6&amp;type=3#AbilityUpgrade" />
     <ui:Template name="RecyclingBinUI" src="project://database/Assets/UI/UI%20Toolkit/InteractibleProps/RecyclingBinUI.uxml?fileID=9197481963319205126&amp;guid=e1e51cafa7f7d984880f988bbad6a9ea&amp;type=3#RecyclingBinUI" />
     <ui:Template name="PlayerStatusBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerStatusBarV2.uxml?fileID=9197481963319205126&amp;guid=1a1969b8c7821ea4abca54cffbb59271&amp;type=3#PlayerStatusBarV2" />
     <ui:Template name="PlayerAbilityBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBarV2.uxml?fileID=9197481963319205126&amp;guid=1034476022d38a14b808f67ecd144b14&amp;type=3#PlayerAbilityBarV2" />
@@ -15,7 +16,10 @@
             </ui:Instance>
         </ui:VisualElement>
         <ui:VisualElement name="RewardScreenContainer" picking-mode="Ignore" style="flex-grow: 1; top: auto; left: auto; position: relative; width: 75%; height: 75%; align-items: flex-start; justify-content: flex-start; align-self: auto; align-content: auto; flex-direction: column; translate: 20% 40%;">
-            <ui:Instance template="RewardScreen" picking-mode="Ignore" style="width: 100%; height: 100%;" />
+            <ui:Instance template="RewardScreen" style="width: 100%; height: 100%;" />
+        </ui:VisualElement>
+        <ui:VisualElement name="AbilityScreenContainer" picking-mode="Ignore" style="flex-grow: 1; top: 16%; left: auto; position: absolute; width: 75%; height: 75%; align-items: flex-start; justify-content: flex-start; align-self: auto; align-content: auto; flex-direction: column; translate: 20% 40%;">
+            <ui:Instance template="AbilityUpgrade" picking-mode="Ignore" style="position: relative; width: 100%; height: 100%; opacity: 1;" />
         </ui:VisualElement>
         <ui:VisualElement name="RecyclingBinContainer" picking-mode="Ignore" style="flex-grow: 1; position: absolute; top: -90px; left: -45px; width: 100%; height: 200%;">
             <ui:Instance template="RecyclingBinUI" picking-mode="Ignore" style="width: 100%; height: 100%;" />

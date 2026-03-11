@@ -130,7 +130,6 @@ public class PlayerInstance : HonkInstance, ISavable
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
-    public PlayerClassDefinition classScript;
     public TaskList taskList;
 
     ///         Player Additional Health Data           ///

@@ -33,28 +33,51 @@
 
 // Ver 0.0.9: 10/02/2026: Daniel Azevedo
 // +Removed the player class implementention, to be deleted soon if not needed
+
+// Ver 0.0.10: 11/03/2026: Daniel Azevedo
+// +Repurposed PlayerClassDefinition to have things for class upgrades
+
 using Newtonsoft.Json;
 using StatList;
 using System;
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using static PlayerClass;
+
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 [CreateAssetMenu(fileName = "PlayerClass", menuName = "Game Data/Entity Definitions/Player Class")]
 public class PlayerClassDefinition : IdentifiableScriptableObject
 {
-    //[Header("Class Configuration")]
-    //public string className;
-    //public Sprite ClassAbilitySprite;
-    //public WeaponDefinition StartingWeapon;
-    //public GameObject ClassObjectPrefab;
+    [Serializable]
+    public struct RarityInfo
+    {
+        public EClassLevel level;
+        public EAbilities abilityType;
+        public string levelText;
+        public Sprite sprite;
+    }
+    public List<RarityInfo> rarityInfos;
 
-    //[Header("Stat Boosts")]
-    //public int healthBoost;
-    //public int attackBoost;
-    //public int staminaBoost;
-    //public int healthRegenRateBoost;
-    //public int staminaRegenRateBoost;
-    //public int attackSpeedBoost;
-    //public int criticalHitChance;
-    //public int movementSpeedBoost;
-    //public int defenceBoost;
+    public Dictionary<EClassLevel, RarityInfo> dashIcons = new Dictionary<EClassLevel, RarityInfo>();
+    public Dictionary<EClassLevel, RarityInfo> shieldIcons = new Dictionary<EClassLevel, RarityInfo>();
+    
+    public void Init()
+    {
+        foreach (RarityInfo info in rarityInfos)
+        {
+            if (info.abilityType == EAbilities.Dash)
+                dashIcons.Add(info.level, info);
+            else
+                shieldIcons.Add(info.level, info);
+        }
+    }
+
+    public RarityInfo GetRarityInfo(EClassLevel level, EAbilities type)
+    {
+        if (type == EAbilities.Dash)
+            return dashIcons[level];
+        else
+            return shieldIcons[level];
+    }
 }
