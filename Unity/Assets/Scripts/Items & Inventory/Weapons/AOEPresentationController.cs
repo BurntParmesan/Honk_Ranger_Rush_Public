@@ -1,6 +1,9 @@
 // File created: 09/03/2026:
 // Author: Felix Turgeon
 // Handles visual effects before and during an AOE attack
+//
+// Ver. 0.01: 10/03/2026: Felix Turgeon
+// + added support for burst style aoe attacks
 using System.Collections;
 using Unity.AppUI.UI;
 using UnityEngine;
@@ -28,19 +31,20 @@ public class AOEPresentationController : MonoBehaviour
         }
     }
 
-    public void SetEffect(WeaponDefinition newData, Vector3 spawnPos)
+    public void SetEffect(WeaponDefinition newData, Vector3 spawnPos, bool ignorePosition = false)
     {
         data = newData;
         if (data != null && data.AOEPresentationData != null)
         {
-            transform.position = spawnPos;
+            if(!ignorePosition) transform.position = spawnPos;
             switch (data.AOEPresentationData.WarningType)
             {
                 case EAOEWarningType.None:
                     //do nothin
                     break;
                 case EAOEWarningType.Burst:
-                    //for now also nothing?
+                    StartCoroutine(StartBurstEffect());
+
                     break;
                 case EAOEWarningType.Falling:
                     //start coroutine to grow or shrink the effect over time, while making the projectile fall from the sky
@@ -90,6 +94,33 @@ public class AOEPresentationController : MonoBehaviour
                 yield return null;
             }
         }
+        readyToDie = true;
+        yield return null;
+    }
+
+    IEnumerator StartBurstEffect()
+    {
+        float myTimer = 0.0f;
+        float radius = data.AOERadius;
+        var vfxComponent = gameObject.GetComponent<VisualEffect>();
+        vfxComponent.visualEffectAsset = data.AOEPresentationData.ChargeUpEffect;
+            vfxComponent.SetFloat("Duration", data.attackChargeTime);
+        while ((myTimer += Time.deltaTime) <= data.attackChargeTime)
+        {
+            radius += data.SizeChangePerSecond * Time.deltaTime;
+            vfxComponent.SetFloat("Radius", radius);
+            yield return null;
+        }
+        //perform active aoe stuff here.
+        vfxComponent.visualEffectAsset = data.AOEPresentationData.ActiveEffect;
+            myTimer = 0.0f;
+            while ((myTimer += Time.deltaTime) <= data.AOEDuration)
+            {
+                radius += data.SizeChangePerSecond * Time.deltaTime;
+                vfxComponent.SetFloat("Radius", radius);
+                yield return null;
+            }
+        
         readyToDie = true;
         yield return null;
     }

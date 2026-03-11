@@ -46,7 +46,7 @@ MonoBehaviour:
   weaponType: 1
   weaponRange: {x: 2, y: 2, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 0
+  weaponCooldownTime: 0.5
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
@@ -61,8 +61,13 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
   AOERadius: 1
   SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 0
   attackStaggerDuration: 0
   canBeParried: 1
