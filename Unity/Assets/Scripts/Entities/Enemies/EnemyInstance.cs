@@ -38,7 +38,10 @@
 // Ver 1.0.1: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
 
-// Ver 1.0.2: 02/03/2026: Thomas Rozon
+// Ver. 1.0.2: 20/02/2025: Thomas Rozon
+// + Added check to prevent enemies from hitting themself.
+
+// Ver 1.0.3: 02/03/2026: Thomas Rozon
 // + Removed redundant check for EnemyMeshRenderer
 
 using System.Collections;
@@ -47,6 +50,7 @@ using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Behavior;
 
 public class EnemyInstance : HonkInstance
 {
@@ -84,6 +88,11 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
+        if (newAttack.attackOrigin.honkObject == this.honkObject)
+            return;
+
+        honkObject.GetComponentInChildren<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+
         base.ReceiveAttack(newAttack);
         // spawn in the damage numbers
         float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;

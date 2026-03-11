@@ -126,8 +126,13 @@
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
 
-// Ver 0.0.31: 02/27/2025: Daniel Azevedo
+// Ver 0.0.31: 20/02/2026: Thomas Rozon
+// + Commented out second damage calc. Was duplicating damage
+
+// Ver 0.0.32: 02/27/2025: Daniel Azevedo
 // + Added tutorial support
+
+
 
 using System;
 using System.Collections;
@@ -453,7 +458,6 @@ namespace StatList
                                         if (rb != null)
                                         {
                                             rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
-
                                         }
                                     }
                                 }
@@ -474,8 +478,8 @@ namespace StatList
                         }
                         else
                         {
-                            Debug.Log("WeaponHolder was null ;-; ");
-                            this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
+                            //Debug.Log("WeaponHolder was null ;-; ");
+                            //this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                         }
                     }
                 }

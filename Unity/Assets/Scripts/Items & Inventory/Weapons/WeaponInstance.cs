@@ -412,6 +412,11 @@ public class WeaponInstance : ItemInstance
     {
         return weaponState;
     }
+
+    public void DontUseThis()
+    {
+        OnFireProjectile();
+    }
     
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
