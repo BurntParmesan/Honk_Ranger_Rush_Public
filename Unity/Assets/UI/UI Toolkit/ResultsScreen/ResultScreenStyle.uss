@@ -7,7 +7,7 @@
 .HiddenScreen {
     opacity: 1;
     display: flex;
-    translate: 0 125%;
+    translate: 0 1000px;
 }
 
 .VisibleScreen {
@@ -71,7 +71,7 @@ ScoreboardEntryControl #ScorePointsLabel {
 
 ScoreboardEntryControl #BestIndicator {
     height: 100%;
-    background-image: url("project://database/Assets/Textures/UI/ResultsScreen/Asset%20111.png?fileID=2800000&guid=4f0e363a4c1071f44be042ee1aadb695&type=3#Asset 111");
+    background-image: url("project://database/Assets/Textures/UI/ResultsScreen/texture_UI_Results_Screen_Badge.png?fileID=2800000&guid=4f0e363a4c1071f44be042ee1aadb695&type=3#texture_UI_Results_Screen_Badge");
     -unity-background-scale-mode: scale-to-fit;
     background-position-y: bottom 0;
     background-position-x: right 0;
@@ -207,4 +207,67 @@ Button:active {
     opacity: 0.75;
     transition-property: opacity;
     transition-duration: 2s;
+}
+
+.ComicContainerHidden {
+    opacity: 1;
+    display: flex;
+    translate: 0 1000px;
+    top: 666px;
+    bottom: 0;
+    right: 292px;
+    position: absolute;
+    left: auto;
+    width: 337px;
+    height: 214px;
+    rotate: -1.9deg;
+    transition-duration: 1s;
+    transition-delay: 1s;
+    transition-property: translate;
+}
+
+.ComicContainerVisible {
+    opacity: 1;
+    display: flex;
+    translate: 0 0;
+    top: 666px;
+    bottom: 0;
+    right: 292px;
+    position: absolute;
+    left: auto;
+    width: 337px;
+    height: 214px;
+    rotate: -1.9deg;
+    transition-duration: 1s, 1s;
+    transition-delay: 0s, 1s;
+    transition-property: all, translate;
+}
+
+.ComicContainerActive {
+    opacity: 1;
+    display: flex;
+    transition-property: all;
+    transition-duration: 1s;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    rotate: 0;
+}
+
+.ComicContinueButtonHidden {
+    opacity: 1;
+    transition-duration: 0.5s;
+    transition-delay: 1s;
+    translate: 0 200px;
+}
+
+.ComicContinueButtonVisible {
+    opacity: 1;
+    transition-duration: 0.5s;
+    transition-delay: 1s;
+    translate: 0 0;
 }

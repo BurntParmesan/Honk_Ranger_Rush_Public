@@ -58,7 +58,9 @@
 // + added function SpawnEnemy to spawn a single enemy
 // Ver 0.18: 05/02/26: Filipe Botelho
 // + added AdjustEnemyLevel, Progression Manager levels up enemies
-
+//
+// Ver 0.19: 11/03/2026: Felix Turgeon
+// + Added final boss level type support
 
 
 using NUnit.Framework;
@@ -166,6 +168,10 @@ public class EnemyManager : MonoBehaviour
             case ENodeType.Boss:
                 {
                     SpawnBossLevel();
+                    break;
+                }
+            case ENodeType.FinalBoss:
+                {
                     break;
                 }
         }
@@ -338,6 +344,23 @@ public class EnemyManager : MonoBehaviour
         }
 
         //SpawnNormalLevel();
+    }
+    public List<GameObject> SpawnFinalBoss(List<LevelTile> roomToSpawnIn)
+    {
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.FinalBoss, GameManager.Instance.currentBiome);
+        level = GameObject.FindFirstObjectByType<Level>();
+        Vector3 bossPos = roomToSpawnIn[(int)(roomToSpawnIn.Count() / 2)].transform.position;
+        List<GameObject> enemiesSpawned = new List<GameObject>();
+
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            Quaternion bossROT = Quaternion.AngleAxis(enemyData.enemiesToSpawn[i].spawnROT, Vector3.up);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, bossPos, bossROT, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
+            enemies.Add(tempGO);
+            enemiesSpawned.Add(tempGO);
+        }
+        return enemiesSpawned;
     }
 
     public void DespawnEnemies()

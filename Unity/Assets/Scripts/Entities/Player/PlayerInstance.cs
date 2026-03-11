@@ -114,6 +114,9 @@
 //
 // Ver 0.1.19: 22/02/2026: Felix Turgeon
 // +Added call to play death effect when the player is defeated
+//
+// Ver 0.1.20: 11/03/2026: Felix Turgeon
+// + minor changes to how task list is initialized
 
 using UnityEngine;
 using System;
@@ -154,7 +157,7 @@ public class PlayerInstance : HonkInstance, ISavable
         shouldRespawn = true;
         InitInventory();
         ApplyDifficultyModifiers();
-        InitTaskList();
+        //InitTaskList();
     }
 
     //Initialize the inventory
@@ -182,8 +185,10 @@ public class PlayerInstance : HonkInstance, ISavable
 
     public void InitTaskList()
     {
-        taskList = new TaskList();
+        taskList = honkObject.gameObject.GetComponent<TaskList>();
         taskList.Init();
+        taskList.AssignListeners();
+
     }
 
     //Override the Die method in base class

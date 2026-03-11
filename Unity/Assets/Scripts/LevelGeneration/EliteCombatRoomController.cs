@@ -7,7 +7,11 @@
 // 
 // Ver. 0.2: 26/02/2026: Felix Turgeon
 // + added wall models and poof effect when things spawn
+//
+// Ver 0.3: 11/03/2026: Felix Turgeon
+// + added support for final boss level
 using NUnit.Framework;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +27,7 @@ public class EliteCombatRoomController : MonoBehaviour
     List<GameObject> enemies;
     bool inProgress = false;
     bool complete = false;
+    bool isFinalBossRoom=false;
     public TileScriptableObject tileData;
     public GameObject VfxPoofPrefab;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -40,7 +45,11 @@ public class EliteCombatRoomController : MonoBehaviour
     {
         entranceTrigger.SetTrigger(this,pos,size,false);
     }
-
+    public void MarkAsFinalBossRoom()
+    {
+        exitTrigger.gameObject.SetActive(false);
+        isFinalBossRoom = true;
+    }
     public void SetExitTrigger(Vector3 pos,Vector3 size)
     {
         exitTrigger.SetTrigger(this, pos, size, true);
@@ -66,7 +75,10 @@ public class EliteCombatRoomController : MonoBehaviour
             //entranceTrigger.Trigger.isTrigger = false;
             exitTrigger.Trigger.isTrigger = false;
             entranceTrigger.EnableWall();
-            exitTrigger.EnableWall();
+            if (exitTrigger.gameObject.activeInHierarchy)
+            {
+                exitTrigger.EnableWall();
+            }
             if(collider == entranceTrigger.Trigger)
             {
                 //player entered the room, spawn enemies and create a task to defeat them
@@ -93,7 +105,16 @@ public class EliteCombatRoomController : MonoBehaviour
     {
         //make enemies spawn in the room
         var roomSize = Vector3.Distance(RoomTiles.First().transform.position, RoomTiles.Last().transform.position);
-        enemies = EnemyManager.Instance.SpawnEliteLevel(RoomTiles, roomSize);
+        if (isFinalBossRoom)
+        {
+            enemies = EnemyManager.Instance.SpawnFinalBoss(RoomTiles);
+
+        }
+        else
+        {
+            enemies = EnemyManager.Instance.SpawnEliteLevel(RoomTiles, roomSize);
+
+        }
         //wait for them to exist
         yield return null;
         enemies.ForEach(x=>
@@ -113,12 +134,16 @@ public class EliteCombatRoomController : MonoBehaviour
         {
             GameObject.Instantiate(VfxPoofPrefab, child.transform.position, Quaternion.identity);
         }
-        foreach (Transform child in exitTrigger.GetComponent<SplineInstantiate>().transform.GetChild(0))
+        if (exitTrigger.gameObject.activeInHierarchy)
         {
-            GameObject.Instantiate(VfxPoofPrefab, child.transform.position, Quaternion.identity);
+            foreach (Transform child in exitTrigger.GetComponent<SplineInstantiate>().transform.GetChild(0))
+            {
+                GameObject.Instantiate(VfxPoofPrefab, child.transform.position, Quaternion.identity);
+            }
         }
         entranceTrigger.gameObject.SetActive(false);
         exitTrigger.gameObject.SetActive(false);
         complete = true;
     }
+
 }

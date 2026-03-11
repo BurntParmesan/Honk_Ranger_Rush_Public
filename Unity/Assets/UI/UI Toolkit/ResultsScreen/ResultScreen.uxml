@@ -1,4 +1,5 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="KeyBindIcon" src="project://database/Assets/UI/UI%20Toolkit/GameUI/KeyBindIcon.uxml?fileID=9197481963319205126&amp;guid=2ea7793a1df034e46aa8642b9f5a6f78&amp;type=3#KeyBindIcon" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/ResultsScreen/ResultScreenStyle.uss?fileID=7433441132597879392&amp;guid=5185151428db2d242b2b662008897289&amp;type=3#ResultScreenStyle" />
     <ui:VisualElement name="GreyOverlay" picking-mode="Ignore" class="OverlayHidden" />
     <ui:VisualElement name="DeathScreenV2" data-source-type="ScoreData, Assembly-CSharp" class="HiddenScreen" style="flex-grow: 0; position: relative; bottom: 0; right: 0; left: 0; top: 0; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular.ttf?fileID=12800000&amp;guid=8b381c12c18f9014f97ae58ce204abb9&amp;type=3#LiberationSerif-Regular&quot;); flex-shrink: 0; width: 100%; height: 100%;">
@@ -134,12 +135,20 @@
                             <ui:Label text="Hello this is sample text. This sample text is used to sample the text, which I am sampling as I text. Sample sounds like simple, which this text is as well. It&apos;s  a simple sample text, simply sampled in this text box, this simple sample text box. The box itself isn&apos;t sample text though, it simply contains the simple sample text. The simple sample text box contains the simple sample text." name="AltBody" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); -unity-font-style: normal; font-size: 22px; top: -30px; overflow: hidden; white-space: normal; bottom: 0; flex-shrink: 1; -unity-text-align: upper-left; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 6px; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
                         </ui:VisualElement>
                         <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; align-self: stretch; align-content: stretch; height: 30%; justify-content: flex-end;">
-                            <ui:Button text="New run" name="NewRunButton" />
-                            <ui:Button text="Back to Menu" name="BackToMenuButton" />
+                            <ui:Button text="New run" name="NewRunButton" style="display: none;" />
+                            <ui:Button text="Back to Menu" name="BackToMenuButton" style="display: none;" />
+                            <ui:Button text="Continue" name="ContinueButton" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="VictoryComicPanelContainer" data-source-type="ScoreData, Assembly-CSharp" class="ComicContainerHidden" style="flex-grow: 0; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular.ttf?fileID=12800000&amp;guid=8b381c12c18f9014f97ae58ce204abb9&amp;type=3#LiberationSerif-Regular&quot;); flex-shrink: 0; background-color: rgb(224, 100, 100); overflow: hidden;">
+        <ui:VisualElement name="VictoryComicImage" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/Comic%20Cutscenes/Final/Forest_Panel_1.png?fileID=2800000&amp;guid=e1e8cc7dc4d490c43a323b7a52870708&amp;type=3#Forest_Panel_1&quot;); -unity-background-scale-mode: scale-to-fit; position: absolute; top: 0; left: 0; right: 0; bottom: 0;" />
+        <ui:VisualElement name="ComicContinueButton" picking-mode="Ignore" class="ComicContinueButtonHidden" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/LoadingScreen/Texture_UI_LoadingScreen_ContinueButton.png?fileID=2800000&amp;guid=ed0b2d70f1386e54e84c32880289f277&amp;type=3#Texture_UI_LoadingScreen_ContinueButton&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: bottom 0; background-position-x: right 0; position: absolute; top: 0; right: -1px; left: 80%; bottom: -1px; background-size: contain; -unity-background-image-tint-color: rgb(139, 185, 157); justify-content: flex-end; align-self: auto; align-content: stretch; align-items: flex-start;">
+            <ui:Instance template="KeyBindIcon" name="InteractionKeybind" picking-mode="Ignore" style="align-items: stretch; position: absolute; height: 82px; width: 84px; right: 4%; bottom: 0%; top: 90%; left: 71%; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 14px;" />
+            <ui:Label text="Continue" name="ContinueText" picking-mode="Ignore" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular%20SDF.asset?fileID=11400000&amp;guid=4d9634793a45f5a4baeffe087d9ff2d5&amp;type=2#Goosette-Regular SDF&quot;); font-size: 47px; color: rgb(201, 198, 186); -unity-font-style: bold; align-self: stretch; align-items: stretch; margin-right: 0; -unity-text-align: middle-left; position: absolute; padding-left: 34px; padding-right: 76px; white-space: normal; right: 0; bottom: 0; height: 119px; width: 350px;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -568,7 +568,6 @@ public class GameManager : MonoBehaviour, ISavable
             playerInstance = null;
         }
         playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
-        playerInstance.taskList.AssignListeners();
     }
 
     //////////////////////////////////////////////////////////

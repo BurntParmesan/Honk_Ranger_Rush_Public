@@ -6,17 +6,26 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Unity.AppUI.UI;
+using UnityEditor.Timeline.Actions;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Button = UnityEngine.UIElements.Button;
 
 // File Created: ??
 // Author: Felix Turgeon
 // A controller for the results screen
+//
+// Ver 0.1: 11/03/2026: Felix Turgeon
+// + Added support for victory screen
 public class ResultScreenUIController : MonoBehaviour
 {
     private UIDocument ResultScreenUI;
     VisualElement DeathScreenV2;
+    bool comicInProgress = false;
+    VisualElement InteractionKeybind;
+    InputAction InteractAction;
+    InputAction AttackAction;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -30,15 +39,26 @@ public class ResultScreenUIController : MonoBehaviour
 
             ResultScreenUI.rootVisualElement.Q<Button>("NewRunButton").clicked += StartNewRun;
             ResultScreenUI.rootVisualElement.Q<Button>("BackToMenuButton").clicked += ReturnToMainMenu;
+            ResultScreenUI.rootVisualElement.Q<Button>("ContinueButton").clicked += ShowEndComic;
+            InteractionKeybind = ResultScreenUI.rootVisualElement.Q("InteractionKeybind");
+
         }
+
     }
     // Update is called once per frame
     void Update()
     {
-
+        if (comicInProgress)
+        {
+            if (InteractAction.WasPerformedThisFrame() || AttackAction.WasPressedThisFrame())
+            {
+                comicInProgress = false;
+                GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: true);
+            }
+        }
     }
 
-    public void ShowDeathScreen()
+    public void ShowDeathScreen(bool victory = false)
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", false);
         SaveManager.Instance.TriggerSaveData(true, true);
@@ -49,13 +69,11 @@ public class ResultScreenUIController : MonoBehaviour
 
         var otherHeadline = (DeathScreenV2.Q("AltHeadline") as Label);
         var otherSubtitle = (DeathScreenV2.Q("AltBody") as Label);
-
-        var allMainHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain).ToArray();
-        var allSubHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain == false).ToArray();
-
-        var mainHeadline = allMainHeadlines[UnityEngine.Random.Range(0, (allMainHeadlines.Length))];
-        var subHeadline = allSubHeadlines[UnityEngine.Random.Range(0, (allSubHeadlines.Length))];
-
+        var allMainHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain && x.isVictorious == victory).ToArray();
+        var allSubHeadlines = Resources.LoadAll<NewsHeadlineDefinition>("").Where(x => x.isMain == false && x.isVictorious == victory).ToArray();
+        NewsHeadlineDefinition mainHeadline = allMainHeadlines[UnityEngine.Random.Range(0, (allMainHeadlines.Length))];
+        NewsHeadlineDefinition subHeadline = allSubHeadlines[UnityEngine.Random.Range(0, (allSubHeadlines.Length))];
+        
         string Biome = GameManager.Instance.currentBiome.ToString();
         Headline.text = StringFormat(mainHeadline.headline, new { Biome }).ToUpper();
         Subtitle.text = StringFormat(mainHeadline.bodyText, new { Biome });
@@ -83,13 +101,28 @@ public class ResultScreenUIController : MonoBehaviour
                 entry.IsBest = Convert.ToDouble(field.GetValueDirect(structRef)) > Convert.ToDouble(field.GetValueDirect(highscoreStructRef));
 
             }
-
-
             DeathScreenV2.Q("ScoreList").Add(entry);
         }
         (DeathScreenV2.Q("FinalScore") as Label).text = Convert.ToString(ScorekeeperManager.Instance.GetFinalScore());
         //show player stats in second panel
         DeathScreenV2.Q("StatsWindowContainer").dataSource = GameManager.Instance.PlayerInstance.entityStats;
+
+        if (victory)
+        {
+            ResultScreenUI.rootVisualElement.Q<Button>("NewRunButton").style.display = DisplayStyle.None;
+            ResultScreenUI.rootVisualElement.Q<Button>("BackToMenuButton").style.display = DisplayStyle.None;
+            ResultScreenUI.rootVisualElement.Q<Button>("ContinueButton").style.display = DisplayStyle.Flex;
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").style.display = DisplayStyle.Flex;
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").RemoveFromClassList("ComicContainerHidden");
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").AddToClassList("ComicContainerVisible");
+        }
+        else
+        {
+            ResultScreenUI.rootVisualElement.Q<Button>("NewRunButton").style.display = DisplayStyle.Flex;
+            ResultScreenUI.rootVisualElement.Q<Button>("BackToMenuButton").style.display = DisplayStyle.Flex;
+            ResultScreenUI.rootVisualElement.Q<Button>("ContinueButton").style.display = DisplayStyle.None;
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").style.display = DisplayStyle.None;
+        }
     }
 
     public IEnumerator ResizeFontSizes(Label Headline,Label Subtitle)
@@ -118,7 +151,7 @@ public class ResultScreenUIController : MonoBehaviour
     }
     void ReturnToMainMenu()
     {
-        ScorekeeperManager.Instance.OnAfterDeath();
+            ScorekeeperManager.Instance.OnAfterDeath();
         GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: true);
     }
 
@@ -130,7 +163,16 @@ public class ResultScreenUIController : MonoBehaviour
         GameManager.Instance.LoadScene(HonkScenes.Game, true, false);
 
     }
-
+    void ShowEndComic()
+    {
+        ScorekeeperManager.Instance.OnAfterDeath();
+        ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").AddToClassList("ComicContainerActive");
+        ResultScreenUI.rootVisualElement.Q<VisualElement>("ComicContinueButton").AddToClassList("ComicContinueButtonVisible");
+        InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+        AttackAction = PlayerInputManager.Instance.PlayerInputComponent.actions["SlotA"];
+        SetKeybind();
+        comicInProgress = true;
+    }
     //stolen from https://stackoverflow.com/questions/51242089/c-sharp-dynamic-string-interpolation
     public string StringFormat(string input, object parameters)
     {
@@ -145,5 +187,20 @@ public class ResultScreenUIController : MonoBehaviour
         }
 
         return result;
+    }
+
+    public void SetKeybind()
+    {
+        var bindingIndex = InteractAction.GetBindingIndex(InputBinding.MaskByGroup(PlayerInputManager.Instance.PlayerInputComponent.currentControlScheme));
+        if (InteractAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                InteractionKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
     }
 }

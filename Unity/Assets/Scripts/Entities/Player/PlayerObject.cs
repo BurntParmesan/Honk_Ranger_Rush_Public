@@ -341,7 +341,8 @@
 // + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
 // + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
 //
-
+// Ver 0.1.48: 11/03/2026: Felix Turgeon
+// + Minor changes to how the task list is initialized
 using EditorStyles;
 
 using EditorStyles;
@@ -540,6 +541,7 @@ public class PlayerObject : HonkObject
         }
 
         PlayerObject.playerObjectInstance = this;
+        honkEntity.InitTaskList();
         playerUI?.OnPlayerSpawned();
 
     }
