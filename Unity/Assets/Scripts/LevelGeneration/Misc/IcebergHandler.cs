@@ -324,12 +324,16 @@ public class IcebergHandler : MonoBehaviour
         //TODO nav to spline
         walrusAnim.Loop = SplineAnimate.LoopMode.Once;
         walrusAnim.Duration = spawnAnimationSpeed;
-        boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
-        boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
-        boss.GetComponent<NavMeshAgent>().enabled = false;
-        walrusAnim.Restart(false);
-        walrusAnim.Play();
-        StartCoroutine(WaterPhase(waterPhaseDuration));
+        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("DivePosition", walrusAnim.Container.transform);
+        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("WaterPhase", true);
+        //boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("Aggro State", EEnemyAggressionState.PhaseChange);
+
+        //boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
+        //boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
+        //boss.GetComponent<NavMeshAgent>().enabled = false;
+        //walrusAnim.Restart(false);
+        //walrusAnim.Play();
+        //StartCoroutine(WaterPhase(waterPhaseDuration));
     }
     IEnumerator BreachBackToLand(float delay)
     {
