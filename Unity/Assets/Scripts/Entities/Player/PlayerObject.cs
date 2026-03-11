@@ -543,7 +543,6 @@ public class PlayerObject : HonkObject
 
         PlayerObject.playerObjectInstance = this;
         playerUI?.OnPlayerSpawned();
-        classScript.Init();
     }
 
     ///////////////////////////////////////////////////////

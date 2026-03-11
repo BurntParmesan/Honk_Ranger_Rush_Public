@@ -150,6 +150,8 @@ public class PlayerClass
         dashLevel = EClassLevel.Bronze;
         shieldLevel = EClassLevel.Bronze;
 
+        playerObj.classScript.Init();
+
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
     }
