@@ -43,8 +43,8 @@ public class EliteCombatTrigger : MonoBehaviour
         //set wall here
         var SplineToFollow = GetComponent<SplineContainer>();
         SplineToFollow.Spline = new Spline();
-        var startPos =  new Vector3(-(Trigger.size.x / 2), -(Trigger.size.y / 2) +1.5f,0);
-        var stopPos = new Vector3((Trigger.size.x / 2), -(Trigger.size.y / 2)+1.5f,0);
+        var startPos =  new Vector3(-(Trigger.size.x / 2), -(Trigger.size.y / 2),0);
+        var stopPos = new Vector3((Trigger.size.x / 2), -(Trigger.size.y / 2),0);
         SplineToFollow.Spline.Add(new BezierKnot(startPos));
         SplineToFollow.Spline.Add(new BezierKnot(stopPos));
 
@@ -84,10 +84,13 @@ public class EliteCombatTrigger : MonoBehaviour
 
         if(other.gameObject.tag == "Player")
         {
-            if (!OneWay.canPassThrew)
+            if (OneWay != null)
             {
-                parent?.PlayerLeftTrigger(Trigger, other);
+                if (!OneWay.canPassThrew)
+                {
+                    parent?.PlayerLeftTrigger(Trigger, other);
 
+                }
             }
         }
     }

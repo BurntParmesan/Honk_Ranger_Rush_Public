@@ -1424,9 +1424,6 @@ public class LevelGenerator : MonoBehaviour
         Level level = levelGO.GetComponent<Level>();
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
-        if (currentBiome == EBiome.Tundra)
-            m_terrainGenerator.yTerrainPOS = -5f;//TODO find a better way in the future
-        else
             m_terrainGenerator.yTerrainPOS = -1.42f;
         level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
         //base room sizes
@@ -1485,14 +1482,14 @@ public class LevelGenerator : MonoBehaviour
             roomController.SetRoomTiles(room, tileGen.SelectTileScriptableObject(currentBiome));
             var startTriggerPos = path[0].transform.position;
             startTriggerPos.z +=tileSize.z /2;
-
+            startTriggerPos.y += m_terrainGenerator.yTerrainPOS;
             var triggerSize = tileSize;
             triggerSize.z = 5;
             triggerSize.y = triggerSize.x;
             roomController.SetEntranceTrigger(startTriggerPos, triggerSize);
 
             var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y -(tileSize.z /2));
-
+            exitTriggerPos.y += m_terrainGenerator.yTerrainPOS;
             roomController.SetExitTrigger(exitTriggerPos, triggerSize);
 
             level.Tiles.AddRange(path);
@@ -1519,8 +1516,7 @@ public class LevelGenerator : MonoBehaviour
 
         level.BakeNavMesh();
         Vector3 playerSpawnPoint = entranceTile.transform.position;
-
-            playerSpawnPoint.y += 3;
+        playerSpawnPoint.y += m_terrainGenerator.yTerrainPOS;
         level.SetPlayerSpawnPoint(playerSpawnPoint);
         return 0;
     }

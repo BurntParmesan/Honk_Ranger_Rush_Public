@@ -15,24 +15,24 @@ MonoBehaviour:
   hasElite: 1
   hasBoss: 0
   enemyMinCoveragePercentage: 10
-  enemyMaxCoveragePercentage: 50
+  enemyMaxCoveragePercentage: 30
   enemiesToSpawn:
   - definition: {fileID: 11400000, guid: a8c8906f692437645a4e00de3f234a21, type: 2}
-    maxPopulation: 2
+    maxPopulation: 1
     probability: 30
     dangerValue: 3
     spawnPOS: {x: 0, y: 0, z: 0}
     spawnROT: 0
     level: 0
   - definition: {fileID: 11400000, guid: 34e290841760c5e4ebc340c936db0433, type: 2}
-    maxPopulation: 2
+    maxPopulation: 1
     probability: 50
     dangerValue: 2
     spawnPOS: {x: 0, y: 0, z: 0}
     spawnROT: 0
     level: 0
   - definition: {fileID: 11400000, guid: 5f9296773797b5141bca057653680692, type: 2}
-    maxPopulation: 2
+    maxPopulation: 1
     probability: 70
     dangerValue: 1
     spawnPOS: {x: 0, y: 0, z: 0}
