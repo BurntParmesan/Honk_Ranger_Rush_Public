@@ -16,6 +16,8 @@ public partial class DiveAction : Action
     [SerializeReference] public BlackboardVariable<EBossPhase> phase;
     SplineAnimate walrusAnim;
     bool animationTrigger = false;
+    float ACTIVATION_DELAY = 1f;
+    float time = 0f;
     protected override Status OnStart()
     {
         walrusAnim = Self.Value.GetComponent<SplineAnimate>();
@@ -27,6 +29,8 @@ public partial class DiveAction : Action
         //
         if (animationTrigger == false && walrusAnim.IsPlaying == false)
         {
+            Self.Value.GetComponent<NavMeshAgent>().ResetPath();
+            ACTIVATION_DELAY = walrusAnim.Duration;
             walrusAnim.Restart(false);
             walrusAnim.Play();
             animationTrigger = true;
@@ -39,11 +43,16 @@ public partial class DiveAction : Action
         if (animationTrigger && walrusAnim.IsPlaying == false)
         {
             animationLock.Value = false;
-            phase.Value = EBossPhase.Phase2;
+            //phase.Value = EBossPhase.Phase2;
             return Status.Success;
         }
-
-        return Status.Running;
+        if (time < ACTIVATION_DELAY + 0.1f)
+        {
+            time += Time.deltaTime;
+            return Status.Running;
+        }
+        animationLock.Value = false;
+        return Status.Success;
     }
 }
 
