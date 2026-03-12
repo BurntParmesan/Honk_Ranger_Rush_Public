@@ -37,6 +37,9 @@
 // Ver 0.0.10: 11/03/2026: Daniel Azevedo
 // +Repurposed PlayerClassDefinition to have things for class upgrades
 
+// Ver 0.0.11: 11/03/2026: Felix Turgeon
+// +added call to clear icons in init
+
 using Newtonsoft.Json;
 using StatList;
 using System;
@@ -64,6 +67,8 @@ public class PlayerClassDefinition : IdentifiableScriptableObject
     
     public void Init()
     {
+        dashIcons.Clear();
+        shieldIcons.Clear();
         foreach (RarityInfo info in rarityInfos)
         {
             if (info.abilityType == EAbilities.Dash)

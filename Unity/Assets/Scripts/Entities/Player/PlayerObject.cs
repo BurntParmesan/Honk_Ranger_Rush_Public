@@ -334,7 +334,10 @@
 // Ver 0.1.45: 19/02/2026: Daniel Azevedo
 //+ Added on swap slot a/b function
 //
-// Ver. 0.1.46: 26/02/2026: Samuel Hogan
+// Ver 0.1.46: 22/02/2026: Felix Turgeon
+//+Added player picked up item event for when the player picks up an item
+//
+// Ver. 0.1.47: 26/02/2026: Samuel Hogan
 // + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
 // + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
 //
@@ -342,6 +345,8 @@
 // + Added tutorial support
 // - Removed old tutorial calls
 
+// Ver 0.1.48: 11/03/2026: Felix Turgeon
+// + Minor changes to how the task list is initialized
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -542,6 +547,7 @@ public class PlayerObject : HonkObject
         }
 
         PlayerObject.playerObjectInstance = this;
+        honkEntity.InitTaskList();
         playerUI?.OnPlayerSpawned();
     }
 
@@ -1330,6 +1336,7 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
+                GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, honkEntity, honkEntity);
             }
             else
             {
@@ -1412,6 +1419,7 @@ public class PlayerObject : HonkObject
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
@@ -1431,6 +1439,7 @@ public class PlayerObject : HonkObject
                 con.SetOwner(this.gameObject);
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {

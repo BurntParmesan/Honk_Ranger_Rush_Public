@@ -1,17 +1,18 @@
 #nullable enable
 using HonkSettings;
 using InstanceTools;
+using SavingInterfaces;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using static HonkSceneTools.HonkScenes;
-using SavingInterfaces;
-using UnityEngine.Rendering.Universal;
-using System;
 
 
 // File Created: 12/09/2025
@@ -208,6 +209,11 @@ using System;
 // Ver 0.1.15: 13/02/2026: Felix Turgeon
 // -removed calls to load player class
 
+// Ver 0.1.16: 22/02/2026: Felix Turgeon
+// +Added references to scoreboard manager + death effect
+
+// Ver 0.1.17: 26/02/2026: Felix Turgeon
+// +Added call to destroy player instance if one already exists when creating the player instance
 public enum EGameState
 {
     None,
@@ -286,7 +292,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     protected bool loadLevelOnSceneLoaded = false;
     protected bool loadOverworldOnSceneLoaded = false;
-
+    private Coroutine DeathEffectCoroutine;
     [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
@@ -392,6 +398,7 @@ public class GameManager : MonoBehaviour, ISavable
     {
         Debug.Log("LoadScene Called");
         sceneLoaded = false;
+        StopDeathEffect();
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad, SaveAfterLoad));
     }
 
@@ -524,6 +531,7 @@ public class GameManager : MonoBehaviour, ISavable
                     Destroy(map);
                 }
                 ResetBiomeList();
+                ScorekeeperManager.Instance?.ResetRunData();
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
@@ -582,9 +590,11 @@ public class GameManager : MonoBehaviour, ISavable
             Debug.LogError("Failed to Reset Player Instance! playerDefinition was null");
             return;
         }
-
+        if(PlayerInstance != null)
+        {
+            playerInstance = null;
+        }
         playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
-        playerInstance.taskList.AssignListeners();
     }
 
     //////////////////////////////////////////////////////////
@@ -754,7 +764,46 @@ public class GameManager : MonoBehaviour, ISavable
         isPaused = false;
         Time.timeScale = 1.0f;
     }
-
+    public void StartDeathEffect()
+    {
+        if(DeathEffectCoroutine != null)
+        {
+            StopCoroutine(DeathEffectCoroutine);
+        }
+        DeathEffectCoroutine = StartCoroutine(DeathEffect());
+    }
+    protected IEnumerator DeathEffect()
+    {
+        Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+        ColorAdjustments col;
+        volumeProfile.profile.TryGet<ColorAdjustments>(out col);
+        col.saturation.overrideState = true;
+        isPaused = true;
+        float effectDuration = 1.0f;
+        float effectTime = 0.0f;
+        while (effectTime <= effectDuration)
+        {
+            col.saturation.value = Mathf.Lerp(0, -100, effectTime / effectDuration);
+            Time.timeScale = Mathf.Lerp(1, 0, effectTime/ effectDuration);
+            effectTime += Time.deltaTime;
+            yield return null;
+        }
+        yield return null;
+    }
+    public void StopDeathEffect()
+    {
+        if (DeathEffectCoroutine != null)
+        {
+            StopCoroutine(DeathEffectCoroutine);
+        }
+        Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+        ColorAdjustments col;
+        volumeProfile.profile.TryGet<ColorAdjustments>(out col);
+        col.saturation.value = 0;
+        col.saturation.overrideState = false;
+        isPaused = false;
+        Time.timeScale = 1.0f;
+    }
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", true);

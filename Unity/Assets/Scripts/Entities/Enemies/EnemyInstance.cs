@@ -40,9 +40,14 @@
 
 // Ver. 1.0.2: 20/02/2025: Thomas Rozon
 // + Added check to prevent enemies from hitting themself.
-
-// Ver 1.0.3: 02/03/2026: Thomas Rozon
+//
+// Ver. 1.0.3: 22/02/2025: Felix Turgeon
+// +Updated enemy killed event signature
+//
+// Ver 1.0.4: 02/03/2026: Thomas Rozon
 // + Removed redundant check for EnemyMeshRenderer
+
+
 
 using System.Collections;
 using UnityEngine;
@@ -50,6 +55,7 @@ using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.Behavior;
 
 public class EnemyInstance : HonkInstance
@@ -122,7 +128,7 @@ public class EnemyInstance : HonkInstance
     public override void Die()
     {
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this, this);
         base.Die();
         if (honkObject)
         {

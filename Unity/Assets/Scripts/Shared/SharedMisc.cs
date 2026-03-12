@@ -121,10 +121,13 @@
 
 // Ver 0.0.29: 01/02/2026: Daniel Azevedo
 // + Added shadow settings
+
 // Ver 0.0.30: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
+// Ver 0.0.31: 04/02/2026: Felix Turgeon
+// +added calls to death events
 
 // Ver 0.0.31: 20/02/2026: Thomas Rozon
 // + Commented out second damage calc. Was duplicating damage
@@ -133,12 +136,16 @@
 // + Added tutorial support
 
 
+// Ver 0.0.33: 22/02/2026: Felix Turgeon
+// +knockback now accounts for the normal of the ground
 
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Principal;
+using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEditor;
@@ -146,7 +153,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using Newtonsoft.Json;
 
 namespace EditorStyles
 {
@@ -437,6 +443,14 @@ namespace StatList
                         lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                        if(Owner is PlayerInstance pI)
+                        {
+                            GameManager.Instance.HonkEventManager.playerDamagedEvent.Invoke(HonkEventType.GameEvent, pI.Definition.entityName, pI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
+                        else if(Owner is EnemyInstance eI)
+                        {
+                            GameManager.Instance.HonkEventManager.enemyDamagedEvent.Invoke(HonkEventType.GameEvent, eI.Definition.entityName, eI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
 
                         if (attack.isFirstTick)
                         {
@@ -453,6 +467,9 @@ namespace StatList
                                     {
                                         Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
                                         Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+
+                                        Vector3 groundTangent = forceDir - Vector3.Project(forceDir, GetGroundNormal());
+                                        forceDir = groundTangent.normalized;
                                         //apply force in that direction
                                         var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
                                         if (rb != null)
@@ -521,6 +538,41 @@ namespace StatList
             }
         }
 
+        public Vector3 GetGroundNormal()
+        {
+            if (Owner is HonkInstance hi)
+            {
+                RaycastHit groundHitInfo = new RaycastHit();
+                Vector3 startPos = hi.honkObject.transform.position;
+                startPos.y += 0.5f;
+                RaycastHit[] hitInfos = Physics.SphereCastAll(startPos, 0.5f, Vector3.down, 2);
+                bool validGroundFound = false;
+                float minGroundDist = float.MaxValue;
+                foreach (RaycastHit hitInfo in hitInfos)
+                {
+                    float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+                    if (surfaceAngle < 45.0f || hitInfo.distance <= 0.0f)
+                    {
+                        continue;
+                    }
+
+                    if (hitInfo.distance < minGroundDist)
+                    {
+                        minGroundDist = hitInfo.distance;
+
+                        groundHitInfo = hitInfo;
+
+                        validGroundFound = true;
+                    }
+
+                }
+                if (validGroundFound)
+                {
+                    return groundHitInfo.normal;
+                }
+            }
+            return Vector3.up;
+        }
         public void RemoveAttack(DamageData attack)
         {
             for (int x = 0; x < activeAttacks.Count; x++)
