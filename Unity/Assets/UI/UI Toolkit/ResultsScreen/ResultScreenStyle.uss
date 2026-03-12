@@ -5,13 +5,269 @@
 }
 
 .HiddenScreen {
-    opacity: 0;
-    display: none;
+    opacity: 1;
+    display: flex;
+    translate: 0 1000px;
 }
 
 .VisibleScreen {
-    transition-property: opacity;
-    transition-duration: 1.5s;
+    transition-property: translate;
+    transition-duration: 1s;
     display: flex;
     opacity: 1;
+    translate: 0 0%;
+    transition-delay: 1s;
+}
+
+ScoreboardEntryControl > #HorizContainer {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+ScoreboardEntryControl #HorizSubContainer1 {
+    flex-direction: row;
+    align-content: stretch;
+    align-self: stretch;
+    flex-grow: 0;
+    justify-content: space-between;
+    flex-shrink: 1;
+    width: 60%;
+}
+
+ScoreboardEntryControl #ScoreNameLabel {
+    flex-direction: row;
+    -unity-font-style: bold;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 26px;
+}
+
+ScoreboardEntryControl #ScoreValueLabel {
+    -unity-font-style: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 26px;
+}
+
+ScoreboardEntryControl #ScorePointsLabel {
+    flex-direction: row;
+    -unity-font-style: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 26px;
+    align-content: flex-end;
+}
+
+#StatsWindowContainer Label {
+    -unity-font-style: bold;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 26px;
+    color: rgb(0, 0, 0);
+}
+
+#StatsWindowContainer .ValueText {
+    -unity-font-style: normal;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 26px;
+    color: rgb(0, 0, 0);
+}
+
+ScoreboardEntryControl #BestIndicator {
+    height: 100%;
+    background-image: url("project://database/Assets/Textures/UI/ResultsScreen/texture_UI_Results_Screen_Badge.png?fileID=2800000&guid=4f0e363a4c1071f44be042ee1aadb695&type=3#texture_UI_Results_Screen_Badge");
+    -unity-background-scale-mode: scale-to-fit;
+    background-position-y: bottom 0;
+    background-position-x: right 0;
+    width: 42px;
+    align-content: center;
+    align-self: auto;
+    justify-content: center;
+    align-items: center;
+}
+
+ScoreboardEntryControl #BestIndicator > Label {
+    -unity-text-align: lower-center;
+    white-space: normal;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    align-self: center;
+    align-items: center;
+    align-content: center;
+    text-overflow: clip;
+    -unity-font-style: normal;
+    font-size: 35px;
+}
+
+ScoreboardEntryControl #HorizSubContainer2 {
+    flex-direction: row;
+    align-content: stretch;
+    align-self: stretch;
+    flex-grow: 0;
+    justify-content: space-between;
+    flex-shrink: 1;
+    width: 40%;
+}
+
+Button {
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-left-width: 3px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 50px;
+    -unity-font-style: bold;
+    width: 100%;
+    height: 50%;
+    background-color: rgba(188, 188, 188, 0);
+    border-left-color: rgb(0, 0, 0);
+    border-right-color: rgb(0, 0, 0);
+    border-top-color: rgb(0, 0, 0);
+    border-bottom-color: rgb(0, 0, 0);
+    color: rgb(0, 0, 0);
+}
+
+Button:hover {
+    border-top-width: 5px;
+    border-right-width: 5px;
+    border-bottom-width: 5px;
+    border-left-width: 5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 50px;
+    -unity-font-style: bold;
+    width: 100%;
+    height: 50%;
+    background-color: rgb(188, 188, 188);
+    border-left-color: rgb(0, 0, 0);
+    border-right-color: rgb(0, 0, 0);
+    border-top-color: rgb(0, 0, 0);
+    border-bottom-color: rgb(0, 0, 0);
+    color: rgb(0, 0, 0);
+}
+
+Button:focus {
+    border-top-width: 5px;
+    border-right-width: 5px;
+    border-bottom-width: 5px;
+    border-left-width: 5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 50px;
+    -unity-font-style: bold;
+    width: 100%;
+    height: 50%;
+    background-color: rgb(188, 188, 188);
+    border-left-color: rgb(0, 0, 0);
+    border-right-color: rgb(0, 0, 0);
+    border-top-color: rgb(0, 0, 0);
+    border-bottom-color: rgb(0, 0, 0);
+    color: rgb(0, 0, 0);
+}
+
+Button:active {
+    border-top-width: 5px;
+    border-right-width: 5px;
+    border-bottom-width: 5px;
+    border-left-width: 5px;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&guid=dba6ddb95f9f1c240be193255ee4362d&type=2#LiberationSerif-Regular SDF");
+    font-size: 50px;
+    -unity-font-style: bold;
+    width: 100%;
+    height: 50%;
+    background-color: rgb(99, 99, 99);
+    border-left-color: rgb(0, 0, 0);
+    border-right-color: rgb(0, 0, 0);
+    border-top-color: rgb(0, 0, 0);
+    border-bottom-color: rgb(0, 0, 0);
+    color: rgb(0, 0, 0);
+}
+
+.OverlayHidden {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 2s;
+}
+
+.OverlayVisible {
+    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0.75;
+    transition-property: opacity;
+    transition-duration: 2s;
+}
+
+.ComicContainerHidden {
+    opacity: 1;
+    display: flex;
+    translate: 0 1000px;
+    top: 666px;
+    bottom: 0;
+    right: 292px;
+    position: absolute;
+    left: auto;
+    width: 337px;
+    height: 214px;
+    rotate: -1.9deg;
+    transition-duration: 1s;
+    transition-delay: 1s;
+    transition-property: translate;
+}
+
+.ComicContainerVisible {
+    opacity: 1;
+    display: flex;
+    translate: 0 0;
+    top: 666px;
+    bottom: 0;
+    right: 292px;
+    position: absolute;
+    left: auto;
+    width: 337px;
+    height: 214px;
+    rotate: -1.9deg;
+    transition-duration: 1s, 1s;
+    transition-delay: 0s, 1s;
+    transition-property: all, translate;
+}
+
+.ComicContainerActive {
+    opacity: 1;
+    display: flex;
+    transition-property: all;
+    transition-duration: 1s;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    rotate: 0;
+}
+
+.ComicContinueButtonHidden {
+    opacity: 1;
+    transition-duration: 0.5s;
+    transition-delay: 1s;
+    translate: 0 200px;
+}
+
+.ComicContinueButtonVisible {
+    opacity: 1;
+    transition-duration: 0.5s;
+    transition-delay: 1s;
+    translate: 0 0;
 }

@@ -17,6 +17,9 @@ using System.Collections.Generic;
 //
 // Ver 0.03: 06/11/2025: Thomas Rozon
 // + No longer calling SetState since Use if fixed (Thanks Michael)
+//
+// Ver 0.04: 27/02/2026: Thomas Rozon
+// + Removed unecessary stuff and added index
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "BasicAttack", story: "Uses Basic Melee Attack", category: "Action/Combat", id: "0b99e9adf6ed8c8b73dfaa3dd862af5b")]
@@ -24,30 +27,17 @@ public partial class BasicAttackAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
-
-    EnemyObject self;
+    [SerializeReference] public BlackboardVariable<int> Index;
 
     protected override Status OnStart()
     {
-        self = Self.Value.GetComponent<EnemyObject>();        
-        return Status.Running;
-    }
-
-    protected override Status OnUpdate()
-    {
         if (Target.Value)
         {
-            //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Attacking);
-            (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).Use(Target.Value);
-            //(self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance).SetState(WeaponInstance.EWeaponState.Resting);
+            (Self.Value.GetComponent<EnemyObject>().honkEntity.inventory.Contents[Index.Value].StoredItem() as WeaponInstance).Use(Target.Value);
             return Status.Success;
         }
 
         return Status.Failure;
-    }
-
-    protected override void OnEnd()
-    {
     }
 }
 

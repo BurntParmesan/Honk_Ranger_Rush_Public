@@ -1,15 +1,154 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="KeyBindIcon" src="project://database/Assets/UI/UI%20Toolkit/GameUI/KeyBindIcon.uxml?fileID=9197481963319205126&amp;guid=2ea7793a1df034e46aa8642b9f5a6f78&amp;type=3#KeyBindIcon" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/ResultsScreen/ResultScreenStyle.uss?fileID=7433441132597879392&amp;guid=5185151428db2d242b2b662008897289&amp;type=3#ResultScreenStyle" />
-    <ui:VisualElement name="DeathScreen" class="HiddenScreen" style="flex-grow: 1; align-self: stretch; align-items: stretch; justify-content: center; align-content: center; position: absolute; bottom: 0; right: 0; left: 0; top: 0; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;);">
-        <ui:VisualElement style="flex-grow: 1; align-self: stretch; align-items: center; justify-content: center; align-content: center; height: 20%; position: absolute; right: 0; left: 0;">
-            <ui:Label text="YOU DIED" name="Message" style="align-self: center; align-items: center; -unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 64px; color: rgb(156, 30, 30);" />
-            <ui:Button text="Back to Menu" name="BackToMenuButton" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&amp;guid=a6d9cb3961015954c81d962582ad8a14&amp;type=3#texture_UI_Shared_Pencil_Border&quot;); background-color: rgba(149, 149, 149, 0); -unity-slice-type: tiled; -unity-slice-left: 37; -unity-slice-top: 37; -unity-slice-right: 37; -unity-slice-bottom: 37; -unity-slice-scale: 0.25px; -unity-background-image-tint-color: rgb(0, 0, 0); -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 20px; -unity-font-style: bold;" />
+    <ui:VisualElement name="GreyOverlay" picking-mode="Ignore" class="OverlayHidden" />
+    <ui:VisualElement name="DeathScreenV2" data-source-type="ScoreData, Assembly-CSharp" class="HiddenScreen" style="flex-grow: 0; position: relative; bottom: 0; right: 0; left: 0; top: 0; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular.ttf?fileID=12800000&amp;guid=8b381c12c18f9014f97ae58ce204abb9&amp;type=3#LiberationSerif-Regular&quot;); flex-shrink: 0; width: 100%; height: 100%;">
+        <ui:VisualElement name="Background" style="align-self: stretch; bottom: -101px; top: auto; right: 0; left: 0; flex-grow: 1; margin-top: 0%; margin-right: 0%; margin-bottom: 0%; margin-left: 0%; justify-content: flex-end; padding-top: 2.5%; padding-right: 13%; padding-bottom: 2.5%; padding-left: 13%; background-image: url(&quot;project://database/Assets/Textures/UI/ResultsScreen/texture_UI_Results_Screen_Background.png?fileID=2800000&amp;guid=2945131e49a140b45be0216a31ebd730&amp;type=3#texture_UI_Results_Screen_Background&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: bottom 0; position: absolute; width: 100%; height: 100%; align-content: flex-end;">
+            <ui:Label text="THE GOOSE TIMES" name="Title" style="align-self: center; align-items: stretch; -unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); font-size: 140px; color: rgb(0, 0, 0); left: auto; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; width: 80%; -unity-text-align: upper-center; top: 45px; align-content: stretch; justify-content: center; rotate: -1.9deg; position: absolute;" />
+            <ui:VisualElement name="BodyContainer" style="flex-grow: 0; rotate: -1.9deg; position: relative; bottom: auto; align-content: flex-start; align-self: center; height: 83%; width: 94%;">
+                <ui:Label text="HEADLINE TEXTHEADLINE TEXTHEADLINE TEXT" name="Headline" style="-unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); font-size: 100px; color: rgb(0, 0, 0); margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; -unity-text-align: upper-left; position: absolute;" />
+                <ui:Label text="Subtitle text" name="SubtitleText" style="-unity-font-style: italic; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); font-size: 60px; color: rgb(0, 0, 0); margin-top: 100px; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 34px; -unity-text-align: upper-left; position: absolute;" />
+                <ui:VisualElement name="StatWindowContainer" style="flex-grow: 0; align-content: stretch; align-self: stretch; justify-content: space-evenly; flex-direction: row; height: 70%; width: 100%; display: flex; visibility: visible; top: 0; margin-top: 160px;">
+                    <ui:VisualElement name="ScoreWindowContainer" style="flex-grow: 0; width: 40%; bottom: 0; top: 0; align-content: stretch; align-self: stretch; margin-top: 0%; margin-right: 2%; margin-bottom: 0%; margin-left: 0%; border-top-width: 2.5px; border-right-width: 2.5px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0);">
+                        <ui:VisualElement name="TopBar" style="flex-grow: 0; height: 10%; align-items: stretch; align-self: stretch; align-content: auto; justify-content: center; background-color: rgb(0, 0, 0); width: 100.5%; left: -1px; right: auto; top: -1px;">
+                            <ui:Label text="SCORE" name="ScoreTitle" style="-unity-font-style: bold; color: rgb(255, 255, 255); font-size: 32px; margin-left: 10px;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="Content" style="flex-grow: 1;">
+                            <ui:ScrollView name="ScoreList" style="height: 100%;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="BottomBar" style="flex-grow: 0; height: 10%; flex-direction: row; justify-content: space-between; align-self: stretch; align-content: flex-start; align-items: center; background-color: rgb(0, 0, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0); bottom: -2px; right: -16px; left: -1px; width: 100.5%;">
+                            <ui:Label text="FINAL SCORE" name="FinalScoreTitle" style="-unity-font-style: bold; color: rgb(255, 255, 255); font-size: 32px; margin-left: 10px;" />
+                            <ui:Label text="0&#10;" name="FinalScore" style="-unity-font-style: normal; color: rgb(255, 255, 255); font-size: 32px; margin-right: 10px;" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="StatsWindowContainer" data-source-type="StatList.EntityStats, Assembly-CSharp" style="flex-grow: 0; width: 30%; bottom: 0; top: 0; align-content: stretch; align-self: stretch; margin-top: 0%; margin-right: 2%; margin-bottom: 0%; margin-left: 0%; border-top-width: 2.5px; border-right-width: 2.5px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-left-color: rgb(0, 0, 0); border-right-color: rgb(0, 0, 0); border-top-color: rgb(0, 0, 0); border-bottom-color: rgb(0, 0, 0);">
+                        <ui:VisualElement name="TopBar" style="flex-grow: 0; height: 10%; justify-content: center; background-color: rgb(0, 0, 0); width: 101%; top: -1px; left: -1.5px;">
+                            <ui:Label text="STATS" name="StatsTitle" style="-unity-font-style: bold; color: rgb(255, 255, 255); font-size: 32px; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); margin-left: 10px;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="Content" style="flex-grow: 1;">
+                            <ui:ScrollView name="StatList" style="height: 100%;">
+                                <ui:VisualElement name="MaxHealthContainer" style="flex-grow: 1;" />
+                                <ui:VisualElement name="LevelStatsContainer">
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Level" name="LevelTitle" class="SubHeader" />
+                                        <ui:Label text="LevelStat" name="LevelValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="level" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="HealthStatsContainer">
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Max Health" name="RegenTitle" class="SubHeader" />
+                                        <ui:Label text="MaxHealthStat" name="HealthMaxStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="healthMax" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
+                                        <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="healthRegenRate" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Defence" name="DefenceTitle" class="SubHeader" />
+                                        <ui:Label text="DefenceStat" name="DefenceStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="defence" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="StaminaStatsContainer">
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Max Stamina" name="RegenTitle" class="SubHeader" />
+                                        <ui:Label text="MaxStaminaStat" name="StaminaMaxStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="staminaMax" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Regen rate" name="RegenTitle" class="SubHeader" />
+                                        <ui:Label text="RegenRateStat" name="RegenRateStatValue" class="ValueText" style="align-self: flex-start; align-items: stretch; justify-content: flex-start; align-content: auto; flex-grow: 0;">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="staminaRegenRate" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="MovementContainer">
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Movement speed" name="MovementSpeedTitle" class="SubHeader" />
+                                        <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="movementSpeed" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="AttackStatsContainer">
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Attack Damage" name="AttackDamageTitle" class="SubHeader" />
+                                        <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Attack Extra Damage" name="AttackExtraDamageTitle" class="SubHeader" />
+                                        <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackExtraDamage" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Attack Speed" name="AttackSpeedTitle" class="SubHeader" />
+                                        <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackSpeed" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="HorizContainer" style="align-items: auto; align-self: stretch; justify-content: space-between; flex-direction: row;">
+                                        <ui:Label text="Attack Crit Chance" name="AttackSpeedTitle" class="SubHeader" />
+                                        <ui:Label text="Value" name="MovementSpeedStatValue" class="ValueText">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="attackCriticalHitChance" binding-mode="ToTarget" />
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="RightSideContainer" style="justify-content: space-between; margin-top: 24px; display: flex; visibility: visible; align-self: stretch; width: 25%; align-content: flex-start; align-items: stretch;">
+                        <ui:VisualElement name="AltHeadlineContainer" style="flex-grow: 1;">
+                            <ui:Label text="Other story headline Other story headline" name="AltHeadline" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); -unity-font-style: bold; font-size: 32px; top: -18px; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; left: -20px; white-space: normal;" />
+                            <ui:Label text="Hello this is sample text. This sample text is used to sample the text, which I am sampling as I text. Sample sounds like simple, which this text is as well. It&apos;s  a simple sample text, simply sampled in this text box, this simple sample text box. The box itself isn&apos;t sample text though, it simply contains the simple sample text. The simple sample text box contains the simple sample text." name="AltBody" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular%20SDF.asset?fileID=11400000&amp;guid=dba6ddb95f9f1c240be193255ee4362d&amp;type=2#LiberationSerif-Regular SDF&quot;); -unity-font-style: normal; font-size: 22px; top: -30px; overflow: hidden; white-space: normal; bottom: 0; flex-shrink: 1; -unity-text-align: upper-left; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding-top: 6px; padding-right: 0; padding-bottom: 0; padding-left: 0;" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="ButtonContainer" style="flex-grow: 0; align-self: stretch; align-content: stretch; height: 30%; justify-content: flex-end;">
+                            <ui:Button text="New run" name="NewRunButton" style="display: none;" />
+                            <ui:Button text="Back to Menu" name="BackToMenuButton" style="display: none;" />
+                            <ui:Button text="Continue" name="ContinueButton" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="WinScreen" class="HiddenScreen" style="flex-grow: 1; align-self: stretch; align-items: stretch; justify-content: center; align-content: center; position: absolute; bottom: 0; right: 0; left: 0; top: 0;">
-        <ui:VisualElement style="flex-grow: 1; align-self: stretch; align-items: center; justify-content: center; align-content: center; height: 20%; position: absolute; right: 0; left: 0;">
-            <ui:Label text="End of demo!" name="Message" style="align-self: center; align-items: center; -unity-font-style: bold; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 64px; color: rgb(36, 82, 34);" />
-            <ui:Button text="Back to Menu" name="BackToMenuButton" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-image: url(&quot;project://database/Assets/Textures/UI/Shared/texture_UI_Shared_Pencil_Border.png?fileID=2800000&amp;guid=a6d9cb3961015954c81d962582ad8a14&amp;type=3#texture_UI_Shared_Pencil_Border&quot;); background-color: rgba(149, 149, 149, 0); -unity-slice-type: tiled; -unity-slice-left: 37; -unity-slice-top: 37; -unity-slice-right: 37; -unity-slice-bottom: 37; -unity-slice-scale: 0.25px; -unity-background-image-tint-color: rgb(0, 0, 0); -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 20px; -unity-font-style: bold;" />
+    <ui:VisualElement name="VictoryComicPanelContainer" data-source-type="ScoreData, Assembly-CSharp" class="ComicContainerHidden" style="flex-grow: 0; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Liberation/LiberationSerif-Regular.ttf?fileID=12800000&amp;guid=8b381c12c18f9014f97ae58ce204abb9&amp;type=3#LiberationSerif-Regular&quot;); flex-shrink: 0; background-color: rgb(224, 100, 100); overflow: hidden;">
+        <ui:VisualElement name="VictoryComicImage" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/Comic%20Cutscenes/Final/Forest_Panel_1.png?fileID=2800000&amp;guid=e1e8cc7dc4d490c43a323b7a52870708&amp;type=3#Forest_Panel_1&quot;); -unity-background-scale-mode: scale-to-fit; position: absolute; top: 0; left: 0; right: 0; bottom: 0;" />
+        <ui:VisualElement name="ComicContinueButton" picking-mode="Ignore" class="ComicContinueButtonHidden" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/Textures/UI/LoadingScreen/Texture_UI_LoadingScreen_ContinueButton.png?fileID=2800000&amp;guid=ed0b2d70f1386e54e84c32880289f277&amp;type=3#Texture_UI_LoadingScreen_ContinueButton&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: bottom 0; background-position-x: right 0; position: absolute; top: 0; right: -1px; left: 80%; bottom: -1px; background-size: contain; -unity-background-image-tint-color: rgb(139, 185, 157); justify-content: flex-end; align-self: auto; align-content: stretch; align-items: flex-start;">
+            <ui:Instance template="KeyBindIcon" name="InteractionKeybind" picking-mode="Ignore" style="align-items: stretch; position: absolute; height: 82px; width: 84px; right: 4%; bottom: 0%; top: 90%; left: 71%; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 14px;" />
+            <ui:Label text="Continue" name="ContinueText" picking-mode="Ignore" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular%20SDF.asset?fileID=11400000&amp;guid=4d9634793a45f5a4baeffe087d9ff2d5&amp;type=2#Goosette-Regular SDF&quot;); font-size: 47px; color: rgb(201, 198, 186); -unity-font-style: bold; align-self: stretch; align-items: stretch; margin-right: 0; -unity-text-align: middle-left; position: absolute; padding-left: 34px; padding-right: 76px; white-space: normal; right: 0; bottom: 0; height: 119px; width: 350px;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

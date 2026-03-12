@@ -108,7 +108,7 @@ public class EnemyObject : HonkObject
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+            cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
         }
         if (this.TryGetComponent<Animator>(out myAnimator))
         {
@@ -143,9 +143,6 @@ public class EnemyObject : HonkObject
         {
             script.Init(damage, textColor);
         }
-
-        //test event, leaving in as example.
-        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);

@@ -103,12 +103,21 @@
 // +added ReceiveXP to handle player level and xp
 // +added call to reset progression when the player dies
 //
-// Ver 0.1.16: 12/02/2026: Daniel Azevedo
-// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
-
-//
 // Ver 0.1.16: 08/02/2026: Felix Turgeon
 // +changed inventory slot amount from 8 to 9
+//
+// Ver 0.1.17: 11/02/2026: Felix Turgeon
+// +added call to scorekeeper death function
+//
+// Ver 0.1.18: 12/02/2026: Daniel Azevedo
+// +added hasBeenInstantiated bool that gets set to true at the end of playerObjects Init for anything that needs to be set only once
+//
+// Ver 0.1.19: 22/02/2026: Felix Turgeon
+// +Added call to play death effect when the player is defeated
+//
+// Ver 0.1.20: 11/03/2026: Felix Turgeon
+// + minor changes to how task list is initialized
+
 using UnityEngine;
 using System;
 using SavingInterfaces;
@@ -121,7 +130,6 @@ public class PlayerInstance : HonkInstance, ISavable
     ///                 Player Runtime Data             ///
     public PlayerInventory playerInventory;
     public PlayerClass playerClass;
-    public PlayerClassDefinition classScript;
     public TaskList taskList;
 
     ///         Player Additional Health Data           ///
@@ -148,7 +156,7 @@ public class PlayerInstance : HonkInstance, ISavable
         shouldRespawn = true;
         InitInventory();
         ApplyDifficultyModifiers();
-        InitTaskList();
+        //InitTaskList();
     }
 
     //Initialize the inventory
@@ -176,8 +184,10 @@ public class PlayerInstance : HonkInstance, ISavable
 
     public void InitTaskList()
     {
-        taskList = new TaskList();
+        taskList = honkObject.gameObject.GetComponent<TaskList>();
         taskList.Init();
+        taskList.AssignListeners();
+
     }
 
     //Override the Die method in base class
@@ -191,7 +201,9 @@ public class PlayerInstance : HonkInstance, ISavable
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
             ResultScreen?.ShowDeathScreen();
+            GameManager.Instance.StartDeathEffect();
             ProgressionManager.Instance.ResetProgression();
+
         }
     }
 
@@ -207,6 +219,7 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         else
             Debug.Log("Player hit Effect was null");
+
     }
     private void ApplyDifficultyModifiers()
     {

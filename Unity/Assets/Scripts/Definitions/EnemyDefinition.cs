@@ -29,4 +29,6 @@ public class EnemyDefinition : HonkDefinition
 {
     public List<WeaponDefinition> attacks;
     public EnemyDropTable dropTable;
+    //For tutorial
+    public Transform StaticSpawnLocation;
 }
