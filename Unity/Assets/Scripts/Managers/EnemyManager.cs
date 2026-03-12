@@ -61,6 +61,9 @@
 //
 // Ver 0.19: 11/03/2026: Felix Turgeon
 // + Added final boss level type support
+//
+// Ver. 0.1.1: 12/03/2026: Samuel Hogan
+// + Added Intantiation of RabbitGroups and call to add rabbits to rabbit group when created
 
 
 using NUnit.Framework;
@@ -94,6 +97,8 @@ struct EnemyVariantData
 public class EnemyManager : MonoBehaviour
 {
     public static EnemyManager Instance { get; private set; }
+
+    public GameObject rabbitGroupPrefab;
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
@@ -259,6 +264,8 @@ public class EnemyManager : MonoBehaviour
             {
                 if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
                 {
+                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, transform);
+
                     for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
                     {
                         for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
@@ -274,8 +281,19 @@ public class EnemyManager : MonoBehaviour
                                 enemies.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+
+                                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<IAmARabbit>() != null) // checks if the enemy is a rabbit
+                                {
+                                    // add it to the appropriate rabbit group
+                                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                                }
                             }
                         }
+                    }
+                    // destroy empty rabbit groups
+                    if (newRabbitGroup.GetComponent<RabbitGroup>().isEmpty())
+                    {
+                        Destroy(newRabbitGroup);
                     }
                 }
             }
@@ -333,10 +351,13 @@ public class EnemyManager : MonoBehaviour
             {
                 if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
                 {
+                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, transform);
+
                     for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
                     {
                         for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
                         {
+                            
                             int temp = Random.Range(0, 100);
 
                             if (temp <= enemyData.enemiesToSpawn[j].probability
@@ -350,8 +371,20 @@ public class EnemyManager : MonoBehaviour
                                 enemiesSpawned.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+
+                                if(tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<IAmARabbit>() != null) // checks if the enemy is a rabbit
+                                {
+                                    // add it to the appropriate rabbit group
+                                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                                }
+
                             }
                         }
+                    }
+                    // destroy empty rabbit groups
+                    if(newRabbitGroup.GetComponent<RabbitGroup>().isEmpty())
+                    {
+                        Destroy(newRabbitGroup);
                     }
                 }
             }
