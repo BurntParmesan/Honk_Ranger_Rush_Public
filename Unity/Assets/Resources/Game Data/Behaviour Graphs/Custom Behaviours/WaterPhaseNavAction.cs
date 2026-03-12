@@ -12,10 +12,12 @@ public partial class WaterPhaseNavAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<Transform> DivePosition;
+    [SerializeReference] public BlackboardVariable<bool> animationLock;
     private NavMeshAgent navAgent;
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+       
         return Status.Running;
     }
 
@@ -28,7 +30,7 @@ public partial class WaterPhaseNavAction : Action
         }
         navAgent.speed = 3;
         navAgent.destination = DivePosition.Value.transform.position;
-
+        animationLock.Value = true;
         return Status.Success;
     }
 

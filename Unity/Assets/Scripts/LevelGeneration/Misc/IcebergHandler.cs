@@ -230,6 +230,7 @@ public class IcebergHandler : MonoBehaviour
                 iceberg.GetComponent<HonkSplineAnim>().Play();
         }
         triggerPhaseChange = false;
+        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("SpitLocationList", waterPhasePOS);
     }
     //killbox in the water near the platform
     private void OnTriggerEnter(Collider other)
