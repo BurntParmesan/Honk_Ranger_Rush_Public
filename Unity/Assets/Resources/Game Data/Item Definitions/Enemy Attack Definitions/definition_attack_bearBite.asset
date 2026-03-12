@@ -36,6 +36,9 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: Bites
   isStackable: 0
@@ -50,7 +53,7 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}

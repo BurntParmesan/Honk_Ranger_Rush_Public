@@ -1,5 +1,6 @@
 using InstanceTools;
 using ItemsGeneric;
+using StatList;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -145,29 +146,33 @@ using Button = UnityEngine.UIElements.Button;
 // Ver 0.34: 29/11/2025: Felix Turgeon
 // + Moved accessibility settings to game settings
 //
+// Ver 0.35: 4/12/2025: Felix Turgeon
+// + Added buffs to buffs page
+
 // Ver. 1.1.2: 19/01/2026: Aimee Shields
-// + Added basic support for a Tasks menu page, including show/hide tasks page functions// Ver. 1.1.3: 26/01/2026: Samuel Hogan
+// + Added basic support for a Tasks menu page, including show/hide tasks page functions
+//
+// Ver. 1.1.3: 26/01/2026: Samuel Hogan
 // + Added Unequip item call to Toss item in case it is equipped
 // + Changed BuildAbilitySlots() from private to public
 //
 //Ver.  1.1.4  27/01/2026: Felix Turgeon
 // + Replaced calls to player object with player input manager
 //
-//Ver.  1.1.4  08/02/2026: Felix Turgeon
+//Ver.  1.1.5  08/02/2026: Felix Turgeon
 // + Updated ui to display weapon info, and setup for ability swap keybind
 //
-//Ver.  1.1.5  09/02/2026: Felix Turgeon
+//Ver.  1.1.6  09/02/2026: Felix Turgeon
 // + Updated bindings for inventory page
 //
-//Ver.  1.1.6  07/02/2026: Filipe Botelho
+//Ver.  1.1.7  07/02/2026: Filipe Botelho
 // + added reward screen and logic
 //
-// Ver 1.1.7: 12/02/2026: Felix Turgeon
+// Ver 1.1.8: 12/02/2026: Felix Turgeon
 // + Updated names of bindings for keybinds and new status bar
 //
-// Ver 1.1.8: 16/02/2026: Felix Turgeon
+// Ver 1.1.9: 16/02/2026: Felix Turgeon
 // + several changes to accomodate new UI elements
-
 //Ver.  1.1.5  15/02/2026: Filipe Botelho
 // + added weapon compactor and recycle bin logic
 
@@ -257,6 +262,9 @@ public class GameUIController : MonoBehaviour
     //Recycling Bin
     public VisualElement RecyclingBinContainer;
     public bool IsRecyclingBinOpen;
+
+    //stats page Configuration
+    public VisualTreeAsset BuffEntryUXML;
 
     //keybind fields
     private VisualElement SlotAKeybind;
@@ -884,6 +892,7 @@ public class GameUIController : MonoBehaviour
         }).ExecuteLater(delayTime / 2);
 
         ActivePage = SideMenuPages.Status;
+        BuildBuffsList();
     }
     public void HideStatusPage()
     {
@@ -1542,6 +1551,43 @@ public class GameUIController : MonoBehaviour
 
             }).ExecuteLater(1500);
 
+        }
+    }
+
+    void BuildBuffsList()
+    {
+        StatusPageRight.Q("BuffsList").Clear();
+        //so stat buffs is a list of statbuffs structs,
+        //that struct contains a dictionary that holds each type and value that this buff changes
+        //with this current implementation, we don't actually know what these buffs are from.
+        //for now, they'll be aggregated by their values, and presented as a summarry,
+        //but later on I'd like to make this menu closer to a risk of rain style thing
+        //where it's a list of icons w/ names and then a list of what they do
+        //-FT
+
+        Dictionary<EStats, int> aggregatedBuffs = new();
+
+        foreach(StatBuffs sb in GameManager.Instance.PlayerInstance.statBuffs)
+        {
+            foreach(var buffKvp in sb.buffList)
+            {
+                if (aggregatedBuffs.ContainsKey(buffKvp.Key))
+                {
+                    aggregatedBuffs[buffKvp.Key] += buffKvp.Value;
+                }
+                else
+                {
+                    aggregatedBuffs.Add(buffKvp.Key,buffKvp.Value);
+                }
+            }
+        }
+        foreach(var buffKvp in aggregatedBuffs)
+        {
+            var buffElement = BuffEntryUXML.Instantiate();
+            (buffElement.Q("BuffName") as Label).text = buffKvp.Key.ToString();
+            (buffElement.Q("BuffAmount") as Label).text = buffKvp.Value.ToString();
+
+            StatusPageRight.Q("BuffsList").Add(buffElement);
         }
     }
 }

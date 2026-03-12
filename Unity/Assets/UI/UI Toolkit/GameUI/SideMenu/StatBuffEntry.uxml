@@ -1,0 +1,9 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="ScaleContainer" data-source-type="StatList.StatBuffs, Assembly-CSharp" style="flex-grow: 1; width: 100%; height: 10%; flex-direction: row; align-self: center; align-items: stretch; align-content: stretch;">
+        <ui:VisualElement name="ScaleContainer" data-source-type="StatList.StatBuffs, Assembly-CSharp" style="flex-grow: 0; width: 100%; height: 10%; flex-direction: row; align-self: stretch; align-items: stretch;">
+            <ui:Label text="BUFF NAME" name="BuffName" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: bold; font-size: 26px; color: rgb(80, 74, 58); width: 50%; -unity-text-align: middle-left;" />
+            <ui:Label text="+" name="plus" style="-unity-font-definition: url(&quot;project://database/Assets/UI/TextMesh%20Pro/Fonts/LiberationSans.ttf?fileID=12800000&amp;guid=e3265ab4bf004d28a9537516768c1c75&amp;type=3#LiberationSans&quot;); -unity-font-style: bold; font-size: 26px; color: rgb(80, 74, 58); -unity-text-align: upper-left;" />
+        </ui:VisualElement>
+        <ui:Label text="BuffAmount" name="BuffAmount" style="-unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); -unity-font-style: normal; font-size: 20px; height: 10%; -unity-text-align: middle-left;" />
+    </ui:VisualElement>
+</ui:UXML>
