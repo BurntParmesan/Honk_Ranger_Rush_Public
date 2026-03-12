@@ -78,6 +78,11 @@
 //
 // Ver 1.1.4: 15/02/2026: Filipe Botelho
 // + added extra Constructor for other objects to have an inventory that are not a HonkIsntance
+//
+// Ver. 1.1.5: 11/03/2026: Samuel Hogan
+// + Added isStartItem bool arg and check to EquipItem() to only regenerate DamageData if the item is
+//      being created in the inventory slot, this should only occur for enemy weapons and the player's
+//      starting weapon.
 
 
 //A class which contains a single inventory item
@@ -196,7 +201,7 @@ public class InventorySlot
         }
     }
 
-    public void EquipItem(Hand myHand)
+    public void EquipItem(Hand myHand, bool isStartItem = false)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
@@ -228,7 +233,10 @@ public class InventorySlot
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
                 
-                equippedWeapon.RegenerateDamageData();
+                if(isStartItem)
+                {
+                    equippedWeapon.RegenerateDamageData();
+                }
             }
         }
     }
