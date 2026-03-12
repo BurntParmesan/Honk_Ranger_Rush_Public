@@ -11,6 +11,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver 0.2: 06/02/2026: Felix Turgeon
 // + Removed usings for build
+//
+// Ver 0.3: 11/03/2026: Felix Turgeon
+// + added check to ensure billboard exists before modifying it
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "BossDefeatedtAction", story: "Enable Exit Level Obj", category: "Action/Combat", id: "35ae17f6b9e2dcd2662af58d47ad747b")]
 public partial class BossDefeatedtAction : Action
@@ -25,12 +28,14 @@ public partial class BossDefeatedtAction : Action
     {
         //room exit
         GameObject exitBillboard = GameObject.FindGameObjectWithTag("ExitLevelObj");
-        for (int i = 0; i < exitBillboard.transform.childCount; i++)
+        if (exitBillboard != null)
         {
-            exitBillboard.transform.GetChild(i).gameObject.SetActive(true);
+            for (int i = 0; i < exitBillboard.transform.childCount; i++)
+            {
+                exitBillboard.transform.GetChild(i).gameObject.SetActive(true);
+            }
+            exitBillboard.GetComponent<BoxCollider>().enabled = true;
         }
-        exitBillboard.GetComponent<BoxCollider>().enabled = true;
-        
         return Status.Success;
     }
 

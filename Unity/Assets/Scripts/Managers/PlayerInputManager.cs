@@ -11,7 +11,8 @@
 // Ver. 0.1.3: 08/02/2026: Samuel Hogan
 // + Added safety checks to make sure the player object exists before inputs are called
 //
-
+// Ver 1.1.4: 11/02/2026: Felix Turgeon
+// +added test call for scoreboard manager
 // Ver 0.1.4: 12/02/2026: Daniel Azevedo
 // - Removed Slot B
 // + Added shield
@@ -180,6 +181,11 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnSlotA(context);
+
+            if (context.performed)
+            {
+                ScorekeeperManager.Instance.AddToScoreHandler("timesPressedAttackButton", 1);
+            }
         }
     }
 

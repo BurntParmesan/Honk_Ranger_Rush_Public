@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using NUnit.Framework.Constraints;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -17,8 +19,14 @@ using UnityEngine.Events;
 // Ver 0.03: 02/27/2025: Daniel Azevedo
 // + Added tutorial support
 
+//
+// Ver. 0.04: 22/02/2026: Felix Turgeon
+// + updated event signature
+// 
+// Ver. 0.05: 25/02/2026: Felix Turgeon
+// + Added Elite room task, and moved onTaskComplete to be at the task level
 
-public class TaskList : MonoBehaviour
+public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,
@@ -28,39 +36,23 @@ public class TaskList : MonoBehaviour
     TaskItem taskTwo;
     TaskItem taskThree;
 
-    //Event
-    UnityEvent onTaskComplete;
-
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
     public TaskItem TaskTwo     { get { return taskTwo;     } }
     public TaskItem TaskThree   { get { return taskThree;   } }
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     public void AssignListeners()
     {
         GameManager gameManager = GameManager.Instance;
         gameManager.HonkEventManager.enemyKilledEvent.AddListener(OnEnemyKilled);
-        onTaskComplete.AddListener(TaskComplete);
     }
     public void Init()
     {
         taskOne = new TaskItem();
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
-        onTaskComplete = new UnityEvent();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     
@@ -145,12 +137,23 @@ public class TaskList : MonoBehaviour
     {
         // TODO: time trial logic
     }
-
-    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+    public void GenerateEliteRoomTask(TaskItem task,List<GameObject> enemiesToKill)
     {
-        if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
-        if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
-        if (TaskThree.Target == name && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
+        task.AssignType(TaskType.KillQuota);
+        task.anyTarget = true;
+        task.AssignTarget("All enemies");
+        int targetQuota = enemiesToKill.Count;
+
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
+        task.SetProgressString();
+    }
+
+ public void OnEnemyKilled(HonkEventType type, string name, HonkEntity ent, object value)
+    {
+        if ((TaskOne.Target == name || TaskOne.anyTarget) && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
+        if ((TaskTwo.Target == name || TaskTwo.anyTarget) && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
+        if ((TaskThree.Target == name || TaskThree.anyTarget) && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
     }
 
     void TaskComplete()
