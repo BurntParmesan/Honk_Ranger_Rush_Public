@@ -249,6 +249,7 @@ GameObject:
   - component: {fileID: 1996771752234359271}
   - component: {fileID: 4811997973342822633}
   - component: {fileID: -261427085317999597}
+  - component: {fileID: 4611503071805260386}
   m_Layer: 13
   m_Name: prefab_enemy_gooseWarrior_forest
   m_TagString: Enemy
@@ -273,6 +274,7 @@ Transform:
   - {fileID: 6240297342356481932}
   - {fileID: 3402928331177719717}
   - {fileID: 1080215363299769878}
+  - {fileID: 3743474112522378812}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4834168610166522331
@@ -554,3 +556,83 @@ MonoBehaviour:
   m_ObjectForwardAxis: 2
   m_ObjectUpAxis: 1
   m_StartOffset: 0
+--- !u!114 &4611503071805260386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6192783543276460777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7499a95052798254ea6569257880f855, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  effectObject: {fileID: 5183026301915442477}
+--- !u!1001 &6659351018380630342
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3397011612366368822}
+    m_Modifications:
+    - target: {fileID: 1983565714847151211, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_Name
+      value: EffectHitbox
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+--- !u!4 &3743474112522378812 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8041662744945149818, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+  m_PrefabInstance: {fileID: 6659351018380630342}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5183026301915442477 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1983565714847151211, guid: dd948d781c1ed19458c684b8385b7059, type: 3}
+  m_PrefabInstance: {fileID: 6659351018380630342}
+  m_PrefabAsset: {fileID: 0}

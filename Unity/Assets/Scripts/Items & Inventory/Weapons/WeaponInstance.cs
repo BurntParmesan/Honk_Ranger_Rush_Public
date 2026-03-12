@@ -123,6 +123,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.1.3: 09/03/2026: Samuel Hogan
 // + Changed OnDirectAttack() function's for each loop when checking attack hits to use "continue;" instead of "break;"
+//
+// Ver. 0.1.1: 10/03/2026: Samuel Hogan
+// + Added call to display visual effect of hitbox in OnDirectAttack()
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -298,6 +301,7 @@ public class WeaponInstance : ItemInstance
         }
     }
 
+
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
     {
@@ -438,6 +442,13 @@ public class WeaponInstance : ItemInstance
         {
             DrawAttackDebug(attackPoint, myDefinition.weaponRange, hitObject);
             (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, weaponHolder.honkObject.transform.rotation);
+        }
+
+        HitboxEffectController hitboxEffect = weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+        if(hitboxEffect != null)
+        {
+            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
         }
 
         if (hitObject == null)
