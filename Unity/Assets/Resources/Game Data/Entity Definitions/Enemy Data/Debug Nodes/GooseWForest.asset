@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01430f3a6bc44614480eb506133fd99e, type: 3}
+  m_Name: GooseWForest
+  m_EditorClassIdentifier: 
+  hasElite: 0
+  hasBoss: 0
+  enemyMinCoveragePercentage: 50
+  enemyMaxCoveragePercentage: 100
+  enemiesToSpawn:
+  - definition: {fileID: 11400000, guid: d116c586966e3a14b8ccc1373dfe4851, type: 2}
+    maxPopulation: 1
+    probability: 100
+    dangerValue: 1
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0

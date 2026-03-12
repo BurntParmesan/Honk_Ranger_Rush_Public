@@ -10,20 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: def_goose_base
+  m_Name: def_gooseDrone
   m_EditorClassIdentifier: 
   ID: eab0965cda83a9146bb4559e46a52c57
   entityName: Goose
   icon: {fileID: 0}
-  prefab: {fileID: 8620499214817670538, guid: 20a84db482c93514f842790127c5c8dd, type: 3}
+  prefab: {fileID: 543706348314093877, guid: fdb27435e994dbc4290b3732bbd6fc19, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 1
+    _healthMax: 1
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -36,7 +36,11 @@ MonoBehaviour:
     _staggerResistanceMax: 100
     _staggerImmunityTimeMax: 5
     _canStagger: 1
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
-  dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  - {fileID: 0}
+  dropTable: {fileID: 0}
+  StaticSpawnLocation: {fileID: 0}

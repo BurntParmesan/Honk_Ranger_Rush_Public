@@ -59,6 +59,9 @@
 // Ver 0.18: 05/02/26: Filipe Botelho
 // + added AdjustEnemyLevel, Progression Manager levels up enemies
 
+// Ver 0.19: 11/03/26: Thomas Rozoon
+// + Added DebugEnemyData for testing specific enemy
+// + Added SpawnEnemy method for spawning one specfic enemy
 
 
 using NUnit.Framework;
@@ -89,6 +92,14 @@ struct EnemyVariantData
     [SerializeField] public EnemyData enemyData;
 }
 
+[System.Serializable]
+struct DebugEnemyData
+{
+    [SerializeField] public bool isActive;
+    [SerializeField] public int index;
+    [SerializeField] public List<EnemyData> enemyDatas;
+}
+
 public class EnemyManager : MonoBehaviour
 {
     public static EnemyManager Instance { get; private set; }
@@ -97,9 +108,12 @@ public class EnemyManager : MonoBehaviour
     public List<GameObject> Enemies { get { return enemies; } }
 
     EnemyData enemyData;
-
+    
     [SerializeField]
     List<EnemySpawningTemplates> templates;
+
+    [SerializeField]
+    DebugEnemyData debugEnemyData;
 
     private Level level = null;
 
@@ -124,6 +138,14 @@ public class EnemyManager : MonoBehaviour
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {
         List<EnemyData> temp = new List<EnemyData>();
+
+        if(nodeType == ENodeType.NormalCombat)
+        {
+            if (debugEnemyData.isActive)
+            {
+                return debugEnemyData.enemyDatas[debugEnemyData.index];
+            }
+        }
 
         foreach (var template in templates)
         {
@@ -349,5 +371,12 @@ public class EnemyManager : MonoBehaviour
                 ProgressionManager.Instance.LevelUpEnemy(enemyObj.honkEntity);
             }
         }
+    }
+
+    public void SpawnEnemy(EnemyDefinition definition, Vector3 position)
+    {
+        GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
+        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
+        enemies.Add(tempGO);
     }
 }
