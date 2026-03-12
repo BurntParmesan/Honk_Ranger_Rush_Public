@@ -440,6 +440,7 @@ GameObject:
   - component: {fileID: 2307400205440094289}
   - component: {fileID: 8103724373332472580}
   - component: {fileID: 8051133014528157594}
+  - component: {fileID: 5841488335244933465}
   m_Layer: 12
   m_Name: prefab_entities_player
   m_TagString: Player
@@ -479,6 +480,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   CapsuleCollider: {fileID: 0}
   movementVariables:
     GroundMoveAccel: 10
@@ -488,6 +490,7 @@ MonoBehaviour:
     GroundResOverlap: 0.05
     GroundCheckStartOffsetY: 0.5
     MinAllowedSurfaceAngle: 45
+  classScript: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
   shield: {fileID: 2563819634967197805}
   startingWeapon: {fileID: 11400000, guid: 394e1fc4ca2b79c408405c522ac01c12, type: 2}
   playerHand: {fileID: 0}
@@ -807,6 +810,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5841488335244933465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5210014877443932760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b196e0c54a85904418f64ba737772f02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0
@@ -908,8 +923,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   myPlayer: {fileID: 0}
-  activeObject: {fileID: 0}
-  exitObject: {fileID: 0}
   objectDetectedMaterial: {fileID: 2100000, guid: e953ca18212d1b74db2c016447a97b30, type: 2}
   objectAbsentMaterial: {fileID: 2100000, guid: e562a6dd65018594ab96f6ba8afb2140, type: 2}
 --- !u!65 &9193057384097542843

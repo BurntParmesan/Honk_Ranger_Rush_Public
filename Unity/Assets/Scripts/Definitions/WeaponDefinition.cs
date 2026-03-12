@@ -89,6 +89,7 @@ public class WeaponDefinition : ItemDefinition
     public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0� being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
 
+    [Header("Attack Stagger Configuration")]
     public int attackStagger = 0;                               //The amount of stagger this attack does on hit
     public float attackStaggerDuration = 0;                     //The duration stagger lasts if triggered by this weapon
     [Header("Flags")]

@@ -38,12 +38,25 @@
 // Ver 1.0.1: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
 
+// Ver. 1.0.2: 20/02/2025: Thomas Rozon
+// + Added check to prevent enemies from hitting themself.
+//
+// Ver. 1.0.3: 22/02/2025: Felix Turgeon
+// +Updated enemy killed event signature
+//
+// Ver 1.0.4: 02/03/2026: Thomas Rozon
+// + Removed redundant check for EnemyMeshRenderer
+
+
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Behavior;
 
 public class EnemyInstance : HonkInstance
 {
@@ -81,32 +94,33 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
+        if (newAttack.attackOrigin.honkObject == this.honkObject)
+            return;
 
-        if (honkObject.cleansedVariant.GetComponent<MeshRenderer>().enabled == false)
+        honkObject.GetComponentInChildren<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+
+        base.ReceiveAttack(newAttack);
+        // spawn in the damage numbers
+        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
+        if (honkObject.honkEntity.entityStats.lastHitWasCrit)
         {
-            base.ReceiveAttack(newAttack);
-            // spawn in the damage numbers
-            float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
-            if (honkObject.honkEntity.entityStats.lastHitWasCrit)
+            damage *= 3;
+        }
+        damage *= newAttack.attackDamage;
+        honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
+        if (hitEffect != null)
+        {
+
+            if (myDefinition.entityName.Contains("Bear"))
             {
-                damage *= 3;
+                //The bear particle effect needs to be scaled a bit higher
+                hitEffect.SetFloat("BearScale", 0.4f);
+                hitEffect.SetFloat("BearHeight", 1.0f);
             }
-            damage *= newAttack.attackDamage;
-            honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
-            if (hitEffect != null)
+
+            if (GetHealth() > 0)
             {
-
-                if (myDefinition.entityName.Contains("Bear"))
-                {
-                    //The bear particle effect needs to be scaled a bit higher
-                    hitEffect.SetFloat("BearScale", 0.4f);
-                    hitEffect.SetFloat("BearHeight", 1.0f);
-                }
-
-                if (GetHealth() > 0)
-                {
-                    hitEffect.SendEvent("OnPlay");
-                }
+                hitEffect.SendEvent("OnPlay");
             }
         }
     }
@@ -114,7 +128,7 @@ public class EnemyInstance : HonkInstance
     public override void Die()
     {
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this, this);
         base.Die();
         if (honkObject)
         {

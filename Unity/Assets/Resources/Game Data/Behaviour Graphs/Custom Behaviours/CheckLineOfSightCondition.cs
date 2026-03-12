@@ -5,6 +5,10 @@ using UnityEngine;
 //
 // Ver 0.1: 06/02/2026: Felix Turgeon
 // + Removed usings for build
+//
+// Ver 0.2: 02/03/2026: Thomas Rozon
+// + Changed Renderer to SkinnedMeshRenderer
+
 [Serializable, Unity.Properties.GeneratePropertyBag]
 [Condition(name: "CheckLineOfSight", story: "[Agent] can see the [Player]", category: "Conditions", id: "d84a751dc23176a7aa7df72d901257d1")]
 public partial class CheckLineOfSightCondition : Condition
@@ -15,7 +19,7 @@ public partial class CheckLineOfSightCondition : Condition
     public override bool IsTrue()
     {
         Vector3 playerPosition = Player.Value.gameObject.GetComponentInChildren<Renderer>().bounds.center;
-        Vector3 agentPosition = Agent.Value.gameObject.GetComponentInChildren<Renderer>().bounds.center;
+        Vector3 agentPosition = Agent.Value.gameObject.GetComponentInChildren<SkinnedMeshRenderer>().bounds.center;
         RaycastHit[] hitInfos = Physics.RaycastAll(agentPosition, (playerPosition - agentPosition).normalized, Vector3.Distance(playerPosition, agentPosition));
 
         bool sightIsClear = true;

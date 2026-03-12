@@ -80,7 +80,8 @@ using Random = UnityEngine.Random;
 // + Noticably cut down on level load times
 // - Removed previous attempt to use multithreading to speed up terrain generation, determined to be unfeasable
 //
-//
+// Ver 0.1.5: 11/03/2026: Felix Turgeon
+// + Added final boss level type support
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -329,7 +330,6 @@ public class TerrainGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-            case ENodeType.EliteCombat:
             case ENodeType.TimeTrial:
             case ENodeType.Puzzle:
             case ENodeType.Goosed:
@@ -344,6 +344,12 @@ public class TerrainGenerator : MonoBehaviour
                 GenerateSkybox();
                 break;
             case ENodeType.Boss:
+                LoadTerrain();
+                LoadTerrainTextures();
+                GenerateSkybox();
+                break;
+            case ENodeType.EliteCombat:
+            case ENodeType.FinalBoss:
                 LoadTerrain();
                 LoadTerrainTextures();
                 GenerateSkybox();

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Rendering;
 
 // File Created: 16/01/2026
@@ -10,7 +11,9 @@ using UnityEngine.Rendering;
 // +Created TaskType and TaskDifficulty enumerators
 // +Set up basic properties and functions (ie. setters/getters)
 // +Tasks generate their own UI text based on given properties
-
+// 
+// Ver. 0.02: 25/02/2026: Felix Turgeon
+// + Added event for when task is completed, an support for any target instead of one specific enemy type
 //Refers to the type of task the player has to execute
 public enum TaskType
 {
@@ -27,8 +30,7 @@ public enum TaskDifficulty
     Hard
 }
 
-public class TaskItem : MonoBehaviour
-{
+public class TaskItem {
     // Task Components
     private float goalTracker;                 // Tracks the task's ongoing progress towards completion
     private float goalQuota;                   // Refers to the target number the goal tracker needs to meet    
@@ -38,7 +40,8 @@ public class TaskItem : MonoBehaviour
     private string taskText;                 // Text that displays in the UI
     private float taskTimer;
     private TaskList taskList;
-
+    public bool anyTarget;
+    public UnityEvent onTaskComplete;
     private bool isComplete;
     private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
 
@@ -46,7 +49,6 @@ public class TaskItem : MonoBehaviour
     // string converts for ui usage
     public string taskProgressString;
     public string taskTitle;
-
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
     public void AssignQuota(float quota)                    {   goalQuota = quota;              }
@@ -65,16 +67,9 @@ public class TaskItem : MonoBehaviour
     public bool TaskComplete            { get   { return isComplete;            } }
     public bool IsLocked                { get   { return isLocked;              } }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public TaskItem()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        onTaskComplete = new UnityEvent();
     }
     public void Init()
     {
@@ -96,6 +91,7 @@ public class TaskItem : MonoBehaviour
         isComplete = false;
         isLocked = false;
         taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
+        taskList = GameManager.Instance.PlayerInstance.taskList;
     }
 
     public void SetTitle()
@@ -170,6 +166,7 @@ public class TaskItem : MonoBehaviour
             //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
         }
         // TODO: trigger rewards
+        onTaskComplete.Invoke();
     }
 
     public string GenerateTaskText()

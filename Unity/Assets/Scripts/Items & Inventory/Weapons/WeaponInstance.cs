@@ -138,6 +138,7 @@ public class WeaponInstance : ItemInstance
     float cooldownTimer;
 
     EWeaponState weaponState;
+    public EWeaponState WeaponState() { return weaponState; }
     GameObject weaponTarget;
 
     public Hand myHand = null;
@@ -410,6 +411,11 @@ public class WeaponInstance : ItemInstance
     public EWeaponState GetState()
     {
         return weaponState;
+    }
+
+    public void DontUseThis()
+    {
+        OnFireProjectile();
     }
     
     /* Instantiates a projectile
