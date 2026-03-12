@@ -170,14 +170,23 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 1.1.8: 12/02/2026: Felix Turgeon
 // + Updated names of bindings for keybinds and new status bar
-//
+
 // Ver 1.1.9: 16/02/2026: Felix Turgeon
 // + several changes to accomodate new UI elements
-//Ver.  1.1.5  15/02/2026: Filipe Botelho
+
+//  Ver.  1.1.5  15/02/2026: Filipe Botelho
 // + added weapon compactor and recycle bin logic
 
-//Ver.  1.1.6  11/03/2026: Daniel Azevedo
+//  Ver.  1.1.6  11/03/2026: Daniel Azevedo
 // + added logic for ability upgrades
+
+// Ver. 1.1.7 05/03/2026: Aimee Shields
+// + Configured scale containers to register player cursor input
+
+// Ver. 1.1.8  09/03/2026: Aimee Shields
+// + Added functions for showing or hiding correct format of pull tab based on completion.
+// + Task reward generation call added when pull tab is clicked.
+
 
 public class GameUIController : MonoBehaviour
 {
@@ -596,7 +605,7 @@ public class GameUIController : MonoBehaviour
     {
         TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskOne;
 
-        if (task.TaskComplete)
+        if (task.TaskComplete && task.RewardCollected == false)
         {
             //Rewards
             task.GenerateTaskReward(); 
@@ -611,7 +620,7 @@ public class GameUIController : MonoBehaviour
     {
         TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
 
-        if (task.TaskComplete)
+        if (task.TaskComplete && task.RewardCollected == false)
         {
             //Rewards
             task.GenerateTaskReward();
@@ -626,7 +635,7 @@ public class GameUIController : MonoBehaviour
     {
         TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
-        if (task.TaskComplete)
+        if (task.TaskComplete && task.RewardCollected == false)
         {
             //Rewards
             task.GenerateTaskReward();

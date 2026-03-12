@@ -29,6 +29,11 @@ using UnityEngine.Events;
 // Ver. 0.05: 25/02/2026: Felix Turgeon
 // + Added Elite room task, and moved onTaskComplete to be at the task level
 
+// Ver. 0.06: 09/03/2026: Aimee Shields
+// + TaskItems now know their number within the list on init for UI purposes
+// - lowered number of targets selected for killQuota
+// + Added reference to loot generator for easy access to loot functions
+
 public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
@@ -50,6 +55,7 @@ public class TaskList : MonoBehaviour
     LootGeneration lootGenerator;
     public LootGeneration LootGenerator {  get { return lootGenerator; } }
 
+    [SerializeField] public EnemyDropTable rewardTable;
 
     public void AssignListeners()
     {
@@ -233,32 +239,5 @@ public class TaskList : MonoBehaviour
         if ((TaskTwo.Target == name || TaskTwo.anyTarget) && TaskTwo.TaskComplete == false)     { TaskTwo.UpdateProgress(1); }
         if ((TaskThree.Target == name || TaskThree.anyTarget) && TaskThree.TaskComplete == false)   { TaskThree.UpdateProgress(1); }
     }
-
-    void TaskComplete(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
-    {
-        // trigger rewards here
-        ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
-        if (name == "TaskOneComplete")
-        {
-            GameManager.Instance.UI.ShowCheckedPullTab(1);
-            GameManager.Instance.UI.HidePullTab(1);
-
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
-        }
-        else if (name == "TaskTwoComplete")
-        {
-            GameManager.Instance.UI.ShowCheckedPullTab(2);
-            GameManager.Instance.UI.HidePullTab(2);
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
-        }
-        else if (name == "TaskThreeComplete")
-        {
-            GameManager.Instance.UI.ShowCheckedPullTab(3);
-            GameManager.Instance.UI.HidePullTab(3);
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
-        }
-    }
-
-
 
 }

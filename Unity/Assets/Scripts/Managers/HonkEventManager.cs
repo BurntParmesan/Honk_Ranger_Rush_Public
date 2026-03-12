@@ -17,6 +17,9 @@ using static HonkEvent;
 //
 // Ver. 0.02: 22/02/2026: Felix Turgeon
 // + Updated HonkEvent signature, and added events for the scoreboard to use
+//
+// Ver 0.03: 09/03/2026: Aimee Shields
+// + Created taskCompleteEvent to call ui when task is complete
 public enum HonkEventType
 {
     GameEvent,
@@ -138,19 +141,16 @@ public class HonkEventManager : MonoBehaviour
         {
             GameManager.Instance.UI.ShowCheckedPullTab(1);
             GameManager.Instance.UI.HidePullTab(1);
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
         }
         else if (name == "TaskTwoComplete")
         {
             GameManager.Instance.UI.ShowCheckedPullTab(2);
             GameManager.Instance.UI.HidePullTab(2);
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
         }
         else if (name == "TaskThreeComplete")
         {
             GameManager.Instance.UI.ShowCheckedPullTab(3);
             GameManager.Instance.UI.HidePullTab(3);
-            //GameManager.Instance.UI.ShowRewardScreen(gooseScroll.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
         }
     }
 

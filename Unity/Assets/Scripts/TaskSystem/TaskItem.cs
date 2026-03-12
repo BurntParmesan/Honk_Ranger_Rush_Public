@@ -44,7 +44,9 @@ public class TaskItem {
     public UnityEvent onTaskComplete;
     private bool isComplete;
     private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
+    private bool rewardCollected;
 
+    private EnemyDropTable dropTable;
 
     // string converts for ui usage
     public string taskProgressString;
@@ -58,6 +60,8 @@ public class TaskItem {
     public void SetProgressString() { taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString(); }
     public int TaskNum { get; set; }
 
+    public void SetDropTable(EnemyDropTable table) { dropTable = table; }
+
     // Getters
     public string Target                { get   { return taskObjectiveTarget;   } }
     public float Quota                  { get   { return goalQuota;             } }
@@ -66,6 +70,7 @@ public class TaskItem {
     public string TaskProgress          { get   { return taskProgressString;    } }
     public bool TaskComplete            { get   { return isComplete;            } }
     public bool IsLocked                { get   { return isLocked;              } }
+    public bool RewardCollected         { get   { return rewardCollected;       } }
 
     public TaskItem()
     {
@@ -92,6 +97,8 @@ public class TaskItem {
         isLocked = false;
         taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
         taskList = GameManager.Instance.PlayerInstance.taskList;
+        dropTable = taskList.rewardTable;
+        rewardCollected = false;
     }
 
     public void SetTitle()
@@ -193,15 +200,17 @@ public class TaskItem {
         //ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
         if (Difficulty == TaskDifficulty.Easy)
         {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Common);
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Common);
         }
         else if (Difficulty == TaskDifficulty.Medium)
         {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Uncommon);
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Uncommon);
         }
         else
         {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(), ItemsGeneric.EItemRarity.Rare);
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Rare);
         }
+
+        rewardCollected = true;
     }
 }

@@ -139,6 +139,10 @@
 // Ver 0.0.33: 22/02/2026: Felix Turgeon
 // +knockback now accounts for the normal of the ground
 
+// Ver. 0.0.34: 09/03/2026: Aimee Shields
+// + Migrated Loot generation function from the Consumable definition to 
+// here so that non-consumables can generate loot for the reward screen
+
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -243,7 +247,7 @@ namespace RewardTools
     public class LootGeneration
     {
         public EnemyDropTable dropTable;
-        public List<ItemDefinition> SetupLootReward()
+        public List<ItemDefinition> SetupLootReward(TaskDifficulty taskDifficulty, EnemyDropTable dropTable)
         {
             List<ItemDefinition> loot = new List<ItemDefinition>();
             for (int i = 0; i < 3; i++)//TODO hardcoded to 3 for now
