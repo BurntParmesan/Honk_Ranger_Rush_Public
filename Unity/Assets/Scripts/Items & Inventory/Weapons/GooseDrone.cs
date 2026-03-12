@@ -6,31 +6,38 @@
 // + Creation of script
 
 using InstanceTools;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.XR;
 
 public class GooseDrone : MonoBehaviour
 {
     DamageData damage;
+    InventorySlot inventorySlot;
+    [SerializeField]
+    GameObject hand;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        hand.GetComponent<Hand>().honkEntity = GetComponent<EnemyObject>().honkEntity;
+
+        inventorySlot.StoreItem(SharedTools.CreateWeaponInstance(hand.GetComponent<Hand>().attack));
+        inventorySlot.EquipItem(hand.GetComponent<Hand>());
+        (inventorySlot.StoredItem() as WeaponInstance).myHand = hand.GetComponent<Hand>();
+        (inventorySlot.StoredItem() as WeaponInstance).DamageData.attackOrigin = (inventorySlot.StoredItem() as WeaponInstance);
+
+        damage = (inventorySlot.StoredItem() as WeaponInstance).DamageData;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if(gameObject.GetComponent<WeaponObject>().honkEntity == null)
-        {
-            gameObject.GetComponent<WeaponObject>().honkEntity = SharedTools.CreateWeaponInstance(gameObject.GetComponent<WeaponObject>().honkEntity.myDefinition);
-            damage = gameObject.GetComponent<WeaponObject>().honkEntity.DamageData;
-        }
+
     }
 
     public void OnCollisionEnter(UnityEngine.Collision other)
-    {
-        
-
+    {       
         HonkObject? hitEntity = null;
 
         if (other.gameObject.TryGetComponent<HonkObject>(out hitEntity))

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_attack_gooseWCall
+  m_Name: definition_attack_gooseDrone
   m_EditorClassIdentifier: 
   ID: 4c5f02549ed151040b3f2514be9fa012
   entityName: Goose Call
   icon: {fileID: 0}
-  prefab: {fileID: 543706348314093877, guid: fdb27435e994dbc4290b3732bbd6fc19, type: 3}
+  prefab: {fileID: 2669595210154915591, guid: cdefa5deeaa25234fac7a0723ebf9392, type: 3}
   defaultStats:
     _attackDamage: 0
     _attackExtraDamage: 0
@@ -43,8 +43,8 @@ MonoBehaviour:
   itemDescription: 
   isStackable: 0
   AnimatorOverride: {fileID: 0}
-  weaponType: 3
-  weaponRange: {x: 50, y: 50, z: 50}
+  weaponType: 1
+  weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 0
   weaponCooldownTime: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
@@ -53,7 +53,7 @@ MonoBehaviour:
   attackDamage: 3
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 0
+  attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 0
   projectilePrefab: {fileID: 0}
