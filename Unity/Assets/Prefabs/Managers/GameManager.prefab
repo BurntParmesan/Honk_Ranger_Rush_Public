@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 58925869064109378}
   - component: {fileID: -1173376226311080779}
   - component: {fileID: 5487750583681293618}
+  - component: {fileID: 6041794592658678364}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: GameController
@@ -78,15 +79,7 @@ MonoBehaviour:
     autoAim: 0
   UI: {fileID: 0}
   optionsUI: {fileID: 0}
-  tutorialScriptableObjects:
-  - {fileID: 11400000, guid: 21b615e740b4f6b4c8660d90647baa70, type: 2}
-  - {fileID: 11400000, guid: 1b0d3a1db4ed5aa478cf68ebaaebe80c, type: 2}
-  - {fileID: 11400000, guid: d83353d71dcb26c409b65af0326fa8a4, type: 2}
-  - {fileID: 11400000, guid: 89fd65b2e9c6f0b4fb1a2a53bc0f7511, type: 2}
-  - {fileID: 11400000, guid: b5f865eb978d0544d92ef13ebea74a2b, type: 2}
-  - {fileID: 11400000, guid: 1e2258f963de83845b33088e13cdd435, type: 2}
-  - {fileID: 11400000, guid: f3457448c80e0f343be1546496b3769f, type: 2}
-  enableTutorials: 1
+  inTutorial: 0
   LoadingScreenPrefab: {fileID: 8238254684220074970, guid: 876c2d3b9b198ad42a3e676d18a73dc4, type: 3}
   overworldMapPrefab: {fileID: 3391148549915335741, guid: 8ee8f67f144b7ca488ead6eecd62558e, type: 3}
   availableBiomeList: 
@@ -96,9 +89,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
   - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
   universalRenderPipelineAsset: {fileID: 11400000, guid: 2931526bad0f88543bd844e043f656b5, type: 2}
-  DEBUG_loadTestLevel: 0
+  DEBUG_loadTestLevel: 1
   DEBUG_biomeForTesting: 0
-  DEBUG_LevelTypeForTesting: 2
+  DEBUG_LevelTypeForTesting: 1
   DEBUG_PlayCameraAnimations: 0
 --- !u!114 &3400571695747868228
 MonoBehaviour:
@@ -603,6 +596,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: beb63131a38058c49b557770e0756379, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  testEvent:
+  enemyDamagedEvent:
     m_PersistentCalls:
       m_Calls: []
+  playerPickedUpItemEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  playerDamagedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6041794592658678364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454406529653116138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2be84e460764ab4cb0f3dc7fe5ea021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hasHighscore: 0
