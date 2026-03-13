@@ -5,9 +5,11 @@
 // Ver 0.01: 11/03/2026: Thomas Rozon
 // + Creation of script
 //
-// Ver 0.01: 13/03/2026: Thomas Rozon
+// Ver 0.02: 13/03/2026: Thomas Rozon
 // + Forgot to Initialize the inventory.
-// + Added call to Die() method in LateUpdate()
+// + Added call to Die() method everywhere
+// + Added movement code in 
+// + Added ToDie() method
 
 using InstanceTools;
 using Unity.VisualScripting;
@@ -20,6 +22,10 @@ public class GooseDrone : MonoBehaviour
     InventorySlot inventorySlot;
     [SerializeField]
     GameObject hand;
+    public Vector3 target;
+    Vector3 startingPosition;
+    float timer;
+    bool lerpOut = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -37,11 +43,38 @@ public class GooseDrone : MonoBehaviour
         (inventorySlot.StoredItem() as WeaponInstance).DamageData.attackOrigin = (inventorySlot.StoredItem() as WeaponInstance);
 
         damage = (inventorySlot.StoredItem() as WeaponInstance).DamageData;
+
+        startingPosition = transform.position;
     }
 
     void Update()
     {
-        
+        transform.position = Vector3.Lerp(startingPosition, target, timer / 5.0f);
+
+        if (timer < 5.0f)
+        {
+            timer += Time.deltaTime * 4.0f;            
+        }
+
+        else
+        {
+            if (!lerpOut)
+            {
+                lerpOut = true;
+                timer = 0.0f;
+                Vector3 direction = target - startingPosition;
+                direction.Normalize();
+                direction *= 20.0f;
+                target = startingPosition + direction;
+                target.y = 3.0f;
+                startingPosition = transform.position;
+            }
+
+            else
+            {
+                GetComponent<EnemyObject>().honkEntity.Die();
+            }
+        }
     }
 
     // Update is called once per frame
@@ -62,8 +95,14 @@ public class GooseDrone : MonoBehaviour
             if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
             {
                 hitEntity.honkEntity.ReceiveAttack(damage);
-                Destroy(this.gameObject);
+                GetComponent<SkinnedMeshRenderer>().enabled = false;
+                ToDie(1.0f);
             }
         }
+    }
+
+    void ToDie(float timer)
+    {
+        GetComponent<EnemyObject>().honkEntity.Die();
     }
 }

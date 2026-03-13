@@ -58,11 +58,13 @@
 // + added function SpawnEnemy to spawn a single enemy
 // Ver 0.18: 05/02/26: Filipe Botelho
 // + added AdjustEnemyLevel, Progression Manager levels up enemies
-
-// Ver 0.19: 11/03/26: Thomas Rozoon
+//
+// Ver 0.19: 11/03/26: Thomas Rozon
 // + Added DebugEnemyData for testing specific enemy
 // + Added SpawnEnemy method for spawning one specfic enemy
-
+//
+// Ver 0.19: 13/03/26: Thomas Rozon
+// + Added GameObject return value
 
 using NUnit.Framework;
 using StatList;
@@ -373,10 +375,12 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-    public void SpawnEnemy(EnemyDefinition definition, Vector3 position)
+    public GameObject SpawnEnemy(EnemyDefinition definition, Vector3 position)
     {
         GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
         tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
         enemies.Add(tempGO);
+
+        return tempGO;
     }
 }
