@@ -65,7 +65,7 @@ public partial class UpdateEnemyAction : Action
 
             if (WeaponCooldown > 0)
             {
-                WeaponCooldown.Value -= Time.fixedDeltaTime;
+                WeaponCooldown.Value -= Time.deltaTime;
                 if (WeaponCooldown.Value < 0)
                 {
                     WeaponCooldown.Value = 0;

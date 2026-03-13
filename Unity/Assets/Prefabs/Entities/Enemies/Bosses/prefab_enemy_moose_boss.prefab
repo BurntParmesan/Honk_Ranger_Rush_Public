@@ -1653,6 +1653,7 @@ GameObject:
   - component: {fileID: 2950720521446343415}
   - component: {fileID: 6373801647237591736}
   - component: {fileID: 4369448191698492643}
+  - component: {fileID: 8924307260265028934}
   - component: {fileID: 1797367847201462684}
   - component: {fileID: 1733313250171027089}
   - component: {fileID: 2615067237805544160}
@@ -1754,7 +1755,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: b0189e7150feb4b7ebea77f79fee6ffd, type: 2}
+  m_Graph: {fileID: 4866492998704609616, guid: b0189e7150feb4b7ebea77f79fee6ffd, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8460523484260073472
   - rid: 8460523484260073473
@@ -1792,6 +1793,34 @@ MonoBehaviour:
         - {fileID: 6594402584142822152}
         - {fileID: 6437409871517652556}
         - {fileID: 5880102777023931682}
+--- !u!114 &8924307260265028934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6633838469018486151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Graph: {fileID: 4866492998704609616, guid: 2bb281c7d72a5bb46a43af4df2cd1980, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 392142215582581282
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 392142215582581282
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 6633838469018486151}
 --- !u!54 &1797367847201462684
 Rigidbody:
   m_ObjectHideFlags: 0

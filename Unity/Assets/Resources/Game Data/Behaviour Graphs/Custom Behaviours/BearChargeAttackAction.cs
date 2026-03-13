@@ -49,6 +49,7 @@ public partial class BearChargeAttackAction : Action
 
     protected override Status OnUpdate()
     {
+        if(Agent.Value == null || Player.Value == null) return Status.Failure;
         countdown -= Time.deltaTime;
         if(countdown<= 0.0f)
         {

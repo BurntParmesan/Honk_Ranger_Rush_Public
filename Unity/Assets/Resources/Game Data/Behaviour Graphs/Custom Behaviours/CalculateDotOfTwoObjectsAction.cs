@@ -19,9 +19,12 @@ public partial class CalculateDotOfTwoObjectsAction : Action
 
     protected override Status OnStart()
     {
-        Vector3 forward = Self.Value.gameObject.transform.TransformDirection(Vector3.forward);
-        Vector3 toOther = Vector3.Normalize(Player.Value.gameObject.transform.position - Self.Value.gameObject.transform.position);
-        Result.Value = Vector3.Dot(forward, toOther);
+        if(Self.Value != null && Player.Value != null)
+        {
+            Vector3 forward = Self.Value.gameObject.transform.TransformDirection(Vector3.forward);
+            Vector3 toOther = Vector3.Normalize(Player.Value.gameObject.transform.position - Self.Value.gameObject.transform.position);
+            Result.Value = Vector3.Dot(forward, toOther);
+        }
         return Status.Success;
     }
 

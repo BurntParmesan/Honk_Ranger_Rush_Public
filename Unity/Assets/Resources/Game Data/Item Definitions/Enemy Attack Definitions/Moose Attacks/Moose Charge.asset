@@ -43,14 +43,14 @@ MonoBehaviour:
   itemDescription: Nada!
   isStackable: 0
   AnimatorOverride: {fileID: 0}
-  weaponType: 4
-  weaponRange: {x: 1, y: 1, z: 1}
+  weaponType: 2
+  weaponRange: {x: 2, y: 2, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 2
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
-  attackDamage: 10
+  attackDamage: 15
   attackIntervalTime: 1
   attackDuration: 0
   attackKnockback: 20
@@ -66,6 +66,8 @@ MonoBehaviour:
   AOERadius: 4
   SizeChangePerSecond: 5
   DestroyAfterSuccessfulHit: 1
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 5000
   attackStaggerDuration: 0.5
   canBeParried: 0
