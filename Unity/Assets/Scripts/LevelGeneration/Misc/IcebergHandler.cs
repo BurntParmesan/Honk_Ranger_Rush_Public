@@ -194,25 +194,25 @@ public class IcebergHandler : MonoBehaviour
                     bottomLeftContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = bottomLeftContainer;
                     waterPOS.x -= 4;
-                    waterPOS.y += 2;
+                    waterPOS.y -= 2;
                     break;
                 case EIcebergSection.BottomRight:
                     bottomRightContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = bottomRightContainer;
                     waterPOS.x += 2;
-                    waterPOS.y += 2;
+                    waterPOS.y -= 2;
                     break;
                 case EIcebergSection.TopLeft:
                     topLeftContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = topLeftContainer;
                     waterPOS.z += 2;
-                    waterPOS.y += 2;
+                    waterPOS.y -= 2;
                     break;
                 case EIcebergSection.TopRight:
                     topRightContainer.transform.position = iceberg.transform.position;
                     iceberg.GetComponent<HonkSplineAnim>().Container = topRightContainer;
                     waterPOS.z += 2;
-                    waterPOS.y += 2;
+                    waterPOS.y -= 2;
                     break;
                 case EIcebergSection.MAX:
                     break;
