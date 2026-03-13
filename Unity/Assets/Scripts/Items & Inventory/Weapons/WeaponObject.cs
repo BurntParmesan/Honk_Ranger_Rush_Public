@@ -78,11 +78,6 @@ public class WeaponObject : ItemObject
 
             Gizmos.matrix = originalMatrix;
         }
-        var myDefinition = honkEntity.Definition as WeaponDefinition;
-        if (myDefinition.weaponType == ItemsGeneric.EWeaponType.AOE && debugPOS != null) {
-
-            Gizmos.DrawWireSphere(debugPOS, debugRadius);
-                }
     }
 
     public void TriggerAoeAttack(Vector3 position)
