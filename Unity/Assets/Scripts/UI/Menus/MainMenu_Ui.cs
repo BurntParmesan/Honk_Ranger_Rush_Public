@@ -80,6 +80,8 @@ public class MainMenu_Ui : MonoBehaviour
     private Button quitButton;
     private Button startButton;
 
+    //Toggle
+    private Toggle tutorialToggle;
 
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
@@ -128,6 +130,8 @@ public class MainMenu_Ui : MonoBehaviour
         quitButton = mainMenuDoc.rootVisualElement.Q("Quit__button") as Button;
         quitButton.RegisterCallback<ClickEvent>(QuitGame);
 
+        tutorialToggle = mainMenuDoc.rootVisualElement.Q("Tutorial__toggle") as Toggle;
+
         //Registering VisualElements
 
         difficultySelectMenu = mainMenuDoc.rootVisualElement.Q("ClassSelect");
@@ -139,8 +143,7 @@ public class MainMenu_Ui : MonoBehaviour
         AddAnimations();
 
     }
-    //https://www.youtube.com/watch?v=uT6xzj6CWIc
-    //https://discussions.unity.com/t/unity-6-collision-improvements-in-vfx-graph/1557951 LOG IN DOWNLAOD THNGS
+
     private void AddAnimations()
     {
         initialState.Add(continueButton, "continueButtonOnScreen");
@@ -197,11 +200,11 @@ public class MainMenu_Ui : MonoBehaviour
         var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
         difficultyGroup.Clear();
 
-        foreach(var d in GameManager.Instance.Difficulties)
+        foreach (var d in GameManager.Instance.Difficulties)
         {
             RadioButton b = new();
             b.text = d.DifficultyName;
-            if(d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
+            if (d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
             {
                 b.value = true;
             }
@@ -273,7 +276,16 @@ public class MainMenu_Ui : MonoBehaviour
             {
                 SaveManager.Instance?.ResetSaveFile();
             }
-            GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+
+
+            if (tutorialToggle.value)
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Tutorial);
+            }
+            else
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+            }
         }
     }
 
@@ -306,8 +318,3 @@ public class MainMenu_Ui : MonoBehaviour
     }
 
 }
-
-//Referenced videos/files
-//https://www.youtube.com/watch?v=bRH73cF38c8
-//https://drive.google.com/file/d/1x5nP_OkjZJMyXlCJ8es7J4ITx_L6j9YJ/view
-//https://www.youtube.com/watch?v=FhIvEETXr78

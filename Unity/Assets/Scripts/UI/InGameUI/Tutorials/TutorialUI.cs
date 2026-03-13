@@ -35,22 +35,12 @@ public class TutorialUI : MonoBehaviour
 
     private Label TitleText;
     private Label BodyText;
+    private Label TimesCompleted;
 
     private Button closeTutorial;
 
     private TutorialScriptableObject currentScriptableObject;
-
-    private void Start()
-    {
-        if (GameManager.Instance.enableTutorials)
-        {
-            foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
-            {
-                obj.TutorialCompleted = false;
-            }
-            GameManager.Instance.enableTutorials = false;
-        }
-    }
+    private TutorialScriptableObject nextTutorial;
 
     void OnEnable()
     {
@@ -74,34 +64,16 @@ public class TutorialUI : MonoBehaviour
 
             TitleText = container.Q<Label>("TitleText");
             BodyText = container.Q<Label>("BodyText");
+            TimesCompleted = container.Q<Label>("TimesCompleted");
 
             SetActive(true);
             SetControllerType();
-            SetCurrentObject(GameManager.Instance.tutorialScriptableObjects[0]);
         }
 
-        //foreach (TutorialScriptableObject obj in gameManager.tutorialScriptableObjects)
-        //{
-        //    if (!obj.TutorialCompleted)
-        //        SetActive(true);
-        //}
     }
     // Update is called once per frame
     void LateUpdate()
     {
-        if (tutorialsFinished)
-        {
-            DisableUI();
-            Destroy(this);
-            return;
-        }
-
-        if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted && !changingTutorial)
-        {
-            changingTutorial = true;
-            TutorialDisappear();
-        }
-
         SetControllerType();
     }
 
@@ -120,41 +92,26 @@ public class TutorialUI : MonoBehaviour
         }
     }
 
-    void IncrementTutorial()
+    public void SetActiveTutorial(TutorialScriptableObject tutorial)
     {
-        while (GameManager.Instance.tutorialScriptableObjects[tutorialIndex].TutorialCompleted)
-        {
-            if (tutorialIndex < GameManager.Instance.tutorialScriptableObjects.Count - 1)
-            {
-                if (GameManager.Instance.tutorialScriptableObjects[tutorialIndex++].TutorialCompleted)
-                    continue;
-                else
-                    break;
-            }
-            else
-            {
-                tutorialsFinished = true;
-                Debug.Log("TutorialDone");
-                break;
-            }
-        }
-
-        currentScriptableObject = GameManager.Instance.tutorialScriptableObjects[tutorialIndex];
+        currentScriptableObject = tutorial;
         Invoke("TutorialAppear", 0.1f);
+    }
+
+    public void ClearActiveTutorial(TutorialScriptableObject tutorial)
+    {
+        currentScriptableObject.IsActive = false;
+        TutorialDisappear();
     }
 
     void TutorialAppear()
     {
         container.RemoveFromClassList("tutorialInvisible");
         container.AddToClassList("tutorialVisible");
-        changingTutorial = false;
     }
 
     void TutorialDisappear()
     {
-        if (!tutorialsFinished)
-            Invoke("IncrementTutorial", 1.0f);
-
         container.RemoveFromClassList("tutorialVisible");
         container.AddToClassList("tutorialInvisible");
     }
@@ -167,11 +124,6 @@ public class TutorialUI : MonoBehaviour
         SetActive(false);
     }
 
-    public void SetCurrentObject(TutorialScriptableObject tutorial)
-    {
-        currentScriptableObject = tutorial;
-        SetContent();
-    }
     public void SetContent()
     {
         if (currentScriptableObject == null)
@@ -207,8 +159,20 @@ public class TutorialUI : MonoBehaviour
             }
 
         }
-
+        UpdateTimesCompleted();
         //sprite.style.unityBackgroundImageTintColor = Color.black;
+    }
+
+    public void UpdateTimesCompleted()
+    {
+        if (currentScriptableObject.TimesRepeated == 0 && currentScriptableObject.TimesToRepeat == 0)
+        {
+            TimesCompleted.text = "";
+        }
+        else
+        {
+            TimesCompleted.text = (currentScriptableObject.TimesRepeated + " / " + currentScriptableObject.TimesToRepeat);
+        }
     }
 
     public string GetKeybind(string inputAction)
@@ -231,25 +195,26 @@ public class TutorialUI : MonoBehaviour
                 return text;
             }
         }
-return "";
+        return "";
     }
 
     //ripped from the UI controller
     public void SetControllerType()
-{
-    //If UI is active and Player + Controls are not null
-    if (isActive && GameManager.Instance.GetPlayer != null && PlayerInputManager.Instance.controls != null)
     {
-        if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
+        //If UI is active and Player + Controls are not null
+        if (isActive && GameManager.Instance.GetPlayer != null && PlayerInputManager.Instance.controls != null)
         {
-            usingKeyboard = true;
-            SetContent();
-        }
-        else
-        {
-            usingKeyboard = false;
-            SetContent();
+            if (PlayerInputManager.Instance.controllerType == ControllerType.KeyboardMouse)
+            {
+                usingKeyboard = true;
+                SetContent();
+            }
+            else
+            {
+                usingKeyboard = false;
+                SetContent();
+            }
         }
     }
 }
-}
+

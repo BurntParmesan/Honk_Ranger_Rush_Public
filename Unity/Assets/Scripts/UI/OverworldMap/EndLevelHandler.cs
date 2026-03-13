@@ -31,6 +31,9 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.0.8: 13/02/2026: Felix Turgeon
 // +fixed bug where player could end level multiple times
 
+// Ver 0.0.9: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -45,29 +48,32 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     }
     void TriggerEndLevel()
     {
-        GameManager gm = GameObject.FindFirstObjectByType<GameManager>();
-        //TODO handle what happends to the player here (despawn,inmune to dmg etc.) using gm
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
-        //player.GetComponent<PlayerObject>()?.DisableControls();
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        if (map.currentNodeType != ENodeType.Boss)
+         ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
+        if (GameManager.Instance.inTutorial)
         {
-            map.ShowMap();
-            gm.PlayerInstance.shouldRespawn = true;
+            GameManager.Instance.inTutorial = false;
+            GameManager.Instance.playCameraAnimation = true;
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            //Reset progression before going to game
+            ProgressionManager.Instance.ResetProgression();
+            GameManager.Instance.ResetPlayerInstance();
+            TutorialManager.Instance.RemoveUI();
         }
-        else 
+        else if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
+        {
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
+        }
+        else
         {
             //load new map when boss is defeated
-            //gm.LoadScene(HonkScenes.Menu, true);
             GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
         }
-        
-        //CameraController camera = GameObject.Find("Camera Rig").GetComponent<CameraController>();
-        //camera.SetCameraMode(CameraController.ECameraControllerMode.None);
-        //Debug.Log("set to none");
+
         this.gameObject.SetActive(false);
     }
 

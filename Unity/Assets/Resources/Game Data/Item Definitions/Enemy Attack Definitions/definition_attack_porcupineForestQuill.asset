@@ -45,20 +45,20 @@ MonoBehaviour:
   AnimatorOverride: {fileID: 0}
   weaponType: 3
   weaponRange: {x: 50, y: 50, z: 50}
-  weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponEquipTime: 0
+  weaponCooldownTime: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 3
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 0
+  attackKnockback: 3
   attackChargeTime: 0
-  attackStaminaCost: 5
+  attackStaminaCost: 0
   projectilePrefab: {fileID: 5056542068426430965, guid: b3b1de7bd48ed43478917cadea1575fe, type: 3}
   projectileFireParticle: {fileID: 0}
-  projectileSpeed: 2
+  projectileSpeed: 4
   projectileFiringAngle: 0
   projectileFiringRange: 0
   attackStagger: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ID: b0c9bc1485636c54797b4467071c3651
   entityName: Grabby Hand
-  icon: {fileID: 21300000, guid: 9ab2bc2f876c36040bf0b0caea9e4c7d, type: 3}
+  icon: {fileID: 21300000, guid: 717fc81210cee694591e26f433de7b8d, type: 3}
   prefab: {fileID: 1685859835018547881, guid: e4e3a779f53c91a4495c7ec71d1a3246, type: 3}
   defaultStats:
     _attackDamage: 0
@@ -47,14 +47,14 @@ MonoBehaviour:
   weaponType: 1
   weaponRange: {x: 0.1, y: 1, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0.25
   weaponEquippedPosition: {x: 0, y: 0, z: -1}
   weaponEquippedRotation: {x: -90, y: 0, z: 0}
   weaponEquippedScale: {x: 1.25, y: 1.25, z: 1.25}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 5
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -62,7 +62,7 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  attackStagger: 2
+  attackStagger: 5
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ID: 49805da7f0af8f04897d81a0bb19ee57
   entityName: Hockey Stick
-  icon: {fileID: 21300000, guid: db198daacbe779241ba65fd06fb0c849, type: 3}
+  icon: {fileID: 21300000, guid: 0405d1f11b73d584ab4b0430dab37ba0, type: 3}
   prefab: {fileID: 8000550670313161392, guid: 29d418bd7e0d0144f9bac9691242a111, type: 3}
   defaultStats:
     _attackDamage: 0
@@ -36,28 +36,34 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: A hockey stick from the ranger cabin. I've used this to swat away
     rabbid raccoons before.
   isStackable: 0
   AnimatorOverride: {fileID: 0}
   weaponType: 1
-  weaponRange: {x: 0.25, y: 1, z: 1}
+  weaponRange: {x: 0.25, y: 1, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0.75
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 5
+  attackDamage: 12
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 25
   attackChargeTime: 0
   attackStaminaCost: 5
-  attackStagger: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  attackStagger: 10
   attackStaggerDuration: 2
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1

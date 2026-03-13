@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ID: c866640959fb3c64baa6fa4c691a80ff
   entityName: Axe
-  icon: {fileID: 1496296398, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  icon: {fileID: 21300000, guid: f2468e938f505974180635780090fbcc, type: 3}
   prefab: {fileID: 6740784575801358434, guid: e23f7ed9220be2141ba1a8d62c93eea6, type: 3}
   defaultStats:
     _attackDamage: 0
@@ -36,9 +36,13 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
   itemDescription: It's an Axe...not a hatchet
   isStackable: 0
+  AnimatorOverride: {fileID: 0}
   weaponType: 1
   weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 1
@@ -49,13 +53,16 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 3
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
   attackStagger: 3
   attackStaggerDuration: 2
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1

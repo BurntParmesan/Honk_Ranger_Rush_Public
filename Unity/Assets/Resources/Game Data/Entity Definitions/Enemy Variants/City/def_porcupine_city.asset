@@ -15,15 +15,15 @@ MonoBehaviour:
   ID: d2e6b9786189ce64c99b6c26566bff49
   entityName: Porcupine
   icon: {fileID: 0}
-  prefab: {fileID: 1223893251280089433, guid: 787afbdbab95d344192ee6b5c4f6eff5, type: 3}
+  prefab: {fileID: 1223893251280089433, guid: 0b6c2f20606953a46bd1ea57d41889f0, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 50
+    _healthMax: 50
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -31,9 +31,9 @@ MonoBehaviour:
     _staminaMax: 100
     _staminaRegenRate: 100
     _knockbackResistance: 50
-    _startingStaggerResistance: 0
-    _staggerResistance: 0
-    _staggerResistanceMax: 0
+    _startingStaggerResistance: 30
+    _staggerResistance: 30
+    _staggerResistanceMax: 30
     _staggerImmunityTimeMax: 0
     _canStagger: 1
     _level: 0
@@ -41,5 +41,6 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 7b76b8c81fd1eca47916f5d3cde8f408, type: 2}
+  - {fileID: 11400000, guid: 3dfb2c185e204a646aa7c985dfda9bca, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}

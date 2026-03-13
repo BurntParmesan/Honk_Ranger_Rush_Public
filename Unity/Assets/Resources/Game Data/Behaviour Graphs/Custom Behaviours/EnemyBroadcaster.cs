@@ -7,13 +7,18 @@
 //
 // Ver. 0.02: 02/02/2026: Thomas Rozon
 // + Changed OnTriggerStay to OnTriggerEnter for performance reasons
+//
+// Ver. 0.03: 02/03/2026: Thomas Rozon
+// + Swapped GetComponent to GetComponentInChildren when getting EnemyBroadcaster
+//
+// Ver. 0.04: 26/02/2026: Felix Turgeon
+// + Added function to aggro the enemy
 
 using System.Security.Principal;
 using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 public class EnemyBroadcaster : MonoBehaviour
 {
@@ -52,7 +57,7 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponent<EnemyBroadcaster>().CheckCollision();
+                hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
             }
         }
     }
@@ -84,5 +89,21 @@ public class EnemyBroadcaster : MonoBehaviour
             graph.SetVariableValue("Speed", speed);
             graph.SetVariableValue("IsAggroed", isAggroed);
         }
+    }
+    public void MakeAngry()
+    {
+        gameObject.GetComponentInParent<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+
+        BehaviorGraphAgent[] Graphs = GetComponentsInParent<BehaviorGraphAgent>();
+
+        foreach (BehaviorGraphAgent graph in Graphs)
+        {
+            graph.SetVariableValue("IsAggroed", true);
+            graph.SetVariableValue("IsActivated", true);
+            graph.SetVariableValue("State", EEnemyState.Active);
+            graph.SetVariableValue("InEliteNode", true);
+        }
+        CheckCollision();
+        ActivateNearby();
     }
 }

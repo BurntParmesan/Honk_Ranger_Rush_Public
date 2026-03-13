@@ -66,6 +66,10 @@
 // + Stamina no longer regenerates when abilities are active
 // + Added a call to drain stamina in the Dash Class
 
+// Ver 0.0.17: 02/27/2025: Daniel Azevedo
+// + Merged all classes together
+// + Added tutorial support
+
 //Referenced videos/files
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
@@ -75,6 +79,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using static AudioEnums.AudioLookupData;
+using static TutorialManager;
 using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerClass
@@ -100,7 +105,9 @@ public class PlayerClass
         Shield,
     }
 
+    public EClassLevel DashLevel { get { return dashLevel; } }
     private EClassLevel dashLevel = EClassLevel.Bronze;
+    public EClassLevel ShieldLevel { get { return shieldLevel; } }
     private EClassLevel shieldLevel = EClassLevel.Bronze;
 
     //Dash
@@ -142,6 +149,8 @@ public class PlayerClass
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
         dashLevel = EClassLevel.Bronze;
         shieldLevel = EClassLevel.Bronze;
+
+        playerObj.classScript.Init();
 
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
@@ -294,6 +303,7 @@ public class PlayerClass
                     {
                         damageToRemove.Add(attack);
                         shield.DrainStaminaOnHit();
+                        TutorialCheck();
                     }
                     else
                     {
@@ -308,6 +318,28 @@ public class PlayerClass
                     {
                         player.entityStats.RemoveAttack(removeMe);
                     }
+                }
+            }
+        }
+    }
+
+    private void TutorialCheck()
+    {
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance == null)
+            {
+                Debug.LogWarning("In Tutorial but no tutorial :(");
+            }
+            else if (TutorialManager.Instance.tutorials[ETutorialType.Shield].IsActive)
+            {
+                TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated++;
+                TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                if (TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesToRepeat ==
+                    TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated)
+                {
+                    TutorialManager.Instance.CompleteTutorial(ETutorialType.Shield);
+                    playerObject.honkEntity.SetHealth(playerObject.honkEntity.GetHealth() - 20);
                 }
             }
         }
