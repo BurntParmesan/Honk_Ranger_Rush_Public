@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_weapon_Slingshot
+  m_Name: definition_weapon_Slingshot_standard
   m_EditorClassIdentifier: 
-  ID: 4cb1e8b7af0ed8f46b580867928dd9bf
+  ID: 1
   entityName: Slingshot
   icon: {fileID: 21300000, guid: b79c3f7bfc9e8b340a2f66fe6c838001, type: 3}
   prefab: {fileID: 2355169907802719716, guid: cdabbe142a6ff074b8907b3d41cc3150, type: 3}
@@ -49,7 +49,7 @@ MonoBehaviour:
   weaponCooldownTime: 0.5
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 0, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
