@@ -1244,6 +1244,7 @@ GameObject:
   - component: {fileID: 3144294794482239981}
   - component: {fileID: 2019555865495765661}
   - component: {fileID: 3695904240437308662}
+  - component: {fileID: 4647235891073376391}
   m_Layer: 13
   m_Name: prefab_enemy_Rabbit_city
   m_TagString: Enemy
@@ -1268,6 +1269,7 @@ Transform:
   - {fileID: 2195443624456360188}
   - {fileID: 7995622762396736600}
   - {fileID: 5232986506949733516}
+  - {fileID: 1402747105473129928}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7725030297061285288
@@ -1526,6 +1528,19 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &4647235891073376391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4344464837085411616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7499a95052798254ea6569257880f855, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  effectObject: {fileID: 7451553190732340953}
 --- !u!1 &4676738324532607522
 GameObject:
   m_ObjectHideFlags: 0
@@ -2045,3 +2060,70 @@ Transform:
   - {fileID: 5213930363827675676}
   m_Father: {fileID: -8093206443778572535}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &9002192798205356722
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6921481986560557382}
+    m_Modifications:
+    - target: {fileID: 1983565714847151211, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_Name
+      value: EffectHitbox
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+--- !u!4 &1402747105473129928 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8041662744945149818, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+  m_PrefabInstance: {fileID: 9002192798205356722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7451553190732340953 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1983565714847151211, guid: b2d2e7a341921134ab28a8917ba05976, type: 3}
+  m_PrefabInstance: {fileID: 9002192798205356722}
+  m_PrefabAsset: {fileID: 0}

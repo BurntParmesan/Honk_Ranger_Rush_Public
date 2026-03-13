@@ -344,6 +344,9 @@
 // Ver 0.1.47: 27/02/2025: Daniel Azevedo
 // + Added tutorial support
 // - Removed old tutorial calls
+//
+// Ver. 0.1.48: 11/03/2026: Samuel Hogan
+// + Added true arg to EquipItem() calls in Init()
 
 // Ver 0.1.48: 11/03/2026: Felix Turgeon
 // + Minor changes to how the task list is initialized
@@ -360,9 +363,14 @@ using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
 using static TutorialManager;
+using static System.Collections.Specialized.BitVector32;
+using ItemsGeneric;
 
 public class PlayerObject : HonkObject
 {
+    // DEBUGGING //
+    public WeaponDefinition DEBUG_GoosecaliburDef;
+
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
@@ -539,11 +547,11 @@ public class PlayerObject : HonkObject
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, true);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, true);
         }
 
         PlayerObject.playerObjectInstance = this;
@@ -1581,6 +1589,13 @@ public class PlayerObject : HonkObject
     }
 
 #if UNITY_EDITOR
+    //////////////////////////////////////////////////////////
+    ///                    Debugging tool                  ///
+    //////////////////////////////////////////////////////////
+    public void DEBUG_SpawnGooseCalibur()
+    {
+        ProgressionManager.Instance.ItemSpawner.Spawn(DEBUG_GoosecaliburDef, 1, transform.position, transform.rotation, true, EItemRarity.Legendary);
+    }
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////
