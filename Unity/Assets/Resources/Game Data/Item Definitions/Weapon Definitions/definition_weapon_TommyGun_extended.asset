@@ -9,15 +9,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_weapon_TommyGun
+  m_Script: {fileID: 11500000, guid: b8d29771700fb50419f482ba7419e885, type: 3}
+  m_Name: definition_weapon_TommyGun_extended
   m_EditorClassIdentifier: 
-  ID: c6bf4cf4c45884ec18676654bd045bdd
+  ID: ee8f72f088a8d4f23be50fb7055ed301
   entityName: Tommy Gun
   icon: {fileID: 21300000, guid: a7d508871bfd07644a4f86a4f3e8e4a9, type: 3}
   prefab: {fileID: 1479116622965445205, guid: 071c723032369ab46a09831a77b8163d, type: 3}
   defaultStats:
-    _attackDamage: 1000
+    _attackDamage: 100
     _attackExtraDamage: 0
     _attackSpeed: 0
     _attackCriticalHitChance: 0
@@ -36,18 +36,18 @@ MonoBehaviour:
   isStackable: 0
   AnimatorOverride: {fileID: 0}
   weaponType: 3
-  weaponRange: {x: 50, y: 50, z: 50}
+  weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
-  weaponCooldownTime: 0
+  weaponCooldownTime: 0.2
   weaponEquippedPosition: {x: 0, y: 0.05, z: 0.05}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
-  attackDamage: 1000
-  attackIntervalTime: 0
+  attackDamage: 25
+  attackIntervalTime: 0.05
   attackDuration: 0
   attackKnockback: 5
-  attackChargeTime: 0
-  attackStaminaCost: 0
+  attackChargeTime: 0.5
+  attackStaminaCost: 5
   projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
   projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
   projectileSpeed: 40
@@ -56,3 +56,6 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
+  shotsPerAttack: 5
+  holdToFire: 1
+  weaponSprayPercentage: 0.025
