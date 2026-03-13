@@ -7,9 +7,13 @@ using UnityEngine.AI;
 using UnityEngine.Splines;
 using System.Linq;
 using UnityEngine.VFX;
+using NUnit.Framework;
 // File Created: 26/02/13
 // Author: Filipe Botelho
 // This file will handle the goose shrine and the geese they spawn
+
+// Ver 0.0.1 13/03/2026: Daniel Azevedo
+// + Added fracturing
 public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
@@ -33,6 +37,8 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     const float SHAKE_DURATION = 0.5f;
     const float SHAKE_AMOUNT = 0.1f;
 
+    Fracture fracture;
+
     List<GameObject> geeseList = new List<GameObject>();
     float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
@@ -40,20 +46,20 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     void Start()
     {
         SetTitleAndBodyText();
+        Transform gooseShrine = transform.Find("GooseShrineBody");
+        if (gooseShrine != null)
+        {
+            fracture = gooseShrine.GetComponent<Fracture>();
+        }
     }
     void Update()
     {
         //ounce all geese is gone, spawn reward infront of player
-        //if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
-        //{
-        //    rewardDroped = true;
-        //    Vector3 pos = GameManager.Instance.GetPlayer.transform.position + GameManager.Instance.GetPlayer.transform.forward;
-        //    ProgressionManager.Instance.ItemSpawner.Spawn(RewardScroll, 1, pos);
-        //}
         if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
         {
             rewardDroped = true;
             GameManager.Instance.GetPlayer.playerUI.ShowAblilityRewardScreen();
+
         }
     }
     public int GetHealth()
@@ -69,6 +75,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
             {
                 DestroyShrine(newAttack);
+                fracture.triggerOptions.filterCollisionsByTag = true;
             }
         }
     }
