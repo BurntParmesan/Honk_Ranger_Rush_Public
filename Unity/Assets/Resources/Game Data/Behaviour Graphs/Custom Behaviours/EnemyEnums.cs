@@ -17,6 +17,9 @@ using Unity.Behavior;
 // Ver 0.04: 06/11/2025: Thomas Rozon
 // + Added attacks to EMooseAttacks
 // + Created EGooseCaptainAttacks
+//
+// Ver. 0.1.2: 13/03/2026: Samuel Hogan
+// + Added ERabbitGroupState
 
 [BlackboardEnum]
 public enum EEnemyState
@@ -60,4 +63,11 @@ public enum EGooseCaptainAttacks
     Invalid,
     FireMushroom,
     CallDroneStrike
+}
+
+[BlackboardEnum]
+public enum ERabbitGroupState
+{
+    Waiting = 0,
+    Attacking
 }
