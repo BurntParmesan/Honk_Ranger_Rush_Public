@@ -14,7 +14,7 @@ using StatList;
 using ItemsGeneric;
 
 [CreateAssetMenu(fileName = "Enemy Definition", menuName = "Game Data/Enemy Drop Table")]
-public class EnemyDropTable : ScriptableObject
+public class EnemyDropTable : IdentifiableScriptableObject
 {
     public List<EnemyDropSection> enemyDrops = new List<EnemyDropSection>();
 }
