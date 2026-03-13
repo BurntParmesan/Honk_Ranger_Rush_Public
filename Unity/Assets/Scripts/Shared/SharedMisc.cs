@@ -695,6 +695,8 @@ namespace ItemsGeneric
         Jab = 1,        //Direct Hits
         Swing = 2,      //Damage Via Swing
         Ranged = 3,     //Damage Via Projectile
+
+        AOE = 4,        //Damage in a set radius
     }
 
     [System.Serializable]
