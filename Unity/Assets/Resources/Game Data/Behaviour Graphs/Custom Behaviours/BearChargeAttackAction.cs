@@ -4,6 +4,9 @@
 //
 // Ver. 0.01: 09/03/2026: Felix Turgeon
 // + added cooldown property
+//
+// Ver. 0.02: 13/03/2026: Felix Turgeon
+// + added max distance
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -22,7 +25,8 @@ public partial class BearChargeAttackAction : Action
     [SerializeReference] public BlackboardVariable<float> Cooldown;
     [SerializeReference] public BlackboardVariable<float> Speed;
     [SerializeReference] public BlackboardVariable<float> Duration;
-    [SerializeReference] public BlackboardVariable<float> ChargeStopDist;
+    [SerializeReference] public BlackboardVariable<float> ChargeStopMinDist;
+    [SerializeReference] public BlackboardVariable<float> ChargeStopMaxDist;
     [SerializeReference] public BlackboardVariable<bool> ChargeActive;
     [SerializeReference] public BlackboardVariable<WeaponDefinition> ChargeAttackDef;
     NavMeshAgent navAgent;
@@ -31,6 +35,7 @@ public partial class BearChargeAttackAction : Action
     Vector3 point;
     protected override Status OnStart()
     {
+        if (Agent.Value == null || Player.Value == null) return Status.Failure;
         ChargeActive.Value = true;
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
         if(navAgent == null) return Status.Failure;
@@ -58,7 +63,7 @@ public partial class BearChargeAttackAction : Action
             return Status.Success;
         }
 
-        if(Vector3.Distance(Agent.Value.gameObject.transform.position,Player.Value.gameObject.transform.position) <= ChargeStopDist)
+        if(Vector3.Distance(Agent.Value.gameObject.transform.position,Player.Value.gameObject.transform.position) <= ChargeStopMinDist)
         {
             //close enough to player
             Debug.Log("Enemy was " + Vector3.Distance(Agent.Value.gameObject.transform.position, Player.Value.gameObject.transform.position) + " away from player when it stopped");
@@ -70,9 +75,21 @@ public partial class BearChargeAttackAction : Action
             attack.StoredItem().Use();
             Cooldown.Value = (attack.StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
             return Status.Success;
+        }else if((countdown / Duration) >0.5f && Vector3.Distance(Agent.Value.gameObject.transform.position, Player.Value.gameObject.transform.position) >= ChargeStopMaxDist)
+        {
+            //too far from player
+            Debug.Log("Enemy was " + Vector3.Distance(Agent.Value.gameObject.transform.position, Player.Value.gameObject.transform.position) + " away from player when it stopped");
+            Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
+            navAgent.destination = Agent.Value.gameObject.transform.position;
+            Inventory enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+            var attack = enemyAttacks.Contents.Where(x => x.StoredItem().Definition == ChargeAttackDef).FirstOrDefault();
+            Debug.Log(attack);
+            attack.StoredItem().Use();
+            Cooldown.Value = (attack.StoredItem().myDefinition as WeaponDefinition).weaponCooldownTime;
+            return Status.Success;
         }
-        
-            Agent.Value.GetComponent<NavMeshAgent>().speed = Mathf.Lerp(Speed.Value* 10.0f, 0, countdown/ Duration);
+
+            Agent.Value.GetComponent<NavMeshAgent>().speed = Mathf.Lerp(Speed.Value * 10.0f, 0, countdown / Duration);
             Debug.DrawRay(point,direction, Color.green, 5.0f);
             Debug.DrawRay(navAgent.destination , Vector3.up, Color.red, 5.0f);
 
