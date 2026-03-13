@@ -5,17 +5,24 @@
 // Ver 0.01: 02/12/2025: Thomas Rozon
 // + Creation and implementation of script
 //
-// Ver 0.02: 03/02/2025: Filipe Botelho
+// Ver 0.01: 03/02/2025: Filipe Botelho
+// + added SetAuraColor() to change the color of the effect based on rarity
+//
+// Ver. 0.02: 02/09/2026: Michael Vogl
+// + Now attempts to intiialize an object if it is dropped. This assumes the "isDropped" flag is properly set when thrown or spawned
+//
+// Ver 0.03: 03/02/2025: Filipe Botelho
 // + added SetAuraColor() to change the color of the effect based on
 // 
-// Ver 0.03: 13/02/2025: Filipe Botelho
+// Ver 0.04: 13/02/2025: Filipe Botelho
 // + added RequireComponent
 // + added logic to apply aura effect without moving the object
 
-// Ver 0.06: 13/02/2026: Felix Turgeon
+// Ver 0.05: 13/02/2026: Felix Turgeon
 // -removed usings that broke build
 using System.Collections.Generic;
 using UnityEngine;
+using InstanceTools;
 using UnityEngine.VFX;
 
 [RequireComponent(typeof(VisualEffect))]
@@ -38,6 +45,30 @@ public class GroundItem : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        HonkObject myObject = gameObject.GetComponent<HonkObject>();
+        
+        if (!isDropped)
+        {
+
+            if ((WeaponObject)myObject)
+            {
+                ((WeaponObject)myObject).Init(SharedTools.CreateWeaponInstance((WeaponDefinition)myObject._InitDefinition));
+            }
+            else if ((ItemObject)myObject)
+            {
+                ((ItemObject)myObject).Init(SharedTools.CreateItemInstance((ItemDefinition)myObject._InitDefinition));
+            }
+            else if ((BuffObject)myObject)
+            {
+                ((BuffObject)myObject).Init(SharedTools.CreateBuffInstance((BuffDefinition)myObject._InitDefinition));
+            }
+            else
+            {
+                //Damn...
+                Debug.LogWarning("[GroundItem + " + gameObject.name + "]: Could not initialize this object as a WeaponObject, ItemObject or BuffObject.");
+            }
+        }
+        
         startingYPos = transform.position.y + yIncrease;
         timeOffset = Random.Range(0, 1000) / 1000.0f;
     }
