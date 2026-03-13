@@ -5,10 +5,18 @@
 //
 // Ver. 0.03: 03/02/2026: Filipe Botelho
 // - removed Init call in Start()
-
+//
+// Ver. 0.04: 09/03/2026: Felix Turgeon
+// + added support for proper aoe Attacks
+//
+// Ver. 0.05: 09/03/2026: Felix Turgeon
+// + expanded support for aoe attacks
 using InstanceTools;
+using PrimordialInterfaces;
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.Overlays;
 using UnityEngine;
 
 public class WeaponObject : ItemObject
@@ -22,6 +30,9 @@ public class WeaponObject : ItemObject
     Vector3 size;
     Vector3 pos;
     Quaternion rot = Quaternion.identity;
+
+    Vector3 debugPOS;
+    float debugRadius = 0.0f;
 
     //Override base class stuff
     public new WeaponInstance honkEntity
@@ -68,6 +79,66 @@ public class WeaponObject : ItemObject
             Gizmos.matrix = originalMatrix;
         }
     }
+
+    public void TriggerAoeAttack(Vector3 position)
+    {
+        debugPOS = position;
+        StartCoroutine(AoeAttack(position));
+    }
+    IEnumerator AoeAttack(Vector3 position)
+    {
+        var myDefinition = honkEntity.Definition as WeaponDefinition;
+        float duration = myDefinition.AOEDuration;
+        float radius = myDefinition.AOERadius;
+
+        float intervalCountdown = myDefinition.AOETriggerInterval;
+        while (duration > 0.0f)
+        {
+            if (intervalCountdown <= 0.0f)
+            {
+                intervalCountdown = myDefinition.AOETriggerInterval;
+
+                var hitObject = Physics.OverlapSphere(position, radius);
+                if (hitObject == null) yield break;
+                Debug.Log("get aoe'd. " + duration);
+                foreach (Collider hit in hitObject)
+                {
+                    if (hit.gameObject == gameObject)
+                        continue;
+
+                    //preventing enemies from damaging each other
+                    if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is EnemyObject) continue;
+
+                    if (hit.gameObject.GetComponent<HonkObject>() is WeaponObject) continue;
+
+                    if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+                    {
+                        Debug.Log("HIT THIS:" + honkObject.honkEntity);
+                        honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        if (myDefinition.DestroyAfterSuccessfulHit)
+                        {
+                            yield break;
+                        }
+                    }
+                    else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+                    {
+                        Debug.Log("HIT THIS:" + damageObject);
+
+                        damageObject.ReceiveAttack(honkEntity.DamageData);
+                    }
+                }
+               
+            }
+            intervalCountdown -= Time.deltaTime;
+            duration -= Time.deltaTime;
+            radius += myDefinition.SizeChangePerSecond * Time.deltaTime;
+            debugRadius = radius;
+            yield return null;
+        }
+
+        yield return null;
+    }
+
 }
 
 #if UNITY_EDITOR
