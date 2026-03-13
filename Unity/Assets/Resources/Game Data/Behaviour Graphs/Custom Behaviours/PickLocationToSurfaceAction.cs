@@ -15,12 +15,12 @@ public partial class PickLocationToSurfaceAction : Action
     [SerializeReference] public BlackboardVariable<List<Vector3>> Location;
     protected override Status OnStart()
     {
-        Self.Value.GetComponents<BehaviorGraphAgent>()[0].SetVariableValue("IsActivated", false);
-        Self.Value.GetComponents<BehaviorGraphAgent>()[0].SetVariableValue("State", EEnemyState.Inactive);
-        Self.Value.GetComponent<NavMeshAgent>().ResetPath();
-        Self.Value.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
+        //Self.Value.GetComponents<BehaviorGraphAgent>()[0].SetVariableValue("IsActivated", false);
+        //Self.Value.GetComponents<BehaviorGraphAgent>()[0].SetVariableValue("State", EEnemyState.Inactive);
+        //Self.Value.GetComponent<NavMeshAgent>().ResetPath();
+        //Self.Value.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
         Self.Value.transform.position = Location.Value[UnityEngine.Random.Range(0, Location.Value.Count)];//iceberg.GetComponent<HonkSplineAnim>().Container.transform.position;
-        Self.Value.transform.LookAt(new Vector3(0, 0, 0));
+        //Self.Value.transform.LookAt(new Vector3(0, 0, 0));
         return Status.Running;
     }
 

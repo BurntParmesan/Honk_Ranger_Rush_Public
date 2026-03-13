@@ -64,7 +64,7 @@ public partial class FaceTargetAction : Action
         {
             Agent.Value.transform.LookAt(Vector3.Lerp(originPos, targetPos, time));
 
-            if (RotationSpeed != null)
+            if (RotationSpeed != null && RotationSpeed.Value!=0)
             {
                 time += Time.deltaTime * RotationSpeed.Value;
             }

@@ -30,6 +30,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
     [SerializeReference] public BlackboardVariable<float> Speed;
+    [SerializeReference] public BlackboardVariable<int> health;
 
     private Inventory enemyAttacks;
 
@@ -68,7 +69,7 @@ public partial class UpdateEnemyAction : Action
                 }
             }            
         }
-
+        health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
         return Status.Success;
     }
 }

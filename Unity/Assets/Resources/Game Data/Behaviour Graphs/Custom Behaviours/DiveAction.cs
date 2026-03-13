@@ -13,8 +13,8 @@ using UnityEngine.UI;
 public partial class DiveAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-    [SerializeReference] public BlackboardVariable<bool> animationLock;
     [SerializeReference] public BlackboardVariable<EBossPhase> phase;
+    [SerializeReference] public BlackboardVariable<SplineContainer> DivePosition;
     SplineAnimate walrusAnim;
     bool animationTrigger = false;
     float ACTIVATION_DELAY = 1f;
@@ -30,9 +30,10 @@ public partial class DiveAction : Action
         //
         if (animationTrigger == false && walrusAnim.IsPlaying == false)
         {
-            Self.Value.GetComponent<NavMeshAgent>().ResetPath();
+            walrusAnim.Container = DivePosition.Value;
             time = 0f;
             ACTIVATION_DELAY = walrusAnim.Duration;
+            walrusAnim.Loop = SplineAnimate.LoopMode.Once;
             walrusAnim.Restart(false);
             walrusAnim.Play();
             animationTrigger = true;
@@ -45,7 +46,6 @@ public partial class DiveAction : Action
         if (animationTrigger && walrusAnim.IsPlaying == false)
         {
             animationTrigger = false;
-            animationLock.Value = false;
             //phase.Value = EBossPhase.Phase2;
             return Status.Success;
         }
@@ -55,7 +55,6 @@ public partial class DiveAction : Action
             return Status.Running;
         }
         animationTrigger = false;
-        animationLock.Value = false;
         return Status.Success;
     }
 }
