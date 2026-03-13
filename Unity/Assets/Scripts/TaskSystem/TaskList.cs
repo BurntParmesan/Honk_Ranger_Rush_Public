@@ -57,6 +57,8 @@ public class TaskList : MonoBehaviour
 
     [SerializeField] public EnemyDropTable rewardTable;
 
+    bool bossKillTaskGen = false;
+
     public void AssignListeners()
     {
         GameManager gameManager = GameManager.Instance;
@@ -96,6 +98,8 @@ public class TaskList : MonoBehaviour
         if (GameManager.Instance.inTutorial)
             return;
 
+        bossKillTaskGen = false;
+
         taskOne.ResetTask();
         taskTwo.ResetTask();
         taskThree.ResetTask();
@@ -117,6 +121,22 @@ public class TaskList : MonoBehaviour
     public void GenerateTask(TaskItem task)
     {
         //int taskTypeNum = Random.Range(0, 4);
+
+        ENodeType nodeType = OverworldMapManager.Instance.currentNodeType;
+
+        if (nodeType == ENodeType.Boss)
+        {
+            if (bossKillTaskGen == false)
+            {
+                GenerateKillQuotaTask(task);
+                bossKillTaskGen = true;
+            }
+            else
+            {
+                GenerateTimeTrialTask(task);
+            }
+        }
+
         int taskTypeNum = 1;
 
         if (taskTypeNum % 2 == 0)
@@ -149,6 +169,7 @@ public class TaskList : MonoBehaviour
         int randomEnemy = 0;
         string targetName = "";
 
+        
         while (isDuplicate)
         {
             randomEnemy = Random.Range(0, enemyManager.Enemies.Count);

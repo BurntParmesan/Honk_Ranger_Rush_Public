@@ -108,7 +108,7 @@ public class HonkEventManager : MonoBehaviour
         //TIMER
         TimeSinceRunStart = 0.0f;
         TimeInCurrentLevel = 0.0f;
-        
+
     }
 
     void Test(HonkEventType type, string name, HonkObject obj, object Value)
@@ -157,7 +157,8 @@ public class HonkEventManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (GameManager.Instance.PlayerInstance.taskList == null ) {  return; }
+        if (GameManager.Instance.PlayerInstance == null) { return; }
+        if (GameManager.Instance.PlayerInstance.taskList == null) { return; }
 
         if (TimerActive)
         {
@@ -202,25 +203,25 @@ public class HonkEvent : UnityEvent<HonkEventType, string, HonkEntity, object>
         subjecyEntity = entity;
         if (subjecyEntity != null)
         {
-            if(subjecyEntity is HonkInstance hi)
+            if (subjecyEntity is HonkInstance hi)
             {
                 subjectObject = hi.honkObject;
             }
 
         }
-        message = string.Empty; 
+        message = string.Empty;
     }
     public virtual void setMessage(string newMessage)
     {
         message = newMessage;
     }
-    
+
 }
 
 
 // Derived class
 // Delivers enemy information
-public class EnemyHonkEvent : HonkEvent 
+public class EnemyHonkEvent : HonkEvent
 {
     // Enemy Specific Data
     EnemyInstance eventEnemyInstace;
@@ -228,9 +229,9 @@ public class EnemyHonkEvent : HonkEvent
 
     public override void InitHonkEvent(HonkEventType type, string name, HonkEntity entity = null)
     {
-        base.InitHonkEvent (type, name, entity);
+        base.InitHonkEvent(type, name, entity);
 
-        if (SubjectEntity == null) 
+        if (SubjectEntity == null)
         {
             Debug.Log("Enemy instance in event is null!");
         }
