@@ -32,9 +32,10 @@ public partial class WaterPhaseNavAction : Action
         navAgent.destination = DivePosition.Value.transform.position;
         animationLock.Value = true;
         float distance = Vector3.Distance(DivePosition.Value.transform.position, Agent.Value.transform.position);
-        if (distance <= 6)
+        if (distance <= 5)
         {
-            navAgent.ResetPath();
+            //navAgent.isStopped = true;
+            //navAgent.ResetPath();
             return Status.Success;
         }
         return Status.Failure;

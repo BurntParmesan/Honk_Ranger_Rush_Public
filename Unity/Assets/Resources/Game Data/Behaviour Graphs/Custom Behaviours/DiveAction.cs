@@ -6,6 +6,7 @@ using Unity.Properties;
 using UnityEngine.Splines;
 using UnityEngine.AI;
 using System.Collections;
+using UnityEngine.UI;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Dive", story: "Dive [Self] From Surface to Water", category: "Action", id: "e124403593df8288ac5e9d84c7ac9e50")]
@@ -30,6 +31,7 @@ public partial class DiveAction : Action
         if (animationTrigger == false && walrusAnim.IsPlaying == false)
         {
             Self.Value.GetComponent<NavMeshAgent>().ResetPath();
+            time = 0f;
             ACTIVATION_DELAY = walrusAnim.Duration;
             walrusAnim.Restart(false);
             walrusAnim.Play();
@@ -42,6 +44,7 @@ public partial class DiveAction : Action
     {
         if (animationTrigger && walrusAnim.IsPlaying == false)
         {
+            animationTrigger = false;
             animationLock.Value = false;
             //phase.Value = EBossPhase.Phase2;
             return Status.Success;
@@ -51,6 +54,7 @@ public partial class DiveAction : Action
             time += Time.deltaTime;
             return Status.Running;
         }
+        animationTrigger = false;
         animationLock.Value = false;
         return Status.Success;
     }

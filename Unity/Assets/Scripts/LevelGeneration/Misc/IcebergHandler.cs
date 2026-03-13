@@ -326,7 +326,7 @@ public class IcebergHandler : MonoBehaviour
         walrusAnim.Loop = SplineAnimate.LoopMode.Once;
         walrusAnim.Duration = spawnAnimationSpeed;
         boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("DivePosition", walrusAnim.Container.transform);
-        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("WaterPhase", true);
+        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("BossPhase", EBossPhase.Phase1);
         //boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("Aggro State", EEnemyAggressionState.PhaseChange);
 
         //boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
