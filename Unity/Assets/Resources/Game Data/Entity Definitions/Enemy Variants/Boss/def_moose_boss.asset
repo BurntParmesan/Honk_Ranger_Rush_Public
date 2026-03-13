@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: def_walrus_base
+  m_Name: def_moose_boss
   m_EditorClassIdentifier: 
-  ID: e393b7bf52269d7439d9615f02bee336
-  entityName: Walrus
+  ID: de59077cfb09bb4489802d1d0e9363bc
+  entityName: Moose
   icon: {fileID: 0}
-  prefab: {fileID: 7598856726299222071, guid: 6d252dfe1b6996342aa3cc7d333dedcd, type: 3}
+  prefab: {fileID: 6633838469018486151, guid: 45f92ccaf71f5a14198ce42797705b7b, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _knockbackResistance: 100
+    _knockbackResistance: 90
     _startingStaggerResistance: 100
     _staggerResistance: 100
     _staggerResistanceMax: 100
@@ -41,5 +41,10 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
-  dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  - {fileID: 11400000, guid: a1afcb7a63edaea478e0d0882cbc1548, type: 2}
+  - {fileID: 11400000, guid: 4cc5f15cd19f0b94d8d578d40b76bb70, type: 2}
+  - {fileID: 11400000, guid: a88a17a02202c4d48b21fc006c331d40, type: 2}
+  - {fileID: 11400000, guid: f0e5f41185a500e48ae5c7909e3da0e5, type: 2}
+  - {fileID: 11400000, guid: e165f731040b6004bbc2f322cdec4db5, type: 2}
+  - {fileID: 11400000, guid: 7a9a4683b1a0e41408e25985ac0aa3f6, type: 2}
+  dropTable: {fileID: 11400000, guid: a04aebece402da444919c618d12117f3, type: 2}

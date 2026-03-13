@@ -10,11 +10,13 @@
 // + Added call to Die() method everywhere
 // + Added movement code in 
 // + Added ToDie() method
+// + Changed ToDie() to a Coroutine
 
 using InstanceTools;
-using Unity.VisualScripting;
+using System.Collections;
 using UnityEngine;
-using UnityEngine.XR;
+
+
 
 public class GooseDrone : MonoBehaviour
 {
@@ -73,6 +75,7 @@ public class GooseDrone : MonoBehaviour
             else
             {
                 GetComponent<EnemyObject>().honkEntity.Die();
+                timer = 0.0f;
             }
         }
     }
@@ -95,14 +98,19 @@ public class GooseDrone : MonoBehaviour
             if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
             {
                 hitEntity.honkEntity.ReceiveAttack(damage);
-                GetComponent<SkinnedMeshRenderer>().enabled = false;
-                ToDie(1.0f);
+                GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+                StartCoroutine(ToDie(0.1f));
             }
         }
     }
 
-    void ToDie(float timer)
+    IEnumerator ToDie(float t)
     {
-        GetComponent<EnemyObject>().honkEntity.Die();
+        for(timer = 0; timer < t; timer += Time.deltaTime)
+        {
+            yield return null;
+        }
+
+        GetComponent<EnemyObject>().honkEntity.Die();        
     }
 }
