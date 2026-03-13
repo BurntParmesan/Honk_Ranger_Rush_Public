@@ -6,10 +6,13 @@
 // Ver. 0.03: 03/02/2026: Filipe Botelho
 // - removed Init call in Start()
 //
-// Ver. 0.04: 09/03/2026: Felix Turgeon
+// Ver. 0.04: 20/02/2025: Michael Vogl
+// +Added init call for weapon overrides in Start
+
+// Ver. 0.05: 09/03/2026: Felix Turgeon
 // + added support for proper aoe Attacks
 //
-// Ver. 0.05: 09/03/2026: Felix Turgeon
+// Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 using InstanceTools;
 using PrimordialInterfaces;
@@ -45,12 +48,17 @@ public class WeaponObject : ItemObject
     public void Init(WeaponInstance newInstance)
     {
         base.Init(newInstance);
+
+        if (honkEntity.UsesWeaponDefinitionOverrides)
+        {
+            honkEntity.myDefinition.OverrideInit(this);
+        }
     }
 
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        //this.Init(SharedTools.CreateWeaponInstance((WeaponDefinition)_InitDefinition));
+        
     }
 
     public override void Update()
