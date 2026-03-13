@@ -52,7 +52,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         //Have the player despawn in gamemanager
         Destroy(player);
         ProgressionManager.Instance.IncrementProgression();
-        
+         ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
         if (GameManager.Instance.inTutorial)
         {
             GameManager.Instance.inTutorial = false;

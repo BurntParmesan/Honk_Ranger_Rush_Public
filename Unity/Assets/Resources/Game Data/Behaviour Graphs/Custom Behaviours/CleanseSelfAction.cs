@@ -38,6 +38,7 @@ public partial class CleanseSelfAction : Action
                     visualEffect.SendEvent("OnStart");
                     self.GetComponent<BoxCollider>().enabled = false;
                     self.GetComponent<Rigidbody>().isKinematic = true;
+                    self.GetComponentInChildren<EnemyBroadcaster>().enabled = false;
                     return Status.Success;
                 }
             }

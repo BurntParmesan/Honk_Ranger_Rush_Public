@@ -4,6 +4,19 @@ using System;
 using UnityEngine;
 using Newtonsoft.Json;
 using PrimordialInterfaces;
+using Newtonsoft.Json;
+using PrimordialInterfaces;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using Unity.Behavior;
+using Unity.AppUI.UI;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -108,6 +121,30 @@ using PrimordialInterfaces;
 //
 // Ver  0.23: 08/02/2026: Filipe Botelho
 // +Added a check in OnDirectAttack for objects with a IHealth interface
+//
+// Ver  0.24: 04/03/2026: Felix Turgeon
+// +added aoe attack function
+//
+// Ver. 0.25: 09/03/2026: Felix Turgeon
+// + added support for proper aoe Attacks
+//
+// Ver. 0.1.1: 27/02/2026: Samuel Hogan
+// + Added AdjustParametersByRarity function which increases the damage, knockback, and stagger and decreases the cooldown based on rarity
+//      + Common:   1x
+//      + Uncommon: 1.2x
+//      + Rare:     1.5x
+//      + Epic:     2x
+//      + Legendary:3x
+// + Added RandomizeStats function which will increase or decrease damage, knockback, stagger, and cooldown randomly based on value passed in
+//
+// Ver. 0.1.2: 09/03/2026: Samuel Hogan
+// - Removed cooldown decrease for the time being as it is currently non functional
+//
+// Ver. 0.1.3: 09/03/2026: Samuel Hogan
+// + Changed OnDirectAttack() function's for each loop when checking attack hits to use "continue;" instead of "break;"
+//
+// Ver. 0.1.1: 10/03/2026: Samuel Hogan
+// + Added call to display visual effect of hitbox in OnDirectAttack()
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -119,6 +156,32 @@ public enum EWeaponState
     Cooling,
     Switching
 }
+public struct SWeaponConfiguration
+{
+    public EWeaponType weaponType;
+    public Vector3 weaponRange;
+    public float weaponEquipTime;
+    public float weaponCooldownTime;
+
+    public float attackChargeTime;
+    public SWeaponConfiguration(WeaponDefinition weaponDefinition)
+    {
+        weaponType = weaponDefinition.weaponType;
+        weaponRange = weaponDefinition.weaponRange;
+        weaponEquipTime = weaponDefinition.weaponEquipTime;
+        weaponCooldownTime = weaponDefinition.weaponCooldownTime;
+
+        attackChargeTime = weaponDefinition.attackChargeTime;
+    }
+}
+//public struct SMeleeWeaponConfiguration
+//{
+
+//}
+//public struct SRangedWeaponConfiguration
+//{
+
+//}
 [JsonConverter(typeof(ItemInstanceJsonConverter))]
 public class WeaponInstance : ItemInstance
 {
@@ -148,6 +211,15 @@ public class WeaponInstance : ItemInstance
 
     public DamageData DamageData;
 
+    public Vector3? AoeWorldPosition;
+
+    public WeaponDefinition myWeaponDefinition;
+
+    //public SWeaponConfiguration myWeaponConfiguration;
+    public float coolDownTime;
+
+    bool isInitialized = false;
+
     //////////////////////////////////////////////////////////
     ///             Constructors & Overrides               ///
     //////////////////////////////////////////////////////////
@@ -157,6 +229,7 @@ public class WeaponInstance : ItemInstance
         get => (WeaponDefinition)base.myDefinition;
         set => base.myDefinition = value;
     }
+
 
     public WeaponInstance(WeaponDefinition weaponDefinition) : base(weaponDefinition)
     {
@@ -174,8 +247,15 @@ public class WeaponInstance : ItemInstance
     * -Create damage data
     * -Set runtime state machine variables to their default values  */
     public void Init(WeaponDefinition weaponDefinition)
-    {   
+    {
         base.Init(weaponDefinition);
+
+        myWeaponDefinition = weaponDefinition;
+
+        //if (myWeaponConfiguration.Equals(default(SWeaponConfiguration)))
+        //{
+        //    myWeaponConfiguration = new SWeaponConfiguration(weaponDefinition);
+        //}
 
         weaponState = EWeaponState.Resting;
 
@@ -213,7 +293,7 @@ public class WeaponInstance : ItemInstance
         {
             //Switching State - The weapon is being equipped/unequipped
             case EWeaponState.Switching:
-                if (equipTimer >= myDefinition.weaponEquipTime)
+                if (equipTimer >= myDefinition.weaponEquipTime) // TODO: use instance definition
                     SetState(EWeaponState.Resting);
 
                 equipTimer += Time.deltaTime;
@@ -226,7 +306,7 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime)
+                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -234,14 +314,14 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                if (attackTimer >= myDefinition.attackDuration)
+                if (attackTimer >= DamageData.attackDuration)
                     SetState(EWeaponState.Cooling);
 
                 attackTimer += Time.deltaTime;
                 break;
 
             case EWeaponState.Cooling:
-                if (cooldownTimer >= myDefinition.weaponCooldownTime)
+                if (cooldownTimer >= myDefinition.weaponCooldownTime) // TODO: use instance definition
                     SetState(EWeaponState.Resting);
 
                 cooldownTimer += Time.deltaTime;
@@ -251,6 +331,7 @@ public class WeaponInstance : ItemInstance
                 break;
         }
     }
+
 
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
@@ -288,13 +369,13 @@ public class WeaponInstance : ItemInstance
 
         if (weaponState == newState)
             return;
-        
+
         //Override animator with weapon animator
         weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
         //play animation based on current state
-        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER,weaponState==EWeaponState.Attacking,true);
+        weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, weaponState == EWeaponState.Attacking, true);
         weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
-        
+
         switch (newState)
         {
             case EWeaponState.Switching:
@@ -307,7 +388,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                switch (myDefinition.weaponType)
+                switch (myDefinition.weaponType) // TODO: use instance definition
                 {
                     case EWeaponType.Jab:
                     case EWeaponType.Swing:
@@ -315,6 +396,9 @@ public class WeaponInstance : ItemInstance
                         break;
                     case EWeaponType.Ranged:
                         OnFireProjectile();
+                        break;
+                        case EWeaponType.AOE:
+                        OnAOEAttack();
                         break;
                     case EWeaponType.Unknown:
                     default:
@@ -333,6 +417,60 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         cooldownTimer = 0;
         attackTimer = 0;
+    }
+
+    private void OnAOEAttack()
+    {
+        //spawn a sphere collider at this location and set things up to hurt 
+        //ideally the collider stays alive for the attack duration
+        Collider[] hitObject = null;
+        Vector3 attackPoint;
+        if (AoeWorldPosition != null)
+        {
+            attackPoint = AoeWorldPosition.Value;
+            AoeWorldPosition = null;
+        }
+        else
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position;
+        }
+        else
+        {
+            attackPoint = myHand.transform.position +
+               (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+
+        if(honkObject is WeaponObject wO)
+        {
+            wO.TriggerAoeAttack(attackPoint);
+        }
+        else
+        {
+            Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND");
+        }
+
+        //hitObject = Physics.OverlapSphere(attackPoint, myDefinition.AOERadius);
+        //if (hitObject == null) return;
+
+        //foreach (Collider hit in hitObject)
+        //{
+        //    if (hit.gameObject == weaponHolder.honkObject.gameObject)
+        //        continue;
+
+        //    //preventing enemies from damaging each other
+        //    if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+
+        //    if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+        //    {
+        //        honkObject.honkEntity.ReceiveAttack(DamageData);
+        //    }
+        //    else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+        //    {
+        //        damageObject.ReceiveAttack(DamageData);
+        //    }
+        //}
     }
 
     /* Attempt to use the weapon
@@ -393,6 +531,13 @@ public class WeaponInstance : ItemInstance
             (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, weaponHolder.honkObject.transform.rotation);
         }
 
+        HitboxEffectController hitboxEffect = weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+        if(hitboxEffect != null)
+        {
+            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
+        }
+
         if (hitObject == null)
             return;
 
@@ -403,17 +548,23 @@ public class WeaponInstance : ItemInstance
                 continue;
 
             //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) break;
-
-            if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
-
-            if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject)
             {
-                honkObject.honkEntity.ReceiveAttack(DamageData);
+                continue;
             }
-            else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+
+            else
             {
-                damageObject.ReceiveAttack(DamageData);
+                if (DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
+
+                if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+                {
+                    honkObject.honkEntity.ReceiveAttack(DamageData);
+                }
+                else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+                {
+                    damageObject.ReceiveAttack(DamageData);
+                }
             }
         }
     }
@@ -421,6 +572,11 @@ public class WeaponInstance : ItemInstance
     public EWeaponState GetState()
     {
         return weaponState;
+    }
+
+    public void DontUseThis()
+    {
+        OnFireProjectile();
     }
     
     /* Instantiates a projectile
@@ -508,5 +664,63 @@ public class WeaponInstance : ItemInstance
                 (DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(halfExtents, attackPoint, weaponHolder.honkObject.transform.rotation);
             }
         }
+    }
+
+    public void AdjustParametersByRarity()
+    {
+        float modifier = 1.0f;
+
+        switch (this.Data().itemRarity)
+        {
+            case EItemRarity.None:
+            case EItemRarity.Common:
+                {
+                    break;
+                }
+            case EItemRarity.Uncommon:
+                {
+                    modifier = 1.2f;
+                    break;
+                }
+            case EItemRarity.Rare:
+                {
+                    modifier = 1.5f;
+                    break;
+                }
+            case EItemRarity.Epic:
+                {
+                    modifier = 2.0f;
+                    break;
+                }
+            case EItemRarity.Legendary:
+                {
+                    modifier = 3.0f;
+                    break;
+                }
+        }
+
+        DamageData.attackDamage =       (int)(DamageData.attackDamage * modifier);
+        DamageData.attackKnockback =    (int)(DamageData.attackKnockback * modifier);
+        DamageData.attackStagger =      (int)(DamageData.attackStagger * modifier);
+
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return;
+    }
+
+    public void RandomizeStats(float variancePercent)
+    {
+
+        DamageData.attackDamage =       (int)(DamageData.attackDamage       * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        DamageData.attackKnockback =    (int)(DamageData.attackKnockback    * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        DamageData.attackStagger =      (int)(DamageData.attackStagger      * (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (1 + UnityEngine.Random.Range(-variancePercent, variancePercent)));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return;
     }
 }

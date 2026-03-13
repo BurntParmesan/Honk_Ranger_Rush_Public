@@ -52,10 +52,6 @@ using UnityEngine;
 //
 // Ver. 0.11: 29/01/2026: Filipe Botelho
 // +Added AnimatorOverrideController
-//
-// Ver 0.0.3: 02/09/2026: Michael Vogl
-// + Added override init function
-// + Added override update function
 
 [System.Serializable]
 
@@ -93,6 +89,16 @@ public class WeaponDefinition : ItemDefinition
     public float projectileFiringAngle;                         //Angle at which the projectile is fired, with 0� being the horizon
     public float projectileFiringRange;                         //Firing range for range projectiles
 
+    
+    [Header("Attack Configuration (AOE Weapons)")]
+    public float AOETriggerInterval = 0.0f;                     //The amount of time between hits
+    public float AOEDuration = 0.0f;                            //The amount of time this attack stays alive
+    public float AOERadius = 1.0f;                              //The radius of the attack
+    public float SizeChangePerSecond = 0.0f;                    //The direction in size the radius should grow in.
+    public bool DestroyAfterSuccessfulHit = false;              //if the aoe should end upon a successful hit
+    public AOEPresentationData AOEPresentationData;
+    public GameObject? AOEPresentationPrefab;
+
     [Header("Attack Stagger Configuration")]
     public int attackStagger = 0;                               //The amount of stagger this attack does on hit
     public float attackStaggerDuration = 0;                     //The duration stagger lasts if triggered by this weapon
@@ -101,6 +107,8 @@ public class WeaponDefinition : ItemDefinition
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
 
+
+    
     //Returns false by default. If it returns true, the derivative Fire function will be used. 
     public virtual bool OverrideWeaponBehavior()
     {

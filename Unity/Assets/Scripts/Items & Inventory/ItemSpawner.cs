@@ -34,6 +34,10 @@
 
 // Ver. 0.08: 09/02/2026: Felix Turegeon
 // +added call to RegenerateDamageData when spawning a weapon
+//
+// Ver. 0.1.1: 27/02/2026: Samuel Hogan
+// + Spawned weapons will adjust their damage, knockback, stagger, and cooldown based on rarity before they are spawned
+//
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -153,6 +157,7 @@ public class ItemSpawner : MonoBehaviour
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
         newItemInstance.RegenerateDamageData();
+
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
             itemPosition = transform.position;
@@ -163,6 +168,10 @@ public class ItemSpawner : MonoBehaviour
         WeaponObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<WeaponObject>();
         spawnedItem.Init(newItemInstance);
         spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
+
+        // adjust the weapon's stats based on rarity
+        newItemInstance.AdjustParametersByRarity();
+
         if (isDroped && spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;
