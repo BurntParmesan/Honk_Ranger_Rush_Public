@@ -541,6 +541,9 @@ public class GameUIController : MonoBehaviour
                 HideInventoryPage();
                 HidePausePage();
                 HideStatusPage();
+
+                //Make Tabs Clickable
+
             }
         }
         CheckIfShouldBePaused();

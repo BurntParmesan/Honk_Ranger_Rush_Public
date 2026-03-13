@@ -157,6 +157,8 @@ public class HonkEventManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (GameManager.Instance.PlayerInstance.taskList == null ) {  return; }
+
         if (TimerActive)
         {
             TimeSinceRunStart += Time.deltaTime;
