@@ -793,7 +793,7 @@ public class PlayerObject : HonkObject
             holdFireReleased = true;
             heldFireTime = holdFireTime;
             holdFireTime = 0;
-            Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
+            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
             return;
         }
 

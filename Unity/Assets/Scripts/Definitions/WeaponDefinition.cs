@@ -52,7 +52,16 @@ using UnityEngine;
 //
 // Ver. 0.11: 29/01/2026: Filipe Botelho
 // +Added AnimatorOverrideController
-
+//
+// Ver 0.0.3: 02/09/2026: Michael Vogl
+// + Added override init function
+// + Added override update function
+//
+// Ver. 0.12: 04/03/2026: Felix Turgeon
+// +Added setup for aoe attacks
+//
+// Ver. 0.13: 09/03/2026: Felix Turgeon
+// +Expanded aoe attack settings
 [System.Serializable]
 
 [CreateAssetMenu(fileName = "WeaponDefinition", menuName = "Game Data/Item Definitions/Weapon")]
