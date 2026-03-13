@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_weapon_Slingshot
+  m_Name: definition_weapon_TommyGun_standard
   m_EditorClassIdentifier: 
-  ID: 4cb1e8b7af0ed8f46b580867928dd9bf
-  entityName: Slingshot
-  icon: {fileID: 21300000, guid: b79c3f7bfc9e8b340a2f66fe6c838001, type: 3}
-  prefab: {fileID: 2355169907802719716, guid: cdabbe142a6ff074b8907b3d41cc3150, type: 3}
+  ID: c6bf4cf4c45884ec18676654bd045bdd
+  entityName: Tommy Gun
+  icon: {fileID: 21300000, guid: a7d508871bfd07644a4f86a4f3e8e4a9, type: 3}
+  prefab: {fileID: 1479116622965445205, guid: 071c723032369ab46a09831a77b8163d, type: 3}
   defaultStats:
-    _attackDamage: 0
+    _attackDamage: 1000
     _attackExtraDamage: 0
     _attackSpeed: 0
     _attackCriticalHitChance: 0
@@ -40,29 +40,30 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: Beloved tool of annoying younger siblings worldwide.
+  itemDescription: All right, I believe you...but my Tommy gun don't! Merry Christmas,
+    ya filthy animal!
   isStackable: 0
   AnimatorOverride: {fileID: 0}
-  weaponType: 0
-  weaponRange: {x: 0, y: 0, z: 0}
+  weaponType: 3
+  weaponRange: {x: 50, y: 50, z: 50}
   weaponEquipTime: 1
-  weaponCooldownTime: 0.5
-  weaponEquippedPosition: {x: 0, y: 0, z: 0}
+  weaponCooldownTime: 0
+  weaponEquippedPosition: {x: 0, y: 0.05, z: 0.05}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 0, y: 0, z: 0}
-  attackDamage: 5
+  weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackDamage: 1000
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 5
+  attackKnockback: 3
   attackChargeTime: 0
-  attackStaminaCost: 5
-  projectilePrefab: {fileID: 0}
-  projectileFireParticle: {fileID: 0}
-  projectileSpeed: 1
+  attackStaminaCost: 0
+  projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
+  projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
+  projectileSpeed: 40
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  attackStagger: 2
-  attackStaggerDuration: 1
+  attackStagger: 0
+  attackStaggerDuration: 0
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
