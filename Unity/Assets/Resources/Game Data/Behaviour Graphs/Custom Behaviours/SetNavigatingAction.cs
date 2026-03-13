@@ -22,21 +22,14 @@ public partial class StopNavigatingAction : Action
 
     protected override Status OnStart()
     {
-        //Agent.Value.GetComponent<NavMeshAgent>().isStopped = !isNavigating;
-
         if(isNavigating)
         {
             Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
-            //if (Agent.Value.GetComponent<NavMeshAgent>().isOnNavMesh)
-            //    Agent.Value.GetComponent<NavMeshAgent>().isStopped = false;
         }
 
         else
         {
             Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
-            //Agent.Value.GetComponent<NavMeshAgent>().velocity = Vector3.zero;
-            //if(Agent.Value.GetComponent<NavMeshAgent>().isOnNavMesh)
-            //    Agent.Value.GetComponent<NavMeshAgent>().isStopped =true;
         }
 
         return Status.Success;

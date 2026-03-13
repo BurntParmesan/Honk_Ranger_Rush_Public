@@ -10,6 +10,7 @@ public partial class ResurfaceToShootAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<Vector3> EndPOS;
+    [SerializeReference] public BlackboardVariable<bool> shouldResurface;
     Vector3 ogPOS;
     Vector3 endPOS;
     float time = 0;
@@ -17,7 +18,8 @@ public partial class ResurfaceToShootAction : Action
     {
         ogPOS = Self.Value.transform.position;
         endPOS = ogPOS;
-        endPOS.y = EndPOS.Value.y+4;
+        endPOS.y = shouldResurface ? EndPOS.Value.y + 4 : EndPOS.Value.y - 4;
+        //endPOS.y = EndPOS.Value.y+4;
         return Status.Running;
     }
 
@@ -33,7 +35,17 @@ public partial class ResurfaceToShootAction : Action
         //return Status.Success;
 
         Vector3 newPOS = Self.Value.transform.position;
-        if (time < 2.0f && newPOS.y < endPOS.y)
+        if (shouldResurface)
+        {
+            if (newPOS.y > endPOS.y)
+                return Status.Success;
+        }
+        else
+        { 
+            if(newPOS.y < endPOS.y)
+                return Status.Success;
+        }
+        if (time < 2.0f)
         {
             float newY = Mathf.Lerp(ogPOS.y, endPOS.y, time);
             time += Time.deltaTime;

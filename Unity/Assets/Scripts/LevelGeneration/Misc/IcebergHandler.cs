@@ -132,8 +132,8 @@ public class IcebergHandler : MonoBehaviour
                     {
                         phaseChangeTreshold.Add((int)(bossMaxHealth *(i*phaseChangeHealthPerc)));
                     }
-
-                    StartCoroutine(BreachBackToLand(5));
+                   
+                    TriggerBreachBackToLand();
                 }
             }
             catch { }
@@ -181,6 +181,12 @@ public class IcebergHandler : MonoBehaviour
             yield return new WaitForSeconds(1f);
         }
     }
+    public void TriggerBreachBackToLand()
+    {
+        boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("HealthTriggerPhaseChange", phaseChangeTreshold[currentIcebergPhase]);
+        StartCoroutine(BreachBackToLand(5));
+        
+    }
     IEnumerator BreakIcebergScetion()
     {
         waterPhasePOS.Clear();
@@ -223,7 +229,8 @@ public class IcebergHandler : MonoBehaviour
             
             waterPhasePOS.Add(waterPOS);
             StartCoroutine(Shake(iceberg, SHAKE_ICEBERG_DURATION));
-            UpdateDiveSplineContainer(currentIcebergPhase+1);
+            if(driftIcebergSections.Count>= currentIcebergPhase + 1)
+                UpdateDiveSplineContainer(currentIcebergPhase+1);
         }
         float totalTime = 0f;
         //renderer.material = crackedIceMat;//change mat to help indicate to the player it's about to break;
@@ -240,6 +247,7 @@ public class IcebergHandler : MonoBehaviour
         }
         triggerPhaseChange = false;
         boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("SpitLocationList", waterPhasePOS);
+        currentIcebergPhase++;
     }
     //killbox in the water near the platform
     private void OnTriggerEnter(Collider other)
