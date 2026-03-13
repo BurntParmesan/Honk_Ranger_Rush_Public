@@ -127,10 +127,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 9a64f373a6b34e1499eb5c0bfd8487ed, type: 2}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -203,6 +199,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxSkybox
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9a64f373a6b34e1499eb5c0bfd8487ed, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -221,6 +221,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87e656e832b14ec4fb1a0718ac8f55e3, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -289,10 +293,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87e656e832b14ec4fb1a0718ac8f55e3, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -408,6 +408,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -476,10 +480,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1580,6 +1580,7 @@ MonoBehaviour:
   IsRewardScreenOpen: 0
   IsWeaponCompactorOpen: 0
   IsRecyclingBinOpen: 0
+  BuffEntryUXML: {fileID: 9197481963319205126, guid: 57a989b9cd1b7bc43afc32d216dd8360, type: 3}
 --- !u!114 &1016224145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2170,6 +2171,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3df1f342b0890694e97438d94531a759, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.3869
@@ -2234,14 +2243,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 3df1f342b0890694e97438d94531a759, type: 2}
-    - target: {fileID: -5754084199372789682, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 3179843465779848431, guid: b550d63bf41f30e4698db246ef16ec14, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2638,6 +2639,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 325518413}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     - target: {fileID: -8679921383154817045, guid: 72f674c7bceee3b4e8c8f8ae648d6fd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -2706,10 +2711,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxBG
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 87d763e72209d774690119dd14959972, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

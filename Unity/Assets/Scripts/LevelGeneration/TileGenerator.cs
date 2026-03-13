@@ -372,7 +372,7 @@ public class TileGenerator : MonoBehaviour
             );
         }
     }
-    TileScriptableObject SelectTileScriptableObject(EBiome biome)
+    public TileScriptableObject SelectTileScriptableObject(EBiome biome)
     {
         foreach (var data in tileDataList)
         {
