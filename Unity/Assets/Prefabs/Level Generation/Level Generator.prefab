@@ -69,6 +69,8 @@ MonoBehaviour:
     levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
   - nodeType: 5
     levelData: {fileID: 11400000, guid: c70d52be99c34874dbee8173378e357e, type: 2}
+  - nodeType: 9
+    levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
   - nodeType: 2
     levelData: {fileID: 11400000, guid: 524d1b81617797f41a4c8431a8690387, type: 2}
   m_terrainGenerator: {fileID: 60409736701091238, guid: 9dc77d6bcfecb9049be61b28d3dcdccb, type: 3}
@@ -77,6 +79,7 @@ MonoBehaviour:
   m_numberOfBranches: 0
   m_numberOfRooms: 0
   levelPrefab: {fileID: 2891418272575508111, guid: e9e9af2aa19da8a4ba37f98a2d988199, type: 3}
+  eliteRoomePrefab: {fileID: 8406480885693343055, guid: 8149f41b02736481b99d69b2bc8be222, type: 3}
   favourNorth: 0.5
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
@@ -86,6 +89,7 @@ MonoBehaviour:
   DebugLogCacheAttempts: 0
   DebugLogRoomGen: 0
   allowBranchlessLevels: 0
+  EliteNodeRewardScroll: {fileID: 11400000, guid: acdf94b1f7a74f842b87dcb3ce3a1a24, type: 2}
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
   m_ObjectHideFlags: 0

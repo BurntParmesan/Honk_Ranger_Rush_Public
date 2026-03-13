@@ -3,23 +3,35 @@ using UnityEngine;
 // File Created: 25/10/16
 // Author: Filipe Botelho
 // this script will make the attached object a one way collider. once the object passes threw it cannot go back.
-
+//
+// Ver. 1.0.0: 25/02/2026: Felix Turgeon
+// +made minor changes to allow setup to work with elite node rooms
 [RequireComponent(typeof(BoxCollider))]
 public class OneWayBoxCollider : MonoBehaviour
 {
     [SerializeField] public Vector3 entryDirection = Vector3.up;
     [SerializeField] bool localDirection = false;
-    [SerializeField] Vector3 triggerScale = Vector3.one * 1.25f;
+    [SerializeField] public Vector3 triggerScale = Vector3.one * 1.25f;
     [SerializeField] float penetrationDepthThreshold = 0.2f;
 
-    new BoxCollider collider = null;
-    BoxCollider collisionCheckTrigger = null;
-    bool canPassThrew = true;
+    public BoxCollider collider = null;
+    public BoxCollider collisionCheckTrigger = null;
+    public bool canPassThrew = true;
     public Vector3 PassthroughDirection => localDirection ? transform.TransformDirection(entryDirection.normalized) : entryDirection.normalized;
     void Awake()
     {
-        collider = GetComponent<BoxCollider>();
-        collisionCheckTrigger = gameObject.AddComponent<BoxCollider>();
+        Reset();
+    }
+    public void Reset()
+    {
+        if (!TryGetComponent<BoxCollider>(out collider))
+        {
+            collider = gameObject.AddComponent<BoxCollider>();
+        }
+        if(collisionCheckTrigger == null)
+        {
+            collisionCheckTrigger = gameObject.AddComponent<BoxCollider>();
+        }
         collisionCheckTrigger.size = new Vector3
             (
                 collider.size.x * triggerScale.x,
@@ -28,6 +40,7 @@ public class OneWayBoxCollider : MonoBehaviour
             );
         collisionCheckTrigger.center = collider.center;
         collisionCheckTrigger.isTrigger = true;
+        OnValidate();
     }
     void OnValidate()
     {

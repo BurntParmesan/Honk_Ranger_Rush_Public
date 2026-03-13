@@ -26,11 +26,18 @@
 // + added groundItem.isDropped = true when item is spawned
 // + added SpawnWeapons
 //
+// Ver. 0.06: 20/02/2025: Michael Vogl
+// + Added a switch statement to read the item type so that the correct Spawn() function is called
+//
 // Ver. 0.07: 16/02/2026: Filipe Botelho
 // + added logic to spawn an item on start if placed in the game world
 
-// Ver. 0.07: 09/02/2026: Felix Turegeon
+// Ver. 0.08: 09/02/2026: Felix Turegeon
 // +added call to RegenerateDamageData when spawning a weapon
+//
+// Ver. 0.1.1: 27/02/2026: Samuel Hogan
+// + Spawned weapons will adjust their damage, knockback, stagger, and cooldown based on rarity before they are spawned
+//
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -40,6 +47,7 @@ using InstanceTools;
 using UnityEngine.VFX;
 using ItemsGeneric;
 using Unity.VisualScripting;
+using System.Collections;
 
 public class ItemSpawner : MonoBehaviour
 {
@@ -149,6 +157,7 @@ public class ItemSpawner : MonoBehaviour
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
         newItemInstance.RegenerateDamageData();
+
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
             itemPosition = transform.position;
@@ -159,6 +168,10 @@ public class ItemSpawner : MonoBehaviour
         WeaponObject spawnedItem = Instantiate(newItemInstance.myDefinition.prefab, itemPosition, itemRotation, GroundItemContainer.Instance.transform).GetComponent<WeaponObject>();
         spawnedItem.Init(newItemInstance);
         spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
+
+        // adjust the weapon's stats based on rarity
+        newItemInstance.AdjustParametersByRarity();
+
         if (isDroped && spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;
@@ -222,7 +235,21 @@ public class ItemSpawnerInspector : Editor
                     var definition = element.objectReferenceValue as ItemDefinition;
                     if (definition != null)
                     {
-                        spawner.Spawn(definition);
+                        EItemType ITEM_TYPE = definition.itemType;
+                        switch (ITEM_TYPE)
+                        {
+                            case EItemType.Weapon:
+                                Debug.Log("[Spawner]: Spawning "+ definition.name +" as a weapon");
+                                spawner.Spawn(definition as WeaponDefinition);
+                                break;
+                            case EItemType.Consumable:
+                            case EItemType.Buff:
+                            case EItemType.Generic:
+                            case EItemType.None:
+                                Debug.Log("[Spawner]: Spawning "+ definition.name +" as an Item");
+                                spawner.Spawn(definition);
+                                break;
+                        }
                     }
                 }
             }

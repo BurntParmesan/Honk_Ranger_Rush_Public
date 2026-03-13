@@ -309,7 +309,6 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
-//
 // Ver 0.1.39: 08/02/2026: Felix Turgeon
 // +Updated interaction ui to show weapon information
 // Ver 0.1.40: 12/02/2026: Daniel Azevedo
@@ -334,14 +333,25 @@
 // Ver 0.1.45: 19/02/2026: Daniel Azevedo
 //+ Added on swap slot a/b function
 //
-// Ver. 0.1.46: 26/02/2026: Samuel Hogan
+// Ver 0.1.46: 02/20/2026: Michael Vogl
+// + Added call to reset fire hold time when the input is released
+// + Removed logic excluding input action phases other than Started so that we can release buttons
+// Ver 0.1.46: 22/02/2026: Felix Turgeon
+//+Added player picked up item event for when the player picks up an item
+//
+// Ver. 0.1.47: 26/02/2026: Samuel Hogan
 // + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
 // + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
 //
-// Ver 0.1.47: 27/02/2025: Daniel Azevedo
+// Ver 0.1.48: 27/02/2025: Daniel Azevedo
 // + Added tutorial support
 // - Removed old tutorial calls
+//
+// Ver. 0.1.48: 11/03/2026: Samuel Hogan
+// + Added true arg to EquipItem() calls in Init()
 
+// Ver 0.1.48: 11/03/2026: Felix Turgeon
+// + Minor changes to how the task list is initialized
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -355,9 +365,14 @@ using UnityEngine.VFX;
 using System;
 using System.Collections.Generic;
 using static TutorialManager;
+using static System.Collections.Specialized.BitVector32;
+using ItemsGeneric;
 
 public class PlayerObject : HonkObject
 {
+    // DEBUGGING //
+    public WeaponDefinition DEBUG_GoosecaliburDef;
+
 
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as a PlayerInstance
@@ -372,9 +387,11 @@ public class PlayerObject : HonkObject
     //Holdable buttons
     private bool holdingShield;
     private bool holdingFire;
+    private bool holdFireReleased;
+    public bool HoldFireReleased { get { return holdFireReleased; } }
     public bool HoldingFire { get { return holdingFire; } }
-    private float holdFireTime;
-    public float HoldFireTime { get { return holdFireTime; } }
+    public float holdFireTime;
+    public float heldFireTime;
 
     //Enum to store current input method
     public enum ControllerType
@@ -407,6 +424,9 @@ public class PlayerObject : HonkObject
 
     //Rigidbody
     private Rigidbody playerRigidbody;
+
+    //Player Class Definition
+    public PlayerClassDefinition classScript;
 
     //Inputs
     public Vector2 MovementInput { get { return movementInput; } }
@@ -531,16 +551,16 @@ public class PlayerObject : HonkObject
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, true);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, true);
         }
 
         PlayerObject.playerObjectInstance = this;
+        honkEntity.InitTaskList();
         playerUI?.OnPlayerSpawned();
-
     }
 
     ///////////////////////////////////////////////////////
@@ -601,16 +621,12 @@ public class PlayerObject : HonkObject
                 UpdateFacing(false, movementInput);
             }
         }
-
     }
 
     public override void LateUpdate()
     {
-        if (honkEntity.entityStats.activeAttacks.Count != 0)
-        {
-            Debug.Log("death...he cometh");
-        }
         base.LateUpdate();
+        holdFireReleased = false;
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
@@ -703,6 +719,7 @@ public class PlayerObject : HonkObject
 
         ApplyVelocity();
     }
+
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -715,7 +732,9 @@ public class PlayerObject : HonkObject
         //    Debug.Log("range weapon");
 
         if (holdingFire)
+        {
             holdFireTime += Time.deltaTime;
+        }
     }
 
     //This is the Input actions function
@@ -742,15 +761,8 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        //We're no longer holding the fire button for button-holding weapons
-        if (context.phase == InputActionPhase.Canceled)
-        {
-            holdingFire = false;
-            return;
-        }
-
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
+        if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
         //prevent attack if staggered
@@ -773,9 +785,29 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
 
 
+        //We're no longer holding the fire button for button-holding weapons
+        if (context.phase == InputActionPhase.Canceled && holdingFire)
+        {
+            Debug.Log("UP!! UP!!");
+            holdingFire = false;
+            holdFireReleased = true;
+            heldFireTime = holdFireTime;
+            holdFireTime = 0;
+            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
+            return;
+        }
+
+        //Rough implementation of held buttons
+        if (context.phase == InputActionPhase.Started)
+        {
+            Debug.Log("DOOWWWNNN");
+            holdingFire = true;
+        }
+
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
+
                 //Rough implementation of held buttons
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
@@ -792,7 +824,7 @@ public class PlayerObject : HonkObject
 
                 //Removed Attackspeed stat for now
                 attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
+                //DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
@@ -1036,7 +1068,6 @@ public class PlayerObject : HonkObject
         honkEntity.AddBuff(huuuugeHp);
 
         honkEntity.playerClass.dashTimerCooldown = 0;
-
 #endif
     }
 
@@ -1329,6 +1360,7 @@ public class PlayerObject : HonkObject
                         playerInteractionTrigger.ActiveItemObject.GetComponent<GroundItem>().isDropped = false;
                     }
                 }
+                GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, honkEntity, honkEntity);
             }
             else
             {
@@ -1411,6 +1443,7 @@ public class PlayerObject : HonkObject
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
@@ -1430,6 +1463,7 @@ public class PlayerObject : HonkObject
                 con.SetOwner(this.gameObject);
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
+                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
@@ -1571,6 +1605,13 @@ public class PlayerObject : HonkObject
     }
 
 #if UNITY_EDITOR
+    //////////////////////////////////////////////////////////
+    ///                    Debugging tool                  ///
+    //////////////////////////////////////////////////////////
+    public void DEBUG_SpawnGooseCalibur()
+    {
+        ProgressionManager.Instance.ItemSpawner.Spawn(DEBUG_GoosecaliburDef, 1, transform.position, transform.rotation, true, EItemRarity.Legendary);
+    }
     //////////////////////////////////////////////////////////
     ///                    Custom Inspector                ///
     //////////////////////////////////////////////////////////

@@ -56,8 +56,7 @@ public class HonkObject : AnimatorManager
     public float staggerImmunityTime { get; private set; }
     public void Init(HonkCore mySoul)
     {
-        honkEntity = (HonkEntity)mySoul;
-        
+        honkEntity = (HonkEntity)mySoul;        
     }
 
     public virtual void Start()

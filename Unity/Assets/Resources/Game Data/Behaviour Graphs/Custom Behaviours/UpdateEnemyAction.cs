@@ -21,6 +21,9 @@ using UnityEngine.AI;
 //
 // Ver 0.04: 06/02/2026: Thomas Rozon
 // + Moved enemy base specific code to UpdateBaseAction
+//
+// Ver 0.05: 04/03/2026: Felix Turgeon
+// + Added health percentage
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateEnemy", story: "Updates Enemy", category: "Action", id: "156179d590ca62bb799db7890938b520")]
@@ -28,6 +31,7 @@ public partial class UpdateEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
+    [SerializeReference] public BlackboardVariable<float> HealthPCT;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
     [SerializeReference] public BlackboardVariable<float> Speed;
 
@@ -61,14 +65,18 @@ public partial class UpdateEnemyAction : Action
 
             if (WeaponCooldown > 0)
             {
-                WeaponCooldown.Value -= Time.fixedDeltaTime;
+                WeaponCooldown.Value -= Time.deltaTime;
                 if (WeaponCooldown.Value < 0)
                 {
                     WeaponCooldown.Value = 0;
                 }
             }            
         }
+        if (HealthPCT != null)
+        {
+            HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);
 
+        }
         return Status.Success;
     }
 }

@@ -105,7 +105,9 @@ public class PlayerClass
         Shield,
     }
 
+    public EClassLevel DashLevel { get { return dashLevel; } }
     private EClassLevel dashLevel = EClassLevel.Bronze;
+    public EClassLevel ShieldLevel { get { return shieldLevel; } }
     private EClassLevel shieldLevel = EClassLevel.Bronze;
 
     //Dash
@@ -147,6 +149,8 @@ public class PlayerClass
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
         dashLevel = EClassLevel.Bronze;
         shieldLevel = EClassLevel.Bronze;
+
+        playerObj.classScript.Init();
 
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));

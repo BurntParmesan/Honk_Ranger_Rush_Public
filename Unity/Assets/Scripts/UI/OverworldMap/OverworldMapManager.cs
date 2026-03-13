@@ -19,7 +19,8 @@ using Random = UnityEngine.Random;
 // - Clicking nodes will generate a new level
 // - Player can only pick attached nodes
 //
-
+// Ver 0.1: 11/03/2026: Felix Turgeon
+// + Added final boss level type, and a null value check when saving
 // ENodeType
 // all current types of nodes
 public enum ENodeType
@@ -33,6 +34,7 @@ public enum ENodeType
     Goosed,
     Closed,
     Ranger,
+    FinalBoss,
     MAX
 }
 //Current Biomes, list order matters
@@ -702,10 +704,14 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "ActivePathsList", savableActivePathsList);
 
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "ConnectedNodesList", savebleConnectedNodeList);
-        
-        SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationFloor", playerLocation.playerFLoorID);
-        
+        if(playerLocation.playerFLoorID != null)
+        {
+            SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationFloor", playerLocation.playerFLoorID);
+        }
+        if (playerLocation.playerNodeID != null)
+        {
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationNode", playerLocation.playerNodeID);
+        }
     }
     public void LoadAllData()
     {

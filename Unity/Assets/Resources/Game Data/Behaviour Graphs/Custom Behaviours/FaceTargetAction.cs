@@ -75,7 +75,6 @@ public partial class FaceTargetAction : Action
             }
 
             Agent.Value.transform.eulerAngles = new Vector3(0, Agent.Value.transform.eulerAngles.y, 0);
-
             return Status.Running;
         }
 
