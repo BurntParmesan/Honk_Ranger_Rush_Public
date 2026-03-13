@@ -53,6 +53,10 @@ using UnityEngine;
 // Ver. 0.11: 29/01/2026: Filipe Botelho
 // +Added AnimatorOverrideController
 //
+// Ver 0.0.3: 02/09/2026: Michael Vogl
+// + Added override init function
+// + Added override update function
+//
 // Ver. 0.12: 04/03/2026: Felix Turgeon
 // +Added setup for aoe attacks
 //
@@ -118,6 +122,18 @@ public class WeaponDefinition : ItemDefinition
     public virtual bool OverrideWeaponBehavior()
     {
         return false;
+    }
+
+    //If there is special sauce, this will be run when the weapon is created
+    public virtual void OverrideInit(HonkObject honkObject = null)
+    {
+        return;
+    }
+
+    //If there is special sauce, this will be run every frame
+    public virtual void OverrideUpdate(HonkObject honkObject = null)
+    {
+        return;
     }
 
     //Empty fire function to be used by derivative classes for overriding
