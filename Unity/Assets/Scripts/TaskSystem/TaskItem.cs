@@ -27,7 +27,8 @@ public enum TaskDifficulty
     Unknown, 
     Easy,
     Medium,
-    Hard
+    Hard,
+    Blank
 }
 
 public class TaskItem {
@@ -112,9 +113,13 @@ public class TaskItem {
         {
             taskTitle += "Medium: ";
         }
-        else
+        else if (taskDifficulty == TaskDifficulty.Hard)
         {
             taskTitle += "Hard: ";
+        }
+        else
+        {
+            taskTitle = "";
         }
 
         if (taskType == TaskType.KillQuota)

@@ -120,35 +120,52 @@ public class TaskList : MonoBehaviour
 
     public void GenerateTask(TaskItem task)
     {
-        //int taskTypeNum = Random.Range(0, 4);
-
         ENodeType nodeType = OverworldMapManager.Instance.currentNodeType;
 
         if (nodeType == ENodeType.Boss)
         {
             if (bossKillTaskGen == false)
             {
+                task.AssignType(TaskType.KillQuota);
                 GenerateKillQuotaTask(task);
                 bossKillTaskGen = true;
             }
             else
             {
+                task.AssignType(TaskType.TimeTrial);
                 GenerateTimeTrialTask(task);
             }
         }
-
-        int taskTypeNum = 1;
-
-        if (taskTypeNum % 2 == 0)
+        else if (nodeType == ENodeType.NormalCombat)
         {
-            task.AssignType(TaskType.TimeTrial);
-            GenerateTimeTrialTask(task);
+            //int taskTypeNum = Random.Range(0, 4);
+            int taskTypeNum = 1;
+
+            if (taskTypeNum % 2 == 0)
+            {
+                task.AssignType(TaskType.TimeTrial);
+                GenerateTimeTrialTask(task);
+            }
+            else
+            {
+                task.AssignType(TaskType.KillQuota);
+                GenerateKillQuotaTask(task);
+            }
         }
-        else
+        else if (nodeType == ENodeType.Rest)
         {
-            task.AssignType(TaskType.KillQuota);
-            GenerateKillQuotaTask(task);
+            GenerateBlankTask(task);
         }
+
+
+    }
+
+    void GenerateBlankTask(TaskItem task)
+    {
+        task.AssignQuota(0);
+        task.AssignTarget("");
+        task.SetTitle();
+        task.SetProgressString();
     }
 
     void GenerateKillQuotaTask(TaskItem task)
@@ -195,19 +212,29 @@ public class TaskList : MonoBehaviour
 
         // Assign num of targets based on total available in the level and difficulty
         // Fraction of enemies in quota hardcoded for testing
-        int targetQuota = 0;
 
-        if (task.Difficulty == TaskDifficulty.Easy)
+
+        int targetQuota = 0;
+        ENodeType nodeType = OverworldMapManager.Instance.currentNodeType;
+
+        if (nodeType == ENodeType.Boss)
         {
-            targetQuota = numAvailableTargets / 6; // rounds to nearest even number
-        }
-        else if (task.Difficulty == TaskDifficulty.Medium)
-        {
-            targetQuota = numAvailableTargets / 5;
+            targetQuota = 1;
         }
         else
         {
-            targetQuota = numAvailableTargets / 4;
+            if (task.Difficulty == TaskDifficulty.Easy)
+            {
+                targetQuota = numAvailableTargets / 6; // rounds to nearest even number
+            }
+            else if (task.Difficulty == TaskDifficulty.Medium)  
+            {
+                targetQuota = numAvailableTargets / 5;
+            }
+            else
+            {
+                targetQuota = numAvailableTargets / 4;
+            }
         }
 
         task.AssignQuota(targetQuota);
