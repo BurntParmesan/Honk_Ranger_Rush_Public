@@ -18,7 +18,7 @@ public partial class CommandRabbitToFireProjectileAction : Action
     protected override Status OnStart()
     {
 
-        if( ActiveRabbitIndex   != null
+        if(     ActiveRabbitIndex   != null
             &&  rabbitGroup     != null)
         {
 

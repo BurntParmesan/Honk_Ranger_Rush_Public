@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using Unity.Behavior;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
+using Unity.Properties;
+using Unity.VisualScripting;
+// File created: 13/03/2026
+// Author: Samuel Hogan
+// Processes any and all reports that the rabbits within RabbitGroup have made.
+//
+
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "ProcessRabbitReports", story: "Processes all [Reports] from rabbits in [rabbitGroup] .", category: "Action/Combat", id: "f7923118ba168cb6102f4dedcf2e7683")]
+public partial class ProcessRabbitReportsAction : Action
+{
+    [SerializeReference] public BlackboardVariable<List<Vector2Int>> Reports;
+    [SerializeReference] public BlackboardVariable<RabbitGroup> RabbitGroup;
+    [SerializeReference] public BlackboardVariable<bool> AwaitingReport;
+    [SerializeReference] public BlackboardVariable<int> ActiveRabbitIndex;
+
+    protected override Status OnStart()
+    {
+        if(     Reports     != null
+            &&  RabbitGroup != null)
+        {
+            return Status.Success;
+        }
+        return Status.Failure;
+    }
+
+    protected override Status OnUpdate()
+    {
+        // x-value = reporting rabbit index
+        // Report types (y-value):
+        //  0 = this rabbit got defeated
+        //  1 = this rabbit has executed an attack
+        //  2 = this rabbit has returned to the perimeter
+
+
+        if(Reports.Value.Count > 0)
+        {
+            // process reports
+            for(int i = 0; i < Reports.Value.Count; i++)
+            {
+                switch (Reports.Value[i].y)
+                {
+                    case 0: // rabbit was defeated
+                        {
+                            if (Reports.Value[i].x == ActiveRabbitIndex)
+                            {
+                                // active rabbit was defeated
+                                ActiveRabbitIndex.Value -= 1;
+
+                                if(i < Reports.Value.Count - 1)
+                                {
+                                    for(int j = i; j < Reports.Value.Count; j++) // decrement each rabbit that arrives after
+                                    {
+                                        Reports.Value[j] = new Vector2Int (Reports.Value[j].x, Reports.Value[j].y - 1);
+                                    }
+                                }
+
+                            }
+                            break;
+                        }
+                    case 1: // rabbit has executed an attack
+                        {
+                            break;
+                        }
+                    case 2: // rabbit has returned to the perimeter
+                        {
+                            AwaitingReport.Value = true;
+                            break;
+                        }
+                }
+            }
+
+            Reports.Value.Clear();
+        }
+
+
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
+}
+

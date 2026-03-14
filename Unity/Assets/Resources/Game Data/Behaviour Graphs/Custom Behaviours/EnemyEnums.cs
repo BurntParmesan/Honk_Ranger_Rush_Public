@@ -20,6 +20,7 @@ using Unity.Behavior;
 //
 // Ver. 0.1.2: 13/03/2026: Samuel Hogan
 // + Added ERabbitGroupState
+// + Added ERabbitAttackState
 
 [BlackboardEnum]
 public enum EEnemyState
@@ -70,4 +71,13 @@ public enum ERabbitGroupState
 {
     Waiting = 0,
     Attacking
+}
+
+[BlackboardEnum]
+public enum ERabbitAttackState
+{ 
+    Waiting = 0,
+    Persuing,
+    Attacking,
+    Retreating
 }
