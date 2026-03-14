@@ -3,12 +3,15 @@
     <ui:Template name="RewardScreen" src="project://database/Assets/UI/UI%20Toolkit/GameUI/RewardScreen.uxml?fileID=9197481963319205126&amp;guid=b2b8a017c134ae14bbd8ea63f9aea426&amp;type=3#RewardScreen" />
     <ui:Template name="AbilityUpgrade" src="project://database/Assets/UI/UI%20Toolkit/GameUI/AbilityUpgrade.uxml?fileID=9197481963319205126&amp;guid=c7707445093e9b14297a7fe9d9903dd6&amp;type=3#AbilityUpgrade" />
     <ui:Template name="RecyclingBinUI" src="project://database/Assets/UI/UI%20Toolkit/InteractibleProps/RecyclingBinUI.uxml?fileID=9197481963319205126&amp;guid=e1e51cafa7f7d984880f988bbad6a9ea&amp;type=3#RecyclingBinUI" />
+    <ui:Template name="SideMenu" src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenu.uxml?fileID=9197481963319205126&amp;guid=5701d15a93284f943804541e438f50fa&amp;type=3#SideMenu" />
     <ui:Template name="PlayerStatusBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerStatusBarV2.uxml?fileID=9197481963319205126&amp;guid=1a1969b8c7821ea4abca54cffbb59271&amp;type=3#PlayerStatusBarV2" />
     <ui:Template name="PlayerAbilityBarV2" src="project://database/Assets/UI/UI%20Toolkit/GameUI/PlayerAbilityBarV2.uxml?fileID=9197481963319205126&amp;guid=1034476022d38a14b808f67ecd144b14&amp;type=3#PlayerAbilityBarV2" />
-    <ui:Template name="SideMenu" src="project://database/Assets/UI/UI%20Toolkit/GameUI/SideMenu/SideMenu.uxml?fileID=9197481963319205126&amp;guid=5701d15a93284f943804541e438f50fa&amp;type=3#SideMenu" />
     <ui:Template name="InventorySlot" src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlot.uxml?fileID=9197481963319205126&amp;guid=51b3c13b2cf69eb469d5d2f98399f773&amp;type=3#InventorySlot" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/GameUiStyle.uss?fileID=7433441132597879392&amp;guid=203ef431bd4e7ae41928659fdd2215de&amp;type=3#GameUiStyle" />
     <Style src="project://database/Assets/UI/UI%20Toolkit/GameUI/InventorySlotStyle.uss?fileID=7433441132597879392&amp;guid=4be765b65dac9e340be8ef0c605aea5b&amp;type=3#InventorySlotStyle" />
+    <ui:VisualElement name="SideMenuContainer" picking-mode="Ignore" style="flex-grow: 1; position: absolute; flex-direction: column; top: 0; bottom: 0; left: 0; right: 0; justify-content: center;">
+        <ui:Instance template="SideMenu" picking-mode="Ignore" style="align-self: stretch; align-content: auto; flex-grow: 1; align-items: auto; justify-content: center; max-width: 70%; max-height: 70%;" />
+    </ui:VisualElement>
     <ui:VisualElement name="UpperHalfContainer" picking-mode="Ignore" style="flex-grow: 1; align-self: stretch; align-content: auto; justify-content: flex-start; align-items: stretch;">
         <ui:VisualElement name="WeaponCompactorContainer" picking-mode="Ignore" style="flex-grow: 1; align-items: flex-start; width: 100%; height: 200%; align-content: auto; position: absolute; flex-direction: column; left: -45px; top: -90px;">
             <ui:Instance template="WeaponCompactorUI" picking-mode="Ignore" style="width: 100%; height: 100%;">
@@ -26,15 +29,12 @@
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="BottomHalfContainer" picking-mode="Ignore" class="rowFlex" style="flex-grow: 1; align-items: stretch; align-content: center; align-self: stretch; justify-content: space-between;">
-        <ui:VisualElement name="PlayerStatusContainer" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: auto; bottom: 0; left: 0; top: auto; height: 280px; width: 464px;">
+        <ui:VisualElement name="PlayerStatusContainer" picking-mode="Ignore" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: auto; bottom: 0; left: 0; top: auto; height: 280px; width: 464px;">
             <ui:Instance template="PlayerStatusBarV2" name="PlayerStatus" style="position: absolute; bottom: 0; left: 0;" />
         </ui:VisualElement>
         <ui:VisualElement name="PlayerAbilitiesContainer" style="flex-grow: 1; position: absolute; flex-shrink: 0; right: 0; bottom: 0; left: auto; top: auto; height: 300px; width: 400px; align-content: flex-end; align-self: center; justify-content: flex-end;">
             <ui:Instance template="PlayerAbilityBarV2" />
         </ui:VisualElement>
-    </ui:VisualElement>
-    <ui:VisualElement name="SideMenuContainer" picking-mode="Ignore" style="flex-grow: 1; position: absolute; flex-direction: column; top: 0; bottom: 0; left: 0; right: 0; justify-content: center;">
-        <ui:Instance template="SideMenu" picking-mode="Ignore" style="align-self: stretch; align-content: auto; flex-grow: 1; align-items: auto; justify-content: center; max-width: 70%; max-height: 70%;" />
     </ui:VisualElement>
     <ui:Instance template="InventorySlot" name="DraggedElementContainer" data-source-type="GameUIController, Assembly-CSharp" picking-mode="Ignore" style="position: absolute; visibility: visible; display: flex; overflow: visible; opacity: 1; height: 64px; width: 77px; align-items: stretch; align-self: stretch; background-color: rgba(0, 0, 0, 0);" />
 </ui:UXML>

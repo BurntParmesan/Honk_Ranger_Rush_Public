@@ -139,6 +139,10 @@
 // Ver 0.0.33: 22/02/2026: Felix Turgeon
 // +knockback now accounts for the normal of the ground
 
+// Ver. 0.0.34: 09/03/2026: Aimee Shields
+// + Migrated Loot generation function from the Consumable definition to 
+// here so that non-consumables can generate loot for the reward screen
+
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -149,6 +153,7 @@ using Unity.AppUI.UI;
 using Unity.Behavior;
 using Unity.VisualScripting;
 using UnityEditor;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -236,6 +241,65 @@ namespace InstanceTools
         }
     }
 }
+
+namespace RewardTools 
+{ 
+    public class LootGeneration
+    {
+        public EnemyDropTable dropTable;
+        public List<ItemDefinition> SetupLootReward(TaskDifficulty taskDifficulty, EnemyDropTable dropTable)
+        {
+            List<ItemDefinition> loot = new List<ItemDefinition>();
+            for (int i = 0; i < 3; i++)//TODO hardcoded to 3 for now
+            {
+                foreach (EnemyDropSection section in dropTable.enemyDrops)
+                {
+                    int lootCountCheck = loot.Count;
+                    //get loot based on propibility
+                    if (UnityEngine.Random.Range(0, 100) <= section.sectionRollChance)
+                    {
+                        int cumalativeDropChance = 0;
+                        int randomNum = UnityEngine.Random.Range(0, 100);
+
+                        foreach (EnemyDrop drop in section.possibleDrops)
+                        {
+                            ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                            if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance && !loot.Contains(rewardItem))
+                            {
+                                loot.Add(rewardItem);
+                                break;
+                            }
+                            else
+                            {
+                                cumalativeDropChance += drop.dropChance;
+                            }
+                        }
+                    }
+                    //add loot as a failsafe
+                    if (lootCountCheck == loot.Count)
+                    {
+                        //find first new item
+                        foreach (EnemyDrop drop in section.possibleDrops)
+                        {
+                            ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                            if (!loot.Contains(rewardItem))
+                            {
+                                loot.Add(rewardItem);
+                            }
+                        }
+                        //if the count is still the same just add the first item in the list as a failsafe
+                        if (lootCountCheck == loot.Count)
+                        {
+                            loot.Add(section.possibleDrops[0].drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                        }
+                    }
+                }
+            }
+            return loot;
+        }
+    }
+}
+
 
 namespace StatList
 {
