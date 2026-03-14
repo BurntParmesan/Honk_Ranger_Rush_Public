@@ -50,7 +50,7 @@ MonoBehaviour:
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
-  attackDamage: 5
+  attackDamage: 0
   attackIntervalTime: 1
   attackDuration: 0
   attackKnockback: 1
@@ -64,9 +64,9 @@ MonoBehaviour:
   AOETriggerInterval: 0.1
   AOEDuration: 2
   AOERadius: 1
-  SizeChangePerSecond: 2
+  SizeChangePerSecond: 0
   DestroyAfterSuccessfulHit: 0
-  AOEPresentationData: {fileID: 11400000, guid: 25c4ffeb19236b947996252dd13184ed, type: 2}
+  AOEPresentationData: {fileID: 11400000, guid: 827f3a8827f1b7549905e588c1a00527, type: 2}
   AOEPresentationPrefab: {fileID: 2933965047338835203, guid: 5c46183540f2b1d44a3848cf2fbaadc7, type: 3}
   attackStagger: 500
   attackStaggerDuration: 0.25

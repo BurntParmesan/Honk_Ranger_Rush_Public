@@ -15,6 +15,7 @@ public class AOEPresentationData : ScriptableObject
     public float FallingWarningScaleOverTime;
     public GameObject fallingObjPrefab;
     public Vector3 fallingObjStartingOffset;
+    public GameObject GroundHazard;
 }
 
 public enum EAOEWarningType
