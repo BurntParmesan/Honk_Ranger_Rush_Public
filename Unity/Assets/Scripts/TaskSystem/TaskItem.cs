@@ -27,37 +27,51 @@ public enum TaskDifficulty
     Unknown, 
     Easy,
     Medium,
-    Hard
+    Hard,
+    Blank
 }
 
 public class TaskItem {
     // Task Components
-    private int goalTracker;                 // Tracks the task's ongoing progress towards completion
-    private int goalQuota;                   // Refers to the target number the goal tracker needs to meet    
+    private float goalTracker;                 // Tracks the task's ongoing progress towards completion
+    private float goalQuota;                   // Refers to the target number the goal tracker needs to meet    
     private string taskObjectiveTarget;      // The relevant object to the task; ie. enemy type
     private TaskType taskType;
     private TaskDifficulty taskDifficulty;
     private string taskText;                 // Text that displays in the UI
-    public bool isComplete;
+    private float taskTimer;
+    private TaskList taskList;
     public bool anyTarget;
     public UnityEvent onTaskComplete;
+    private bool isComplete;
+    private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
+    private bool rewardCollected;
+
+    private EnemyDropTable dropTable;
+
     // string converts for ui usage
     public string taskProgressString;
     public string taskTitle;
     // Setters
     public void AssignTarget(string target)                 {   taskObjectiveTarget = target;   }
-    public void AssignQuota(int quota)                      {   goalQuota = quota;              }
+    public void AssignQuota(float quota)                    {   goalQuota = quota;              }
     public void AssignType(TaskType type)                   {   taskType = type;                }
     public void AssignDifficulty(TaskDifficulty difficulty) {   taskDifficulty = difficulty;    }
 
     public void SetProgressString() { taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString(); }
+    public int TaskNum { get; set; }
+
+    public void SetDropTable(EnemyDropTable table) { dropTable = table; }
 
     // Getters
     public string Target                { get   { return taskObjectiveTarget;   } }
-    public int Quota                    { get   { return goalQuota;             } }
+    public float Quota                  { get   { return goalQuota;             } }
     public TaskType Type                { get   { return taskType;              } }
     public TaskDifficulty Difficulty    { get   { return taskDifficulty;        } }
     public string TaskProgress          { get   { return taskProgressString;    } }
+    public bool TaskComplete            { get   { return isComplete;            } }
+    public bool IsLocked                { get   { return isLocked;              } }
+    public bool RewardCollected         { get   { return rewardCollected;       } }
 
     public TaskItem()
     {
@@ -68,18 +82,24 @@ public class TaskItem {
         ResetTask();
         taskText = GenerateTaskText();
         SetTitle();
+        taskList = GameManager.Instance.PlayerInstance.taskList;
     }
 
     public void ResetTask()
     {
         goalTracker = 0;
         goalQuota = 0;
+        taskTimer = 0.0f;
         taskObjectiveTarget = "TARGET_UNSET";
         taskType = TaskType.Unknown;
         taskDifficulty = TaskDifficulty.Unknown;
         taskTitle = "TITLE_UNSET";
         isComplete = false;
-        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
+        isLocked = false;
+        taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
+        taskList = GameManager.Instance.PlayerInstance.taskList;
+        dropTable = taskList.rewardTable;
+        rewardCollected = false;
     }
 
     public void SetTitle()
@@ -93,36 +113,70 @@ public class TaskItem {
         {
             taskTitle += "Medium: ";
         }
-        else
+        else if (taskDifficulty == TaskDifficulty.Hard)
         {
             taskTitle += "Hard: ";
+        }
+        else
+        {
+            taskTitle = "";
         }
 
         if (taskType == TaskType.KillQuota)
         {
-            taskTitle += "Cleanse Corrupted Animals";
+            taskTitle += "Cleanse Corruption";
         }
         else if (taskType == TaskType.TimeTrial)
         {
             taskTitle += "Time Trial";
         }
-
     }
 
-    public void UpdateProgress(int update)
+    public void UpdateProgress(float update)
     {
         goalTracker += update;
-        taskProgressString = goalTracker.ToString() + "/" + goalQuota.ToString();
+        taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
         if (goalTracker >= goalQuota)
         {
-            TriggerComplete();
+            if (taskType == TaskType.KillQuota)
+            {
+                TriggerComplete();
+            }
+            else if (taskType == TaskType.TimeTrial)
+            {
+                isLocked = true;
+            }
         }
     }
 
+    public void UpdateTimer(float deltaTime)
+    { 
+        taskTimer += deltaTime;
+
+        if (taskTimer >= goalQuota && isComplete == false)
+        {
+            UpdateProgress(-1);
+        }
+    }
 
     private void TriggerComplete()
     {
         isComplete = true;
+        if (TaskNum == 1)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskOneComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskOneComplete", null, GameManager.Instance.PlayerInstance);
+        }
+        if (TaskNum == 2)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskTwoComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskTwoComplete", null, GameManager.Instance.PlayerInstance);
+        }
+        if (TaskNum == 3)
+        {
+            GameManager.Instance.HonkEventManager.taskCompleteEvent.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
+            //taskList.onTaskComplete.Invoke(HonkEventType.TaskEvent, "TaskThreeComplete", null, GameManager.Instance.PlayerInstance);
+        }
         // TODO: trigger rewards
         onTaskComplete.Invoke();
     }
@@ -144,5 +198,24 @@ public class TaskItem {
         }
 
         return TaskText;
+    }
+
+    public void GenerateTaskReward()
+    {
+        //ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
+        if (Difficulty == TaskDifficulty.Easy)
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Common);
+        }
+        else if (Difficulty == TaskDifficulty.Medium)
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Uncommon);
+        }
+        else
+        {
+            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Rare);
+        }
+
+        rewardCollected = true;
     }
 }

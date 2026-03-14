@@ -1,11 +1,17 @@
 using AudioEnums;
 using ItemsGeneric;
+using System;
+using UnityEngine;
+using Newtonsoft.Json;
+using PrimordialInterfaces;
 using Newtonsoft.Json;
 using PrimordialInterfaces;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using Unity.Behavior;
+using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
@@ -106,8 +112,21 @@ using UnityEngine.UIElements;
 // Ver. 0.22: 03/02/2026: Filipe Botelho
 // + added itemRarity to Data()
 //
+// Ver. 0.23: 02/09/2026: Michael Vogl
+// - Implemented WeaponDefinition level overrides in Update and Init
+//
+// Ver. 0.24: 02/20/2026: Michael Vogl
+// - Removed extraneous includes
+// + Added public getter for the UsesWeaponOverrides boolean
+//
 // Ver  0.23: 08/02/2026: Filipe Botelho
 // +Added a check in OnDirectAttack for objects with a IHealth interface
+//
+// Ver  0.24: 04/03/2026: Felix Turgeon
+// +added aoe attack function
+//
+// Ver. 0.25: 09/03/2026: Felix Turgeon
+// + added support for proper aoe Attacks
 //
 // Ver. 0.1.1: 27/02/2026: Samuel Hogan
 // + Added AdjustParametersByRarity function which increases the damage, knockback, and stagger and decreases the cooldown based on rarity
@@ -171,6 +190,8 @@ public class WeaponInstance : ItemInstance
     //////////////////////////////////////////////////////////
     //Owner
     public HonkInstance? weaponHolder = null;
+    private bool usesWeaponDefinitionOverrides = false;
+    public bool UsesWeaponDefinitionOverrides { get { return usesWeaponDefinitionOverrides; } }
 
     ///                 Variables - Animation           ///
     private const int UPPER_BODY_LAYER = 0;
@@ -189,6 +210,8 @@ public class WeaponInstance : ItemInstance
     public Hand myHand = null;
 
     public DamageData DamageData;
+
+    public Vector3? AoeWorldPosition;
 
     public WeaponDefinition myWeaponDefinition;
 
@@ -240,10 +263,13 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         cooldownTimer = 0;
         attackTimer = 0;
+
+        usesWeaponDefinitionOverrides = weaponDefinition.OverrideWeaponBehavior();
     }
 
     /* Advance the state machine
      * -If there is no weaponHolder, panic and refuse to do anything
+     * -Check to see if there are weapon definition overrides and execute tehm
      * -Update timers
      * -Advance states when appropriate                                 */
     override public void UpdateItem()
@@ -256,6 +282,11 @@ public class WeaponInstance : ItemInstance
             weaponState = EWeaponState.Unknown;
             Debug.LogAssertion("WeaponHolder is null!");
             return;
+        }
+
+        if (usesWeaponDefinitionOverrides)
+        {
+            myDefinition.OverrideUpdate(honkObject);
         }
 
         switch (weaponState)
@@ -354,7 +385,6 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-
                 break;
 
             case EWeaponState.Attacking:
@@ -366,6 +396,9 @@ public class WeaponInstance : ItemInstance
                         break;
                     case EWeaponType.Ranged:
                         OnFireProjectile();
+                        break;
+                        case EWeaponType.AOE:
+                        OnAOEAttack();
                         break;
                     case EWeaponType.Unknown:
                     default:
@@ -384,6 +417,60 @@ public class WeaponInstance : ItemInstance
         chargeTimer = 0;
         cooldownTimer = 0;
         attackTimer = 0;
+    }
+
+    private void OnAOEAttack()
+    {
+        //spawn a sphere collider at this location and set things up to hurt 
+        //ideally the collider stays alive for the attack duration
+        Collider[] hitObject = null;
+        Vector3 attackPoint;
+        if (AoeWorldPosition != null)
+        {
+            attackPoint = AoeWorldPosition.Value;
+            AoeWorldPosition = null;
+        }
+        else
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position;
+        }
+        else
+        {
+            attackPoint = myHand.transform.position +
+               (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+
+        if(honkObject is WeaponObject wO)
+        {
+            wO.TriggerAoeAttack(attackPoint);
+        }
+        else
+        {
+            Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND");
+        }
+
+        //hitObject = Physics.OverlapSphere(attackPoint, myDefinition.AOERadius);
+        //if (hitObject == null) return;
+
+        //foreach (Collider hit in hitObject)
+        //{
+        //    if (hit.gameObject == weaponHolder.honkObject.gameObject)
+        //        continue;
+
+        //    //preventing enemies from damaging each other
+        //    if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && weaponHolder.honkObject is EnemyObject) continue;
+
+        //    if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
+        //    {
+        //        honkObject.honkEntity.ReceiveAttack(DamageData);
+        //    }
+        //    else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
+        //    {
+        //        damageObject.ReceiveAttack(DamageData);
+        //    }
+        //}
     }
 
     /* Attempt to use the weapon
