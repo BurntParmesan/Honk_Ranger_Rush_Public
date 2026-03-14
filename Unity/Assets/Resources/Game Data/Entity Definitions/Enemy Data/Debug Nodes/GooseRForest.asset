@@ -10,14 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01430f3a6bc44614480eb506133fd99e, type: 3}
-  m_Name: BearForestNode
+  m_Name: GooseRForest
   m_EditorClassIdentifier: 
   hasElite: 0
   hasBoss: 0
-  enemyMinCoveragePercentage: 80
-  enemyMaxCoveragePercentage: 90
+  enemyMinCoveragePercentage: 50
+  enemyMaxCoveragePercentage: 100
   enemiesToSpawn:
-  - definition: {fileID: 11400000, guid: 2e46b0a3ebaea1942b5ca9353db0afa7, type: 2}
-    maxPopulation: 2
-    probability: 50
-    dangerValue: 3
+  - definition: {fileID: 11400000, guid: d116c586966e3a14b8ccc1373dfe4851, type: 2}
+    maxPopulation: 1
+    probability: 100
+    dangerValue: 1
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0

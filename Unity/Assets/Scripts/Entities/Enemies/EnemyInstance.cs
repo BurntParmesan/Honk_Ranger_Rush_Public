@@ -48,6 +48,8 @@
 // + Removed redundant check for EnemyMeshRenderer
 
 
+// Ver 1.0.4: 13/03/2026: Thomas Rozon
+// + Added null check for BehaviourGraphAgent
 
 using System.Collections;
 using UnityEngine;
@@ -97,7 +99,11 @@ public class EnemyInstance : HonkInstance
         if (newAttack.attackOrigin.honkObject == this.honkObject)
             return;
 
-        honkObject.GetComponentInChildren<BehaviorGraphAgent>().SetVariableValue("IsActivated", true);
+        BehaviorGraphAgent bg = honkObject.GetComponentInChildren<BehaviorGraphAgent>();
+        if (bg != null)
+        {
+            bg.SetVariableValue("IsActivated", true);
+        }
 
         base.ReceiveAttack(newAttack);
         // spawn in the damage numbers
