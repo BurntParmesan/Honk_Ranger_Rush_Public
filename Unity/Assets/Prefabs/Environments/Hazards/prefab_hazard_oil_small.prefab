@@ -54,10 +54,57 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 351d32bb9d1d6d0408d0b300d13c5a66, type: 2}
     - target: {fileID: 919132149155446097, guid: dde0e7e6605f7ca499d91dcc7946afb0, type: 3}
       propertyPath: m_Name
-      value: models_weapon_walruse_oil_small
+      value: prefab_hazard_oil_small
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dde0e7e6605f7ca499d91dcc7946afb0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6544314694751489591}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: dde0e7e6605f7ca499d91dcc7946afb0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6005963395271434932}
   m_SourcePrefab: {fileID: 100100000, guid: dde0e7e6605f7ca499d91dcc7946afb0, type: 3}
+--- !u!1 &3664522235889500546 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: dde0e7e6605f7ca499d91dcc7946afb0, type: 3}
+  m_PrefabInstance: {fileID: 4475335990457400531}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &-6544314694751489591
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3664522235889500546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.8963411, y: 0.27, z: 0.831233}
+  m_Center: {x: 0.008375511, y: 1.2726984e-18, z: -0.020784765}
+--- !u!114 &6005963395271434932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3664522235889500546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04464882e1e144141a3082c11c04df30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EffectOnlyPlayer: 1
+  SlowAmount: 30
+  IncrementalSlowAmount: 0

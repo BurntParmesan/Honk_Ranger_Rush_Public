@@ -54,10 +54,57 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 351d32bb9d1d6d0408d0b300d13c5a66, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b3245dd10d925d45a5eb6bda4eb4beb, type: 3}
       propertyPath: m_Name
-      value: models_weapon_walruse_oil_medium
+      value: prefab_hazard_oil_medium
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3b3245dd10d925d45a5eb6bda4eb4beb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 860141750625507571}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3b3245dd10d925d45a5eb6bda4eb4beb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3044639991443636924}
   m_SourcePrefab: {fileID: 100100000, guid: 3b3245dd10d925d45a5eb6bda4eb4beb, type: 3}
+--- !u!1 &6142458707663589941 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3b3245dd10d925d45a5eb6bda4eb4beb, type: 3}
+  m_PrefabInstance: {fileID: 6484915695317823332}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &860141750625507571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6142458707663589941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04464882e1e144141a3082c11c04df30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EffectOnlyPlayer: 1
+  SlowAmount: 30
+  IncrementalSlowAmount: 0
+--- !u!65 &3044639991443636924
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6142458707663589941}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.2435637, y: 0.5, z: 1.0554919}
+  m_Center: {x: -0.04601544, y: 5.167021e-18, z: -0.08438386}
