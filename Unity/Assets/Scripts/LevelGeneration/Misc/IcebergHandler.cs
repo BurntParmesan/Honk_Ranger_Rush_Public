@@ -29,6 +29,7 @@ public class IcebergHandler : MonoBehaviour
         Center,
         MAX    
     }
+    public bool SkipTundraBossIntro =false;
     [SerializeField] SplineContainer IntroCameraSpline;
     [SerializeField] GameObject IntroDiveWalrus;
     [SerializeField] GameObject fireCanon;
@@ -81,15 +82,24 @@ public class IcebergHandler : MonoBehaviour
     
     void Start()
     {
-        Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowCatmullRomPath;
-        cameraAnim = Camera.main.GetComponentInParent<SplineAnimate>();
-        cameraAnim.Container = IntroCameraSpline;
-        //cameraAnim.Loop = SplineAnimate.LoopMode.Once;
-        cameraAnim.Play();
-        driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
-        killBox = GetComponent<BoxCollider>();
         fireCanon.GetComponent<VisualEffect>().Stop();
-        IntroOilBlob.SetActive(false);
+        if (SkipTundraBossIntro == false)
+        {
+            Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowCatmullRomPath;
+            cameraAnim = Camera.main.GetComponentInParent<SplineAnimate>();
+            cameraAnim.Container = IntroCameraSpline;
+            //cameraAnim.Loop = SplineAnimate.LoopMode.Once;
+            cameraAnim.Play();
+            IntroOilBlob.SetActive(false);
+        }
+        else
+        {
+            breachBackToLandDelay = 5f;
+            IntroOilBlob.SetActive(true);
+        }
+
+        killBox = GetComponent<BoxCollider>();
+        driftIcebergSections = new Dictionary<int, Dictionary<EIcebergSection, GameObject>>();
         //get all iceberg sections
         for (int i=1;i<=3 ;i++)
         {
@@ -105,19 +115,23 @@ public class IcebergHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (canonFireDelay > 0)
+        if (SkipTundraBossIntro == false) 
         {
-            canonFireDelay -= Time.deltaTime;
+            if (canonFireDelay > 0)
+            {
+                canonFireDelay -= Time.deltaTime;
+            }
+            else
+            {
+                if (!fireCanon.GetComponent<SplineAnimate>().IsPlaying)
+                    StartCoroutine(FireCanon(fireCanon.GetComponent<SplineAnimate>().Duration));
+            }
+            if (!cameraAnim.IsPlaying)
+            {
+                Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowPlayer;
+            }
         }
-        else
-        {
-            if (!fireCanon.GetComponent<SplineAnimate>().IsPlaying)
-                StartCoroutine(FireCanon(fireCanon.GetComponent<SplineAnimate>().Duration));
-        }
-        if (!cameraAnim.IsPlaying)
-        {
-            Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowPlayer;
-        }
+            
         //attach player to platform
         if (player == null)
         {
@@ -216,6 +230,7 @@ public class IcebergHandler : MonoBehaviour
         foreach (var (section, iceberg) in driftIcebergSections[currentIcebergPhase])
         {
             Vector3 waterPOS = iceberg.transform.position;
+            iceberg.GetComponent<AttachPlayerToIceberg>().DriftActive = true;
             //move splines to center of icerberg sections and attach the container to them
             switch (section)
             {
