@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Splines;
+using UnityEngine.VFX;
 using static UnityEngine.Tilemaps.Tile;
 // File Created: 25/11/08
 // Author: Filipe Botelho
@@ -28,12 +29,14 @@ public class IcebergHandler : MonoBehaviour
         Center,
         MAX    
     }
-    //HonkSplineAnim honkSplineAnim = new HonkSplineAnim();
-    //[SerializeField] SplineContainer startContainer;
-    //[SerializeField] SplineContainer loopContainer;
+    [SerializeField] SplineContainer IntroCameraSpline;
+    [SerializeField] GameObject IntroDiveWalrus;
+    [SerializeField] GameObject fireCanon;
+    float canonFireDelay = 2f;
+    [SerializeField] GameObject IntroOilBlob;
+
     [SerializeField] SplineContainer spawnContainer;
     [SerializeField] int spawnAnimationSpeed;
-    //[SerializeField] List<SplineContainer> DiveSplineContainer;
     [SerializeField] SplineContainer bottomLeftDiveContainer;
     [SerializeField] SplineContainer bottomRightDiveContainer;
     [SerializeField] SplineContainer topLeftDiveContainer;
@@ -57,9 +60,12 @@ public class IcebergHandler : MonoBehaviour
     int bossMaxHealth = 100;
     int currentIcebergPhase = 1;
     EBossPhase currentBossPhase = EBossPhase.Phase0;
-    float waterPhaseDuration = 2;
+    
     float driftDelay = 2f;
     float phaseChangeHealthPerc = 0.25f;
+    float breachBackToLandDelay=10f;
+    //float walrusActivationDelay = 5f;
+
     List<int> phaseChangeTreshold = new List<int>();
     Renderer renderer;
     bool triggerBossEnterTrigger = false;
@@ -70,18 +76,20 @@ public class IcebergHandler : MonoBehaviour
     GameObject boss;
     HonkObject hunkObj;
     SplineAnimate walrusAnim;
+    SplineAnimate cameraAnim;
     List<Vector3> waterPhasePOS = new List<Vector3>();
+    
     void Start()
     {
+        Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowCatmullRomPath;
+        cameraAnim = Camera.main.GetComponentInParent<SplineAnimate>();
+        cameraAnim.Container = IntroCameraSpline;
+        //cameraAnim.Loop = SplineAnimate.LoopMode.Once;
+        cameraAnim.Play();
         driftIcebergSections = new Dictionary<int,Dictionary<EIcebergSection, GameObject>>();
         killBox = GetComponent<BoxCollider>();
-
-        //honkSplineAnim = GetComponent<HonkSplineAnim>();
-        //honkSplineAnim.Container = startContainer;
-        //honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Once;
-        //honkSplineAnim.MaxSpeed = animationSpeed;
-        //honkSplineAnim.Play();
-
+        fireCanon.GetComponent<VisualEffect>().Stop();
+        IntroOilBlob.SetActive(false);
         //get all iceberg sections
         for (int i=1;i<=3 ;i++)
         {
@@ -97,6 +105,19 @@ public class IcebergHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (canonFireDelay > 0)
+        {
+            canonFireDelay -= Time.deltaTime;
+        }
+        else
+        {
+            if (!fireCanon.GetComponent<SplineAnimate>().IsPlaying)
+                StartCoroutine(FireCanon(fireCanon.GetComponent<SplineAnimate>().Duration));
+        }
+        if (!cameraAnim.IsPlaying)
+        {
+            Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowPlayer;
+        }
         //attach player to platform
         if (player == null)
         {
@@ -184,8 +205,10 @@ public class IcebergHandler : MonoBehaviour
     public void TriggerBreachBackToLand()
     {
         boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("HealthTriggerPhaseChange", phaseChangeTreshold[currentIcebergPhase]);
-        StartCoroutine(BreachBackToLand(5));
+        StartCoroutine(BreachBackToLand(breachBackToLandDelay));
+        breachBackToLandDelay = 3;
         
+
     }
     IEnumerator BreakIcebergScetion()
     {
@@ -286,10 +309,11 @@ public class IcebergHandler : MonoBehaviour
         }
     }
     //Start Agent and Behavior after landing on the ground
-    private IEnumerator EnableAfterAnim()
+    private IEnumerator EnableAfterAnim(float offsetDelay = .1f)
     {
+        
         float time = 0f;
-        while (time < spawnAnimationSpeed + 0.1f)
+        while (time < spawnAnimationSpeed + offsetDelay)
         {
             time += Time.deltaTime;
             yield return null;
@@ -412,6 +436,32 @@ public class IcebergHandler : MonoBehaviour
             yield return null;
         }
         objectToShake.transform.localPosition = OGPOS;
+    }
+    private IEnumerator FireCanon(float duration)
+    {
+        fireCanon.GetComponent<VisualEffect>().Play();
+        fireCanon.GetComponent<SplineAnimate>().Play();
+        fireCanon.GetComponent<MeshRenderer>().enabled = true;
+        float time = 0f;
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        fireCanon.GetComponent<MeshRenderer>().enabled = false;
+        fireCanon.GetComponent<VisualEffect>().Stop();
+        IntroOilBlob.SetActive(true);
+    }
+    private IEnumerator IntroDive(float duration)
+    {
+        IntroDiveWalrus.GetComponent<SplineAnimate>().Play();
+        float time = 0f;
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            yield return null;
+        }
+        IntroDiveWalrus.GetComponent<MeshRenderer>().enabled = false;
     }
     //IEnumerator WaterPhase(float delay)
     //{
