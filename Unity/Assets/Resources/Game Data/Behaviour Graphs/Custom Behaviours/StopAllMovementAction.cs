@@ -16,7 +16,7 @@ public partial class StopAllMovementAction : Action
     {
         
         Self.Value.GetComponent<NavMeshAgent>().speed = Speed;
-        Self.Value.GetComponent<NavMeshAgent>().velocity = Vector3.zero;
+        //Self.Value.GetComponent<NavMeshAgent>().velocity = (stopMovement) ? Vector3.zero : Self.Value.GetComponent<NavMeshAgent>().velocity;
         if (Self.Value.GetComponent<NavMeshAgent>().enabled)
             Self.Value.GetComponent<NavMeshAgent>().isStopped = stopMovement;
         Self.Value.GetComponent<NavMeshAgent>().enabled = !stopMovement;

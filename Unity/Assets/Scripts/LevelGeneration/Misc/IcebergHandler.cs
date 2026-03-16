@@ -178,35 +178,6 @@ public class IcebergHandler : MonoBehaviour
             bossCurrentHealth = hunkObj.honkEntity.GetHealth();
 
         }
-        //if (!honkSplineAnim.IsPlaying)
-        //{
-        //    honkSplineAnim.Container = loopContainer;
-        //    honkSplineAnim.Loop = HonkSplineAnim.LoopMode.Loop;
-        //    honkSplineAnim.Restart(true);
-        //    honkSplineAnim.Play();
-        //}
-        //check if boss health triggers phase change
-        //if (boss.GetComponents<BehaviorGraphAgent>()[1].GetVariable("BossPhase", out BlackboardVariable<EBossPhase> phase) && EBossPhase.Phase1 == phase && currentBossPhase != phase)
-        //{
-        //    currentBossPhase = phase;
-        //    currentIcebergPhase++;
-        //    Dive();
-        //}
-       
-        //if (bossCurrentHealth>0 && bossCurrentHealth <= phaseChangeTreshold[currentIcebergPhase] && /*bossCurrentHealth != bossMaxHealth &&*/ !triggerPhaseChange)
-        //{
-            
-        //    if(!icebergCore.GetComponent<IcebergCoreTrigger>().triggerBossEnterTrigger)
-        //        triggerPhaseChange = true;
-            
-        //    if (triggerPhaseChange)
-        //    {
-        //        //TODO switch to boss dives in water, shoots stuff, dives back into the center and break off iceberg, can trigger at the start to to show the player that the edge breaks off
-        //        currentIcebergPhase++;
-        //        Dive();
-        //        //StartCoroutine(BreakIcebergScetion());
-        //    } 
-        //}  
     }
     IEnumerator BossHealthTesting()
     {
@@ -381,19 +352,8 @@ public class IcebergHandler : MonoBehaviour
         Vector3 newPosition = driftIcebergSections[currentIcebergPhase][icebergSection].transform.position;
         newPosition.y += 3;
         walrusAnim.Container.transform.position = newPosition;
-        //TODO nav to spline
         walrusAnim.Loop = SplineAnimate.LoopMode.Once;
         walrusAnim.Duration = spawnAnimationSpeed;
-        //boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("DivePosition", walrusAnim.Container.transform);
-        //boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("BossPhase", EBossPhase.Phase1);
-        //boss.GetComponents<BehaviorGraphAgent>()[1].SetVariableValue("Aggro State", EEnemyAggressionState.PhaseChange);
-
-        //boss.GetComponents<BehaviorGraphAgent>()[0].enabled = false;
-        //boss.GetComponents<BehaviorGraphAgent>()[1].enabled = false;
-        //boss.GetComponent<NavMeshAgent>().enabled = false;
-        //walrusAnim.Restart(false);
-        //walrusAnim.Play();
-        //StartCoroutine(WaterPhase(waterPhaseDuration));
     }
     void UpdateDiveSplineContainer(int icebergSection)
     {
@@ -478,22 +438,4 @@ public class IcebergHandler : MonoBehaviour
         }
         IntroDiveWalrus.GetComponent<MeshRenderer>().enabled = false;
     }
-    //IEnumerator WaterPhase(float delay)
-    //{
-    //    float time = 0f;
-    //    while (time < delay + 0.1f)
-    //    {
-    //        time += Time.deltaTime;
-    //        yield return null;
-    //    }
-    //    //GameObject iceberg = driftIcebergSections[currentIcebergPhase - 1][RandomSection()];
-    //    boss.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
-    //    boss.transform.position = waterPhasePOS[Random.Range(0, waterPhasePOS.Count)];//iceberg.GetComponent<HonkSplineAnim>().Container.transform.position;
-    //    boss.transform.LookAt(new Vector3(0, 0, 0));
-    //    StartCoroutine(WaterPhase(delay));
-    //}
-    //EIcebergSection RandomSection()
-    //{ 
-    //    return (EIcebergSection)Random.Range(0, 4);
-    //}
 }

@@ -6,16 +6,16 @@ using Unity.Properties;
 using static UnityEngine.GraphicsBuffer;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "CheckPlayerPositionForAttack", story: "Check if [Player] is Infront or Behind or [Self]", category: "Action/Combat", id: "9fb35b216df8cfacb9b836d4ef55db4a")]
-public partial class CheckPlayerPositionForAttackAction : Action
+[NodeDescription(name: "CheckTargetIsInfront", story: "Check if [Target] is Infront [TargetIsInfront] of [Self]", category: "Action", id: "9fb35b216df8cfacb9b836d4ef55db4a")]
+public partial class CheckTargetIsInfrontAction : Action
 {
-    [SerializeReference] public BlackboardVariable<GameObject> Player;
-    [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<bool> TargetIsInfront;
+    [SerializeReference] public BlackboardVariable<GameObject> Self;
 
     protected override Status OnStart()
     {
-        Vector3 toTarget = (Player.Value.transform.position - Self.Value.transform.position).normalized;
+        Vector3 toTarget = (Target.Value.transform.position - Self.Value.transform.position).normalized;
 
         if (Vector3.Dot(toTarget, Self.Value.transform.forward) > 0)
         {

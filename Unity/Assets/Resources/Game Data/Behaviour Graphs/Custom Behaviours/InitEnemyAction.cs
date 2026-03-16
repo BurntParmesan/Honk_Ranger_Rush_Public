@@ -35,7 +35,7 @@ public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
-    [SerializeReference] public BlackboardVariable<int> health;
+    [SerializeReference] public BlackboardVariable<int> Health;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -55,7 +55,8 @@ public partial class InitEnemyAction : Action
                 }
             }
         }
-        health.Value = self.honkEntity.GetHealth();
+        if(Health!=null)
+            Health.Value = self.honkEntity.GetHealth();
         return Status.Success;
     }
 }
