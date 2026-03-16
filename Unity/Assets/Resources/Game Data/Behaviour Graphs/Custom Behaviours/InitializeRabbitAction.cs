@@ -26,7 +26,7 @@ public partial class InitializeRabbitAction : Action
             && RabbitGroupState != null
             /*&& HomeLocation != null*/)
         {
-            RabbitGroup group = Self.Value.gameObject.GetComponentInParent<RabbitGroup>();
+            RabbitGroup group = Self.Value.gameObject.GetComponent<GroupBehaviour>().homeGroup;
 
             if(group != null )
             {

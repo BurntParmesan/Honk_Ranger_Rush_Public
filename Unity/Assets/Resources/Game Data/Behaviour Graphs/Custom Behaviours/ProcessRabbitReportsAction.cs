@@ -24,6 +24,66 @@ public partial class ProcessRabbitReportsAction : Action
         if(     Reports     != null
             &&  RabbitGroup != null)
         {
+
+
+            // x-value = reporting rabbit index
+            // Report types (y-value):
+            //  0 = this rabbit got defeated
+            //  1 = this rabbit has executed an attack
+            //  2 = this rabbit has returned to the perimeter
+            //(no)//  3 = this rabbit has spotted the player
+
+
+            if (RabbitGroup.Value.Reports.Count > 0)
+            {
+                // process reports
+                for (int i = 0; i < RabbitGroup.Value.Reports.Count; i++)
+                {
+                    switch (RabbitGroup.Value.Reports[i].y)
+                    {
+                        case 0: // rabbit was defeated
+                            {
+                                if (RabbitGroup.Value.Reports[i].x == ActiveRabbitIndex)
+                                {
+                                    // active rabbit was defeated
+                                    ActiveRabbitIndex.Value -= 1;
+                                    // if < 0, set to 0
+                                }
+
+                                RabbitGroup.Value.RemoveEnemyFromList(RabbitGroup.Value.Reports[i].x);
+
+                                if (i < RabbitGroup.Value.Reports.Count - 1) // is not the last report in the list
+                                {
+                                    for (int j = i; j < RabbitGroup.Value.Reports.Count; j++) // decrement each rabbit that arrives after
+                                    {
+                                        RabbitGroup.Value.Reports[j] = new Vector2Int(RabbitGroup.Value.Reports[j].x, RabbitGroup.Value.Reports[j].y - 1);
+                                    }
+                                }
+
+                                break;
+                            }
+                        case 1: // rabbit has executed an attack
+                            {
+                                break;
+                            }
+                        case 2: // rabbit has returned to the perimeter
+                            {
+                                AwaitingReport.Value = true;
+                                break;
+                            }
+                            //case 3: // rabbit has spotted the player
+                            //    {
+                            //        break;
+                            //    }
+                    }
+                }
+
+                RabbitGroup.Value.Reports.Clear();
+            }
+
+
+
+
             return Status.Success;
         }
         return Status.Failure;
@@ -31,57 +91,7 @@ public partial class ProcessRabbitReportsAction : Action
 
     protected override Status OnUpdate()
     {
-        // x-value = reporting rabbit index
-        // Report types (y-value):
-        //  0 = this rabbit got defeated
-        //  1 = this rabbit has executed an attack
-        //  2 = this rabbit has returned to the perimeter
-        //(no)//  3 = this rabbit has spotted the player
 
-
-        if(Reports.Value.Count > 0)
-        {
-            // process reports
-            for(int i = 0; i < Reports.Value.Count; i++)
-            {
-                switch (Reports.Value[i].y)
-                {
-                    case 0: // rabbit was defeated
-                        {
-                            if (Reports.Value[i].x == ActiveRabbitIndex)
-                            {
-                                // active rabbit was defeated
-                                ActiveRabbitIndex.Value -= 1;
-
-                                if(i < Reports.Value.Count - 1)
-                                {
-                                    for(int j = i; j < Reports.Value.Count; j++) // decrement each rabbit that arrives after
-                                    {
-                                        Reports.Value[j] = new Vector2Int (Reports.Value[j].x, Reports.Value[j].y - 1);
-                                    }
-                                }
-
-                            }
-                            break;
-                        }
-                    case 1: // rabbit has executed an attack
-                        {
-                            break;
-                        }
-                    case 2: // rabbit has returned to the perimeter
-                        {
-                            AwaitingReport.Value = true;
-                            break;
-                        }
-                    //case 3: // rabbit has spotted the player
-                    //    {
-                    //        break;
-                    //    }
-                }
-            }
-
-            Reports.Value.Clear();
-        }
 
 
         return Status.Success;

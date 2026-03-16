@@ -10,9 +10,14 @@ public partial class UpdateRabbitAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<RabbitGroup> RabbitGroup;
+    [SerializeReference] public BlackboardVariable<ERabbitGroupState> GroupState;
 
     protected override Status OnStart()
     {
+
+        GroupState.Value = RabbitGroup.Value.groupState;
+
+        return Status.Success;
         return Status.Running;
     }
 

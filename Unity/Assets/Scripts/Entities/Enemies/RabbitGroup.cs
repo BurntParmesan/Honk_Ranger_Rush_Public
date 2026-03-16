@@ -21,6 +21,7 @@ public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;
     int activeRabbitIndex = 0;
+    public ERabbitGroupState groupState;
     bool doRabbitFireMessages = true;
     public List<Vector2Int> Reports = new List<Vector2Int>();
 
@@ -100,6 +101,25 @@ public class RabbitGroup : EnemyObject
     {
         Reports.Add(reportCode);
     }
+
+    public void RemoveEnemyFromList(int index)
+    {
+        rabbits.RemoveAt(index);
+
+        if(rabbits.Count >= 1)
+        {
+            for(int i = 0; i < rabbits.Count; i++)
+            {
+                rabbits[i].GetComponent<GroupBehaviour>().SetMyIndex(i);
+            }
+        }
+
+    }
+
+    //public override void RecieveDamage(DamageData damageData)
+    //{
+
+    //}
 
     //public void InitializeRabbitList()
     //{

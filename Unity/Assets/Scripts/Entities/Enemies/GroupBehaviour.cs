@@ -30,4 +30,9 @@ public class GroupBehaviour : MonoBehaviour
         myIndex = index;
     }
 
+    public void SetMyIndex(int index)
+    {
+        myIndex = index;
+    }
+
 }

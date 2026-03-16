@@ -14,7 +14,9 @@ public partial class ReportToGroupAction : Action
 
     protected override Status OnStart()
     {
-        return Status.Running;
+        RabbitGroup.Value.RecieveReport(new Vector2Int(Number, Self.Value.GetComponent<GroupBehaviour>().myIndex));
+
+        return Status.Success;
     }
 
     protected override Status OnUpdate()
