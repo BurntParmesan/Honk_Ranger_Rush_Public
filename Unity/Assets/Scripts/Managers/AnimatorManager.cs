@@ -47,7 +47,7 @@ public class AnimatorManager : MonoBehaviour
     }
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
-        if(animatorOverride!=null)
+        if (animatorOverride!=null)
             Animator.runtimeAnimatorController = animatorOverride;
     }
     public EAnimation GetCurrentAnimation(int layer)
@@ -83,5 +83,6 @@ public class AnimatorManager : MonoBehaviour
 
         currentAnimations[layer] = animation;
         this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        //Animator.Play(Enum.GetName(typeof(EAnimation), animation),layer);
     }
 }
