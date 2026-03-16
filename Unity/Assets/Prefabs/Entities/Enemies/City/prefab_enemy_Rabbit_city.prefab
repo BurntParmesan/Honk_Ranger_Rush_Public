@@ -1245,6 +1245,7 @@ GameObject:
   - component: {fileID: 2019555865495765661}
   - component: {fileID: 3695904240437308662}
   - component: {fileID: 4647235891073376391}
+  - component: {fileID: 2076341752724945090}
   m_Layer: 13
   m_Name: prefab_enemy_Rabbit_city
   m_TagString: Enemy
@@ -1541,6 +1542,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effectObject: {fileID: 7451553190732340953}
+--- !u!114 &2076341752724945090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4344464837085411616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e23463cf46e804caa152266fcf41f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  homeGroup: {fileID: 0}
 --- !u!1 &4676738324532607522
 GameObject:
   m_ObjectHideFlags: 0

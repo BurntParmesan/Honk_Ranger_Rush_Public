@@ -285,7 +285,7 @@ public class EnemyManager : MonoBehaviour
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
 
-                                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<IAmARabbit>() != null) // checks if the enemy is a rabbit
+                                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
                                 {
                                     // add it to the appropriate rabbit group
                                     newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
@@ -375,7 +375,7 @@ public class EnemyManager : MonoBehaviour
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
 
-                                if(tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<IAmARabbit>() != null) // checks if the enemy is a rabbit
+                                if(tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
                                 {
                                     // add it to the appropriate rabbit group
                                     newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);

@@ -36,6 +36,7 @@ public partial class ProcessRabbitReportsAction : Action
         //  0 = this rabbit got defeated
         //  1 = this rabbit has executed an attack
         //  2 = this rabbit has returned to the perimeter
+        //(no)//  3 = this rabbit has spotted the player
 
 
         if(Reports.Value.Count > 0)
@@ -72,6 +73,10 @@ public partial class ProcessRabbitReportsAction : Action
                             AwaitingReport.Value = true;
                             break;
                         }
+                    //case 3: // rabbit has spotted the player
+                    //    {
+                    //        break;
+                    //    }
                 }
             }
 

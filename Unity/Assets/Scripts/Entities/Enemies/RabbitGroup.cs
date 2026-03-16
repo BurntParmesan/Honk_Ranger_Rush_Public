@@ -10,12 +10,19 @@ using System;
 // 
 // Ver. 0.1.2: 13/03/2026: Samuel Hogan
 // + Added CommandRabbitToFireProjectile() function, currently just sends a debug message
+//
+// Ver. 0.1.3: 15/03/2026: Samuel Hogan
+// + Changed from MonoBehaviour to EnemyObject
+// + Added Reports list
+// + Set home groups of all rabbits when they are added to the list
+// + Added RecieveReport() function to add incoming reports to the list
 
-public class RabbitGroup : MonoBehaviour
+public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;
     int activeRabbitIndex = 0;
     bool doRabbitFireMessages = true;
+    public List<Vector2Int> Reports = new List<Vector2Int>();
 
     public bool isEmpty()
     {
@@ -27,7 +34,7 @@ public class RabbitGroup : MonoBehaviour
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public override void Start()
     {
         if(rabbits == null)
         {
@@ -35,11 +42,22 @@ public class RabbitGroup : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    public override void LateUpdate()
     {
-        
+        //base.LateUpdate();
+        // do nothing
     }
+
+    public override void Update()
+    {
+        // do nothing
+    }
+
+    //// Update is called once per frame
+    //void Update()
+    //{
+
+    //}
 
     public bool AddEnemyToList(GameObject enemy)
     {
@@ -51,6 +69,13 @@ public class RabbitGroup : MonoBehaviour
         if(enemy.GetComponent<EnemyObject>() != null)
         {
             rabbits.Add(enemy);
+            GroupBehaviour rabbit = enemy.GetComponent<GroupBehaviour>();
+
+            if(rabbit)
+            {
+                rabbit.SetHomeGroup(this, rabbits.Count - 1);
+            }
+
             return true;
         }
 
@@ -69,6 +94,11 @@ public class RabbitGroup : MonoBehaviour
         }
 
         return true;
+    }
+
+    public void RecieveReport(Vector2Int reportCode)
+    {
+        Reports.Add(reportCode);
     }
 
     //public void InitializeRabbitList()
