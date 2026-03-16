@@ -37,7 +37,7 @@ public partial class FindPlayerAction : Action
 
         else
         {
-            Player.ObjectValue = GameManager.Instance.GetPlayer.gameObject;
+            Player.Value = GameManager.Instance.GetPlayer.gameObject;
             return Status.Success;
         }
     }

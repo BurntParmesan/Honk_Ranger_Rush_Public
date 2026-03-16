@@ -35,7 +35,7 @@ public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
-    
+    [SerializeReference] public BlackboardVariable<int> Health;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -54,8 +54,9 @@ public partial class InitEnemyAction : Action
                     (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
-        }        
-
+        }
+        if(Health!=null)
+            Health.Value = self.honkEntity.GetHealth();
         return Status.Success;
     }
 }
