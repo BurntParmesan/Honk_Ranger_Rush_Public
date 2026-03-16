@@ -17,6 +17,7 @@ using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
+using NUnit.Framework;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -618,6 +619,7 @@ public class WeaponInstance : ItemInstance
 
         newWeaponObject.honkEntity = this;
         this.honkObject = newWeaponObject;
+        honkObject = newWeaponObject;
 
         this.DamageData.attackOrigin = newWeaponObject.honkEntity;
 

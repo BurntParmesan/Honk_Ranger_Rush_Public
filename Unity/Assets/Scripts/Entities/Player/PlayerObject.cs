@@ -761,6 +761,7 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
+        int bp = 1;
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
@@ -782,7 +783,10 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA == null) return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
+        if (honkEntity.playerInventory.slotA.StoredItem() == null) return;
+        // setting a temp object for better debugging
+        HonkObject tempObject = honkEntity.playerInventory.slotA.StoredItem().honkObject;
+        if (tempObject == null) return;
 
 
         //We're no longer holding the fire button for button-holding weapons
