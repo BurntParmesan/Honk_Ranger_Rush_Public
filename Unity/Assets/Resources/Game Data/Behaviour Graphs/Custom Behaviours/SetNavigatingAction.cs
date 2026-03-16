@@ -22,8 +22,6 @@ public partial class StopNavigatingAction : Action
 
     protected override Status OnStart()
     {
-        //Agent.Value.GetComponent<NavMeshAgent>().isStopped = !isNavigating;
-
         if(isNavigating)
         {
             Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;

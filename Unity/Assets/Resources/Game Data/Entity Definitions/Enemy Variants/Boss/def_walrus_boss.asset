@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 200
+    _healthMax: 200
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -41,5 +41,9 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
+  - {fileID: 11400000, guid: 235befb2d90a0b24f918046d9e6766e2, type: 2}
+  - {fileID: 11400000, guid: 9fc69f526ff597a4ca59877dad2dee6d, type: 2}
+  - {fileID: 11400000, guid: f4684caf70254754296950321bceafe3, type: 2}
+  - {fileID: 11400000, guid: 5a878d9d522b82542b653fe1958bf24b, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}
