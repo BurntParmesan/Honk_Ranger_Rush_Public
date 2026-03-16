@@ -355,18 +355,14 @@
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
-using UnityEditor.Rendering;
 #endif
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
-using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
-using System;
-using System.Collections.Generic;
 using static TutorialManager;
-using static System.Collections.Specialized.BitVector32;
 using ItemsGeneric;
+using System.Collections;
+using System.Drawing;
 
 public class PlayerObject : HonkObject
 {
@@ -493,6 +489,10 @@ public class PlayerObject : HonkObject
     Animator myAnimator;
     const int UPPER_BODY_LAYER = 0;
     const int LOWER_BODY_LAYER = 1;
+    
+    // dash v2
+    protected Coroutine DashCoroutine;
+    protected bool DashActive;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -854,19 +854,52 @@ public class PlayerObject : HonkObject
             || IsStaggered                  // ensure player can't use ability while staggered
             || attackSpeedTimer > 0)        // ensure player isn't attacking while using ability
         {
-            honkEntity.playerClass.EndDash();
+            //honkEntity.playerClass.EndDash();
+            DashActive = true;
             return;
         }
 
         if (context.performed)
         {
+            DashActive = false;
             InstantRotateToFaceInput();
-            honkEntity.playerClass.UseDash();
+            //honkEntity.playerClass.UseDash();
+            DashCoroutine = StartCoroutine(DashUpdate());
         }
 
         //Skip camera animation
         SetCameraFollowPlayer();
     }
+
+    protected IEnumerator DashUpdate()
+    {
+        //for a short period fo time, move the player forward in the faced direction, with no input changes allowed
+        float initialDashTimer = 1.0f;//replace with configurable value later
+
+        //use a chunk of the stamina
+
+        //figure out the direction
+        var direction = gameObject.transform.position - gameObject.transform.forward;
+        direction.Normalize();
+        direction *= Speed.Value * 3;
+
+        while ((initialDashTimer -= Time.deltaTime) > 0.0f)
+        {
+            //use the charge logic here
+            yield return null;
+        }
+
+        //from here on, while the player continues to hold the button and has stamina, keep dashing but let them adjust the direction
+        while (DashActive)
+        {
+            //get the player's input direction, and lerp slowly towards it
+            //continue going in that direction
+            yield return null;
+        }
+
+        //clean things up here, and end
+    }
+
     public void OnShield(InputAction.CallbackContext context)
     {
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)

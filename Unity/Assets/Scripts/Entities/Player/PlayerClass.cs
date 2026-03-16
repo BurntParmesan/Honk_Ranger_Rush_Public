@@ -74,13 +74,10 @@
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
 using AudioEnums;
-using StatList;
+using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using static AudioEnums.AudioLookupData;
 using static TutorialManager;
-using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerClass
 {
@@ -90,7 +87,6 @@ public class PlayerClass
 
     protected bool parryActive;
     protected bool shieldActive;
-
     public enum EClassLevel
     {
         Bronze,
@@ -381,9 +377,33 @@ public class PlayerClass
             UseStealth();
         }
     }
+    //triggers the short boost at the start of a dash
+    public void StartDash()
+    {
+
+        RaycastHit hit;
+        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
+
+        //start the dash coroutine here
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
+            //Stealth
+            UseStealth();
+    }
+    private IEnumerator DashUpdate()
+    {
+        player.honkObject.DrainStamina(dashStaminaDrain);
+
+        //continue to move the player in their vector, if the vector is zero, then use the last direction
+        //this shouldn't be a 1-1 thing though, it lerp the player's direction towards 
+        dashTimer = dashTimerCooldown;
+
+        yield return null; 
+    }
 
     public void EndDash()
     {
+        dashTimer = dashTimerCooldown;
     }
 
 
