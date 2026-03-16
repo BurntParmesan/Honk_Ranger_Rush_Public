@@ -10,33 +10,40 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
-  m_Name: def_goose_base
+  m_Name: def_walrus_boss
   m_EditorClassIdentifier: 
-  ID: eab0965cda83a9146bb4559e46a52c57
-  entityName: Goose
+  ID: e393b7bf52269d7439d9615f02bee336
+  entityName: Walrus
   icon: {fileID: 0}
-  prefab: {fileID: 8620499214817670538, guid: 20a84db482c93514f842790127c5c8dd, type: 3}
+  prefab: {fileID: 7598856726299222071, guid: 6d252dfe1b6996342aa3cc7d333dedcd, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 200
+    _healthMax: 200
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
     _stamina: 100
     _staminaMax: 100
     _staminaRegenRate: 100
-    _knockbackResistance: 90
+    _knockbackResistance: 100
     _startingStaggerResistance: 100
     _staggerResistance: 100
     _staggerResistanceMax: 100
     _staggerImmunityTimeMax: 5
-    _canStagger: 1
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
     lastHitWasCrit: 0
   attacks:
-  - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
+  - {fileID: 11400000, guid: 235befb2d90a0b24f918046d9e6766e2, type: 2}
+  - {fileID: 11400000, guid: 9fc69f526ff597a4ca59877dad2dee6d, type: 2}
+  - {fileID: 11400000, guid: f4684caf70254754296950321bceafe3, type: 2}
+  - {fileID: 11400000, guid: 5a878d9d522b82542b653fe1958bf24b, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}
