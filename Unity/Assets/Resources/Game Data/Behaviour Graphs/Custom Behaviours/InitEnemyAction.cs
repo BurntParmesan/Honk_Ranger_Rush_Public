@@ -36,6 +36,8 @@ public partial class InitEnemyAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
     [SerializeReference] public BlackboardVariable<int> Health;
+    [SerializeReference] public BlackboardVariable<Animator> Animator;
+    [SerializeReference] public BlackboardVariable<AnimatorOverrideController> AnimatorOverride;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -57,6 +59,12 @@ public partial class InitEnemyAction : Action
         }
         if(Health!=null)
             Health.Value = self.honkEntity.GetHealth();
+        if(AnimatorOverride!=null)
+            self.OverrideAnimatorController(AnimatorOverride);
+        if (Animator != null)
+            Animator.Value = self.GetComponent<Animator>();
+        
+            
         return Status.Success;
     }
 }
