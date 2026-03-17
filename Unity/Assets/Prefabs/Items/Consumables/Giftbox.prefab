@@ -49,6 +49,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7862391691550088030, guid: 269bd0b6991e6954a9a8b532717343d8, type: 3}
+      propertyPath: m_Layer
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: -7862391691550088030, guid: 269bd0b6991e6954a9a8b532717343d8, type: 3}
       propertyPath: m_TagString
       value: Box
       objectReference: {fileID: 0}
@@ -60,6 +64,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 4185d7b80f42d9846bdc874b3ac29333, type: 2}
+    - target: {fileID: 7742780737561719692, guid: 269bd0b6991e6954a9a8b532717343d8, type: 3}
+      propertyPath: m_Layer
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 7742780737561719692, guid: 269bd0b6991e6954a9a8b532717343d8, type: 3}
       propertyPath: m_TagString
       value: Box
@@ -223,7 +231,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

@@ -646,7 +646,10 @@ public class PlayerObject : HonkObject
         Vector3 rayDir = -Vector3.up;
         float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
 
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
+        //LayerMask ignoreMask = LayerMask.GetMask("Fracture", "Enemy");
+        LayerMask ignoreMask = LayerMask.GetMask("Ground");
+        
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist, ignoreMask);
 
         RaycastHit groundHitInfo = new RaycastHit();
         //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
@@ -660,6 +663,8 @@ public class PlayerObject : HonkObject
             //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
             //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
             //case. 
+
+            
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
             if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
             {

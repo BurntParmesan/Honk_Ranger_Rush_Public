@@ -22,6 +22,7 @@ public class BreakableObjectSpawner : MonoBehaviour, IHealth
     int currentHitCount = 0;
 
     List<Fracture> fractures = new List<Fracture>();
+    
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -53,8 +54,9 @@ public class BreakableObjectSpawner : MonoBehaviour, IHealth
                 GameObject[] fragments = GameObject.FindGameObjectsWithTag("Box");
                 foreach (GameObject fragment in fragments)
                 {
-
+                    fragment.layer = 15;
                 }
+                GetComponent<BoxCollider>().enabled = false;
             }
         }
     }
