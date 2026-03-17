@@ -14,13 +14,20 @@ public partial class StopAllMovementAction : Action
     [SerializeReference] public BlackboardVariable<float> Speed;
     protected override Status OnStart()
     {
-        
-        Self.Value.GetComponent<NavMeshAgent>().speed = Speed;
-        //Self.Value.GetComponent<NavMeshAgent>().velocity = (stopMovement) ? Vector3.zero : Self.Value.GetComponent<NavMeshAgent>().velocity;
-        if (Self.Value.GetComponent<NavMeshAgent>().enabled)
-            Self.Value.GetComponent<NavMeshAgent>().isStopped = stopMovement;
-        Self.Value.GetComponent<NavMeshAgent>().enabled = !stopMovement;
-        Self.Value.GetComponent<Rigidbody>().constraints = (stopMovement)? RigidbodyConstraints.FreezeAll : RigidbodyConstraints.None;
+
+        if (Self.Value.TryGetComponent(out NavMeshAgent navMeshAgent))
+        {
+            navMeshAgent.speed = Speed;
+            //Self.Value.GetComponent<NavMeshAgent>().velocity = (stopMovement) ? Vector3.zero : Self.Value.GetComponent<NavMeshAgent>().velocity;
+            if (navMeshAgent.enabled)
+                navMeshAgent.isStopped = stopMovement;
+            navMeshAgent.enabled = !stopMovement;
+        }
+        if (Self.Value.TryGetComponent(out Rigidbody rigidbody))
+        {
+            rigidbody.constraints = (stopMovement) ? RigidbodyConstraints.FreezeAll : RigidbodyConstraints.None;
+        }
+            
         return Status.Running;
     }
 
