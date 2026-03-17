@@ -70,6 +70,8 @@
 // + Merged all classes together
 // + Added tutorial support
 
+// Ver 0.0.18: 03/17/2026: Felix Turgeon
+// -Moved dash logic to PlayerObject
 //Referenced videos/files
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
@@ -109,7 +111,7 @@ public class PlayerClass
     //Dash
     public float dashTimerCooldown = 2.0f;
 
-    private int dashStaminaDrain = 20;
+    public int dashStaminaDrain = 20;
 
     private float dashDistance = 6.0f;
     private float dashTimer = 0.0f;
@@ -343,70 +345,9 @@ public class PlayerClass
 
     public void FixedUpdate()
     {
-        dashTimer -= Time.fixedDeltaTime;
+
     }
-    public void UseDash()
-    {
-        Debug.Log("Use Dash Ability");
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
-
-        if (dashTimer <= 0.0f)
-        {
-            //TODO make this move to the closest available position
-            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
-            {
-                dashPosition = hit.point;
-            }
-
-            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-            {
-                return;
-            }
-            // Teleport the player to the dash position
-            player.honkObject.transform.position = dashPosition;
-            Debug.Log("Use Dash Ability");
-            dashTimer = dashTimerCooldown;
-
-            player.honkObject.DrainStamina(dashStaminaDrain);
-
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
-
-            //Stealth
-            UseStealth();
-        }
-    }
-    //triggers the short boost at the start of a dash
-    public void StartDash()
-    {
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
-
-        //start the dash coroutine here
-
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
-            //Stealth
-            UseStealth();
-    }
-    private IEnumerator DashUpdate()
-    {
-        player.honkObject.DrainStamina(dashStaminaDrain);
-
-        //continue to move the player in their vector, if the vector is zero, then use the last direction
-        //this shouldn't be a 1-1 thing though, it lerp the player's direction towards 
-        dashTimer = dashTimerCooldown;
-
-        yield return null; 
-    }
-
-    public void EndDash()
-    {
-        dashTimer = dashTimerCooldown;
-    }
-
-
+    
     public void UseShield()
     {
         shieldActive = true;
