@@ -337,6 +337,7 @@ public class WeaponInstance : ItemInstance
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
     {
+        int bp = 1;
         return new WeaponInstance(this.myDefinition as WeaponDefinition)
         {
             myDefinition = this.myDefinition,

@@ -786,7 +786,10 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA.StoredItem() == null) return;
         // setting a temp object for better debugging
         HonkObject tempObject = honkEntity.playerInventory.slotA.StoredItem().honkObject;
-        if (tempObject == null) return;
+        if (tempObject == null)
+        {
+            return;
+        }
 
 
         //We're no longer holding the fire button for button-holding weapons
@@ -816,7 +819,9 @@ public class PlayerObject : HonkObject
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
                 // check if weapon is ready to be used
-                if((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
+                EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
+                string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
+                if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
                 
                 InstantRotateToFacePosition(GetMousePointPosition());
 

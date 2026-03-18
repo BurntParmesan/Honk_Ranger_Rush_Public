@@ -1292,12 +1292,14 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot originSlot, InventorySlot destinationSlot, bool FromAbilitySlot)
     {
+        int bp = 1;
         //We can't equip a nothing
         if (!originSlot.isOccupied())
             return;
 
         ItemInstance? destinationSlotItem = null;
-
+        bool isSlotB = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
+        bool isSlotA = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotA;
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
@@ -1312,7 +1314,13 @@ public class GameUIController : MonoBehaviour
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            if (isSlotB)
+            {
+                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            }
+        }
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -1345,6 +1353,7 @@ public class GameUIController : MonoBehaviour
     //Swaps the data of two item slots
     public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther = false)
     {
+        int bp = 1;
         try
         {
             InventorySlot A = null;
