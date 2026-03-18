@@ -22,21 +22,24 @@ public class BreakableObjectSpawner : MonoBehaviour, IHealth
     int currentHitCount = 0;
 
     List<Fracture> fractures = new List<Fracture>();
-    
+
+    public GameObject objectToSpawn;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         foreach (Transform boxComponent in transform)
         {
-            fractures.Add(boxComponent.GetComponent<Fracture>());
+            if (boxComponent.GetComponent<Fracture>())
+                fractures.Add(boxComponent.GetComponent<Fracture>());
         }
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     public void ReceiveAttack(DamageData newAttack)
@@ -47,18 +50,31 @@ public class BreakableObjectSpawner : MonoBehaviour, IHealth
             StartCoroutine(Shake());
             if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
             {
-                foreach (Fracture fracture in fractures)
-                {
-                    fracture.CauseFracture();
-                }
-                GameObject[] fragments = GameObject.FindGameObjectsWithTag("Box");
-                foreach (GameObject fragment in fragments)
-                {
-                    fragment.layer = 15;
-                }
-                GetComponent<BoxCollider>().enabled = false;
+                BreakBox();
             }
         }
+    }
+
+    private void BreakBox()
+    {
+        foreach (Fracture fracture in fractures)
+        {
+            fracture.CauseFracture();
+        }
+        GameObject[] fragments = GameObject.FindGameObjectsWithTag("Box");
+        foreach (GameObject fragment in fragments)
+        {
+            fragment.layer = 15;
+            //Apply small force outward
+            Vector3 explosionDir = fragment.transform.position - transform.position;
+            fragment.GetComponent<Rigidbody>().AddForce(explosionDir * 2, ForceMode.Impulse);
+        }
+        GetComponent<BoxCollider>().enabled = false;
+
+        if (objectToSpawn != null)
+            objectToSpawn.SetActive(true);
+        else
+            Debug.LogWarning(" ** UWAAA no item ** ");
     }
 
     private IEnumerator Shake()

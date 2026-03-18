@@ -75,7 +75,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
             {
                 DestroyShrine(newAttack);
-                fracture.triggerOptions.filterCollisionsByTag = true;
+                fracture.CauseFracture();
             }
         }
     }
