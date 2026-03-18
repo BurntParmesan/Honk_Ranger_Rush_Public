@@ -475,7 +475,6 @@ public class EnemyManager : MonoBehaviour
 
         GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
 
-
         tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
         enemies.Add(tempGO);
 

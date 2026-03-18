@@ -39,9 +39,9 @@ public partial class RallyCallAction : Action
             spawnLocation += direction * 10.0f;
             spawnLocation.y = spawnLocation.y + 1.5f;
 
-            EnemyObject bingus = EnemyManager.Instance.SpawnEnemy(Reinforcement.Value, spawnLocation).GetComponent<EnemyObject>();
-            bingus.transform.LookAt(Target.Value.transform.position);
-            bingus.GetComponent<GooseDrone>().target = Target.Value.transform.position;
+            EnemyObject drone = EnemyManager.Instance.SpawnEnemy(Reinforcement.Value, spawnLocation).GetComponent<EnemyObject>();
+            drone.transform.LookAt(Target.Value.transform.position);
+            drone.GetComponent<GooseDrone>().target = Target.Value.transform.position;
         }
 
         Cooldown.Value = 2.0f;
