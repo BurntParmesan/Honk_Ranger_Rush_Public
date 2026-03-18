@@ -28,6 +28,10 @@ public partial class RallyCallAction : Action
     {
         for (int i = 0; i < NumDrones.Value; i++)
         {
+            int foo =0;
+            if (Target == null)
+                foo++;
+
             Vector3 spawnLocation = Target.Value.transform.position;
             float rand = UnityEngine.Random.Range(-314, 314) / 100.0f;
             Vector3 direction = new Vector3(Mathf.Sin(rand), 0, Mathf.Cos(rand));
