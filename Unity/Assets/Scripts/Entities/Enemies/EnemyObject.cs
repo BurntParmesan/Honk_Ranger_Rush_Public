@@ -118,7 +118,7 @@ public class EnemyObject : HonkObject
         this.TryGetComponent<NavMeshAgent>(out navAgent);
 
         VFXTransform = transform.Find("OverheadVFXTransform");
-        
+        OverrideAnimatorController(honkEntity.myDefinition.AnimatorOverride);
     }
 
     public void SpawnDamageNumbers(int damage, bool isCrit = false, float yValue = 1.0f)
@@ -196,7 +196,7 @@ public class EnemyObject : HonkObject
         }
         else
         {
-            Play(EAnimation.Idle1, layer);
+            //Play(EAnimation.Idle1, layer);
         }
     }
 }
