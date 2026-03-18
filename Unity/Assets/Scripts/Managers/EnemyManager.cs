@@ -469,7 +469,12 @@ public class EnemyManager : MonoBehaviour
 
     public GameObject SpawnEnemy(EnemyDefinition definition, Vector3 position)
     {
+        int foo = 0;
+        if (definition == null)
+            foo++;
+
         GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
+
         tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
         enemies.Add(tempGO);
 
