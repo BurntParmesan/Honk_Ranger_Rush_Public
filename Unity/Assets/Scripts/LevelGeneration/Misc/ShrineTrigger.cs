@@ -80,6 +80,12 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
                 DestroyShrine(newAttack);
                 fracture.CauseFracture();
             }
+
+            GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
+            foreach (GameObject fragment in fragments)
+            {
+                fragment.layer = 15;
+            }
         }
     }
     public void SetHealth(int amount)

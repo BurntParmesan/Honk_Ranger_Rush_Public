@@ -649,11 +649,8 @@ public class PlayerObject : HonkObject
 
         Vector3 rayDir = -Vector3.up;
         float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
-
-        //LayerMask ignoreMask = LayerMask.GetMask("Fracture", "Enemy");
-        LayerMask ignoreMask = LayerMask.GetMask("Ground");
         
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist, ignoreMask);
+        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
 
         RaycastHit groundHitInfo = new RaycastHit();
         //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
@@ -666,9 +663,12 @@ public class PlayerObject : HonkObject
             //Check the surface angle to see if it's acceptable to walk on.  
             //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
             //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
-            //case. 
-
+            //case.
             
+            //If we are hitting a fractured object return
+            if (hitInfo.collider.gameObject.layer == 15)
+                return;
+
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
             if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
             {

@@ -61,7 +61,7 @@ public class BreakableObjectSpawner : MonoBehaviour, IHealth
         {
             fracture.CauseFracture();
         }
-        GameObject[] fragments = GameObject.FindGameObjectsWithTag("Box");
+        GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
         foreach (GameObject fragment in fragments)
         {
             fragment.layer = 15;
