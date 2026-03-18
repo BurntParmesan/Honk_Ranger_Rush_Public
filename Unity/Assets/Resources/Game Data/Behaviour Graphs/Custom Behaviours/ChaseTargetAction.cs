@@ -33,13 +33,14 @@ public partial class ChaseTargetAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
-
+    [SerializeReference] public BlackboardVariable<float> speed;
     //private NavMeshWorld navMesh;
     private NavMeshAgent navAgent;
 
     protected override Status OnStart()
     {
         navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+        navAgent.speed = speed;
         return Status.Running;
     }
 
