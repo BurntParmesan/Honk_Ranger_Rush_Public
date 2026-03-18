@@ -4,6 +4,11 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
+
+//
+// 17/03/2026
+// HOGANADDAHEADERCOMMENT
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetGroupState", story: "Sets [Self] 's [RabbitGroupState] to [state] .", category: "Action/Combat", id: "975e96007cdaef202cfc956eb27317dc")]
 public partial class SetGroupStateAction : Action
@@ -19,7 +24,7 @@ public partial class SetGroupStateAction : Action
 
         if (group != null)
         {
-            group.groupState = RabbitGroupState.Value;
+            group.groupState = State.Value;
         }
 
         return Status.Running;

@@ -126,6 +126,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.1.1: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
+//
+// 17/03/2026
+// HOGANADDAHEADERCOMMENT
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -458,6 +461,9 @@ public class WeaponInstance : ItemInstance
         foreach (Collider hit in hitObject)
         {
             if (hit.gameObject == weaponHolder.honkObject.gameObject)
+                continue;
+
+            if (hit.gameObject.GetComponent<RabbitGroup>() != null)
                 continue;
 
             //preventing enemies from damaging each other

@@ -16,7 +16,9 @@ using System;
 // + Added Reports list
 // + Set home groups of all rabbits when they are added to the list
 // + Added RecieveReport() function to add incoming reports to the list
-
+//
+// 17/03/2026
+// HOGANADDAHEADERCOMMENT
 public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;
@@ -104,7 +106,22 @@ public class RabbitGroup : EnemyObject
 
     public void RemoveEnemyFromList(int index)
     {
-        rabbits.RemoveAt(index);
+        if(index >= rabbits.Count)
+        {
+            int BP = 0;
+            BP++;
+        }
+
+        for(int i = 0; i < rabbits.Count; i++)
+        {
+            if (rabbits[i] == null)
+            {
+                rabbits.RemoveAt(i);
+                i--;
+            }
+        }
+
+        //rabbits.RemoveAt(index);
 
         if(rabbits.Count >= 1)
         {
@@ -114,6 +131,18 @@ public class RabbitGroup : EnemyObject
             }
         }
 
+    }
+
+    public void UpdateRabbitList()
+    {
+        for(int i = 0; i < rabbits.Count; i++)
+        {
+            if (rabbits[i] == null)
+            {
+                rabbits.RemoveAt(i);
+                i--;
+            }
+        }
     }
 
     //public override void RecieveDamage(DamageData damageData)

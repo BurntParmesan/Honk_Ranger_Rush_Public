@@ -4,6 +4,10 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
+//
+// 17/03/2026
+// HOGANADDAHEADERCOMMENT
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateGroup", story: "Updates the [Self] [RabbitGroup] .", category: "Action/Combat", id: "e30ce9bf2aff2ead1e0ab74824dfab49")]
 public partial class UpdateGroupAction : Action
@@ -12,19 +16,29 @@ public partial class UpdateGroupAction : Action
     [SerializeReference] public BlackboardVariable<RabbitGroup> RabbitGroup;
     [SerializeReference] public BlackboardVariable<bool> GroupIsEmpty;
     [SerializeReference] public BlackboardVariable<int>TotalRabbitCount;
+    [SerializeReference] public BlackboardVariable<float> AggressionMeter;
+    [SerializeReference] public BlackboardVariable<ERabbitGroupState> RabbitGroupState;
 
     protected override Status OnStart()
     {
         if(     Self                != null
             &&  RabbitGroup         != null
             &&  GroupIsEmpty        != null
-            &&  TotalRabbitCount    != null)
+            &&  TotalRabbitCount    != null
+            &&  AggressionMeter     != null)
         {
             //if (RabbitGroup.Value.rabbits.Count == 0)
             //{
             //    GroupIsEmpty.Value = true;
             //}
+
+            RabbitGroup.Value.UpdateRabbitList();
+
             TotalRabbitCount.Value = RabbitGroup.Value.rabbits.Count;
+
+            RabbitGroupState.Value = RabbitGroup.Value.groupState;
+
+            //AggressionMeter.Value = RabbitGroup.Value.honkEntity.AggressionMeter;
 
 
             return Status.Success;
