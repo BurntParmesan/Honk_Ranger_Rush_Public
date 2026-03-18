@@ -757,6 +757,9 @@ public class PlayerObject : HonkObject
 
         //Skip camera animation
         SetCameraFollowPlayer();
+        Debug.Log("PlayerSpeed: " +  movementInput.magnitude);
+        myAnimator.SetFloat("MoveSpeed_Fwd", movementInput.magnitude);
+        Debug.Log("Movespeed_fwd: " + myAnimator.GetFloat("MoveSpeed_Fwd"));
     }
 
     public void OnSlotA(InputAction.CallbackContext context)

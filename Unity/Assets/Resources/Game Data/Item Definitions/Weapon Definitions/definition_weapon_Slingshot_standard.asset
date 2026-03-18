@@ -40,9 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: 4827ef693b18e0740b4f09b317c5b0f9, type: 2}
   itemDescription: Beloved tool of annoying younger siblings worldwide.
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
   weaponType: 0
   weaponRange: {x: 0, y: 0, z: 0}
   weaponEquipTime: 1
@@ -61,6 +61,13 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 2
   attackStaggerDuration: 1
   canBeParried: 0
