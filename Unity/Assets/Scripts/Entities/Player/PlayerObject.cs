@@ -349,9 +349,13 @@
 //
 // Ver. 0.1.48: 11/03/2026: Samuel Hogan
 // + Added true arg to EquipItem() calls in Init()
-
+//
 // Ver 0.1.48: 11/03/2026: Felix Turgeon
 // + Minor changes to how the task list is initialized
+//
+// Ver 0.1.49: 18/03/2026: Daniel Azevedo
+// + UPDATED MOVEMENT -> player will only update on ground for layers tagged ground (this will prevent the player from stepping up on broken fractured objects)
+
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
