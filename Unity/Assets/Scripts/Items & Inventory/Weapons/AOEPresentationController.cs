@@ -4,12 +4,17 @@
 //
 // Ver. 0.01: 10/03/2026: Felix Turgeon
 // + added support for burst style aoe attacks
+//
+// Ver. 0.02: 14/03/2026: Filipe Botelho
+// + added hazard spawn and option to not destoy effect if needed
 using System.Collections;
 using Unity.AppUI.UI;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 using UnityEngine.VFX;
+using static UnityEngine.UI.Image;
 
 public class AOEPresentationController : MonoBehaviour
 {
@@ -80,6 +85,20 @@ public class AOEPresentationController : MonoBehaviour
         }
         projector.enabled = false;
         Destroy(fallingObjPrefab);
+        //spawn ground hazard
+        var groundHazard = data.AOEPresentationData.GroundHazard;
+        if (groundHazard != null)
+        {
+            RaycastHit raycastHit;
+            if (Physics.Raycast(transform.position, Vector3.down, out raycastHit, 20f))
+            {
+                Vector3 offset = raycastHit.point;
+                offset.y += .1f;
+                var placedObject = Instantiate(groundHazard, offset, Quaternion.identity, raycastHit.collider.transform);
+                placedObject.transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
+            }
+
+        }
         //perform active aoe stuff here.
         float radius = data.AOERadius;
         var vfxComponent = gameObject.GetComponent<VisualEffect>();
@@ -94,7 +113,9 @@ public class AOEPresentationController : MonoBehaviour
                 yield return null;
             }
         }
-        readyToDie = true;
+        
+        if(data.AOEDuration>=0)
+            readyToDie = true;
         yield return null;
     }
 
@@ -120,8 +141,8 @@ public class AOEPresentationController : MonoBehaviour
                 vfxComponent.SetFloat("Radius", radius);
                 yield return null;
             }
-        
-        readyToDie = true;
+        if (data.AOEDuration >= 0)
+            readyToDie = true;
         yield return null;
     }
 }

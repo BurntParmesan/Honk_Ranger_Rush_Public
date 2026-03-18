@@ -34,6 +34,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<float> HealthPCT;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
     [SerializeReference] public BlackboardVariable<float> Speed;
+    [SerializeReference] public BlackboardVariable<int> health;
 
     private Inventory enemyAttacks;
 
@@ -72,6 +73,8 @@ public partial class UpdateEnemyAction : Action
                 }
             }            
         }
+        if(health != null)
+            health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
         if (HealthPCT != null)
         {
             HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);

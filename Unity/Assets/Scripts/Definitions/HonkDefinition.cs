@@ -35,5 +35,6 @@ public class HonkDefinition : IdentifiableScriptableObject
     public Sprite? icon;
     public GameObject? prefab;
     public EntityStats defaultStats;
-   
+    public AnimatorOverrideController AnimatorOverride;         // Animation
+
 }
