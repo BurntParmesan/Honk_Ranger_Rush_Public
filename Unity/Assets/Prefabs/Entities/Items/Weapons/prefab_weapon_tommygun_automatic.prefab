@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7195537489535678791}
   - component: {fileID: 4352448925195244895}
-  - component: {fileID: 565139255655422740}
   - component: {fileID: 6601724947892477485}
+  - component: {fileID: 2850982881266396719}
   m_Layer: 0
   m_Name: prefab_weapon_tommygun_automatic
   m_TagString: Untagged
@@ -48,23 +48,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: eea62090cf25562418319eb9a4d6be5b, type: 2}
-  myAnimator: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
   firePosition: {fileID: 2635429395675006176}
   alpha: 0.5
   gizmosEnabled: 1
---- !u!114 &565139255655422740
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1479116622965445205}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 09060f730b5086e4c8b37f68bcf869a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  isDropped: 0
 --- !u!65 &6601724947892477485
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -86,6 +73,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.35, y: 0.66, z: 1.25}
   m_Center: {x: 0, y: 0, z: 0.07}
+--- !u!114 &2850982881266396719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479116622965445205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09060f730b5086e4c8b37f68bcf869a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isDropped: 0
 --- !u!1 &3120050157531864872
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Experimental.GraphView.GraphView;
 // File Created: 26/01/27
 // Author: Filipe Botelho
 // This file will manage the animations of ever entitie in the game
@@ -9,6 +10,7 @@ public enum EAnimation
 { 
     Idle1,Idle2,
     MoveForward, MoveBackward, MoveLeft, MoveRight,
+    Extra0, Extra1, Extra2,
     //attack states
     Resting,Charging,Attacking,Cooling,Switching,
     Death,
@@ -45,9 +47,18 @@ public class AnimatorManager : MonoBehaviour
         Array.Fill(currentAnimations, startingAnimation);
 
     }
+    //private void Update()
+    //{
+    //    for (int i = 0; i < Animator.layerCount; i++)
+    //    {
+    //        AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(i);
+    //        float NTime = animStateInfo.normalizedTime;
+    //        layerLocked[i] = (NTime > 1.0f) ? false : layerLocked[i];
+    //    }
+    //}
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
-        if(animatorOverride!=null)
+        if (animatorOverride!=null)
             Animator.runtimeAnimatorController = animatorOverride;
     }
     public EAnimation GetCurrentAnimation(int layer)
@@ -60,6 +71,10 @@ public class AnimatorManager : MonoBehaviour
     }
     public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f)
     {
+        AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(layer);
+        float NTime = animStateInfo.normalizedTime;
+        layerLocked[layer] = (NTime > 1.0f) ? false : layerLocked[layer];
+
         if (Animator == null || (layer+1)>Animator.layerCount)
         {
             return;//TODO error
@@ -82,6 +97,7 @@ public class AnimatorManager : MonoBehaviour
         }
 
         currentAnimations[layer] = animation;
-        this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        //this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        Animator.Play(Enum.GetName(typeof(EAnimation), animation),layer);
     }
 }
