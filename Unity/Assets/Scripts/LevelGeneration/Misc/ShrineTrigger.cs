@@ -14,6 +14,9 @@ using NUnit.Framework;
 
 // Ver 0.0.1 13/03/2026: Daniel Azevedo
 // + Added fracturing
+
+// Ver 0.0.2 18/03/2026: Daniel Azevedo
+// + Updated fracturing to no longer be triggered by collision it just happens
 public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
@@ -75,7 +78,13 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
             {
                 DestroyShrine(newAttack);
-                fracture.triggerOptions.filterCollisionsByTag = true;
+                fracture.CauseFracture();
+            }
+
+            GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
+            foreach (GameObject fragment in fragments)
+            {
+                fragment.layer = 15;
             }
         }
     }
