@@ -1588,7 +1588,7 @@ public class PlayerObject : HonkObject
         }
         else
         {
-            //Play(EAnimation.Idle1, layer);
+            Play(EAnimation.Idle1, layer);
         }
     }
     void DefaultAnimation(int layer)

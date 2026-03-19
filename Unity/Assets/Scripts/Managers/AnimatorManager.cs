@@ -47,15 +47,15 @@ public class AnimatorManager : MonoBehaviour
         Array.Fill(currentAnimations, startingAnimation);
 
     }
-    //private void Update()
-    //{
-    //    for (int i = 0; i < Animator.layerCount; i++)
-    //    {
-    //        AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(i);
-    //        float NTime = animStateInfo.normalizedTime;
-    //        layerLocked[i] = (NTime > 1.0f) ? false : layerLocked[i];
-    //    }
-    //}
+    private void Update()
+    {
+        for (int i = 0; i < Animator.layerCount; i++)
+        {
+            AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(i);
+            float NTime = animStateInfo.normalizedTime;
+            layerLocked[i] = (NTime > 1.0f) ? false : layerLocked[i];
+        }
+    }
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
         if (animatorOverride!=null)
@@ -89,12 +89,12 @@ public class AnimatorManager : MonoBehaviour
             return;
         }
 
-        layerLocked[layer] = lockLayer;
+        //layerLocked[layer] = lockLayer;
 
-        if (currentAnimations[layer] == animation)
-        {
-            return;
-        }
+        //if (currentAnimations[layer] == animation)
+        //{
+        //    return;
+        //}
 
         currentAnimations[layer] = animation;
         //this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);

@@ -40,10 +40,10 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
   itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
     powerful, but fast and has a wide range.
   isStackable: 0
-  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
   weaponType: 2
   weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
@@ -53,7 +53,7 @@ MonoBehaviour:
   weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 10
   attackIntervalTime: 0
-  attackDuration: 0
+  attackDuration: 1
   attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
@@ -62,8 +62,15 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 5
   attackStaggerDuration: 1
   canBeParried: 0
-  canBeBlocked: 0
+  canBeBlocked: 1
   interuptsAnimations: 0
