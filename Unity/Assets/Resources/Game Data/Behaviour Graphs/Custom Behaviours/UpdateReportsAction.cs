@@ -7,6 +7,9 @@ using Unity.Properties;
 // File Created: 15/03/2026
 // Author: Samuel Hogan
 // Checks if there are any reports in list
+//
+// 18/03/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateReports", story: "Updates [Reports] with reports from all rabbits in [RabbitGroup] .", category: "Action/Combat", id: "5297567df1f4754ce43ee953f34a230d")]
@@ -28,7 +31,7 @@ public partial class UpdateReportsAction : Action
             {
                 for(int i = 0; i <  RabbitGroup.Value.Reports.Count; i++)
                 {
-                    Reports.Value.Add(RabbitGroup.Value.Reports[i]);
+                    Reports.Value.Add(new Vector2Int((int)RabbitGroup.Value.Reports[i].reportCode, (int)RabbitGroup.Value.Reports[i].reporterIndex));
                 }
             }
         }

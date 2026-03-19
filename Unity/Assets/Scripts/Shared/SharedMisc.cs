@@ -138,6 +138,9 @@
 
 // Ver 0.0.33: 22/02/2026: Felix Turgeon
 // +knockback now accounts for the normal of the ground
+//
+// 18/03/2026
+// HOGANADDAHEADERCOMMENT
 
 using Newtonsoft.Json;
 using System;
@@ -1100,4 +1103,31 @@ namespace AudioEnums
 
         MUS_Test
     }
+}
+
+namespace GroupTools
+{
+    public enum EReportToGroupType
+    {
+        wasDefeated = 0,
+        executedAnAttack
+    }
+
+    public struct SReportToGroup
+    {
+        public EReportToGroupType reportCode;
+        public int reporterIndex;
+
+        public SReportToGroup(Vector2Int report)
+        {
+            reportCode = (EReportToGroupType)report.x;
+            reporterIndex = report.y;
+        }
+        public SReportToGroup(EReportToGroupType type, int index)
+        {
+            reportCode = type;
+            reporterIndex = index;
+        }
+    }
+
 }

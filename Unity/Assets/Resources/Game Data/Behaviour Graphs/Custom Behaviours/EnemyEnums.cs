@@ -79,5 +79,4 @@ public enum ERabbitAttackState
     Waiting = 0,
     Persuing,
     Attacking,
-    Retreating
 }

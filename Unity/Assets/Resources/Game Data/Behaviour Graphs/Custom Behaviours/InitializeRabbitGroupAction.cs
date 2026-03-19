@@ -1,5 +1,6 @@
 using System;
 using Unity.Behavior;
+using System.Collections.Generic;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
@@ -7,6 +8,9 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // Initialized parameters relevant to RabbitGroup
 //
+//
+// 18/03/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Initialize Rabbit Group", story: "Initializes the [self] Rabbit Group and parameters.", category: "Enemy", id: "604dbd0b8d478983b6b7267e7d4d5483")]
@@ -20,6 +24,8 @@ public partial class InitializeRabbitGroupAction : Action
     [SerializeReference] public BlackboardVariable<bool> AllProjectilesAreFired;
     [SerializeReference] public BlackboardVariable<ERabbitGroupState> RabbitGroupState;
     [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
+    [SerializeReference] public BlackboardVariable<List<bool>> RabbitsActive;
+    [SerializeReference] public BlackboardVariable<int> InitialRabbitCount;
 
     protected override Status OnStart()
     {
@@ -47,6 +53,13 @@ public partial class InitializeRabbitGroupAction : Action
                 AllProjectilesAreFired.Value = false;
 
                 HomeLocation.Value = Self.Value.transform.position;
+
+                InitialRabbitCount.Value = TotalRabbitCount.Value;
+
+                for(int i = 0; i < TotalRabbitCount.Value; i++)
+                {
+                    RabbitsActive.Value.Add(true);
+                }
 
                 return Status.Success;
             }

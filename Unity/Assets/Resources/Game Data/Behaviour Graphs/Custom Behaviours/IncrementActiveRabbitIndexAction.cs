@@ -1,12 +1,16 @@
 using System;
 using Unity.Behavior;
 using UnityEngine;
+using System.Collections.Generic;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 // File created: 13/03/2026
 // Author: Samuel Hogan
 // Increments the ActiveRabbitIndex by one, looping if at max.
 //
+//
+// 18/03/2026
+// HOGANADDAHEADERCOMMENT
 
 
 [Serializable, GeneratePropertyBag]
@@ -15,17 +19,35 @@ public partial class IncrementActiveRabbitIndexAction : Action
 {
     [SerializeReference] public BlackboardVariable<int> ActiveRabbitIndex;
     [SerializeReference] public BlackboardVariable<RabbitGroup> rabbitGroup;
+    [SerializeReference] public BlackboardVariable<int> InitialRabbitCount;
+    [SerializeReference] public BlackboardVariable<List<bool>> RabbitsActive;
 
     protected override Status OnStart()
     {
         if(     ActiveRabbitIndex   != null
-            &&  rabbitGroup         != null)
+            &&  rabbitGroup         != null
+            &&  InitialRabbitCount  != null
+            &&  RabbitsActive       != null)
         {
             ActiveRabbitIndex.Value += 1;
 
-            if( ActiveRabbitIndex.Value >= rabbitGroup.Value.rabbits.Count )
+            if (ActiveRabbitIndex.Value >= InitialRabbitCount.Value)
             {
-                ActiveRabbitIndex.Value -= rabbitGroup.Value.rabbits.Count;
+                ActiveRabbitIndex.Value -= InitialRabbitCount.Value;
+            }
+
+            while (RabbitsActive.Value[ActiveRabbitIndex.Value] == false)
+            {
+                ActiveRabbitIndex.Value += 1;
+                if (ActiveRabbitIndex.Value >= InitialRabbitCount.Value)
+                {
+                    break;
+                }
+            }
+
+            if( ActiveRabbitIndex.Value >= InitialRabbitCount.Value)
+            {
+                ActiveRabbitIndex.Value -= InitialRabbitCount.Value;
             }
             return Status.Success;
         }

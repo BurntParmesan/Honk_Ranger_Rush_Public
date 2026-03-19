@@ -2,6 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using GroupTools;
 
 
 // File Created: 12/03/2026
@@ -19,13 +20,17 @@ using System;
 //
 // 17/03/2026
 // HOGANADDAHEADERCOMMENT
+//
+// 18/03/2026
+// HOGANADDAHEADERCOMMENT
 public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;
     int activeRabbitIndex = 0;
     public ERabbitGroupState groupState;
     bool doRabbitFireMessages = true;
-    public List<Vector2Int> Reports = new List<Vector2Int>();
+    public List<SReportToGroup> Reports = new List<SReportToGroup>();
+    public bool clockwisePerimeter = false;
 
     public bool isEmpty()
     {
@@ -43,6 +48,8 @@ public class RabbitGroup : EnemyObject
         {
             rabbits = new List<GameObject>();
         }
+
+        clockwisePerimeter = UnityEngine.Random.Range(0, 100) % 2 == 0;
     }
 
     public override void LateUpdate()
@@ -101,7 +108,13 @@ public class RabbitGroup : EnemyObject
 
     public void RecieveReport(Vector2Int reportCode)
     {
-        Reports.Add(reportCode);
+        SReportToGroup report = new SReportToGroup(reportCode);
+        Reports.Add(report);
+    }
+
+    public void RecieveReport(SReportToGroup report)
+    {
+        Reports.Add(report);
     }
 
     public void RemoveEnemyFromList(int index)
@@ -142,6 +155,11 @@ public class RabbitGroup : EnemyObject
                 rabbits.RemoveAt(i);
                 i--;
             }
+        }
+
+        for (int i = 0; i < rabbits.Count; i++)
+        {
+            rabbits[i].GetComponent<GroupBehaviour>().SetMyIndex(i);
         }
     }
 
