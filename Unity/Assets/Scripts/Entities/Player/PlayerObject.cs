@@ -367,6 +367,7 @@ using System.Collections.Generic;
 using static TutorialManager;
 using static System.Collections.Specialized.BitVector32;
 using ItemsGeneric;
+using Unity.Mathematics;
 
 public class PlayerObject : HonkObject
 {
@@ -1588,7 +1589,17 @@ public class PlayerObject : HonkObject
         }
         else
         {
-            Play(EAnimation.Idle1, layer);
+            int rand = UnityEngine.Random.Range(0, 300);
+            if(rand == 5)
+            {
+                Play(EAnimation.Idle1, layer, false, false, 0.4f);
+
+            }
+            else if (myAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime > 0.9f)
+            {
+                Play(EAnimation.Idle2, layer, false, false, 0.5f);
+            }
+
         }
     }
     void DefaultAnimation(int layer)

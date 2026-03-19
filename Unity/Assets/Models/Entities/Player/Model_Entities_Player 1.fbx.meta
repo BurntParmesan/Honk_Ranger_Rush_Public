@@ -3,7 +3,22 @@ guid: 85b54d8e9782ba7478ae4e1c14106415
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Base
+    second: {fileID: 2100000, guid: e294aec6263300b479c4feaf356547da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Class Details
+    second: {fileID: 2100000, guid: 43ba12d2bd9dbc942b940c849d54da70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Skin
+    second: {fileID: 2100000, guid: a631bd3083fcad04a90b1978cc053eb9, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -121,7 +136,7 @@ ModelImporter:
       name: player_idle_still
       takeName: Take 001
       internalID: 6641085478485924818
-      firstFrame: 128
+      firstFrame: 127
       lastFrame: 128
       wrapMode: 0
       orientationOffsetY: 0
