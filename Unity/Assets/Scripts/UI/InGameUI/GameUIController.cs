@@ -4,6 +4,7 @@ using StatList;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -187,7 +188,8 @@ using Button = UnityEngine.UIElements.Button;
 // + Added functions for showing or hiding correct format of pull tab based on completion.
 // + Task reward generation call added when pull tab is clicked.
 
-
+// Ver. 1.1.9  19/03/2026: Patrick McLaren
+// + Added function call to dobule swap weapons to prevent weapons from not being initialized properly
 public class GameUIController : MonoBehaviour
 {
 
@@ -1285,6 +1287,7 @@ public class GameUIController : MonoBehaviour
                 ClearSelectedItem();
                 BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
                 BuildAbilitySlots();
+                ReinitializeWeaponSlots();
             }
         }
     }
@@ -1299,7 +1302,7 @@ public class GameUIController : MonoBehaviour
 
         ItemInstance? destinationSlotItem = null;
         bool isSlotB = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
-        bool isSlotA = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotA;
+        bool isFromSlotB = originSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
@@ -1309,17 +1312,18 @@ public class GameUIController : MonoBehaviour
             destinationSlot.RemoveItem();
         }
         if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             originSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+        }
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
         {
             destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
-            if (isSlotB)
-            {
-                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
-            }
+            GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            
+            ReinitializeWeaponSlots();
         }
 
         //If the destination slot was occupied, store the item here
@@ -1442,7 +1446,7 @@ public class GameUIController : MonoBehaviour
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-
+        ReinitializeWeaponSlots();
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1819,5 +1823,12 @@ public class GameUIController : MonoBehaviour
 
             StatusPageRight.Q("BuffsList").Add(buffElement);
         }
+    }
+
+    // Prevents the weapons in the weapon slots from be uninitialized (purely to fix the weapon swap bug)
+    private void ReinitializeWeaponSlots()
+    {
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
     }
 }

@@ -355,7 +355,9 @@
 //
 // Ver 0.1.49: 18/03/2026: Daniel Azevedo
 // + UPDATED MOVEMENT -> player will only update on ground for layers tagged ground (this will prevent the player from stepping up on broken fractured objects)
-
+//
+// Ver 0.1.50: 19/03/2025: Patrick McLaren
+// + Moved item swapping out of the callback function so it can be called by GameUIController.cs
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -1027,6 +1029,10 @@ public class PlayerObject : HonkObject
         if (playerUI?.IsInventoryOpen == true)
             return;
 
+        SwapSlots();
+    }
+    public void SwapSlots()
+    {
         InventorySlot slotA = honkEntity.playerInventory.slotA;
         InventorySlot slotB = honkEntity.playerInventory.slotB;
 

@@ -212,7 +212,6 @@ public class InventorySlot
 
     public void EquipItem(Hand myHand, bool isStartItem = false)
     {
-        int bp = 1;
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
             return;
