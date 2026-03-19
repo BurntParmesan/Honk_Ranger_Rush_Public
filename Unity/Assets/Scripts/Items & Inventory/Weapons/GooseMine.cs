@@ -22,14 +22,9 @@ public class GooseMine : MonoBehaviour
     [SerializeField] List<Material> mats;
     [SerializeField] float duration;
     [SerializeField] float blastRadius;
-    InventorySlot inventorySlot;
-    [SerializeField]
-    GameObject hand;
     float timer = 0.0f;
     bool isPrimed = false;
-    public DamageData damageData;
     MeshRenderer meshRenderer;
-    public EnemyInstance myHolder;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -38,20 +33,6 @@ public class GooseMine : MonoBehaviour
         {
             duration = 2;
         }
-
-        hand.GetComponent<Hand>().honkEntity = myHolder;
-
-        inventorySlot = new InventorySlot(1);
-
-        Hand wHand = hand.GetComponent<Hand>();
-        WeaponDefinition wDef = wHand.attack;
-        WeaponInstance wInstance = SharedTools.CreateWeaponInstance(wDef);
-        inventorySlot.StoreItem(wInstance);
-        inventorySlot.EquipItem(hand.GetComponent<Hand>());
-        (inventorySlot.StoredItem() as WeaponInstance).myHand = hand.GetComponent<Hand>();
-        (inventorySlot.StoredItem() as WeaponInstance).DamageData.attackOrigin = (inventorySlot.StoredItem() as WeaponInstance);
-
-        damageData = (inventorySlot.StoredItem() as WeaponInstance).DamageData;
 
         meshRenderer = GetComponent<MeshRenderer>();
         meshRenderer.material = mats[0];
@@ -104,7 +85,7 @@ public class GooseMine : MonoBehaviour
         {
             if (hitCollider.CompareTag("Player"))
             {
-                hitCollider.GetComponent<PlayerObject>().honkEntity.ReceiveAttack(damageData/*GetComponent<WeaponObject>().honkEntity.DamageData*/);                
+                hitCollider.GetComponent<PlayerObject>().honkEntity.ReceiveAttack(GetComponent<WeaponObject>().honkEntity.DamageData);                
             }
         }
         
