@@ -19,6 +19,9 @@
 //
 // Ver. 0.1.1: 11/03/2026: Samuel Hogan
 // + Added true argument to self.honkEntity.inventory.Contents[i].EquipItem call
+//
+// Ver. 0.1.2: 18/03/2026: Felix Turgeon
+// + Changed J to I when setting inventory content values
 
 using System;
 using System.Collections.Generic;
@@ -50,10 +53,10 @@ public partial class InitEnemyAction : Action
                 hand.honkEntity = self.honkEntity;
                 if (hand.attack == self.honkEntity.myDefinition.attacks[j])
                 {
-                    self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
-                    self.honkEntity.inventory.Contents[i].EquipItem(hand, true);
-                    (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).myHand = hand;
-                    (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
+                    self.honkEntity.inventory.Contents[j].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
+                    self.honkEntity.inventory.Contents[j].EquipItem(hand, true);
+                    (self.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).myHand = hand;
+                    (self.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
         }
