@@ -11,13 +11,9 @@
 // Ver. 0.03: 18/03/2026: Felix Turgeon
 // + Fixed bug where warning indicator for falling aoes did not appear
 using System.Collections;
-using Unity.AppUI.UI;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UIElements;
 using UnityEngine.VFX;
-using static UnityEngine.UI.Image;
 
 public class AOEPresentationController : MonoBehaviour
 {

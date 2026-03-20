@@ -14,6 +14,9 @@ using NUnit.Framework;
 
 // Ver 0.0.1 13/03/2026: Daniel Azevedo
 // + Added fracturing
+
+// Ver 0.0.2 18/03/2026: Daniel Azevedo
+// + Updated fracturing to no longer be triggered by collision it just happens
 public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
@@ -75,7 +78,13 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             if (currentHitCount == NUMB_OF_HITS_TO_BREAK)
             {
                 DestroyShrine(newAttack);
-                fracture.triggerOptions.filterCollisionsByTag = true;
+                fracture.CauseFracture();
+            }
+
+            GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
+            foreach (GameObject fragment in fragments)
+            {
+                fragment.layer = 15;
             }
         }
     }
@@ -113,6 +122,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
                     GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
                     gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
                     gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
+                    gooseToSpawn.GetComponent<BoxCollider>().enabled = false;
                     EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
                     geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
@@ -148,6 +158,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
         }
         foreach (var goose in geeseList)
         {
+            goose.GetComponent<BoxCollider>().enabled = true;
             goose.GetComponent<NavMeshAgent>().enabled = true;
             goose.GetComponent<BehaviorGraphAgent>().enabled = true;
             goose.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;

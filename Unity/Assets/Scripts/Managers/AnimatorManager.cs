@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Experimental.GraphView.GraphView;
 // File Created: 26/01/27
 // Author: Filipe Botelho
 // This file will manage the animations of ever entitie in the game

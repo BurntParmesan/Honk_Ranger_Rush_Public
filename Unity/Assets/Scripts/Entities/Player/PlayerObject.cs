@@ -349,7 +349,7 @@
 //
 // Ver. 0.1.48: 11/03/2026: Samuel Hogan
 // + Added true arg to EquipItem() calls in Init()
-
+//
 // Ver 0.1.48: 11/03/2026: Felix Turgeon
 // + Minor changes to how the task list is initialized
 
@@ -358,6 +358,12 @@
 // + Updated movement to keep player on ground
 // + Simplified FixedUpdate to improve performance
 
+//
+// Ver 0.1.50: 18/03/2026: Daniel Azevedo
+// + UPDATED MOVEMENT -> player will only update on ground for layers tagged ground (this will prevent the player from stepping up on broken fractured objects)
+//
+// Ver 0.1.51: 19/03/2025: Patrick McLaren
+// + Moved item swapping out of the callback function so it can be called by GameUIController.cs
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -678,7 +684,6 @@ public class PlayerObject : HonkObject
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
-
     void UpdateGroundInfo()
     {
         // Sets the ground variables to their default state
@@ -695,16 +700,16 @@ public class PlayerObject : HonkObject
 
         int layerMask = LayerMask.GetMask("Ground");
 
-        bool hit = Physics.Raycast(rayStart, Vector3.down, out groundHitInfo,  rayDist, layerMask);
+        bool hit = Physics.Raycast(rayStart, Vector3.down, out groundHitInfo, rayDist, layerMask);
 
         bool validGroundFound = false;
 
-        if(hit)
+        if (hit)
         {
             float surfaceAngle = MathUtils.CalcVerticalAngle(groundHitInfo.normal);
             //if (surfaceAngle >= movementVariables.MinAllowedSurfaceAngle && groundHitInfo.distance > 0.0f)
             if (groundHitInfo.distance > 0.0f)
-                {
+            {
                 validGroundFound = true;
             }
         }
@@ -801,6 +806,7 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
+        int bp = 1;
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
@@ -825,7 +831,13 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA == null) return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
+        if (honkEntity.playerInventory.slotA.StoredItem() == null) return;
+        // setting a temp object for better debugging
+        HonkObject tempObject = honkEntity.playerInventory.slotA.StoredItem().honkObject;
+        if (tempObject == null)
+        {
+            return;
+        }
 
 
         //We're no longer holding the fire button for button-holding weapons
@@ -853,7 +865,9 @@ public class PlayerObject : HonkObject
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
                 // check if weapon is ready to be used
-                if((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
+                EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
+                string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
+                if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
                 
                 InstantRotateToFacePosition(GetMousePointPosition());
 
@@ -1173,6 +1187,10 @@ public class PlayerObject : HonkObject
         if (playerUI?.IsInventoryOpen == true)
             return;
 
+        SwapSlots();
+    }
+    public void SwapSlots()
+    {
         InventorySlot slotA = honkEntity.playerInventory.slotA;
         InventorySlot slotB = honkEntity.playerInventory.slotB;
 
