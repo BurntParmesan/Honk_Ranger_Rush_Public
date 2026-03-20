@@ -8,13 +8,9 @@
 // Ver. 0.02: 14/03/2026: Filipe Botelho
 // + added hazard spawn and option to not destoy effect if needed
 using System.Collections;
-using Unity.AppUI.UI;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UIElements;
 using UnityEngine.VFX;
-using static UnityEngine.UI.Image;
 
 public class AOEPresentationController : MonoBehaviour
 {

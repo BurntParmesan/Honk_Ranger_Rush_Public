@@ -14,12 +14,11 @@
 //
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
-using InstanceTools;
+
 using PrimordialInterfaces;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
-using UnityEditor.Overlays;
 using UnityEngine;
 
 public class WeaponObject : ItemObject
