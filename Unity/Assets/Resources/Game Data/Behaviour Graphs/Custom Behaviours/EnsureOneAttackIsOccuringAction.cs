@@ -1,0 +1,67 @@
+using System;
+using Unity.Behavior;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
+using Unity.Properties;
+using System.Collections.Generic;
+// 20/03/2026
+// HOGANADDAHEADERCOMMENT
+
+[Serializable, GeneratePropertyBag]
+[NodeDescription(name: "EnsureOneAttackIsOccuring", story: "Ensures that at least one rabbit is attacking", category: "Action/Combat", id: "6d89c4b4ac858ccebed2c723db1e5c86")]
+public partial class EnsureOneAttackIsOccuringAction : Action
+{
+
+    [SerializeReference] public BlackboardVariable<List<bool>> RabbitsActive;
+    [SerializeReference] public BlackboardVariable<List<GameObject>> Rabbits;
+    [SerializeReference] public BlackboardVariable<bool> AwaitingReport;
+
+
+    protected override Status OnStart()
+    {
+        if (    RabbitsActive       != null
+            &&  Rabbits             != null
+            &&  AwaitingReport      != null
+            &&  AwaitingReport.Value == true)
+        {
+            bool atLeastOneAttacker = false;
+
+            for (int i = 0; i < RabbitsActive.Value.Count; i++)
+            {
+                if (RabbitsActive.Value[i])
+                {
+                    BehaviorGraphAgent agent = Rabbits.Value[i].gameObject.GetComponent<BehaviorGraphAgent>();
+
+                    if (agent)
+                    {
+                        agent.BlackboardReference.GetVariableValue<ERabbitAttackState>("AttackState", out ERabbitAttackState state);
+                        if (state != ERabbitAttackState.Waiting)
+                        {
+                            atLeastOneAttacker = true;
+                            return Status.Success;
+                        }
+
+                    }
+                }
+            }
+            if (atLeastOneAttacker == false)
+            {
+                AwaitingReport.Value = false;
+            }
+
+
+            return Status.Success;
+        }
+        return Status.Failure;
+    }
+
+    protected override Status OnUpdate()
+    {
+        return Status.Success;
+    }
+
+    protected override void OnEnd()
+    {
+    }
+}
+
