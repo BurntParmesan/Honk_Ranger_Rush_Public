@@ -14,6 +14,8 @@ using Unity.Properties;
 //
 // 18/03/2026
 // HOGANADDAHEADERCOMMENT
+// 20/03/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToAttack", story: "Command rabbit at index [activeRabbitIndex] in [rabbitGroup] to attack its target.", category: "Action", id: "33eb67a38bcc5f2bc79718be2e97fd7b")]
@@ -24,13 +26,15 @@ public partial class CommandRabbitToAttackAction : Action
     [SerializeReference] public BlackboardVariable<List<bool>> RabbitsActive;
     [SerializeReference] public BlackboardVariable<int> InitialRabbitCount;
     [SerializeReference] public BlackboardVariable<int> TotalRabbitCount;
+    [SerializeReference] public BlackboardVariable<List<GameObject>> Rabbits;
     protected override Status OnStart()
     {
         if(     ActiveRabbitIndex   != null
             &&  rabbitGroup         != null
             &&  RabbitsActive       != null
             &&  InitialRabbitCount  != null
-            &&  TotalRabbitCount     != null
+            &&  TotalRabbitCount    != null
+            &&  Rabbits             != null
             &&  TotalRabbitCount.Value != 0) // cannot work if no rabbits are left
         {
 
@@ -62,7 +66,7 @@ public partial class CommandRabbitToAttackAction : Action
 
 
 
-            BehaviorGraphAgent agent = rabbitGroup.Value.rabbits[ActiveRabbitIndex.Value].gameObject.GetComponent<BehaviorGraphAgent>();
+            BehaviorGraphAgent agent = Rabbits.Value[ActiveRabbitIndex.Value].gameObject.GetComponent<BehaviorGraphAgent>();
 
             if(agent)
             {

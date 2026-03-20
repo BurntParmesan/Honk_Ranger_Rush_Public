@@ -73,7 +73,6 @@ public enum EBossPhase
     Phase2,
     Phase3
 }
-}
 
 [BlackboardEnum]
 public enum ERabbitGroupState

@@ -10,7 +10,8 @@ using Unity.Properties;
 //
 // 18/03/2026
 // HOGANADDAHEADERCOMMENT
-
+// 20/03/2026
+// HOGANADDAHEADERCOMMENT
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateGroup", story: "Updates the [Self] [RabbitGroup] .", category: "Action/Combat", id: "e30ce9bf2aff2ead1e0ab74824dfab49")]
 public partial class UpdateGroupAction : Action
@@ -42,7 +43,7 @@ public partial class UpdateGroupAction : Action
 
             RabbitGroup.Value.UpdateRabbitList();
 
-            TotalRabbitCount.Value = RabbitGroup.Value.rabbits.Count;
+            //TotalRabbitCount.Value = RabbitGroup.Value.rabbits.Count;
 
             RabbitGroupState.Value = RabbitGroup.Value.groupState;
 

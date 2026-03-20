@@ -315,6 +315,9 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
+        UnityEngine.Random.InitState(23);
+        // HOGANADDAHEADERCOMMENT
+
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);

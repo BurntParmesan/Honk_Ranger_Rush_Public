@@ -3,11 +3,14 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEditor.ShaderGraph.Internal;
 // File Created: 15/03/2026
 // Author: Samuel Hogan
 // Initializes self, rabbit specific
 //
 // 18/03/2026
+// HOGANADDAHEADERCOMMENT
+// 20/03/2026
 // HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
@@ -62,6 +65,8 @@ public partial class InitializeRabbitAction : Action
                     {
                         AngleOffPlayer.Value *= -1;
                     }
+
+                    float angleOffPlayerRAD = AngleOffPlayer.Value * Mathf.Deg2Rad;
 
                     PositionOffPlayer.Value = new Vector3(MathF.Sin(AngleOffPlayer.Value) * PerimeterRadius.Value, 0, MathF.Cos(AngleOffPlayer.Value) * PerimeterRadius.Value);
 

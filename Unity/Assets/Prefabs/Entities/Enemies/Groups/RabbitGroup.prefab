@@ -77,7 +77,7 @@ GameObject:
   - component: {fileID: 5087434214999951647}
   - component: {fileID: 4963550519206674423}
   - component: {fileID: -1742101636184385952}
-  - component: {fileID: -584323311442312925}
+  - component: {fileID: 3372904505011545667}
   - component: {fileID: 3528365981029739358}
   m_Layer: 13
   m_Name: RabbitGroup
@@ -121,7 +121,7 @@ MonoBehaviour:
   hitEffectVE: {fileID: 0}
   rabbits: []
   groupState: 0
-  Reports: []
+  clockwisePerimeter: 0
 --- !u!114 &-1742101636184385952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,7 +150,7 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 2325812164029031784}
---- !u!65 &-584323311442312925
+--- !u!65 &3372904505011545667
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -169,7 +169,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 0, y: 0, z: 0}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!195 &3528365981029739358
 NavMeshAgent:
