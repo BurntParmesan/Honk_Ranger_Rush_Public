@@ -226,6 +226,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""DEBUG_EDITOR_SpawnGoosecalibur"",
+                    ""type"": ""Button"",
+                    ""id"": ""0d5581da-1c60-443c-aa47-13d3c58dfe0b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -668,6 +677,17 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""SwapSlot"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ad7fc7d6-1fb1-471c-b31b-8b607f8e3891"",
+                    ""path"": ""<Keyboard>/h"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""DEBUG_EDITOR_SpawnGoosecalibur"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -719,6 +739,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_Aim = m_PlayerControls.FindAction("Aim", throwIfNotFound: true);
         m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
         m_PlayerControls_SwapSlot = m_PlayerControls.FindAction("SwapSlot", throwIfNotFound: true);
+        m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur = m_PlayerControls.FindAction("DEBUG_EDITOR_SpawnGoosecalibur", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -814,6 +835,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_Aim;
     private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
     private readonly InputAction m_PlayerControls_SwapSlot;
+    private readonly InputAction m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -886,6 +908,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @SwapSlot => m_Wrapper.m_PlayerControls_SwapSlot;
         /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/DEBUG_EDITOR_SpawnGoosecalibur".
+        /// </summary>
+        public InputAction @DEBUG_EDITOR_SpawnGoosecalibur => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_PlayerControls; }
@@ -956,6 +982,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SwapSlot.started += instance.OnSwapSlot;
             @SwapSlot.performed += instance.OnSwapSlot;
             @SwapSlot.canceled += instance.OnSwapSlot;
+            @DEBUG_EDITOR_SpawnGoosecalibur.started += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @DEBUG_EDITOR_SpawnGoosecalibur.performed += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @DEBUG_EDITOR_SpawnGoosecalibur.canceled += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
         }
 
         /// <summary>
@@ -1012,6 +1041,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @SwapSlot.started -= instance.OnSwapSlot;
             @SwapSlot.performed -= instance.OnSwapSlot;
             @SwapSlot.canceled -= instance.OnSwapSlot;
+            @DEBUG_EDITOR_SpawnGoosecalibur.started -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @DEBUG_EDITOR_SpawnGoosecalibur.performed -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @DEBUG_EDITOR_SpawnGoosecalibur.canceled -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
         }
 
         /// <summary>
@@ -1183,5 +1215,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSwapSlot(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DEBUG_EDITOR_SpawnGoosecalibur" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDEBUG_EDITOR_SpawnGoosecalibur(InputAction.CallbackContext context);
     }
 }

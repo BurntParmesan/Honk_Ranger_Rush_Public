@@ -48,16 +48,27 @@
 // + Added Animator and CheckMovementAnimations to play movement animations
 // + Added NavMeshAgent to help play the correct movement animations
 //
-//
-// Ver 0.08: 06/02/2026: Felix Turgeon
-// + Removed usings for build
-//
-// Ver 0.07: 05/02/2026: Aimee Shields
+// Ver 0.08: 05/02/2026: Aimee Shields
 // ++Added reference to event manager to be able to send custom events
+
+// Ver 0.9: 06/02/2026: Felix Turgeon
+// + Removed usings for build
+
+// Ver 1.00: 06/02/2026: Patrick McLaren
+// + Changed ReceiveDamage() to SpawnDamageNumbers()
+// + Uses VFXTransform instead of transform.position
+// + Applies offset of damage numbers after instantiation
+// + VFXTransform is set in init instead of every time the SpawnDamageNumbers() function is called
+
+// Ver 1.01: 09/02/2026: Patrick McLaren
+// + Added colour change for critical hits
+// + Damage numbers now use goose font
+
+// Ver 1.02: 12/02/2026: Patrick McLaren
+// + Damage numbers are no longer automatically parented to the VFXTransform
 
 using InstanceTools;
 using UnityEngine;
-using NUnit.Framework;
 using UnityEngine.VFX;
 using UnityEngine.AI;
 
@@ -68,6 +79,7 @@ public class EnemyObject : HonkObject
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
     Animator myAnimator;
+    private Transform VFXTransform;
     HonkEventManager honkEventManager;
     [SerializeField] VisualEffect hitEffectVE;
     ///                 Base Class Overrides            ///
@@ -96,7 +108,7 @@ public class EnemyObject : HonkObject
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            cleansedVariant.GetComponent<MeshRenderer>().enabled = false;
+            cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
         }
         if (this.TryGetComponent<Animator>(out myAnimator))
         {
@@ -104,24 +116,33 @@ public class EnemyObject : HonkObject
         }
 
         this.TryGetComponent<NavMeshAgent>(out navAgent);
-        
+
+        VFXTransform = transform.Find("OverheadVFXTransform");
+        OverrideAnimatorController(honkEntity.myDefinition.AnimatorOverride);
     }
 
-    public void ReceiveDamage(int damage, float yValue = 2.0f)
+    public void SpawnDamageNumbers(int damage, bool isCrit = false, float yValue = 1.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-
-        Vector3 offset = transform.position;
-        offset += new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
-        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, offset, Quaternion.identity);
+        
+        GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform.transform.position, Quaternion.identity);
+        Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
+        damageNumberPrefab.transform.position += offset;
         DamageNumberScript script = damageNumberPrefab.GetComponent<DamageNumberScript>();
-        if (script)
+        Color textColor = Color.white;
+        if (isCrit)
         {
-            script.Init(damage);
+            textColor = Color.red;
+        }
+        else
+        {
+            textColor = Color.yellow;
         }
 
-        //test event, leaving in as example.
-        //honkEventManager.testEvent.Invoke(HonkEventType.EnemyDeathEvent, honkEntity.myDefinition.entityName, this, honkEntity);
+        if (script)
+        {
+            script.Init(damage, textColor);
+        }
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -175,7 +196,7 @@ public class EnemyObject : HonkObject
         }
         else
         {
-            Play(EAnimation.Idle1, layer);
+            //Play(EAnimation.Idle1, layer);
         }
     }
 }

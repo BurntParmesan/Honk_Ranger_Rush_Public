@@ -13,6 +13,8 @@ using static PrimordialInterfaces.IInteractable;
 // moving 2 items moved from the inventory to the slots and clicking the compact button still spawn a new
 // weapon based on the current progresssion.
 
+// Ver 0.0.1: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 public class WeaponCompactor : MonoBehaviour, IInteractable
 {
     GameUIController gameUIController;
@@ -21,7 +23,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     float ACTIVATION_DELAY = 1f; //delay before ground item effect, it will use the spline animation duration
 
     IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
-    
+
     [SerializeField] EnemyDropTable enemyDropTable; //what items can spawn
     WeaponObject spawnedWeapons;
 
@@ -42,7 +44,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
     public void Interact(GameObject interactor = null)
     {
         if (compactorIsActive)
-        { 
+        {
             return;
         }
         CompactorSlot_0.maxStack = 1;
@@ -52,8 +54,13 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
         gameUIController.BuildWeaponCompactorSlots(gameUIController.WeaponCompactorContainer, CompactorSlot_0, CompactorSlot_1);
         gameUIController.WeaponCompactorContainer.AddToClassList("Active");
         gameUIController.WeaponCompactorContainer.RemoveFromClassList("Inactive");
-        gameUIController.WeaponCompactorContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt=> CheckIfCompactorIsFull());
+        gameUIController.WeaponCompactorContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt => CheckIfCompactorIsFull());
         gameUIController.WeaponCompactorContainer.Q("CloseBtn").RegisterCallback<ClickEvent>(env => CloseWeaponCompactorUI());
+
+        if (GameManager.Instance.inTutorial)
+        {
+            TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Recycling);
+        }
     }
     public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
     {
@@ -159,10 +166,10 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
             yield return null;
         }
         compactorIsActive = false;
-        if (spawnedWeapons!=null && spawnedWeapons.TryGetComponent<GroundItem>(out GroundItem groundItem))
+        if (spawnedWeapons != null && spawnedWeapons.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
             groundItem.isDropped = true;
-        }  
+        }
     }
 
     public bool DisplayInteractBind()

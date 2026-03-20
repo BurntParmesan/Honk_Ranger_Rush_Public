@@ -16,6 +16,9 @@
 //
 // Ver 0.05: 06/02/2026: Thomas Rozon
 // + Moved HomeLocation to InitBase action
+//
+// Ver. 0.1.1: 11/03/2026: Samuel Hogan
+// + Added true argument to self.honkEntity.inventory.Contents[i].EquipItem call
 
 using System;
 using System.Collections.Generic;
@@ -32,7 +35,9 @@ public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
-    
+    [SerializeReference] public BlackboardVariable<int> Health;
+    [SerializeReference] public BlackboardVariable<Animator> Animator;
+    [SerializeReference] public BlackboardVariable<AnimatorOverrideController> AnimatorOverride;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -46,13 +51,20 @@ public partial class InitEnemyAction : Action
                 if (hand.attack == self.honkEntity.myDefinition.attacks[j])
                 {
                     self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
-                    self.honkEntity.inventory.Contents[i].EquipItem(hand);
+                    self.honkEntity.inventory.Contents[i].EquipItem(hand, true);
                     (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).myHand = hand;
                     (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
-        }        
-
+        }
+        if(Health!=null)
+            Health.Value = self.honkEntity.GetHealth();
+        if(AnimatorOverride!=null)
+            self.OverrideAnimatorController(AnimatorOverride);
+        if (Animator != null)
+            Animator.Value = self.GetComponent<Animator>();
+        
+            
         return Status.Success;
     }
 }

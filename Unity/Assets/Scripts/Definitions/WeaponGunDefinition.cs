@@ -8,6 +8,10 @@
 // + Weapon now reloads according to the weapon cooldown timer
 // + Added Weapon Spray
 
+// Ver 0.0.3: 02/09/2026: Michael Vogl
+// + Added override init function
+// + Added override update function
+
 using AudioEnums;
 using UnityEngine;
 using System.Collections;
@@ -25,6 +29,18 @@ public class WeaponGunDefinition : WeaponDefinition
     public override bool OverrideWeaponBehavior()
     {
         return true;
+    }
+
+    //No special sauce for overriding here at the start
+    public override void OverrideInit(HonkObject honkObject = null)
+    {
+        base.OverrideInit();
+        return;
+    }
+
+    public override void OverrideUpdate(HonkObject honkObject)
+    {
+        return;
     }
 
     //What we're doing instead of the default firing behaviour

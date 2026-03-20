@@ -22,14 +22,34 @@
 // Ver 0.0.6: 01/31/2026: Felix Turgeon
 // +Updated constructor to set default stats and owner in entity stats
 
-// Ver 0.0.7: 02/02/2026: Thomas Rozon
+// Ver 0.0.7: 01/31/2026: Felix Turgeon
+// +Updated constructor to set default stats and owner in entity stats
+
+// Ver 0.0.8: 02/02/2026: Thomas Rozon
 // + Added Die method
 
-// Ver 0.0.8: 02/05/2026: Filipe Botelho
+// Ver 0.0.9: 02/05/2026: Filipe Botelho
 // +added LevelUp()
 
-// Ver. 0.0.9: 09/02/2025: Aimee Shields
+
+// Ver 1.0.0: 06/02/2026: Patrick McLaren
+// - Removed check for SpawnDamageNumbers for different y offsets based on enemy type
+
+// Ver 1.0.1: 09/02/2025: Aimee Shields
 // + Added call to taskList in Die function
+
+// Ver. 1.0.2: 20/02/2025: Thomas Rozon
+// + Added check to prevent enemies from hitting themself.
+//
+// Ver. 1.0.3: 22/02/2025: Felix Turgeon
+// +Updated enemy killed event signature
+//
+// Ver 1.0.4: 02/03/2026: Thomas Rozon
+// + Removed redundant check for EnemyMeshRenderer
+
+
+// Ver 1.0.4: 13/03/2026: Thomas Rozon
+// + Added null check for BehaviourGraphAgent
 
 using System.Collections;
 using UnityEngine;
@@ -37,6 +57,8 @@ using UnityEngine.VFX;
 using StatList;
 using UnityEngine.Events;
 using UnityEditor;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Behavior;
 
 public class EnemyInstance : HonkInstance
 {
@@ -74,28 +96,24 @@ public class EnemyInstance : HonkInstance
     //Override to play effect on hit
     public override void ReceiveAttack(DamageData newAttack)
     {
+        if (newAttack.attackOrigin.honkObject == this.honkObject)
+            return;
+
+        BehaviorGraphAgent bg = honkObject.GetComponentInChildren<BehaviorGraphAgent>();
+        if (bg != null)
+        {
+            bg.SetVariableValue("IsActivated", true);
+        }
+
         base.ReceiveAttack(newAttack);
         // spawn in the damage numbers
-        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage/(float)honkObject.honkEntity.entityStats.defence;
+        float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
         if (honkObject.honkEntity.entityStats.lastHitWasCrit)
         {
             damage *= 3;
         }
         damage *= newAttack.attackDamage;
-        if (myDefinition.entityName.Contains("Moose") || myDefinition.entityName.Contains("Walrus"))
-        {
-            honkObject.ReceiveDamage((int)damage, 3.0f);
-        }
-        else
-        {
-            honkObject.ReceiveDamage((int)damage);
-        }
-
-        // spawn in the hit particles
-        if (hitEffect == null)
-        {
-            
-        }
+        honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
         if (hitEffect != null)
         {
 
@@ -107,18 +125,19 @@ public class EnemyInstance : HonkInstance
             }
 
             if (GetHealth() > 0)
+            {
                 hitEffect.SendEvent("OnPlay");
+            }
         }
     }
 
     public override void Die()
     {
         GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this.honkObject, this);
+        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this, this);
         base.Die();
         if (honkObject)
         {
-            
             GameObject.Destroy(honkObject.gameObject);
         }
     }

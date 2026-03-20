@@ -149,5 +149,19 @@ public class GameUIConverters
         });
 
         ConverterGroups.RegisterConverterGroup(BoolToDisplayConverter);
+
+        // Task Background image change on complete
+
+        //var TaskBackgroundOnCompleteConverter = new ConverterGroup("TaskBackgroundOnCompleteConverter");
+
+        //TaskBackgroundOnCompleteConverter.AddConverter((ref bool isComplete) =>
+        //{
+        //    return (StyleBackground)
+        //    (isComplete ? 
+        //    new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png")) : 
+        //    new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png")) );
+        //});
+
+        //ConverterGroups.RegisterConverterGroup(TaskBackgroundOnCompleteConverter);
     }
 }

@@ -2,23 +2,28 @@
 // Author: Felix Turgeon
 // A manager to handle and query player input regardless of if a player object exists or not
 
-// Ver 0.1: 31/01/2026: Felix Turgeon
+// Ver 0.1.1: 31/01/2026: Felix Turgeon
 // +Added null check in OnDestroy
 //
-// Ver. 1.1.2: 06/02/2026: Samuel Hogan
+// Ver. 0.1.2: 06/02/2026: Samuel Hogan
 // + Added OnPointAim() functions for when the player moves the mouse while in a level
 //
-// Ver. 1.1.3: 08/02/2026: Samuel Hogan
+// Ver. 0.1.3: 08/02/2026: Samuel Hogan
 // + Added safety checks to make sure the player object exists before inputs are called
 //
-
-// Ver 0.2: 12/02/2026: Daniel Azevedo
+// Ver 1.1.4: 11/02/2026: Felix Turgeon
+// +added test call for scoreboard manager
+// Ver 0.1.4: 12/02/2026: Daniel Azevedo
 // - Removed Slot B
 // + Added shield
 
+// Ver 0.1.5: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static PlayerObject;
+using static System.Collections.Specialized.BitVector32;
+using static TutorialManager;
 
 public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControlsActions
 {
@@ -33,6 +38,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnDash(context);
+        }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Dash].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Dash);
+            }
         }
     }
 
@@ -62,6 +75,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnCameraRotate(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.CameraRotate].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.CameraRotate);
+            }
+        }
     }
 
     public void OnCameraZoom(InputAction.CallbackContext context)
@@ -70,6 +91,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnCameraZoom(context);
+        }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.CameraZoom].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.CameraZoom);
+            }
         }
     }
 
@@ -81,6 +110,18 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
             playerObject.OnDEBUG_EDITOR_BUFF(context);
         }
     }
+
+    public void OnDEBUG_EDITOR_SpawnGoosecalibur(InputAction.CallbackContext context)
+    {
+#if UNITY_EDITOR
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+        if (playerObject != null)
+        {
+            playerObject.DEBUG_SpawnGooseCalibur();
+        }
+#endif
+    }
+
 
     public void OnInteract(InputAction.CallbackContext context)
     {
@@ -98,6 +139,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         {
             playerObject.OnMovement(context);
         }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Moving].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Moving);
+            }
+        }
     }
 
     public void OnOpenInventory(InputAction.CallbackContext context)
@@ -106,6 +155,14 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnOpenInventory(context);
+        }
+
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Inventory].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Inventory);
+            }
         }
     }
 
@@ -124,6 +181,11 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
         if (playerObject != null)
         {
             playerObject.OnSlotA(context);
+
+            if (context.performed)
+            {
+                ScorekeeperManager.Instance.AddToScoreHandler("timesPressedAttackButton", 1);
+            }
         }
     }
 
@@ -138,11 +200,24 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
+        if (GameManager.Instance.inTutorial)
+        {
+            if (TutorialManager.Instance.tutorials[ETutorialType.Consumable].IsActive)
+            {
+                TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
+            }
+            else if (!TutorialManager.Instance.tutorials[ETutorialType.Consumable].TutorialCompleted)
+            {
+                return;
+            }
+        }
+
         PlayerObject playerObject = GameManager.Instance.GetPlayer;
         if (playerObject != null)
         {
             playerObject.OnUseHealthConsumable(context);
         }
+
     }
 
     public void OnUseStaminaConsumable(InputAction.CallbackContext context)

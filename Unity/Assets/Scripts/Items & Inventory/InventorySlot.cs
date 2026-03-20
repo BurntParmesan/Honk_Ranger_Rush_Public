@@ -76,14 +76,26 @@
 // - removed vfx for ground item, it's handdled in GroundItem
 // + switched GameObject to ItemObject for droppedObject and call Init
 //
+// Ver 1.1.4: 13/02/2026: Michael Vogl
+// + Changed method of casting for WeaponObjects from brackets to As
+//
+// Ver 1.1.5: 20/02/2026: Michael Vogl
+// + Fixed the initialization of weapons in the item spawner by actually having it call Spawn(WeaponDefinition) instead of defaulting to ItemDefinition via inheritance (oops)
+//
 // Ver 1.1.4: 15/02/2026: Filipe Botelho
 // + added extra Constructor for other objects to have an inventory that are not a HonkIsntance
+//
+// Ver. 1.1.5: 11/03/2026: Samuel Hogan
+// + Added isStartItem bool arg and check to EquipItem() to only regenerate DamageData if the item is
+//      being created in the inventory slot, this should only occur for enemy weapons and the player's
+//      starting weapon.
 
 
 //A class which contains a single inventory item
 using InstanceTools;
 using ItemsGeneric;
 using Newtonsoft.Json;
+using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.UI;
@@ -172,6 +184,7 @@ public class InventorySlot
     //Grabs the bottom-most item from the list of items or the item in the slot
     public ItemInstance StoredItem()
     {
+        int bp = 1;
         if (maxStack == 1)
         {
             return itemInstance;
@@ -185,6 +198,7 @@ public class InventorySlot
     //Copies the ItemInstance's data into this inventory slot
     public void StoreItem(ItemInstance newItem)
     {
+        int bp = 1;
         if (maxStack == 1)
         {
             itemInstance = newItem.Data();
@@ -196,7 +210,7 @@ public class InventorySlot
         }
     }
 
-    public void EquipItem(Hand myHand)
+    public void EquipItem(Hand myHand, bool isStartItem = false)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
@@ -216,11 +230,14 @@ public class InventorySlot
 
             Component.Destroy(equippedItem.GetComponent<Rigidbody>());
             
-
             if (itemInstance.itemType == EItemType.Weapon)
             {
-                WeaponInstance equippedWeapon = (WeaponInstance)itemInstance;
-                equippedWeapon.weaponHolder = myHand.honkEntity;
+                WeaponObject theObject = equippedItem as WeaponObject;
+
+                if (theObject == null)
+                    return;
+
+                theObject.honkEntity.weaponHolder = myHand.honkEntity;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)
                 {
@@ -228,7 +245,11 @@ public class InventorySlot
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
                 
-                equippedWeapon.RegenerateDamageData();
+                theObject.honkEntity.RegenerateDamageData();
+                if(isStartItem)
+                {
+                    //equippedWeapon.RegenerateDamageData();
+                }
             }
         }
     }

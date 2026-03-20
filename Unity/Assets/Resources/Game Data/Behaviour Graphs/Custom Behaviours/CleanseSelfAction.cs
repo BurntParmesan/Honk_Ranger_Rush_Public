@@ -17,7 +17,7 @@ using UnityEngine.VFX;
 public partial class CleanseSelfAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-
+    [SerializeReference] public BlackboardVariable<GameObject> CleanseSelf;
     protected override Status OnStart()
     {
         return Status.Running;
@@ -33,11 +33,14 @@ public partial class CleanseSelfAction : Action
             {
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
                 {
-                    self.GetComponentInChildren<MeshRenderer>().enabled = false;
-                    self.cleansedVariant.GetComponent<MeshRenderer>().enabled = true;
+                    self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+                    if(CleanseSelf!=null)
+                        CleanseSelf.Value = self.cleansedVariant;
+                    self.cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = true;
                     visualEffect.SendEvent("OnStart");
                     self.GetComponent<BoxCollider>().enabled = false;
                     self.GetComponent<Rigidbody>().isKinematic = true;
+                    self.GetComponentInChildren<EnemyBroadcaster>().enabled = false;
                     return Status.Success;
                 }
             }

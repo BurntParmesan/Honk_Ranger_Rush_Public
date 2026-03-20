@@ -14,6 +14,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver 0.01: 17/09/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 10/02/2026: Thomas Rozon
+// + Made it lerp
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FaceTarget", story: "[Agent] faces [Target]", category: "Action/Navigation", id: "d070873dfa908ded6146b80bb7729d81")]
@@ -22,41 +25,62 @@ public partial class FaceTargetAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<bool> faceTarget;
-
-    NavMeshAgent navAgent;
+    [SerializeReference] public BlackboardVariable<float> RotationSpeed;
+    Vector3 targetPos;
+    Vector3 originPos;
+    float time = 0.0f;
 
     protected override Status OnStart()
     {
-        navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+        if (!Target.Value)
+        {
+            return Status.Failure;
+        }
+
+        Vector3 pos = Target.Value.transform.position;
+
+        if (faceTarget.Value)
+        {
+            targetPos = new Vector3(pos.x, 0, pos.z);
+        }
+
+        else
+        {
+            targetPos = new Vector3(-pos.x, 0, -pos.z);
+        }
+
+        float distanceToTarget = Vector3.Distance(Agent.Value.transform.position, targetPos);
+
+        originPos = (Agent.Value.transform.forward * distanceToTarget) + Agent.Value.transform.position;
+        //Debug.DrawLine(originPos, Agent.Value.transform.position, Color.red, 3.0f);
+        originPos.y = 0.0f;
+        
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if(!Target.Value)
+        if (time < 1.0f)
         {
-            return Status.Failure;
-        }
-       
-        Vector3 targetPosition = navAgent.steeringTarget;
+            Agent.Value.transform.LookAt(Vector3.Lerp(originPos, targetPos, time));
 
-        Agent.Value.transform.LookAt(Target.Value.transform.position);
+            if (RotationSpeed != null && RotationSpeed.Value!=0)
+            {
+                time += Time.deltaTime * RotationSpeed.Value;
+            }
 
-        if (faceTarget)
-        {
+            else
+            {
+                time += Time.deltaTime;
+            }
+
             Agent.Value.transform.eulerAngles = new Vector3(0, Agent.Value.transform.eulerAngles.y, 0);
+            return Status.Running;
         }
 
-        else
-        {
-            Agent.Value.transform.eulerAngles = new Vector3(0, Agent.Value.transform.eulerAngles.y + 180, 0);
-        }
+        time = 0.0f;
 
         return Status.Success;
-    }
-
-    protected override void OnEnd()
-    {
     }
 }
 
