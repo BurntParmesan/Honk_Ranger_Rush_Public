@@ -484,6 +484,8 @@ MonoBehaviour:
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 0}
   DEBUG_GoosecaliburDef: {fileID: 11400000, guid: fb9d199c0d8c86c49af69154b9ab6453, type: 2}
+  holdFireTime: 0
+  heldFireTime: 0
   CapsuleCollider: {fileID: 0}
   movementVariables:
     GroundMoveAccel: 10
@@ -577,7 +579,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
+  m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 112

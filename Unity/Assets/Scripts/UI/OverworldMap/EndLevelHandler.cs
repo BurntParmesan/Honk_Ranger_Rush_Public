@@ -48,6 +48,8 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     }
     void TriggerEndLevel()
     {
+        GameManager.Instance.PauseGame();
+
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         //Have the player despawn in gamemanager
         Destroy(player);

@@ -352,21 +352,22 @@
 
 // Ver 0.1.48: 11/03/2026: Felix Turgeon
 // + Minor changes to how the task list is initialized
+
+// Ver 0.1.49: 17/03/2026: Felix Turgeon
+// + Updated dash to fix bugs with previous implementation
+// + Updated movement to keep player on ground
+// + Simplified FixedUpdate to improve performance
+
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
-using UnityEditor.Rendering;
 #endif
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
-using UnityEngine.InputSystem.Users;
 using UnityEngine.VFX;
-using System;
-using System.Collections.Generic;
 using static TutorialManager;
-using static System.Collections.Specialized.BitVector32;
 using ItemsGeneric;
+using AudioEnums;
 
 public class PlayerObject : HonkObject
 {
@@ -420,7 +421,7 @@ public class PlayerObject : HonkObject
     }
 
     public MovementVariables movementVariables = new MovementVariables();
-    private bool IsInAir = false;
+    [SerializeField] private bool IsInAir = false;
 
     //Rigidbody
     private Rigidbody playerRigidbody;
@@ -444,8 +445,8 @@ public class PlayerObject : HonkObject
     private float movementSpeed = 5.0f;
     private float rotationSpeed = 5.0f;
 
-    private Vector3 moveVector;
-    private Vector3 playerVelocity;
+    [SerializeField] private Vector3 moveVector;
+    [SerializeField] private Vector3 playerVelocity;
     private float centerHeight;
 
     //Every x seconds HPRegen function is called
@@ -493,6 +494,18 @@ public class PlayerObject : HonkObject
     Animator myAnimator;
     const int UPPER_BODY_LAYER = 0;
     const int LOWER_BODY_LAYER = 1;
+
+    ///                 Variables - Dash V2             ///
+    protected bool DashActive;
+    protected Vector3 DashDirection;
+    protected float DashInitialBurstDurationTimer;
+    protected float DashInitialBurstDuration = 0.1f;
+    protected float DashInitialBurstStrength = 7.0f;
+    protected float DashSustainedSprintStrength = 1.75f;
+    protected float DashSustainedSprintStaminaUseTimer = 1.0f;
+    protected float DashSustainedSprintStaminaUseInterval = 0.25f;
+
+    protected float targetPlayerY;
 
     ///////////////////////////////////////////////////////
     ///                 Initialization                  ///
@@ -561,6 +574,10 @@ public class PlayerObject : HonkObject
         PlayerObject.playerObjectInstance = this;
         honkEntity.InitTaskList();
         playerUI?.OnPlayerSpawned();
+        UpdateGroundInfo();
+        transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
+
+
     }
 
     ///////////////////////////////////////////////////////
@@ -582,30 +599,14 @@ public class PlayerObject : HonkObject
         {
             honkEntity.Die();
         }
-    }
 
-    // FixedUpdate is used to avoid speed being tied to framerate
-    void FixedUpdate()
-    {
-        if (myCameraController == null)
-            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
-        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
-        playerVelocity = playerRigidbody.linearVelocity;
-
-        // Check Ground Info
-        UpdateGroundInfo();
-        if (!IsStaggered)
-        {
-            MoveRigidbodyOnGround();
-        }
-
-        honkEntity.playerClass.FixedUpdate();
         UpdatePlayerPosVFX();
+
 
         //Regen / Cooldowns
 
         HealthRegen();
-        if (!honkEntity.playerClass.ShieldActive)
+        if (!honkEntity.playerClass.ShieldActive && !DashActive)
             StaminaRegen();
 
         // if an attack is happening
@@ -621,6 +622,52 @@ public class PlayerObject : HonkObject
                 UpdateFacing(false, movementInput);
             }
         }
+            transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
+        RotateRigidbody();
+
+    }
+
+    // FixedUpdate is used to avoid speed being tied to framerate
+    void FixedUpdate()
+    {
+        //if (myCameraController == null)
+        //    myCameraController = GameObject.FindFirstObjectByType<CameraController>();
+        playerVelocity = playerRigidbody.linearVelocity;
+        Debug.Log(playerVelocity.magnitude);
+        if(playerVelocity.magnitude < MathUtils.CompareEpsilon)
+        {
+            playerVelocity = Vector3.zero;
+            playerRigidbody.linearVelocity  = playerVelocity;
+        }
+        if(moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            UpdateGroundInfo();
+        }
+
+        // Check Ground Info
+        if (!IsStaggered && !DashActive && moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            MoveRigidbodyOnGround();
+        }
+        if (DashActive)
+        {
+            if (DashInitialBurstDurationTimer > 0.0f)
+            {
+                DashInitialBurstDurationTimer -= Time.fixedDeltaTime;
+                DashStartingBurst();
+                if(DashInitialBurstDurationTimer <= 0.0f)
+                {
+                    int playerLayer = LayerMask.NameToLayer("Player");
+                    int EnemyLayer = LayerMask.NameToLayer("Enemy");
+                    Physics.IgnoreLayerCollision(playerLayer, EnemyLayer, false);
+                }
+            }
+            else
+            {
+                DashSustainedSprint();
+            }
+        }
+
     }
 
     public override void LateUpdate()
@@ -643,51 +690,43 @@ public class PlayerObject : HonkObject
         Vector3 rayStart = transform.position;
         rayStart.y += movementVariables.GroundCheckStartOffsetY;
 
-        Vector3 rayDir = -Vector3.up;
-        float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
-
-        RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
-
+        float rayDist = 5.0f;
         RaycastHit groundHitInfo = new RaycastHit();
-        //Physics.Raycast(transform.position, rayDir, out groundHitInfo, rayDist);
+
+        int layerMask = LayerMask.GetMask("Ground");
+
+        bool hit = Physics.Raycast(rayStart, Vector3.down, out groundHitInfo,  rayDist, layerMask);
 
         bool validGroundFound = false;
-        float minGroundDist = float.MaxValue;
 
-        foreach (RaycastHit hitInfo in hitInfos)
+        if(hit)
         {
-            //Check the surface angle to see if it's acceptable to walk on.  
-            //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
-            //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
-            //case. 
-            float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
-            if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
-            {
-                continue;
-            }
-
-            if (hitInfo.distance < minGroundDist)
-            {
-                minGroundDist = hitInfo.distance;
-
-                groundHitInfo = hitInfo;
-
+            float surfaceAngle = MathUtils.CalcVerticalAngle(groundHitInfo.normal);
+            //if (surfaceAngle >= movementVariables.MinAllowedSurfaceAngle && groundHitInfo.distance > 0.0f)
+            if (groundHitInfo.distance > 0.0f)
+                {
                 validGroundFound = true;
             }
         }
 
         IsInAir = !validGroundFound;
+        if (validGroundFound)
+        {
+            Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
+                groundHitInfo.point,
+                transform.position,
+                CapsuleCollider.height / 2,
+                movementVariables.CheckForGroundRad);
 
-        Vector3 bottomAtHitPoint = MathUtils.ProjectToBottomOfCapsule(
-            groundHitInfo.point,
-            transform.position,
-            CapsuleCollider.height / 2,
-            movementVariables.CheckForGroundRad);
-        float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
-        centerHeight += stepUpAmount - movementVariables.GroundResOverlap;
-        GroundNormal = groundHitInfo.normal;
 
+            float stepUpAmount = groundHitInfo.point.y - bottomAtHitPoint.y;
+            centerHeight += stepUpAmount - movementVariables.GroundResOverlap;
+            GroundNormal = groundHitInfo.normal;
+
+            targetPlayerY = centerHeight;
+        }
     }
+
     void MoveRigidbodyOnGround()
     {
         if (moveVector.sqrMagnitude > MathUtils.CompareEpsilon && !IsInAir)
@@ -747,9 +786,10 @@ public class PlayerObject : HonkObject
         }
 
         movementInput = context.ReadValue<Vector2>();
+        moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
-        // if player is not in an attack
-        if (attackSpeedTimer <= 0)
+        // if player is not in an attack or dashing
+        if (attackSpeedTimer <= 0 && !DashActive)
         {
             // face the direction they are moving
             UpdateFacing(false, movementInput);
@@ -774,7 +814,10 @@ public class PlayerObject : HonkObject
             honkEntity.playerClass.UseParry();
             return;
         }
-
+        if (DashActive)
+        {
+            StopDash();
+        }
         //Prevent the player from attacking while the inventory is open
         if (playerUI?.IsInventoryOpen == true) return;
 
@@ -788,7 +831,6 @@ public class PlayerObject : HonkObject
         //We're no longer holding the fire button for button-holding weapons
         if (context.phase == InputActionPhase.Canceled && holdingFire)
         {
-            Debug.Log("UP!! UP!!");
             holdingFire = false;
             holdFireReleased = true;
             heldFireTime = holdFireTime;
@@ -800,7 +842,6 @@ public class PlayerObject : HonkObject
         //Rough implementation of held buttons
         if (context.phase == InputActionPhase.Started)
         {
-            Debug.Log("DOOWWWNNN");
             holdingFire = true;
         }
 
@@ -854,19 +895,142 @@ public class PlayerObject : HonkObject
             || IsStaggered                  // ensure player can't use ability while staggered
             || attackSpeedTimer > 0)        // ensure player isn't attacking while using ability
         {
-            honkEntity.playerClass.EndDash();
+            //honkEntity.playerClass.EndDash();
+            StopDash();
             return;
         }
 
-        if (context.performed)
+        if (context.performed && !DashActive)
         {
             InstantRotateToFaceInput();
-            honkEntity.playerClass.UseDash();
+            StartDash();
         }
 
         //Skip camera animation
         SetCameraFollowPlayer();
     }
+    protected void StartDash()
+    {
+        if (honkEntity.entityStats.stamina >= honkEntity.playerClass.dashStaminaDrain)
+        {
+            DrainStamina(honkEntity.playerClass.dashStaminaDrain);
+
+            DashActive = true;
+            DashInitialBurstDurationTimer = DashInitialBurstDuration;
+            DashSustainedSprintStaminaUseTimer = DashSustainedSprintStaminaUseInterval;
+            if (movementInput.sqrMagnitude > MathUtils.CompareEpsilon)
+            {
+                DashDirection = new Vector3(movementInput.x, 0, movementInput.y);
+                DashDirection = CalcMoveAccel(DashDirection);
+                UpdateFacing(false, movementInput);
+                
+            }
+            else
+            {
+                DashDirection = transform.forward;
+            }
+
+            int playerLayer = LayerMask.NameToLayer("Player");
+            int EnemyLayer = LayerMask.NameToLayer("Enemy");
+            Physics.IgnoreLayerCollision(playerLayer, EnemyLayer, true);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
+        }
+    }
+    protected void StopDash()
+    {
+        DashActive = false;
+        int playerLayer = LayerMask.NameToLayer("Player");
+        int EnemyLayer = LayerMask.NameToLayer("Enemy");
+        Physics.IgnoreLayerCollision(playerLayer, EnemyLayer, false);
+    }
+    protected void DashStartingBurst()
+    {
+            if (DashDirection.sqrMagnitude > MathUtils.CompareEpsilon)
+            {
+                Vector3 localVelocity = playerRigidbody.linearVelocity;
+                Vector3 moveAccel = DashDirection;
+
+                Vector3 groundTangent = moveAccel - Vector3.Project(moveAccel, GroundNormal);
+                groundTangent.Normalize();
+                moveAccel = groundTangent;
+
+                Vector3 velAlongMoveDir = Vector3.Project(localVelocity, moveAccel);
+
+                if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
+                {
+                    localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+                }
+                else
+                {
+                    localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+                }
+
+                moveAccel *= movementVariables.GroundMoveAccel * DashInitialBurstStrength;
+                localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
+                localVelocity = Vector3.ClampMagnitude(localVelocity, movementVariables.GroundMaxSpeed * DashInitialBurstStrength);
+                playerVelocity = localVelocity;
+
+                Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
+
+            float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
+                playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
+                //RotateRigidbody();
+            }
+
+    }
+    protected void DashSustainedSprint()
+    {
+
+        if (honkEntity.entityStats.stamina <= 0)
+        {
+            StopDash();
+            return;
+        }
+        if ((DashSustainedSprintStaminaUseTimer -= Time.fixedDeltaTime) <= 0.0f)
+        {
+            DashSustainedSprintStaminaUseTimer = DashSustainedSprintStaminaUseInterval;
+            DrainStamina(10);
+        }
+
+        var newDashDirection = new Vector3(movementInput.x, 0, movementInput.y);
+        if(newDashDirection.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            DashDirection = Vector3.Slerp(DashDirection, CalcMoveAccel(newDashDirection), rotationSpeed *0.75f * Time.fixedDeltaTime);
+
+        }
+        if (DashDirection.sqrMagnitude > MathUtils.CompareEpsilon)
+        {
+            Vector3 localVelocity = playerRigidbody.linearVelocity;
+            Vector3 moveAccel = DashDirection;
+
+            Vector3 groundTangent = moveAccel - Vector3.Project(moveAccel, GroundNormal);
+            groundTangent.Normalize();
+            moveAccel = groundTangent;
+
+            Vector3 velAlongMoveDir = Vector3.Project(localVelocity, moveAccel);
+
+            if (Vector3.Dot(velAlongMoveDir, moveAccel) > 0.0f)
+            {
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, velAlongMoveDir, Time.fixedDeltaTime);
+            }
+            else
+            {
+                localVelocity = MathUtils.LerpTo(movementVariables.GroundStopEaseSpeed, localVelocity, Vector3.zero, Time.fixedDeltaTime);
+            }
+
+            moveAccel *= movementVariables.GroundMoveAccel * DashSustainedSprintStrength;
+            localVelocity += moveAccel * speedPercentage * Time.fixedDeltaTime;
+            localVelocity = Vector3.ClampMagnitude(localVelocity, movementVariables.GroundMaxSpeed * DashSustainedSprintStrength);
+            playerVelocity = localVelocity;
+
+            Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
+            float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
+            playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
+            UpdateFacing(false, movementInput);
+        }
+
+    }
+
     public void OnShield(InputAction.CallbackContext context)
     {
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
@@ -1255,7 +1419,6 @@ public class PlayerObject : HonkObject
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
         float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
         playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
-        RotateRigidbody();
     }
 
     Vector3 CalcMoveAccel(Vector3 movementVector)
