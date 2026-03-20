@@ -8,14 +8,9 @@
 // Ver 0.01: 19/03/2026: Thomas Rozon
 // + Initialized weapon and created logic for explosion
 
-using InstanceTools;
 using System.Collections;
 using System.Collections.Generic;
-using System.Security.Principal;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.XR;
 
 public class GooseMine : MonoBehaviour
 {
@@ -25,6 +20,7 @@ public class GooseMine : MonoBehaviour
     float timer = 0.0f;
     bool isPrimed = false;
     MeshRenderer meshRenderer;
+    public EnemyInstance holder;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -36,6 +32,8 @@ public class GooseMine : MonoBehaviour
 
         meshRenderer = GetComponent<MeshRenderer>();
         meshRenderer.material = mats[0];
+
+        GetComponent<WeaponObject>().honkEntity.weaponHolder = holder;
     }
 
     // Update is called once per frame
@@ -84,12 +82,19 @@ public class GooseMine : MonoBehaviour
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, blastRadius);
         foreach (var hitCollider in hitColliders)
         {
-            if (hitCollider.CompareTag("Player"))
+            if (hitCollider.CompareTag("Player") && hitCollider.GetComponent<PlayerObject>())
             {
                 hitCollider.GetComponent<PlayerObject>().honkEntity.ReceiveAttack(GetComponent<WeaponObject>().honkEntity.DamageData);                
             }
         }
-        
+
+        GetComponent<MeshRenderer>().enabled = false;
+
+        for (int i = 0; i < 1; i++)
+        {
+            yield return new WaitForSeconds(0.5f);
+        }
+
         Destroy(gameObject);
 
         yield return null;

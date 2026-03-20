@@ -44,7 +44,7 @@ public partial class DashAwayAction : Action
         destination = Self.Value.transform.position + direction;
         destination.y = Self.Value.transform.position.y;
 
-        Self.Value.GetComponent<Rigidbody>().AddExplosionForce(55000.0f, destination, 3.0f);
+        Self.Value.GetComponent<Rigidbody>().AddExplosionForce(50000.0f, destination, 3.0f);
 
         return Status.Success;
     }

@@ -24,6 +24,7 @@ public partial class DropMineAction : Action
         WeaponInstance weapon = SharedTools.CreateWeaponInstance(definition);
         weapon.Spawn();
         weapon.honkObject.transform.position = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y + 1.0f, Self.Value.transform.position.z);
+        weapon.honkObject.GetComponent<GooseMine>().holder = Self.Value.GetComponent<EnemyObject>().honkEntity;
 
         return Status.Success;
     }
