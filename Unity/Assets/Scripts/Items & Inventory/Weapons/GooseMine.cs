@@ -52,6 +52,7 @@ public class GooseMine : MonoBehaviour
                     meshRenderer.material = mats[2];
                     isPrimed = false;
                     StartCoroutine(Explode(1.0f));
+                    break;
                 }
             }
 
