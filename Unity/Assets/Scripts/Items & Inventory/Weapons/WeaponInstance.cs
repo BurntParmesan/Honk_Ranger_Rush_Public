@@ -384,10 +384,11 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
                 break;
 
             case EWeaponState.Attacking:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER/*, weaponState == EWeaponState.Attacking, true*/);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
