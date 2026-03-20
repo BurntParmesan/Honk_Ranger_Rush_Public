@@ -95,6 +95,7 @@
 using InstanceTools;
 using ItemsGeneric;
 using Newtonsoft.Json;
+using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using Unity.AppUI.UI;
@@ -183,6 +184,7 @@ public class InventorySlot
     //Grabs the bottom-most item from the list of items or the item in the slot
     public ItemInstance StoredItem()
     {
+        int bp = 1;
         if (maxStack == 1)
         {
             return itemInstance;
@@ -196,6 +198,7 @@ public class InventorySlot
     //Copies the ItemInstance's data into this inventory slot
     public void StoreItem(ItemInstance newItem)
     {
+        int bp = 1;
         if (maxStack == 1)
         {
             itemInstance = newItem.Data();
