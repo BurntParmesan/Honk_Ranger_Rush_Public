@@ -1,9 +1,10 @@
-using InstanceTools;
+ using InstanceTools;
 using ItemsGeneric;
 using StatList;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -170,15 +171,25 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 1.1.8: 12/02/2026: Felix Turgeon
 // + Updated names of bindings for keybinds and new status bar
-//
+
 // Ver 1.1.9: 16/02/2026: Felix Turgeon
 // + several changes to accomodate new UI elements
-//Ver.  1.1.5  15/02/2026: Filipe Botelho
+
+//  Ver.  1.1.5  15/02/2026: Filipe Botelho
 // + added weapon compactor and recycle bin logic
 
-//Ver.  1.1.6  11/03/2026: Daniel Azevedo
+//  Ver.  1.1.6  11/03/2026: Daniel Azevedo
 // + added logic for ability upgrades
 
+// Ver. 1.1.7 05/03/2026: Aimee Shields
+// + Configured scale containers to register player cursor input
+
+// Ver. 1.1.8  09/03/2026: Aimee Shields
+// + Added functions for showing or hiding correct format of pull tab based on completion.
+// + Task reward generation call added when pull tab is clicked.
+
+// Ver. 1.1.9  19/03/2026: Patrick McLaren
+// + Added function call to dobule swap weapons to prevent weapons from not being initialized properly
 public class GameUIController : MonoBehaviour
 {
 
@@ -328,6 +339,8 @@ public class GameUIController : MonoBehaviour
         xpBinding.dataSource = GameManager.Instance.PlayerInstance;
         XPBar.Q("mask").SetBinding("style.width", xpBinding);
 
+        
+
         //configuring weapons
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
         SlotB.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotB;
@@ -353,6 +366,8 @@ public class GameUIController : MonoBehaviour
         TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
         GameManager.Instance.PlayerInstance.taskList.GenerateAllTasks();
         BuildTasks();
+
+
     }
 
     //Binds UI elements to game data and events
@@ -400,6 +415,12 @@ public class GameUIController : MonoBehaviour
             PausePageRight = SideMenu.Q("RightSide").Q("PausePage");
             TasksPageLeft = SideMenu.Q("LeftSide").Q("TasksPage");
             TasksPageRight = SideMenu.Q("RightSide").Q("TasksPage");
+
+            // Tasks Toggle on Complete 
+            TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskOneClicked(); });
+            TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskTwoClicked(); });
+            TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer").RegisterCallback<PointerDownEvent>(delegate { OnTaskThreeClicked(); });
+
 
             ((Button)PausePageRight.Q("OptionsButton")).clicked += delegate
             {
@@ -522,6 +543,9 @@ public class GameUIController : MonoBehaviour
                 HideInventoryPage();
                 HidePausePage();
                 HideStatusPage();
+
+                //Make Tabs Clickable
+
             }
         }
         CheckIfShouldBePaused();
@@ -580,6 +604,56 @@ public class GameUIController : MonoBehaviour
             }
         }
     }
+
+    //Tasks Toggle TODO: HOOK UP TASK REWARD TRIGGER
+    void OnTaskOneClicked()
+    {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskOne;
+
+        if (task.TaskComplete && task.RewardCollected == false)
+        {
+            //Rewards
+            task.GenerateTaskReward(); 
+        }
+        else
+        {
+            //do other thing
+        }
+    }
+
+    void OnTaskTwoClicked()
+    {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
+
+        if (task.TaskComplete && task.RewardCollected == false)
+        {
+            //Rewards
+            task.GenerateTaskReward();
+        }
+        else
+        {
+            //do other thing
+        }
+    }
+
+    void OnTaskThreeClicked()
+    {
+        TaskItem task = GameManager.Instance.PlayerInstance.taskList.TaskThree;
+
+        if (task.TaskComplete && task.RewardCollected == false)
+        {
+            //Rewards
+            task.GenerateTaskReward();
+        }
+        else
+        {
+            //do other thing
+        }
+    }
+
+
+
+
     private void OnDisable()
     {
         GameManager.Instance.DifficultyManager.DifficultyUpdatedEvent.RemoveListener(OnDifficultyUpdated);
@@ -810,9 +884,158 @@ public class GameUIController : MonoBehaviour
         TaskTwo.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo;
         TaskThree.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree;
 
+        //Complete Tab Texture
+        //TaskOne.Q("PullTab").style.backgroundImage = new StyleBackground(AssetDatabase.LoadAssetAtPath()
+
+        // Task Converter Binding
+        //var taskOneBGBinding = new DataBinding();
+        //var taskTwoBGBinding = new DataBinding();
+        //var taskThreeBGBinding = new DataBinding();
+        //if (ConverterGroups.TryGetConverterGroup("TaskBackgroundOnCompleteConverter", out var bgConverter))
+        //{
+        //    taskOneBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //    taskTwoBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //    taskThreeBGBinding.ApplyConverterGroupToUI(bgConverter);
+        //}
+        //taskOneBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete;
+        //TaskOne.Q("PullTab").SetBinding("style.backgroundImage", taskOneBGBinding);
+
+        //taskTwoBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete;
+        //TaskTwo.Q("PullTab").SetBinding("style.backgroundImage", taskTwoBGBinding);
+
+        //taskThreeBGBinding.dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete;
+        //TaskThree.Q("PullTab").SetBinding("style.backgroundImage", taskThreeBGBinding);
+
+        ShowPullTab(1);
+        ShowPullTab(2);
+        ShowPullTab(3);
+        HideCheckedPullTab(1);
+        HideCheckedPullTab(2);
+        HideCheckedPullTab(3);
+
     }
 
-    public void BuildWeaponCompactorSlots(VisualElement elementWithSlots, InventorySlot Slot_0, InventorySlot Slot_1 = null)
+    //Show the checked pull tab element, called when task is complete
+    public void ShowCheckedPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+            
+            TaskOne.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskOne.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskOne.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskTwo.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskTwo.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskTwo.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("CheckedPullTab").schedule.Execute(() =>
+            {
+                TaskThree.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
+                TaskThree.Q("CheckedPullTab").AddToClassList("PageActive");
+                TaskThree.Q("CheckedPullTab").Focus();
+            }).ExecuteLater(0);
+        }
+    }
+
+    public void HideCheckedPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1) 
+        {
+            TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskOne.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 2) 
+        {
+            TaskTwo.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskTwo.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 3) 
+        {
+            TaskThree.Q("CheckedPullTab").RemoveFromClassList("PageActive");
+            TaskThree.Q("CheckedPullTab").AddToClassList("PageInactive");
+        }
+    }
+
+    public void ShowPullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+
+            TaskOne.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskOne.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskOne.Q("PullTab").AddToClassList("PageActive");
+                TaskOne.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskTwo.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskTwo.Q("PullTab").AddToClassList("PageActive");
+                TaskTwo.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("PullTab").schedule.Execute(() =>
+            {
+                TaskThree.Q("PullTab").RemoveFromClassList("PageInactive");
+                TaskThree.Q("PullTab").AddToClassList("PageActive");
+                TaskThree.Q("PullTab").Focus();
+            }).ExecuteLater(0);
+        }
+    }
+
+    public void HidePullTab(int taskNum)
+    {
+        TaskOne = TasksPageLeft.Q("ScaleContainer").Q("TaskOneContainer");
+        TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
+        TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
+
+        if (taskNum == 1)
+        {
+            TaskOne.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskOne.Q("PullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 2)
+        {
+            TaskTwo.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskTwo.Q("PullTab").AddToClassList("PageInactive");
+        }
+        else if (taskNum == 3)
+        {
+            TaskThree.Q("PullTab").RemoveFromClassList("PageActive");
+            TaskThree.Q("PullTab").AddToClassList("PageInactive");
+        }
+    }
+
+
+    public void BuildWeaponCompactorSlots(VisualElement elementWithSlots,InventorySlot Slot_0, InventorySlot Slot_1 = null)
     {
         ItemSlot_0 = elementWithSlots.Q("Slot_0");
 
@@ -1064,6 +1287,7 @@ public class GameUIController : MonoBehaviour
                 ClearSelectedItem();
                 BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
                 BuildAbilitySlots();
+                ReinitializeWeaponSlots();
             }
         }
     }
@@ -1071,12 +1295,14 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot originSlot, InventorySlot destinationSlot, bool FromAbilitySlot)
     {
+        int bp = 1;
         //We can't equip a nothing
         if (!originSlot.isOccupied())
             return;
 
         ItemInstance? destinationSlotItem = null;
-
+        bool isSlotB = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
+        bool isFromSlotB = originSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
@@ -1086,12 +1312,20 @@ public class GameUIController : MonoBehaviour
             destinationSlot.RemoveItem();
         }
         if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             originSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+        }
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            if (GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem() != null)
+                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            
+            ReinitializeWeaponSlots();
+        }
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -1124,6 +1358,7 @@ public class GameUIController : MonoBehaviour
     //Swaps the data of two item slots
     public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther = false)
     {
+        int bp = 1;
         try
         {
             InventorySlot A = null;
@@ -1212,7 +1447,7 @@ public class GameUIController : MonoBehaviour
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-
+        ReinitializeWeaponSlots();
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1589,5 +1824,12 @@ public class GameUIController : MonoBehaviour
 
             StatusPageRight.Q("BuffsList").Add(buffElement);
         }
+    }
+
+    // Prevents the weapons in the weapon slots from be uninitialized (purely to fix the weapon swap bug)
+    private void ReinitializeWeaponSlots()
+    {
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
     }
 }

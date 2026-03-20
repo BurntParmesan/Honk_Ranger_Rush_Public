@@ -62,6 +62,13 @@
 // Ver 0.19: 11/03/2026: Felix Turgeon
 // + Added final boss level type support
 //
+// Ver 0.20: 11/03/26: Thomas Rozon
+// + Added DebugEnemyData for testing specific enemy
+// + Added SpawnEnemy method for spawning one specfic enemy
+//
+// Ver 0.21: 13/03/26: Thomas Rozon
+// + Added GameObject return value
+//
 // Ver. 0.1.1: 12/03/2026: Samuel Hogan
 // + Added Intantiation of RabbitGroups and call to add rabbits to rabbit group when created
 //
@@ -97,6 +104,14 @@ struct EnemyVariantData
     [SerializeField] public EnemyData enemyData;
 }
 
+[System.Serializable]
+struct DebugEnemyData
+{
+    [SerializeField] public bool isActive;
+    [SerializeField] public int index;
+    [SerializeField] public List<EnemyData> enemyDatas;
+}
+
 public class EnemyManager : MonoBehaviour
 {
     public static EnemyManager Instance { get; private set; }
@@ -107,9 +122,12 @@ public class EnemyManager : MonoBehaviour
     public List<GameObject> Enemies { get { return enemies; } }
 
     EnemyData enemyData;
-
+    
     [SerializeField]
     List<EnemySpawningTemplates> templates;
+
+    [SerializeField]
+    DebugEnemyData debugEnemyData;
 
     private Level level = null;
 
@@ -134,6 +152,14 @@ public class EnemyManager : MonoBehaviour
     EnemyData SelectEnemyDataScriptableObject(ENodeType nodeType, EBiome currentBiome)
     {
         List<EnemyData> temp = new List<EnemyData>();
+
+        if(nodeType == ENodeType.NormalCombat)
+        {
+            if (debugEnemyData.isActive)
+            {
+                return debugEnemyData.enemyDatas[debugEnemyData.index];
+            }
+        }
 
         foreach (var template in templates)
         {
@@ -476,5 +502,19 @@ public class EnemyManager : MonoBehaviour
                 ProgressionManager.Instance.LevelUpEnemy(enemyObj.honkEntity);
             }
         }
+    }
+
+    public GameObject SpawnEnemy(EnemyDefinition definition, Vector3 position)
+    {
+        int foo = 0;
+        if (definition == null)
+            foo++;
+
+        GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
+
+        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
+        enemies.Add(tempGO);
+
+        return tempGO;
     }
 }

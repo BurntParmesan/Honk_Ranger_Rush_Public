@@ -53,6 +53,14 @@ public class ItemObject : HonkObject
     {
         //Initialize honk entity
         //Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
+        if (honkEntity == null)
+        {
+            GroundItem myGroundItem = gameObject.AddComponent<GroundItem>();
+            myGroundItem.isDropped = true;
+            
+            Init(SharedTools.CreateItemInstance((ItemDefinition)_InitDefinition));
+            honkEntity.isDropped = true;
+        }
     }
 
     public override void Update()

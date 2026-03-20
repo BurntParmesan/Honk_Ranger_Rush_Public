@@ -309,7 +309,6 @@
 //      + When the camera rotates, the player will rotate so that their direciton will match with keyboard input relative to camera angle
 //      + Player will use abilities (ie: dash) in the direction of their movement, unless they are stationary, in which case they will go based on the mouse position
 //
-//
 // Ver 0.1.39: 08/02/2026: Felix Turgeon
 // +Updated interaction ui to show weapon information
 // Ver 0.1.40: 12/02/2026: Daniel Azevedo
@@ -334,6 +333,9 @@
 // Ver 0.1.45: 19/02/2026: Daniel Azevedo
 //+ Added on swap slot a/b function
 //
+// Ver 0.1.46: 02/20/2026: Michael Vogl
+// + Added call to reset fire hold time when the input is released
+// + Removed logic excluding input action phases other than Started so that we can release buttons
 // Ver 0.1.46: 22/02/2026: Felix Turgeon
 //+Added player picked up item event for when the player picks up an item
 //
@@ -341,15 +343,21 @@
 // + Added a check to ensure the held weapon is in the Resting EWeaponState to attack
 // + Moved check for if player is holding Shield to before checks for SlotA having a weapon so player can parry even with no weapon equipped
 //
-// Ver 0.1.47: 27/02/2025: Daniel Azevedo
+// Ver 0.1.48: 27/02/2025: Daniel Azevedo
 // + Added tutorial support
 // - Removed old tutorial calls
 //
 // Ver. 0.1.48: 11/03/2026: Samuel Hogan
 // + Added true arg to EquipItem() calls in Init()
-
+//
 // Ver 0.1.48: 11/03/2026: Felix Turgeon
 // + Minor changes to how the task list is initialized
+//
+// Ver 0.1.49: 18/03/2026: Daniel Azevedo
+// + UPDATED MOVEMENT -> player will only update on ground for layers tagged ground (this will prevent the player from stepping up on broken fractured objects)
+//
+// Ver 0.1.50: 19/03/2025: Patrick McLaren
+// + Moved item swapping out of the callback function so it can be called by GameUIController.cs
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -385,9 +393,11 @@ public class PlayerObject : HonkObject
     //Holdable buttons
     private bool holdingShield;
     private bool holdingFire;
+    private bool holdFireReleased;
+    public bool HoldFireReleased { get { return holdFireReleased; } }
     public bool HoldingFire { get { return holdingFire; } }
-    private float holdFireTime;
-    public float HoldFireTime { get { return holdFireTime; } }
+    public float holdFireTime;
+    public float heldFireTime;
 
     //Enum to store current input method
     public enum ControllerType
@@ -617,16 +627,12 @@ public class PlayerObject : HonkObject
                 UpdateFacing(false, movementInput);
             }
         }
-
     }
 
     public override void LateUpdate()
     {
-        if (honkEntity.entityStats.activeAttacks.Count != 0)
-        {
-            Debug.Log("death...he cometh");
-        }
         base.LateUpdate();
+        holdFireReleased = false;
     }
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
@@ -645,7 +651,7 @@ public class PlayerObject : HonkObject
 
         Vector3 rayDir = -Vector3.up;
         float rayDist = CapsuleCollider.height / 2 + movementVariables.CheckForGroundRad;
-
+        
         RaycastHit[] hitInfos = Physics.SphereCastAll(rayStart, movementVariables.CheckForGroundRad, rayDir, rayDist);
 
         RaycastHit groundHitInfo = new RaycastHit();
@@ -659,7 +665,12 @@ public class PlayerObject : HonkObject
             //Check the surface angle to see if it's acceptable to walk on.  
             //Also checking if the distance is zero I ran into a case where the sphere cast was hitting a wall and
             //returning weird resuls in the hit info.  Checking if the distance is greater than 0 eliminates this 
-            //case. 
+            //case.
+            
+            //If we are hitting a fractured object return
+            if (hitInfo.collider.gameObject.layer == 15)
+                return;
+
             float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
             if (surfaceAngle < movementVariables.MinAllowedSurfaceAngle || hitInfo.distance <= 0.0f)
             {
@@ -719,6 +730,7 @@ public class PlayerObject : HonkObject
 
         ApplyVelocity();
     }
+
     //////////////////////////////////////////////////////////
     ///                         Input                      ///
     //////////////////////////////////////////////////////////
@@ -731,7 +743,9 @@ public class PlayerObject : HonkObject
         //    Debug.Log("range weapon");
 
         if (holdingFire)
+        {
             holdFireTime += Time.deltaTime;
+        }
     }
 
     //This is the Input actions function
@@ -758,15 +772,9 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        //We're no longer holding the fire button for button-holding weapons
-        if (context.phase == InputActionPhase.Canceled)
-        {
-            holdingFire = false;
-            return;
-        }
-
+        int bp = 1;
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
-        if (context.phase != InputActionPhase.Started || honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
+        if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
 
         //prevent attack if staggered
@@ -786,17 +794,45 @@ public class PlayerObject : HonkObject
         if (honkEntity.playerInventory.slotA == null) return;
 
         //Prevent an item that has no honk object from being used
-        if (honkEntity.playerInventory.slotA.StoredItem()?.honkObject == null) return;
+        if (honkEntity.playerInventory.slotA.StoredItem() == null) return;
+        // setting a temp object for better debugging
+        HonkObject tempObject = honkEntity.playerInventory.slotA.StoredItem().honkObject;
+        if (tempObject == null)
+        {
+            return;
+        }
 
+
+        //We're no longer holding the fire button for button-holding weapons
+        if (context.phase == InputActionPhase.Canceled && holdingFire)
+        {
+            Debug.Log("UP!! UP!!");
+            holdingFire = false;
+            holdFireReleased = true;
+            heldFireTime = holdFireTime;
+            holdFireTime = 0;
+            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
+            return;
+        }
+
+        //Rough implementation of held buttons
+        if (context.phase == InputActionPhase.Started)
+        {
+            Debug.Log("DOOWWWNNN");
+            holdingFire = true;
+        }
 
         switch (honkEntity.playerInventory.slotA.StoredItem().itemType)
         {
             case ItemsGeneric.EItemType.Weapon:
+
                 //Rough implementation of held buttons
                 if (context.phase == InputActionPhase.Started) { holdingFire = true; }
 
                 // check if weapon is ready to be used
-                if((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
+                EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
+                string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
+                if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
                 
                 InstantRotateToFacePosition(GetMousePointPosition());
 
@@ -808,7 +844,7 @@ public class PlayerObject : HonkObject
 
                 //Removed Attackspeed stat for now
                 attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
+                //DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
@@ -993,6 +1029,10 @@ public class PlayerObject : HonkObject
         if (playerUI?.IsInventoryOpen == true)
             return;
 
+        SwapSlots();
+    }
+    public void SwapSlots()
+    {
         InventorySlot slotA = honkEntity.playerInventory.slotA;
         InventorySlot slotB = honkEntity.playerInventory.slotB;
 
