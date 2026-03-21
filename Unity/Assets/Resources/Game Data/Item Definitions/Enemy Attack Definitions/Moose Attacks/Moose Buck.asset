@@ -44,16 +44,16 @@ MonoBehaviour:
   itemDescription: Nada!
   isStackable: 0
   weaponType: 1
-  weaponRange: {x: 2, y: 2, z: 2}
+  weaponRange: {x: 2, y: 2, z: 3}
   weaponEquipTime: 1
-  weaponCooldownTime: 1
+  weaponCooldownTime: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 15
+  attackKnockback: 20
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -69,7 +69,7 @@ MonoBehaviour:
   AOEPresentationData: {fileID: 0}
   AOEPresentationPrefab: {fileID: 0}
   attackStagger: 500
-  attackStaggerDuration: 0.25
+  attackStaggerDuration: 2
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
