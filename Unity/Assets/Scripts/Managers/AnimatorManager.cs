@@ -26,18 +26,21 @@ public class AnimatorManager : MonoBehaviour
     //TODO may switch to map<layer,map<animation,locked>> or List<SAnimationData>
     private EAnimation[] currentAnimations;
     private bool[] layerLocked;
+    private Dictionary<int, Dictionary<bool, float>> layerLockedList = new Dictionary<int, Dictionary<bool, float>>();
     private Action<int> DefaultAnimation;
 
-    private Dictionary<int,Dictionary<EAnimation,bool>> currenAnim;
+    //private Dictionary<int,Dictionary<EAnimation,bool>> currenAnim;
 
     public void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
     {
-        Animator = animator;
-        layerLocked = new bool[Animator.layerCount];
-        currentAnimations = new EAnimation[Animator.layerCount];
+        //Animator = animator;
+        //layerLocked = new bool[Animator.layerCount];
+        //currentAnimations = new EAnimation[Animator.layerCount];
         DefaultAnimation = defaultAnimation;
-        Array.Fill(currentAnimations, startingAnimation);
-        
+        //Array.Fill(currentAnimations, startingAnimation);
+        InitAnimatorManager(startingAnimation, animator);
+
+
     }
     public void InitAnimatorManager(EAnimation startingAnimation, Animator animator)
     {
@@ -47,15 +50,6 @@ public class AnimatorManager : MonoBehaviour
         Array.Fill(currentAnimations, startingAnimation);
 
     }
-    //private void Update()
-    //{
-    //    for (int i = 0; i < Animator.layerCount; i++)
-    //    {
-    //        AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(i);
-    //        float NTime = animStateInfo.normalizedTime;
-    //        layerLocked[i] = (NTime > 1.0f) ? false : layerLocked[i];
-    //    }
-    //}
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
         if (animatorOverride!=null)
@@ -69,7 +63,7 @@ public class AnimatorManager : MonoBehaviour
     {
         layerLocked[layer]= lockLayer;
     }
-    public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f)
+    public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f,float speed=1)
     {
         AnimatorStateInfo animStateInfo = Animator.GetCurrentAnimatorStateInfo(layer);
         float NTime = animStateInfo.normalizedTime;
@@ -95,9 +89,16 @@ public class AnimatorManager : MonoBehaviour
         {
             return;
         }
-
+        //Animator.SetFloat("Speed", speed);
         currentAnimations[layer] = animation;
         //this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
         Animator.Play(Enum.GetName(typeof(EAnimation), animation),layer);
+    }
+    void AddLayerLockedList(Dictionary<int, Dictionary<bool,float>> dictionary, int key, bool keyLock,float duration)
+    {
+        if (!dictionary.ContainsKey(key))
+            dictionary.Add(key, new Dictionary<bool,float>());
+
+        dictionary[key].Add(keyLock,duration);
     }
 }

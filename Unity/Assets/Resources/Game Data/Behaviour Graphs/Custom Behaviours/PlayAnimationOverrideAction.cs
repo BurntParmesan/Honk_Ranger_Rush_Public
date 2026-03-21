@@ -16,6 +16,7 @@ public partial class PlayAnimationOverrideAction : Action
     [SerializeReference] public BlackboardVariable<bool> lockLayer;
     [SerializeReference] public BlackboardVariable<bool> bypassLock;
     [SerializeReference] public BlackboardVariable<float> crossfade;
+    //[SerializeReference] public BlackboardVariable<bool> reverseAnimation;
     protected override Status OnStart()
     {
         if (Agent == null)
@@ -25,6 +26,7 @@ public partial class PlayAnimationOverrideAction : Action
         crossfade.Value = crossfade.Value <= 0 ? 0.2f : crossfade.Value;
         if (Agent.Value.TryGetComponent(out HonkObject honkObject))
         {
+            //float animationSpeed = reverseAnimation ? -1 : 1;
             honkObject.OverrideAnimatorController(AnimationOverride.Value);
             honkObject.Play(Animation.Value, bodyLayer.Value, lockLayer.Value, bypassLock.Value, crossfade.Value);
         }
