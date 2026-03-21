@@ -10,7 +10,7 @@ public enum EAnimation
 { 
     Idle1,Idle2,
     MoveForward, MoveBackward, MoveLeft, MoveRight,
-    Extra0, Extra1, Extra2,
+    Extra0, Extra1, Extra2, Extra0_Reverse, Extra1_Reverse,
     //attack states
     Resting,Charging,Attacking,Cooling,Switching,
     Death,
