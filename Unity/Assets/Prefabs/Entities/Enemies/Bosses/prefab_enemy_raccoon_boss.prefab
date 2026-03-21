@@ -1257,7 +1257,7 @@ GameObject:
   - component: {fileID: 2929278209121056778}
   - component: {fileID: 8162253938062656469}
   m_Layer: 0
-  m_Name: hand
+  m_Name: hand_Gun
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1867,6 +1867,7 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 747232865039332815}
+        - {fileID: 7593969126550132498}
 --- !u!54 &2271269677788103667
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2781,6 +2782,51 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8037630865644474715}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7593969126550132498
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1132941219485272930}
+  - component: {fileID: 3087214097244314578}
+  m_Layer: 0
+  m_Name: hand_Sword
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1132941219485272930
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7593969126550132498}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.006963354, y: 0.9494632, z: 0.02937413, w: -0.31242317}
+  m_LocalPosition: {x: -0.20254588, y: 0.026272673, z: -0.05689019}
+  m_LocalScale: {x: 0.99999994, y: 1.0000031, z: 0.99999696}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: -5997734165868726019}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3087214097244314578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7593969126550132498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: e67ec362cb7010b439ef4641306db2f4, type: 2}
 --- !u!1 &8061505808062895504
 GameObject:
   m_ObjectHideFlags: 0
@@ -2939,6 +2985,7 @@ Transform:
   m_Children:
   - {fileID: 1087263377878078847}
   - {fileID: 2929278209121056778}
+  - {fileID: 1132941219485272930}
   m_Father: {fileID: 4762975907416370143}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8551584224658935570
