@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 400
+    _healthMax: 400
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -40,6 +40,8 @@ MonoBehaviour:
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
   attacks:
   - {fileID: 11400000, guid: eea62090cf25562418319eb9a4d6be5b, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}
