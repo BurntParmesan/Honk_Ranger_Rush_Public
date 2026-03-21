@@ -20,7 +20,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver 0.03: 20/03/2026: Felix Turgeon
 // + Fixed issue where looking away from the target wouldnt work if they were too close
-// - Todo: Add Time variable
+//
+// Ver 0.04: 21/03/2026: Felix Turgeon
+// + Added duration variable
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FaceTarget", story: "[Agent] faces [Target]", category: "Action/Navigation", id: "d070873dfa908ded6146b80bb7729d81")]
@@ -30,10 +32,12 @@ public partial class FaceTargetAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<bool> faceTarget;
     [SerializeReference] public BlackboardVariable<float> RotationSpeed;
+    [SerializeReference] public BlackboardVariable<float> Duration;
     Vector3 targetPos;
     Vector3 originPos;
     float time = 0.0f;
     Vector3 dirToFace = Vector3.zero;
+    float dur = 1.0f;
     protected override Status OnStart()
     {
         if (!Target.Value)
@@ -69,16 +73,21 @@ public partial class FaceTargetAction : Action
 
         }
         dirToFace.Normalize();
-        dirToFace.y = 0;
         targetPos = Agent.Value.transform.position + dirToFace * 10;
+        dirToFace.y = 0;
+
+        if (Duration == null || Duration.Value <= 0)
+        {
+            dur = 1.0f;
+        }
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if (time < 1.0f)
+        if (time < dur)
         {
-            Agent.Value.transform.LookAt(Vector3.Lerp(originPos, targetPos, time));
+            Agent.Value.transform.LookAt(Vector3.Lerp(originPos, targetPos, time / dur));
 
             if (RotationSpeed != null && RotationSpeed.Value!=0)
             {

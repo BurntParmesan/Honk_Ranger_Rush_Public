@@ -639,7 +639,6 @@ public class PlayerObject : HonkObject
         //if (myCameraController == null)
         //    myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerVelocity = playerRigidbody.linearVelocity;
-        Debug.Log(playerVelocity.magnitude);
         if(playerVelocity.magnitude < MathUtils.CompareEpsilon)
         {
             playerVelocity = Vector3.zero;

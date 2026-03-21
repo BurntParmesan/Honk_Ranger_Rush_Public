@@ -10,6 +10,9 @@
 //
 // Ver. 0.03: 18/03/2026: Felix Turgeon
 // + Reworked and simplified to fix bugs with moose and bear
+//
+// Ver. 0.04: 21/03/2026: Felix Turgeon
+// + Added speed scaling
 using System;
 using System.Drawing;
 using Unity.Behavior;
@@ -39,6 +42,7 @@ public partial class ChargeAttackAction : Action
     bool buildUpComplete;
     Collider agentCollider;
     Collider targetCollider;
+    float StartSpeed = 0.0f;
     protected override Status OnStart()
     {
         navAgent = Self.Value.GetComponent<NavMeshAgent>();
@@ -56,7 +60,9 @@ public partial class ChargeAttackAction : Action
         }
         navAgent.enabled = true;
         navAgent.destination = Self.Value.gameObject.transform.position + (direction * maxDistance);
+        StartSpeed = Speed / 2.0f;
         navAgent.speed = 0.0f;
+        navAgent.acceleration = navAgent.acceleration * 3.0f;
         timer = BuildUpTime.Value;
         buildUpComplete = false;
         return Status.Running;
@@ -82,8 +88,7 @@ public partial class ChargeAttackAction : Action
         {
             if ((timer -= Time.deltaTime) > 0.0f)
             {
-                navAgent.speed = Speed;
-
+                navAgent.speed = UnityEngine.Mathf.Lerp(Speed, StartSpeed, timer / MaxDuration);
 
                 Vector3 agentPositionCorrected;
                 Vector3 targetPositionCorrected;
@@ -97,6 +102,7 @@ public partial class ChargeAttackAction : Action
                 {
                     navAgent.destination = Self.Value.gameObject.transform.position;
                     navAgent.speed = 0.0f;
+                navAgent.acceleration = navAgent.acceleration / 3.0f;
                     return Status.Success;
                 }
             }
@@ -104,6 +110,8 @@ public partial class ChargeAttackAction : Action
             {
                 navAgent.destination = Self.Value.gameObject.transform.position;
                 navAgent.speed = 0.0f;
+                navAgent.acceleration = navAgent.acceleration / 3.0f;
+
                 return Status.Success;
 
             }

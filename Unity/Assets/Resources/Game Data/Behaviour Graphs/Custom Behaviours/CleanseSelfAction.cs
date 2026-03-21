@@ -4,7 +4,9 @@
 //
 // Ver 0.01: 05/11/2025: Thomas Rozon
 // + Creation and implementation of script
-
+//
+// Ver 0.02: 21/03/2026: Felix Turgeon
+// + Updated to include all renderers on the model when hiding original creature
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -33,7 +35,10 @@ public partial class CleanseSelfAction : Action
             {
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
                 {
-                    self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+                    foreach(var renderer in self.GetComponentsInChildren<Renderer>())
+                    {
+                        renderer.enabled = false;
+                    }
                     if(CleanseSelf!=null)
                         CleanseSelf.Value = self.cleansedVariant;
                     self.cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = true;
