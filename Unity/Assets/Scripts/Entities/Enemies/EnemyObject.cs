@@ -108,7 +108,11 @@ public class EnemyObject : HonkObject
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
+            foreach(var skin in cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                skin.enabled = false;
+            }
+            //cleansedVariant.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
         }
         if (this.TryGetComponent<Animator>(out myAnimator))
         {
@@ -178,19 +182,19 @@ public class EnemyObject : HonkObject
             
         Vector3 moveVec = navAgent.velocity;
         //TODO may switch from 0 to Mathf.Epsilon
-        if (moveVec.z > 0)//w
+        if (moveVec.z > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude>0)//w
         {
             Play(EAnimation.MoveForward, layer);
         }
-        else if (moveVec.z < 0)//s
+        else if (moveVec.z < 0 && GetComponent<Rigidbody>().linearVelocity.magnitude > 0)//s
         {
             Play(EAnimation.MoveBackward, layer);
         }
-        else if (moveVec.x > 0)//d
+        else if (moveVec.x > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude > 0)//d
         {
             Play(EAnimation.MoveRight, layer);
         }
-        else if (moveVec.x < 0)//a
+        else if (moveVec.x < 0 && GetComponent<Rigidbody>().linearVelocity.magnitude > 0)//a
         {
             Play(EAnimation.MoveLeft, layer);
         }
