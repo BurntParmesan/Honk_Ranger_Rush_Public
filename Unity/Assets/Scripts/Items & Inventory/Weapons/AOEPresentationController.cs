@@ -7,6 +7,9 @@
 //
 // Ver. 0.02: 14/03/2026: Filipe Botelho
 // + added hazard spawn and option to not destoy effect if needed
+//
+// Ver. 0.03: 18/03/2026: Felix Turgeon
+// + Fixed bug where warning indicator for falling aoes did not appear
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -58,6 +61,7 @@ public class AOEPresentationController : MonoBehaviour
     IEnumerator StartFallingEffect()
     {
         var projector = groundWarningObject.GetComponent<DecalProjector>();
+        projector.gameObject.SetActive(true);
         projector.enabled = true;
         projector.material.SetTexture("Base_Map", data.AOEPresentationData.FallingWarningTexture);
         float myTimer = 0.0f;
@@ -80,6 +84,8 @@ public class AOEPresentationController : MonoBehaviour
             yield return null;
         }
         projector.enabled = false;
+        projector.gameObject.SetActive(false);
+
         Destroy(fallingObjPrefab);
         //spawn ground hazard
         var groundHazard = data.AOEPresentationData.GroundHazard;
