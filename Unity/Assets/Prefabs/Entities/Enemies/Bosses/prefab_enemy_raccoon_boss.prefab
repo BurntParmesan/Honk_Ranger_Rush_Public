@@ -1328,6 +1328,51 @@ Transform:
   - {fileID: -5461033520181982288}
   m_Father: {fileID: 5227940095567889365}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &937869274815574953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5153102087315154960}
+  - component: {fileID: 6878756322602852306}
+  m_Layer: 0
+  m_Name: hand_Hockey
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5153102087315154960
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937869274815574953}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.033644695, y: -0.29294634, z: -0.1753149, w: 0.9393163}
+  m_LocalPosition: {x: -0.182, y: 0.302, z: 0.095}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9169513256022519012}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6878756322602852306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937869274815574953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: db902eb9d1b73b94ab2f3603aa738615, type: 2}
 --- !u!1 &1109292975005307481
 GameObject:
   m_ObjectHideFlags: 0
@@ -1868,6 +1913,8 @@ MonoBehaviour:
         m_Value:
         - {fileID: 747232865039332815}
         - {fileID: 7593969126550132498}
+        - {fileID: 937869274815574953}
+        - {fileID: 6798474942637688350}
 --- !u!54 &2271269677788103667
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2719,6 +2766,51 @@ Transform:
   - {fileID: 840742371240007223}
   m_Father: {fileID: 8620237615336125205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6798474942637688350
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2624615049279946299}
+  - component: {fileID: 5976594243506007098}
+  m_Layer: 0
+  m_Name: hand_Lacross
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2624615049279946299
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6798474942637688350}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.033644695, y: -0.29294634, z: -0.1753149, w: 0.9393163}
+  m_LocalPosition: {x: -0.144, y: 0.284, z: 0.121}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9169513256022519012}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5976594243506007098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6798474942637688350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: cd5c1180354a4fe45a00443fc5553d6f, type: 2}
 --- !u!1 &6803735502200926720
 GameObject:
   m_ObjectHideFlags: 0
@@ -2749,6 +2841,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8620237615336125205}
+  - {fileID: 5153102087315154960}
+  - {fileID: 2624615049279946299}
   m_Father: {fileID: 1306116703798108922}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7420268730208014566
