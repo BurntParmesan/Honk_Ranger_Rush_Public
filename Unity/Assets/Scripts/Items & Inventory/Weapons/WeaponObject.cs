@@ -98,7 +98,7 @@ public class WeaponObject : ItemObject
         float duration = myDefinition.AOEDuration;
         float radius = myDefinition.AOERadius;
 
-        float intervalCountdown = myDefinition.AOETriggerInterval;
+        float intervalCountdown = 0.0f;
         while (duration > 0.0f)
         {
             if (intervalCountdown <= 0.0f)

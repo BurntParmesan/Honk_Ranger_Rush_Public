@@ -33,14 +33,14 @@ public partial class CleanseSelfAction : Action
             {
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
                 {
-                    foreach (var skin in self.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    foreach (var skin in self.GetComponentsInChildren<Renderer>())
                     {
                         skin.enabled = false;
                     }
                     //self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
                     if(CleanseSelf!=null)
                         CleanseSelf.Value = self.cleansedVariant;
-                    foreach (var skin in self.cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    foreach (var skin in self.cleansedVariant.GetComponentsInChildren<Renderer>())
                     {
                         skin.enabled = true;
                     }

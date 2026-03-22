@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 250
-    _healthMax: 250
+    _health: 100
+    _healthMax: 100
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -40,7 +40,7 @@ MonoBehaviour:
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 0}
+  AnimatorOverride: {fileID: 22100000, guid: 0a263687f67fdaf47b163f216a091190, type: 2}
   attacks:
   - {fileID: 11400000, guid: e165f731040b6004bbc2f322cdec4db5, type: 2}
   - {fileID: 11400000, guid: 7a9a4683b1a0e41408e25985ac0aa3f6, type: 2}
