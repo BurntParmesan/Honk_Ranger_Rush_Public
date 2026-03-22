@@ -17,6 +17,7 @@ using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
+using NUnit.Framework;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -145,6 +146,9 @@ using UnityEngine.UIElements;
 //
 // Ver. 0.1.1: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
+//
+// Ver. 0.1.2: 21/03/2026: Felix Turgeon
+// + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -315,8 +319,16 @@ public class WeaponInstance : ItemInstance
 
             case EWeaponState.Attacking:
                 if (attackTimer >= DamageData.attackDuration)
-                    SetState(EWeaponState.Cooling);
-
+                {
+                    if (myDefinition.weaponCooldownTime <= 0.0f)
+                    {
+                        SetState(EWeaponState.Resting);
+                    }
+                    else
+                    {
+                        SetState(EWeaponState.Cooling);
+                    }
+                }
                 attackTimer += Time.deltaTime;
                 break;
 
@@ -336,6 +348,7 @@ public class WeaponInstance : ItemInstance
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
     {
+        int bp = 1;
         return new WeaponInstance(this.myDefinition as WeaponDefinition)
         {
             myDefinition = this.myDefinition,
@@ -374,7 +387,6 @@ public class WeaponInstance : ItemInstance
         weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
         //play animation based on current state
        
-
         switch (newState)
         {
             case EWeaponState.Switching:
@@ -384,10 +396,11 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
                 break;
 
             case EWeaponState.Attacking:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER/*, weaponState == EWeaponState.Attacking, true*/);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
@@ -442,7 +455,6 @@ public class WeaponInstance : ItemInstance
             attackPoint = myHand.transform.position +
                (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
-
 
         if(honkObject is WeaponObject wO)
         {
@@ -620,6 +632,7 @@ public class WeaponInstance : ItemInstance
 
         newWeaponObject.honkEntity = this;
         this.honkObject = newWeaponObject;
+        honkObject = newWeaponObject;
 
         this.DamageData.attackOrigin = newWeaponObject.honkEntity;
 
