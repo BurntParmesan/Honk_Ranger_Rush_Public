@@ -9,10 +9,11 @@ using Unity.Properties;
 // Initialized parameters relevant to RabbitGroup
 //
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
-// 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 18/03/2026: Samuel Hogan
+// + Added more values to be initialized
+//
+// Ver. 0.1.3: 20/03/2026: Samuel Hogan
+// + Additionally initializes rabbits as a list of game objects
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Initialize Rabbit Group", story: "Initializes the [self] Rabbit Group and parameters.", category: "Enemy", id: "604dbd0b8d478983b6b7267e7d4d5483")]

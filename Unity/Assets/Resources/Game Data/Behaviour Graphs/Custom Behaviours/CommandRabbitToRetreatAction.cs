@@ -4,8 +4,9 @@ using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
-// 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// File created: 20/03/2026
+// Author: Samuel Hogan
+// Sets the active rabbit to the "waiting" AttackState.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToRetreat", story: "Command rabbit at index [ActiveRabbitIndex] in [rabbitGroup] to retreat from [Target] .", category: "Action/Combat", id: "bb813199bd865befda7729d52b01c9f3")]

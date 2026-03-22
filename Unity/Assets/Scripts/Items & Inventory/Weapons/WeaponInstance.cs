@@ -144,11 +144,8 @@ using NUnit.Framework;
 // Ver. 0.1.3: 09/03/2026: Samuel Hogan
 // + Changed OnDirectAttack() function's for each loop when checking attack hits to use "continue;" instead of "break;"
 //
-// Ver. 0.1.1: 10/03/2026: Samuel Hogan
+// Ver. 0.1.4: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
-//
-// 17/03/2026
-// HOGANADDAHEADERCOMMENT
 
 //An enum to track the state of the weapon
 public enum EWeaponState

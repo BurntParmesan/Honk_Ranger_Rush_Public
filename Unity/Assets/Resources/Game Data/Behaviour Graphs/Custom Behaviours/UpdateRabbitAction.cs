@@ -3,9 +3,9 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-//
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// File created: 18/03/2026
+// Author: Samuel Hogan
+// Updates rabbit parameters for group behaviour
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateRabbit", story: "Update's the [Self] rabbit's values based on [rabbitGroup] .", category: "Action/Combat", id: "b4ed166d1cfaf1da4b32b911bb8eb58b")]

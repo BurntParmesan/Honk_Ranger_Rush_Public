@@ -8,8 +8,8 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // Checks if there are any reports in list
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 18/03/2026: Samuel Hogan
+// Uses updated report format (Previously vector2int, now converts from EReportToGroupType
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateReports", story: "Updates [Reports] with reports from all rabbits in [RabbitGroup] .", category: "Action/Combat", id: "5297567df1f4754ce43ee953f34a230d")]

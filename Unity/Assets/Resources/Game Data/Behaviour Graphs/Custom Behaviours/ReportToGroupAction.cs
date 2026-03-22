@@ -5,8 +5,9 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using GroupTools;
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// File created: 18/03/2026
+// Author: Samuel Hogan
+// + Sends reports to the rabbit group for group coordination.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "ReportToGroup", story: "[Self] will report code [number] to [RabbitGroup] .", category: "Action/Combat", id: "87b087d646cd2f5ec745eda0f80163e1")]

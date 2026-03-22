@@ -214,8 +214,11 @@ using static UnityEngine.Rendering.DebugUI.Table;
 // Ver. 1.1.3: 25/02/2026: Felix Turgeon
 // + Bugfixes with elite level generation, and added reward at end of elite level
 //
-// Ver 0.1.4: 11/03/2026: Felix Turgeon
+// Ver 1.1.4: 11/03/2026: Felix Turgeon
 // + Added final boss level type and fixed bugs
+//
+// Ver. 1.1.5: 22/03/2026: Samuel Hogan
+// + Added option to set the randomaization seed, only used for debugging, only code side, search for "DEBUGSEED"
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -315,8 +318,8 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        UnityEngine.Random.InitState(23);
-        // HOGANADDAHEADERCOMMENT
+        // DEBUGSEED
+        //UnityEngine.Random.InitState(23);
 
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {

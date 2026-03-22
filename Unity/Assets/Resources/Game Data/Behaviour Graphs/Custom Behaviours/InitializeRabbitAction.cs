@@ -8,10 +8,11 @@ using UnityEditor.ShaderGraph.Internal;
 // Author: Samuel Hogan
 // Initializes self, rabbit specific
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
-// 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 18/03/2026: Samuel Hogan
+// + Added more values to be initialized
+//
+// Ver. 0.1.3: 20/03/2026: Samuel Hogan
+// + Angle off player now properly uses Radians, degrees are used in menu for ease of visualization
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]

@@ -3,8 +3,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using GroupTools;
-
-
 // File Created: 12/03/2026
 // Author: Samuel Hogan
 // This class will be in charge of controlling and coordinating a group of rabbits
@@ -18,11 +16,14 @@ using GroupTools;
 // + Set home groups of all rabbits when they are added to the list
 // + Added RecieveReport() function to add incoming reports to the list
 //
-// 17/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.4: 17/03/2026: Samuel Hogan
+// + Added safety checks to RemoveEnemyFromList
+// + Added UpdateRabbitList function
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.5: 18/03/2026: Samuel Hogan
+// + Added clockwisePerimeter randomization
+// + Added RecieveReport funciton that takes in an SReportToGroup struct
+//
 public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;

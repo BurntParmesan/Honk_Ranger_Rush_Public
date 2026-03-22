@@ -4,8 +4,9 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using System.Collections.Generic;
-// 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// FIle created: 20/03/2026
+// Author: Samuel Hogan
+// Ensures that at least one enemy is in an attacking state in case active rabbit and awaiting report get set in a strange way, this is a safety net.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "EnsureOneAttackIsOccuring", story: "Ensures that at least one rabbit is attacking", category: "Action/Combat", id: "6d89c4b4ac858ccebed2c723db1e5c86")]

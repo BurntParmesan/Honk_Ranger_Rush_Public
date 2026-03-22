@@ -9,8 +9,9 @@ using Unity.Properties;
 // Increments the ActiveRabbitIndex by one, looping if at max.
 //
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 18/03/2026: Samuel Hogan
+// + Added check to ensure an active rabbit is selected
+// + Uses initial rabbit count instead of rabbits count from rabbitGroup
 
 
 [Serializable, GeneratePropertyBag]

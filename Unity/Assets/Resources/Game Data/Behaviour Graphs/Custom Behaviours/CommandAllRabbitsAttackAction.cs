@@ -5,7 +5,7 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 // 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// Sets all rabbits to the "persuing" ERabbitAttackState, used to avoid bugs when only one rabbit remains.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandAllRabbitsAttack", story: "Commands all remaining [rabbits] in [rabbitGroup] to attack [Player] .", category: "Action/Combat", id: "b78de3e3fb3d67166841b59370b4bccc")]

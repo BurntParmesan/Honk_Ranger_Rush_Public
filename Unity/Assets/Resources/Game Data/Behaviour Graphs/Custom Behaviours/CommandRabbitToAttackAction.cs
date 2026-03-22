@@ -8,14 +8,14 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // Commands the Rabbit at index number ActiveRabbitIndex in rabbitGroup to begin an attack on the player.
 //
+// Ver. 0.1.2: 17/03/2026: Samuel Hogan
+// + Now correctly sets AttackState instead of RabbitState
 //
-// 17/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.3: 18/03/2026: Samuel Hogan
+// + Added checks to make sure an active rabbit is "given the command"
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
-// 20/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.4: 20/03/2026: Samuel Hogan
+// + Now accesses rabbits directly to "command" them
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToAttack", story: "Command rabbit at index [activeRabbitIndex] in [rabbitGroup] to attack its target.", category: "Action", id: "33eb67a38bcc5f2bc79718be2e97fd7b")]

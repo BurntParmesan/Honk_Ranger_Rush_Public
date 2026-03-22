@@ -3,11 +3,9 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-
-
-//
-// 17/03/2026
-// HOGANADDAHEADERCOMMENT
+// File created: 17/03/2026
+// Author: Samuel Hogan
+// Sets the state of the group
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetGroupState", story: "Sets [Self] 's [RabbitGroupState] to [state] .", category: "Action/Combat", id: "975e96007cdaef202cfc956eb27317dc")]

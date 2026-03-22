@@ -139,12 +139,15 @@
 // Ver 0.0.33: 22/02/2026: Felix Turgeon
 // +knockback now accounts for the normal of the ground
 //
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
 
 // Ver. 0.0.34: 09/03/2026: Aimee Shields
 // + Migrated Loot generation function from the Consumable definition to 
 // here so that non-consumables can generate loot for the reward screen
+//
+// Ver. 0.0.35: 18/03/2026: Samuel Hogan
+// + Added GroupTools, including:
+//      + EReportToGroupType (type of report)
+//      + SReportToGroup (format for reports, including information of what type of report it is and the index of the reporter)
 
 using Newtonsoft.Json;
 using System;

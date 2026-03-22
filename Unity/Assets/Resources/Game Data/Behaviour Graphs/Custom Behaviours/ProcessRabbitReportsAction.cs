@@ -10,12 +10,11 @@ using GroupTools;
 // Author: Samuel Hogan
 // Processes any and all reports that the rabbits within RabbitGroup have made.
 //
+// Ver. 0.1.2: 17/03/2026: Samuel Hogan
+// + Issue fixes
 //
-// 17/03/2026
-// HOGANADDAHEADERCOMMENT
-//
-// 18/03/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.3: 18/03/2026: Samuel Hogan
+// + Further fixes
 
 
 [Serializable, GeneratePropertyBag]
