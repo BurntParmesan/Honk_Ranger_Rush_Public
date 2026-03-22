@@ -15,7 +15,7 @@ public class StJohnBossFightHandler : MonoBehaviour
     SplineAnimate RaccoonSplineAnim;
 
     float defaultCameraSpeed;
-    const float SHAKE_DURATION = 5.5f;
+    const float SHAKE_DURATION = 3f;
     const float SHAKE_AMOUNT = 0.1f;
     float ACTIVATION_DELAY = 1f;
     GameObject boss;
@@ -31,7 +31,8 @@ public class StJohnBossFightHandler : MonoBehaviour
         if (boss == null)
         {
             boss = EnemyManager.Instance.Enemies[0];
-            boss.SetActive(false);
+            if(boss !=null)
+                boss.SetActive(false);
         }
         if (SkipTundraBossIntro == false && boss != null)
         {

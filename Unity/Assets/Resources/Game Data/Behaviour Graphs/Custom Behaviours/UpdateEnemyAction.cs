@@ -35,7 +35,7 @@ public partial class UpdateEnemyAction : Action
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
     [SerializeReference] public BlackboardVariable<float> Speed;
     [SerializeReference] public BlackboardVariable<int> health;
-
+    [SerializeReference] public BlackboardVariable<string> healthlog;
     private Inventory enemyAttacks;
 
     protected override Status OnStart()
@@ -78,6 +78,7 @@ public partial class UpdateEnemyAction : Action
         if (HealthPCT != null)
         {
             HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);
+            healthlog.Value = HealthPCT.Value.ToString();
 
         }
         return Status.Success;
