@@ -364,6 +364,9 @@
 //
 // Ver 0.1.51: 19/03/2025: Patrick McLaren
 // + Moved item swapping out of the callback function so it can be called by GameUIController.cs
+
+// Ver 0.1.52: 22/03/2026: Felix Turgeon
+// + Updated movement to fix issue where player was sliding when they have no velocity
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -583,7 +586,6 @@ public class PlayerObject : HonkObject
         UpdateGroundInfo();
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
 
-
     }
 
     ///////////////////////////////////////////////////////
@@ -630,7 +632,11 @@ public class PlayerObject : HonkObject
         }
             transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
         RotateRigidbody();
-
+        if (playerRigidbody.linearVelocity.magnitude < 0.1f)
+        {
+            playerVelocity = Vector3.zero;
+            playerRigidbody.linearVelocity = playerVelocity;
+        }
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -639,18 +645,11 @@ public class PlayerObject : HonkObject
         //if (myCameraController == null)
         //    myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerVelocity = playerRigidbody.linearVelocity;
-        if(playerVelocity.magnitude < MathUtils.CompareEpsilon)
-        {
-            playerVelocity = Vector3.zero;
-            playerRigidbody.linearVelocity  = playerVelocity;
-        }
-        if(moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
-        {
+
             UpdateGroundInfo();
-        }
 
         // Check Ground Info
-        if (!IsStaggered && !DashActive && moveVector.sqrMagnitude > MathUtils.CompareEpsilon)
+        if (!IsStaggered && !DashActive && moveVector.magnitude > MathUtils.CompareEpsilon)
         {
             MoveRigidbodyOnGround();
         }
@@ -672,6 +671,7 @@ public class PlayerObject : HonkObject
                 DashSustainedSprint();
             }
         }
+        
 
     }
 
@@ -727,7 +727,7 @@ public class PlayerObject : HonkObject
             centerHeight += stepUpAmount - movementVariables.GroundResOverlap;
             GroundNormal = groundHitInfo.normal;
 
-            targetPlayerY = centerHeight;
+            targetPlayerY = centerHeight + 0.05f;
         }
     }
 

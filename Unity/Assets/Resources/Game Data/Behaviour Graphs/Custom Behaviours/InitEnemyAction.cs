@@ -41,6 +41,8 @@ public partial class InitEnemyAction : Action
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<Animator> Animator;
     [SerializeReference] public BlackboardVariable<AnimatorOverrideController> AnimatorOverride;
+    string enemyTag = "Enemy";
+    int enemyLayer = 13;
     protected override Status OnStart()
     {
         EnemyObject self = Self.Value.GetComponent<EnemyObject>();
@@ -66,9 +68,18 @@ public partial class InitEnemyAction : Action
             self.OverrideAnimatorController(AnimatorOverride);
         if (Animator != null)
             Animator.Value = self.GetComponent<Animator>();
-        
-            
+
+        SetEnemyTagsAndLayer(self.transform);
         return Status.Success;
+    }
+    void SetEnemyTagsAndLayer(Transform parentTransform)
+    {
+        parentTransform.gameObject.tag = enemyTag;
+        parentTransform.gameObject.layer = enemyLayer;
+        foreach (Transform childTransform in parentTransform)
+        {
+            SetEnemyTagsAndLayer(childTransform);
+        }
     }
 }
 

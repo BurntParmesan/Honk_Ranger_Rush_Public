@@ -13,6 +13,7 @@ public partial class PlayAnimationAction : Action
     [SerializeReference] public BlackboardVariable<int> bodyLayer;
     [SerializeReference] public BlackboardVariable<bool> lockLayer;
     [SerializeReference] public BlackboardVariable<bool> bypassLock;
+    [SerializeReference] public BlackboardVariable<float> lockDuration;
     [SerializeReference] public BlackboardVariable<float> crossfade;
     protected override Status OnStart()
     {
@@ -23,7 +24,8 @@ public partial class PlayAnimationAction : Action
         crossfade.Value = crossfade.Value <= 0 ? 0.2f : crossfade.Value;
         if (Agent.Value.TryGetComponent(out HonkObject honkObject))
         {
-            honkObject.Play(Animation.Value, bodyLayer.Value, lockLayer.Value, bypassLock.Value, crossfade.Value);
+            float lockTime = lockDuration.Value;
+            honkObject.Play(Animation.Value, bodyLayer.Value, lockLayer.Value, bypassLock.Value, crossfade.Value, 1, lockTime);
         }
         else if (Agent.Value.TryGetComponent(out Animator animator))
         {
