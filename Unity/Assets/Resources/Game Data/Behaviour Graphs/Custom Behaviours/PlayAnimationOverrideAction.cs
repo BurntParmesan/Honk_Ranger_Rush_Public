@@ -27,7 +27,9 @@ public partial class PlayAnimationOverrideAction : Action
         if (Agent.Value.TryGetComponent(out HonkObject honkObject))
         {
             //float animationSpeed = reverseAnimation ? -1 : 1;
-            float lockTime = lockDuration.Value;
+            float lockTime = -1;
+            if (lockDuration!=null)
+                lockTime = lockDuration.Value;
             honkObject.OverrideAnimatorController(AnimationOverride.Value);
             honkObject.Play(Animation.Value, bodyLayer.Value, lockLayer.Value, bypassLock.Value, crossfade.Value,1, lockTime);
         }
