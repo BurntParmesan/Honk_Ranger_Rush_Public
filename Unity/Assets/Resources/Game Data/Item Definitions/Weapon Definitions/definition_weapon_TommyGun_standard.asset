@@ -40,10 +40,10 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: eb1d3820fff6e8a4b86c7307610e3bdd, type: 2}
   itemDescription: All right, I believe you...but my Tommy gun don't! Merry Christmas,
     ya filthy animal!
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
   weaponType: 3
   weaponRange: {x: 50, y: 50, z: 50}
   weaponEquipTime: 1
@@ -62,6 +62,13 @@ MonoBehaviour:
   projectileSpeed: 40
   projectileFiringAngle: 0
   projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 0
   attackStaggerDuration: 0
   canBeParried: 0
