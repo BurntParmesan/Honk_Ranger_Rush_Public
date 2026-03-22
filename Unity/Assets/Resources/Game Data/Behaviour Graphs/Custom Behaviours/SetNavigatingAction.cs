@@ -11,6 +11,9 @@ using UnityEngine.AI;
 //
 // Ver 0.01: 14/10/2025: Thomas Rozon
 // + Creation and implementation of script
+//
+// Ver 0.02: 22/03/2026: Thomas Rozon
+// + Added check to see if the NavAgent is disabled
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetNavigating", story: "Sets Navigation", category: "Action/Navigation", id: "021a4a13423b0b32a2ee7ce97f1b65ee")]
@@ -22,15 +25,24 @@ public partial class StopNavigatingAction : Action
 
     protected override Status OnStart()
     {
-        if(isNavigating)
+        NavMeshAgent navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+
+        if(navAgent.enabled == false)
         {
-            Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
+            navAgent.enabled = true;
+        }
+
+        if (isNavigating)
+        {
+            navAgent.speed = Speed.Value;
         }
 
         else
         {
-            Agent.Value.GetComponent<NavMeshAgent>().speed = 0;
+            navAgent.speed = 0;
         }
+
+        
 
         return Status.Success;
     }
