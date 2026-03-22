@@ -3,7 +3,6 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "PlayAnimationOverride", story: "Agent: [Agent] Animator Override: [AnimationOverride] Play Animation: [Animation]", category: "Action/Animation", id: "89468fab13ae4e9985d74632d8962163")]

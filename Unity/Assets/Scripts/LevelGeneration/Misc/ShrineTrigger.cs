@@ -122,6 +122,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
                     GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
                     gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
                     gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
+                    gooseToSpawn.GetComponent<BoxCollider>().enabled = false;
                     EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
                     geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
@@ -157,6 +158,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
         }
         foreach (var goose in geeseList)
         {
+            goose.GetComponent<BoxCollider>().enabled = true;
             goose.GetComponent<NavMeshAgent>().enabled = true;
             goose.GetComponent<BehaviorGraphAgent>().enabled = true;
             goose.GetComponent<EnemyObject>().honkEntity.HomeLocation = transform.position;

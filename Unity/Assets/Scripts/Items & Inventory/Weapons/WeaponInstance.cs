@@ -17,6 +17,7 @@ using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
+using NUnit.Framework;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -336,6 +337,7 @@ public class WeaponInstance : ItemInstance
     /* Override to get a copy of this Instance's data */
     public override ItemInstance Data()
     {
+        int bp = 1;
         return new WeaponInstance(this.myDefinition as WeaponDefinition)
         {
             myDefinition = this.myDefinition,
@@ -621,6 +623,7 @@ public class WeaponInstance : ItemInstance
 
         newWeaponObject.honkEntity = this;
         this.honkObject = newWeaponObject;
+        honkObject = newWeaponObject;
 
         this.DamageData.attackOrigin = newWeaponObject.honkEntity;
 
