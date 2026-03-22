@@ -70,17 +70,16 @@
 // + Merged all classes together
 // + Added tutorial support
 
+// Ver 0.0.18: 03/17/2026: Felix Turgeon
+// -Moved dash logic to PlayerObject
 //Referenced videos/files
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
 using AudioEnums;
-using StatList;
+using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using static AudioEnums.AudioLookupData;
 using static TutorialManager;
-using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerClass
 {
@@ -90,7 +89,6 @@ public class PlayerClass
 
     protected bool parryActive;
     protected bool shieldActive;
-
     public enum EClassLevel
     {
         Bronze,
@@ -113,7 +111,7 @@ public class PlayerClass
     //Dash
     public float dashTimerCooldown = 2.0f;
 
-    private int dashStaminaDrain = 20;
+    public int dashStaminaDrain = 20;
 
     private float dashDistance = 6.0f;
     private float dashTimer = 0.0f;
@@ -347,46 +345,9 @@ public class PlayerClass
 
     public void FixedUpdate()
     {
-        dashTimer -= Time.fixedDeltaTime;
+
     }
-    public void UseDash()
-    {
-        Debug.Log("Use Dash Ability");
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
-
-        if (dashTimer <= 0.0f)
-        {
-            //TODO make this move to the closest available position
-            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
-            {
-                dashPosition = hit.point;
-            }
-
-            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
-            {
-                return;
-            }
-            // Teleport the player to the dash position
-            player.honkObject.transform.position = dashPosition;
-            Debug.Log("Use Dash Ability");
-            dashTimer = dashTimerCooldown;
-
-            player.honkObject.DrainStamina(dashStaminaDrain);
-
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
-
-            //Stealth
-            UseStealth();
-        }
-    }
-
-    public void EndDash()
-    {
-    }
-
-
+    
     public void UseShield()
     {
         shieldActive = true;

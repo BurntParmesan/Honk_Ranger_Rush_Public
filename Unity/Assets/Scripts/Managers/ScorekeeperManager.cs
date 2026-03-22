@@ -77,7 +77,7 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
                 newVal += Convert.ToDouble(value);
                 T castNewVal = (T)Convert.ChangeType(newVal, typeof(T), System.Globalization.CultureInfo.InvariantCulture);
                 propField.SetValueDirect(structRef, castNewVal);
-                Debug.Log(castNewVal);
+                //Debug.Log(castNewVal);
 
             }
         }
