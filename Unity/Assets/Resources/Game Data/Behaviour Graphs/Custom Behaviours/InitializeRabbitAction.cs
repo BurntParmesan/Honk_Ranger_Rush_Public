@@ -1,9 +1,12 @@
+using InstanceTools;
+using PrimordialInterfaces;
 using System;
+using System.Collections.Generic;
 using Unity.Behavior;
-using UnityEngine;
-using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using UnityEditor.ShaderGraph.Internal;
+using UnityEngine;
+using Action = Unity.Behavior.Action;
 // File Created: 15/03/2026
 // Author: Samuel Hogan
 // Initializes self, rabbit specific
@@ -13,6 +16,10 @@ using UnityEditor.ShaderGraph.Internal;
 //
 // Ver. 0.1.3: 20/03/2026: Samuel Hogan
 // + Angle off player now properly uses Radians, degrees are used in menu for ease of visualization
+//
+// Ver. 0.1.4: 23/03/2026: Samuel Hogan
+// + Added hands to the list of items that are initialized
+// + Added error log message in case variables aren't set
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]
@@ -28,17 +35,20 @@ public partial class InitializeRabbitAction : Action
     [SerializeReference] public BlackboardVariable<float> TotalPerimeterAngle;
     [SerializeReference] public BlackboardVariable<Vector3> PositionOffPlayer;
     [SerializeReference] public BlackboardVariable<float> PerimeterRadius;
+    [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
 
     protected override Status OnStart()
     {
         if (    isInit                  != null
             &&  rabbitGroup             != null
             &&  RabbitGroupState        != null
+            &&  AngleOffPlayer != null
             &&  PositionOffPlayerIndex  != null
             &&  ClockwisePerimeter      != null
             &&  TotalPerimeterAngle     != null
             &&  PositionOffPlayer       != null
-            &&  PerimeterRadius         != null)
+            &&  PerimeterRadius         != null
+            &&  Hands                   != null)
         {
             RabbitGroup group = Self.Value.gameObject.GetComponent<GroupBehaviour>().homeGroup;
 
@@ -71,10 +81,31 @@ public partial class InitializeRabbitAction : Action
 
                     PositionOffPlayer.Value = new Vector3(MathF.Sin(AngleOffPlayer.Value) * PerimeterRadius.Value, 0, MathF.Cos(AngleOffPlayer.Value) * PerimeterRadius.Value);
 
+
+
+
+                    EnemyObject self = Self.Value.GetComponent<EnemyObject>();
+
+                    for (int i = 0; i < Hands.Value.Count; i++)
+                    {
+                        for (int j = 0; j < self.honkEntity.myDefinition.attacks.Count; j++)
+                        {
+                            Hand hand = Hands.Value[i].GetComponent<Hand>();
+                            hand.honkEntity = self.honkEntity;
+                            if (hand.attack == self.honkEntity.myDefinition.attacks[j])
+                            {
+                                self.honkEntity.inventory.Contents[i].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
+                                self.honkEntity.inventory.Contents[i].EquipItem(hand, true);
+                                (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).myHand = hand;
+                                (self.honkEntity.inventory.Contents[i].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
+                            }
+                        }
+                    }
                     return Status.Success;
                 }
             }
         }
+        Debug.LogError("Missing valeus in behaviour graph (InitializeRabbitAction.cs)");
         return Status.Failure;
     }
 

@@ -1219,11 +1219,21 @@ MonoBehaviour:
   m_Graph: {fileID: 1251691267628263714, guid: d1caa0edfb7bc55409c538b739e1e353, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8835070907321680429
+  - rid: 3592348016135111000
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 3592348016135111000
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6466231191218622530
+          m_Value1: 6831919272944818702
+        Name: Hands
+        m_Value:
+        - {fileID: 747232865039332815}
     - rid: 8835070907321680429
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -1396,7 +1406,7 @@ NavMeshAgent:
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
-  m_AngularSpeed: 120
+  m_AngularSpeed: 360
   m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1

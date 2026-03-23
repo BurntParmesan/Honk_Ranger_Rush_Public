@@ -219,6 +219,10 @@ using static UnityEngine.Rendering.DebugUI.Table;
 //
 // Ver. 1.1.5: 22/03/2026: Samuel Hogan
 // + Added option to set the randomaization seed, only used for debugging, only code side, search for "DEBUGSEED"
+//
+// Ver. 1.1.6: 23/03/2026: Samuel Hogan
+// + Added debugSeed public int, if -1, will use random seed, otherwise will use the set seed, only in unity editor.
+//
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -253,6 +257,8 @@ public class LevelGenerator : MonoBehaviour
 
     [SerializeField] bool enableWindStream = true;
     [SerializeField] GameObject windStreamPrefab;
+
+    public int debugSeed = -1;
 
     public LevelData levelData;
 
@@ -318,8 +324,13 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
-        // DEBUGSEED
-        //UnityEngine.Random.InitState(23);
+#if UNITY_EDITOR
+        if(debugSeed != -1)
+        {
+            // DEBUGSEED (23 is good)
+            UnityEngine.Random.InitState(debugSeed);
+        }
+#endif
 
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
