@@ -21,22 +21,32 @@ public partial class FleeAction : Action
     void RunAway()
     {
         NavMeshAgent navAgent = Self.Value.GetComponent<NavMeshAgent>();
-        Vector3 direction = Self.Value.transform.position - Player.Value.transform.position;
 
-        NavMeshHit hit;
-        navAgent.FindClosestEdge(out hit);
-        float distanceFromEdge = Vector3.Distance(hit.position, Self.Value.transform.position);
+        if (navAgent.enabled == false)
+        {
+            navAgent.enabled = true;
+        }
 
-        float strength = 3 - distanceFromEdge;
-        strength = Mathf.Clamp(strength, 0.0f, 3.0f);
+        if (navAgent.isOnNavMesh)
+        {
+            Vector3 direction = Self.Value.transform.position - Player.Value.transform.position;
 
-        Vector3 navNormal = hit.normal * strength;
+            NavMeshHit hit;
+            navAgent.FindClosestEdge(out hit);
+            float distanceFromEdge = Vector3.Distance(hit.position, Self.Value.transform.position);
 
-        destination = Vector3.Normalize(direction);
-        destination += navNormal;
-        destination = Self.Value.transform.position + destination * 2;
+            float strength = 3 - distanceFromEdge;
+            strength = Mathf.Clamp(strength, 0.0f, 3.0f);
 
-        navAgent.SetDestination(destination);
+            Vector3 navNormal = hit.normal * strength;
+
+            destination = Vector3.Normalize(direction);
+            destination += navNormal;
+            destination = Self.Value.transform.position + destination * 2;
+
+        
+            navAgent.SetDestination(destination);
+        }
     }
 }
 
