@@ -227,6 +227,15 @@ public enum EGameState
 
 public class GameManager : MonoBehaviour, ISavable
 {
+    [Serializable]
+    public struct DebugForceBiome
+    {
+        [SerializeField] public bool isEnabled;
+        [SerializeField] public EBiome biome;
+    }
+
+    [SerializeField] public DebugForceBiome bingus;
+
     public static GameManager Instance { get; private set; }
     public AudioManager audioManager { get; private set; }
 
@@ -407,7 +416,12 @@ public class GameManager : MonoBehaviour, ISavable
         Application.backgroundLoadingPriority = ThreadPriority.Low;
         SceneManager.sceneLoaded += OnSceneLoaded;
         Debug.Log("LoadSceneAsync Called");
-
+        if (bingus.isEnabled)
+        {
+            currentBiome = bingus.biome;
+            availableBiomeList.Clear();
+            availableBiomeList.Add(bingus.biome);
+        }
         LoadingScreen.SetActive(true);
 
         shouldLoadSavedData = loadSavedData;
@@ -472,7 +486,12 @@ public class GameManager : MonoBehaviour, ISavable
     public void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-
+        if (bingus.isEnabled)
+        {
+            currentBiome = bingus.biome;
+            availableBiomeList.Clear();
+            availableBiomeList.Add(bingus.biome);
+        }
         if (loadOverworldOnSceneLoaded)
         {
             InitializeNewOverworldMap();
@@ -690,6 +709,12 @@ public class GameManager : MonoBehaviour, ISavable
             ////randomize overworld map excluding last level
             //returnBiome = (EBiome)UnityEngine.Random.Range(0, availableBiomeList.Count);
         }
+
+        if(bingus.isEnabled)
+        {
+            return bingus.biome;
+        }
+
         if (availableBiomeList.Count > 0)
         {
             returnBiome = availableBiomeList[0];

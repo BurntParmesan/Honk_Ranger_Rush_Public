@@ -1984,6 +1984,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b38c0f72be053ca4e9e7bc354a033214, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  dontLoadNextBiome: 0
 --- !u!23 &511022518
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2668,6 +2669,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 56772315378613345, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
+      propertyPath: dontLoadNextBiome
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
       propertyPath: m_Name
       value: Prefab_prop_board
@@ -6510,6 +6515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b38c0f72be053ca4e9e7bc354a033214, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  dontLoadNextBiome: 0
 --- !u!23 &1979180975
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -7190,11 +7196,19 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6444421658116888641, guid: bbefc0acee4533b46aaee3484ef76ed9, type: 3}
+      propertyPath: bingus.biome
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6444421658116888641, guid: bbefc0acee4533b46aaee3484ef76ed9, type: 3}
       propertyPath: DebugDifficulty
       value: 
       objectReference: {fileID: 11400000, guid: 52b824b60245330488ea197e22f53742, type: 2}
     - target: {fileID: 6444421658116888641, guid: bbefc0acee4533b46aaee3484ef76ed9, type: 3}
       propertyPath: enableTutorials
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6444421658116888641, guid: bbefc0acee4533b46aaee3484ef76ed9, type: 3}
+      propertyPath: bingus.isEnabled
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6444421658116888641, guid: bbefc0acee4533b46aaee3484ef76ed9, type: 3}

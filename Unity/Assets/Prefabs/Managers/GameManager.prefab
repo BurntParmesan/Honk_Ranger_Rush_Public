@@ -58,6 +58,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41c85be964456aa4e8154213a08a7939, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bingus:
+    isEnabled: 1
+    biome: 1
   playerDefinition: {fileID: 11400000, guid: 40a3cf6f17ca1a34aa5d2119ce9856e3, type: 2}
   gameSettings:
     settingsChanged: 0
@@ -89,7 +92,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0441275795a82864cac897f3214327df, type: 2}
   - {fileID: 11400000, guid: f869cba68d08cf94d829bcc207b4ee9f, type: 2}
   universalRenderPipelineAsset: {fileID: 11400000, guid: 2931526bad0f88543bd844e043f656b5, type: 2}
-  DEBUG_loadTestLevel: 0
+  DEBUG_loadTestLevel: 1
   DEBUG_biomeForTesting: 0
   DEBUG_LevelTypeForTesting: 5
   DEBUG_PlayCameraAnimations: 0

@@ -39,6 +39,8 @@ using static PrimordialInterfaces.IInteractable;
 
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
+    [SerializeField] bool dontLoadNextBiome;
+
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
     private void OnTriggerEnter(Collider other)
     {
@@ -72,7 +74,19 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
         else
         {
             //load new map when boss is defeated
-            GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
+
+            if (dontLoadNextBiome)
+            {
+                var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
+                ResultScreen?.ShowDeathScreen(true);
+                GameManager.Instance.StartDeathEffect();
+                ProgressionManager.Instance.ResetProgression();
+            }
+            else
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            }
+
         }
 
         this.gameObject.SetActive(false);

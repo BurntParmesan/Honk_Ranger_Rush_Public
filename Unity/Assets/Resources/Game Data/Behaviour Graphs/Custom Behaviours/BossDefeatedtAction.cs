@@ -27,6 +27,16 @@ public partial class BossDefeatedtAction : Action
     protected override Status OnUpdate()
     {
         //room exit
+
+        if (true)
+        {
+            var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
+            ResultScreen?.ShowDeathScreen(true);
+            GameManager.Instance.StartDeathEffect();
+            ProgressionManager.Instance.ResetProgression();
+            return Status.Success;
+        }
+
         GameObject exitBillboard = GameObject.FindGameObjectWithTag("ExitLevelObj");
         if (exitBillboard != null)
         {
