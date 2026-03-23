@@ -10,6 +10,7 @@ using UnityEngine.Splines;
 public class MooseBossIntroHandler : MonoBehaviour
 {
     public bool SkipBossIntro = false;
+    bool started = false;
     [SerializeField] SplineContainer spline;
     SplineAnimate cameraAnim;
     float Duration = 3.5f;
@@ -19,46 +20,53 @@ public class MooseBossIntroHandler : MonoBehaviour
     public AnimatorOverrideController gooseAnim;
     float gooseAnimDelay = 2.25f;
     float mooseAnimDelay = 1.5f;
+    float StartAnimDelay = .5f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if (SkipBossIntro == false)
-        {
-            Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowCatmullRomPath;
-            cameraAnim = Camera.main.GetComponentInParent<SplineAnimate>();
-            cameraAnim.Container = spline;
-            cameraAnim.Play();
-            cameraAnim.Duration = Duration;
-        }
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (SkipBossIntro == false)
+        if ((StartAnimDelay -= Time.deltaTime) <= 0.0f)
         {
-            if ((mooseAnimDelay -= Time.deltaTime) <= 0.0f)
+            if (!started)
             {
-                if (MooseToAnimate.TryGetComponent(out HonkObject honkObject))
-                {
-                    honkObject.OverrideAnimatorController(mooseAnim);
-                    honkObject.Play(EAnimation.Extra1, 0, true, true);
-                }
-                mooseAnimDelay = 500.0f;
+                started = true;
+
+                Camera.main.GetComponentInParent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.FollowCatmullRomPath, MooseToAnimate.transform);
+                cameraAnim = Camera.main.GetComponentInParent<SplineAnimate>();
+                cameraAnim.Container = spline;
+                cameraAnim.Play();
+                cameraAnim.Duration = Duration;
             }
-            if ((gooseAnimDelay -= Time.deltaTime) <= 0.0f)
+            if (SkipBossIntro == false)
             {
-                if (GooseToAnimate.TryGetComponent(out Animator Gooseanimator))
+                if ((mooseAnimDelay -= Time.deltaTime) <= 0.0f)
                 {
-                    Gooseanimator.runtimeAnimatorController = gooseAnim;
-                    Gooseanimator.Play(Enum.GetName(typeof(EAnimation), EAnimation.Extra1));
+                    if (MooseToAnimate.TryGetComponent(out HonkObject honkObject))
+                    {
+                        honkObject.OverrideAnimatorController(mooseAnim);
+                        honkObject.Play(EAnimation.Extra1, 0, true, true);
+                    }
+                    mooseAnimDelay = 500.0f;
                 }
-                gooseAnimDelay = 500.0f;
-            }
-            if (cameraAnim.IsPlaying == false)
-            {
-                Camera.main.GetComponentInParent<CameraController>().cameraMode = CameraController.ECameraControllerMode.FollowPlayer;
-                SkipBossIntro = true;
+                if ((gooseAnimDelay -= Time.deltaTime) <= 0.0f)
+                {
+                    if (GooseToAnimate.TryGetComponent(out Animator Gooseanimator))
+                    {
+                        Gooseanimator.runtimeAnimatorController = gooseAnim;
+                        Gooseanimator.Play(Enum.GetName(typeof(EAnimation), EAnimation.Extra1));
+                    }
+                    gooseAnimDelay = 500.0f;
+                }
+                if (cameraAnim.IsPlaying == false)
+                {
+                    Camera.main.GetComponentInParent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.FollowPlayer);
+                    SkipBossIntro = true;
+                }
             }
         }
     }

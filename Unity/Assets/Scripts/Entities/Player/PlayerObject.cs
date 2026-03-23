@@ -642,8 +642,8 @@ public class PlayerObject : HonkObject
     // FixedUpdate is used to avoid speed being tied to framerate
     void FixedUpdate()
     {
-        //if (myCameraController == null)
-        //    myCameraController = GameObject.FindFirstObjectByType<CameraController>();
+        if (myCameraController == null)
+            myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerVelocity = playerRigidbody.linearVelocity;
 
             UpdateGroundInfo();

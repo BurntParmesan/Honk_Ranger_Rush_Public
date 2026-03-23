@@ -515,7 +515,10 @@ public class CameraController : MonoBehaviour
         if (cameraMode == ECameraControllerMode.FollowCatmullRomPath)
         {
             myCamera.transform.position = location;
-            myCamera.transform.rotation = Quaternion.LookRotation(activeTarget.position - location);
+            if(activeTarget != null)
+            {
+                myCamera.transform.rotation = Quaternion.LookRotation(activeTarget.position - location);
+            }
         }
         else if (cameraMode == ECameraControllerMode.FollowPlayer)
         {
