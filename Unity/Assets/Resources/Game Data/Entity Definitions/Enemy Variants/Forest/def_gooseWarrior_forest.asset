@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: def_gooseWarrior_forest
   m_EditorClassIdentifier: 
   ID: db58bc7b896b00f4b85f25236f0459ea
-  entityName: Gooose Warrior
+  entityName: Goose Warrior
   icon: {fileID: 0}
   prefab: {fileID: 6192783543276460777, guid: 3dde8ee7b2ff0fd4e8c0bc009bb2ce20, type: 3}
   defaultStats:
@@ -40,6 +40,8 @@ MonoBehaviour:
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
   attacks:
   - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}

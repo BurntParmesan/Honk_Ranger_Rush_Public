@@ -16,30 +16,23 @@ public partial class ScurryAwayAction : Action
 
     protected override Status OnStart()
     {
-        Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
-        Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
-        Vector3 closestBoundary = Vector3.positiveInfinity;
-        NavMeshHit hit;
-        Self.Value.GetComponent<NavMeshAgent>().FindClosestEdge(out hit);
-        Self.Value.GetComponent<NavMeshAgent>().SetDestination(hit.position);
+        NavMeshAgent navAgent = Self.Value.GetComponent<NavMeshAgent>();
 
-        //foreach (Collider hitInfo in hitInfos)
-        //{
-        //    if (hitInfo.CompareTag("Boundary"))
-        //    {
-        //        if(Vector3.Distance(Self.Value.transform.position, hitInfo.transform.position) < Vector3.Distance(Self.Value.transform.position, closestBoundary))
-        //        {
-        //            closestBoundary = hitInfo.transform.position;
-        //        }
-        //    }
-        //}
+        if (navAgent.enabled == false)
+        {
+            navAgent.enabled = true;
+        }
 
-        //boundaryPosition = closestBoundary;
-
-        //if (Self.Value.GetComponent<NavMeshAgent>().isOnNavMesh)
-        //{
-        //    Self.Value.GetComponent<NavMeshAgent>().SetDestination(closestBoundary);
-        //}
+        if (navAgent.isOnNavMesh)
+        {
+            Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
+            Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
+            Vector3 closestBoundary = Vector3.positiveInfinity;
+            NavMeshHit hit;
+            navAgent.FindClosestEdge(out hit);
+        
+            navAgent.SetDestination(hit.position);
+        }
 
         return Status.Running;
     }
