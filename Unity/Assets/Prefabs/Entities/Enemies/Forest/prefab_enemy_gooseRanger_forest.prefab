@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 554711027577923758}
   serializedVersion: 2
   m_LocalRotation: {x: -0.000000021855694, y: 0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.277, y: 0.372, z: 0.0869}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attack: {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
+  attack: {fileID: 11400000, guid: 3ca8fa9c40f80d14d8e258c6f9f5efb9, type: 2}
 --- !u!1 &781697321461782501
 GameObject:
   m_ObjectHideFlags: 0
@@ -334,7 +334,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: d481d1f6844bd254da8c1c66bf066b3d, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: e88698339b3722049adbca81373dc6fa, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8835071087055470592
   - rid: 8835071087055470787
@@ -507,7 +507,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1.2023383, y: 0.67314386, z: 0.52278745}
   m_Center: {x: 0.0000005364418, y: 0.336771, z: -2.9911274e-16}

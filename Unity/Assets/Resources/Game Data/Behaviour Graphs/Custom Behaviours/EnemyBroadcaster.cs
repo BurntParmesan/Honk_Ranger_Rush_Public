@@ -59,7 +59,10 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
+                if (hitInfo.collider.gameObject.GetComponent<EnemyObject>())
+                {
+                    hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
+                }
             }
         }
     }
