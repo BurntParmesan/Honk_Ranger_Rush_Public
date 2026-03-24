@@ -14,6 +14,9 @@ using UnityEngine.Rendering;
 // 
 // Ver. 0.02: 25/02/2026: Felix Turgeon
 // + Added event for when task is completed, an support for any target instead of one specific enemy type
+//
+// Ver 0.03: 23/03/2026: Felix Turgeon
+// + several small access changes to work with new ui element
 //Refers to the type of task the player has to execute
 public enum TaskType
 {
@@ -33,12 +36,12 @@ public enum TaskDifficulty
 
 public class TaskItem {
     // Task Components
-    private float goalTracker;                 // Tracks the task's ongoing progress towards completion
-    private float goalQuota;                   // Refers to the target number the goal tracker needs to meet    
+    public float goalTracker;                 // Tracks the task's ongoing progress towards completion
+    public float goalQuota;                   // Refers to the target number the goal tracker needs to meet    
     private string taskObjectiveTarget;      // The relevant object to the task; ie. enemy type
     private TaskType taskType;
     private TaskDifficulty taskDifficulty;
-    private string taskText;                 // Text that displays in the UI
+    public string taskText;                 // Text that displays in the UI
     private float taskTimer;
     private TaskList taskList;
     public bool anyTarget;
@@ -46,7 +49,7 @@ public class TaskItem {
     private bool isComplete;
     private bool isLocked;      // indicates task is no longer able to be completed (ie. failed time trial)
     private bool rewardCollected;
-
+    public bool taskHasReward = true;
     private EnemyDropTable dropTable;
 
     // string converts for ui usage
@@ -76,11 +79,11 @@ public class TaskItem {
     public TaskItem()
     {
         onTaskComplete = new UnityEvent();
+        Init();
     }
     public void Init()
     {
         ResetTask();
-        taskText = GenerateTaskText();
         SetTitle();
         taskList = GameManager.Instance.PlayerInstance.taskList;
     }
@@ -100,6 +103,7 @@ public class TaskItem {
         taskList = GameManager.Instance.PlayerInstance.taskList;
         dropTable = taskList.rewardTable;
         rewardCollected = false;
+        taskText = GenerateTaskText();
     }
 
     public void SetTitle()
@@ -147,6 +151,7 @@ public class TaskItem {
                 isLocked = true;
             }
         }
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
     public void UpdateTimer(float deltaTime)
@@ -202,20 +207,22 @@ public class TaskItem {
 
     public void GenerateTaskReward()
     {
-        //ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
-        if (Difficulty == TaskDifficulty.Easy)
+        if (taskHasReward)
         {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Common);
+            //ConsumableDefinition gooseScroll = ProgressionManager.Instance.ItemSpawner.GetItemByName("GooseScroll") as ConsumableDefinition;
+            if (Difficulty == TaskDifficulty.Easy)
+            {
+                GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Common);
+            }
+            else if (Difficulty == TaskDifficulty.Medium)
+            {
+                GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Uncommon);
+            }
+            else
+            {
+                GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Rare);
+            }
         }
-        else if (Difficulty == TaskDifficulty.Medium)
-        {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Uncommon);
-        }
-        else
-        {
-            GameManager.Instance.UI.ShowRewardScreen(taskList.LootGenerator.SetupLootReward(Difficulty, dropTable), ItemsGeneric.EItemRarity.Rare);
-        }
-
         rewardCollected = true;
     }
 }

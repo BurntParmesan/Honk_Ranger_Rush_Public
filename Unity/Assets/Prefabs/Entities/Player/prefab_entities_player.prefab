@@ -495,7 +495,10 @@ MonoBehaviour:
     GroundResOverlap: 0.05
     GroundCheckStartOffsetY: 0.5
     MinAllowedSurfaceAngle: 45
+  IsInAir: 0
   classScript: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
+  moveVector: {x: 0, y: 0, z: 0}
+  playerVelocity: {x: 0, y: 0, z: 0}
   shield: {fileID: 2563819634967197805}
   startingWeapon: {fileID: 11400000, guid: 394e1fc4ca2b79c408405c522ac01c12, type: 2}
   playerHand: {fileID: 0}
@@ -857,6 +860,7 @@ GameObject:
   - component: {fileID: 4848030304626051547}
   - component: {fileID: 3524825291781777530}
   - component: {fileID: 9193057384097542843}
+  - component: {fileID: 2514662035265492490}
   m_Layer: 12
   m_Name: Player Interaction Trigger
   m_TagString: Player
@@ -873,7 +877,7 @@ Transform:
   m_GameObject: {fileID: 5379033364819610184}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0.03628, y: -0.391, z: 0.127}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -964,9 +968,30 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1.0000001, y: 1, z: 1.0000005}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!135 &2514662035265492490
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5379033364819610184}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5644867167191033803
 GameObject:

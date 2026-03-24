@@ -975,6 +975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f769af2b4084d4d892ae60f0947799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pathPoints: []
 --- !u!4 &514768939
 Transform:
   m_ObjectHideFlags: 0
@@ -1458,11 +1459,11 @@ MonoBehaviour:
   yRotationLimits:
     min: 0
     max: 360
-  movementSpeed: 5
   rotationSpeed: 14
   rotationDamping: 2.94
   followPath: {fileID: 1885988921}
   pathStartingIndex: 0
+  pathCurretIndex: 0
 --- !u!4 &978058658
 Transform:
   m_ObjectHideFlags: 0
@@ -1641,6 +1642,7 @@ MonoBehaviour:
     itemType: 0
     isStackable: 0
     maxStack: 0
+  HudTaskUIDocument: {fileID: 9197481963319205126, guid: b2877c492720a1e4cbf188443925d170, type: 3}
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
   NumInventoryRows: 3
@@ -2833,6 +2835,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f769af2b4084d4d892ae60f0947799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pathPoints: []
 --- !u!4 &1885988922
 Transform:
   m_ObjectHideFlags: 0

@@ -13,6 +13,9 @@
 //
 // Ver. 0.04: 21/03/2026: Felix Turgeon
 // + Added speed scaling
+//
+// Ver 0.05: 23/03/2026: Felix Turgeon
+// + Added check to see if objects still exist during execution
 using System;
 using System.Drawing;
 using Unity.Behavior;
@@ -70,6 +73,7 @@ public partial class ChargeAttackAction : Action
 
     protected override Status OnUpdate()
     {
+        if(Player.Value == null || Self.Value == null) return Status.Failure;
         //pre charge buildup
         if (!buildUpComplete)
         {

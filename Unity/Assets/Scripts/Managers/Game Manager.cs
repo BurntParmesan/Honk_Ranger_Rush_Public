@@ -364,6 +364,7 @@ public class GameManager : MonoBehaviour, ISavable
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+                sceneLoaded = true;
                 break;
             case (HonkScene.EHonkScene.Tutorial):
                 SetGameState(EGameState.MainMenu);
