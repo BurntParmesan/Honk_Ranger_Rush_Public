@@ -4,6 +4,9 @@
 //
 // Ver 0.01: 06/02/2026: Thomas Rozon
 // + Creation of script
+//
+// Ver 0.02: 04/03/2026: Felix Turgeon
+// + Stores reference to enemy object for later use
 
 using System;
 using Unity.Behavior;
@@ -17,9 +20,12 @@ public partial class InitBaseAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<Vector3> HomeLocation;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
     protected override Status OnStart()
     {
-        HomeLocation.Value = Self.Value.GetComponent<EnemyObject>().honkEntity.HomeLocation;
+        EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
+
+        HomeLocation.Value = EnemyObj.Value.honkEntity.HomeLocation;
         return Status.Success;
     }
 }

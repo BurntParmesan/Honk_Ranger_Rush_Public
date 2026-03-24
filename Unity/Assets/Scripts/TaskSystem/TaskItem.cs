@@ -17,6 +17,10 @@ using UnityEngine.Rendering;
 //
 // Ver 0.03: 23/03/2026: Felix Turgeon
 // + several small access changes to work with new ui element
+//
+// Ver 0.04: 24/03/2026: Felix Turgeon
+// + removed pluralization if there's only one enemy to defeat
+
 //Refers to the type of task the player has to execute
 public enum TaskType
 {
@@ -195,7 +199,13 @@ public class TaskItem {
             case TaskType.Unknown:
                 break;
             case TaskType.KillQuota:
-                TaskText += "Defeat " + goalQuota + " " + taskObjectiveTarget + "s.";
+                TaskText += "Defeat " + goalQuota + " " + taskObjectiveTarget;
+                if(goalQuota > 1)
+                {
+                    TaskText += "s";
+                }
+                TaskText += ".";
+
                 break;
             case TaskType.TimeTrial:
                 TaskText += "Exit the level in " + goalQuota + " seconds.";

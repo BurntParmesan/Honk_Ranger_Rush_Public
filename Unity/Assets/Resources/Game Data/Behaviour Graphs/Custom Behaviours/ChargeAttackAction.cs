@@ -48,6 +48,8 @@ public partial class ChargeAttackAction : Action
     float StartSpeed = 0.0f;
     protected override Status OnStart()
     {
+        if (Player.Value == null || Self.Value == null) return Status.Failure;
+
         navAgent = Self.Value.GetComponent<NavMeshAgent>();
         agentCollider = Self.Value.GetComponentInChildren<BoxCollider>();
         targetCollider = Player.Value.GetComponentInChildren<BoxCollider>();
