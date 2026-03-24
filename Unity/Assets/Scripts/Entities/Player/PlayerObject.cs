@@ -527,6 +527,7 @@ public class PlayerObject : HonkObject
         if (this.TryGetComponent<Animator>(out myAnimator))
         {
             InitAnimatorManager(EAnimation.Idle1, myAnimator, DefaultAnimation);
+            OverrideAnimatorController(honkEntity.myDefinition.AnimatorOverride);
         }
 
         //Find VFX connectors

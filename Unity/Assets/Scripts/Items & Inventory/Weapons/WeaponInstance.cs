@@ -400,7 +400,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
