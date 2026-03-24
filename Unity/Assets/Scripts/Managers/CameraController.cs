@@ -189,7 +189,8 @@ public class CameraController : MonoBehaviour
 
                 //cameraOffset += new Vector3(0, playerOffset, 0);
 
-                CheckForObstacles();
+                VisibleTreeUpdate();
+                TransparentTreeUpdate();
                 break;
 
             case ECameraControllerMode.FollowTarget:
@@ -389,70 +390,95 @@ public class CameraController : MonoBehaviour
         activeTarget = newTarget;
     }
 
-    public void CheckForObstacles()
+    private void OnTriggerEnter(Collider collider)
     {
-        Vector3 dir = player.transform.position - Camera.main.transform.position;
+        if (!collider.CompareTag("Tree") || collider.gameObject == null)
+            return;
 
-        RaycastHit[] hitInfos = Physics.RaycastAll(Camera.main.transform.position, dir.normalized, dir.magnitude, TreeLayer);
 
-        if (hitInfos.Length != 0)
+        if (visibleTrees.Contains(collider.gameObject))
+            visibleTrees.Remove(collider.gameObject);
+
+        if (!transparentObjects.Contains(collider.gameObject))
+            transparentObjects.Add(collider.gameObject);
+    }
+
+    private void OnTriggerExit(Collider collider)
+    {
+        if (!collider.CompareTag("Tree") || collider.gameObject == null)
+            return;
+
+        if (transparentObjects.Contains(collider.gameObject))
+            transparentObjects.Remove(collider.gameObject);
+
+        if (!visibleTrees.Contains(collider.gameObject))
+            visibleTrees.Add(collider.gameObject);
+    }
+
+    public void TransparentTreeUpdate()
+    {
+        if (transparentObjects.Count == 0)
+            return;
+
+        List<GameObject> treesToRemove = new List<GameObject>();
+
+        foreach (GameObject? go in transparentObjects)
         {
-            //Raycast from Cam to player
-            foreach (RaycastHit hit in hitInfos)
+            //For some reason some trees dont exist, we dont want those trees
+            if (go == null)
             {
-                //If the list doesnt have this tree, add it
-                if (!transparentObjects.Contains(hit.collider.gameObject))
-                    transparentObjects.Add(hit.collider.gameObject);
-                //In case the tree is null for some reason
-                if (hit.collider.gameObject == null)
-                    return;
+                treesToRemove.Add(go);
+                continue;
+            }
 
-                Material[] mat = hit.collider.GetComponent<MeshRenderer>().materials;
-                //Get the leaves and the trees
-                foreach (Material material in mat)
-                {
-                    Color colour = material.GetColor("_Base_Colour");
-                    //Color temp = material.color;
-                    float a = Mathf.Lerp(colour.a, 0.2f, 0.1f);
+            Material[] mat = go.GetComponent<MeshRenderer>().materials;
+            //Get the leaves and the trees
+            foreach (Material material in mat)
+            {
+                Color colour = material.GetColor("_Base_Colour");
+                //Color temp = material.color;
+                float a = Mathf.Lerp(colour.a, 0.1f, 0.1f);
 
-                    // material.color = new Color(1.0f, 1.0f, 1.0f, a);
-                    material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
-                }
+                // material.color = new Color(1.0f, 1.0f, 1.0f, a);
+                material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
             }
         }
-        else
+        foreach (GameObject go in treesToRemove)
         {
-            if (transparentObjects.Count == 0)
-                return;
+            transparentObjects.Remove(go);
+        }
+    }
 
-            foreach (GameObject go in transparentObjects)
+    public void VisibleTreeUpdate()
+    {
+        if (visibleTrees.Count == 0)
+            return;
+        List<GameObject> treesToRemove = new List<GameObject>();
+        foreach (GameObject? go in visibleTrees)
+        {
+            if (go == null)
             {
-                if (go)
-                {
-                    Material[] mat = go.GetComponent<MeshRenderer>().materials;
-
-                    foreach (Material material in mat)
-                    {
-                        Color colour = material.GetColor("_Base_Colour");
-                        //Color temp = material.color;
-                        float a = Mathf.Lerp(colour.a, 1.0f, 0.1f);
-
-                        material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
-                        //If tree is fully visible add to list for removal
-                        if (a == 1.0f)
-                            visibleTrees.Add(go);
-                    }
-                }
+                treesToRemove.Add(go);
+                continue;
             }
 
-            if (visibleTrees.Count == 0)
-                return;
+            Material[] mat = go.GetComponent<MeshRenderer>().materials;
 
-            foreach (GameObject go in visibleTrees)
+            foreach (Material material in mat)
             {
-                if (transparentObjects.Contains(go))
-                    transparentObjects.Remove(go);
+                Color colour = material.GetColor("_Base_Colour");
+                //Color temp = material.color;
+                float a = Mathf.Lerp(colour.a, 1.0f, 0.1f);
+
+                material.SetColor("_Base_Colour", new Color(1.0f, 1.0f, 1.0f, a));
+                //If tree is fully visible add to list for removal
+                if (a == 1.0f)
+                    treesToRemove.Add(go);
             }
+        }
+        foreach (GameObject go in treesToRemove)
+        {
+            visibleTrees.Remove(go);
         }
     }
 
