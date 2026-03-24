@@ -103,7 +103,7 @@ public class TaskItem {
         taskTitle = "TITLE_UNSET";
         isComplete = false;
         isLocked = false;
-        taskProgressString = goalTracker.ToString("F1") + "/" + goalQuota.ToString();
+        taskProgressString = ((int)goalTracker).ToString() + "/" + goalQuota.ToString();
         taskList = GameManager.Instance.PlayerInstance.taskList;
         dropTable = taskList.rewardTable;
         rewardCollected = false;

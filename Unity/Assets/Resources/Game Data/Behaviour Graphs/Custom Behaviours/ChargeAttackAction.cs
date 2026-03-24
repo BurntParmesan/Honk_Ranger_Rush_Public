@@ -16,6 +16,9 @@
 //
 // Ver 0.05: 23/03/2026: Felix Turgeon
 // + Added check to see if objects still exist during execution
+//
+// Ver 0.06: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
 using System;
 using System.Drawing;
 using Unity.Behavior;
@@ -32,6 +35,7 @@ using Action = Unity.Behavior.Action;
 public partial class ChargeAttackAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<GameObject> Player;
     [SerializeReference] public BlackboardVariable<float> Speed;
     [SerializeReference] public BlackboardVariable<float> BuildUpTime;
@@ -39,7 +43,6 @@ public partial class ChargeAttackAction : Action
     [SerializeReference] public BlackboardVariable<float> MaxDuration;
     [SerializeReference] public BlackboardVariable<float> StoppingDist;
 
-    NavMeshAgent navAgent;
     float timer;
     float maxDistance;
     bool buildUpComplete;
@@ -50,7 +53,6 @@ public partial class ChargeAttackAction : Action
     {
         if (Player.Value == null || Self.Value == null) return Status.Failure;
 
-        navAgent = Self.Value.GetComponent<NavMeshAgent>();
         agentCollider = Self.Value.GetComponentInChildren<BoxCollider>();
         targetCollider = Player.Value.GetComponentInChildren<BoxCollider>();
         //should be facing player when this starts
@@ -63,11 +65,11 @@ public partial class ChargeAttackAction : Action
         {
             maxDistance = hit.distance - agentCollider.bounds.size.magnitude;
         }
-        navAgent.enabled = true;
-        navAgent.destination = Self.Value.gameObject.transform.position + (direction * maxDistance);
+        NavAgent.Value.enabled = true;
+        NavAgent.Value.destination = Self.Value.gameObject.transform.position + (direction * maxDistance);
         StartSpeed = Speed / 2.0f;
-        navAgent.speed = 0.0f;
-        navAgent.acceleration = navAgent.acceleration * 3.0f;
+        NavAgent.Value.speed = 0.0f;
+        NavAgent.Value.acceleration = NavAgent.Value.acceleration * 3.0f;
         timer = BuildUpTime.Value;
         buildUpComplete = false;
         return Status.Running;
@@ -81,7 +83,7 @@ public partial class ChargeAttackAction : Action
         {
             if ((timer -= Time.deltaTime) > 0.0f)
             {
-                navAgent.speed = 0.0f;
+                NavAgent.Value.speed = 0.0f;
                 return Status.Running;
             }
             else
@@ -94,7 +96,7 @@ public partial class ChargeAttackAction : Action
         {
             if ((timer -= Time.deltaTime) > 0.0f)
             {
-                navAgent.speed = UnityEngine.Mathf.Lerp(Speed, StartSpeed, timer / MaxDuration);
+                NavAgent.Value.speed = UnityEngine.Mathf.Lerp(Speed, StartSpeed, timer / MaxDuration);
 
                 Vector3 agentPositionCorrected;
                 Vector3 targetPositionCorrected;
@@ -102,21 +104,21 @@ public partial class ChargeAttackAction : Action
                 agentPositionCorrected = agentCollider.ClosestPoint(Player.Value.transform.position);
                 targetPositionCorrected = targetCollider.ClosestPoint(Self.Value.transform.position);
 
-                float distance = Vector3.Distance(agentPositionCorrected, navAgent.destination);
+                float distance = Vector3.Distance(agentPositionCorrected, NavAgent.Value.destination);
                 float distanceToTarget = Vector3.Distance(agentPositionCorrected, targetPositionCorrected);
                 if (distance <= StoppingDist || distanceToTarget <= StoppingDist)
                 {
-                    navAgent.destination = Self.Value.gameObject.transform.position;
-                    navAgent.speed = 0.0f;
-                navAgent.acceleration = navAgent.acceleration / 3.0f;
+                    NavAgent.Value.destination = Self.Value.gameObject.transform.position;
+                    NavAgent.Value.speed = 0.0f;
+                    NavAgent.Value.acceleration = NavAgent.Value.acceleration / 3.0f;
                     return Status.Success;
                 }
             }
             else
             {
-                navAgent.destination = Self.Value.gameObject.transform.position;
-                navAgent.speed = 0.0f;
-                navAgent.acceleration = navAgent.acceleration / 3.0f;
+                NavAgent.Value.destination = Self.Value.gameObject.transform.position;
+                NavAgent.Value.speed = 0.0f;
+                NavAgent.Value.acceleration = NavAgent.Value.acceleration / 3.0f;
 
                 return Status.Success;
 

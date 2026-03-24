@@ -11,15 +11,15 @@ public partial class GoToPatrolPointAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
     [SerializeReference] public BlackboardVariable<Vector3> homeLocation;
-    private NavMeshAgent navAgent;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
+
 
     protected override Status OnStart()
     {
-        navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        if(navAgent.isActiveAndEnabled && navAgent.isOnNavMesh)
+        if(NavAgent.Value.isActiveAndEnabled && NavAgent.Value.isOnNavMesh)
         {
             Vector3 patrolPoint = new Vector3(homeLocation.Value.x + UnityEngine.Random.Range(-10, 10), 0, homeLocation.Value.z + UnityEngine.Random.Range(-10, 10));
-            navAgent.destination = patrolPoint;
+            NavAgent.Value.destination = patrolPoint;
         }
 
 

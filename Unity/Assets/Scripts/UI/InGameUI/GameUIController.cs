@@ -195,6 +195,9 @@ using Button = UnityEngine.UIElements.Button;
 // + Backend for Hud task element
 // + Inventory full message backend
 // + Weapon swap keybind
+//
+// Ver 1.1.11: 24/03/2026: Felix Turgeon
+// + Task list hud rounding
 public class GameUIController : MonoBehaviour
 {
 
@@ -1891,7 +1894,7 @@ public class GameUIController : MonoBehaviour
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
-            (taskEntry.Q("ProgressText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskOne.goalTracker.ToString();
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskOne.goalTracker).ToString();
             (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskOne.goalQuota.ToString();
             (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskText;
 
@@ -1905,7 +1908,7 @@ public class GameUIController : MonoBehaviour
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
-            (taskEntry.Q("ProgressText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskTwo.goalTracker.ToString();
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskTwo.goalTracker).ToString();
             (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskTwo.goalQuota.ToString();
             (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskText;
 
@@ -1919,7 +1922,7 @@ public class GameUIController : MonoBehaviour
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
-            (taskEntry.Q("ProgressText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.goalTracker.ToString();
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskThree.goalTracker).ToString();
             (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.goalQuota.ToString();
             (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskText;
             if (GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskThree.taskHasReward)
