@@ -24,6 +24,9 @@ using GroupTools;
 // + Added clockwisePerimeter randomization
 // + Added RecieveReport funciton that takes in an SReportToGroup struct
 //
+// Ver. 0.1.6: 25/03/2026: Samuel Hogan
+// + Added countdown to disable the box collider on self so it will not collide with player
+// + Sets a random angle off of the player for the first rabbit to be
 public class RabbitGroup : EnemyObject
 {
     public List<GameObject> rabbits;
@@ -32,10 +35,12 @@ public class RabbitGroup : EnemyObject
     bool doRabbitFireMessages = true;
     public List<SReportToGroup> Reports = new List<SReportToGroup>();
     public bool clockwisePerimeter = false;
+    public float baseOffsetAngleDEG = 0.0f;
+    float countdown = 1.0f;
 
     public bool isEmpty()
     {
-        if(rabbits == null)
+        if (rabbits == null)
         {
             return true;
         }
@@ -45,12 +50,14 @@ public class RabbitGroup : EnemyObject
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public override void Start()
     {
-        if(rabbits == null)
+        if (rabbits == null)
         {
             rabbits = new List<GameObject>();
         }
 
         clockwisePerimeter = UnityEngine.Random.Range(0, 100) % 2 == 0;
+
+        baseOffsetAngleDEG = UnityEngine.Random.Range(0, 360);
     }
 
     public override void LateUpdate()
@@ -62,6 +69,15 @@ public class RabbitGroup : EnemyObject
     public override void Update()
     {
         // do nothing
+        if (countdown > 0)
+        {
+            countdown -= Time.deltaTime;
+
+            if (countdown <= 0)
+            {
+                GetComponent<BoxCollider>().enabled = false;
+            }
+        }
     }
 
     //// Update is called once per frame
@@ -72,17 +88,17 @@ public class RabbitGroup : EnemyObject
 
     public bool AddEnemyToList(GameObject enemy)
     {
-        if(rabbits == null)
+        if (rabbits == null)
         {
             rabbits = new List<GameObject>();
         }
 
-        if(enemy.GetComponent<EnemyObject>() != null)
+        if (enemy.GetComponent<EnemyObject>() != null)
         {
             rabbits.Add(enemy);
             GroupBehaviour rabbit = enemy.GetComponent<GroupBehaviour>();
 
-            if(rabbit)
+            if (rabbit)
             {
                 rabbit.SetHomeGroup(this, rabbits.Count - 1);
             }
@@ -95,11 +111,11 @@ public class RabbitGroup : EnemyObject
 
     public bool CommandRabbitToFireProjectile(int index)
     {
-        if(index < 0 || index >= rabbits.Count)
+        if (index < 0 || index >= rabbits.Count)
         {
             return false;
         }
-        if(doRabbitFireMessages)
+        if (doRabbitFireMessages)
         {
             Debug.Log("Rabbit: \"I am firing my projectile\"");
         }
@@ -120,13 +136,13 @@ public class RabbitGroup : EnemyObject
 
     public void RemoveEnemyFromList(int index)
     {
-        if(index >= rabbits.Count)
+        if (index >= rabbits.Count)
         {
             int BP = 0;
             BP++;
         }
 
-        for(int i = 0; i < rabbits.Count; i++)
+        for (int i = 0; i < rabbits.Count; i++)
         {
             if (rabbits[i] == null)
             {
@@ -137,9 +153,9 @@ public class RabbitGroup : EnemyObject
 
         //rabbits.RemoveAt(index);
 
-        if(rabbits.Count >= 1)
+        if (rabbits.Count >= 1)
         {
-            for(int i = 0; i < rabbits.Count; i++)
+            for (int i = 0; i < rabbits.Count; i++)
             {
                 rabbits[i].GetComponent<GroupBehaviour>().SetMyIndex(i);
             }
@@ -149,7 +165,7 @@ public class RabbitGroup : EnemyObject
 
     public void UpdateRabbitList()
     {
-        for(int i = 0; i < rabbits.Count; i++)
+        for (int i = 0; i < rabbits.Count; i++)
         {
             if (rabbits[i] == null)
             {

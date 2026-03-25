@@ -16,6 +16,9 @@ using Unity.Properties;
 //
 // Ver. 0.1.4: 20/03/2026: Samuel Hogan
 // + Now accesses rabbits directly to "command" them
+//
+// Ver. 0.1.5: 25/03/2026: Samuel Hogan
+// + Switched from ERabbitAttackState enum to EEnemyAggressionState enum
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToAttack", story: "Command rabbit at index [activeRabbitIndex] in [rabbitGroup] to attack its target.", category: "Action", id: "33eb67a38bcc5f2bc79718be2e97fd7b")]
@@ -70,7 +73,7 @@ public partial class CommandRabbitToAttackAction : Action
 
             if(agent)
             {
-                agent.BlackboardReference.SetVariableValue("AttackState", ERabbitAttackState.Persuing);
+                agent.BlackboardReference.SetVariableValue("AggroState", EEnemyAggressionState.Pursuing);
                 return Status.Success;
             }
 

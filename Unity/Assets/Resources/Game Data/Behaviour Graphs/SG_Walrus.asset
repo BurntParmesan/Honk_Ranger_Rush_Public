@@ -188,7 +188,7 @@ MonoBehaviour:
         AuthoringAssetID:
           m_Value0: 1479941505423454470
           m_Value1: 6994696702343319160
-        m_DebugInfo: {fileID: 0}
+        m_DebugInfo: {fileID: 1822132091457204247}
         BlackboardReference:
           rid: 8208578165712355787
         BlackboardGroupReferences: []
@@ -200,7 +200,7 @@ MonoBehaviour:
           rid: 8208578165712355789
         m_EndedNodes:
           rid: 8208578165712355790
-        m_VersionTimestamp: 639092906291130524
+        m_VersionTimestamp: 639100384275460547
     - rid: 8208578165712355787
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -3024,7 +3024,8 @@ MonoBehaviour:
   - rid: 8208578164557873399
   - rid: 8208578164557873883
   - rid: 8208578165712355490
-  m_VersionTimestamp: 639092906291130524
+  - rid: 2446191852207734877
+  m_VersionTimestamp: 639100384275460547
   m_DebugInfo: {fileID: 1822132091457204247}
   m_RuntimeGraph: {fileID: -7084761519422618778}
   AssetID:
@@ -4392,6 +4393,7 @@ MonoBehaviour:
         Parents: []
         PortModels:
         - rid: 464106669575241746
+        - rid: 2446191852207734878
         - rid: 464106669575241744
         - rid: 464106669575241745
         - rid: 3420407057954373720
@@ -4406,7 +4408,7 @@ MonoBehaviour:
     - rid: 464106669575241740
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: -994.2678, y: -291.10718}
+        Position: {x: 382.1511, y: -299.87338}
         ID:
           m_Value0: 5487489045810388141
           m_Value1: 2045680404889203204
@@ -4421,7 +4423,7 @@ MonoBehaviour:
     - rid: 464106669575241741
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: 670.4835, y: -299.04703}
+        Position: {x: 767.48444, y: -299.87338}
         ID:
           m_Value0: 11985753612600012757
           m_Value1: 11001554651305139302
@@ -5040,10 +5042,54 @@ MonoBehaviour:
           m_Value1: 0
         Name: 
         m_Value: 2
+    - rid: 2446191852207734877
+      type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        Position: {x: 574.81775, y: -299.87338}
+        ID:
+          m_Value0: 17767966331205174521
+          m_Value1: 17809480262223942130
+        Parents: []
+        PortModels:
+        - rid: 2446191852207734879
+        - rid: 2446191852207734880
+        ParentNodeID:
+          m_Value0: 15978297624318715301
+          m_Value1: 5182577659514968113
+        PortName: Waiting
+    - rid: 2446191852207734878
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: Waiting
+        m_PortDataFlowType: 1
+        m_IsFloating: 1
+        m_NodeModel:
+          rid: 464106669575241737
+        m_Connections:
+        - rid: 2446191852207734879
+    - rid: 2446191852207734879
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: InputPort
+        m_PortDataFlowType: 0
+        m_IsFloating: 1
+        m_NodeModel:
+          rid: 2446191852207734877
+        m_Connections:
+        - rid: 2446191852207734878
+    - rid: 2446191852207734880
+      type: {class: PortModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        m_Name: OutputPort
+        m_PortDataFlowType: 1
+        m_IsFloating: 0
+        m_NodeModel:
+          rid: 2446191852207734877
+        m_Connections: []
     - rid: 3420407057954373716
       type: {class: FloatingPortNodeModel, ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
       data:
-        Position: {x: -1964.1807, y: -293.6552}
+        Position: {x: 189.4844, y: -299.87338}
         ID:
           m_Value0: 6065318977067031572
           m_Value1: 14875644105513357446

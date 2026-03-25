@@ -4,10 +4,12 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using System.Collections.Generic;
-// FIle created: 20/03/2026
+// File created: 20/03/2026
 // Author: Samuel Hogan
 // Ensures that at least one enemy is in an attacking state in case active rabbit and awaiting report get set in a strange way, this is a safety net.
-
+//
+// Ver. 0.1.1: 25/03/2026: Samuel Hogan
+// + Switched from using ERabbitAttackState to EEnemyAggressionState
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "EnsureOneAttackIsOccuring", story: "Ensures that at least one rabbit is attacking", category: "Action/Combat", id: "6d89c4b4ac858ccebed2c723db1e5c86")]
 public partial class EnsureOneAttackIsOccuringAction : Action
@@ -35,8 +37,8 @@ public partial class EnsureOneAttackIsOccuringAction : Action
 
                     if (agent)
                     {
-                        agent.BlackboardReference.GetVariableValue<ERabbitAttackState>("AttackState", out ERabbitAttackState state);
-                        if (state != ERabbitAttackState.Waiting)
+                        agent.BlackboardReference.GetVariableValue<EEnemyAggressionState>("AggroState", out EEnemyAggressionState state);
+                        if (state == EEnemyAggressionState.Attacking || state == EEnemyAggressionState.Pursuing)
                         {
                             atLeastOneAttacker = true;
                             return Status.Success;

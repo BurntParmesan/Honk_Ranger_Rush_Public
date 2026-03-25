@@ -21,6 +21,10 @@ using Unity.Behavior;
 // Ver. 0.1.2: 13/03/2026: Samuel Hogan
 // + Added ERabbitGroupState
 // + Added ERabbitAttackState
+//
+// Ver. 0.1.3: 25/03/2026: Samuel Hogan
+// + Added Waiting state to EEnemyAggressionState at top of list
+// - Removed ERabbitAttackState enum
 
 [BlackboardEnum]
 public enum EEnemyState
@@ -34,6 +38,7 @@ public enum EEnemyState
 [BlackboardEnum]
 public enum EEnemyAggressionState
 {
+    Waiting,
     Pursuing,
     Attacking,
     Stunned
@@ -81,10 +86,10 @@ public enum ERabbitGroupState
     Attacking
 }
 
-[BlackboardEnum]
-public enum ERabbitAttackState
-{ 
-    Waiting = 0,
-    Persuing,
-    Attacking,
-}
+//[BlackboardEnum]
+//public enum ERabbitAttackState
+//{ 
+//    Waiting = 0,
+//    Persuing,
+//    Attacking,
+//}

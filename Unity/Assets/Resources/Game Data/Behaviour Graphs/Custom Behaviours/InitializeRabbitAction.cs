@@ -20,6 +20,9 @@ using Action = Unity.Behavior.Action;
 // Ver. 0.1.4: 23/03/2026: Samuel Hogan
 // + Added hands to the list of items that are initialized
 // + Added error log message in case variables aren't set
+//
+// Ver. 0.1.5: 25/03/2026: Samuel Hogan
+// + Added randomized offset for rabbits to surround player
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]
@@ -68,20 +71,27 @@ public partial class InitializeRabbitAction : Action
 
                     // determine perimeter location based off index and number of total rabbits
 
-                    float angleStep = TotalPerimeterAngle.Value / (group.rabbits.Count - 1);
+                    float angleStep = 0;
+                    if(group.rabbits.Count != 1)
+                    {
+                        angleStep = TotalPerimeterAngle.Value / (group.rabbits.Count - 1);
+                    }
 
-                    AngleOffPlayer.Value = angleStep * PositionOffPlayerIndex.Value;
+                    float AngleOffPlayerDEG = angleStep * PositionOffPlayerIndex.Value + group.baseOffsetAngleDEG;
+
+                    if(AngleOffPlayerDEG > 360)
+                    {
+                        AngleOffPlayer.Value -= 360;
+                    }
 
                     if(ClockwisePerimeter.Value)
                     {
                         AngleOffPlayer.Value *= -1;
                     }
 
-                    float angleOffPlayerRAD = AngleOffPlayer.Value * Mathf.Deg2Rad;
+                    AngleOffPlayer.Value = AngleOffPlayerDEG * Mathf.Deg2Rad;
 
                     PositionOffPlayer.Value = new Vector3(MathF.Sin(AngleOffPlayer.Value) * PerimeterRadius.Value, 0, MathF.Cos(AngleOffPlayer.Value) * PerimeterRadius.Value);
-
-
 
 
                     EnemyObject self = Self.Value.GetComponent<EnemyObject>();
