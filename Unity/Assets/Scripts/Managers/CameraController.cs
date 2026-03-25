@@ -104,7 +104,7 @@ public class CameraController : MonoBehaviour
 
     ///             Variables - Movement               ///
 
-    [SerializeField] float movementSpeed;
+    [SerializeField] public float movementSpeed { get; set; } = 5;
     [SerializeField] float rotationSpeed;
     [SerializeField] float rotationDamping;
 
@@ -361,6 +361,11 @@ public class CameraController : MonoBehaviour
             case ECameraControllerMode.DebugFocusObject:
 
                 break;
+            case ECameraControllerMode.FollowCatmullRomPath:
+                activeTarget = newTarget.transform;
+
+                myCamera.transform.position = transform.TransformPoint(followPath.Points[0]);
+                break;
         }
 
         cameraMode = newMode;
@@ -522,6 +527,11 @@ public class CameraController : MonoBehaviour
             activeTarget = null;
             LookAtPlayer();
             GameManager.Instance.playCameraAnimation = false;
+        }
+        else if (cameraMode == ECameraControllerMode.FollowTarget)
+        {
+            myCamera.transform.position = location;
+            myCamera.transform.rotation = Quaternion.LookRotation(activeTarget.position - location);
         }
     }
 

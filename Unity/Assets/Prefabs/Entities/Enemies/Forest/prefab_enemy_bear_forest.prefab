@@ -1935,10 +1935,10 @@ SphereCollider:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4096
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 61431
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
@@ -2122,11 +2122,20 @@ MonoBehaviour:
   m_Graph: {fileID: -7084761519422618778, guid: f3159ab27e03f4d4c8b16fc7843242fb, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8835070907321680429
+  - rid: 7239637015941087956
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 7239637015941087956
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 7491819514085195207
+          m_Value1: 13034262237601944054
+        Name: CleansedSelf
+        m_Value: {fileID: 0}
     - rid: 8835070907321680429
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -2147,7 +2156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: 98a4bb49538d54794a310f65d4a1f2c7, type: 2}
+  m_Graph: {fileID: -7084761519422618778, guid: 10a40433519f9974f9bb3305e6f2dcd5, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 6776337728041124637
   - rid: 6776337728041124638
@@ -2291,8 +2300,8 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6083313208550879181}
-  m_Enabled: 0
-  m_Avatar: {fileID: 0}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 4cc1a6084e691bd4280be32fde89dd78, type: 3}
   m_Controller: {fileID: 9100000, guid: 3cd030bc21f3e0c4394928dc50eef6cc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
