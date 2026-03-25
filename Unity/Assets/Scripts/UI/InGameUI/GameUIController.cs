@@ -4,6 +4,7 @@ using StatList;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Unity.AppUI.UI;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -187,7 +188,16 @@ using Button = UnityEngine.UIElements.Button;
 // + Added functions for showing or hiding correct format of pull tab based on completion.
 // + Task reward generation call added when pull tab is clicked.
 
-
+// Ver. 1.1.9  19/03/2026: Patrick McLaren
+// + Added function call to dobule swap weapons to prevent weapons from not being initialized properly
+//
+// Ver 1.1.10: 23/03/2026: Felix Turgeon
+// + Backend for Hud task element
+// + Inventory full message backend
+// + Weapon swap keybind
+//
+// Ver 1.1.11: 24/03/2026: Felix Turgeon
+// + Task list hud rounding
 public class GameUIController : MonoBehaviour
 {
 
@@ -238,6 +248,9 @@ public class GameUIController : MonoBehaviour
     private VisualElement TaskOne;
     private VisualElement TaskTwo;
     private VisualElement TaskThree;
+
+    public VisualTreeAsset HudTaskUIDocument;
+    protected VisualElement HudTaskListElement;
 
     //Inventory Configuration
     public VisualTreeAsset InventorySlotUXML;
@@ -337,7 +350,7 @@ public class GameUIController : MonoBehaviour
         xpBinding.dataSource = GameManager.Instance.PlayerInstance;
         XPBar.Q("mask").SetBinding("style.width", xpBinding);
 
-        
+
 
         //configuring weapons
         SlotA.dataSource = GameManager.Instance.PlayerInstance.playerInventory.slotA;
@@ -458,6 +471,7 @@ public class GameUIController : MonoBehaviour
 
             RecyclingBinContainer = GameUI.rootVisualElement.Q("RecyclingBinContainer").Q("WeaponCompactorUI");
 
+            HudTaskListElement = GameUI.rootVisualElement.Q("TaskListHudElement").Q("TaskListContainer");
         }
         else
         {
@@ -611,7 +625,7 @@ public class GameUIController : MonoBehaviour
         if (task.TaskComplete && task.RewardCollected == false)
         {
             //Rewards
-            task.GenerateTaskReward(); 
+            task.GenerateTaskReward();
         }
         else
         {
@@ -735,8 +749,17 @@ public class GameUIController : MonoBehaviour
             }
         }
 
-        //configure weapon swap keybind here
-
+        var SwapWeaponAbilityAction = controls.asset["SwapSlot"];
+        if (SwapWeaponAbilityAction != null)
+        {
+            string deviceLayout = "";
+            string controlPath = "";
+            var bindingStr = SwapWeaponAbilityAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
+            if (controlPath != null)
+            {
+                WeaponSwapKeybind.Q<Label>("KeybindText").text = $"<sprite name=\"{controlPath}\" tint=1>";
+            }
+        }
     }
     //creates the inventory ui grid, and assigns the players inventory to it.
     public void BuildInventoryGrid(VisualElement elementWithInventoryGrid)
@@ -873,9 +896,9 @@ public class GameUIController : MonoBehaviour
         TaskThree.Q("DifficultyTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskTitle;
 
         // Task instructive text
-        TaskOne.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.GenerateTaskText();
-        TaskTwo.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.GenerateTaskText();
-        TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.GenerateTaskText();
+        TaskOne.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskText;
+        TaskTwo.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskText;
+        TaskThree.Q("HorizContainer").Q("QuotaTitle").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskText;
 
         // Quota Counter
         TaskOne.Q("HorizContainer").Q("QuotaValue").dataSource = GameManager.Instance.PlayerInstance.taskList.TaskOne;
@@ -922,7 +945,7 @@ public class GameUIController : MonoBehaviour
 
         if (taskNum == 1)
         {
-            
+
             TaskOne.Q("CheckedPullTab").schedule.Execute(() =>
             {
                 TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageInactive");
@@ -956,17 +979,17 @@ public class GameUIController : MonoBehaviour
         TaskTwo = TasksPageLeft.Q("ScaleContainer").Q("TaskTwoContainer");
         TaskThree = TasksPageLeft.Q("ScaleContainer").Q("TaskThreeContainer");
 
-        if (taskNum == 1) 
+        if (taskNum == 1)
         {
             TaskOne.Q("CheckedPullTab").RemoveFromClassList("PageActive");
             TaskOne.Q("CheckedPullTab").AddToClassList("PageInactive");
         }
-        else if (taskNum == 2) 
+        else if (taskNum == 2)
         {
             TaskTwo.Q("CheckedPullTab").RemoveFromClassList("PageActive");
             TaskTwo.Q("CheckedPullTab").AddToClassList("PageInactive");
         }
-        else if (taskNum == 3) 
+        else if (taskNum == 3)
         {
             TaskThree.Q("CheckedPullTab").RemoveFromClassList("PageActive");
             TaskThree.Q("CheckedPullTab").AddToClassList("PageInactive");
@@ -1285,6 +1308,7 @@ public class GameUIController : MonoBehaviour
                 ClearSelectedItem();
                 BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
                 BuildAbilitySlots();
+                ReinitializeWeaponSlots();
             }
         }
     }
@@ -1292,12 +1316,14 @@ public class GameUIController : MonoBehaviour
     //Equips an item to another slot, equipmentSlot should only be slotA or slotB
     void EquipItemToSlot(InventorySlot originSlot, InventorySlot destinationSlot, bool FromAbilitySlot)
     {
+        int bp = 1;
         //We can't equip a nothing
         if (!originSlot.isOccupied())
             return;
 
         ItemInstance? destinationSlotItem = null;
-
+        bool isSlotB = destinationSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
+        bool isFromSlotB = originSlot == GameManager.Instance.PlayerInstance.playerInventory.slotB;
         //Remove the item from the destination slot
         if (destinationSlot.isOccupied())
         {
@@ -1307,12 +1333,20 @@ public class GameUIController : MonoBehaviour
             destinationSlot.RemoveItem();
         }
         if (originSlot != ItemSlot_0?.dataSource && originSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             originSlot.UnequipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+        }
         //Store the origin item in the destination and remove it from where it came from
         destinationSlot.StoreItem(originSlot.StoredItem());
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
+        {
             destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            if (GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem() != null)
+                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+
+            ReinitializeWeaponSlots();
+        }
 
         //If the destination slot was occupied, store the item here
         if (destinationSlotItem != null)
@@ -1345,6 +1379,7 @@ public class GameUIController : MonoBehaviour
     //Swaps the data of two item slots
     public void SwapItemSlots(VisualElement SlotA, VisualElement SlotB, bool FromAbilitySlot, bool fromOther = false)
     {
+        int bp = 1;
         try
         {
             InventorySlot A = null;
@@ -1433,7 +1468,7 @@ public class GameUIController : MonoBehaviour
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-
+        ReinitializeWeaponSlots();
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1765,6 +1800,26 @@ public class GameUIController : MonoBehaviour
         {
             SideMenu.Q("InventoryTab").AddToClassList("TabMessage");
             SideMenu.Q("InventoryTab").Q("ItemAddedMessageContainer").dataSource = def;
+            SideMenu.Q("InventoryTab").Q("ItemIcon").style.display = DisplayStyle.Flex;
+            SideMenu.Q("InventoryTab").Q("ItemName").style.display = DisplayStyle.Flex;
+            (SideMenu.Q("InventoryTab").Q("ItemAddedMessage") as Label).text = "Added to inventory.";
+
+            SideMenu.Q("InventoryTab").schedule.Execute(() =>
+            {
+                SideMenu.Q("InventoryTab").RemoveFromClassList("TabMessage");
+
+            }).ExecuteLater(1500);
+
+        }
+    }
+    public void ShowInventoryFullMessage()
+    {
+        if (!IsInventoryOpen)
+        {
+            SideMenu.Q("InventoryTab").AddToClassList("TabMessage");
+            (SideMenu.Q("InventoryTab").Q("ItemAddedMessage") as Label).text = "Inventory Full!";
+            SideMenu.Q("InventoryTab").Q("ItemIcon").style.display = DisplayStyle.None;
+            SideMenu.Q("InventoryTab").Q("ItemName").style.display = DisplayStyle.None;
 
             SideMenu.Q("InventoryTab").schedule.Execute(() =>
             {
@@ -1810,5 +1865,73 @@ public class GameUIController : MonoBehaviour
 
             StatusPageRight.Q("BuffsList").Add(buffElement);
         }
+    }
+
+    // Prevents the weapons in the weapon slots from be uninitialized (purely to fix the weapon swap bug)
+    private void ReinitializeWeaponSlots()
+    {
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
+        GameManager.Instance.PlayerInstance.honkObject.SwapSlots();
+    }
+
+    public void RegenHudTaskList()
+    {
+        HudTaskListElement.Clear();
+        if (OverworldMapManager.Instance.currentNodeType == ENodeType.Rest || GameManager.Instance.inTutorial ||
+            ((GameManager.Instance.PlayerInstance.taskList.TaskOne == null || GameManager.Instance.PlayerInstance.taskList.TaskOne.Type == TaskType.Unknown) &&
+            (GameManager.Instance.PlayerInstance.taskList.TaskTwo == null || GameManager.Instance.PlayerInstance.taskList.TaskTwo.Type == TaskType.Unknown) &&
+            (GameManager.Instance.PlayerInstance.taskList.TaskThree == null || GameManager.Instance.PlayerInstance.taskList.TaskThree.Type == TaskType.Unknown)))
+        {
+            HudTaskListElement.parent.style.display = DisplayStyle.None;
+            return;
+        }
+        else
+        {
+            HudTaskListElement.parent.style.display = DisplayStyle.Flex;
+
+        }
+        if (GameManager.Instance.PlayerInstance.taskList.TaskOne != null && GameManager.Instance.PlayerInstance.taskList.TaskOne.Type != TaskType.Unknown)
+        {
+            VisualElement taskEntry = HudTaskUIDocument.Instantiate();
+
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskOne.goalTracker).ToString();
+            (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskOne.goalQuota.ToString();
+            (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskOne.taskText;
+
+            if (GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskOne.taskHasReward)
+            {
+                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+            }
+            HudTaskListElement.Add(taskEntry);
+        }
+        if (GameManager.Instance.PlayerInstance.taskList.TaskTwo != null && GameManager.Instance.PlayerInstance.taskList.TaskTwo.Type != TaskType.Unknown)
+        {
+            VisualElement taskEntry = HudTaskUIDocument.Instantiate();
+
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskTwo.goalTracker).ToString();
+            (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskTwo.goalQuota.ToString();
+            (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskText;
+
+            if (GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskHasReward)
+            {
+                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+            }
+            HudTaskListElement.Add(taskEntry);
+        }
+        if (GameManager.Instance.PlayerInstance.taskList.TaskThree != null && GameManager.Instance.PlayerInstance.taskList.TaskThree.Type != TaskType.Unknown)
+        {
+            VisualElement taskEntry = HudTaskUIDocument.Instantiate();
+
+            (taskEntry.Q("ProgressText") as Label).text = ((int)GameManager.Instance.PlayerInstance.taskList.TaskThree.goalTracker).ToString();
+            (taskEntry.Q("TotalText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.goalQuota.ToString();
+            (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskText;
+            if (GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskThree.taskHasReward)
+            {
+                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+            }
+            HudTaskListElement.Add(taskEntry);
+        }
+
+        TasksPageLeft.Q("ScaleContainer").dataSource = GameManager.Instance.PlayerInstance.taskList;
     }
 }

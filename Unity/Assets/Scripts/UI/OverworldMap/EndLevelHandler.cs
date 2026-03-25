@@ -34,6 +34,9 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.0.9: 02/27/2025: Daniel Azevedo
 // + Added tutorial support
 
+// Ver 0.1.0: 03/18/2026: Filipe Botelho
+// + fix to destroy player on end level
+
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -48,9 +51,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     }
     void TriggerEndLevel()
     {
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        //Have the player despawn in gamemanager
-        Destroy(player);
+        Destroy(FindFirstObjectByType<PlayerObject>().gameObject);
         ProgressionManager.Instance.IncrementProgression();
          ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
         if (GameManager.Instance.inTutorial)

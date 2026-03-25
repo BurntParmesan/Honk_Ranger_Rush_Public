@@ -13,7 +13,9 @@
 //
 // Ver. 0.04: 26/02/2026: Felix Turgeon
 // + Added function to aggro the enemy
-
+//
+// Ver. 0.05: 21/03/2026: Felix Turgeon
+// + Added check to not set speed
 using System.Security.Principal;
 using Unity.AppUI.UI;
 using Unity.Behavior;
@@ -57,7 +59,10 @@ public class EnemyBroadcaster : MonoBehaviour
         {
             if (hitInfo.collider.CompareTag("Enemy"))
             {
-                hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
+                if (hitInfo.collider.gameObject.GetComponent<EnemyObject>())
+                {
+                    hitInfo.collider.gameObject.GetComponentInChildren<EnemyBroadcaster>().CheckCollision();
+                }
             }
         }
     }
@@ -86,8 +91,13 @@ public class EnemyBroadcaster : MonoBehaviour
 
         foreach (BehaviorGraphAgent graph in Graphs)
         {
-            graph.SetVariableValue("Speed", speed);
             graph.SetVariableValue("IsAggroed", isAggroed);
+
+            if (graph.GetVariable<bool>("IgnoreSpeed", out BlackboardVariable<bool> ignored))
+            {
+                if (ignored) continue;
+            }
+            graph.SetVariableValue("Speed", speed);
         }
     }
     public void MakeAngry()

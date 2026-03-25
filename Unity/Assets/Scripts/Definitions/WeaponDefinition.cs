@@ -73,7 +73,6 @@ public class WeaponDefinition : ItemDefinition
     public override EItemType itemType => EItemType.Weapon;
 
     [Header("Weapon Configuration")]
-    public AnimatorOverrideController AnimatorOverride;         //Weapon Animation
     public EWeaponType weaponType;                              //Defines the type of weapon (direct, swing, ranged)
     public Vector3 weaponRange;                                 //Scalar for the range of the weapon
     public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon

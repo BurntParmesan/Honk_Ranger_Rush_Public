@@ -61,3 +61,11 @@ public enum EGooseCaptainAttacks
     FireMushroom,
     CallDroneStrike
 }
+[BlackboardEnum]
+public enum EBossPhase
+{
+    Phase0,
+    Phase1,
+    Phase2,
+    Phase3
+}

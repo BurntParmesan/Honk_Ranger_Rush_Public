@@ -69,18 +69,13 @@
 // Ver 0.21: 13/03/26: Thomas Rozon
 // + Added GameObject return value
 
-using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UIElements;
-using static EnemyData;
 using static InstanceTools.SharedTools;
-using static TreeEditor.TreeEditorHelper;
 using static TutorialManager;
 
 [System.Serializable]
@@ -101,6 +96,7 @@ struct EnemyVariantData
 struct DebugEnemyData
 {
     [SerializeField] public bool isActive;
+    [SerializeField] public ENodeType nodeType;
     [SerializeField] public int index;
     [SerializeField] public List<EnemyData> enemyDatas;
 }
@@ -118,7 +114,7 @@ public class EnemyManager : MonoBehaviour
     List<EnemySpawningTemplates> templates;
 
     [SerializeField]
-    DebugEnemyData debugEnemyData;
+    List<DebugEnemyData> debugEnemyData;
 
     private Level level = null;
 
@@ -144,13 +140,16 @@ public class EnemyManager : MonoBehaviour
     {
         List<EnemyData> temp = new List<EnemyData>();
 
-        if(nodeType == ENodeType.NormalCombat)
+        foreach(DebugEnemyData data in debugEnemyData)
         {
-            if (debugEnemyData.isActive)
+            if (nodeType == data.nodeType)
             {
-                return debugEnemyData.enemyDatas[debugEnemyData.index];
+                if (data.isActive)
+                {
+                    return data.enemyDatas[data.index];
+                }
             }
-        }
+        }        
 
         foreach (var template in templates)
         {
@@ -469,7 +468,12 @@ public class EnemyManager : MonoBehaviour
 
     public GameObject SpawnEnemy(EnemyDefinition definition, Vector3 position)
     {
+        int foo = 0;
+        if (definition == null)
+            foo++;
+
         GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
+
         tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
         enemies.Add(tempGO);
 

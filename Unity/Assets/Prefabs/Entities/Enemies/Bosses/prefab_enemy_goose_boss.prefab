@@ -35,8 +35,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.000000005962442, y: 0.00000004371139, z: 0.00000004371139, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7130592802507417712}
   - {fileID: 5479500326506141281}
@@ -58,7 +58,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 1327109247860035643, guid: 0ec56aad1de14c944a1efdec5bf637be, type: 3}
-  cleansedVariant: {fileID: 0}
+  cleansedVariant: {fileID: 4950435246974154566, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
 --- !u!114 &2724591261225057005
@@ -105,6 +105,7 @@ MonoBehaviour:
   m_BlackboardVariableOverridesList:
   - rid: 392142236254994901
   - rid: 392142236254994914
+  - rid: 6238279849324839322
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
@@ -127,6 +128,14 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 5648316358476282803}
+    - rid: 6238279849324839322
+      type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 3692706114708894152
+          m_Value1: 6356348898628843151
+        Name: NumPhases
+        m_Value: 2
 --- !u!54 &1355025883089219834
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -276,8 +285,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.4497497, y: 3.5780663, z: 2.31362}
-  m_Center: {x: -0.0685924, y: 1.2890329, z: -0.004641056}
+  m_Size: {x: 1.4497497, y: 3.0737395, z: 2.31362}
+  m_Center: {x: -0.06859243, y: 1.5411963, z: -0.004641056}
 --- !u!195 &-4013442266891160800
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -436,7 +445,7 @@ Transform:
   m_GameObject: {fileID: 6318173994612170809}
   serializedVersion: 2
   m_LocalRotation: {x: 0.000000005962442, y: -0.00000004371139, z: -0.00000004371139, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0, y: 2.914, z: 0.677}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -503,6 +512,22 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: b977b7f41e788e344b126b6d60e026b4, type: 2}
     - target: {fileID: -7511558181221131132, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5037feee9b18c0c49937782f1a5573a1, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5d531cc1ca5b7f54b9a1ffe9a5d09656, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5b481305d6cd86643a2745576d037a02, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b977b7f41e788e344b126b6d60e026b4, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
       objectReference: {fileID: 2100000, guid: 5037feee9b18c0c49937782f1a5573a1, type: 2}
