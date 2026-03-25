@@ -1,7 +1,9 @@
 // File created: 04/03/2026:
 // Author: Felix Turgeon
 // strafes around the player between two specified distances
-
+//
+// Ver 0.01: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
 using System;
 using Unity.Behavior;
 using Unity.Properties;
@@ -23,15 +25,14 @@ public partial class StrafeAroundPlayerAction : Action
     [SerializeReference] public BlackboardVariable<float> MinStepAngle;
     [SerializeReference] public BlackboardVariable<float> MaxStepAngle;
     [SerializeReference] public BlackboardVariable<float> MaxDuration;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
 
-    NavMeshAgent navAgent;
     Collider agentCollider;
     float timer;
     protected override Status OnStart()
     {
-        navAgent = Agent.Value.GetComponent<NavMeshAgent>();
-        if (navAgent == null) return Status.Failure;
+        if (NavAgent.Value == null) return Status.Failure;
 
         agentCollider = Agent.Value.GetComponentInChildren<BoxCollider>();
         float selectedDist = UnityEngine.Random.Range(MinDistance, MaxDistance + 1);
@@ -45,7 +46,7 @@ public partial class StrafeAroundPlayerAction : Action
             direction = 1;
         }
 
-        if (navAgent.isActiveAndEnabled && navAgent.isOnNavMesh)
+        if (NavAgent.Value.isActiveAndEnabled && NavAgent.Value.isOnNavMesh)
         {
             Vector3 point = Player.Value.gameObject.transform.position;
             //get vector between player and enemy
@@ -63,8 +64,8 @@ public partial class StrafeAroundPlayerAction : Action
                 //actualDist = hit.distance - agentCollider.bounds.size.magnitude;
                 targetPos = hit.point;
             }
-            navAgent.enabled = true;
-            navAgent.destination = targetPos;
+            NavAgent.Value.enabled = true;
+            NavAgent.Value.destination = targetPos;
             Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value / 2.0f;
 
         }
@@ -76,8 +77,8 @@ public partial class StrafeAroundPlayerAction : Action
     protected override Status OnUpdate()
     {
         if((timer -= Time.deltaTime) <= 0.0f){
-            navAgent.destination = Agent.Value.gameObject.transform.position;
-            navAgent.speed = 0.0f;
+            NavAgent.Value.destination = Agent.Value.gameObject.transform.position;
+            NavAgent.Value.speed = 0.0f;
             return Status.Success;
         }
 
@@ -92,11 +93,11 @@ public partial class StrafeAroundPlayerAction : Action
 
         agentPositionCorrected = agentCollider.ClosestPoint(Player.Value.transform.position);
 
-        float distance = Vector3.Distance(agentPositionCorrected, navAgent.destination);
+        float distance = Vector3.Distance(agentPositionCorrected, NavAgent.Value.destination);
         if (distance <= StoppingDist)
         {
-            navAgent.destination = Agent.Value.gameObject.transform.position;
-            navAgent.speed = 0.0f;
+            NavAgent.Value.destination = Agent.Value.gameObject.transform.position;
+            NavAgent.Value.speed = 0.0f;
             return Status.Success;
         }
         return Status.Running;

@@ -22,21 +22,27 @@
 //
 // Ver. 0.1.2: 18/03/2026: Felix Turgeon
 // + Changed J to I when setting inventory content values
+//
+// Ver 0.1.3: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
 
+using InstanceTools;
 using System;
 using System.Collections.Generic;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.XR;
 using Action = Unity.Behavior.Action;
-using InstanceTools;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitEnemy", story: "Initialize Enemy", category: "Action", id: "ee4a6e9bc30ed26cb85e790d38cd0511")]
 public partial class InitEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
     [SerializeReference] public BlackboardVariable<int> Health;
     [SerializeReference] public BlackboardVariable<Animator> Animator;
@@ -45,31 +51,33 @@ public partial class InitEnemyAction : Action
     int enemyLayer = 13;
     protected override Status OnStart()
     {
-        EnemyObject self = Self.Value.GetComponent<EnemyObject>();
+        EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
 
         for (int i = 0; i < Hands.Value.Count; i++)
         {
-            for (int j = 0; j < self.honkEntity.myDefinition.attacks.Count; j++)
+            for (int j = 0; j < EnemyObj.Value.honkEntity.myDefinition.attacks.Count; j++)
             {
-                Hand hand = Hands.Value[i].GetComponent<Hand>();
-                hand.honkEntity = self.honkEntity;
-                if (hand.attack == self.honkEntity.myDefinition.attacks[j])
+                Hand hand = Hands.Value[i].GetComponent<Hand>() ;
+                hand.honkEntity = EnemyObj.Value.honkEntity;
+                if (hand.attack == EnemyObj.Value.honkEntity.myDefinition.attacks[j])
                 {
-                    self.honkEntity.inventory.Contents[j].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
-                    self.honkEntity.inventory.Contents[j].EquipItem(hand, true);
-                    (self.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).myHand = hand;
-                    (self.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).DamageData.attackOrigin = (self.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
+                    EnemyObj.Value.honkEntity.inventory.Contents[j].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
+                    EnemyObj.Value.honkEntity.inventory.Contents[j].EquipItem(hand, true);
+                    (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).myHand = hand;
+                    (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).DamageData.attackOrigin = (EnemyObj.Value.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
                 }
             }
         }
         if(Health!=null)
-            Health.Value = self.honkEntity.GetHealth();
+            Health.Value = EnemyObj.Value.honkEntity.GetHealth();
         if(AnimatorOverride!=null)
-            self.OverrideAnimatorController(AnimatorOverride);
+            EnemyObj.Value.OverrideAnimatorController(AnimatorOverride);
         if (Animator != null)
-            Animator.Value = self.GetComponent<Animator>();
+            Animator.Value = EnemyObj.Value.GetComponent<Animator>();
 
-        SetEnemyTagsAndLayer(self.transform);
+        SetEnemyTagsAndLayer(EnemyObj.Value.transform);
+
+        NavAgent.Value = Self.Value.GetComponent<NavMeshAgent>();
         return Status.Success;
     }
     void SetEnemyTagsAndLayer(Transform parentTransform)

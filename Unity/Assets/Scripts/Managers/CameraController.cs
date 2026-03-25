@@ -362,6 +362,11 @@ public class CameraController : MonoBehaviour
             case ECameraControllerMode.DebugFocusObject:
 
                 break;
+            case ECameraControllerMode.FollowCatmullRomPath:
+                activeTarget = newTarget.transform;
+
+                myCamera.transform.position = transform.TransformPoint(followPath.Points[0]);
+                break;
         }
 
         cameraMode = newMode;
