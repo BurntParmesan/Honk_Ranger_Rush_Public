@@ -20,6 +20,7 @@ public class WeaponThrowableDefinition : WeaponDefinition
     public float maxChargeTime = 2.0f;
     public float chargeCutoff = 0.3f;
     public float weaponSprayPercentage = 0.025f;        //Adds inaccuracy
+    public int maxUses = 1;                             //Maximum amount of times you can use this weapon before it drops
 
     //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()
@@ -58,6 +59,16 @@ public class WeaponThrowableDefinition : WeaponDefinition
             isArmed = false;
             weaponChargeAmount = 0;
             myInstance.DamageData = baseDamageData;
+
+            maxUses--;
+            if (maxUses <= 0)
+            {
+                //drop the object
+                (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.UnequipItem((myInstance.weaponHolder.honkObject as PlayerObject).playerHand);
+                (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.RemoveItem(true);
+
+                Destroy(myInstance.honkObject.gameObject);
+            }
         }
     }
 
@@ -69,6 +80,8 @@ public class WeaponThrowableDefinition : WeaponDefinition
         myInstance = inMyWeaponInstance;
         isArmed = true;
         baseDamageData = myInstance.DamageData;
+
+        weaponChargeAmount = 0;
     }
     
     private void ChargeAttack(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)

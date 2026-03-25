@@ -788,12 +788,8 @@ public class PlayerObject : HonkObject
         //We're no longer holding the fire button for button-holding weapons
         if (context.phase == InputActionPhase.Canceled && holdingFire)
         {
-            //Debug.Log("UP!! UP!!");
-            holdingFire = false;
+            ResetWeaponChargeTimer();
             holdFireReleased = true;
-            heldFireTime = holdFireTime;
-            holdFireTime = 0;
-            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
             return;
         }
 
@@ -1296,6 +1292,16 @@ public class PlayerObject : HonkObject
     //////////////////////////////////////////////////////////
     ///         Interaction & Inventory Handling           ///
     //////////////////////////////////////////////////////////
+    
+    //Completely resets the held fire timer
+    public void ResetWeaponChargeTimer()
+    {
+        holdingFire = false;
+        holdFireReleased = false;
+        heldFireTime = holdFireTime;
+        holdFireTime = 0;
+        holdFireTime = 0;
+    }
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
