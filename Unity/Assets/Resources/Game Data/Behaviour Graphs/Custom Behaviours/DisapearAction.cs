@@ -9,6 +9,7 @@ using Unity.Properties;
 public partial class DisapearAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
 
     protected override Status OnStart()
     {
@@ -17,18 +18,18 @@ public partial class DisapearAction : Action
 
     protected override Status OnUpdate()
     {
-        if (Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale.x > 0)
+        if (EnemyObj.Value.cleansedVariant.transform.localScale.x > 0)
         {
-            Vector3 scale = Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale;
+            Vector3 scale = EnemyObj.Value.cleansedVariant.transform.localScale;
             scale -= new Vector3(Time.deltaTime, Time.deltaTime, Time.deltaTime);
 
-            if (scale.x < Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale.x)
+            if (scale.x < EnemyObj.Value.cleansedVariant.transform.localScale.x)
             {
-                Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale = scale;
+                EnemyObj.Value.cleansedVariant.transform.localScale = scale;
             }
             else
             {
-                Self.Value.GetComponent<EnemyObject>().cleansedVariant.transform.localScale = Vector3.zero;                
+                EnemyObj.Value.cleansedVariant.transform.localScale = Vector3.zero;                
             }
 
             return Status.Running;

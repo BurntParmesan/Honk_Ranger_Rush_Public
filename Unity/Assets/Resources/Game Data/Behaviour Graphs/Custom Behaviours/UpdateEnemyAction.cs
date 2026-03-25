@@ -24,12 +24,16 @@ using UnityEngine.AI;
 //
 // Ver 0.05: 04/03/2026: Felix Turgeon
 // + Added health percentage
-
+//
+// Ver 0.06: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "UpdateEnemy", story: "Updates Enemy", category: "Action", id: "156179d590ca62bb799db7890938b520")]
 public partial class UpdateEnemyAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<float> WeaponCooldown;
     [SerializeReference] public BlackboardVariable<float> HealthPCT;
     [SerializeReference] public BlackboardVariable<EEnemyAggressionState> AggroState;
@@ -40,7 +44,7 @@ public partial class UpdateEnemyAction : Action
     protected override Status OnStart()
     {      
         //check if staggered
-        if (Agent.Value.GetComponent<EnemyObject>().IsStaggered)
+        if (EnemyObj.Value.IsStaggered)
         {
             if (AggroState.Value != EEnemyAggressionState.Stunned)
             {
@@ -51,11 +55,11 @@ public partial class UpdateEnemyAction : Action
         {
             if (AggroState.Value == EEnemyAggressionState.Stunned)
             {
-                Agent.Value.GetComponent<NavMeshAgent>().speed = Speed.Value;
+                NavAgent.Value.speed = Speed.Value;
                 AggroState.Value = EEnemyAggressionState.Pursuing;
             }
 
-            enemyAttacks = Agent.Value.GetComponent<EnemyObject>().honkEntity.inventory;
+            enemyAttacks = EnemyObj.Value.honkEntity.inventory;
 
 
             for (int i = 0; i < enemyAttacks.Contents.Count; i++)
@@ -73,10 +77,10 @@ public partial class UpdateEnemyAction : Action
             }            
         }
         if(health != null)
-            health.Value = Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth();
+            health.Value = EnemyObj.Value.honkEntity.GetHealth();
         if (HealthPCT != null)
         {
-            HealthPCT.Value = ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.GetHealth()) / ((float)Agent.Value.GetComponent<EnemyObject>().honkEntity.entityStats.healthMax);
+            HealthPCT.Value = ((float)EnemyObj.Value.honkEntity.GetHealth()) / ((float)EnemyObj.Value.honkEntity.entityStats.healthMax);
         }
         return Status.Success;
     }
