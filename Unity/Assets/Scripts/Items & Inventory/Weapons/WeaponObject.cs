@@ -93,6 +93,7 @@ public class WeaponObject : ItemObject
         debugPOS = position;
         StartCoroutine(AoeAttack(position));
     }
+    
     IEnumerator AoeAttack(Vector3 position)
     {
         var myDefinition = honkEntity.Definition as WeaponDefinition;
@@ -146,7 +147,6 @@ public class WeaponObject : ItemObject
 
         yield return null;
     }
-
 }
 
 #if UNITY_EDITOR

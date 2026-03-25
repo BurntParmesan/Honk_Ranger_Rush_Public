@@ -1,9 +1,9 @@
 // File Created: 02/09/2026
 // Author: Michael Vogl
-// A derivative class for slingshot weapons with special sling-shotting functionality
+// A derivative class for throwable weapons
 
 // Ver 0.0.1: 03/09/2025: 
-// +Modified existing slingshot definition to work with melee weapons which have a primary attack
+// +duplicated framework of the stick sword
 
 using AudioEnums;
 using UnityEngine;
@@ -16,6 +16,10 @@ public class WeaponThrowableDefinition : WeaponDefinition
     WeaponDefinition myDefinition;
     WeaponInstance myInstance;
     public bool isArmed;
+    public float chargePowerScalar = 1.0f;
+    public float maxChargeTime = 2.0f;
+    public float chargeCutoff = 0.3f;
+    public float weaponSprayPercentage = 0.025f;        //Adds inaccuracy
 
     //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()
@@ -42,16 +46,18 @@ public class WeaponThrowableDefinition : WeaponDefinition
 
         if (PlayerObject.playerObjectInstance.HoldFireReleased)
         {
-            if (PlayerObject.playerObjectInstance.holdFireTime > 0.3f)
-            {            
-               ChargeAttack();
+            if (PlayerObject.playerObjectInstance.heldFireTime > chargeCutoff)
+            {
+                weaponChargeAmount = (PlayerObject.playerObjectInstance.heldFireTime / maxChargeTime);
+                ChargeAttack(honkObject, myDefinition, myInstance);
             }
             else
             {
-                PrimaryAttack();
             }
 
             isArmed = false;
+            weaponChargeAmount = 0;
+            myInstance.DamageData = baseDamageData;
         }
     }
 
@@ -62,14 +68,30 @@ public class WeaponThrowableDefinition : WeaponDefinition
         myDefinition = inMyDefinition;
         myInstance = inMyWeaponInstance;
         isArmed = true;
+        baseDamageData = myInstance.DamageData;
     }
     
-    private void ChargeAttack()
+    private void ChargeAttack(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
     {
-    }
+        float calculatedAttackDamage = weaponChargeAmount * damageDataModifiers.attackDamage * chargePowerScalar;
+        myInstance.DamageData.attackDamage = (int)calculatedAttackDamage;
 
-    private void PrimaryAttack()
-    {
+        RangedProjectile firedProjectile = GameObject.Instantiate(
+            myDefinition.projectilePrefab,
+            (honkObject as WeaponObject).firePosition.position,
+            (honkObject as WeaponObject).firePosition.rotation
+        ).GetComponent<RangedProjectile>();
+
+        Vector3 projectileDirection = (honkObject as WeaponObject).transform.forward;
+
+        Vector3 bulletSprayVector = new Vector3(Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage), Random.Range(-weaponSprayPercentage,weaponSprayPercentage));
+
+        firedProjectile.Init(myWeaponInstance, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0) + bulletSprayVector) * ((myDefinition.projectileSpeed * weaponChargeAmount) * chargePowerScalar));
         
+        if (myDefinition.projectileFireParticle)
+            GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+
+        //myWeaponInstance.weaponHolder.
     }
 }

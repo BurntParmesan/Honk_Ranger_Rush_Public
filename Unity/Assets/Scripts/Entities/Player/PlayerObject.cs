@@ -788,7 +788,7 @@ public class PlayerObject : HonkObject
         //We're no longer holding the fire button for button-holding weapons
         if (context.phase == InputActionPhase.Canceled && holdingFire)
         {
-            Debug.Log("UP!! UP!!");
+            //Debug.Log("UP!! UP!!");
             holdingFire = false;
             holdFireReleased = true;
             heldFireTime = holdFireTime;
@@ -800,7 +800,7 @@ public class PlayerObject : HonkObject
         //Rough implementation of held buttons
         if (context.phase == InputActionPhase.Started)
         {
-            Debug.Log("DOOWWWNNN");
+            //Debug.Log("DOOWWWNNN");
             holdingFire = true;
         }
 

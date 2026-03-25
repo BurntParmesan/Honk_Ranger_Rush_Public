@@ -484,6 +484,8 @@ MonoBehaviour:
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 0}
   DEBUG_GoosecaliburDef: {fileID: 11400000, guid: fb9d199c0d8c86c49af69154b9ab6453, type: 2}
+  holdFireTime: 0
+  heldFireTime: 0
   CapsuleCollider: {fileID: 0}
   movementVariables:
     GroundMoveAccel: 10
@@ -495,7 +497,7 @@ MonoBehaviour:
     MinAllowedSurfaceAngle: 45
   classScript: {fileID: 11400000, guid: d3ee9a97f3f46f4458801bd1b759d966, type: 2}
   shield: {fileID: 2563819634967197805}
-  startingWeapon: {fileID: 11400000, guid: 394e1fc4ca2b79c408405c522ac01c12, type: 2}
+  startingWeapon: {fileID: 11400000, guid: e7009ac4d40cf4342b710ff63a0cd5dd, type: 2}
   playerHand: {fileID: 0}
   heldItem: {fileID: 0}
   playerUI: {fileID: 0}
