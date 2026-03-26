@@ -152,16 +152,16 @@ public class GameUIConverters
 
         // Task Background image change on complete
 
-        var TaskBackgroundOnCompleteConverter = new ConverterGroup("TaskBackgroundOnCompleteConverter");
+        //var TaskBackgroundOnCompleteConverter = new ConverterGroup("TaskBackgroundOnCompleteConverter");
 
-        TaskBackgroundOnCompleteConverter.AddConverter((ref bool isComplete) =>
-        {
-            return (StyleBackground)
-            (isComplete ? 
-            new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png")) : 
-            new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png")) );
-        });
+        //TaskBackgroundOnCompleteConverter.AddConverter((ref bool isComplete) =>
+        //{
+        //    return (StyleBackground)
+        //    (isComplete ? 
+        //    new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_checkedPullTab.png")) : 
+        //    new StyleBackground(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Textures/UI/Shared/texture_UI_shared_pullTab.png")) );
+        //});
 
-        ConverterGroups.RegisterConverterGroup(TaskBackgroundOnCompleteConverter);
+        //ConverterGroups.RegisterConverterGroup(TaskBackgroundOnCompleteConverter);
     }
 }

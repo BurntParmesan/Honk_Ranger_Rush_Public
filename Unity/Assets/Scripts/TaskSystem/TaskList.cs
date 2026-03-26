@@ -1,10 +1,6 @@
-using NUnit.Framework;
-using Mono.Cecil.Cil;
-using NUnit.Framework.Constraints;
 using System.Collections.Generic;
 using RewardTools;
 using UnityEngine;
-using UnityEngine.Events;
 
 
 // File Created: 16/01/2026
@@ -33,7 +29,9 @@ using UnityEngine.Events;
 // + TaskItems now know their number within the list on init for UI purposes
 // - lowered number of targets selected for killQuota
 // + Added reference to loot generator for easy access to loot functions
-
+//
+// Ver 0.07: 23/03/2026: Felix Turgeon
+// + Calls to update HUD on task updates
 public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
@@ -116,6 +114,7 @@ public class TaskList : MonoBehaviour
         taskOne.TaskNum = 1;
         taskTwo.TaskNum = 2;
         taskThree.TaskNum = 3;
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
     public void GenerateTask(TaskItem task)
@@ -157,7 +156,8 @@ public class TaskList : MonoBehaviour
             GenerateBlankTask(task);
         }
 
-
+        task.taskText = task.GenerateTaskText();
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
     void GenerateBlankTask(TaskItem task)
@@ -278,7 +278,10 @@ public class TaskList : MonoBehaviour
 
         task.AssignQuota(targetQuota);
         task.SetTitle();
+        task.taskText = "Cleanse all enemies!";
         task.SetProgressString();
+        task.taskHasReward = false;
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
     public void OnEnemyKilled(HonkEventType type, string name, HonkEntity ent, object value)

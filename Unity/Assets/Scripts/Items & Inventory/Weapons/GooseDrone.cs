@@ -106,9 +106,9 @@ public class GooseDrone : MonoBehaviour
 
     IEnumerator ToDie(float t)
     {
-        for(timer = 0; timer < t; timer += Time.deltaTime)
+        for (int i = 0; i < 1; i++)
         {
-            yield return null;
+            yield return new WaitForSeconds(t);
         }
 
         GetComponent<EnemyObject>().honkEntity.Die();        

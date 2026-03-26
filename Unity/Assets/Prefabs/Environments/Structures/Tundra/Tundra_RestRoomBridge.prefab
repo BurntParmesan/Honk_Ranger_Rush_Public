@@ -540,6 +540,9 @@ MonoBehaviour:
   localDirection: 0
   triggerScale: {x: 1.25, y: 1.25, z: 1.25}
   penetrationDepthThreshold: 0.2
+  collider: {fileID: 6579108920708217550}
+  collisionCheckTrigger: {fileID: 0}
+  canPassThrew: 1
 --- !u!114 &8754420456513961531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1990,10 +1993,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7397463739266172035}
     m_Modifications:
-    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
       propertyPath: m_Name
       value: prop_pine_tree (1)
@@ -2048,6 +2047,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2245387578476557398, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -2151,6 +2154,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8838481841522005520, guid: fcd98aa1398e47d488b7e1ca5b7bb1f7, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 5776886534957534853, guid: d8e3af0daa705d844972a4cdbf1176a4, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -2248,10 +2255,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7397463739266172035}
     m_Modifications:
-    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
       propertyPath: m_Name
       value: prop_pine_tree
@@ -2306,6 +2309,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2245387578476557398, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

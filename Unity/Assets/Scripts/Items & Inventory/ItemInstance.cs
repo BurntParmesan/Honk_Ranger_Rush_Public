@@ -132,6 +132,7 @@ public class ItemInstance : HonkCore
 
     virtual public ItemObject Spawn(bool dropped = true)
     {
+        Debug.Log("Spawned Object");
         ItemObject newItemObject = GameObject.Instantiate(myDefinition.prefab).GetComponent<ItemObject>();
 
         newItemObject.Init(this);

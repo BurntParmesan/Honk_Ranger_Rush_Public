@@ -63,6 +63,11 @@ MonoBehaviour:
     maxSpawnNumber: 2
     minScale: 1
     maxScale: 2
+  - enviromentPrefab: {fileID: 7915569816024085613, guid: 1a48c8d3f86f7584ea13f33c02a69f1d, type: 3}
+    minSpawnNumber: 2
+    maxSpawnNumber: 2
+    minScale: 1
+    maxScale: 1
   boundaryData:
   - mainBoundaryPrefab: {fileID: 3676236208444223219, guid: 87b0822261f2cb44da5163f18aa24642, type: 3}
     mainBoundaryProbabilityWeight: 100
@@ -165,14 +170,6 @@ MonoBehaviour:
     minScale: 0.5
     maxScale: 1
     spawnProbabilityWeight: 33
-  - propPrefab: {fileID: 7915569816024085613, guid: 1a48c8d3f86f7584ea13f33c02a69f1d, type: 3}
-    distanceCheck: 0
-    randomRotation: 0
-    minSpawnNumber: 1
-    maxSpawnNumber: 1
-    minScale: 1
-    maxScale: 1
-    spawnProbabilityWeight: 100
   - propPrefab: {fileID: 3769722370968471646, guid: 0a1bfd06f00099d4b9e7adc59bba3045, type: 3}
     distanceCheck: 1
     randomRotation: 1
