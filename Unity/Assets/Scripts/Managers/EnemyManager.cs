@@ -76,18 +76,13 @@
 // + Added parameters to RabbitGroup instantiation so that they are positioned in the centre of the tile.
 
 
-using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UIElements;
-using static EnemyData;
 using static InstanceTools.SharedTools;
-using static TreeEditor.TreeEditorHelper;
 using static TutorialManager;
 
 [System.Serializable]
@@ -108,6 +103,7 @@ struct EnemyVariantData
 struct DebugEnemyData
 {
     [SerializeField] public bool isActive;
+    [SerializeField] public ENodeType nodeType;
     [SerializeField] public int index;
     [SerializeField] public List<EnemyData> enemyDatas;
 }
@@ -127,7 +123,7 @@ public class EnemyManager : MonoBehaviour
     List<EnemySpawningTemplates> templates;
 
     [SerializeField]
-    DebugEnemyData debugEnemyData;
+    List<DebugEnemyData> debugEnemyData;
 
     private Level level = null;
 
@@ -153,13 +149,16 @@ public class EnemyManager : MonoBehaviour
     {
         List<EnemyData> temp = new List<EnemyData>();
 
-        if(nodeType == ENodeType.NormalCombat)
+        foreach(DebugEnemyData data in debugEnemyData)
         {
-            if (debugEnemyData.isActive)
+            if (nodeType == data.nodeType)
             {
-                return debugEnemyData.enemyDatas[debugEnemyData.index];
+                if (data.isActive)
+                {
+                    return data.enemyDatas[data.index];
+                }
             }
-        }
+        }        
 
         foreach (var template in templates)
         {
