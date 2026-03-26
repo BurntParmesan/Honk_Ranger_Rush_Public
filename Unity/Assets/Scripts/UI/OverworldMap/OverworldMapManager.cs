@@ -21,6 +21,9 @@ using Random = UnityEngine.Random;
 //
 // Ver 0.1: 11/03/2026: Felix Turgeon
 // + Added final boss level type, and a null value check when saving
+//
+// Ver 0.2: 26/03/2026: Filipe Botelho
+// + fix for saving map
 // ENodeType
 // all current types of nodes
 public enum ENodeType
@@ -532,11 +535,19 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             playerLocation.node.visible = false;
         }
         playerLocation.connectedNodeList.Clear();
+
+        playerLocation.playerFLoorID = "Floor_0";
+        playerLocation.playerNodeID = "Node_0";
         currentNodeType = ENodeType.NormalCombat;
         //REMOVE NODES
         MapNodesContainer.Query<VisualElement>()
             .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
             .ForEach(b => b.RemoveFromHierarchy());
+        //clear saved data
+        savableActivePathsList.Clear();
+        savableFloorAndNodeList.Clear();
+        savebleConnectedNodeList.Clear();
+
     }
     void RangerNodeMovement(VisualElement targetNode,int floorNumb, int pathNumb)
     {
@@ -712,6 +723,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         {
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationNode", playerLocation.playerNodeID);
         }
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "Biome", GameManager.Instance.currentBiome);
     }
     public void LoadAllData()
     {
