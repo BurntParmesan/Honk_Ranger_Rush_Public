@@ -217,8 +217,12 @@ using static UnityEngine.Rendering.DebugUI.Table;
 // Ver 0.1.4: 11/03/2026: Felix Turgeon
 // + Added final boss level type and fixed bugs
 //
+// Ver 0.1.5: 23/03/2026: Felix Turgeon
+// + set elite node rooms to a fixed size
+//
 // Ver 0.1.5: 25/03/2026: Filipe Botelho
 // + fix for generating the correct biome entrance tile for rest, boss and elite levels
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -1465,7 +1469,7 @@ public class LevelGenerator : MonoBehaviour
         //the opening of the created room that we need to connect to
         Vector2 connectPoint = new Vector2(x,z);
 
-        int roomsToMake = UnityEngine.Random.Range(1, 4);
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
         for (int i  = 0; i< roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
@@ -1477,7 +1481,7 @@ public class LevelGenerator : MonoBehaviour
             var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
 
             //generate at least a 2x2 room
-            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x+1), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y+1));
+            Vector2 roomSize = new Vector2(2, 2);
             //creating combat room
             int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
             int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);
@@ -1583,7 +1587,7 @@ public class LevelGenerator : MonoBehaviour
         //the opening of the created room that we need to connect to
         Vector2 connectPoint = new Vector2(x, z);
 
-        int roomsToMake = UnityEngine.Random.Range(1, 4);
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
         for (int i = 0; i < roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
@@ -1595,7 +1599,7 @@ public class LevelGenerator : MonoBehaviour
             var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
 
             //generate at least a 2x2 room
-            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x + 1), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y + 1));
+            Vector2 roomSize = new Vector2(2, 2);
             //creating combat room
             int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
             int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);

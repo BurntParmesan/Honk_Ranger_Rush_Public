@@ -12,12 +12,12 @@ using UnityEngine.Splines;
 public partial class ScurryAwayAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
+
     Vector3 boundaryPosition;
-    NavMeshAgent navAgent;
-    SplineAnimate splineAnimate;
+
     protected override Status OnStart()
     {
-        navAgent = Self.Value.GetComponent<NavMeshAgent>();
         splineAnimate = Self.Value.GetComponent<EnemyObject>().cleansedVariant.GetComponentInChildren<SplineAnimate>();
         if (splineAnimate != null)//not the cleanest solution but it works TODO find a better way in the future
         {
@@ -25,21 +25,20 @@ public partial class ScurryAwayAction : Action
             splineAnimate.Play();
             return Status.Running;
         }
-        
-        if (navAgent.enabled == false)
+        if (NavAgent.Value.enabled == false)
         {
-            navAgent.enabled = true;
+            NavAgent.Value.enabled = true;
         }
 
-        if (navAgent.isOnNavMesh)
+        if (NavAgent.Value.isOnNavMesh)
         {
             Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
             Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
             Vector3 closestBoundary = Vector3.positiveInfinity;
             NavMeshHit hit;
-            navAgent.FindClosestEdge(out hit);
+            NavAgent.Value.FindClosestEdge(out hit);
         
-            navAgent.SetDestination(hit.position);
+            NavAgent.Value.SetDestination(hit.position);
         }
 
         return Status.Running;
@@ -59,7 +58,7 @@ public partial class ScurryAwayAction : Action
             }
         }
         //if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
-        if(Vector3.Distance(navAgent.destination, Self.Value.transform.position) > 2.0f)
+        if(Vector3.Distance(NavAgent.Value.destination, Self.Value.transform.position) > 2.0f)
         {
             return Status.Running;
         }
@@ -67,4 +66,3 @@ public partial class ScurryAwayAction : Action
         return Status.Success;
     }
 }
-
