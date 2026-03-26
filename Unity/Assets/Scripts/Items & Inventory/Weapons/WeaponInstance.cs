@@ -516,8 +516,13 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    void OnDirectAttack()
+    public void OnDirectAttack()
     {
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject, myDefinition, this);
+        }
+
         Collider[] hitObject = null;
 
         Vector3 attackPoint;
