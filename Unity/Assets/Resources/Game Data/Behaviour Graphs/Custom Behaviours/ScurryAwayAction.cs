@@ -15,13 +15,13 @@ public partial class ScurryAwayAction : Action
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
     Vector3 boundaryPosition;
-
+    SplineAnimate splineAnimate;
     protected override Status OnStart()
     {
         splineAnimate = Self.Value.GetComponent<EnemyObject>().cleansedVariant.GetComponentInChildren<SplineAnimate>();
         if (splineAnimate != null)//not the cleanest solution but it works TODO find a better way in the future
         {
-            navAgent.enabled = false;
+            NavAgent.Value.enabled = false;
             splineAnimate.Play();
             return Status.Running;
         }
@@ -46,7 +46,7 @@ public partial class ScurryAwayAction : Action
 
     protected override Status OnUpdate()
     {
-        if (navAgent.enabled == false && splineAnimate != null)
+        if (NavAgent.Value.enabled == false && splineAnimate != null)
         {
             if (splineAnimate.IsPlaying)
             {
