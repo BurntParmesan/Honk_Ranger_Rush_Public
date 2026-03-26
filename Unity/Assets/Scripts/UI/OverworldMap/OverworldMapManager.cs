@@ -727,8 +727,8 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavebleConnectedNodes> l_savebleConnectedNodeList);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationFloor", out string l_playerFLoorID);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationNode", out string l_playerNodeID);
-        
-        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_CurrBiome);
+        DecorationContainer.Q(l_CurrBiome.ToString()).style.display = DisplayStyle.Flex;
 
         //PATH SETUP
         foreach (var pathToFlex in l_savableActivePathsList)
