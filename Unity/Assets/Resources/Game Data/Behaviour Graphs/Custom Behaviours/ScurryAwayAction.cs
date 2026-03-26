@@ -15,9 +15,16 @@ public partial class ScurryAwayAction : Action
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
     Vector3 boundaryPosition;
-
+    SplineAnimate splineAnimate;
     protected override Status OnStart()
     {
+        splineAnimate = Self.Value.GetComponent<EnemyObject>().cleansedVariant.GetComponentInChildren<SplineAnimate>();
+        if (splineAnimate != null)//not the cleanest solution but it works TODO find a better way in the future
+        {
+            NavAgent.Value.enabled = false;
+            splineAnimate.Play();
+            return Status.Running;
+        }
         if (NavAgent.Value.enabled == false)
         {
             NavAgent.Value.enabled = true;
@@ -39,6 +46,17 @@ public partial class ScurryAwayAction : Action
 
     protected override Status OnUpdate()
     {
+        if (NavAgent.Value.enabled == false && splineAnimate != null)
+        {
+            if (splineAnimate.IsPlaying)
+            {
+                return Status.Running;
+            }
+            else
+            {
+                return Status.Success;
+            }
+        }
         //if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
         if(Vector3.Distance(NavAgent.Value.destination, Self.Value.transform.position) > 2.0f)
         {
@@ -48,4 +66,3 @@ public partial class ScurryAwayAction : Action
         return Status.Success;
     }
 }
-
