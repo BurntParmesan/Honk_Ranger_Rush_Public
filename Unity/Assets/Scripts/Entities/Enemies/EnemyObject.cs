@@ -82,6 +82,8 @@ public class EnemyObject : HonkObject
     private Transform VFXTransform;
     HonkEventManager honkEventManager;
     [SerializeField] VisualEffect hitEffectVE;
+    public float outlineWidth;
+    public GameObject meshObject;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -97,18 +99,18 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
-        if (hitEffectVE!=null)
+        if (hitEffectVE != null)
         {
             if (hitEffectVE.name == "VFX_HitEffects")
             {
                 honkEntity.hitEffect = hitEffectVE;
             }
-        
+
         }
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            foreach(var skin in cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
+            foreach (var skin in cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 skin.enabled = false;
             }
@@ -123,12 +125,43 @@ public class EnemyObject : HonkObject
 
         VFXTransform = transform.Find("OverheadVFXTransform");
         OverrideAnimatorController(honkEntity.myDefinition.AnimatorOverride);
+        try
+        {
+            Material[] mat = null;
+            Material outline = null;
+
+            
+
+            if (meshObject.TryGetComponent<MeshRenderer>(out MeshRenderer mesh))
+            {
+               mat = mesh.materials;
+            }
+            else 
+            {
+                SkinnedMeshRenderer meshRenderer = meshObject.GetComponent<SkinnedMeshRenderer>();
+                mat = meshRenderer.materials;
+            }
+
+            foreach (Material material in mat)
+            {
+                if (material.shader.name == "Shader Graphs/OutLineCel")
+                {
+                    outline = material;
+                    break;
+                }
+            }
+            outline.SetFloat("Outline Thickness", 5.0f);
+        }
+        catch
+        {
+            Debug.LogError("Oh no, oh no, oh no no no no no no no");
+        }
     }
 
     public void SpawnDamageNumbers(int damage, bool isCrit = false, float yValue = 1.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-        
+
         GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform.transform.position, Quaternion.identity);
         Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         damageNumberPrefab.transform.position += offset;
@@ -175,14 +208,14 @@ public class EnemyObject : HonkObject
     //TODO this needs testing with real animations
     void CheckMovementAnimations(int layer)
     {
-        if (navAgent == null || myAnimator == null) 
+        if (navAgent == null || myAnimator == null)
         {
             return;
         }
-            
+
         Vector3 moveVec = navAgent.velocity;
         //TODO may switch from 0 to Mathf.Epsilon
-        if (moveVec.z > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude>0)//w
+        if (moveVec.z > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude > 0)//w
         {
             Play(EAnimation.MoveForward, layer);
         }

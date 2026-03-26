@@ -49,9 +49,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: dfa80289c2b92e7459c2d9696e23a1b5, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: dfa80289c2b92e7459c2d9696e23a1b5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7c9b1f4001056fe4abee95f858613b90, type: 2}
+    - target: {fileID: -7511558181221131132, guid: dfa80289c2b92e7459c2d9696e23a1b5, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     - target: {fileID: 919132149155446097, guid: dfa80289c2b92e7459c2d9696e23a1b5, type: 3}
       propertyPath: m_Name
       value: prefab_prop_RecyclingBin
@@ -93,6 +101,7 @@ MonoBehaviour:
       Owner: {fileID: 0}
       itemId: 0
       isDropped: 0
+      itemRarity: 0
       groundEffect: {fileID: 0}
     itemInstances: []
     itemType: 0
