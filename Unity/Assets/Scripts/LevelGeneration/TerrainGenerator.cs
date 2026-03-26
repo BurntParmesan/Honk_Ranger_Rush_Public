@@ -82,6 +82,10 @@ using Random = UnityEngine.Random;
 //
 // Ver 0.1.5: 11/03/2026: Felix Turgeon
 // + Added final boss level type support
+//
+// Ver 0.1.6: 25/03/2026: Felix Turgeon
+// + Added AvoidBoundaryBushArea to place objects(mostly trees) furthur away from the level tiles. it's a bool in the TerrainScriptableObject enviromentData.
+
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -103,6 +107,7 @@ public struct STerrainEnviroment
     [SerializeField] public float minScale;
     [Range(0, 10)]
     [SerializeField] public float maxScale;
+    [SerializeField] public bool AvoidBoundaryBushArea;
 }
 [System.Serializable]
 public struct STerrainUniqueEnviroment
@@ -140,6 +145,7 @@ public class TerrainGenerator : MonoBehaviour
         public TreeInstance treeInstance;
         public float radius;
         public int probabilityWeight;
+        public bool AvoidBoundaryBushArea;
     }
     public struct SProceduralData
     {
@@ -409,6 +415,7 @@ public class TerrainGenerator : MonoBehaviour
                 treeProtoList.Add(treePrototype);
                 data.treeInstance.prototypeIndex = treeProtoList.Count() - 1;
                 data.radius = CalculatePrefabSize(envAssest.enviromentPrefab).x;
+                data.AvoidBoundaryBushArea = envAssest.AvoidBoundaryBushArea;
                 proceduralData.enviromentTerrainData.Add(data);
             }
         }
@@ -741,14 +748,15 @@ public class TerrainGenerator : MonoBehaviour
         bool spawnUniqueProp = (Random.Range(0, 1000) <= uniqueAssetProbability);
         Vector3 terrainPointWorldPosition = new Vector3();
         float height = 0;
-
+        //check if near avoid area
+        bool inTheRadius = false;
+        bool inTheZone = false;
         //check if valid location
         if (spawnDecoProp || spawnEnviromentAsset || spawnUniqueProp)
         {
-            //check if near avoid area
-            bool inTheRadius = false;
-            bool inTheZone = false;
-            float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
+           
+            //float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
+            float boundaryShrubberyStart = 20f;// used to create space from the tiles of the level is needed
             Vector3 terrainPos = currentTerrain.transform.position;
             Vector3 terrainSize = currentTerrain.terrainData.size;
             terrainPointWorldPosition = new Vector3
@@ -774,7 +782,7 @@ public class TerrainGenerator : MonoBehaviour
                     return;
                 }
             }
-            CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius, ref inTheRadius, ref inTheZone);
+            CheckForbinddenZone(terrainPointWorldPosition, boundaryShrubberyStart, ref inTheRadius, ref inTheZone);
             if (inTheZone)
                 return;
             height = currentTerrain.terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
@@ -855,9 +863,14 @@ public class TerrainGenerator : MonoBehaviour
                 if (result <= asset.Value)
                 {
                     envDataToUse = asset.Key;
+                    
                     break;
                 }
                 envIndex++;
+            }
+            if (envDataToUse.AvoidBoundaryBushArea && inTheRadius)
+            {
+                return;
             }
             //REF//float terrainHeight = currentTerrain.SampleHeight(new Vector3(x / mapResolution, 0, y / mapResolution));
             envDataToUse.treeInstance.position = new Vector3(proceduralData.x / mapResolution, height, proceduralData.y / mapResolution);
