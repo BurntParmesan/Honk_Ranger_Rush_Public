@@ -3,6 +3,7 @@ using Unity.Behavior;
 using System.Collections.Generic;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
+using UnityEngine.AI;
 using Unity.Properties;
 // File created: 13/03/2026
 // Author: Samuel Hogan
@@ -14,6 +15,9 @@ using Unity.Properties;
 //
 // Ver. 0.1.3: 20/03/2026: Samuel Hogan
 // + Additionally initializes rabbits as a list of game objects
+//
+// Ver. 0.1.4: 26/03/2026: Samuel Hogan
+// + Added NavAgent to list of initialized variables.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Initialize Rabbit Group", story: "Initializes the [self] Rabbit Group and parameters.", category: "Enemy", id: "604dbd0b8d478983b6b7267e7d4d5483")]
@@ -30,6 +34,7 @@ public partial class InitializeRabbitGroupAction : Action
     [SerializeReference] public BlackboardVariable<List<bool>> RabbitsActive;
     [SerializeReference] public BlackboardVariable<int> InitialRabbitCount;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Rabbits;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
     protected override Status OnStart()
     {
@@ -41,7 +46,8 @@ public partial class InitializeRabbitGroupAction : Action
             &&  AllProjectilesAreFired  != null
             &&  RabbitGroupState        != null
             &&  HomeLocation            != null
-            &&  Rabbits                 != null)
+            &&  Rabbits                 != null
+            &&  NavAgent                != null)
         {
             RabbitGroup group = Self.Value.gameObject.GetComponent<RabbitGroup>();
 
@@ -61,7 +67,10 @@ public partial class InitializeRabbitGroupAction : Action
 
                 InitialRabbitCount.Value = TotalRabbitCount.Value;
 
-                for(int i = 0; i < TotalRabbitCount.Value; i++)
+                NavAgent.Value = Self.Value.gameObject.GetComponent<NavMeshAgent>();
+
+
+                for (int i = 0; i < TotalRabbitCount.Value; i++)
                 {
                     RabbitsActive.Value.Add(true);
 

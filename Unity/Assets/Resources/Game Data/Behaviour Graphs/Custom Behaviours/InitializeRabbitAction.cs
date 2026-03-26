@@ -6,6 +6,7 @@ using Unity.Behavior;
 using Unity.Properties;
 using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
+using UnityEngine.AI;
 using Action = Unity.Behavior.Action;
 // File Created: 15/03/2026
 // Author: Samuel Hogan
@@ -23,6 +24,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver. 0.1.5: 25/03/2026: Samuel Hogan
 // + Added randomized offset for rabbits to surround player
+//
+// Ver. 0.1.6: 26/03/2026: Samuel Hogan
+// + Added NavAgent and EnemyObj to values being initialized.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]
@@ -39,19 +43,23 @@ public partial class InitializeRabbitAction : Action
     [SerializeReference] public BlackboardVariable<Vector3> PositionOffPlayer;
     [SerializeReference] public BlackboardVariable<float> PerimeterRadius;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
 
     protected override Status OnStart()
     {
         if (    isInit                  != null
             &&  rabbitGroup             != null
             &&  RabbitGroupState        != null
-            &&  AngleOffPlayer != null
+            &&  AngleOffPlayer          != null
             &&  PositionOffPlayerIndex  != null
             &&  ClockwisePerimeter      != null
             &&  TotalPerimeterAngle     != null
             &&  PositionOffPlayer       != null
             &&  PerimeterRadius         != null
-            &&  Hands                   != null)
+            &&  Hands                   != null
+            &&  NavAgent                != null
+            &&  EnemyObj                != null)
         {
             RabbitGroup group = Self.Value.gameObject.GetComponent<GroupBehaviour>().homeGroup;
 
@@ -65,7 +73,20 @@ public partial class InitializeRabbitAction : Action
 
                 isInit.Value = true;
 
-                if(Self.Value.GetComponent<GroupBehaviour>() != null )
+                NavAgent.Value = Self.Value.GetComponent<NavMeshAgent>();
+                if(Self.Value.GetComponent<NavMeshAgent>())
+                {
+
+                }
+                else
+                {
+                    int tempBP = 0;
+                    tempBP++;
+                }
+
+                    EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
+
+                if (Self.Value.GetComponent<GroupBehaviour>() != null )
                 {
                     PositionOffPlayerIndex.Value = Self.Value.GetComponent<GroupBehaviour>().myIndex;
 
