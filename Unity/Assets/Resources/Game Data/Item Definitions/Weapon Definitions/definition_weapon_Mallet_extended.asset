@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: definition_weapon_Mallet_extended
   m_EditorClassIdentifier: 
   ID: 830fb2f8c4844494989d09c190f097ba
-  entityName: 
+  entityName: hehe mallet
   icon: {fileID: 21300000, guid: 3aa83632073a796429457934b2079f19, type: 3}
   prefab: {fileID: 3948374677379589990, guid: c1bd5b6c4ebfa3a46befb01b0d046aa2, type: 3}
   defaultStats:
@@ -53,7 +53,7 @@ MonoBehaviour:
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 5
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -61,16 +61,18 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  AOETriggerInterval: 0
-  AOEDuration: 0
+  AOETriggerInterval: 0.75
+  AOEDuration: 1.5
   AOERadius: 1
-  SizeChangePerSecond: 0
+  SizeChangePerSecond: 2
   DestroyAfterSuccessfulHit: 0
   AOEPresentationData: {fileID: 0}
   AOEPresentationPrefab: {fileID: 0}
-  attackStagger: 0
-  attackStaggerDuration: 0
+  attackStagger: 2
+  attackStaggerDuration: 0.25
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  isArmed: 1
+  BonusChargedKnockback: 5
+  BonusChargedStagger: 5
+  BonusChargedDamage: 5

@@ -19,26 +19,49 @@ public class WeaponMalletDefinition : WeaponDefinition
     HonkObject honkObject;
     WeaponDefinition myDefinition;
     WeaponInstance myInstance;
-    public bool isArmed;
+    bool isAttackReady;
+    
+    public int BonusChargedKnockback;
+    public int BonusChargedStagger;
+    public int BonusChargedDamage;
+    DamageData baseDamageData;
 
-    //Yes, we do have some special stuff here
     public override bool OverrideWeaponBehavior()
     {
         return true;
     }
 
-    /* Initializes the stick sword
-     */
     public override void OverrideInit(HonkObject honkObject)
     {
+
     }
 
-    /* Update the positions of the slingshot lines
-     * -
-     */
     public override void OverrideUpdate(HonkObject honkObject)
     {
         //i dunno what to do here
+        if (isAttackReady)
+        {
+            if (PlayerObject.playerObjectInstance.HoldingFire)
+            {
+                Debug.Log("wait... we're charging this thing nasty style");
+            }
+            else
+            {
+                baseDamageData = myInstance.DamageData;
+                if (PlayerObject.playerObjectInstance.heldFireTime > 0.3f)
+                {
+                    ChargeAttack();
+                }
+                else
+                {
+                    PrimaryAttack();
+                }
+                myInstance.DamageData = baseDamageData;
+                isAttackReady = false;
+                PlayerObject.playerObjectInstance.holdFireTime = 0.0f;
+
+            }
+        }
     }
 
     //What we're doing instead of the default firing behaviour
@@ -47,26 +70,45 @@ public class WeaponMalletDefinition : WeaponDefinition
         honkObject = inHonkObject;
         myDefinition = inMyDefinition;
         myInstance = inMyWeaponInstance;
-        if (PlayerObject.playerObjectInstance.holdFireTime > 0.3f)
-        {
-            ChargeAttack();
-        }
-        else
-        {
-            PrimaryAttack();
-        }
-        PlayerObject.playerObjectInstance.holdFireTime = 0.0f;
-
+        isAttackReady = true;
     }
 
     private void ChargeAttack()
     {
         //do aoe here
         Debug.Log("woag im charged and attacking");
+        PrimaryAttack();
+        //add a short delay here so it can do the animation,
+        //aoe execution here
+        Vector3 attackPoint;
+        if (!myInstance.myHand)
+        {
+            attackPoint = myInstance.weaponHolder.honkObject.transform.position +
+                (myInstance.weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+        else
+        {
+            attackPoint = myInstance.myHand.transform.position +
+                (myInstance.myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+        if (myInstance.honkObject is WeaponObject wO)
+        {
+            wO.honkEntity = myInstance;
+            myInstance.DamageData.attackKnockback +=(int) (BonusChargedKnockback * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime,0.0f,1.0f));
+            myInstance.DamageData.attackStagger +=(int) (BonusChargedStagger * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime,0.0f,1.0f));
+            myInstance.DamageData.attackDamage +=(int) (BonusChargedDamage * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime,0.0f,1.0f));
+            wO.TriggerAoeAttack(attackPoint);
+        }
+        else
+        {
+            Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND!");
+        }
     }
 
     private void PrimaryAttack()
     {
+        //just stolen from the base on direct attack 
+
         //honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 0, true, true, 0.2f, 1, 1);
         Debug.Log("im attacking");
 

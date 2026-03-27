@@ -521,6 +521,7 @@ public class WeaponInstance : ItemInstance
         if (myDefinition.OverrideWeaponBehavior())
         {
             myDefinition.Fire(honkObject, myDefinition, this);
+            return;
         }
 
         Collider[] hitObject = null;
