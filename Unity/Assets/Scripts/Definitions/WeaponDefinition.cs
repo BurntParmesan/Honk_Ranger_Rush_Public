@@ -77,6 +77,7 @@ public class WeaponDefinition : ItemDefinition
     public Vector3 weaponRange;                                 //Scalar for the range of the weapon
     public float weaponEquipTime = 1.0f;                        //The amount of time it takes to switch to this weapon
     public float weaponCooldownTime = 0.5f;                     //The amount of time between attacks
+    public float weaponChargeAmount = 0.0f;                     //The amount the weapon has been charged
 
     public Vector3 weaponEquippedPosition;                      //The offset position for when the weapon spawns
     public Vector3 weaponEquippedRotation;                      //The offset rotation for when the weapon spawns
@@ -115,7 +116,9 @@ public class WeaponDefinition : ItemDefinition
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
 
-
+    //Runtime calculation
+    public DamageData damageDataModifiers;
+    public DamageData baseDamageData;
     
     //Returns false by default. If it returns true, the derivative Fire function will be used. 
     public virtual bool OverrideWeaponBehavior()
