@@ -150,7 +150,7 @@ public class EnemyObject : HonkObject
                     break;
                 }
             }
-            outline.SetFloat("Outline Thickness", 5.0f);
+            outline.SetFloat("_Outline_Thickness", outlineWidth);
         }
         catch
         {
