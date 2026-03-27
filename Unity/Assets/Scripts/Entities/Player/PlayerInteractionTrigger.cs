@@ -28,6 +28,10 @@
 //
 // Ver 0.07: 23/03/2026: Felix Turgeon
 // + Updated to keep track of all items in radius, and keep closest as active
+//
+// Ver 0.08: 27/03/2026: Thomas Rozon
+// + Added check to ignore items with the Enemy tag
+
 using PrimordialInterfaces;
 using System.Collections;
 using System.Collections.Generic;
@@ -59,10 +63,12 @@ public class PlayerInteractionTrigger : MonoBehaviour
     {
         if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            AllObjectsInRadius.Add(other.gameObject);
-            UpdateActiveObject();
+            if (!other.CompareTag("Enemy"))
+            {
+                AllObjectsInRadius.Add(other.gameObject);
+                UpdateActiveObject();
+            }
         }
-
     }
 
     //If the object is no longer within the trigger, set the active object to null
@@ -71,8 +77,11 @@ public class PlayerInteractionTrigger : MonoBehaviour
 
         if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            AllObjectsInRadius.Remove(other.gameObject);
-            UpdateActiveObject();
+            if (!other.CompareTag("Enemy"))
+            {
+                AllObjectsInRadius.Remove(other.gameObject);
+                UpdateActiveObject();
+            }
         }
     }
 
