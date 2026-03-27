@@ -59,10 +59,12 @@ public class PlayerInteractionTrigger : MonoBehaviour
     {
         if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            AllObjectsInRadius.Add(other.gameObject);
-            UpdateActiveObject();
+            if (!other.CompareTag("Enemy"))
+            {
+                AllObjectsInRadius.Add(other.gameObject);
+                UpdateActiveObject();
+            }
         }
-
     }
 
     //If the object is no longer within the trigger, set the active object to null
@@ -71,8 +73,11 @@ public class PlayerInteractionTrigger : MonoBehaviour
 
         if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            AllObjectsInRadius.Remove(other.gameObject);
-            UpdateActiveObject();
+            if (!other.CompareTag("Enemy"))
+            {
+                AllObjectsInRadius.Remove(other.gameObject);
+                UpdateActiveObject();
+            }
         }
     }
 
