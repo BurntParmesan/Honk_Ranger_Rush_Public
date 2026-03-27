@@ -28,10 +28,17 @@ public partial class CheckLineOfSightCondition : Condition
 
         foreach (RaycastHit hitInfo in hitInfos)
         {
-            if (!hitInfo.collider.CompareTag("Player") && !hitInfo.collider.CompareTag("Weapon") && !hitInfo.collider.CompareTag("Enemy"))
-            {
-                sightIsClear = false;
-            }
+
+            if (
+                !hitInfo.collider.CompareTag("Player") 
+                && !hitInfo.collider.CompareTag("Weapon") 
+                    && !hitInfo.collider.CompareTag("Enemy") 
+                        && !hitInfo.collider.isTrigger
+)
+                        {
+                            sightIsClear = false;
+                        }
+
         }
 
         return sightIsClear;

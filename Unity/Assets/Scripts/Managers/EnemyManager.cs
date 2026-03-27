@@ -96,6 +96,7 @@ struct EnemyVariantData
 struct DebugEnemyData
 {
     [SerializeField] public bool isActive;
+    [SerializeField] public ENodeType nodeType;
     [SerializeField] public int index;
     [SerializeField] public List<EnemyData> enemyDatas;
 }
@@ -113,7 +114,7 @@ public class EnemyManager : MonoBehaviour
     List<EnemySpawningTemplates> templates;
 
     [SerializeField]
-    DebugEnemyData debugEnemyData;
+    List<DebugEnemyData> debugEnemyData;
 
     private Level level = null;
 
@@ -139,13 +140,16 @@ public class EnemyManager : MonoBehaviour
     {
         List<EnemyData> temp = new List<EnemyData>();
 
-        if(nodeType == ENodeType.NormalCombat)
+        foreach(DebugEnemyData data in debugEnemyData)
         {
-            if (debugEnemyData.isActive)
+            if (nodeType == data.nodeType)
             {
-                return debugEnemyData.enemyDatas[debugEnemyData.index];
+                if (data.isActive)
+                {
+                    return data.enemyDatas[data.index];
+                }
             }
-        }
+        }        
 
         foreach (var template in templates)
         {

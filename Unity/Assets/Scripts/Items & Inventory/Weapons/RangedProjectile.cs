@@ -50,7 +50,7 @@ public class RangedProjectile : MonoBehaviour
     [Header("Projectile Configuration")]
     public float projectileLifespan;
     public float gravityAmount = -9.8f;
-    public GameObject hitParticle;
+    public GameObject? hitParticle;
 
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 

@@ -12,42 +12,53 @@ using UnityEngine.Splines;
 public partial class ScurryAwayAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-    Vector3 boundaryPosition;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
+    Vector3 boundaryPosition;
+    SplineAnimate splineAnimate;
     protected override Status OnStart()
     {
-        Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
-        Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
-        Vector3 closestBoundary = Vector3.positiveInfinity;
-        NavMeshHit hit;
-        Self.Value.GetComponent<NavMeshAgent>().FindClosestEdge(out hit);
-        Self.Value.GetComponent<NavMeshAgent>().SetDestination(hit.position);
+        splineAnimate = Self.Value.GetComponent<EnemyObject>().cleansedVariant.GetComponentInChildren<SplineAnimate>();
+        if (splineAnimate != null)//not the cleanest solution but it works TODO find a better way in the future
+        {
+            NavAgent.Value.enabled = false;
+            splineAnimate.Play();
+            return Status.Running;
+        }
+        if (NavAgent.Value.enabled == false)
+        {
+            NavAgent.Value.enabled = true;
+        }
 
-        //foreach (Collider hitInfo in hitInfos)
-        //{
-        //    if (hitInfo.CompareTag("Boundary"))
-        //    {
-        //        if(Vector3.Distance(Self.Value.transform.position, hitInfo.transform.position) < Vector3.Distance(Self.Value.transform.position, closestBoundary))
-        //        {
-        //            closestBoundary = hitInfo.transform.position;
-        //        }
-        //    }
-        //}
-
-        //boundaryPosition = closestBoundary;
-
-        //if (Self.Value.GetComponent<NavMeshAgent>().isOnNavMesh)
-        //{
-        //    Self.Value.GetComponent<NavMeshAgent>().SetDestination(closestBoundary);
-        //}
+        if (NavAgent.Value.isOnNavMesh)
+        {
+            Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
+            Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
+            Vector3 closestBoundary = Vector3.positiveInfinity;
+            NavMeshHit hit;
+            NavAgent.Value.FindClosestEdge(out hit);
+        
+            NavAgent.Value.SetDestination(hit.position);
+        }
 
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
+        if (NavAgent.Value.enabled == false && splineAnimate != null)
+        {
+            if (splineAnimate.IsPlaying)
+            {
+                return Status.Running;
+            }
+            else
+            {
+                return Status.Success;
+            }
+        }
         //if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
-        if(Vector3.Distance(Self.Value.GetComponent<NavMeshAgent>().destination, Self.Value.transform.position) > 2.0f)
+        if(Vector3.Distance(NavAgent.Value.destination, Self.Value.transform.position) > 2.0f)
         {
             return Status.Running;
         }
@@ -55,4 +66,3 @@ public partial class ScurryAwayAction : Action
         return Status.Success;
     }
 }
-

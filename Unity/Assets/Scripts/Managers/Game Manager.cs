@@ -364,6 +364,7 @@ public class GameManager : MonoBehaviour, ISavable
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+                sceneLoaded = true;
                 break;
             case (HonkScene.EHonkScene.Tutorial):
                 SetGameState(EGameState.MainMenu);
@@ -815,6 +816,7 @@ public class GameManager : MonoBehaviour, ISavable
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", true);
         SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList", availableBiomeList);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "Biome", currentBiome);
         //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
