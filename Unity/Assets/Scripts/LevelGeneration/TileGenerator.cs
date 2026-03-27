@@ -1783,7 +1783,7 @@ public class TileGenerator : MonoBehaviour
             ); 
         }
     }
-    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool randomRotation = true,bool distanceCheck = true, int maxAttempts = 25)
+    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool randomRotation = true,bool distanceCheck = true, int maxAttempts = 125)
     { 
         bool positionIsValid = false;
         for (int i = 0; i < numbToSpawn; i++)
@@ -1820,6 +1820,8 @@ public class TileGenerator : MonoBehaviour
             {
                 positionIsValid = false;
             }
+            if(positionIsValid)
+                positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);//force it not to spawn on the boundary
             if (positionIsValid)
             {
                 GameObject parent;
