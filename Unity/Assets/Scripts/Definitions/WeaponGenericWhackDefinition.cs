@@ -62,8 +62,7 @@ public class WeaponGenericWhackDefinition : WeaponDefinition
         myDefinition = inMyDefinition;
         myInstance = inMyWeaponInstance;
 
-        isArmed = true;
-
-        inMyWeaponInstance.OnDirectAttack(true);
+        if (inMyWeaponInstance.OnDirectAttack(true))
+            isArmed = true;
     }
 }

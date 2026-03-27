@@ -518,12 +518,12 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    public void OnDirectAttack(bool useOverideBypass = false)
+    public bool OnDirectAttack(bool useOverideBypass = false)
     {
         if (!useOverideBypass && myDefinition.OverrideWeaponBehavior())
         {
             myDefinition.Fire(honkObject, myDefinition, this);
-            return;
+            return false;
         }
 
         Collider[] hitObject = null;
@@ -561,7 +561,9 @@ public class WeaponInstance : ItemInstance
         }
 
         if (hitObject == null)
-            return;
+            return false;
+
+        bool didHit = false;
 
         //Calculate damage
         DamageData calculatedDamageData = DamageData;
@@ -589,13 +591,17 @@ public class WeaponInstance : ItemInstance
                 if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                 {
                     honkObject.honkEntity.ReceiveAttack(calculatedDamageData);
+                    didHit = true;
                 }
                 else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                 {
                     damageObject.ReceiveAttack(calculatedDamageData);
+                    didHit = true;
                 }
             }
         }
+
+        return didHit;
     }
 
     public EWeaponState GetState()
