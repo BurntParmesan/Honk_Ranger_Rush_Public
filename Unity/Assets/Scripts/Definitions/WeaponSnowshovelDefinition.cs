@@ -7,10 +7,13 @@
 
 using AudioEnums;
 using PrimordialInterfaces;
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 using static PlayerObject;
+using static UnityEditor.Experimental.GraphView.GraphView;
 
 [CreateAssetMenu(fileName = "WeaponSnowshovelDefinition", menuName = "Game Data/Item Definitions/WeaponSnowshovel")]
 public class WeaponSnowshovelDefinition : WeaponDefinition
@@ -32,6 +35,7 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
     float ChargeAoeCooldownDuration = .25f;
     Coroutine chargeCoroutine;
     bool isCharging = false;
+    public AnimatorOverrideController ChargeAttackOverride;
     public override bool OverrideWeaponBehavior()
     {
         return true;
@@ -102,51 +106,54 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
 
     IEnumerator ChargeAttackCoroutine()
     {
-        isCharging = true;
-        ChargeAoeCooldownDuration = 0.0f;
-        while ((ChargeDuration -= Time.deltaTime) > 0.0f)
-        {
-            if((ChargeAoeCooldownDuration -= Time.deltaTime) < 0.0f) {
-                ChargeAoeCooldownDuration = MaxChargeAoeCooldownDuration;
-                Vector3 attackPoint;
-                if (!myInstance.myHand)
-                {
-                    attackPoint = myInstance.weaponHolder.honkObject.transform.position +
-                        (myInstance.weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
-                }
-                else
-                {
-                    attackPoint = myInstance.myHand.transform.position +
-                        (myInstance.myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
-                }
-                if (myInstance.honkObject is WeaponObject wO)
-                {
-                    wO.honkEntity = myInstance;
-                    myInstance.DamageData.attackKnockback += (int)(BonusChargedKnockback * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
-                    myInstance.DamageData.attackStagger += (int)(BonusChargedStagger * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
-                    myInstance.DamageData.attackDamage += (int)(BonusChargedDamage * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
-                    wO.TriggerAoeAttack(attackPoint);
-                }
-                else
-                {
-                    Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND!");
-                }
-            }
-            yield return null;
-        }
         if (myInstance.weaponHolder.honkObject is PlayerObject pO)
         {
-            pO.StopDash();
-        }
-            isCharging = false;
+            isCharging = true;
+            ChargeAoeCooldownDuration = 0.0f;
+            while ((ChargeDuration -= Time.deltaTime) > 0.0f)
+            {
+                pO.moveVector = ChargeDirection;
 
+                if ((ChargeAoeCooldownDuration -= Time.deltaTime) < 0.0f)
+                {
+                    ChargeAoeCooldownDuration = MaxChargeAoeCooldownDuration;
+                    Vector3 attackPoint;
+                    if (!myInstance.myHand)
+                    {
+                        attackPoint = myInstance.weaponHolder.honkObject.transform.position +
+                            (myInstance.weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+                    }
+                    else
+                    {
+                        attackPoint = myInstance.myHand.transform.position +
+                            (myInstance.myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+                    }
+                    if (myInstance.honkObject is WeaponObject wO)
+                    {
+                        wO.honkEntity = myInstance;
+                        myInstance.DamageData.attackKnockback += (int)(BonusChargedKnockback * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
+                        myInstance.DamageData.attackStagger += (int)(BonusChargedStagger * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
+                        myInstance.DamageData.attackDamage += (int)(BonusChargedDamage * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f));
+                        wO.TriggerAoeAttack(attackPoint);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND!");
+                    }
+                }
+                yield return null;
+            }
+            pO.StopDash();
+            pO.moveVector = Vector2.zero;
+
+            isCharging = false;
+        }
     }
 
     private void PrimaryAttack()
     {
         //just stolen from the base on direct attack 
 
-        //honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 0, true, true, 0.2f, 1, 1);
         Debug.Log("im attacking");
 
         Collider[] hitObject = null;

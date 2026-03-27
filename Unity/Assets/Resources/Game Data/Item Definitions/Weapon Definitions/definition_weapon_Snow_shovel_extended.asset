@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e4996c56cee24b06870dad3ac2023c4, type: 3}
-  m_Name: definition_weapon_Snow_shovel
+  m_Name: definition_weapon_Snow_shovel_extended
   m_EditorClassIdentifier: 
   ID: d766c6f09f4c4e243bb3917f2e0bea38
   entityName: shovel
@@ -40,16 +40,16 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 0}
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
   itemDescription: Nada!
   isStackable: 0
   weaponType: 2
   weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
-  weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 0, y: 0, z: 0}
+  weaponEquippedPosition: {x: 0, y: 0, z: 1}
+  weaponEquippedRotation: {x: -90, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
@@ -78,3 +78,4 @@ MonoBehaviour:
   BonusChargedDamage: 0
   MaxChargeDuration: 0.5
   MaxChargeAoeCooldownDuration: 0.25
+  ChargeAttackOverride: {fileID: 22100000, guid: ae9b8475972ebf148bcbb8d22065ef10, type: 2}

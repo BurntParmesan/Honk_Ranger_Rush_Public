@@ -458,7 +458,7 @@ public class PlayerObject : HonkObject
     private float movementSpeed = 5.0f;
     private float rotationSpeed = 5.0f;
 
-    [SerializeField] private Vector3 moveVector;
+    [SerializeField] public Vector3 moveVector;
     [SerializeField] public Vector3 playerVelocity;
     private float centerHeight;
 
