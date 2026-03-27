@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 781c4592cd81b47338011a82f24bdd05, type: 3}
   m_Name: definition_weapon_Coffee_extended
   m_EditorClassIdentifier: 
-  ID: ff778d04d0b814324a243459f10e8d8b
+  ID: 1
   entityName: Coffee
   icon: {fileID: 21300000, guid: c01672e77e56af449937290e7346dd71, type: 3}
   prefab: {fileID: 3231615151054793827, guid: adcb95fd66dbf47469bc3fad9e07c345, type: 3}
@@ -40,10 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: "*Duke Nukem walks in*: \"I'm here to drink coffee and kick goose
-    ass\u2014and I'm all outta coffee\""
-  isStackable: 1
   AnimatorOverride: {fileID: 0}
+  itemDescription: Hot coffee
+  isStackable: 1
   weaponType: 3
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
@@ -51,7 +50,7 @@ MonoBehaviour:
   weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 1.5, y: 1.5, z: 1.5}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
@@ -80,4 +79,4 @@ MonoBehaviour:
   maxChargeTime: 2
   chargeCutoff: 0.3
   weaponSprayPercentage: 0.075
-  maxUses: -1
+  maxUses: 1
