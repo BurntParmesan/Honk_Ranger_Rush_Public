@@ -288,6 +288,8 @@ public class WeaponInstance : ItemInstance
             return;
         }
 
+        myDefinition.weaponChargeAmount = Mathf.Clamp(myDefinition.weaponChargeAmount, 0f,100f);
+
         if (usesWeaponDefinitionOverrides)
         {
             myDefinition.OverrideUpdate(honkObject);
@@ -516,8 +518,14 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    void OnDirectAttack()
+    public bool OnDirectAttack(bool useOverideBypass = false)
     {
+        if (!useOverideBypass && myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject, myDefinition, this);
+            return false;
+        }
+
         Collider[] hitObject = null;
 
         Vector3 attackPoint;
@@ -553,7 +561,16 @@ public class WeaponInstance : ItemInstance
         }
 
         if (hitObject == null)
-            return;
+            return false;
+
+        bool didHit = false;
+
+        //Calculate damage
+        DamageData calculatedDamageData = DamageData;
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            calculatedDamageData += myDefinition.damageDataModifiers;
+        }
 
         //Returns all colliders in range, we filter for hit entities and send damage data
         foreach (Collider hit in hitObject)
@@ -573,14 +590,18 @@ public class WeaponInstance : ItemInstance
 
                 if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                 {
-                    honkObject.honkEntity.ReceiveAttack(DamageData);
+                    honkObject.honkEntity.ReceiveAttack(calculatedDamageData);
+                    didHit = true;
                 }
                 else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                 {
-                    damageObject.ReceiveAttack(DamageData);
+                    damageObject.ReceiveAttack(calculatedDamageData);
+                    didHit = true;
                 }
             }
         }
+
+        return didHit;
     }
 
     public EWeaponState GetState()
