@@ -1150,6 +1150,7 @@ namespace AudioEnums
         EquipItem,
         MoveItem,
         PickupItem,
+        SwapItem,
 
         UIEquip,
         UIMove,
@@ -1158,6 +1159,7 @@ namespace AudioEnums
         UIPageflip,
         UIOpen,
         UIClose,
+        UISelect,
 
         MUS_Test
     }

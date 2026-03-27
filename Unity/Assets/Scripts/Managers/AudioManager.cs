@@ -41,6 +41,11 @@ using UnityEngine;
 // + Made three AudioSource components required under RequireComponent
 // + Added inspector headers
 
+
+// Ver 0.1.1: 03/27/2026: Michael Vogl
+// + Audio lookup now takes from the correct list
+// + Audio lookup picks a random sound effect if the lambda returns multiple
+
 [RequireComponent(typeof(AudioSource), typeof(AudioSource), typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
@@ -202,7 +207,23 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySoundEffect(AudioLookupData audioLookupData, bool fadeIn = false)
     {
-        HonkSound audio = LookupAudio(audioLookupData, sfxList);
+        HonkSound audio;
+        switch (audioLookupData.audioCategory)
+        {
+            case EAudioCategory.SFX:
+                audio = LookupAudio(audioLookupData, sfxList);
+                break;
+            case EAudioCategory.UI:
+                audio = LookupAudio(audioLookupData, uiList);
+                break;
+            case EAudioCategory.Music:
+                audio = LookupAudio(audioLookupData, musicList);
+                break;
+            default:
+                Debug.LogWarning("Y'all are impossible.\nNo audio category");
+                audio = null;
+                break;
+        }
 
         if (!audio)
         {
@@ -265,7 +286,13 @@ public class AudioManager : MonoBehaviour
         if (!actionSoundList.Any())
             return null;
 
-        sound = actionSoundList.First();
+        int index = Random.Range(0, actionSoundList.Count());
+
+        //Should pick a random sound effect from the list of enumerables
+        sound = actionSoundList.ElementAt(index);
+        
+        //Picks the first sound effect from the list of enumerables
+        //sound = actionSoundList.First();
 
         return sound;
     }
