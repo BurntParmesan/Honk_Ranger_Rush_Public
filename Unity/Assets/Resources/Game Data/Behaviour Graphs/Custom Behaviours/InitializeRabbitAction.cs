@@ -30,6 +30,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver. 0.1.7: 27/03/2026: Samuel Hogan
 // + Added MeleeAttackDefinition and MeleeAttackRange to values that are initialized.
+//
+// Ver. 0.1.8: 27/03/2026: Samuel Hogan
+// + Added option to set angle between each rabbit in place of the total angle between all
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]
@@ -50,6 +53,8 @@ public partial class InitializeRabbitAction : Action
     [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
     [SerializeReference] public BlackboardVariable<WeaponDefinition> MeleeAttackDefinition;
     [SerializeReference] public BlackboardVariable<float> MeleeAttackRange;
+    [SerializeReference] public BlackboardVariable<bool> DoAngleBetweenRabbits;
+    [SerializeReference] public BlackboardVariable<float> AngleBetweenRabbitsDEG;
 
     protected override Status OnStart()
     {
@@ -66,7 +71,9 @@ public partial class InitializeRabbitAction : Action
             &&  NavAgent                != null
             &&  EnemyObj                != null
             &&  MeleeAttackDefinition   != null
-            &&  MeleeAttackRange        != null)
+            &&  MeleeAttackRange        != null
+            &&  DoAngleBetweenRabbits   != null
+            &&  AngleBetweenRabbitsDEG  != null)
         {
             RabbitGroup group = Self.Value.gameObject.GetComponent<GroupBehaviour>().homeGroup;
 
@@ -95,7 +102,14 @@ public partial class InitializeRabbitAction : Action
                     float angleStep = 0;
                     if(group.rabbits.Count != 1)
                     {
-                        angleStep = TotalPerimeterAngle.Value / (group.rabbits.Count - 1);
+                        if(DoAngleBetweenRabbits.Value == false)
+                        {
+                            angleStep = TotalPerimeterAngle.Value / (group.rabbits.Count - 1);
+                        }
+                        else
+                        {
+                            angleStep = AngleBetweenRabbitsDEG.Value;
+                        }
                     }
 
                     float AngleOffPlayerDEG = angleStep * PositionOffPlayerIndex.Value + group.baseOffsetAngleDEG;
