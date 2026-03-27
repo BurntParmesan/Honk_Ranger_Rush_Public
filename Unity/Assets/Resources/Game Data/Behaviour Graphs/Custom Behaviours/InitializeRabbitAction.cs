@@ -27,6 +27,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver. 0.1.6: 26/03/2026: Samuel Hogan
 // + Added NavAgent and EnemyObj to values being initialized.
+//
+// Ver. 0.1.7: 27/03/2026: Samuel Hogan
+// + Added MeleeAttackDefinition and MeleeAttackRange to values that are initialized.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "InitializeRabbit", story: "Initializes the [Self] Rabbit.", category: "Action", id: "c242df7a5618a84774b731f39935e7b5")]
@@ -45,6 +48,8 @@ public partial class InitializeRabbitAction : Action
     [SerializeReference] public BlackboardVariable<List<GameObject>> Hands;
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
+    [SerializeReference] public BlackboardVariable<WeaponDefinition> MeleeAttackDefinition;
+    [SerializeReference] public BlackboardVariable<float> MeleeAttackRange;
 
     protected override Status OnStart()
     {
@@ -59,7 +64,9 @@ public partial class InitializeRabbitAction : Action
             &&  PerimeterRadius         != null
             &&  Hands                   != null
             &&  NavAgent                != null
-            &&  EnemyObj                != null)
+            &&  EnemyObj                != null
+            &&  MeleeAttackDefinition   != null
+            &&  MeleeAttackRange        != null)
         {
             RabbitGroup group = Self.Value.gameObject.GetComponent<GroupBehaviour>().homeGroup;
 
@@ -74,17 +81,10 @@ public partial class InitializeRabbitAction : Action
                 isInit.Value = true;
 
                 NavAgent.Value = Self.Value.GetComponent<NavMeshAgent>();
-                if(Self.Value.GetComponent<NavMeshAgent>())
-                {
 
-                }
-                else
-                {
-                    int tempBP = 0;
-                    tempBP++;
-                }
+                EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
 
-                    EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
+                MeleeAttackRange.Value = MeleeAttackDefinition.Value.weaponRange.z;
 
                 if (Self.Value.GetComponent<GroupBehaviour>() != null )
                 {

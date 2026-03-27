@@ -7,6 +7,9 @@ using static UnityEngine.Rendering.DebugUI;
 // File Created: 17/03/2026
 // Author: Samuel Hogan
 // Increases or decreases the AggroMeter of the group by the given ammount
+//
+// Ver. 0.1.1: 27/03/2026: Samuel Hogan
+// + Set value that is added to difference to 5 from 3 to match with other aggression changers.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "ChangeGroupAggression", story: "Increases [AggroMeter] on [self] [RabbitGroup] by [amount] .", category: "Action/Combat", id: "04ff1df116253acb5c6dc41981cb839e")]
@@ -39,7 +42,7 @@ public partial class ChangeGroupAggressionAction : Action
             difference /= AggroDistance.Value;
             difference *= Amount.Value * Time.fixedDeltaTime;
 
-            difference = (Mathf.Pow(difference, 3) + 3) / ((float)AggroScalar / 100.0f);
+            difference = (Mathf.Pow(difference, 3) + 5) / ((float)AggroScalar / 100.0f);
 
             AggroMeter.Value += (int)difference;
             AggroMeter.Value = Mathf.Clamp(AggroMeter.Value, 0, 1000);
