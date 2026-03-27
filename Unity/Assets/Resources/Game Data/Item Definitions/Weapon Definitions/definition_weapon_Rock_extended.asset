@@ -9,10 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 781c4592cd81b47338011a82f24bdd05, type: 3}
+  m_Script: {fileID: 11500000, guid: 7606626796b164040aec38f3fb1b0e9f, type: 3}
   m_Name: definition_weapon_Rock_extended
   m_EditorClassIdentifier: 
-  ID: ff778d04d0b814324a243459f10e8d8b
+  ID: ac6544e4bd7624698a6879bca3212836
   entityName: Rock
   icon: {fileID: 21300000, guid: f2468e938f505974180635780090fbcc, type: 3}
   prefab: {fileID: 8534282102874343504, guid: b535115577ba5b14bb26561ef425dc46, type: 3}
@@ -40,9 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: "Rocky Balboa\u2014The Italian Stallion"
-  isStackable: 1
   AnimatorOverride: {fileID: 0}
+  itemDescription: Who left this here? You could hurt someone with one of these!
+  isStackable: 0
   weaponType: 3
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
@@ -50,15 +50,15 @@ MonoBehaviour:
   weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 3, y: 3, z: 3}
-  attackDamage: 5
+  weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackDamage: 20
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 8
   attackChargeTime: 0
   attackStaminaCost: 5
-  projectilePrefab: {fileID: 6788907271915863275, guid: 8269dfc4a26d8434a8e4ccc80d216726, type: 3}
-  projectileFireParticle: {fileID: 4522458633038957180, guid: 11e65570386c9f5489576c25693a5feb, type: 3}
+  projectilePrefab: {fileID: 2799341103851773627, guid: 041e6cd3e722b4e04859382e1d6985ba, type: 3}
+  projectileFireParticle: {fileID: 1124067828952847599, guid: 2590dc383bb0a4539a6b4d2b5c14e80d, type: 3}
   projectileSpeed: 25
   projectileFiringAngle: 0.3
   projectileFiringRange: 30
@@ -75,7 +75,17 @@ MonoBehaviour:
   canBeBlocked: 1
   interuptsAnimations: 0
   isArmed: 0
-  chargePowerScalar: 1
-  maxChargeTime: 2
-  chargeCutoff: 0.3
+  chargePowerScalar: 0.9
+  maxChargeTime: 1
+  chargeCutoff: 0.05
   weaponSprayPercentage: 0.075
+  maxUses: -10
+  ForestVariants:
+  - {fileID: 4366018924286455803, guid: 041e6cd3e722b4e04859382e1d6985ba, type: 3}
+  - {fileID: 1043359935767842134, guid: 94eb9a033d46f43baab163e2b724a23c, type: 3}
+  TundraVariants:
+  - {fileID: 9038945949616162572, guid: 9088bbbd690a54a6e891bcacc740af96, type: 3}
+  - {fileID: 5533855019473855099, guid: 5eb6b8c03e7914cf183d5b452c78b1db, type: 3}
+  NormalVariants:
+  - {fileID: 6237586377571218321, guid: d5fb992080c4341fea194fe1d921bf37, type: 3}
+  - {fileID: 8925383649055561843, guid: a7628d6c8c4b84a43b00534e4ccc9f16, type: 3}

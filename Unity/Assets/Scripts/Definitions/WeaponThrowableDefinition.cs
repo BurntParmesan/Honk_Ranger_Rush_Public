@@ -5,6 +5,12 @@
 // Ver 0.0.1: 03/09/2025: 
 // +duplicated framework of the stick sword
 
+// Ver 0.0.2: 03/25/2025: 
+// +Expanded implementation with correct charge levels and scalars for max charge time, charge power scalar and charge cutoff
+
+// Ver 0.0.2: 03/25/2025: 
+// +Added 
+
 using AudioEnums;
 using UnityEngine;
 using System.Collections;
@@ -20,6 +26,7 @@ public class WeaponThrowableDefinition : WeaponDefinition
     public float maxChargeTime = 2.0f;
     public float chargeCutoff = 0.3f;
     public float weaponSprayPercentage = 0.025f;        //Adds inaccuracy
+    private int usesLeft;
     public int maxUses = 1;                             //Maximum amount of times you can use this weapon before it drops
 
     //Yes, we do have some special stuff here
@@ -32,6 +39,7 @@ public class WeaponThrowableDefinition : WeaponDefinition
      */
     public override void OverrideInit(HonkObject honkObject)
     {
+        usesLeft = maxUses;
     }
 
     /* Update the positions of the slingshot lines
@@ -60,12 +68,13 @@ public class WeaponThrowableDefinition : WeaponDefinition
             weaponChargeAmount = 0;
             myInstance.DamageData = baseDamageData;
 
-            maxUses--;
-            if (maxUses <= 0)
+            usesLeft--;
+            if (usesLeft <= 0)
             {
                 //drop the object
                 (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.UnequipItem((myInstance.weaponHolder.honkObject as PlayerObject).playerHand);
                 (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.RemoveItem(true);
+                (myInstance.weaponHolder as PlayerInstance).honkObject.playerUI?.BuildAbilitySlots();
 
                 Destroy(myInstance.honkObject.gameObject);
             }
@@ -104,7 +113,5 @@ public class WeaponThrowableDefinition : WeaponDefinition
         if (myDefinition.projectileFireParticle)
             GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
-
-        //myWeaponInstance.weaponHolder.
     }
 }

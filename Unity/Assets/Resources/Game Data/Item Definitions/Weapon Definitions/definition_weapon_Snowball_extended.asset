@@ -40,9 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: "You killed Frosty\u2014now, fling his GUTS at your enemies!"
-  isStackable: 0
   AnimatorOverride: {fileID: 0}
+  itemDescription: 
+  isStackable: 0
   weaponType: 3
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
@@ -76,7 +76,7 @@ MonoBehaviour:
   interuptsAnimations: 0
   isArmed: 0
   chargePowerScalar: 1
-  maxChargeTime: 2
-  chargeCutoff: 0.3
+  maxChargeTime: 1
+  chargeCutoff: 0.1
   weaponSprayPercentage: 0.075
-  maxUses: -1
+  maxUses: -6

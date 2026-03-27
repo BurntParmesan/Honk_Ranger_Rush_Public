@@ -3,7 +3,10 @@
 // A generic class for whacking things with
 
 // Ver 0.0.1: 03/25/2026: 
-// +
+// +Initial implementation
+
+// Ver 0.0.1: 03/27/2026: 
+// +Added usesLeft so that the definition will reset when the weapon is dropped. It seems that everything which shares the definition at runtime gets dropped automatically since the definitions are shared and reset when execution ends
 
 using AudioEnums;
 using UnityEngine;
@@ -17,6 +20,7 @@ public class WeaponGenericWhackDefinition : WeaponDefinition
     WeaponDefinition myDefinition;
     WeaponInstance myInstance;
     public bool isArmed = false;
+    private int usesLeft;
     public int maxUses = 4;                             //Maximum amount of times you can use this weapon before it drops
 
     //Yes, we do have some special stuff here
@@ -29,6 +33,7 @@ public class WeaponGenericWhackDefinition : WeaponDefinition
      */
     public override void OverrideInit(HonkObject honkObject)
     {
+        usesLeft = maxUses;
     }
 
     /* Update the positions of the slingshot lines */
@@ -36,12 +41,13 @@ public class WeaponGenericWhackDefinition : WeaponDefinition
     {
         if (!isArmed) return;
 
-        maxUses--;
-        if (maxUses <= 0)
+        usesLeft--;
+        if (usesLeft <= 0)
         {
             //drop the object
             (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.UnequipItem((myInstance.weaponHolder.honkObject as PlayerObject).playerHand);
             (myInstance.weaponHolder as PlayerInstance).playerInventory.slotA.RemoveItem(true);
+            (myInstance.weaponHolder as PlayerInstance).honkObject.playerUI?.BuildAbilitySlots();
 
             Destroy(myInstance.honkObject.gameObject);
         }
