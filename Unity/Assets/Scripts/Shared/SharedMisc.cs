@@ -1155,6 +1155,9 @@ namespace AudioEnums
         UIMove,
         UIPickup,
         UIClick,
+        UIPageflip,
+        UIOpen,
+        UIClose,
 
         MUS_Test
     }

@@ -1,4 +1,5 @@
- using InstanceTools;
+using AudioEnums;
+using InstanceTools;
 using ItemsGeneric;
 using StatList;
 using System;
@@ -504,7 +505,7 @@ public class GameUIController : MonoBehaviour
                     HideTasksPage();
                 }
             }
-
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
             CheckIfShouldBePaused();
         }
     }
@@ -531,6 +532,7 @@ public class GameUIController : MonoBehaviour
                 HideTasksPage();
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -560,6 +562,7 @@ public class GameUIController : MonoBehaviour
 
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -594,6 +597,7 @@ public class GameUIController : MonoBehaviour
                 }
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -631,6 +635,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
     void OnTaskTwoClicked()
