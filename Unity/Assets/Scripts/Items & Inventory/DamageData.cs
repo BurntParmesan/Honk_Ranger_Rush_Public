@@ -115,6 +115,26 @@ public struct DamageData
     {
         return !c1.Equals(c2);
     }
+
+    public static DamageData operator +(DamageData c1, DamageData c2)
+    {
+        DamageData output = new DamageData();
+        output.attackDamage                                            = c1.attackDamage + c2.attackDamage;
+        output.attackIntervalLength                                    = c1.attackIntervalLength + c2.attackIntervalLength;
+        output.attackDuration                                          = c1.attackDuration + c2.attackDuration;
+        output.attackIntervalTimer                                     = c1.attackIntervalTimer + c2.attackIntervalTimer;
+        output.attackDurationTimer                                     = c1.attackDuration + c2.attackDuration;
+        output.attackKnockback                                         = c1.attackKnockback + c2.attackKnockback;
+        output.attackStagger                                           = c1.attackStagger + c2.attackStagger;
+        output.canBeParried                                            = c1.canBeParried;
+        output.canBeBlocked                                            = c1.canBeBlocked;
+        output.StaggerDuration                                         = c1.StaggerDuration + c2.StaggerDuration;
+        output.attackID                                                = c1.attackID;
+        output.attackOrigin                                            = c1.attackOrigin;
+        output.isBeforeFirstTick                                       = c1.isBeforeFirstTick;
+        output.isFirstTick                                             = c1.isFirstTick;
+        return output;
+    }
 }
 
 public struct DebuffData
