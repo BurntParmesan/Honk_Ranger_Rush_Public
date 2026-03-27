@@ -50,7 +50,7 @@ public class RangedProjectile : MonoBehaviour
     [Header("Projectile Configuration")]
     public float projectileLifespan;
     public float gravityAmount = -9.8f;
-    public GameObject hitParticle;
+    public GameObject? hitParticle;
 
     //NOT IMPLEMENTED -> public GameObject destroyParticlePrefab;
 
@@ -116,6 +116,12 @@ public class RangedProjectile : MonoBehaviour
      * -Any cleanup and/or particle effect triggers (for explosions, etc) go here   */
     public void DestroyProjectile()
     {
+        particleTrailFollower[] trailFollowers = gameObject.GetComponentsInChildren<particleTrailFollower>();
+        foreach (particleTrailFollower trail in trailFollowers)
+        {
+            trail.Detatch();
+        }
+
         Destroy(this.gameObject);
     }
 

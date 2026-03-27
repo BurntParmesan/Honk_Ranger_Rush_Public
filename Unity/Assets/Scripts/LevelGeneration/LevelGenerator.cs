@@ -1,9 +1,13 @@
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Splines;
+using UnityEngine.UIElements;
+using static UnityEngine.Rendering.DebugUI.Table;
 // File created: 12/09/2025
 // Author: Samuel Hogan
 // This script is responsible for creating the level by algorythmically generating the blocks
@@ -203,6 +207,28 @@ using UnityEngine.Splines;
 //
 // Ver. 1.1.1: 23/01/2026: Samuel Hogan
 // + Levels should now always generate with at least one branch as long as allowBranchlessLevels is set to false
+//
+// Ver. 1.1.2: 24/02/2026: Felix Turgeon
+// + WIP: began working on Elite node generation.
+//
+// Ver. 1.1.3: 25/02/2026: Felix Turgeon
+// + Bugfixes with elite level generation, and added reward at end of elite level
+//
+// Ver 1.1.4: 11/03/2026: Felix Turgeon
+// + Added final boss level type and fixed bugs
+//
+// Ver. 1.1.5: 22/03/2026: Samuel Hogan
+// + Added option to set the randomaization seed, only used for debugging, only code side, search for "DEBUGSEED"
+//
+// Ver. 1.1.6: 23/03/2026: Samuel Hogan
+// + Added debugSeed public int, if -1, will use random seed, otherwise will use the set seed, only in unity editor.
+//
+//
+// Ver 0.1.7: 23/03/2026: Felix Turgeon
+// + set elite node rooms to a fixed size
+//
+// Ver 0.1.5: 25/03/2026: Filipe Botelho
+// + fix for generating the correct biome entrance tile for rest, boss and elite levels
 
 public struct SBranch
 {
@@ -238,6 +264,8 @@ public class LevelGenerator : MonoBehaviour
 
     [SerializeField] bool enableWindStream = true;
     [SerializeField] GameObject windStreamPrefab;
+
+    public int debugSeed = -1;
 
     public LevelData levelData;
 
@@ -282,6 +310,7 @@ public class LevelGenerator : MonoBehaviour
     public int m_numberOfBranches;
     public int m_numberOfRooms;
     public GameObject levelPrefab;
+    public GameObject eliteRoomePrefab;
     public float favourNorth = 0.5f; // value from 0 to 1, represents the percent chance of a corner turning to the north
 
     [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
@@ -299,9 +328,17 @@ public class LevelGenerator : MonoBehaviour
     public bool allowBranchlessLevels = false;
 
     bool isGenerated = false;
-
+    [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
+#if UNITY_EDITOR
+        if(debugSeed != -1)
+        {
+            // DEBUGSEED (23 is good)
+            UnityEngine.Random.InitState(debugSeed);
+        }
+#endif
+
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
@@ -390,7 +427,7 @@ public class LevelGenerator : MonoBehaviour
             case ENodeType.NormalCombat:
                 return GenerateNormalCombatLevel();
             case ENodeType.EliteCombat:
-                return GenerateNormalCombatLevel();//TODO switch to EliteCombat
+                return GenerateEliteLevel();
             case ENodeType.Rest:
                 return GenerateRestLevel();
             case ENodeType.TimeTrial:
@@ -405,6 +442,8 @@ public class LevelGenerator : MonoBehaviour
                 return GenerateNormalCombatLevel();//TODO switch to Closed
             case ENodeType.Ranger:
                 break;
+            case ENodeType.FinalBoss:
+                return GenerateFinalBossLevel();
             case ENodeType.MAX:
                 break;
             default:
@@ -1238,10 +1277,11 @@ public class LevelGenerator : MonoBehaviour
         Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
+
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         Vector3 playerSpawnPoint = entranceTile.transform.position;
         if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
         {
@@ -1302,10 +1342,13 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        //entranceTile.biome = currentBiome;
+        //entranceTile.SetTileType(ETileType.Entrance);
+        //entranceTile.TileScale = m_tileScale;
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
 
         //calculate tile size and starting position
@@ -1397,6 +1440,256 @@ public class LevelGenerator : MonoBehaviour
         }
         return 0;
     }
+
+    int GenerateEliteLevel()
+    {
+        //Level init
+        SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
+        foreach (var data in restRoomPrefabList)
+        {
+            if (data.biome == currentBiome)
+            {
+                restRoomPrefabsToUse = data;
+                break;
+            }
+        }
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
+            m_terrainGenerator.yTerrainPOS = -1.2f;
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
+        //base room sizes
+        Vector2 entranceRoomDimensions = new Vector2(1, 1);
+        Vector2 pathDimensions = new Vector2(1, 1);
+        Vector2 CombatRoomDimentions = new Vector2(3, 3);
+
+        //used to create the entrance tile
+        LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
+        entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile.TileScale = m_tileScale;
+        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        level.Tiles.Add(entranceTile);
+
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(entranceRoomDimensions.x / 2));
+        float z = entranceTile.transform.position.z + tileSize.z;
+
+        //from here, need to create a series of connected rooms
+        Dictionary<Vector2, List<ETileBoundaryCardinal>> pathBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+        TileSelector.UpdateOpeningList(ref pathBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.North);
+        TileSelector.UpdateOpeningList(ref pathBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.South);
+        //the opening of the created room that we need to connect to
+        Vector2 connectPoint = new Vector2(x,z);
+
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
+        for (int i  = 0; i< roomsToMake; i++)
+        {
+            //making the small path that connects the previous room to this one
+            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+            //need to make the room now
+            connectPoint.x = path[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+            connectPoint.y = path[0].transform.position.z + tileSize.z;
+
+            var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
+
+            //generate at least a 2x2 room
+            Vector2 roomSize = new Vector2(2, 2);
+            //creating combat room
+            int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> combatRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
+            TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(exitPos, roomSize.y -1), ETileBoundaryCardinal.North);
+            connectPoint.x -= tileSize.x * entrancePos;
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            //int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y-1;
+            int index = (int)roomSize.y-1 * (int)roomSize.y + exitPos;
+            connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+            connectPoint.y = room.Last().transform.position.z + tileSize.z;
+
+            roomControllerObject.transform.position = room[0].transform.position;
+            var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
+            var tileGen =  entranceTile.GetComponent<TileGenerator>();
+            
+            roomController.SetRoomTiles(room, tileGen.SelectTileScriptableObject(currentBiome));
+            var startTriggerPos = path[0].transform.position;
+            startTriggerPos.z +=tileSize.z /2;
+            startTriggerPos.y += m_terrainGenerator.yTerrainPOS;
+            var triggerSize = tileSize;
+            triggerSize.z = 5;
+            triggerSize.y = triggerSize.x;
+            roomController.SetEntranceTrigger(startTriggerPos, triggerSize);
+
+            var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y -(tileSize.z /2));
+            exitTriggerPos.y += m_terrainGenerator.yTerrainPOS;
+            roomController.SetExitTrigger(exitTriggerPos, triggerSize);
+
+            level.Tiles.AddRange(path);
+            level.Tiles.AddRange(room);
+
+        }
+
+        //add end room here
+        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+        //need to make the room now
+        connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+        connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
+        level.Tiles.AddRange(lastPath);
+
+        Dictionary<Vector2, List<ETileBoundaryCardinal>> exitRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+        TileSelector.UpdateOpeningList(ref exitRoomBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.South);
+        var exitRoom = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), exitRoomBoundaries, m_tileScale);
+        level.Tiles.AddRange(exitRoom);
+
+        Vector3 pos = new Vector3(exitRoom[0].transform.position.x, exitRoom[0].transform.position.y + m_terrainGenerator.yTerrainPOS, exitRoom[0].transform.position.z);
+        GameObject levelExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(0, Vector3.up));
+
+        Vector3 rewardPos = pos - new Vector3(0, 0, 10);
+        ProgressionManager.Instance.ItemSpawner.Spawn(EliteNodeRewardScroll, 1, rewardPos);
+
+        level.BakeNavMesh();
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        playerSpawnPoint.y += m_terrainGenerator.yTerrainPOS;
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
+        return 0;
+    }
+
+    int GenerateFinalBossLevel()
+    {
+        //Level init
+        SRestRoomPrefabs restRoomPrefabsToUse = new SRestRoomPrefabs();
+        foreach (var data in restRoomPrefabList)
+        {
+            if (data.biome == currentBiome)
+            {
+                restRoomPrefabsToUse = data;
+                break;
+            }
+        }
+        LevelTileSelector TileSelector = GetComponent<LevelTileSelector>();
+        GameObject levelGO = Instantiate(levelPrefab, this.transform.position, Quaternion.identity);
+        Level level = levelGO.GetComponent<Level>();
+        level.InitializeLevel(1);
+        TileSelector.SetLevel(level);
+        m_terrainGenerator.yTerrainPOS = -1.2f;
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
+        //base room sizes
+        Vector2 entranceRoomDimensions = new Vector2(1, 1);
+        Vector2 pathDimensions = new Vector2(1, 1);
+        Vector2 CombatRoomDimentions = new Vector2(3, 3);
+
+        //used to create the entrance tile
+        LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
+        entranceTile.biome = currentBiome;
+        entranceTile.SetTileType(ETileType.Entrance);
+        entranceTile.TileScale = m_tileScale;
+        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        level.Tiles.Add(entranceTile);
+
+        Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
+        float x = entranceTile.transform.position.x - (tileSize.x * (int)(entranceRoomDimensions.x / 2));
+        float z = entranceTile.transform.position.z + tileSize.z;
+
+        //from here, need to create a series of connected rooms
+        Dictionary<Vector2, List<ETileBoundaryCardinal>> pathBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+        TileSelector.UpdateOpeningList(ref pathBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.North);
+        TileSelector.UpdateOpeningList(ref pathBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.South);
+        //the opening of the created room that we need to connect to
+        Vector2 connectPoint = new Vector2(x, z);
+
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
+        for (int i = 0; i < roomsToMake; i++)
+        {
+            //making the small path that connects the previous room to this one
+            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+            //need to make the room now
+            connectPoint.x = path[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+            connectPoint.y = path[0].transform.position.z + tileSize.z;
+
+            var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
+
+            //generate at least a 2x2 room
+            Vector2 roomSize = new Vector2(2, 2);
+            //creating combat room
+            int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> combatRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
+            TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(exitPos, roomSize.y - 1), ETileBoundaryCardinal.North);
+            connectPoint.x -= tileSize.x * entrancePos;
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            //int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y-1;
+            int index = (int)roomSize.y - 1 * (int)roomSize.y + exitPos;
+            connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+            connectPoint.y = room.Last().transform.position.z + tileSize.z;
+
+            roomControllerObject.transform.position = room[0].transform.position;
+            var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
+            var tileGen = entranceTile.GetComponent<TileGenerator>();
+
+            roomController.SetRoomTiles(room, tileGen.SelectTileScriptableObject(currentBiome));
+            var startTriggerPos = path[0].transform.position;
+            startTriggerPos.z += tileSize.z / 2;
+            startTriggerPos.y += m_terrainGenerator.yTerrainPOS;
+            var triggerSize = tileSize;
+            triggerSize.z = 5;
+            triggerSize.y = triggerSize.x;
+            roomController.SetEntranceTrigger(startTriggerPos, triggerSize);
+
+            var exitTriggerPos = new Vector3(connectPoint.x, room[index].transform.position.y, connectPoint.y - (tileSize.z / 2));
+            exitTriggerPos.y += m_terrainGenerator.yTerrainPOS;
+            roomController.SetExitTrigger(exitTriggerPos, triggerSize);
+
+            level.Tiles.AddRange(path);
+            level.Tiles.AddRange(room);
+        }
+
+        //add end room here
+        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+        connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+        connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
+        level.Tiles.AddRange(lastPath);
+        //Creating the boss room 
+        {
+            var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
+            Vector2 roomSize = new Vector2(3,3);
+            int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
+            Dictionary<Vector2, List<ETileBoundaryCardinal>> combatRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
+            TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
+            connectPoint.x -= tileSize.x * entrancePos;
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
+            connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
+            roomControllerObject.transform.position = room[0].transform.position;
+            var roomController = roomControllerObject.GetComponent<EliteCombatRoomController>();
+            var tileGen = entranceTile.GetComponent<TileGenerator>();
+
+            roomController.SetRoomTiles(room, tileGen.SelectTileScriptableObject(currentBiome));
+            var startTriggerPos = lastPath[0].transform.position;
+            startTriggerPos.z += tileSize.z / 2;
+            startTriggerPos.y += m_terrainGenerator.yTerrainPOS;
+            var triggerSize = tileSize;
+            triggerSize.z = 5;
+            triggerSize.y = triggerSize.x;
+            roomController.SetEntranceTrigger(startTriggerPos, triggerSize);
+            roomController.MarkAsFinalBossRoom();
+            level.Tiles.AddRange(room);
+        }
+
+        level.BakeNavMesh();
+        Vector3 playerSpawnPoint = entranceTile.transform.position;
+        playerSpawnPoint.y += m_terrainGenerator.yTerrainPOS;
+        level.SetPlayerSpawnPoint(playerSpawnPoint);
+        return 0;
+    }
+
     void CreateWindStreamTrailForCriticalPath(Level level, SBranch criticalPath)
     {
         //get critical path tiles

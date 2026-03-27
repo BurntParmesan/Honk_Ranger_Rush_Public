@@ -1,17 +1,18 @@
 #nullable enable
 using HonkSettings;
 using InstanceTools;
+using SavingInterfaces;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using static HonkSceneTools.HonkScenes;
-using SavingInterfaces;
-using UnityEngine.Rendering.Universal;
-using System;
 
 
 // File Created: 12/09/2025
@@ -208,6 +209,11 @@ using System;
 // Ver 0.1.15: 13/02/2026: Felix Turgeon
 // -removed calls to load player class
 
+// Ver 0.1.16: 22/02/2026: Felix Turgeon
+// +Added references to scoreboard manager + death effect
+
+// Ver 0.1.17: 26/02/2026: Felix Turgeon
+// +Added call to destroy player instance if one already exists when creating the player instance
 public enum EGameState
 {
     None,
@@ -215,7 +221,8 @@ public enum EGameState
     MainMenu,
     GameMapGeneration,
     GameInactive,
-    GameActive
+    GameActive,
+    Tutorial
 }
 
 public class GameManager : MonoBehaviour, ISavable
@@ -232,6 +239,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     public RuntimeGameSettings gameSettings = new RuntimeGameSettings();
 
+    public HonkScene? previousScene;
     //Temporary Stuff
     Vector3 playerRespawnLocation = new Vector3(0, 1, 0); //Replace this with the start location when a level is generated
 
@@ -243,9 +251,7 @@ public class GameManager : MonoBehaviour, ISavable
     public Options_Ui optionsUI;
 
     //Tutorials
-    [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
-    public List<TutorialScriptableObject> tutorialScriptableObjects;
-    public bool enableTutorials = true;
+    public bool inTutorial = false;
 
     //PlayerController
     public PlayerObject? GetPlayer { get { return playerInstance?.honkObject; } }
@@ -262,7 +268,7 @@ public class GameManager : MonoBehaviour, ISavable
 
     //for the Overworld Map and the biome to load
 
-    [SerializeField] public OverworldMapHandler overworldMapPrefab;
+    [SerializeField] public OverworldMapManager overworldMapPrefab;
     public List<EBiome> availableBiomeList = new List<EBiome>();
     public EBiome currentBiome;
 
@@ -286,8 +292,8 @@ public class GameManager : MonoBehaviour, ISavable
 
     protected bool loadLevelOnSceneLoaded = false;
     protected bool loadOverworldOnSceneLoaded = false;
-
-    [Header("DEBUG TESTING"),Tooltip("Checkmark will force load biome and level")]
+    private Coroutine DeathEffectCoroutine;
+    [Header("DEBUG TESTING"), Tooltip("Checkmark will force load biome and level")]
     [SerializeField] bool DEBUG_loadTestLevel = false;// will eventually be removed
     [SerializeField] EBiome DEBUG_biomeForTesting = EBiome.Forest;// will eventually be removed
     [SerializeField] ENodeType DEBUG_LevelTypeForTesting = ENodeType.NormalCombat;// will eventually be removed
@@ -352,11 +358,25 @@ public class GameManager : MonoBehaviour, ISavable
                 Debug.LogWarning("Starting GameManager in the Game Scene instead of the Menu Scene...");
 
                 SetGameState(EGameState.MainMenu);
-
+                inTutorial = false;
                 loadOverworldOnSceneLoaded = true;
+                playCameraAnimation = false;
 
                 SetGameState(EGameState.GameInactive);
                 OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+                sceneLoaded = true;
+                break;
+            case (HonkScene.EHonkScene.Tutorial):
+                SetGameState(EGameState.MainMenu);
+                loadLevelOnSceneLoaded = false;
+                playCameraAnimation = false;
+                inTutorial = true;
+                SetGameState(EGameState.GameInactive);
+                graphicsManager.InitializeShadows();
+                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+                EnemyManager enemyManager = GameObject.FindFirstObjectByType<EnemyManager>();
+                
                 break;
             case (HonkScene.EHonkScene.Nowhere):
                 break;
@@ -379,6 +399,7 @@ public class GameManager : MonoBehaviour, ISavable
     {
         Debug.Log("LoadScene Called");
         sceneLoaded = false;
+        StopDeathEffect();
         Coroutine loadingRoutine = StartCoroutine(LoadSceneAsync(sceneToLoad, loadNewMap, loadSavedData, SaveBeforeLoad, SaveAfterLoad));
     }
 
@@ -399,7 +420,7 @@ public class GameManager : MonoBehaviour, ISavable
         yield return new WaitForSeconds(.5f);
         if (LoadingScreen.TryGetComponent(out LoadingScreenControllerV2 LSController))
         {
-            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu,(loadNewMap == true && loadSavedData != true));
+            LSController.EnableLoadingScreen(sceneToLoad == HonkScene.EHonkScene.Menu, (loadNewMap == true && loadSavedData != true));
         }
         yield return new WaitForSeconds(1.0f);
 
@@ -422,6 +443,12 @@ public class GameManager : MonoBehaviour, ISavable
         else if (sceneToLoad == HonkScene.EHonkScene.Game)
         {
             SetGameState(EGameState.GameInactive, loadSavedData);
+        }
+        else if (sceneToLoad == HonkScene.EHonkScene.Tutorial)
+        {
+            inTutorial = true;
+            playCameraAnimation = false;
+            SetGameState(EGameState.GameInactive);
         }
         AsyncOperation loadingOperation = SceneManager.LoadSceneAsync(sceneToLoad.Index);
         //preventing the scene from starting yet
@@ -450,7 +477,7 @@ public class GameManager : MonoBehaviour, ISavable
         if (loadOverworldOnSceneLoaded)
         {
             InitializeNewOverworldMap();
-            loadOverworldOnSceneLoaded = false; 
+            loadOverworldOnSceneLoaded = false;
         }
         if (loadLevelOnSceneLoaded)
         {
@@ -463,8 +490,17 @@ public class GameManager : MonoBehaviour, ISavable
             LSController.LoadingComplete();
         }
 
+        if (inTutorial)
+        {
+            if (EnemyManager.Instance != null)
+                EnemyManager.Instance.SpawnTutorialEnemies();
+            else
+                GameObject.Find("EnemyManager").GetComponent<EnemyManager>().SpawnTutorialEnemies(); 
+        }
+
         graphicsManager.InitializeShadows();
         gameSettings.SetShadowsSettings(gameSettings.LightShadows);
+        previousScene = WhereAreWe(SceneManager.GetActiveScene().buildIndex);
     }
     //Function which sets the game state 
     public void SetGameState(EGameState newState, bool ignoreReset = false)
@@ -490,17 +526,18 @@ public class GameManager : MonoBehaviour, ISavable
         switch (newState)
         {
             case (EGameState.MainMenu):
-                GameObject map = GameObject.FindFirstObjectByType<OverworldMapHandler>()?.gameObject;
+                GameObject map = GameObject.FindFirstObjectByType< OverworldMapManager> ()?.gameObject;
                 if (map != null)
                 {
                     Destroy(map);
                 }
                 ResetBiomeList();
-
+                ScorekeeperManager.Instance?.ResetRunData();
                 break;
             case (EGameState.GameInactive):
                 ReloadSettings();
-                loadLevelOnSceneLoaded = true;
+                if (!inTutorial)
+                    loadLevelOnSceneLoaded = true;
                 SetGameState(EGameState.GameActive, ignoreReset);
                 break;
             case (EGameState.GameActive):
@@ -529,6 +566,10 @@ public class GameManager : MonoBehaviour, ISavable
         PlayerObject newPlayer = Instantiate(playerToRespawn.myDefinition.prefab, playerRespawnLocation, quaternion.identity).GetComponent<PlayerObject>();
         newPlayer.Init(playerToRespawn);
 
+        //Event Timer
+        HonkEventManager.TimerActive = true;
+        HonkEventManager.ResetLevelTime();
+
         //UI.OnPlayerSpawned();
         //TODO Make this call init and move OnEnabled Stuff to init
         if (optionsUI)
@@ -547,16 +588,18 @@ public class GameManager : MonoBehaviour, ISavable
     }
 
     //Creates a new PlayerInstance, overwriting the old one
-    private void ResetPlayerInstance()
+    public void ResetPlayerInstance()
     {
         if (!playerDefinition)
         {
             Debug.LogError("Failed to Reset Player Instance! playerDefinition was null");
             return;
         }
-
+        if(PlayerInstance != null)
+        {
+            playerInstance = null;
+        }
         playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
-        playerInstance.taskList.AssignListeners();
     }
 
     //////////////////////////////////////////////////////////
@@ -585,7 +628,7 @@ public class GameManager : MonoBehaviour, ISavable
         audioManager.volumeMusic = gameSettings.VolumeMusic;
         audioManager.volumeSFX = gameSettings.VolumeSFX;
         audioManager.volumeUI = gameSettings.VolumeGameplay;
-        
+
         //Set accessibility stuff
         //gameSettings.ColourBlindnessMode;
         //gameSettings.HighContrastMode;
@@ -608,13 +651,14 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewOverworldMap()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             if (shouldLoadSavedData) map.LoadAllData();
 
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            map.LoadNewMap(currentBiome);
+            map.ResetMapToDefault();
+            map.SetupMap();
         }
         else
         {
@@ -622,7 +666,7 @@ public class GameManager : MonoBehaviour, ISavable
 
             if (!shouldLoadSavedData) ResetBiomeList();
             currentBiome = (DEBUG_loadTestLevel) ? DEBUG_biomeForTesting : PickBiomeFromAvailableBiomes();
-            if (!shouldLoadSavedData) map.Init(currentBiome);
+            if (!shouldLoadSavedData) map.Init();
             if (shouldLoadSavedData) map.LoadAllData();
 
         }
@@ -670,7 +714,7 @@ public class GameManager : MonoBehaviour, ISavable
     //Initialize or load a New OverworldMap with a biome
     void InitializeNewLevel()
     {
-        OverworldMapHandler map = GameObject.FindFirstObjectByType<OverworldMapHandler>();
+        OverworldMapManager map = GameObject.FindFirstObjectByType<OverworldMapManager>();
         if (map != null)
         {
             map.StartNewLevel((DEBUG_loadTestLevel) ? DEBUG_LevelTypeForTesting : ENodeType.MAX);
@@ -718,19 +762,61 @@ public class GameManager : MonoBehaviour, ISavable
     {
         isPaused = true;
         Time.timeScale = 0.0f;
+        HonkEventManager.TimerActive = false;
     }
 
     public void UnpauseGame()
     {
         isPaused = false;
         Time.timeScale = 1.0f;
+        HonkEventManager.TimerActive = true;    
     }
-
+    public void StartDeathEffect()
+    {
+        if(DeathEffectCoroutine != null)
+        {
+            StopCoroutine(DeathEffectCoroutine);
+        }
+        DeathEffectCoroutine = StartCoroutine(DeathEffect());
+    }
+    protected IEnumerator DeathEffect()
+    {
+        Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+        ColorAdjustments col;
+        volumeProfile.profile.TryGet<ColorAdjustments>(out col);
+        col.saturation.overrideState = true;
+        isPaused = true;
+        float effectDuration = 1.0f;
+        float effectTime = 0.0f;
+        while (effectTime <= effectDuration)
+        {
+            col.saturation.value = Mathf.Lerp(0, -100, effectTime / effectDuration);
+            Time.timeScale = Mathf.Lerp(1, 0, effectTime/ effectDuration);
+            effectTime += Time.deltaTime;
+            yield return null;
+        }
+        yield return null;
+    }
+    public void StopDeathEffect()
+    {
+        if (DeathEffectCoroutine != null)
+        {
+            StopCoroutine(DeathEffectCoroutine);
+        }
+        Volume volumeProfile = GameManager.Instance.GetComponent<Volume>();
+        ColorAdjustments col;
+        volumeProfile.profile.TryGet<ColorAdjustments>(out col);
+        col.saturation.value = 0;
+        col.saturation.overrideState = false;
+        isPaused = false;
+        Time.timeScale = 1.0f;
+    }
     public void SaveAllData()
     {
         SaveManager.Instance.TrySaveData("SaveData", "RunInProgress", true);
         SaveManager.Instance.TrySaveData("SettingsData", "GameSettings", gameSettings);
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "AvailableBiomeList", availableBiomeList);
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "Biome", currentBiome);
         //PlayerInstance isn't a unity object so it doesn't get the message from the SaveManager, so we're passing it along
         playerInstance?.SaveAllData();
     }
@@ -752,7 +838,7 @@ public class GameManager : MonoBehaviour, ISavable
         ReloadSettings();
         if (playerInstance == null)
         {
-                playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
+            playerInstance = SharedTools.CreatePlayerInstance(playerDefinition);
         }
         playerInstance.LoadAllData();
     }

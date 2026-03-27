@@ -25,8 +25,16 @@
 //
 // Ver. 0.06: 13/19/2026: Filipe Botelho
 // +switched all interactions to us IInteractable
+//
+// Ver 0.07: 23/03/2026: Felix Turgeon
+// + Updated to keep track of all items in radius, and keep closest as active
+//
+// Ver 0.08: 27/03/2026: Thomas Rozon
+// + Added check to ignore items with the Enemy tag
 
 using PrimordialInterfaces;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerInteractionTrigger : MonoBehaviour
@@ -42,41 +50,36 @@ public class PlayerInteractionTrigger : MonoBehaviour
 
     public ItemObject ActiveItemObject { get { return activeItemObject; } }
     public IInteractable ActiveInteractableObject { get { return interactableObject; } }
+
+    protected List<GameObject> AllObjectsInRadius = new();
+
+    private void Start()
+    {
+        StartCoroutine(CheckClosestObjectRoutine());
+    }
+
     //If the object enters the trigger, set it as the active object
     public void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<ItemObject>())
-        { 
-            activeItemObject = other.GetComponent<ItemObject>();
-            UpdateActiveObject();
-
-            gameObject.GetComponent<MeshRenderer>().material = objectDetectedMaterial;
-        }
-
-        if (other.TryGetComponent<IInteractable>(out IInteractable interactable))
+        if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            interactableObject = interactable;
-            UpdateActiveObject();
+            if (!other.CompareTag("Enemy"))
+            {
+                AllObjectsInRadius.Add(other.gameObject);
+                UpdateActiveObject();
+            }
         }
-
     }
 
     //If the object is no longer within the trigger, set the active object to null
     public void OnTriggerExit(Collider other)
     {
-        if (activeItemObject && other.gameObject == activeItemObject.gameObject)
-        {
-            activeItemObject = null;
-            UpdateActiveObject();
 
-            gameObject.GetComponent<MeshRenderer>().material = objectAbsentMaterial;
-        }
-
-        if (other.TryGetComponent<IInteractable>(out IInteractable interactable))
+        if (other.GetComponent<ItemObject>() != null || other.TryGetComponent<IInteractable>(out IInteractable interactable))
         {
-            if (interactableObject != null && interactable == interactableObject)
+            if (!other.CompareTag("Enemy"))
             {
-                interactableObject = null;
+                AllObjectsInRadius.Remove(other.gameObject);
                 UpdateActiveObject();
             }
         }
@@ -109,6 +112,50 @@ public class PlayerInteractionTrigger : MonoBehaviour
     //Tells the player there has been a change in active item to trigger a UI refresh
     public void UpdateActiveObject()
     {
+        GameObject closest = null;
+        float minDist = 1000.0f;
+        foreach (GameObject obj in AllObjectsInRadius)
+        {
+            if (obj != null)
+            {
+                if(closest == null)
+                {
+                    closest = obj;
+                    minDist = Vector3.Distance(transform.position, closest.transform.position);
+                }
+                else
+                {
+                    var objDist = Vector3.Distance(transform.position, obj.transform.position);
+                    if(objDist < minDist)
+                    {
+                        closest = obj;
+                        minDist = Vector3.Distance(transform.position, closest.transform.position);
+                    }
+                }
+            }
+        }
+
+        if (closest != null)
+        {
+            activeItemObject = closest.GetComponent<ItemObject>();
+            interactableObject = closest.GetComponent<IInteractable>();
+        }
+        else
+        {
+            activeItemObject = null;
+            interactableObject = null;
+        }
+
         myPlayer.RefreshItemInteraction();
+    }
+
+    private IEnumerator CheckClosestObjectRoutine()
+    {
+        while (true)
+        {
+            UpdateActiveObject();
+            yield return new WaitForSeconds(0.25f);
+        }
+
     }
 }

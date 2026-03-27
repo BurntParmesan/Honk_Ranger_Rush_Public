@@ -207,6 +207,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Shrine
       objectReference: {fileID: 0}
+    - target: {fileID: 6006341618981672315, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
+      propertyPath: m_TagString
+      value: Fracture
+      objectReference: {fileID: 0}
     - target: {fileID: 6301373599426286580, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
       propertyPath: geeseToSpawnList.Array.data[0].gooseRangerPrefab
       value: 
@@ -268,6 +272,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6760536511430568369, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8238433365147038460}
+    - targetCorrespondingSourceObject: {fileID: 6006341618981672315, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4647499529083861948}
   m_SourcePrefab: {fileID: 100100000, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
 --- !u!4 &977390330976766780 stripped
 Transform:
@@ -377,3 +384,52 @@ MonoBehaviour:
   forcedAuraColor: {r: 1, g: 0.8401518, b: 0, a: 1}
   forceNoMovement: 1
   auraScale: 1
+--- !u!1 &2065006600458275528 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6006341618981672315, guid: cdca902641ec09a4ca6ec606d278f5d5, type: 3}
+  m_PrefabInstance: {fileID: 5760859763699818419}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4647499529083861948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065006600458275528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fc9178a0b0c3d4bb8b6d91b16d9893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerOptions:
+    triggerType: 0
+    minimumCollisionForce: 0
+    filterCollisionsByTag: 0
+    triggerAllowedTags:
+    - Untagged
+    - Player
+    - Enemy
+    - Ground
+    triggerKey: 0
+  fractureOptions:
+    fragmentCount: 10
+    xAxis: 1
+    yAxis: 1
+    zAxis: 1
+    detectFloatingFragments: 0
+    asynchronous: 0
+    insideMaterial: {fileID: 2100000, guid: f2e6a3e141548ae4990a7f106a5f6033, type: 2}
+    textureScale: {x: 1, y: 1}
+    textureOffset: {x: 0, y: 0}
+  refractureOptions:
+    enableRefracturing: 0
+    maxRefractureCount: 1
+    invokeCallbacks: 0
+  callbackOptions:
+    onFracture:
+      m_PersistentCalls:
+        m_Calls: []
+    onCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  currentRefractureCount: 0

@@ -1,10 +1,14 @@
 
+using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading;
 using TMPro;
 using Unity.AppUI.UI;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -61,6 +65,27 @@ using Random = UnityEngine.Random;
 // 26/01/26: Filipe B
 // + forbiddenZoneList = new List<STileArea>() in init to clear list
 //
+// Ver. 1.1.2: 09/02/2026: Samuel Hogan
+// + Changed CheckForbinddenZone() from float to void
+//
+// Ver. 1.1.3: 13/02/2026: Samuel Hogan
+// + Changed float variables in for loop in ProceduralLevelTerrainGenerator() to ints
+// + Changed SProceduralData and SEnviromentTerrainData structs from private to public
+// + Changed LoadTerrainTextures, PlaceBuildingAsset, LoadTerrainAssests, and SpawnBoundaryShrubbery funcitons changed from private to public
+// + Changed all instances of LoadTerrainAssests to LoadTerrainAssets
+//
+// Ver. 1.1.4: 19/02/2026: Samuel Hogan
+// + Added environmentAssetBufferLength public float to define how much outside of the level's area will generate environment assets
+// + Added restraints so that environment assets will only generate within the area defined by level's extents in world position + environmentAssetBufferLength in every direction
+// + Noticably cut down on level load times
+// - Removed previous attempt to use multithreading to speed up terrain generation, determined to be unfeasable
+//
+// Ver 0.1.5: 11/03/2026: Felix Turgeon
+// + Added final boss level type support
+//
+// Ver 0.1.6: 25/03/2026: Felix Turgeon
+// + Added AvoidBoundaryBushArea to place objects(mostly trees) furthur away from the level tiles. it's a bool in the TerrainScriptableObject enviromentData.
+
 //TODO more comments
 //TODO LoadTerrainAssests create multi thread for check distances: check asset, check tile and check heigh/slop on each thread. create pause until all 3 are done or if any return false
 //TODO multi-thread thread for texture and thread for LoadTerrainAssests
@@ -82,6 +107,7 @@ public struct STerrainEnviroment
     [SerializeField] public float minScale;
     [Range(0, 10)]
     [SerializeField] public float maxScale;
+    [SerializeField] public bool AvoidBoundaryBushArea;
 }
 [System.Serializable]
 public struct STerrainUniqueEnviroment
@@ -114,13 +140,14 @@ public struct STerrainLayerData
 
 public class TerrainGenerator : MonoBehaviour
 {
-    struct SEnviromentTerrainData
+    public struct SEnviromentTerrainData
     {
         public TreeInstance treeInstance;
         public float radius;
         public int probabilityWeight;
+        public bool AvoidBoundaryBushArea;
     }
-    struct SProceduralData
+    public struct SProceduralData
     {
         public float x;
         public float y;
@@ -175,6 +202,9 @@ public class TerrainGenerator : MonoBehaviour
     public float yTerrainPOS = -1.42f;
     public bool initialTerrainLoaded = false;
 
+    public int terrainThreadCount = 4;
+
+    public float environmentAssetBufferLength = 60;
 
     public Terrain Init(EBiome biome, ENodeType nodeType, Level level=null, SBranch criticalPath=new SBranch(), bool loadTerrain=true)
     {
@@ -306,7 +336,6 @@ public class TerrainGenerator : MonoBehaviour
         switch (currentLevelType)
         {
             case ENodeType.NormalCombat:
-            case ENodeType.EliteCombat:
             case ENodeType.TimeTrial:
             case ENodeType.Puzzle:
             case ENodeType.Goosed:
@@ -325,6 +354,12 @@ public class TerrainGenerator : MonoBehaviour
                 LoadTerrainTextures();
                 GenerateSkybox();
                 break;
+            case ENodeType.EliteCombat:
+            case ENodeType.FinalBoss:
+                LoadTerrain();
+                LoadTerrainTextures();
+                GenerateSkybox();
+                break;
             case ENodeType.Closed:
                 break;
             case ENodeType.Ranger:
@@ -335,7 +370,7 @@ public class TerrainGenerator : MonoBehaviour
                 break;
         }
     }
-    void ProceduralLevelTerrainGenerator()
+    void ProceduralLevelTerrainGenerator() // TEMP NOTE: this function is where things are slowing down most
     {
         SProceduralData proceduralData = new SProceduralData();
         TerrainData terrainData = currentTerrain.terrainData;
@@ -380,6 +415,7 @@ public class TerrainGenerator : MonoBehaviour
                 treeProtoList.Add(treePrototype);
                 data.treeInstance.prototypeIndex = treeProtoList.Count() - 1;
                 data.radius = CalculatePrefabSize(envAssest.enviromentPrefab).x;
+                data.AvoidBoundaryBushArea = envAssest.AvoidBoundaryBushArea;
                 proceduralData.enviromentTerrainData.Add(data);
             }
         }
@@ -444,7 +480,7 @@ public class TerrainGenerator : MonoBehaviour
             }
 
         //Create terrain hills and bumpmap before textures and assets
-        for (int y = 0; y < mapResolution; y++)
+        for (int y = 0; y < mapResolution; y++) // TEMP NOTE: here is a bit slow
         {
             for (int x = 0; x < mapResolution; x++)
             {
@@ -460,9 +496,10 @@ public class TerrainGenerator : MonoBehaviour
 
         //load textures and assets
         float[,,] splatmapData = new float[terrainData.alphamapWidth, terrainData.alphamapHeight, terrainLayerList.Count];
-        for (float y = 0; y < terrainData.alphamapHeight; y++)
+
+        for (int y = 0; y < terrainData.alphamapHeight; y++) // TEMP NOTE: this is the main slowener
         {
-            for (float x = 0; x < terrainData.alphamapWidth; x++)
+            for (int x = 0; x < terrainData.alphamapWidth; x++)
             {
                 proceduralData.x = x;
                 proceduralData.y = y;
@@ -470,7 +507,7 @@ public class TerrainGenerator : MonoBehaviour
                 if (proceduralData.x < mapResolution && proceduralData.y < mapResolution)
                 {
                     PlaceBuildingAsset(proceduralData);
-                    LoadTerrainAssests(ref treeInstanceList, proceduralData);
+                    LoadTerrainAssets(ref treeInstanceList, proceduralData);
                     SpawnBoundaryShrubbery(proceduralData);
                 }
 
@@ -510,8 +547,8 @@ public class TerrainGenerator : MonoBehaviour
         {
             foreach (var tileArea in proceduralData.avoidAreaList)
             {
-                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tileArea.x, 0, tileArea.z));
-                if (distance < avoidAreaRadius)
+                float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(tileArea.x, 0, tileArea.z));
+                if (distance < avoidAreaRadius * avoidAreaRadius)
                 {
                     if (initialTerrainLoaded)
                     {
@@ -520,7 +557,7 @@ public class TerrainGenerator : MonoBehaviour
                     else
                     {
                         //smooth out level area for better transition
-                        float falloff = 1f - (distance / avoidAreaRadius);
+                        float falloff = 1f - (distance * distance / avoidAreaRadius * avoidAreaRadius);
                         float t = falloff * falloff * (3f - 2f * falloff);
                         finalHeight = Mathf.Lerp(finalHeight, 0f, t);
                         //create bump map on tile terrain
@@ -643,10 +680,19 @@ public class TerrainGenerator : MonoBehaviour
         terrainData.SetAlphamaps(0, 0, splatmapData);
         currentTerrain.Flush();
     }
-    void LoadTerrainTextures(ref float[,,] splatmapData, SProceduralData proceduralData)
+    public void LoadTerrainTextures(ref float[,,] splatmapData, SProceduralData proceduralData/*, GameObject owner = null*/)
     {
         //TODO loop threw each layer and blend textutres: example l1=0.1f l2=0.8f l3=0.1f
         //paint terrain 
+
+        //if(     proceduralData.x < currentLevel.GetLeftWorldSpace() // TODO: skip certain steps for area outside of level worldSpace + environmentAssetBufferLength
+        //    ||  proceduralData.x > currentLevel.GetRightWorldSpace()
+        //    ||  proceduralData.y < currentLevel.GetBottomWorldSpace()
+        //    ||  proceduralData.y > currentLevel.GetTopWorldSpace())
+        //{
+        //    return;
+        //}
+
         foreach (var terrainLayer in terrainLayerList)
         {
             switch (terrainLayer.modifier)
@@ -693,21 +739,24 @@ public class TerrainGenerator : MonoBehaviour
         }
 
     }
-    void LoadTerrainAssests(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
+    public void LoadTerrainAssets(ref List<TreeInstance> treeInstanceList, SProceduralData proceduralData)
     {
+
+
         bool spawnEnviromentAsset = (Random.Range(0, 1000) <= enviromentDensity);
         bool spawnDecoProp = (Random.Range(0, 1000) <= decorativePropsDensity);
         bool spawnUniqueProp = (Random.Range(0, 1000) <= uniqueAssetProbability);
         Vector3 terrainPointWorldPosition = new Vector3();
         float height = 0;
-
+        //check if near avoid area
+        bool inTheRadius = false;
+        bool inTheZone = false;
         //check if valid location
         if (spawnDecoProp || spawnEnviromentAsset || spawnUniqueProp)
         {
-            //check if near avoid area
-            bool inTheRadius = false;
-            bool inTheZone = false;
-            float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
+           
+            //float avoidAreaRadius = 15f;//for tiles TODO make it scale with tiles
+            float boundaryShrubberyStart = 20f;// used to create space from the tiles of the level is needed
             Vector3 terrainPos = currentTerrain.transform.position;
             Vector3 terrainSize = currentTerrain.terrainData.size;
             terrainPointWorldPosition = new Vector3
@@ -716,15 +765,24 @@ public class TerrainGenerator : MonoBehaviour
                 0,
                 (float)proceduralData.y / (mapResolution - 1) * terrainSize.z + terrainPos.z
             );
+
+            if(     terrainPointWorldPosition.x < currentLevel.GetLeftWorldSpace()      - environmentAssetBufferLength
+                ||  terrainPointWorldPosition.x > currentLevel.GetRightWorldSpace()     + environmentAssetBufferLength
+                ||  terrainPointWorldPosition.z < currentLevel.GetBottomWorldSpace()    - environmentAssetBufferLength
+                ||  terrainPointWorldPosition.z > currentLevel.GetTopWorldSpace()       + environmentAssetBufferLength)
+            {
+                return;
+            }
+
             foreach (var (assetPOS, radius) in proceduralData.placedObjectDictionary)
             {
-                float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
-                if (distance < radius)
+                float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(assetPOS.x, 0, assetPOS.z));
+                if (distance < radius * radius)
                 {
                     return;
                 }
             }
-            CheckForbinddenZone(terrainPointWorldPosition, avoidAreaRadius, ref inTheRadius, ref inTheZone);
+            CheckForbinddenZone(terrainPointWorldPosition, boundaryShrubberyStart, ref inTheRadius, ref inTheZone);
             if (inTheZone)
                 return;
             height = currentTerrain.terrainData.GetHeight((int)proceduralData.x, (int)proceduralData.y);
@@ -805,9 +863,14 @@ public class TerrainGenerator : MonoBehaviour
                 if (result <= asset.Value)
                 {
                     envDataToUse = asset.Key;
+                    
                     break;
                 }
                 envIndex++;
+            }
+            if (envDataToUse.AvoidBoundaryBushArea && inTheRadius)
+            {
+                return;
             }
             //REF//float terrainHeight = currentTerrain.SampleHeight(new Vector3(x / mapResolution, 0, y / mapResolution));
             envDataToUse.treeInstance.position = new Vector3(proceduralData.x / mapResolution, height, proceduralData.y / mapResolution);
@@ -847,7 +910,15 @@ public class TerrainGenerator : MonoBehaviour
             //proceduralData.avoidAreaDictionary.Add(terrainPointWorldPosition, uniqueEnvDataToUse.radius); not needed i think ...
         }
     }
-    private void SpawnBoundaryShrubbery(SProceduralData proceduralData)
+    public void LoadTerrainAssets(ref NativeArray<TreeInstance> treeInstanceList, SProceduralData proceduralData)
+    {
+        List<TreeInstance> list = treeInstanceList.ToList();
+
+        LoadTerrainAssets(ref list, proceduralData);
+
+        treeInstanceList = new NativeArray<TreeInstance>(treeInstanceList.ToArray(), Allocator.TempJob);
+    }
+    public void SpawnBoundaryShrubbery(SProceduralData proceduralData)
     {
         bool inTheZone = false;
         bool inTheRadius = false;
@@ -922,14 +993,14 @@ public class TerrainGenerator : MonoBehaviour
         tileArea.backRightCorner = new Vector3(maxPOS.x, minPOS.y, maxPOS.z);
         forbiddenZoneList.Add(tileArea);
     }
-    float CheckForbinddenZone(Vector3 positionToCheck, float radius, ref bool inTheRadius, ref bool inTheZone, float offset = .2f)
+    /*float*/void CheckForbinddenZone(Vector3 positionToCheck, float radius, ref bool inTheRadius, ref bool inTheZone, float offset = .2f)
     {
         //float offset = .2f;
         float distance = 0f;
         foreach (var forbiddenZone in forbiddenZoneList)
         {
-            distance = Vector3.Distance(new Vector3(positionToCheck.x, 0, positionToCheck.z), new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
-            if (distance < radius)
+            distance = Vector3.SqrMagnitude(new Vector3(positionToCheck.x, 0, positionToCheck.z) - new Vector3(forbiddenZone.center.x, 0, forbiddenZone.center.z));
+            if (distance < radius * radius)
             {
                 inTheRadius = true;
                 if
@@ -945,7 +1016,7 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
-        return distance;
+        return;// distance;
     }
     Vector3 CalculatePrefabSize(GameObject objectToCalc)
     {
@@ -992,7 +1063,7 @@ public class TerrainGenerator : MonoBehaviour
             ApplyBrush(ref splatmapData, paintPOS);
         }
     }
-    void ApplyBrush(ref float[,,] splatmapData, Vector2Int paintPOS)
+    void ApplyBrush(ref float[,,] splatmapData, Vector2Int paintPOS) // TEMP NOTE: it is slow before here
     {
         float pathSize = 5f;
         float opacityOfTexture = 1f;
@@ -1013,15 +1084,18 @@ public class TerrainGenerator : MonoBehaviour
             Mathf.Min(alphamapHeight, Mathf.CeilToInt(paintPOS.y + pathSize))
         );
         //paint the area
-        for (int y = minPaintArea.y; y < maxPaintArea.y; y++)
+        for (int y = minPaintArea.y; y < maxPaintArea.y; y++) // NOTE TO SELF: TODO: COME BACK HERE
         {
             for (int x = minPaintArea.x; x < maxPaintArea.x; x++)
             {
-                float distance = Vector2.Distance(new Vector2(x, y), paintPOS);
+                float distanceSqr = Vector2.SqrMagnitude(new Vector2(x, y) - paintPOS);
+                //float distance = Vector2.Distance(new Vector2(x, y), paintPOS);
                 //blend between textures
-                float falloff = Mathf.Clamp01(1f - (distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
+                float distanceModifier = pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth;
+                float falloff = Mathf.Clamp01(1.0f - ((((distanceSqr - (distanceModifier * distanceModifier)) * (distanceSqr - (distanceModifier * distanceModifier))) / -750.0f) + 1));
+                    //falloff = Mathf.Clamp01(1f - ( distance / (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));// * (pathSize / currentTerrain.terrainData.size.x * currentTerrain.terrainData.alphamapWidth)));
                 float paintAmount = opacityOfTexture * falloff;
-                if (distance <= pathSize)
+                if (distanceSqr <= pathSize * pathSize)
                 {
                     foreach (var terrainLayer in terrainLayerList)
                     {
@@ -1048,6 +1122,8 @@ public class TerrainGenerator : MonoBehaviour
                 }
             }
         }
+        int TEMP_bp = 0;
+        TEMP_bp++;
     }
     void GenerateParallaxBG()
     {
@@ -1105,8 +1181,8 @@ public class TerrainGenerator : MonoBehaviour
         {
             bg.SetActive(false);
         }
-    }
-    void PlaceBuildingAsset(SProceduralData proceduralData)
+    }  
+    public void PlaceBuildingAsset(SProceduralData proceduralData) // this happens 1 million times
     {
         if (boundaryBuildingDataList == null || boundaryBuildingDataList.Count <= 0)
         {
@@ -1128,8 +1204,8 @@ public class TerrainGenerator : MonoBehaviour
         );
         foreach (var (assetPOS, radius) in proceduralData.placedObjectDictionary)
         {
-            float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(assetPOS.x, 0, assetPOS.z));
-            if (distance < (radius))
+            float distance = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(assetPOS.x, 0, assetPOS.z));
+            if (distance < (radius * radius))
             {
                 return;
             }
@@ -1165,16 +1241,16 @@ public class TerrainGenerator : MonoBehaviour
             envObject.transform.localScale = Vector3.one * Random.Range(buildingDataToUse.minScale, buildingDataToUse.maxScale);           
             //rotate object facing center of nearest tile
             LevelTile closestTile = new LevelTile();
-            float closestTileDistance = 1000;
+            float closestTileDistanceSqr = float.MaxValue;
             if (currentLevel != null)
             {
                 foreach (var tile in currentLevel.Tiles)
                 {
-                    float distance = Vector3.Distance(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z), new Vector3(tile.transform.position.x, 0, tile.transform.position.z));
-                    if (closestTileDistance > distance)
+                    float distanceSqr = Vector3.SqrMagnitude(new Vector3(terrainPointWorldPosition.x, 0, terrainPointWorldPosition.z) - new Vector3(tile.transform.position.x, 0, tile.transform.position.z));
+                    if (closestTileDistanceSqr > distanceSqr)
                     {
                         closestTile = tile;
-                        closestTileDistance = distance;
+                        closestTileDistanceSqr = distanceSqr;
                     }
                 }
             }

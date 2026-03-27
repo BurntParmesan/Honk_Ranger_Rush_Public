@@ -56,8 +56,7 @@ public class HonkObject : AnimatorManager
     public float staggerImmunityTime { get; private set; }
     public void Init(HonkCore mySoul)
     {
-        honkEntity = (HonkEntity)mySoul;
-        
+        honkEntity = (HonkEntity)mySoul;        
     }
 
     public virtual void Start()
@@ -73,6 +72,7 @@ public class HonkObject : AnimatorManager
     //Updates in standard deltaTime
     virtual public void Update()
     {
+        base.Update();
         if (honkEntity == null)
         {
             Debug.Log(gameObject.name + " has no honkEntity (typeof(" + typeof(This).ToString() + ")). Creating one...");

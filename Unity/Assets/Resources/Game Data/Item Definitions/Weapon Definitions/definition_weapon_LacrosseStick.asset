@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ID: f6e4499f381c68a4598b0cfaadd04aca
   entityName: Lacrosse Stick
-  icon: {fileID: 21300000, guid: 634351424d0ce6545a2a5a9dc8a28491, type: 3}
+  icon: {fileID: 21300000, guid: 52d4167a3079839479d90e632a0bf92d, type: 3}
   prefab: {fileID: 3528029534116453174, guid: 37097049a6764e14b83422c76d66a8de, type: 3}
   defaultStats:
     _attackDamage: 0
@@ -36,28 +36,41 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: 3c2bbf805222d7346b1d57f401a73b66, type: 2}
   itemDescription: A lacrosse stick that I used back in high school. It has not been
     touched in a loooong time.
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
   weaponType: 1
   weaponRange: {x: 2, y: 1, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0.5
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
-  attackDamage: 10
+  attackDamage: 13
   attackIntervalTime: 0
-  attackDuration: 0.25
-  attackKnockback: 1
+  attackDuration: 0
+  attackKnockback: 5
   attackChargeTime: 0
   attackStaminaCost: 5
-  attackStagger: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
+  attackStagger: 15
   attackStaggerDuration: 1
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1

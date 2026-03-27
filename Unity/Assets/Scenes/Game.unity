@@ -336,7 +336,6 @@ Transform:
   - {fileID: 1344944522}
   - {fileID: 997458019}
   - {fileID: 1158571699}
-  - {fileID: 1933426737}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &108962716
@@ -976,6 +975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f769af2b4084d4d892ae60f0947799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pathPoints: []
 --- !u!4 &514768939
 Transform:
   m_ObjectHideFlags: 0
@@ -1054,6 +1054,50 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.index
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.isActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.Array.data[0].index
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.enemyDatas.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.Array.data[0].isActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: debugEnemyData.Array.data[1].isActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: 'debugEnemyData.enemyDatas.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 7d9e22a7501985d4ca9c980a6af5680d, type: 2}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: 'debugEnemyData.enemyDatas.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: a2f8d0aea4c9f434197034e287a773c2, type: 2}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: 'debugEnemyData.enemyDatas.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 42a4b15bc06df4f4b8705b890c70db5f, type: 2}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: 'debugEnemyData.enemyDatas.Array.data[3]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 9d9c059a7a1ddc6498580437ae1bb6d2, type: 2}
+    - target: {fileID: 6830626874963173106, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
+      propertyPath: 'debugEnemyData.enemyDatas.Array.data[4]'
+      value: 
+      objectReference: {fileID: 11400000, guid: c73b46aaa53f07748aadd37c584add16, type: 2}
     - target: {fileID: 8288990371375852331, guid: de4bf0e1e443b2d47841c690e07db6c0, type: 3}
       propertyPath: m_Name
       value: EnemyManager
@@ -1326,6 +1370,7 @@ GameObject:
   - component: {fileID: 978058657}
   - component: {fileID: 978058656}
   - component: {fileID: 978058655}
+  - component: {fileID: 978058659}
   m_Layer: 0
   m_Name: Camera Rig
   m_TagString: Untagged
@@ -1414,11 +1459,11 @@ MonoBehaviour:
   yRotationLimits:
     min: 0
     max: 360
-  movementSpeed: 5
   rotationSpeed: 14
   rotationDamping: 2.94
   followPath: {fileID: 1885988921}
   pathStartingIndex: 0
+  pathCurretIndex: 0
 --- !u!4 &978058658
 Transform:
   m_ObjectHideFlags: 0
@@ -1435,6 +1480,29 @@ Transform:
   - {fileID: 1279268290}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 25, z: 0}
+--- !u!114 &978058659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978058654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Target: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_LoopMode: 0
+  m_Method: 0
+  m_Duration: 10
+  m_MaxSpeed: 10
+  m_EasingMode: 0
+  m_AlignmentMode: 1
+  m_ObjectForwardAxis: 2
+  m_ObjectUpAxis: 1
+  m_StartOffset: 0
 --- !u!1 &997458018
 GameObject:
   m_ObjectHideFlags: 0
@@ -1560,6 +1628,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8d31aa59fd1a6f4b86c58a9aec6b442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  GameUI: {fileID: 0}
   IsInventoryOpen: 0
   SelectedItem:
     itemInstance:
@@ -1567,22 +1636,21 @@ MonoBehaviour:
       Owner: {fileID: 0}
       itemId: 0
       isDropped: 0
+      itemRarity: 0
       groundEffect: {fileID: 0}
     itemInstances: []
     itemType: 0
     isStackable: 0
     maxStack: 0
+  HudTaskUIDocument: {fileID: 9197481963319205126, guid: b2877c492720a1e4cbf188443925d170, type: 3}
   InventorySlotUXML: {fileID: 9197481963319205126, guid: 51b3c13b2cf69eb469d5d2f98399f773, type: 3}
   InventoryItemUXML: {fileID: 9197481963319205126, guid: 80c35907fe966764f8533fecafca088f, type: 3}
   NumInventoryRows: 3
   NumInventorySlotsPerRow: 3
-  inventorySlotHeight:
-    m_Value: 0
-    m_Unit: 0
-  inventorySlotWidth:
-    m_Value: 0
-    m_Unit: 0
   IsRewardScreenOpen: 0
+  IsWeaponCompactorOpen: 0
+  IsRecyclingBinOpen: 0
+  BuffEntryUXML: {fileID: 9197481963319205126, guid: 57a989b9cd1b7bc43afc32d216dd8360, type: 3}
 --- !u!114 &1016224145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2475,7 +2543,7 @@ Camera:
   m_ShutterSpeed: 0.005
   m_Aperture: 16
   m_FocusDistance: 10
-  m_FocalLength: 50
+  m_FocalLength: 20.78461
   m_BladeCount: 5
   m_Curvature: {x: 2, y: 11}
   m_BarrelClipping: 0.25
@@ -2489,8 +2557,8 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 10000
-  field of view: 60
+  far clip plane: 2000
+  field of view: 60.000004
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -2767,6 +2835,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f769af2b4084d4d892ae60f0947799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pathPoints: []
 --- !u!4 &1885988922
 Transform:
   m_ObjectHideFlags: 0
@@ -2795,70 +2864,6 @@ Transform:
   - {fileID: 502346751}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1933426736
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1933426737}
-  - component: {fileID: 1933426739}
-  - component: {fileID: 1933426738}
-  m_Layer: 0
-  m_Name: TutorialUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1933426737
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1933426736}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 82871646}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1933426738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1933426736}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 264e464f970bea1499d1be46a0da0fe2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &1933426739
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1933426736}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_PanelSettings: {fileID: 11400000, guid: 4c5e15427bf655f479d86b28098c3944, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 3a9c338cd8e99a348b580e3d56ac8d25, type: 3}
-  m_SortingOrder: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
 --- !u!1001 &5137456523973173197
 PrefabInstance:
   m_ObjectHideFlags: 0

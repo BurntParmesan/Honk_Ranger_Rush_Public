@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8d29771700fb50419f482ba7419e885, type: 3}
+  m_Name: definition_weapon_TommyGun_extended
+  m_EditorClassIdentifier: 
+  ID: ee8f72f088a8d4f23be50fb7055ed301
+  entityName: Tommy Gun
+  icon: {fileID: 21300000, guid: a7d508871bfd07644a4f86a4f3e8e4a9, type: 3}
+  prefab: {fileID: 1479116622965445205, guid: 071c723032369ab46a09831a77b8163d, type: 3}
+  defaultStats:
+    _attackDamage: 100
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: eb1d3820fff6e8a4b86c7307610e3bdd, type: 2}
+  itemDescription: All right, I believe you...but my Tommy gun don't! Merry Christmas,
+    ya filthy animal!
+  isStackable: 0
+  weaponType: 3
+  weaponRange: {x: 20, y: 20, z: 20}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.2
+  weaponEquippedPosition: {x: 0, y: -0.009, z: -0.022}
+  weaponEquippedRotation: {x: 345.63864, y: 25.743456, z: 11.950291}
+  weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
+  attackDamage: 1
+  attackIntervalTime: 0.05
+  attackDuration: 0
+  attackKnockback: 5
+  attackChargeTime: 0.5
+  attackStaminaCost: 5
+  projectilePrefab: {fileID: 6195832149338114872, guid: 0bf317a27163d46458e1b03f89e2d54d, type: 3}
+  projectileFireParticle: {fileID: 4903157323650160116, guid: 07abfb414e97018489673ebab8d6e20d, type: 3}
+  projectileSpeed: 40
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
+  attackStagger: 0
+  attackStaggerDuration: 0
+  canBeParried: 0
+  canBeBlocked: 0
+  interuptsAnimations: 0
+  shotsPerAttack: 5
+  holdToFire: 1
+  weaponSprayPercentage: 0.025

@@ -9,6 +9,7 @@ public enum EAnimation
 { 
     Idle1,Idle2,
     MoveForward, MoveBackward, MoveLeft, MoveRight,
+    Extra0, Extra1, Extra2, Extra0_Reverse, Extra1_Reverse,
     //attack states
     Resting,Charging,Attacking,Cooling,Switching,
     Death,
@@ -21,24 +22,29 @@ public enum EAnimation
 public class AnimatorManager : MonoBehaviour
 {
     private Animator Animator;
-    //TODO may switch to map<layer,map<animation,locked>> or List<SAnimationData>
     private EAnimation[] currentAnimations;
     private bool[] layerLocked;
+    List<float> layerLockTimerList = new List<float>();
     private Action<int> DefaultAnimation;
-
-    private Dictionary<int,Dictionary<EAnimation,bool>> currenAnim;
-
-    public void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
+    float lockTimer = 0;
+    public void Update()
     {
-        Animator = animator;
-        layerLocked = new bool[Animator.layerCount];
-        currentAnimations = new EAnimation[Animator.layerCount];
-        DefaultAnimation = defaultAnimation;
-        Array.Fill(currentAnimations, startingAnimation);
+        for (int i = 0; i < layerLockTimerList.Count; i++)
+        {
+            layerLockTimerList[i] -= Time.deltaTime;
+        }
         
     }
+    public void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
+    {
+        DefaultAnimation = defaultAnimation;
+        InitAnimatorManager(startingAnimation, animator);
+    }
+   
     public void InitAnimatorManager(EAnimation startingAnimation, Animator animator)
     {
+        layerLockTimerList.Add(0);
+        layerLockTimerList.Add(0);
         Animator = animator;
         layerLocked = new bool[Animator.layerCount];
         currentAnimations = new EAnimation[Animator.layerCount];
@@ -47,7 +53,7 @@ public class AnimatorManager : MonoBehaviour
     }
     public void OverrideAnimatorController(AnimatorOverrideController animatorOverride)
     {
-        if(animatorOverride!=null)
+        if (animatorOverride!=null)
             Animator.runtimeAnimatorController = animatorOverride;
     }
     public EAnimation GetCurrentAnimation(int layer)
@@ -58,8 +64,19 @@ public class AnimatorManager : MonoBehaviour
     {
         layerLocked[layer]= lockLayer;
     }
-    public void Play(EAnimation animation,int layer,bool lockLayer=false,bool bypassLock=false,float crossfade=0.2f)
+    public void Play(EAnimation animation, int layer, bool lockLayer = false, bool bypassLock = false, float crossfade = 0.2f, float speed = 1, float lockDuration = -1)
     {
+
+        if (layerLockTimerList[layer] <= 0)
+        {
+            layerLocked[layer] = false;
+            
+        }
+        else
+        {
+            layerLocked[layer] = true;
+        }
+
         if (Animator == null || (layer+1)>Animator.layerCount)
         {
             return;//TODO error
@@ -73,15 +90,28 @@ public class AnimatorManager : MonoBehaviour
         {
             return;
         }
-
         layerLocked[layer] = lockLayer;
-
-        if (currentAnimations[layer] == animation)
+        if (lockLayer)
         {
-            return;
+            if (lockDuration < 0)
+            {
+                AnimatorClipInfo[] clipInfo = Animator.GetCurrentAnimatorClipInfo(0);
+                if(clipInfo.Length>0)
+                    lockDuration = clipInfo[0].clip.length;
+            }
+            layerLockTimerList[layer] = lockDuration;
+            Animator.Play(Enum.GetName(typeof(EAnimation), animation), layer, 0);//reset animation
         }
-
+        
+        //if (currentAnimations[layer] == animation)
+        //{
+        //    return;
+        //}
+        //Animator.SetFloat("Speed", speed);
         currentAnimations[layer] = animation;
-        this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        //this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        
+        Animator.Play(Enum.GetName(typeof(EAnimation), animation),layer);
+
     }
 }

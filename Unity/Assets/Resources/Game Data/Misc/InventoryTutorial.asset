@@ -12,13 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b603c30088dc424db5d587e4bc75f2a, type: 3}
   m_Name: InventoryTutorial
   m_EditorClassIdentifier: 
+  tutorialType: 7
   WidgetWidth: 200
   WidgetHeight: 200
   TutorialTitle: Inventory
-  TutorialKeyboardText: Press {0} to open the inventory.
+  TutorialKeyboardText: Pick up weapons with {1} and press {0} to open the inventory.
   TutorialControllerText: Press the top face button to open the inventory.
   InputActionTexts:
   - OpenInventory
+  - Interact
   KeyboardImage: {fileID: 1783522202, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
   ControllerImage: {fileID: 1961285541, guid: 65f23fd8556b2404596e81b5d76e9dc6, type: 3}
+  IsActive: 0
   TutorialCompleted: 0
+  TimesToRepeat: 1
+  TimesRepeated: 0
+  NextTutorial: {fileID: 11400000, guid: 311b06bcdda20b948ac232229e74d997, type: 2}

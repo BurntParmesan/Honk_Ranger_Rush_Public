@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3daf9622b829492419b2d999fab4ed7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rabbitGroupPrefab: {fileID: 2325812164029031784, guid: 481eea8146e909746bfb3b7f9ff052b4, type: 3}
   templates:
   - nodeType: 5
     enemyVariantData:
@@ -53,6 +54,14 @@ MonoBehaviour:
       enemyData: {fileID: 11400000, guid: 07000c29d60c87f438fa3c48e918d7de, type: 2}
     - biome: 2
       enemyData: {fileID: 11400000, guid: 1845772c7d9d6dd4680503da9139ecc9, type: 2}
+  - nodeType: 9
+    enemyVariantData:
+    - biome: 0
+      enemyData: {fileID: 11400000, guid: 771c730f920d704479862f642cde2787, type: 2}
+    - biome: 1
+      enemyData: {fileID: 11400000, guid: 771c730f920d704479862f642cde2787, type: 2}
+    - biome: 2
+      enemyData: {fileID: 11400000, guid: 771c730f920d704479862f642cde2787, type: 2}
   - nodeType: 0
     enemyVariantData:
     - biome: 0
@@ -61,3 +70,26 @@ MonoBehaviour:
       enemyData: {fileID: 11400000, guid: 7198df9eb5f400445b128b8d3794aac8, type: 2}
     - biome: 2
       enemyData: {fileID: 11400000, guid: 714f24f1baaa1424dbfba35ef5e6c13f, type: 2}
+  - nodeType: 1
+    enemyVariantData:
+    - biome: 0
+      enemyData: {fileID: 11400000, guid: 8da83be3da6a05148bbdcbb574c89643, type: 2}
+    - biome: 1
+      enemyData: {fileID: 11400000, guid: d0fc9f3f21de21b4281256e309400a04, type: 2}
+    - biome: 2
+      enemyData: {fileID: 11400000, guid: e445bbb6aa115f444971328821674695, type: 2}
+  debugEnemyData:
+  - isActive: 1
+    nodeType: 0
+    index: 1
+    enemyDatas:
+    - {fileID: 11400000, guid: 7d9e22a7501985d4ca9c980a6af5680d, type: 2}
+    - {fileID: 11400000, guid: a2f8d0aea4c9f434197034e287a773c2, type: 2}
+    - {fileID: 11400000, guid: 42a4b15bc06df4f4b8705b890c70db5f, type: 2}
+    - {fileID: 11400000, guid: 9d9c059a7a1ddc6498580437ae1bb6d2, type: 2}
+    - {fileID: 11400000, guid: c73b46aaa53f07748aadd37c584add16, type: 2}
+  - isActive: 1
+    nodeType: 5
+    index: 0
+    enemyDatas:
+    - {fileID: 11400000, guid: 771c730f920d704479862f642cde2787, type: 2}

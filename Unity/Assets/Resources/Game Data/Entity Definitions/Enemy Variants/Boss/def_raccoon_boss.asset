@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b8f820029085fc419590da32d8f91c9, type: 3}
+  m_Name: def_raccoon_boss
+  m_EditorClassIdentifier: 
+  ID: 4d6c3bd28f525644db64555e5f2f34d4
+  entityName: Walrus
+  icon: {fileID: 0}
+  prefab: {fileID: 4305302348909901035, guid: 2be8d792ffafae946bbd6a6901480a39, type: 3}
+  defaultStats:
+    _attackDamage: 100
+    _attackExtraDamage: 0
+    _attackSpeed: 100
+    _attackCriticalHitChance: 30
+    _defence: 100
+    _health: 500
+    _healthMax: 500
+    _healthExtra: 0
+    _healthRegenRate: 100
+    _movementSpeed: 100
+    _stamina: 100
+    _staminaMax: 100
+    _staminaRegenRate: 100
+    _knockbackResistance: 75
+    _startingStaggerResistance: 100
+    _staggerResistance: 100
+    _staggerResistanceMax: 100
+    _staggerImmunityTimeMax: 5
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 5
+    _experiencePointsMax: 100
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: acdbf02c09806364680b1db482d6b7bb, type: 2}
+  attacks:
+  - {fileID: 11400000, guid: d7fd7b2876aaf2143b0274fc46344d33, type: 2}
+  - {fileID: 11400000, guid: e67ec362cb7010b439ef4641306db2f4, type: 2}
+  - {fileID: 11400000, guid: cd5c1180354a4fe45a00443fc5553d6f, type: 2}
+  - {fileID: 11400000, guid: db902eb9d1b73b94ab2f3603aa738615, type: 2}
+  dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}

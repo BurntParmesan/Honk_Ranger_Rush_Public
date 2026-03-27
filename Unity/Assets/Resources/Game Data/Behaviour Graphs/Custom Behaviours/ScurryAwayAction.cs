@@ -12,30 +12,33 @@ using UnityEngine.Splines;
 public partial class ScurryAwayAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Self;
-    Vector3 boundaryPosition;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
 
+    Vector3 boundaryPosition;
+    SplineAnimate splineAnimate;
     protected override Status OnStart()
     {
-        Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
-        Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
-        Vector3 closestBoundary = Vector3.positiveInfinity;
-
-        foreach (Collider hitInfo in hitInfos)
+        splineAnimate = Self.Value.GetComponent<EnemyObject>().cleansedVariant.GetComponentInChildren<SplineAnimate>();
+        if (splineAnimate != null)//not the cleanest solution but it works TODO find a better way in the future
         {
-            if (hitInfo.CompareTag("Boundary"))
-            {
-                if(Vector3.Distance(Self.Value.transform.position, hitInfo.transform.position) < Vector3.Distance(Self.Value.transform.position, closestBoundary))
-                {
-                    closestBoundary = hitInfo.transform.position;
-                }
-            }
+            NavAgent.Value.enabled = false;
+            splineAnimate.Play();
+            return Status.Running;
+        }
+        if (NavAgent.Value.enabled == false)
+        {
+            NavAgent.Value.enabled = true;
         }
 
-        boundaryPosition = closestBoundary;
-
-        if (Self.Value.GetComponent<NavMeshAgent>().isOnNavMesh)
+        if (NavAgent.Value.isOnNavMesh)
         {
-            Self.Value.GetComponent<NavMeshAgent>().SetDestination(closestBoundary);
+            Vector3 pos = new Vector3(Self.Value.transform.position.x, Self.Value.transform.position.y, Self.Value.transform.position.z);
+            Collider[] hitInfos = Physics.OverlapSphere(pos, 60.0f);
+            Vector3 closestBoundary = Vector3.positiveInfinity;
+            NavMeshHit hit;
+            NavAgent.Value.FindClosestEdge(out hit);
+        
+            NavAgent.Value.SetDestination(hit.position);
         }
 
         return Status.Running;
@@ -43,7 +46,19 @@ public partial class ScurryAwayAction : Action
 
     protected override Status OnUpdate()
     {
-        if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
+        if (NavAgent.Value.enabled == false && splineAnimate != null)
+        {
+            if (splineAnimate.IsPlaying)
+            {
+                return Status.Running;
+            }
+            else
+            {
+                return Status.Success;
+            }
+        }
+        //if(Vector3.Distance(boundaryPosition, Self.Value.transform.position) > 3.0f)
+        if(Vector3.Distance(NavAgent.Value.destination, Self.Value.transform.position) > 2.0f)
         {
             return Status.Running;
         }
@@ -51,4 +66,3 @@ public partial class ScurryAwayAction : Action
         return Status.Success;
     }
 }
-

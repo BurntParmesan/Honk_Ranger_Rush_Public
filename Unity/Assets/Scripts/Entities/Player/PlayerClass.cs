@@ -66,16 +66,20 @@
 // + Stamina no longer regenerates when abilities are active
 // + Added a call to drain stamina in the Dash Class
 
+// Ver 0.0.17: 02/27/2025: Daniel Azevedo
+// + Merged all classes together
+// + Added tutorial support
+
+// Ver 0.0.18: 03/17/2026: Felix Turgeon
+// -Moved dash logic to PlayerObject
 //Referenced videos/files
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
 using AudioEnums;
-using StatList;
+using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using static AudioEnums.AudioLookupData;
-using static UnityEngine.Rendering.DebugUI;
+using static TutorialManager;
 
 public class PlayerClass
 {
@@ -85,7 +89,6 @@ public class PlayerClass
 
     protected bool parryActive;
     protected bool shieldActive;
-
     public enum EClassLevel
     {
         Bronze,
@@ -100,13 +103,15 @@ public class PlayerClass
         Shield,
     }
 
+    public EClassLevel DashLevel { get { return dashLevel; } }
     private EClassLevel dashLevel = EClassLevel.Bronze;
+    public EClassLevel ShieldLevel { get { return shieldLevel; } }
     private EClassLevel shieldLevel = EClassLevel.Bronze;
 
     //Dash
     public float dashTimerCooldown = 2.0f;
 
-    private int dashStaminaDrain = 20;
+    public int dashStaminaDrain = 20;
 
     private float dashDistance = 6.0f;
     private float dashTimer = 0.0f;
@@ -142,6 +147,8 @@ public class PlayerClass
         dashIgnoreMask = LayerMask.GetMask("Obstruct");
         dashLevel = EClassLevel.Bronze;
         shieldLevel = EClassLevel.Bronze;
+
+        playerObj.classScript.Init();
 
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
@@ -294,6 +301,7 @@ public class PlayerClass
                     {
                         damageToRemove.Add(attack);
                         shield.DrainStaminaOnHit();
+                        TutorialCheck();
                     }
                     else
                     {
@@ -313,48 +321,33 @@ public class PlayerClass
         }
     }
 
-    public void FixedUpdate()
+    private void TutorialCheck()
     {
-        dashTimer -= Time.fixedDeltaTime;
-    }
-    public void UseDash()
-    {
-        Debug.Log("Use Dash Ability");
-
-        RaycastHit hit;
-        Vector3 dashPosition = player.honkObject.transform.position + player.honkObject.transform.forward * dashDistance;
-
-        if (dashTimer <= 0.0f)
+        if (GameManager.Instance.inTutorial)
         {
-            //TODO make this move to the closest available position
-            if (Physics.Raycast(player.honkObject.transform.position, player.honkObject.transform.forward, out hit, dashDistance, dashIgnoreMask))
+            if (TutorialManager.Instance == null)
             {
-                dashPosition = hit.point;
+                Debug.LogWarning("In Tutorial but no tutorial :(");
             }
-
-            if (Physics.Raycast(dashPosition, Vector3.down, 1.0f) == false)
+            else if (TutorialManager.Instance.tutorials[ETutorialType.Shield].IsActive)
             {
-                return;
+                TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated++;
+                TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                if (TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesToRepeat ==
+                    TutorialManager.Instance.tutorials[ETutorialType.Shield].TimesRepeated)
+                {
+                    TutorialManager.Instance.CompleteTutorial(ETutorialType.Shield);
+                    playerObject.honkEntity.SetHealth(playerObject.honkEntity.GetHealth() - 20);
+                }
             }
-            // Teleport the player to the dash position
-            player.honkObject.transform.position = dashPosition;
-            Debug.Log("Use Dash Ability");
-            dashTimer = dashTimerCooldown;
-
-            player.honkObject.DrainStamina(dashStaminaDrain);
-
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Dash));
-
-            //Stealth
-            UseStealth();
         }
     }
 
-    public void EndDash()
+    public void FixedUpdate()
     {
+
     }
-
-
+    
     public void UseShield()
     {
         shieldActive = true;

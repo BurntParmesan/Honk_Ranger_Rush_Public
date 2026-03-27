@@ -1,6 +1,7 @@
-using NUnit.Framework.Constraints;
+using System.Collections.Generic;
+using RewardTools;
 using UnityEngine;
-using UnityEngine.Events;
+
 
 // File Created: 16/01/2026
 // Author: Aimee Shields
@@ -8,13 +9,30 @@ using UnityEngine.Events;
 // when progress towards their goals are made.
 //
 // Ver. 0.01: 16/01/2026: Aimee Shields
-// +Set up tasks contained by task list
-// +Set up task generation logic on load
+// + Set up tasks contained by task list
+// + Set up task generation logic on load
 //
 // Ver. 0.02: 02/02/2026: Aimee Shields
 // + Extracted kill quota type task generation into separate function
+//
+// Ver 0.03: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
 
-public class TaskList : MonoBehaviour
+//
+// Ver. 0.04: 22/02/2026: Felix Turgeon
+// + updated event signature
+// 
+// Ver. 0.05: 25/02/2026: Felix Turgeon
+// + Added Elite room task, and moved onTaskComplete to be at the task level
+
+// Ver. 0.06: 09/03/2026: Aimee Shields
+// + TaskItems now know their number within the list on init for UI purposes
+// - lowered number of targets selected for killQuota
+// + Added reference to loot generator for easy access to loot functions
+//
+// Ver 0.07: 23/03/2026: Felix Turgeon
+// + Calls to update HUD on task updates
+public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
     // Hardcoded temp to ensure one task of each difficulty,
@@ -25,43 +43,61 @@ public class TaskList : MonoBehaviour
     TaskItem taskThree;
 
     //Event
-    UnityEvent onTaskComplete;
+    public HonkEvent onTaskComplete;
 
     //Getters
     public TaskItem TaskOne     { get { return taskOne;     } }
     public TaskItem TaskTwo     { get { return taskTwo;     } }
     public TaskItem TaskThree   { get { return taskThree;   } }
 
+    LootGeneration lootGenerator;
+    public LootGeneration LootGenerator {  get { return lootGenerator; } }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] public EnemyDropTable rewardTable;
+
+    bool bossKillTaskGen = false;
 
     public void AssignListeners()
     {
         GameManager gameManager = GameManager.Instance;
         gameManager.HonkEventManager.enemyKilledEvent.AddListener(OnEnemyKilled);
-        onTaskComplete.AddListener(TaskComplete);
     }
     public void Init()
     {
         taskOne = new TaskItem();
         taskTwo = new TaskItem();
         taskThree = new TaskItem();
-        onTaskComplete = new UnityEvent();
+        onTaskComplete = new HonkEvent();
+        lootGenerator = new LootGeneration();
     }
 
     // Update is called once per frame
-    void Update()
+    public void Update()
     {
-        
+        if (taskOne.Type == TaskType.TimeTrial && taskOne.IsLocked == false)
+        {
+            taskOne.UpdateProgress(Time.deltaTime);
+        }
+
+        if (taskTwo.Type == TaskType.TimeTrial && taskTwo.IsLocked == false)
+        {
+            taskTwo.UpdateProgress(Time.deltaTime);
+        }
+
+        if (taskThree.Type == TaskType.TimeTrial && taskThree.IsLocked == false)
+        {
+            taskThree.UpdateProgress(Time.deltaTime);
+        }
     }
 
     
     public void GenerateAllTasks()
     {
+        if (GameManager.Instance.inTutorial)
+            return;
+
+        bossKillTaskGen = false;
+
         taskOne.ResetTask();
         taskTwo.ResetTask();
         taskThree.ResetTask();
@@ -75,13 +111,61 @@ public class TaskList : MonoBehaviour
         GenerateTask(taskOne);
         GenerateTask(taskTwo);
         GenerateTask(taskThree);
+        taskOne.TaskNum = 1;
+        taskTwo.TaskNum = 2;
+        taskThree.TaskNum = 3;
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
     public void GenerateTask(TaskItem task)
     {
-        //Auto assign task as kill quota for testing, TODO generate type randomly
-        task.AssignType(TaskType.KillQuota);
-        GenerateKillQuotaTask(task);
+        ENodeType nodeType = OverworldMapManager.Instance.currentNodeType;
+
+        if (nodeType == ENodeType.Boss)
+        {
+            if (bossKillTaskGen == false)
+            {
+                task.AssignType(TaskType.KillQuota);
+                GenerateKillQuotaTask(task);
+                bossKillTaskGen = true;
+            }
+            else
+            {
+                task.AssignType(TaskType.TimeTrial);
+                GenerateTimeTrialTask(task);
+            }
+        }
+        else if (nodeType == ENodeType.NormalCombat)
+        {
+            //int taskTypeNum = Random.Range(0, 4);
+            int taskTypeNum = 1;
+
+            if (taskTypeNum % 2 == 0)
+            {
+                task.AssignType(TaskType.TimeTrial);
+                GenerateTimeTrialTask(task);
+            }
+            else
+            {
+                task.AssignType(TaskType.KillQuota);
+                GenerateKillQuotaTask(task);
+            }
+        }
+        else if (nodeType == ENodeType.Rest)
+        {
+            GenerateBlankTask(task);
+        }
+
+        task.taskText = task.GenerateTaskText();
+        GameManager.Instance.UI.RegenHudTaskList();
+    }
+
+    void GenerateBlankTask(TaskItem task)
+    {
+        task.AssignQuota(0);
+        task.AssignTarget("");
+        task.SetTitle();
+        task.SetProgressString();
     }
 
     void GenerateKillQuotaTask(TaskItem task)
@@ -97,8 +181,22 @@ public class TaskList : MonoBehaviour
             }
         }
         // Get Enemy List, pull random enemy type from list and assign as target
-        int randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
-        string targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;
+
+        bool isDuplicate = true;
+        int randomEnemy = 0;
+        string targetName = "";
+
+        
+        while (isDuplicate)
+        {
+            randomEnemy = Random.Range(0, enemyManager.Enemies.Count);
+            targetName = enemyManager.Enemies[randomEnemy].GetComponent<EnemyObject>().honkEntity.myDefinition.entityName;
+
+            if (TaskOne.Target != targetName && TaskTwo.Target != targetName && TaskThree.Target != targetName) 
+            { 
+                isDuplicate = false;
+            }
+        }
         task.AssignTarget(targetName);
 
         // get number of that enemy type in the current list
@@ -114,19 +212,29 @@ public class TaskList : MonoBehaviour
 
         // Assign num of targets based on total available in the level and difficulty
         // Fraction of enemies in quota hardcoded for testing
-        int targetQuota = 0;
 
-        if (task.Difficulty == TaskDifficulty.Easy)
+
+        int targetQuota = 0;
+        ENodeType nodeType = OverworldMapManager.Instance.currentNodeType;
+
+        if (nodeType == ENodeType.Boss)
         {
-            targetQuota = numAvailableTargets / 4; // rounds to nearest even number
-        }
-        else if (task.Difficulty == TaskDifficulty.Medium)
-        {
-            targetQuota = numAvailableTargets / 3;
+            targetQuota = 1;
         }
         else
         {
-            targetQuota = numAvailableTargets / 2;
+            if (task.Difficulty == TaskDifficulty.Easy)
+            {
+                targetQuota = numAvailableTargets / 6; // rounds to nearest even number
+            }
+            else if (task.Difficulty == TaskDifficulty.Medium)  
+            {
+                targetQuota = numAvailableTargets / 5;
+            }
+            else
+            {
+                targetQuota = numAvailableTargets / 4;
+            }
         }
 
         task.AssignQuota(targetQuota);
@@ -134,20 +242,53 @@ public class TaskList : MonoBehaviour
         task.SetProgressString();
     }
 
+    // Generates a classic time trial style task where the goal is to reach the end of the level 
+    // in a certain amount of time. Can be adjusted to separately ask for a separate goal 
+    // ie. number of enemies cleansed or shrine beaten in time limit.
     void GenerateTimeTrialTask(TaskItem task)
     {
         // TODO: time trial logic
-    }
 
-    public void OnEnemyKilled(HonkEventType type, string name, HonkObject obj, HonkEntity entity)
+        // Time trials don't have a kill target by default
+        task.AssignTarget("TIME_TRIAL");
+
+        float targetQuota = 0;
+        if (task.Difficulty == TaskDifficulty.Easy)
+        {
+            targetQuota = 120.0f;
+        }
+        else if (task.Difficulty == TaskDifficulty.Medium)
+        {
+            targetQuota = 90.0f;
+        }
+        else
+        {
+            targetQuota = 60.0f;
+        }
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
+        task.SetProgressString();
+    }
+    public void GenerateEliteRoomTask(TaskItem task,List<GameObject> enemiesToKill)
     {
-        if (TaskOne.Target == name && TaskOne.isComplete == false)     { TaskOne.UpdateProgress(1); }
-        if (TaskTwo.Target == name && TaskTwo.isComplete == false)     { TaskTwo.UpdateProgress(1); }
-        if (TaskThree.Target == name && TaskThree.isComplete == false)   { TaskThree.UpdateProgress(1); }
+        task.AssignType(TaskType.KillQuota);
+        task.anyTarget = true;
+        task.AssignTarget("All enemies");
+        int targetQuota = enemiesToKill.Count;
+
+        task.AssignQuota(targetQuota);
+        task.SetTitle();
+        task.taskText = "Cleanse all enemies!";
+        task.SetProgressString();
+        task.taskHasReward = false;
+        GameManager.Instance.UI.RegenHudTaskList();
     }
 
-    void TaskComplete()
+    public void OnEnemyKilled(HonkEventType type, string name, HonkEntity ent, object value)
     {
-
+        if ((TaskOne.Target == name || TaskOne.anyTarget) && TaskOne.TaskComplete == false)     { TaskOne.UpdateProgress(1); }
+        if ((TaskTwo.Target == name || TaskTwo.anyTarget) && TaskTwo.TaskComplete == false)     { TaskTwo.UpdateProgress(1); }
+        if ((TaskThree.Target == name || TaskThree.anyTarget) && TaskThree.TaskComplete == false)   { TaskThree.UpdateProgress(1); }
     }
+
 }

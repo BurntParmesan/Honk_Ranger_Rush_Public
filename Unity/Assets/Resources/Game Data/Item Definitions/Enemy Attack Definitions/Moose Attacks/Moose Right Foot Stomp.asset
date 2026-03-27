@@ -36,21 +36,24 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: 77397712e1ec9d240a2a3c39b778501d, type: 2}
   itemDescription: Nada!
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
-  weaponType: 1
-  weaponRange: {x: 1, y: 1, z: 1}
+  weaponType: 2
+  weaponRange: {x: 3, y: 2, z: 3}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 0, y: 0, z: 0}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 1
+  attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -58,8 +61,15 @@ MonoBehaviour:
   projectileSpeed: 1
   projectileFiringAngle: 0
   projectileFiringRange: 0
-  attackStagger: 0
-  attackStaggerDuration: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
+  attackStagger: 500
+  attackStaggerDuration: 0.5
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0

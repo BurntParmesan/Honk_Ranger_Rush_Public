@@ -26,20 +26,23 @@ using Unity.AI.Navigation;
 // Ver 0.04: 14/10/2025: Thomas Rozon
 // + No longer sets isStopped to false in OnStart. This is now
 //   done in a different action
+//
+// Ver 0.05: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Chase Target", story: "[Agent] chases [Target]", category: "Action/Navigation", id: "b3b851a6d94f1928269fa342a0caa313")]
 public partial class ChaseTargetAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
+    [SerializeReference] public BlackboardVariable<float> speed;
 
-    //private NavMeshWorld navMesh;
-    private NavMeshAgent navAgent;
 
     protected override Status OnStart()
     {
-        navAgent = Agent.Value.GetComponent<NavMeshAgent>();
+        NavAgent.Value.speed = speed;
         return Status.Running;
     }
 
@@ -47,11 +50,11 @@ public partial class ChaseTargetAction : Action
     {
         if(Target.Value == null)
         {
-            navAgent.isStopped = true;
+            NavAgent.Value.isStopped = true;
             return Status.Failure;
         }
 
-        navAgent.destination = Target.Value.transform.position;
+        NavAgent.Value.destination = Target.Value.transform.position;
 
         return Status.Success;
     }

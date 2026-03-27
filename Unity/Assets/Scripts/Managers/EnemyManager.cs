@@ -58,20 +58,32 @@
 // + added function SpawnEnemy to spawn a single enemy
 // Ver 0.18: 05/02/26: Filipe Botelho
 // + added AdjustEnemyLevel, Progression Manager levels up enemies
+//
+// Ver 0.19: 11/03/2026: Felix Turgeon
+// + Added final boss level type support
+//
+// Ver 0.20: 11/03/26: Thomas Rozon
+// + Added DebugEnemyData for testing specific enemy
+// + Added SpawnEnemy method for spawning one specfic enemy
+//
+// Ver 0.21: 13/03/26: Thomas Rozon
+// + Added GameObject return value
+//
+// Ver. 0.1.1: 12/03/2026: Samuel Hogan
+// + Added Intantiation of RabbitGroups and call to add rabbits to rabbit group when created
+//
+// Ver. 0.1.2: 13/03/2026: Samuel Hogan
+// + Added parameters to RabbitGroup instantiation so that they are positioned in the centre of the tile.
 
 
-
-using NUnit.Framework;
 using StatList;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UIElements;
-using static EnemyData;
 using static InstanceTools.SharedTools;
+using static TutorialManager;
 
 [System.Serializable]
 struct EnemySpawningTemplates
@@ -87,17 +99,31 @@ struct EnemyVariantData
     [SerializeField] public EnemyData enemyData;
 }
 
+[System.Serializable]
+struct DebugEnemyData
+{
+    [SerializeField] public bool isActive;
+    [SerializeField] public ENodeType nodeType;
+    [SerializeField] public int index;
+    [SerializeField] public List<EnemyData> enemyDatas;
+}
+
 public class EnemyManager : MonoBehaviour
 {
-    public static EnemyManager Instance { get; private set; }    
+    public static EnemyManager Instance { get; private set; }
+
+    public GameObject rabbitGroupPrefab;
 
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
     EnemyData enemyData;
-
+    
     [SerializeField]
     List<EnemySpawningTemplates> templates;
+
+    [SerializeField]
+    List<DebugEnemyData> debugEnemyData;
 
     private Level level = null;
 
@@ -123,6 +149,17 @@ public class EnemyManager : MonoBehaviour
     {
         List<EnemyData> temp = new List<EnemyData>();
 
+        foreach(DebugEnemyData data in debugEnemyData)
+        {
+            if (nodeType == data.nodeType)
+            {
+                if (data.isActive)
+                {
+                    return data.enemyDatas[data.index];
+                }
+            }
+        }        
+
         foreach (var template in templates)
         {
             if (template.nodeType == nodeType)
@@ -146,7 +183,7 @@ public class EnemyManager : MonoBehaviour
     public void SpawnEnemies(ENodeType nodeType, EBiome currentBiome)
     {
         enemyData = SelectEnemyDataScriptableObject(nodeType, currentBiome);
-        
+
         ApplyDifficultyModifiers();
         switch (nodeType)
         {
@@ -158,7 +195,7 @@ public class EnemyManager : MonoBehaviour
 
             case ENodeType.EliteCombat:
                 {
-                    SpawnEliteLevel();
+                    //SpawnEliteLevel(); do nothin
                     break;
                 }
 
@@ -167,9 +204,45 @@ public class EnemyManager : MonoBehaviour
                     SpawnBossLevel();
                     break;
                 }
+            case ENodeType.FinalBoss:
+                {
+                    break;
+                }
         }
         AdjustEnemyLevel();
         Debug.Log("Enemies Spawned");
+    }
+
+    public void SpawnTutorialEnemies()
+    {
+        TutorialManager tm = TutorialManager.Instance;
+        if (tm == null)
+        {
+            tm = GameObject.Find("TutorialManager").GetComponent<TutorialManager>();
+            if (tm == null)
+            {
+                Debug.LogError("NoTutorialManager");
+                return;
+            }
+        }
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.NormalCombat, EBiome.Forest);
+
+        foreach (TutorialEnemyInfo enemyInfo in tm.tutorialEnemyInfo)
+        {
+            GameObject tempGO = Instantiate(enemyInfo.enemyDefinition.prefab, enemyInfo.enemyLocation.transform.position, Quaternion.identity, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyInfo.enemyDefinition));
+            enemies.Add(tempGO);
+
+            //Buff the shield tutorial bear so player doesnt kill it
+            if (enemyInfo.enemyDefinition == enemyData.enemiesToSpawn[0].definition)
+            {
+                StatBuffs bearBuff = new StatBuffs();
+                bearBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                bearBuff.buffList.Add(EStats.HealthMax, 100000);
+                bearBuff.buffList.Add(EStats.Health, 100000);
+                tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
+            }
+        }
     }
 
     private void SpawnNormalLevel()
@@ -219,6 +292,8 @@ public class EnemyManager : MonoBehaviour
             {
                 if (level.Tiles[i].GetTileType() != ETileType.Entrance && level.Tiles[i].GetTileType() != ETileType.Exit)
                 {
+                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, level.Tiles[i].transform.position,Quaternion.identity, transform);
+
                     for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
                     {
                         for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
@@ -234,8 +309,19 @@ public class EnemyManager : MonoBehaviour
                                 enemies.Add(tempGO);
                                 currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
                                 enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+
+                                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
+                                {
+                                    // add it to the appropriate rabbit group
+                                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                                }
                             }
                         }
+                    }
+                    // destroy empty rabbit groups
+                    if (newRabbitGroup.GetComponent<RabbitGroup>().isEmpty())
+                    {
+                        Destroy(newRabbitGroup);
                     }
                 }
             }
@@ -244,10 +330,96 @@ public class EnemyManager : MonoBehaviour
         } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
     }
 
-    private void SpawnEliteLevel()
+    public List<GameObject> SpawnEliteLevel(List<LevelTile> roomToSpawnIn, float roomRadius)
     {
-        // TODO: Implement spawning of elite level
-        SpawnNormalLevel();
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.EliteCombat, GameManager.Instance.currentBiome);
+
+        enemyData.CurrentDanger = 0;
+        level = GameObject.FindFirstObjectByType<Level>();
+        List<int> currentPopulation = new List<int>();
+        int maxLevelPopulation = 0;
+        float maxTileDanger = 0;
+        float maxTotalDanger = 0;
+        List < GameObject > enemiesSpawned = new List<GameObject>();
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            for (int j = 0; j < enemyData.enemiesToSpawn[i].maxPopulation; j++)
+            {
+                maxTileDanger += enemyData.enemiesToSpawn[i].dangerValue;
+            }
+        }
+
+        //maxTotalDanger = level.Tiles.Count() * maxTileDanger - (maxTileDanger * 2);        
+
+        for (int i = 0; i < roomToSpawnIn.Count; i++)
+        {
+            if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+            {
+                maxTotalDanger += maxTileDanger;
+            }
+
+            foreach (EnemySpawningData enemy in enemyData.enemiesToSpawn)
+            {
+                currentPopulation.Add(0);
+
+                if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+                {
+                    maxLevelPopulation += enemy.maxPopulation;
+                }
+            }
+        }
+
+        enemyData.MaximumDangerRange = new Vector2((int)(maxTotalDanger * (enemyData.enemyMinCoveragePercentage / 100)), maxTotalDanger * (enemyData.enemyMaxCoveragePercentage / 100));
+
+        int getMeOut = 0;
+
+        do
+        {
+            for (int i = 0; i < roomToSpawnIn.Count; i++)
+            {
+                if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
+                {
+                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, level.Tiles[i].transform.position, Quaternion.identity, transform);
+
+                    for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
+                    {
+                        for (int k = 0; k < enemyData.enemiesToSpawn[j].maxPopulation; k++)
+                        {
+                            
+                            int temp = Random.Range(0, 100);
+
+                            if (temp <= enemyData.enemiesToSpawn[j].probability
+                                && currentPopulation[i * enemyData.enemiesToSpawn.Count() + j] < enemyData.enemiesToSpawn[j].maxPopulation
+                                && enemyData.CurrentDanger + enemyData.enemiesToSpawn[j].dangerValue < enemyData.MaximumDangerRange.y)
+                            {
+                                GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[j].definition.prefab, roomToSpawnIn[i].transform.position, Quaternion.identity, transform);
+                                tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[j].definition));
+                                tempGO.GetComponentInChildren<EnemyBroadcaster>().GetComponent<SphereCollider>().radius = roomRadius;
+                                enemies.Add(tempGO);
+                                enemiesSpawned.Add(tempGO);
+                                currentPopulation[i * enemyData.enemiesToSpawn.Count() + j]++;
+                                enemyData.CurrentDanger += enemyData.enemiesToSpawn[j].dangerValue;
+
+                                if(tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
+                                {
+                                    // add it to the appropriate rabbit group
+                                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                                }
+
+                            }
+                        }
+                    }
+                    // destroy empty rabbit groups
+                    if(newRabbitGroup.GetComponent<RabbitGroup>().isEmpty())
+                    {
+                        Destroy(newRabbitGroup);
+                    }
+                }
+            }
+
+            getMeOut++;
+        } while (enemyData.CurrentDanger < enemyData.MaximumDangerRange.x && getMeOut < 10);
+        return enemiesSpawned;
     }
 
     private void SpawnBossLevel()
@@ -255,7 +427,7 @@ public class EnemyManager : MonoBehaviour
         // TODO: Implement spawning of boss level
         level = GameObject.FindFirstObjectByType<Level>();
         //Vector3 bossPOS = level.Tiles[level.Tiles.Count / 2].transform.position;//TODO this is not the center use roomDimensions x/2 y/2
-        
+
         for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
         {
             Vector3 bossPOS = enemyData.enemiesToSpawn[i].spawnPOS;
@@ -266,6 +438,23 @@ public class EnemyManager : MonoBehaviour
         }
 
         //SpawnNormalLevel();
+    }
+    public List<GameObject> SpawnFinalBoss(List<LevelTile> roomToSpawnIn)
+    {
+        enemyData = SelectEnemyDataScriptableObject(ENodeType.FinalBoss, GameManager.Instance.currentBiome);
+        level = GameObject.FindFirstObjectByType<Level>();
+        Vector3 bossPos = roomToSpawnIn[(int)(roomToSpawnIn.Count() / 2)].transform.position;
+        List<GameObject> enemiesSpawned = new List<GameObject>();
+
+        for (int i = 0; i < enemyData.enemiesToSpawn.Count(); i++)
+        {
+            Quaternion bossROT = Quaternion.AngleAxis(enemyData.enemiesToSpawn[i].spawnROT, Vector3.up);
+            GameObject tempGO = Instantiate(enemyData.enemiesToSpawn[i].definition.prefab, bossPos, bossROT, transform);
+            tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(enemyData.enemiesToSpawn[i].definition));
+            enemies.Add(tempGO);
+            enemiesSpawned.Add(tempGO);
+        }
+        return enemiesSpawned;
     }
 
     public void DespawnEnemies()
@@ -312,5 +501,19 @@ public class EnemyManager : MonoBehaviour
                 ProgressionManager.Instance.LevelUpEnemy(enemyObj.honkEntity);
             }
         }
+    }
+
+    public GameObject SpawnEnemy(EnemyDefinition definition, Vector3 position)
+    {
+        int foo = 0;
+        if (definition == null)
+            foo++;
+
+        GameObject tempGO = Instantiate(definition.prefab, position, Quaternion.identity, transform);
+
+        tempGO.GetComponent<EnemyObject>().Init(CreateEnemyInstance(definition));
+        enemies.Add(tempGO);
+
+        return tempGO;
     }
 }

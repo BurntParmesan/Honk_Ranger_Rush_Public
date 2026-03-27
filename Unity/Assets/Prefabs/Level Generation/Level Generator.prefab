@@ -48,6 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enableWindStream: 1
   windStreamPrefab: {fileID: 4963991587990197426, guid: 43db1b3e8bbcfd0428e02899143508f2, type: 3}
+  debugSeed: -1
   levelData: {fileID: 0}
   restRoomPrefabList:
   - biome: 0
@@ -60,7 +61,7 @@ MonoBehaviour:
     ExitLevelPrefab: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
   - biome: 2
     RestRoomSign: {fileID: 2904162309822590806, guid: db5b63f0464140b4f92ee8f7cf469418, type: 3}
-    RestRoomBridge: {fileID: 3781142210735849910, guid: 4a56271a809923b43b66ea7d5f2d98b4, type: 3}
+    RestRoomBridge: {fileID: 3781142210735849910, guid: 02d8bbff94d61894aa3e1f3e77adac35, type: 3}
     ExitLevelPrefab: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
   levelTypesList:
   - nodeType: 0
@@ -69,6 +70,8 @@ MonoBehaviour:
     levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
   - nodeType: 5
     levelData: {fileID: 11400000, guid: c70d52be99c34874dbee8173378e357e, type: 2}
+  - nodeType: 9
+    levelData: {fileID: 11400000, guid: 850ddb1b45445c94f8ec21f11c3b15cb, type: 2}
   - nodeType: 2
     levelData: {fileID: 11400000, guid: 524d1b81617797f41a4c8431a8690387, type: 2}
   m_terrainGenerator: {fileID: 60409736701091238, guid: 9dc77d6bcfecb9049be61b28d3dcdccb, type: 3}
@@ -77,6 +80,7 @@ MonoBehaviour:
   m_numberOfBranches: 0
   m_numberOfRooms: 0
   levelPrefab: {fileID: 2891418272575508111, guid: e9e9af2aa19da8a4ba37f98a2d988199, type: 3}
+  eliteRoomePrefab: {fileID: 8406480885693343055, guid: 8149f41b02736481b99d69b2bc8be222, type: 3}
   favourNorth: 0.5
   DEBUG_loadTestLevel: 0
   DEBUG_biomeForTesting: 0
@@ -86,6 +90,7 @@ MonoBehaviour:
   DebugLogCacheAttempts: 0
   DebugLogRoomGen: 0
   allowBranchlessLevels: 0
+  EliteNodeRewardScroll: {fileID: 11400000, guid: acdf94b1f7a74f842b87dcb3ce3a1a24, type: 2}
 --- !u!114 &-4560493246688507911
 MonoBehaviour:
   m_ObjectHideFlags: 0

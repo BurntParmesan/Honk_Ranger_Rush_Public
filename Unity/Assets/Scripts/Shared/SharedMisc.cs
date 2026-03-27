@@ -121,24 +121,41 @@
 
 // Ver 0.0.29: 01/02/2026: Daniel Azevedo
 // + Added shadow settings
+
 // Ver 0.0.30: 03/02/2026: Filipe Botelho
 // + added EItemRarity to ItemsGeneric
 // + added level, XP and XPMax to entity stats
 // + added LevelUpDefaultStats and LevelUpEntity
+// Ver 0.0.31: 04/02/2026: Felix Turgeon
+// +added calls to death events
 
+// Ver 0.0.31: 20/02/2026: Thomas Rozon
+// + Commented out second damage calc. Was duplicating damage
+
+// Ver 0.0.32: 02/27/2025: Daniel Azevedo
+// + Added tutorial support
+
+
+// Ver 0.0.33: 22/02/2026: Felix Turgeon
+// +knockback now accounts for the normal of the ground
+//
+
+// Ver. 0.0.34: 09/03/2026: Aimee Shields
+// + Migrated Loot generation function from the Consumable definition to 
+// here so that non-consumables can generate loot for the reward screen
+//
+// Ver. 0.0.35: 18/03/2026: Samuel Hogan
+// + Added GroupTools, including:
+//      + EReportToGroupType (type of report)
+//      + SReportToGroup (format for reports, including information of what type of report it is and the index of the reporter)
+
+using Newtonsoft.Json;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Security.Principal;
-using Unity.Behavior;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using Newtonsoft.Json;
 
 namespace EditorStyles
 {
@@ -223,6 +240,65 @@ namespace InstanceTools
     }
 }
 
+namespace RewardTools 
+{ 
+    public class LootGeneration
+    {
+        public EnemyDropTable dropTable;
+        public List<ItemDefinition> SetupLootReward(TaskDifficulty taskDifficulty, EnemyDropTable dropTable)
+        {
+            List<ItemDefinition> loot = new List<ItemDefinition>();
+            for (int i = 0; i < 3; i++)//TODO hardcoded to 3 for now
+            {
+                foreach (EnemyDropSection section in dropTable.enemyDrops)
+                {
+                    int lootCountCheck = loot.Count;
+                    //get loot based on propibility
+                    if (UnityEngine.Random.Range(0, 100) <= section.sectionRollChance)
+                    {
+                        int cumalativeDropChance = 0;
+                        int randomNum = UnityEngine.Random.Range(0, 100);
+
+                        foreach (EnemyDrop drop in section.possibleDrops)
+                        {
+                            ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                            if (randomNum >= cumalativeDropChance && randomNum <= cumalativeDropChance + drop.dropChance && !loot.Contains(rewardItem))
+                            {
+                                loot.Add(rewardItem);
+                                break;
+                            }
+                            else
+                            {
+                                cumalativeDropChance += drop.dropChance;
+                            }
+                        }
+                    }
+                    //add loot as a failsafe
+                    if (lootCountCheck == loot.Count)
+                    {
+                        //find first new item
+                        foreach (EnemyDrop drop in section.possibleDrops)
+                        {
+                            ItemDefinition rewardItem = (drop.drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                            if (!loot.Contains(rewardItem))
+                            {
+                                loot.Add(rewardItem);
+                            }
+                        }
+                        //if the count is still the same just add the first item in the list as a failsafe
+                        if (lootCountCheck == loot.Count)
+                        {
+                            loot.Add(section.possibleDrops[0].drop.GetComponent<ItemObject>()._InitDefinition as ItemDefinition);
+                        }
+                    }
+                }
+            }
+            return loot;
+        }
+    }
+}
+
+
 namespace StatList
 {
 
@@ -275,9 +351,9 @@ namespace StatList
         [Newtonsoft.Json.JsonIgnore][SerializeField] public int staggerResistanceMax { get { return _staggerResistanceMax; } set { _staggerResistanceMax = value; } }                   //How the maximum stagger resistance an entity can have
         [Newtonsoft.Json.JsonIgnore][SerializeField] public float staggerImmunityTimeMax { get { return _staggerImmunityTimeMax; } set { _staggerImmunityTimeMax = value; } }           //How long the entity is immune to stagger for
         [Newtonsoft.Json.JsonIgnore][SerializeField] public bool canStagger { get { return _canStagger; } set { _canStagger = value; } }                                                //if the entity can recieve stagger 
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level                    { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints         { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
-        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax      { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int level { get { return _level; } set { _level = value; } }                                              //Current Level if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePoints { get { return _experiencePoints; } set { _experiencePoints = value; } }                        //Current XP if the Entity
+        [Newtonsoft.Json.JsonIgnore][SerializeField] public int experiencePointsMax { get { return _experiencePointsMax; } set { _experiencePointsMax = value; } }                  //XP needed to level up
 
         //Stat Calculation Values
         [Newtonsoft.Json.JsonIgnore] private const int scalarDivider = 100;              //Value to divide to get percentatge (ex: moveSpeed = movement / ScalarDivider to get pct)
@@ -396,6 +472,10 @@ namespace StatList
                 {
                     if (attack.attackOrigin.weaponHolder != null)
                     {
+                        //TUTORIAL Specific
+                        if (GameManager.Instance.inTutorial)
+                            AttackTutorial(attack);
+
                         //Accounting for entity's defence
                         int attackerAttack = attack.attackOrigin.weaponHolder.entityStats.attackDamage;
                         int defenderDefence = this.defence;
@@ -413,7 +493,7 @@ namespace StatList
                         }
 
                         //results in a floating point number denoting how much damage they should take, applied to the attack damage later on
-                        float calculatedDamage =  (float)attackerAttack / (float)defenderDefence;
+                        float calculatedDamage = (float)attackerAttack / (float)defenderDefence;
 
                         //Crit chance
                         bool crit = (UnityEngine.Random.Range(0.0f, 1.0f)) <= (attack.attackOrigin.weaponHolder.entityStats.attackCriticalHitChance / scalarDivider);
@@ -425,14 +505,22 @@ namespace StatList
                         lastHitWasCrit = crit;
 
                         this.health = Mathf.Clamp(this.health - (int)((float)attack.attackDamage * calculatedDamage), 0, this.healthMax);
+                        if(Owner is PlayerInstance pI)
+                        {
+                            GameManager.Instance.HonkEventManager.playerDamagedEvent.Invoke(HonkEventType.GameEvent, pI.Definition.entityName, pI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
+                        else if(Owner is EnemyInstance eI)
+                        {
+                            GameManager.Instance.HonkEventManager.enemyDamagedEvent.Invoke(HonkEventType.GameEvent, eI.Definition.entityName, eI, (int)((float)attack.attackDamage * calculatedDamage));
+                        }
 
                         if (attack.isFirstTick)
                         {
                             //applying knockback
-                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float) this.knockbackResistance) / 100.0f), 0);
+                            float knockbackAmount = Mathf.Max(attack.attackKnockback - attack.attackKnockback * (((float)this.knockbackResistance) / 100.0f), 0);
                             if (knockbackAmount > 0)
                             {
-                             
+
                                 //determine line between attacker and receiver
                                 Vector3 attackOriginPos = attack.attackOrigin.weaponHolder.honkObject.gameObject.transform.position;
                                 if (Owner is HonkInstance ownerInstance)
@@ -441,12 +529,14 @@ namespace StatList
                                     {
                                         Vector3 receiverPos = ownerInstance.honkObject.gameObject.transform.position;
                                         Vector3 forceDir = (receiverPos - attackOriginPos).normalized;
+
+                                        Vector3 groundTangent = forceDir - Vector3.Project(forceDir, GetGroundNormal());
+                                        forceDir = groundTangent.normalized;
                                         //apply force in that direction
                                         var rb = ownerInstance.honkObject.gameObject.GetComponent<Rigidbody>();
                                         if (rb != null)
                                         {
                                             rb.AddForce(forceDir * (knockbackAmount * KnockbackForceMultiplier), ForceMode.Impulse);
-
                                         }
                                     }
                                 }
@@ -467,8 +557,8 @@ namespace StatList
                         }
                         else
                         {
-                            Debug.Log("WeaponHolder was null ;-; ");
-                            this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
+                            //Debug.Log("WeaponHolder was null ;-; ");
+                            //this.health = Mathf.Clamp(this.health - attack.attackDamage, 0, this.healthMax);
                         }
                     }
                 }
@@ -492,6 +582,59 @@ namespace StatList
             }
         }
 
+        private static void AttackTutorial(DamageData attack)
+        {
+            //If attacker is player increment tutorial counter
+            if (attack.attackOrigin.weaponHolder.honkObject == GameManager.Instance.GetPlayer)
+            {
+                TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Attack];
+                if (tut.IsActive)
+                {
+                    tut.TimesRepeated++;
+                    TutorialManager.Instance.tutorialUI.UpdateTimesCompleted();
+                    if (tut.TimesToRepeat == tut.TimesRepeated)
+                    {
+                        TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Attack);
+                    }
+                }
+            }
+        }
+
+        public Vector3 GetGroundNormal()
+        {
+            if (Owner is HonkInstance hi)
+            {
+                RaycastHit groundHitInfo = new RaycastHit();
+                Vector3 startPos = hi.honkObject.transform.position;
+                startPos.y += 0.5f;
+                RaycastHit[] hitInfos = Physics.SphereCastAll(startPos, 0.5f, Vector3.down, 2);
+                bool validGroundFound = false;
+                float minGroundDist = float.MaxValue;
+                foreach (RaycastHit hitInfo in hitInfos)
+                {
+                    float surfaceAngle = MathUtils.CalcVerticalAngle(hitInfo.normal);
+                    if (surfaceAngle < 45.0f || hitInfo.distance <= 0.0f)
+                    {
+                        continue;
+                    }
+
+                    if (hitInfo.distance < minGroundDist)
+                    {
+                        minGroundDist = hitInfo.distance;
+
+                        groundHitInfo = hitInfo;
+
+                        validGroundFound = true;
+                    }
+
+                }
+                if (validGroundFound)
+                {
+                    return groundHitInfo.normal;
+                }
+            }
+            return Vector3.up;
+        }
         public void RemoveAttack(DamageData attack)
         {
             for (int x = 0; x < activeAttacks.Count; x++)
@@ -569,9 +712,9 @@ namespace StatList
     //Stats that will increase on levelup
     public static class LevelUpDefaultStats
     {
-        public const int LevelUpAttackDamage = 2;                
-        public const int LevelUpDefence = 2;                    
-        public const int LevelUpHealthMax = 2;                   
+        public const int LevelUpAttackDamage = 2;
+        public const int LevelUpDefence = 2;
+        public const int LevelUpHealthMax = 2;
         public const int LevelUpStaminaMax = 2;
         public const int LevelUpExperiencePointsMax = 2;
         public const int LevelUpLevel = 1;
@@ -614,6 +757,8 @@ namespace ItemsGeneric
         Jab = 1,        //Direct Hits
         Swing = 2,      //Damage Via Swing
         Ranged = 3,     //Damage Via Projectile
+
+        AOE = 4,        //Damage in a set radius
     }
 
     [System.Serializable]
@@ -624,6 +769,7 @@ namespace ItemsGeneric
         Rare = 001,     //blue
         Epic = 101,     //purple
         Legendary = 110,//yellow
+        //DEBUG = 100,    //red
         MAX=2,
         None=0
     }
@@ -640,6 +786,7 @@ namespace HonkSceneTools
         public static HonkScene Intro => new HonkScene(HonkScene.EHonkScene.Intro);
         public static HonkScene Menu => new HonkScene(HonkScene.EHonkScene.Menu);
         public static HonkScene Game => new HonkScene(HonkScene.EHonkScene.Game);
+        public static HonkScene Tutorial => new HonkScene(HonkScene.EHonkScene.Tutorial);
         public static HonkScene Nowhere => new HonkScene(HonkScene.EHonkScene.Nowhere);
 
         public static HonkScene WhereAreWe(int buildIndex)
@@ -649,6 +796,7 @@ namespace HonkSceneTools
                 case (0): return Intro;
                 case (1): return Menu;
                 case (2): return Game;
+                case (3): return Tutorial;
                 default: return Nowhere;
             }
         }
@@ -675,6 +823,7 @@ namespace HonkSceneTools
                 Intro = 0,
                 Menu = 1,
                 Game = 2,
+                Tutorial = 3,
                 Nowhere
             }
 
@@ -1015,4 +1164,31 @@ namespace AudioEnums
 
         MUS_Test
     }
+}
+
+namespace GroupTools
+{
+    public enum EReportToGroupType
+    {
+        wasDefeated = 0,
+        executedAnAttack
+    }
+
+    public struct SReportToGroup
+    {
+        public EReportToGroupType reportCode;
+        public int reporterIndex;
+
+        public SReportToGroup(Vector2Int report)
+        {
+            reportCode = (EReportToGroupType)report.x;
+            reporterIndex = report.y;
+        }
+        public SReportToGroup(EReportToGroupType type, int index)
+        {
+            reportCode = type;
+            reporterIndex = index;
+        }
+    }
+
 }
