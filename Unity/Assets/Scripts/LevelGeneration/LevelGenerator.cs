@@ -226,6 +226,10 @@ using static UnityEngine.Rendering.DebugUI.Table;
 //
 // Ver 0.1.7: 23/03/2026: Felix Turgeon
 // + set elite node rooms to a fixed size
+//
+// Ver 0.1.5: 25/03/2026: Filipe Botelho
+// + fix for generating the correct biome entrance tile for rest, boss and elite levels
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -1273,10 +1277,11 @@ public class LevelGenerator : MonoBehaviour
         Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
+
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         Vector3 playerSpawnPoint = entranceTile.transform.position;
         if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
         {
@@ -1337,10 +1342,13 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        //entranceTile.biome = currentBiome;
+        //entranceTile.SetTileType(ETileType.Entrance);
+        //entranceTile.TileScale = m_tileScale;
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
 
         //calculate tile size and starting position
@@ -1459,10 +1467,11 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
         level.Tiles.Add(entranceTile);
 
@@ -1576,10 +1585,11 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
         level.Tiles.Add(entranceTile);
 
