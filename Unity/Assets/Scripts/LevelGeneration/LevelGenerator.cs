@@ -214,10 +214,17 @@ using static UnityEngine.Rendering.DebugUI.Table;
 // Ver. 1.1.3: 25/02/2026: Felix Turgeon
 // + Bugfixes with elite level generation, and added reward at end of elite level
 //
-// Ver 0.1.4: 11/03/2026: Felix Turgeon
+// Ver 1.1.4: 11/03/2026: Felix Turgeon
 // + Added final boss level type and fixed bugs
 //
-// Ver 0.1.5: 23/03/2026: Felix Turgeon
+// Ver. 1.1.5: 22/03/2026: Samuel Hogan
+// + Added option to set the randomaization seed, only used for debugging, only code side, search for "DEBUGSEED"
+//
+// Ver. 1.1.6: 23/03/2026: Samuel Hogan
+// + Added debugSeed public int, if -1, will use random seed, otherwise will use the set seed, only in unity editor.
+//
+//
+// Ver 0.1.7: 23/03/2026: Felix Turgeon
 // + set elite node rooms to a fixed size
 //
 // Ver 0.1.5: 25/03/2026: Filipe Botelho
@@ -257,6 +264,8 @@ public class LevelGenerator : MonoBehaviour
 
     [SerializeField] bool enableWindStream = true;
     [SerializeField] GameObject windStreamPrefab;
+
+    public int debugSeed = -1;
 
     public LevelData levelData;
 
@@ -322,6 +331,14 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
+#if UNITY_EDITOR
+        if(debugSeed != -1)
+        {
+            // DEBUGSEED (23 is good)
+            UnityEngine.Random.InitState(debugSeed);
+        }
+#endif
+
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);

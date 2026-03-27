@@ -89,6 +89,9 @@
 // + Added isStartItem bool arg and check to EquipItem() to only regenerate DamageData if the item is
 //      being created in the inventory slot, this should only occur for enemy weapons and the player's
 //      starting weapon.
+//
+// Ver. 1.1.6: 22/03/2026: Samuel Hogan
+// + Re-fixed a bug where weapons would have RegenerateDamageData() called every time they were equipped, resetting their damage parameters, removing the effect of rarity.
 
 
 //A class which contains a single inventory item
@@ -245,9 +248,9 @@ public class InventorySlot
                     itemInstance.myDefinition.prefab.GetComponent<WeaponObject>().honkEntity.weaponHolder = myHand.honkEntity;
                 }
                 
-                theObject.honkEntity.RegenerateDamageData();
                 if(isStartItem)
                 {
+                    theObject.honkEntity.RegenerateDamageData();
                     //equippedWeapon.RegenerateDamageData();
                 }
             }
