@@ -50,7 +50,7 @@ MonoBehaviour:
   weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
-  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  weaponEquippedScale: {x: 0.8, y: 0.8, z: 0.8}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
@@ -75,8 +75,8 @@ MonoBehaviour:
   canBeBlocked: 1
   interuptsAnimations: 0
   isArmed: 0
-  chargePowerScalar: 1
-  maxChargeTime: 2
-  chargeCutoff: 0.3
+  chargePowerScalar: 0.9
+  maxChargeTime: 1
+  chargeCutoff: 0.05
   weaponSprayPercentage: 0.075
   maxUses: 1
