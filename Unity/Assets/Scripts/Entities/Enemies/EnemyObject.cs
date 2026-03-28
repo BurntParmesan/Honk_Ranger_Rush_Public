@@ -67,6 +67,9 @@
 // Ver 1.02: 12/02/2026: Patrick McLaren
 // + Damage numbers are no longer automatically parented to the VFXTransform
 
+// Ver 1.03: 27/03/2026: Daniel Azevedo
+// + Added colour outline
+
 using InstanceTools;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -84,6 +87,11 @@ public class EnemyObject : HonkObject
     [SerializeField] VisualEffect hitEffectVE;
     public float outlineWidth;
     public GameObject meshObject;
+
+    private bool playHitEffect = false;
+    private bool outlineRed = false;
+    private Color desiredColour = Color.black;
+    private Material outlineMaterial = null;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -128,29 +136,27 @@ public class EnemyObject : HonkObject
         try
         {
             Material[] mat = null;
-            Material outline = null;
-
-            
 
             if (meshObject.TryGetComponent<MeshRenderer>(out MeshRenderer mesh))
             {
-               mat = mesh.materials;
+                mat = mesh.materials;
             }
-            else 
+            else
             {
                 SkinnedMeshRenderer meshRenderer = meshObject.GetComponent<SkinnedMeshRenderer>();
                 mat = meshRenderer.materials;
             }
 
+            //In the case where an object has multipl materials look for outline
             foreach (Material material in mat)
             {
                 if (material.shader.name == "Shader Graphs/OutLineCel")
                 {
-                    outline = material;
+                    outlineMaterial = material;
                     break;
                 }
             }
-            outline.SetFloat("_Outline_Thickness", outlineWidth);
+            outlineMaterial.SetFloat("_Outline_Thickness", outlineWidth);
         }
         catch
         {
@@ -182,6 +188,25 @@ public class EnemyObject : HonkObject
         }
     }
 
+    public void CheckForFlash()
+    {
+        if (outlineMaterial == null || desiredColour == Color.black)
+            return;
+
+        Color colour = outlineMaterial.GetColor("_Outline_Colour");
+        colour = Color.Lerp(colour, desiredColour, 0.3f);
+        outlineMaterial.SetColor("_Outline_Colour", colour);
+        desiredColour = Color.Lerp(desiredColour, Color.black, 0.1f);
+
+        //Set the colour to set to and if its black return
+    }
+
+    public void TriggerRedOutline()
+    {
+        //This is a specific red I found and liked lol
+        desiredColour = new Color(0.8207f, 0.1897027f, 0.1897027f);
+    }
+
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
 
     ///                 Unity Functions                 ///
@@ -195,6 +220,7 @@ public class EnemyObject : HonkObject
     {
         base.Update();
         CheckMovementAnimations(UPPER_BODY_LAYER);
+        CheckForFlash();
     }
     public override void LateUpdate()
     {
