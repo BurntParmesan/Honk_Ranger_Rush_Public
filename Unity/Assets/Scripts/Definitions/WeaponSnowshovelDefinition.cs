@@ -36,6 +36,10 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
     Coroutine chargeCoroutine;
     bool isCharging = false;
     public AnimatorOverrideController ChargeAttackOverride;
+
+    public Vector3 ChardedweaponEquippedPosition;                      //The offset position for when the weapon spawns
+    public Vector3 ChardedweaponEquippedRotation;                      //The offset rotation for when the weapon spawns
+    public Vector3 ChardedweaponEquippedScale;                         //The scale scalar for when the weapon spawns
     public override bool OverrideWeaponBehavior()
     {
         return true;
@@ -43,6 +47,7 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
 
     public override void OverrideInit(HonkObject honkObject)
     {
+        isCharging = false;
     }
 
     public override void OverrideUpdate(HonkObject honkObject)
@@ -98,10 +103,16 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
         ChargeDuration = MaxChargeDuration * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f);
         if (myInstance.weaponHolder.honkObject is PlayerObject pO)
         {
+            pO.OverrideAnimatorController(ChargeAttackOverride);
             pO.InstantRotateToFaceInput();
             pO.StartDash(ChargeDuration);
             chargeCoroutine = pO.StartCoroutine(ChargeAttackCoroutine());
         }
+        myInstance.honkObject.transform.SetLocalPositionAndRotation(
+             ChardedweaponEquippedPosition,
+             Quaternion.Euler(ChardedweaponEquippedRotation)
+            );
+        myInstance.honkObject.transform.localScale = ChardedweaponEquippedScale;
     }
 
     IEnumerator ChargeAttackCoroutine()
@@ -113,6 +124,7 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
             while ((ChargeDuration -= Time.deltaTime) > 0.0f)
             {
                 pO.moveVector = ChargeDirection;
+                pO.OverrideAnimatorController(ChargeAttackOverride);
 
                 if ((ChargeAoeCooldownDuration -= Time.deltaTime) < 0.0f)
                 {
@@ -145,7 +157,12 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
             }
             pO.StopDash();
             pO.moveVector = Vector2.zero;
-
+            pO.OverrideAnimatorController(myDefinition.AnimatorOverride);
+            myInstance.honkObject.transform.SetLocalPositionAndRotation(
+             (myInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
+             Quaternion.Euler((myInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
+            );
+            myInstance.honkObject.transform.localScale = (myInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
             isCharging = false;
         }
     }

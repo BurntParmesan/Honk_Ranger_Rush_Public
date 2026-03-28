@@ -5,13 +5,11 @@
 // Ver 0.0.1: 03/09/2025: 
 // +Modified existing slingshot definition to work with melee weapons which have a primary attack
 
-using AudioEnums;
 using PrimordialInterfaces;
 using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.XR;
 
 [CreateAssetMenu(fileName = "WeaponMalletDefinition", menuName = "Game Data/Item Definitions/WeaponMallet")]
 public class WeaponMalletDefinition : WeaponDefinition
@@ -26,6 +24,11 @@ public class WeaponMalletDefinition : WeaponDefinition
     public int BonusChargedDamage;
     DamageData baseDamageData;
 
+    public AnimatorOverrideController ChargeAttackOverride;
+
+    public Vector3 ChardedweaponEquippedPosition;                      //The offset position for when the weapon spawns
+    public Vector3 ChardedweaponEquippedRotation;                      //The offset rotation for when the weapon spawns
+    public Vector3 ChardedweaponEquippedScale;                         //The scale scalar for when the weapon spawns
     public override bool OverrideWeaponBehavior()
     {
         return true;
@@ -77,6 +80,17 @@ public class WeaponMalletDefinition : WeaponDefinition
     {
         //do aoe here
         Debug.Log("woag im charged and attacking");
+        PlayerObject.playerObjectInstance.OverrideAnimatorController(ChargeAttackOverride);
+        myInstance.weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 0, true, true, 0.2f, 1, 1);
+        myInstance.weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 1, true, true, 0.2f, 1, 1);
+        myInstance.honkObject.transform.SetLocalPositionAndRotation(
+            ChardedweaponEquippedPosition,
+            Quaternion.Euler(ChardedweaponEquippedRotation)
+           );
+        myInstance.honkObject.transform.localScale = ChardedweaponEquippedScale;
+
+        myInstance.honkObject.StartCoroutine(EndOfChargeAttackCleanup());
+
         PrimaryAttack();
         //add a short delay here so it can do the animation,
         //aoe execution here
@@ -104,7 +118,18 @@ public class WeaponMalletDefinition : WeaponDefinition
             Debug.LogWarning("AOE ATTACK ATTEMPTED, BUT NO WEAPON OBJECT FOUND!");
         }
     }
+    IEnumerator EndOfChargeAttackCleanup()
+    {
 
+        yield return new WaitForSeconds(1.0f);
+        myInstance.honkObject.transform.SetLocalPositionAndRotation(
+            (myInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
+            Quaternion.Euler((myInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
+           );
+        myInstance.honkObject.transform.localScale = (myInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
+        PlayerObject.playerObjectInstance.OverrideAnimatorController(myDefinition.AnimatorOverride);
+
+    }
     private void PrimaryAttack()
     {
         //just stolen from the base on direct attack 

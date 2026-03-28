@@ -818,11 +818,8 @@ public class PlayerObject : HonkObject
 
         if (context.phase == InputActionPhase.Canceled && holdingFire)
         {
-            holdingFire = false;
+            ResetWeaponChargeTimer();
             holdFireReleased = true;
-            heldFireTime = holdFireTime;
-            holdFireTime = 0;
-            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
             //return;
         }
 
@@ -1495,6 +1492,16 @@ public class PlayerObject : HonkObject
     //////////////////////////////////////////////////////////
     ///         Interaction & Inventory Handling           ///
     //////////////////////////////////////////////////////////
+    
+    //Completely resets the held fire timer
+    public void ResetWeaponChargeTimer()
+    {
+        holdingFire = false;
+        holdFireReleased = false;
+        heldFireTime = holdFireTime;
+        holdFireTime = 0;
+        holdFireTime = 0;
+    }
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
@@ -1643,7 +1650,7 @@ public class PlayerObject : HonkObject
                 item.SetOwner(this.gameObject);
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
-                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
+                ScorekeeperManager.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {
@@ -1663,7 +1670,7 @@ public class PlayerObject : HonkObject
                 con.SetOwner(this.gameObject);
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
-                ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
+                ScorekeeperManager.AddToScoreHandler("consumablesUsed", 1);
             }
             else
             {

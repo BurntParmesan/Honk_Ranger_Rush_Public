@@ -105,8 +105,6 @@ public class InteractionUIController : MonoBehaviour
 
     public void SetActive(bool active,bool displayBind=true)
     {
-        if (isActive != active)
-        {
             isActive = active;
             if (isActive)
             {
@@ -126,7 +124,6 @@ public class InteractionUIController : MonoBehaviour
             {
                 container.style.display = DisplayStyle.None;
             }
-        }
     }
     //public void SetText(string title, string body)
     //{

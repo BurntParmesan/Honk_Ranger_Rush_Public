@@ -76,11 +76,20 @@ MonoBehaviour:
   m_Graph: {fileID: -7084761519422618778, guid: e88d7e8278ff0dd4fbb6b4eae5a796c4, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8835070907321680429
+  - rid: 7239637107768820593
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 7239637107768820593
+      type: {class: 'BlackboardVariable`1[[System.Boolean, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 17262781337022720214
+          m_Value1: 10771356588141386901
+        Name: IsFinalBoss
+        m_Value: 1
     - rid: 8835070907321680429
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -134,7 +143,7 @@ MonoBehaviour:
         GUID:
           m_Value0: 3692706114708894152
           m_Value1: 6356348898628843151
-        Name: NumPhases
+        Name: NumTransitions
         m_Value: 2
 --- !u!54 &1355025883089219834
 Rigidbody:

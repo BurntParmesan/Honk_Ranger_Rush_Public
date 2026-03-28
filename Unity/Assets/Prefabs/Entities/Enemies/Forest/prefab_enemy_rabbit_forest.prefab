@@ -1152,7 +1152,6 @@ GameObject:
   - component: {fileID: 1153064180546684796}
   - component: {fileID: 8580614222490086}
   - component: {fileID: 4681095190972300309}
-  - component: {fileID: 2503117875931230554}
   - component: {fileID: 5041600023955821053}
   - component: {fileID: 6586462969502035579}
   - component: {fileID: 7530761125555102860}
@@ -1160,6 +1159,7 @@ GameObject:
   - component: {fileID: 7573916961951043826}
   - component: {fileID: 6215710855258948550}
   - component: {fileID: 7481143390732337849}
+  - component: {fileID: 4658330194156556493}
   m_Layer: 13
   m_Name: prefab_enemy_rabbit_forest
   m_TagString: Enemy
@@ -1216,14 +1216,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: f3159ab27e03f4d4c8b16fc7843242fb, type: 2}
+  m_Graph: {fileID: 1251691267628263714, guid: d1caa0edfb7bc55409c538b739e1e353, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 8835070907321680429
+  - rid: 3592348016135111000
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 3592348016135111000
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6466231191218622530
+          m_Value1: 6831919272944818702
+        Name: Hands
+        m_Value:
+        - {fileID: 747232865039332815}
     - rid: 8835070907321680429
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -1232,44 +1242,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 3185211943330000812}
---- !u!114 &2503117875931230554
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3185211943330000812}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: d481d1f6844bd254da8c1c66bf066b3d, type: 2}
-  m_BlackboardVariableOverridesList:
-  - rid: 6776337728041124639
-  - rid: 6776337728041124640
-  m_IsInitialised: 0
-  m_IsStarted: 0
-  references:
-    version: 2
-    RefIds:
-    - rid: 6776337728041124639
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 3185211943330000812}
-    - rid: 6776337728041124640
-      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 18358788549881811524
-          m_Value1: 8228519350390061178
-        Name: Hands
-        m_Value:
-        - {fileID: 747232865039332815}
 --- !u!54 &5041600023955821053
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1434,7 +1406,7 @@ NavMeshAgent:
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
-  m_AngularSpeed: 120
+  m_AngularSpeed: 360
   m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
@@ -1456,6 +1428,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effectObject: {fileID: 6796120816303556700}
+--- !u!114 &4658330194156556493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3185211943330000812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e23463cf46e804caa152266fcf41f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  homeGroup: {fileID: 0}
+  myIndex: 0
 --- !u!1 &3497837518295215321
 GameObject:
   m_ObjectHideFlags: 0

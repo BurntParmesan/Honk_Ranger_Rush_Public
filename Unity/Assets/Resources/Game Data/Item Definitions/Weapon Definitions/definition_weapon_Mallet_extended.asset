@@ -40,20 +40,21 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 0}
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
   itemDescription: FIll in later
   isStackable: 0
   weaponType: 2
-  weaponRange: {x: 1, y: 1, z: 1}
+  weaponRange: {x: 2, y: 2, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
-  weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: 0, y: -90, z: 0}
+  weaponChargeAmount: 0
+  weaponEquippedPosition: {x: 0, y: -0.05, z: -0.05}
+  weaponEquippedRotation: {x: 0, y: 0, z: -45}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
   attackDamage: 5
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 5
+  attackKnockback: 15
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -76,3 +77,7 @@ MonoBehaviour:
   BonusChargedKnockback: 5
   BonusChargedStagger: 5
   BonusChargedDamage: 5
+  ChargeAttackOverride: {fileID: 22100000, guid: 4bc5ad786561b0e4d82ce0e57fb5bb49, type: 2}
+  ChardedweaponEquippedPosition: {x: 0, y: -0.05, z: -0.05}
+  ChardedweaponEquippedRotation: {x: 0, y: -90, z: -90}
+  ChardedweaponEquippedScale: {x: 1, y: 1, z: 1}

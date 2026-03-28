@@ -40,13 +40,14 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
+  AnimatorOverride: {fileID: 22100000, guid: 3c2bbf805222d7346b1d57f401a73b66, type: 2}
   itemDescription: Nada!
   isStackable: 0
-  weaponType: 2
-  weaponRange: {x: 1, y: 1, z: 1}
+  weaponType: 1
+  weaponRange: {x: 2, y: 1, z: 2}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 1}
   weaponEquippedRotation: {x: -90, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
@@ -76,6 +77,9 @@ MonoBehaviour:
   BonusChargedKnockback: 3
   BonusChargedStagger: 3
   BonusChargedDamage: 0
-  MaxChargeDuration: 0.5
+  MaxChargeDuration: 1
   MaxChargeAoeCooldownDuration: 0.25
   ChargeAttackOverride: {fileID: 22100000, guid: ae9b8475972ebf148bcbb8d22065ef10, type: 2}
+  ChardedweaponEquippedPosition: {x: 0.6, y: 0.09, z: -0.1}
+  ChardedweaponEquippedRotation: {x: -55, y: -14, z: 120}
+  ChardedweaponEquippedScale: {x: 1, y: 1, z: 1}

@@ -53,7 +53,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     {
         Destroy(FindFirstObjectByType<PlayerObject>().gameObject);
         ProgressionManager.Instance.IncrementProgression();
-         ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
+
         if (GameManager.Instance.inTutorial)
         {
             GameManager.Instance.inTutorial = false;
@@ -64,17 +64,21 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             GameManager.Instance.ResetPlayerInstance();
             TutorialManager.Instance.RemoveUI();
         }
-        else if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
-        {
-            OverworldMapManager.Instance.ShowMap();
-            GameManager.Instance.PlayerInstance.shouldRespawn = true;
-        }
         else
         {
-            //load new map when boss is defeated
-            GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
-        }
+            ScorekeeperManager.AddToScoreHandler("levelsBeat", 1);
 
+            if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
+            {
+                OverworldMapManager.Instance.ShowMap();
+                GameManager.Instance.PlayerInstance.shouldRespawn = true;
+            }
+            else
+            {
+                //load new map when boss is defeated
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            }
+        }
         this.gameObject.SetActive(false);
     }
 

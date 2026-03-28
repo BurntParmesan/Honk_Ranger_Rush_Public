@@ -20,12 +20,12 @@ using UnityEngine;
 
 public class ScorekeeperManager : MonoBehaviour, ISavable
 {
-    public static ScorekeeperManager Instance { get; private set; }
+    public static ScorekeeperManager Instance;
 
     public ScoreData runScoreData;
     public ScoreData HighScoreData;
     public bool hasHighscore;
-    void Awake()
+    void OnEnable()
     {
         if (Instance != null && Instance != this)
         {
@@ -36,6 +36,16 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
+    {
+        Init();
+    }
+
+    public void ResetRunData()
+    {
+        Init();
+    }
+
+    public void Init()
     {
         runScoreData = new ScoreData();
         runScoreData.Init();
@@ -50,30 +60,27 @@ public class ScorekeeperManager : MonoBehaviour, ISavable
             hasHighscore = true;
         }
 
-            //sign up for events here
+        //sign up for events here
         GameManager.Instance.HonkEventManager.enemyKilledEvent.AddListener(delegate { AddToScoreHandler("enemiesDefeated", 1); });
         GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.AddListener(delegate { AddToScoreHandler("itemsCollected", 1); });
-        GameManager.Instance.HonkEventManager.playerDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageTaken",Convert.ToInt32(val));});
-        GameManager.Instance.HonkEventManager.enemyDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageDealt", Convert.ToInt32(val));});
-    }
-
-    public void ResetRunData()
-    {
-        runScoreData = new ScoreData();
-        runScoreData.Init();
+        GameManager.Instance.HonkEventManager.playerDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageTaken", Convert.ToInt32(val)); });
+        GameManager.Instance.HonkEventManager.enemyDamagedEvent.AddListener((HonkEventType et, string s, HonkEntity ent, object val) => { AddToScoreHandler("damageDealt", Convert.ToInt32(val)); });
     }
 
     //must be a primitive type to work
-    public void AddToScoreHandler<T>(string propName, T value) where T : struct, IConvertible
+    public static void AddToScoreHandler<T>(string propName, T value) where T : struct, IConvertible
     {
+        Debug.Log("ADDED TO SCORE");
         Type ScoreDataType = typeof(ScoreData);
         FieldInfo propField = ScoreDataType.GetField(propName);
-        TypedReference structRef = __makeref(runScoreData);
+        TypedReference structRef = __makeref(ScorekeeperManager.Instance.runScoreData);
         if (propField != null)
         {
+            //if (propField.Name == "enemiesDefeated") Debug.Log("ENEMY DEFEATED");
+
             if (propField.FieldType == typeof(T) || propField.FieldType.IsConvertibleTo(typeof(T),false))
             {
-                double newVal = Convert.ToDouble(propField.GetValue(runScoreData));
+                double newVal = Convert.ToDouble(propField.GetValue(ScorekeeperManager.Instance.runScoreData));
                 newVal += Convert.ToDouble(value);
                 T castNewVal = (T)Convert.ChangeType(newVal, typeof(T), System.Globalization.CultureInfo.InvariantCulture);
                 propField.SetValueDirect(structRef, castNewVal);

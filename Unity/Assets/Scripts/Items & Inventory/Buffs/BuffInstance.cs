@@ -73,7 +73,7 @@ public class BuffInstance : ItemInstance
         StatBuffs statBuffs = new StatBuffs();
         statBuffs.buffList = buffValue;
         player.AddBuff(statBuffs);
-        ScorekeeperManager.Instance.AddToScoreHandler("buffsCollected", 1);
+        ScorekeeperManager.AddToScoreHandler("buffsCollected", 1);
 
     }
 }

@@ -184,7 +184,7 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
             if (context.performed)
             {
-                ScorekeeperManager.Instance.AddToScoreHandler("timesPressedAttackButton", 1);
+                ScorekeeperManager.AddToScoreHandler("timesPressedAttackButton", 1);
             }
         }
     }
