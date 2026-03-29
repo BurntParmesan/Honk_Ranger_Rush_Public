@@ -146,6 +146,8 @@ public class EnemyObject : HonkObject
                 SkinnedMeshRenderer meshRenderer = meshObject.GetComponent<SkinnedMeshRenderer>();
                 mat = meshRenderer.materials;
             }
+            //Change to outline layer
+            meshObject.layer = LayerMask.NameToLayer("Outline");
 
             //In the case where an object has multipl materials look for outline
             foreach (Material material in mat)
@@ -160,7 +162,7 @@ public class EnemyObject : HonkObject
         }
         catch
         {
-            Debug.LogError("Oh no, oh no, oh no no no no no no no");
+            Debug.LogError("Error with " + this.name + "'s outline");
         }
     }
 
@@ -190,6 +192,9 @@ public class EnemyObject : HonkObject
 
     public void CheckForFlash()
     {
+        if (meshObject.layer != LayerMask.NameToLayer("Outline"))
+            meshObject.layer = LayerMask.NameToLayer("Outline");
+
         if (outlineMaterial == null || desiredColour == Color.black)
             return;
 
