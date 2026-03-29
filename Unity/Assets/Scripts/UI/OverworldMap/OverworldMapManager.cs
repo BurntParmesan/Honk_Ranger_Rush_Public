@@ -228,14 +228,13 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         savableFloorAndNode.NodeID = nodeName;
 
         MapNodesContainer.Q(currentFloorName).Add(templateContainer);
-        //templateContainer.style.width = (TOTAL_FLOORS - 1 != floor || TOTAL_FLOORS - 2 != floor) ? Length.Percent(100) : Length.Percent(150);
-        //templateContainer.style.height = (TOTAL_FLOORS - 1 != floor || TOTAL_FLOORS - 2 != floor) ? Length.Percent(100) : Length.Percent(150);
         Button newButton = templateContainer.Q<Button>("Node_Button");
         foreach (var classes in newButton.GetClasses())
         {
             bool nodeTypeFound = false;
             templateContainer.style.width = Length.Percent(100);
             templateContainer.style.height = Length.Percent(100);
+            newButton.style.opacity = 100f;
             switch (classes)
             {
                 
@@ -289,6 +288,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                         savableFloorAndNode.NodeType = ENodeType.FinalBoss;
                         templateContainer.style.width = Length.Percent(150);
                         templateContainer.style.height = Length.Percent(150);
+                        newButton.style.opacity = GameManager.Instance.currentBiome==EBiome.StJohn ? 100f : 0;
                         break;
                     }
                 default:
@@ -299,7 +299,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         }
         newButton.SetEnabled(false);
         newButton.name = nodeName[..^2];
-        newButton.style.opacity = 100f;
+        
         savableFloorAndNodeList.Add(savableFloorAndNode);
     }
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -347,6 +347,14 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                 int prevNumbOfPaths = 0;//used to make sure all nodes are connected
                 for (int n = 0; n < floorAndNodesList[i].Count; n++)
                 {
+                    if (floorToFloor.ClassListContains("FinalBossPath") && GameManager.Instance.currentBiome != EBiome.StJohn)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        floorToFloor.style.display = DisplayStyle.Flex;
+                    }
                     string nodeFrom = "Node_" + n;
                     string nodeTo;
                     int numbOfPaths = Random.Range(1, 3);
