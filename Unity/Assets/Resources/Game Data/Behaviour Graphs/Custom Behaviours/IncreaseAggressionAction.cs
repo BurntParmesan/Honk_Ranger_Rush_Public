@@ -16,6 +16,10 @@ using Unity.Properties;
 //
 // Ver 0.03: 06/11/2025: Felix Turgeon
 // + Replaced aggression with AggressionMeterIncreaseRate for difficulty settings
+//
+// Ver 0.04: 24/03/2026: Felix Turgeon
+// + Removed some  calls to get component to improve performance
+
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "IncreaseAggression", story: "Increase Aggresion by [value]", category: "Action/Combat", id: "eb2e05038d7ca67de988ba7294396158")]
 public partial class IncreaseAggressionAction : Action
@@ -25,13 +29,14 @@ public partial class IncreaseAggressionAction : Action
     [SerializeReference] public BlackboardVariable<float> value;
     [SerializeReference] public BlackboardVariable<int> aggroDistance;
     [SerializeReference] public BlackboardVariable<int> aggroScalar;
-    EnemyInstance instance;
+    [SerializeReference] public BlackboardVariable<EnemyObject> EnemyObj;
+
 
     protected override Status OnStart()
     {
-        instance = self.Value.GetComponent<EnemyObject>().honkEntity;
+        
 
-        if (instance != null)
+        if (EnemyObj.Value.honkEntity != null)
         {
             float distance = Vector3.Distance(self.Value.transform.position, player.Value.transform.position);
             distance = Mathf.Clamp(distance, 0.0f, aggroDistance.Value);
@@ -42,8 +47,8 @@ public partial class IncreaseAggressionAction : Action
 
             difference = (Mathf.Pow(difference, 3) + 3) / ((float)aggroScalar / 100.0f);
 
-            instance.AggressionMeter += (int)difference;
-            instance.AggressionMeter = Mathf.Clamp(instance.AggressionMeter, 0, 1000);
+            EnemyObj.Value.honkEntity.AggressionMeter += (int)difference;
+            EnemyObj.Value.honkEntity.AggressionMeter = Mathf.Clamp(EnemyObj.Value.honkEntity.AggressionMeter, 0, 1000);
 
             return Status.Success;
         }

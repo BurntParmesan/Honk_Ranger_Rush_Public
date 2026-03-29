@@ -33,7 +33,7 @@ public class AnimatorManager : MonoBehaviour
         {
             layerLockTimerList[i] -= Time.deltaTime;
         }
-
+        
     }
     public void InitAnimatorManager(EAnimation startingAnimation, Animator animator, Action<int> defaultAnimation)
     {
@@ -70,6 +70,7 @@ public class AnimatorManager : MonoBehaviour
         if (layerLockTimerList[layer] <= 0)
         {
             layerLocked[layer] = false;
+            
         }
         else
         {
@@ -99,6 +100,7 @@ public class AnimatorManager : MonoBehaviour
                     lockDuration = clipInfo[0].clip.length;
             }
             layerLockTimerList[layer] = lockDuration;
+            Animator.Play(Enum.GetName(typeof(EAnimation), animation), layer, 0);//reset animation
         }
         
         //if (currentAnimations[layer] == animation)
@@ -108,6 +110,8 @@ public class AnimatorManager : MonoBehaviour
         //Animator.SetFloat("Speed", speed);
         currentAnimations[layer] = animation;
         //this.Animator.CrossFade(Enum.GetName(typeof(EAnimation), animation), crossfade,layer);
+        
         Animator.Play(Enum.GetName(typeof(EAnimation), animation),layer);
+
     }
 }
