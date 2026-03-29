@@ -20,6 +20,10 @@
 
 // Ver 0.05: 13/02/2026: Felix Turgeon
 // -removed usings that broke build
+//
+// Ver 0.06: 28/03/2026: Filipe Botelho
+// -removed isDropped check in Start function to fix issue with spawing items in the game and the UI showing 0 stats
+
 using System.Collections.Generic;
 using UnityEngine;
 using InstanceTools;
@@ -46,29 +50,29 @@ public class GroundItem : MonoBehaviour
     void Start()
     {
         HonkObject myObject = gameObject.GetComponent<HonkObject>();
-        
-        if (!isDropped)
-        {
 
-            if ((WeaponObject)myObject)
-            {
-                ((WeaponObject)myObject).Init(SharedTools.CreateWeaponInstance((WeaponDefinition)myObject._InitDefinition));
-            }
-            else if ((ItemObject)myObject)
-            {
-                ((ItemObject)myObject).Init(SharedTools.CreateItemInstance((ItemDefinition)myObject._InitDefinition));
-            }
-            else if ((BuffObject)myObject)
-            {
-                ((BuffObject)myObject).Init(SharedTools.CreateBuffInstance((BuffDefinition)myObject._InitDefinition));
-            }
-            else
-            {
-                //Damn...
-                Debug.LogWarning("[GroundItem + " + gameObject.name + "]: Could not initialize this object as a WeaponObject, ItemObject or BuffObject.");
-            }
-        }
-        
+        //if (!isDropped)
+        //{
+
+        //    if ((WeaponObject)myObject)
+        //    {
+        //        ((WeaponObject)myObject).Init(SharedTools.CreateWeaponInstance((WeaponDefinition)myObject._InitDefinition));
+        //    }
+        //    else if ((ItemObject)myObject)
+        //    {
+        //        ((ItemObject)myObject).Init(SharedTools.CreateItemInstance((ItemDefinition)myObject._InitDefinition));
+        //    }
+        //    else if ((BuffObject)myObject)
+        //    {
+        //        ((BuffObject)myObject).Init(SharedTools.CreateBuffInstance((BuffDefinition)myObject._InitDefinition));
+        //    }
+        //    else
+        //    {
+        //        //Damn...
+        //        Debug.LogWarning("[GroundItem + " + gameObject.name + "]: Could not initialize this object as a WeaponObject, ItemObject or BuffObject.");
+        //    }
+        //}
+
         startingYPos = transform.position.y + yIncrease;
         timeOffset = Random.Range(0, 1000) / 1000.0f;
     }
