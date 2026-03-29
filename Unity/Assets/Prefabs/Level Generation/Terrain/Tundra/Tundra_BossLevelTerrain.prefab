@@ -4355,7 +4355,7 @@ PrefabInstance:
       objectReference: {fileID: 3856300063537263659}
     - target: {fileID: 8968799232905984455, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
       propertyPath: SkipTundraBossIntro
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8968799232905984455, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
       propertyPath: bottomLeftContainer
@@ -4448,6 +4448,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8145707507380323627, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1503721297417895580}
+    - targetCorrespondingSourceObject: {fileID: 8145707507380323627, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8959624598025648825}
     - targetCorrespondingSourceObject: {fileID: 2856062235251311284, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1360137481453643015}
@@ -4584,6 +4587,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   DriftActive: 0
   MainIceberg: {fileID: 71996149165308651}
+--- !u!65 &8959624598025648825
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015072025453104005}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 11.4, y: 5.474129, z: 6.14}
+  m_Center: {x: 5.3, y: -0.32, z: 0.000006198883}
 --- !u!1 &3138735628128588844 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8310243801118349954, guid: 6829bb91387298547bd49e1737dd55a1, type: 3}

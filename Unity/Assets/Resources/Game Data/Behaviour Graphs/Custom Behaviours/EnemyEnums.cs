@@ -17,6 +17,14 @@ using Unity.Behavior;
 // Ver 0.04: 06/11/2025: Thomas Rozon
 // + Added attacks to EMooseAttacks
 // + Created EGooseCaptainAttacks
+//
+// Ver. 0.1.2: 13/03/2026: Samuel Hogan
+// + Added ERabbitGroupState
+// + Added ERabbitAttackState
+//
+// Ver. 0.1.3: 25/03/2026: Samuel Hogan
+// + Added Waiting state to EEnemyAggressionState at top of list
+// - Removed ERabbitAttackState enum
 
 [BlackboardEnum]
 public enum EEnemyState
@@ -30,6 +38,7 @@ public enum EEnemyState
 [BlackboardEnum]
 public enum EEnemyAggressionState
 {
+    Waiting,
     Pursuing,
     Attacking,
     Stunned
@@ -69,3 +78,18 @@ public enum EBossPhase
     Phase2,
     Phase3
 }
+
+[BlackboardEnum]
+public enum ERabbitGroupState
+{
+    Waiting = 0,
+    Attacking
+}
+
+//[BlackboardEnum]
+//public enum ERabbitAttackState
+//{ 
+//    Waiting = 0,
+//    Persuing,
+//    Attacking,
+//}
