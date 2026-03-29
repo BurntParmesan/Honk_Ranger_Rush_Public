@@ -235,6 +235,15 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""PointAim"",
+                    ""type"": ""Value"",
+                    ""id"": ""4a071794-fe4a-49bb-afd3-4cec209c7f8b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -688,6 +697,39 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""DEBUG_EDITOR_SpawnGoosecalibur"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""891c6c08-a147-4985-92bc-97b4bfda5039"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PointAim"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""cc01966b-26c0-4647-ae8d-f5ec9fcaf44e"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PointAim"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ede7e875-2476-4689-8570-c0620c45bc8b"",
+                    ""path"": ""<Mouse>/delta"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";KeyBoardMouse"",
+                    ""action"": ""PointAim"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -740,6 +782,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         m_PlayerControls_DEBUG_EDITOR_BUFF = m_PlayerControls.FindAction("DEBUG_EDITOR_BUFF", throwIfNotFound: true);
         m_PlayerControls_SwapSlot = m_PlayerControls.FindAction("SwapSlot", throwIfNotFound: true);
         m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur = m_PlayerControls.FindAction("DEBUG_EDITOR_SpawnGoosecalibur", throwIfNotFound: true);
+        m_PlayerControls_PointAim = m_PlayerControls.FindAction("PointAim", throwIfNotFound: true);
     }
 
     ~@HONKInputActions()
@@ -836,6 +879,7 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_PlayerControls_DEBUG_EDITOR_BUFF;
     private readonly InputAction m_PlayerControls_SwapSlot;
     private readonly InputAction m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur;
+    private readonly InputAction m_PlayerControls_PointAim;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayerControls".
     /// </summary>
@@ -912,6 +956,10 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @DEBUG_EDITOR_SpawnGoosecalibur => m_Wrapper.m_PlayerControls_DEBUG_EDITOR_SpawnGoosecalibur;
         /// <summary>
+        /// Provides access to the underlying input action "PlayerControls/PointAim".
+        /// </summary>
+        public InputAction @PointAim => m_Wrapper.m_PlayerControls_PointAim;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_PlayerControls; }
@@ -985,6 +1033,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_SpawnGoosecalibur.started += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
             @DEBUG_EDITOR_SpawnGoosecalibur.performed += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
             @DEBUG_EDITOR_SpawnGoosecalibur.canceled += instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @PointAim.started += instance.OnPointAim;
+            @PointAim.performed += instance.OnPointAim;
+            @PointAim.canceled += instance.OnPointAim;
         }
 
         /// <summary>
@@ -1044,6 +1095,9 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
             @DEBUG_EDITOR_SpawnGoosecalibur.started -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
             @DEBUG_EDITOR_SpawnGoosecalibur.performed -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
             @DEBUG_EDITOR_SpawnGoosecalibur.canceled -= instance.OnDEBUG_EDITOR_SpawnGoosecalibur;
+            @PointAim.started -= instance.OnPointAim;
+            @PointAim.performed -= instance.OnPointAim;
+            @PointAim.canceled -= instance.OnPointAim;
         }
 
         /// <summary>
@@ -1222,5 +1276,12 @@ public partial class @HONKInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDEBUG_EDITOR_SpawnGoosecalibur(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "PointAim" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPointAim(InputAction.CallbackContext context);
     }
 }
