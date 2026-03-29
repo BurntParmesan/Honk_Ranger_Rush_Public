@@ -37,6 +37,9 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.1.0: 03/18/2026: Filipe Botelho
 // + fix to destroy player on end level
 
+// Ver 0.1.1: 03/29/2026: Filipe Botelho
+// + final boss logic
+
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -69,10 +72,16 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             OverworldMapManager.Instance.ShowMap();
             GameManager.Instance.PlayerInstance.shouldRespawn = true;
         }
-        else
+        else if(GameManager.Instance.currentBiome != EBiome.StJohn)
         {
             //load new map when boss is defeated
             GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
+        }
+        else
+        {
+            //used for final boss
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
         }
 
         this.gameObject.SetActive(false);

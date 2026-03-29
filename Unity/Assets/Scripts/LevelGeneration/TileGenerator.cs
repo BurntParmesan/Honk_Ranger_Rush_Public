@@ -5,6 +5,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Splines;
 using UnityEngine.VFX;
+using static TerrainGenerator;
 using Random = UnityEngine.Random;
 using Spline = UnityEngine.Splines.Spline;
 
@@ -75,6 +76,10 @@ using Spline = UnityEngine.Splines.Spline;
 // Ver 0.13
 // 26/02/03: Filipe Botelho
 // + swaped to use ItemSpawner to spawn items
+//
+// Ver 0.14
+// 26/03/27: Filipe Botelho
+// + check to not place objects in water
 
 //TODO swap box colliders with a box with no mesh for enviroment
 //TODO use calculate prefab size less often, make memeber var
@@ -1778,7 +1783,7 @@ public class TileGenerator : MonoBehaviour
             ); 
         }
     }
-    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool randomRotation = true,bool distanceCheck = true, int maxAttempts = 25)
+    void SpawnObjects(GameObject objectToSpawn, int numbToSpawn, STileBoundaryData tile, Vector3 minPosition, Vector3 maxPosition, float minScale, float maxScale, bool randomRotation = true,bool distanceCheck = true, int maxAttempts = 125)
     { 
         bool positionIsValid = false;
         for (int i = 0; i < numbToSpawn; i++)
@@ -1806,32 +1811,45 @@ public class TileGenerator : MonoBehaviour
                     positionIsValid = true;
                 }
                 attempts++;
+                
+               
             } while (!positionIsValid && attempts < maxAttempts);
-
-            GameObject parent;
-            GameObject spawnedObject = null;
-            if (objectToSpawn.GetComponent<ItemObject>())
+            positionIsValid = true;
+            //avoid water
+            if (worldPos.y <= -.4f)//TODO hardcoded for now
             {
-                if ((objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition).itemType != ItemsGeneric.EItemType.Weapon)
+                positionIsValid = false;
+            }
+            if(positionIsValid)
+                positionIsValid = CheckDistanceBetweenObjectAndBoundaries(tile, worldPos);//force it not to spawn on the boundary
+            if (positionIsValid)
+            {
+                GameObject parent;
+                GameObject spawnedObject = null;
+                if (objectToSpawn.GetComponent<ItemObject>())
                 {
-                    ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, worldPos);
+                    if ((objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition).itemType != ItemsGeneric.EItemType.Weapon)
+                    {
+                        ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<ItemObject>()._InitDefinition as ItemDefinition, 1, worldPos);
+                    }
+                    else
+                    {
+                        ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, worldPos);
+                    }
+                    placedObjectList.Add(objectToSpawn);
                 }
                 else
                 {
-                    ProgressionManager.Instance.ItemSpawner.Spawn(objectToSpawn.GetComponent<WeaponObject>()._InitDefinition as WeaponDefinition, 1, worldPos);
+                    parent = tile.tile;
+                    spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
+                    placedObjectList.Add(spawnedObject);
                 }
-                placedObjectList.Add(objectToSpawn);
-            }
-            else
-            {
-                parent = tile.tile;
-                spawnedObject = Instantiate(objectToSpawn, worldPos, Quaternion.identity, parent.transform);
-                placedObjectList.Add(spawnedObject);
+
+                placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
+                if (randomRotation)
+                    placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
             }
            
-            placedObjectList[^1].transform.localScale = Vector3.one * Random.Range(minScale, maxScale);
-            if(randomRotation)
-                placedObjectList[^1].transform.rotation = Quaternion.AngleAxis(Random.Range(-360f, 360f), Vector3.up);
         }
     }
     bool CheckDistanceBetweenObjects(Vector3 objectToCheckPOS)
