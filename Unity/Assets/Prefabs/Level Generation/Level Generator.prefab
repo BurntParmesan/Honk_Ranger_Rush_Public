@@ -112,7 +112,13 @@ MonoBehaviour:
   TestEntranceTile: {fileID: 6327965108428241773, guid: fcc1e580f7dcc0943bb49518ae9df716, type: 3}
   TestExitTile: {fileID: 886663370187643757, guid: dff50e360e414c04e87d42999c46d505, type: 3}
   RoomTilePrefab: {fileID: 3262132304608807526, guid: 3f29cd0f473c7ba41a9ec7449112d8fe, type: 3}
-  LevelExitPrefab: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
+  ExitLevelBillboardList:
+  - biome: 0
+    ExitLevelBillboard: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
+  - biome: 1
+    ExitLevelBillboard: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
+  - biome: 2
+    ExitLevelBillboard: {fileID: 4732008816669739048, guid: 45c661ff39ebaf6449653ac99ff8bd50, type: 3}
 --- !u!65 &-1405700790149371172
 BoxCollider:
   m_ObjectHideFlags: 0
