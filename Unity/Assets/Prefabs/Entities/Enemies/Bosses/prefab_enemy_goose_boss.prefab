@@ -61,6 +61,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 4950435246974154566, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.004
+  meshObject: {fileID: 8006644876887762552}
 --- !u!114 &2724591261225057005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -516,6 +518,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 5037feee9b18c0c49937782f1a5573a1, type: 2}
     - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 5d531cc1ca5b7f54b9a1ffe9a5d09656, type: 2}
@@ -531,6 +537,18 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
       objectReference: {fileID: 2100000, guid: 5037feee9b18c0c49937782f1a5573a1, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5037feee9b18c0c49937782f1a5573a1, type: 2}
+    - target: {fileID: -5591068280576788686, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
+    - target: {fileID: 748473001062476259, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
       propertyPath: m_Name
       value: model_enemy_Goose_Boss
@@ -543,5 +561,10 @@ PrefabInstance:
 --- !u!4 &7130592802507417712 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+  m_PrefabInstance: {fileID: 7313367656169738139}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8006644876887762552 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 748473001062476259, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
   m_PrefabInstance: {fileID: 7313367656169738139}
   m_PrefabAsset: {fileID: 0}
