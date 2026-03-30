@@ -7,6 +7,9 @@
 //
 // Ver 0.02: 13/03/2026: Thomas Rozon
 // + Added NumDrones
+//
+// Ver 0.03: 30/03/2026: Thomas Rozon
+// + Made the drones spawn symmetrically
 
 using System;
 using Unity.Behavior;
@@ -26,15 +29,20 @@ public partial class RallyCallAction : Action
 
     protected override Status OnStart()
     {
+        float offset = 360 / NumDrones.Value;
+        float rand = UnityEngine.Random.Range(0, offset);
+
         for (int i = 0; i < NumDrones.Value; i++)
         {
             int foo =0;
             if (Target == null)
                 foo++;
 
+            float additiveOffset = offset * i + rand;
+
             Vector3 spawnLocation = Target.Value.transform.position;
-            float rand = UnityEngine.Random.Range(-314, 314) / 100.0f;
-            Vector3 direction = new Vector3(Mathf.Sin(rand), 0, Mathf.Cos(rand));
+            
+            Vector3 direction = new Vector3(Mathf.Sin(additiveOffset * Mathf.Deg2Rad), 0, Mathf.Cos(additiveOffset * Mathf.Deg2Rad));
 
             spawnLocation += direction * 10.0f;
             spawnLocation.y = spawnLocation.y + 1.5f;
