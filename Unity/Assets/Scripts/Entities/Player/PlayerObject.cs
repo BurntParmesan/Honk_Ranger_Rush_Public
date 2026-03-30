@@ -367,6 +367,10 @@
 
 // Ver 0.1.52: 22/03/2026: Felix Turgeon
 // + Updated movement to fix issue where player was sliding when they have no velocity
+//
+// Ver 0.1.53: 23/03/2026: Felix Turgeon
+// + Uncommented call to drain stamina on weapon use. (Why was it commented out in the first place?)
+// + Added call to show inventory full message when trying to pick up an item with a full inventory
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -806,7 +810,6 @@ public class PlayerObject : HonkObject
 
     public void OnSlotA(InputAction.CallbackContext context)
     {
-        int bp = 1;
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
             return;
@@ -843,17 +846,15 @@ public class PlayerObject : HonkObject
         //We're no longer holding the fire button for button-holding weapons
         if (context.phase == InputActionPhase.Canceled && holdingFire)
         {
-            holdingFire = false;
+            ResetWeaponChargeTimer();
             holdFireReleased = true;
-            heldFireTime = holdFireTime;
-            holdFireTime = 0;
-            //Debug.LogError(heldFireTime + "t" + " | " + holdFireTime);
             return;
         }
 
         //Rough implementation of held buttons
         if (context.phase == InputActionPhase.Started)
         {
+            //Debug.Log("DOOWWWNNN");
             holdingFire = true;
         }
 
@@ -871,15 +872,13 @@ public class PlayerObject : HonkObject
                 
                 InstantRotateToFacePosition(GetMousePointPosition());
 
-                int staminaUsed = ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Definition as WeaponDefinition).attackStaminaCost;
-
                 (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
                 //Removed Attackspeed stat for now
                 attackSpeedTimer = TimeAttackCooldown;   //TimeAttackCooldown * (honkEntity.entityStats.attackSpeed / honkEntity.entityStats.ScalarDivider);
-                //DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
+                DrainStamina((honkEntity.playerInventory.slotA.StoredItem().Definition as WeaponDefinition).attackStaminaCost);
                 break;
             case ItemsGeneric.EItemType.Consumable:
                 (honkEntity.playerInventory.slotA.StoredItem() as ConsumableInstance).Use();
@@ -1464,7 +1463,7 @@ public class PlayerObject : HonkObject
         }
     }
 
-    private void SetCameraFollowPlayer()
+    public void SetCameraFollowPlayer()
     {
         if (myCameraController != null &&
             myCameraController.cameraMode == CameraController.ECameraControllerMode.FollowCatmullRomPath)
@@ -1477,6 +1476,16 @@ public class PlayerObject : HonkObject
     //////////////////////////////////////////////////////////
     ///         Interaction & Inventory Handling           ///
     //////////////////////////////////////////////////////////
+    
+    //Completely resets the held fire timer
+    public void ResetWeaponChargeTimer()
+    {
+        holdingFire = false;
+        holdFireReleased = false;
+        heldFireTime = holdFireTime;
+        holdFireTime = 0;
+        holdFireTime = 0;
+    }
 
     //Item Interaction Input Handling. This will be hooked up later once everything else is rewritten as callbacks
     public void OnInteract(InputAction.CallbackContext context)
@@ -1546,6 +1555,7 @@ public class PlayerObject : HonkObject
             else
             {
                 Debug.LogWarning("Player's inventory is full!");
+                GameManager.Instance.UI?.ShowInventoryFullMessage();
             }
         }
         RefreshItemInteraction(true);

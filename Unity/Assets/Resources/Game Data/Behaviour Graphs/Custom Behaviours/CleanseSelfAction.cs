@@ -4,7 +4,9 @@
 //
 // Ver 0.01: 05/11/2025: Thomas Rozon
 // + Creation and implementation of script
-
+//
+// Ver 0.02: 23/03/2026: Felix Turgeon
+// Enabled and disabled both mesh and skinned mesh renderers on evil and cleansed models
 using System;
 using Unity.Behavior;
 using UnityEngine;
@@ -33,14 +35,22 @@ public partial class CleanseSelfAction : Action
             {
                 if (visualEffect.visualEffectAsset.name.Contains("VFX_CreatureCleansing"))
                 {
-                    foreach (var skin in self.GetComponentsInChildren<Renderer>())
+                    foreach (var skin in self.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        skin.enabled = false;
+                    }
+                    foreach (var skin in self.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         skin.enabled = false;
                     }
                     //self.GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
-                    if(CleanseSelf!=null)
+                    if (CleanseSelf!=null)
                         CleanseSelf.Value = self.cleansedVariant;
-                    foreach (var skin in self.cleansedVariant.GetComponentsInChildren<Renderer>())
+                    foreach (var skin in self.cleansedVariant.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        skin.enabled = true;
+                    }
+                    foreach (var skin in self.cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         skin.enabled = true;
                     }

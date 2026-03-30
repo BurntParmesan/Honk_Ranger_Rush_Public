@@ -21,6 +21,13 @@ using Random = UnityEngine.Random;
 //
 // Ver 0.1: 11/03/2026: Felix Turgeon
 // + Added final boss level type, and a null value check when saving
+//
+// Ver 0.2: 26/03/2026: Filipe Botelho
+// + fix for saving map
+//
+// Ver 0.3: 29/03/2026: Filipe Botelho
+// + Added logic for final boss level
+
 // ENodeType
 // all current types of nodes
 public enum ENodeType
@@ -51,7 +58,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
     [SerializeField] bool DEBUG_OPEN_MAP;
     public static OverworldMapManager Instance { get; private set; }
 
-    const int TOTAL_FLOORS = 5;//TODO may switch to query MapNodesContainer to find out number of floors
+    const int TOTAL_FLOORS = 6;//TODO may switch to query MapNodesContainer to find out number of floors
 
     /// <summary>
     /// Setup Structs for Map
@@ -221,14 +228,16 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         savableFloorAndNode.NodeID = nodeName;
 
         MapNodesContainer.Q(currentFloorName).Add(templateContainer);
-        templateContainer.style.width = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
-        templateContainer.style.height = (TOTAL_FLOORS - 1 != floor) ? Length.Percent(100) : Length.Percent(150);
         Button newButton = templateContainer.Q<Button>("Node_Button");
         foreach (var classes in newButton.GetClasses())
         {
             bool nodeTypeFound = false;
+            templateContainer.style.width = Length.Percent(100);
+            templateContainer.style.height = Length.Percent(100);
+            newButton.style.opacity = 100f;
             switch (classes)
             {
+                
                 case "Ranger":
                     {
                         playerLocation.node = newButton;
@@ -268,6 +277,18 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                         newButton.Q("BossIcon").style.backgroundImage = bossIcon;
                         HelperContainer.Q("Legend").Q("BossIcon").style.backgroundImage = bossIcon;
                         savableFloorAndNode.NodeType = ENodeType.Boss;
+                        templateContainer.style.width = Length.Percent(150);
+                        templateContainer.style.height = Length.Percent(150);
+                        break;
+                    }
+                case "FinalBoss":
+                    {
+                        newButton.RegisterCallback<ClickEvent>(evt => OnNodeClickHandler(floor, newButton, ENodeType.FinalBoss));
+                        nodeTypeFound = true;
+                        savableFloorAndNode.NodeType = ENodeType.FinalBoss;
+                        templateContainer.style.width = Length.Percent(150);
+                        templateContainer.style.height = Length.Percent(150);
+                        newButton.style.opacity = GameManager.Instance.currentBiome==EBiome.StJohn ? 100f : 0;
                         break;
                     }
                 default:
@@ -278,7 +299,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         }
         newButton.SetEnabled(false);
         newButton.name = nodeName[..^2];
-        newButton.style.opacity = 100f;
+        
         savableFloorAndNodeList.Add(savableFloorAndNode);
     }
     VisualTreeAsset CalculateNodeProbability(int floorNumber)
@@ -326,6 +347,14 @@ public class OverworldMapManager : MonoBehaviour, ISavable
                 int prevNumbOfPaths = 0;//used to make sure all nodes are connected
                 for (int n = 0; n < floorAndNodesList[i].Count; n++)
                 {
+                    if (floorToFloor.ClassListContains("FinalBossPath") && GameManager.Instance.currentBiome != EBiome.StJohn)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        floorToFloor.style.display = DisplayStyle.Flex;
+                    }
                     string nodeFrom = "Node_" + n;
                     string nodeTo;
                     int numbOfPaths = Random.Range(1, 3);
@@ -532,11 +561,19 @@ public class OverworldMapManager : MonoBehaviour, ISavable
             playerLocation.node.visible = false;
         }
         playerLocation.connectedNodeList.Clear();
+
+        playerLocation.playerFLoorID = "Floor_0";
+        playerLocation.playerNodeID = "Node_0";
         currentNodeType = ENodeType.NormalCombat;
         //REMOVE NODES
         MapNodesContainer.Query<VisualElement>()
             .Where(b => b.name != null && Regex.IsMatch(b.name, @"Node_\d"))
             .ForEach(b => b.RemoveFromHierarchy());
+        //clear saved data
+        savableActivePathsList.Clear();
+        savableFloorAndNodeList.Clear();
+        savebleConnectedNodeList.Clear();
+
     }
     void RangerNodeMovement(VisualElement targetNode,int floorNumb, int pathNumb)
     {
@@ -712,6 +749,7 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         {
         SaveManager.Instance.TrySaveData("SaveData.LevelData", "PlayerLocationNode", playerLocation.playerNodeID);
         }
+        SaveManager.Instance.TrySaveData("SaveData.LevelData", "Biome", GameManager.Instance.currentBiome);
     }
     public void LoadAllData()
     {
@@ -727,8 +765,8 @@ public class OverworldMapManager : MonoBehaviour, ISavable
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "ConnectedNodesList", out List<SavebleConnectedNodes> l_savebleConnectedNodeList);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationFloor", out string l_playerFLoorID);
         SaveManager.Instance.TryLoadData("SaveData.LevelData", "PlayerLocationNode", out string l_playerNodeID);
-        
-        DecorationContainer.Q(GameManager.Instance.currentBiome.ToString()).style.display = DisplayStyle.Flex;
+        SaveManager.Instance.TryLoadData("SaveData.LevelData", "Biome", out EBiome l_CurrBiome);
+        DecorationContainer.Q(l_CurrBiome.ToString()).style.display = DisplayStyle.Flex;
 
         //PATH SETUP
         foreach (var pathToFlex in l_savableActivePathsList)

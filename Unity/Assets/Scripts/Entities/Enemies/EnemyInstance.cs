@@ -50,7 +50,9 @@
 
 // Ver 1.0.4: 13/03/2026: Thomas Rozon
 // + Added null check for BehaviourGraphAgent
-
+//
+// Ver 1.0.5: 23/03/2026: Felix Turgeon
+// - Moved death event to custom behavior graph action
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -129,12 +131,12 @@ public class EnemyInstance : HonkInstance
                 hitEffect.SendEvent("OnPlay");
             }
         }
+
+        honkObject.TriggerRedOutline();
     }
 
     public override void Die()
     {
-        GameManager gameManager = GameObject.FindFirstObjectByType<GameManager>();
-        gameManager.HonkEventManager.enemyKilledEvent.Invoke(HonkEventType.EnemyEvent, myDefinition.entityName, this, this);
         base.Die();
         if (honkObject)
         {

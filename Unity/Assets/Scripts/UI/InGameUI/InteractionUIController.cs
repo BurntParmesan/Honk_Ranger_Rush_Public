@@ -20,6 +20,9 @@ using static PlayerObject;
 
 //Ver. 0.0.5 15/02/2026: Felix Turgeon
 // + fixed conflicts
+//
+// Ver 0.06: 23/03/2026: Felix Turgeon
+// + Interact prompt is hidden when inventory is open
 public class InteractionUIController : MonoBehaviour
 {
     GameObject target;
@@ -59,6 +62,10 @@ public class InteractionUIController : MonoBehaviour
                 pos = RuntimePanelUtils.ScreenToPanel(InteractionUI.rootVisualElement.panel, pos);
                 //move the container to that position
                 container.transform.position = new Vector2(pos.x, InteractionUI.rootVisualElement.worldBound.height - pos.y) + startingPosition;
+            }
+            if(GameManager.Instance.UI.IsInventoryOpen )
+            {
+                SetActive(false);
             }
         }
     }

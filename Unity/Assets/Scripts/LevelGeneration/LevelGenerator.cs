@@ -214,8 +214,22 @@ using static UnityEngine.Rendering.DebugUI.Table;
 // Ver. 1.1.3: 25/02/2026: Felix Turgeon
 // + Bugfixes with elite level generation, and added reward at end of elite level
 //
-// Ver 0.1.4: 11/03/2026: Felix Turgeon
+// Ver 1.1.4: 11/03/2026: Felix Turgeon
 // + Added final boss level type and fixed bugs
+//
+// Ver. 1.1.5: 22/03/2026: Samuel Hogan
+// + Added option to set the randomaization seed, only used for debugging, only code side, search for "DEBUGSEED"
+//
+// Ver. 1.1.6: 23/03/2026: Samuel Hogan
+// + Added debugSeed public int, if -1, will use random seed, otherwise will use the set seed, only in unity editor.
+//
+//
+// Ver 0.1.7: 23/03/2026: Felix Turgeon
+// + set elite node rooms to a fixed size
+//
+// Ver 0.1.5: 25/03/2026: Filipe Botelho
+// + fix for generating the correct biome entrance tile for rest, boss and elite levels
+
 public struct SBranch
 {
     public bool isCriticalPath;
@@ -250,6 +264,8 @@ public class LevelGenerator : MonoBehaviour
 
     [SerializeField] bool enableWindStream = true;
     [SerializeField] GameObject windStreamPrefab;
+
+    public int debugSeed = -1;
 
     public LevelData levelData;
 
@@ -315,6 +331,14 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] ItemDefinition EliteNodeRewardScroll;
     public void Init(ENodeType nodeType, EBiome biome)
     {
+#if UNITY_EDITOR
+        if(debugSeed != -1)
+        {
+            // DEBUGSEED (23 is good)
+            UnityEngine.Random.InitState(debugSeed);
+        }
+#endif
+
         if (levelData == null) // only if levelData has not already been set, this needs to be here for the time being
         {
             levelData = SelectLevelDataScriptableObject(nodeType);
@@ -1253,10 +1277,11 @@ public class LevelGenerator : MonoBehaviour
         Vector2 roomDimensions = new Vector2(m_maxRoomWidth, m_maxRoomLength);
         //Entrance Tile
         LevelTile entranceTile = new LevelTile();
+
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         Vector3 playerSpawnPoint = entranceTile.transform.position;
         if (currentBiome == EBiome.Tundra)//TODO maybe add a spawn point to SO
         {
@@ -1317,10 +1342,13 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        //entranceTile.biome = currentBiome;
+        //entranceTile.SetTileType(ETileType.Entrance);
+        //entranceTile.TileScale = m_tileScale;
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
 
         //calculate tile size and starting position
@@ -1439,10 +1467,11 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
         level.Tiles.Add(entranceTile);
 
@@ -1457,7 +1486,7 @@ public class LevelGenerator : MonoBehaviour
         //the opening of the created room that we need to connect to
         Vector2 connectPoint = new Vector2(x,z);
 
-        int roomsToMake = UnityEngine.Random.Range(1, 4);
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
         for (int i  = 0; i< roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
@@ -1469,7 +1498,7 @@ public class LevelGenerator : MonoBehaviour
             var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
 
             //generate at least a 2x2 room
-            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x+1), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y+1));
+            Vector2 roomSize = new Vector2(2, 2);
             //creating combat room
             int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
             int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);
@@ -1556,10 +1585,11 @@ public class LevelGenerator : MonoBehaviour
 
         //used to create the entrance tile
         LevelTile entranceTile = new LevelTile();
+        
+        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        entranceTile = TileSelector.ChooseLevelTilePrefab(entranceTile).GetComponent<LevelTile>();
         TileSelector.CallTileGenerator(entranceTile.gameObject);
         level.Tiles.Add(entranceTile);
 
@@ -1574,7 +1604,7 @@ public class LevelGenerator : MonoBehaviour
         //the opening of the created room that we need to connect to
         Vector2 connectPoint = new Vector2(x, z);
 
-        int roomsToMake = UnityEngine.Random.Range(1, 4);
+        int roomsToMake = UnityEngine.Random.Range(2, 4);
         for (int i = 0; i < roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
@@ -1586,7 +1616,7 @@ public class LevelGenerator : MonoBehaviour
             var roomControllerObject = GameObject.Instantiate(eliteRoomePrefab);
 
             //generate at least a 2x2 room
-            Vector2 roomSize = new Vector2(UnityEngine.Random.Range(2, (int)CombatRoomDimentions.x + 1), UnityEngine.Random.Range(2, (int)CombatRoomDimentions.y + 1));
+            Vector2 roomSize = new Vector2(2, 2);
             //creating combat room
             int entrancePos = UnityEngine.Random.Range(0, (int)roomSize.x);
             int exitPos = UnityEngine.Random.Range(0, (int)roomSize.x);

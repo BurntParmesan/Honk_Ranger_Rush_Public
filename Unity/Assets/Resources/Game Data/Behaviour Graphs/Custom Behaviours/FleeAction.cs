@@ -11,6 +11,8 @@ public partial class FleeAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Player;
     [SerializeReference] public BlackboardVariable<GameObject> Self;
+    [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
+
     Vector3 destination;
     protected override Status OnStart()
     {
@@ -20,19 +22,17 @@ public partial class FleeAction : Action
 
     void RunAway()
     {
-        NavMeshAgent navAgent = Self.Value.GetComponent<NavMeshAgent>();
-
-        if (navAgent.enabled == false)
+        if (NavAgent.Value.enabled == false)
         {
-            navAgent.enabled = true;
+            NavAgent.Value.enabled = true;
         }
 
-        if (navAgent.isOnNavMesh)
+        if (NavAgent.Value.isOnNavMesh)
         {
             Vector3 direction = Self.Value.transform.position - Player.Value.transform.position;
 
             NavMeshHit hit;
-            navAgent.FindClosestEdge(out hit);
+            NavAgent.Value.FindClosestEdge(out hit);
             float distanceFromEdge = Vector3.Distance(hit.position, Self.Value.transform.position);
 
             float strength = 3 - distanceFromEdge;
@@ -44,8 +44,8 @@ public partial class FleeAction : Action
             destination += navNormal;
             destination = Self.Value.transform.position + destination * 2;
 
-        
-            navAgent.SetDestination(destination);
+
+            NavAgent.Value.SetDestination(destination);
         }
     }
 }

@@ -34,6 +34,8 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     [SerializeField] List<SplineContainer> geeseSpawnSpline;
     [SerializeField] ItemDefinition RewardScroll;
 
+    public GameObject meshObject;
+
     IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
 
     const int NUMB_OF_HITS_TO_BREAK = 3;
@@ -79,6 +81,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             {
                 DestroyShrine(newAttack);
                 fracture.CauseFracture();
+                DisableOutline();
             }
 
             GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
@@ -134,6 +137,11 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             spawnWarriorGoose = !spawnWarriorGoose;
         }
         StartCoroutine(EnableAfterAnim());
+    }
+
+    private void DisableOutline()
+    {
+        meshObject.gameObject.SetActive(false);
     }
     private IEnumerator Shake()
     {
