@@ -69,6 +69,7 @@
 
 // Ver 1.03: 27/03/2026: Daniel Azevedo
 // + Added colour outline
+// - Removed colour outline flash (see note in CheckForFlash() function)
 
 using InstanceTools;
 using UnityEngine;
@@ -192,6 +193,9 @@ public class EnemyObject : HonkObject
 
     public void CheckForFlash()
     {
+        //Currently not being used: the bears flash nicely because their model is so big
+        //because the others are so small they cant show the red flash enough, more testing needed
+        //(also there are 2 outlines because the porcupine cant have an outline regardless)
         if (meshObject.layer != LayerMask.NameToLayer("Outline"))
             meshObject.layer = LayerMask.NameToLayer("Outline");
 
@@ -199,17 +203,15 @@ public class EnemyObject : HonkObject
             return;
 
         Color colour = outlineMaterial.GetColor("_Outline_Colour");
-        colour = Color.Lerp(colour, desiredColour, 0.3f);
-        outlineMaterial.SetColor("_Outline_Colour", colour);
-        desiredColour = Color.Lerp(desiredColour, Color.black, 0.1f);
+        colour = Color.Lerp(colour, desiredColour, 0.9f);
+        outlineMaterial.SetColor("_Outline_Colour", desiredColour);
 
-        //Set the colour to set to and if its black return
+        desiredColour = Color.Lerp(desiredColour, Color.black, 0.05f);
     }
 
     public void TriggerRedOutline()
     {
-        //This is a specific red I found and liked lol
-        desiredColour = new Color(0.8207f, 0.1897027f, 0.1897027f);
+        desiredColour = new Color(0.8207f, 0.4897027f, 0.4897027f);
     }
 
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
@@ -225,7 +227,7 @@ public class EnemyObject : HonkObject
     {
         base.Update();
         CheckMovementAnimations(UPPER_BODY_LAYER);
-        CheckForFlash();
+        //CheckForFlash();
     }
     public override void LateUpdate()
     {

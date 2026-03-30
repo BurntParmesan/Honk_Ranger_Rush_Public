@@ -174,6 +174,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 3051130462632360838, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.004
+  meshObject: {fileID: 9219349790954316432}
 --- !u!114 &4681095190972300309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -558,14 +560,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7862391691550088030, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
       propertyPath: m_Name
       value: model_enemy_rabbit_forest
       objectReference: {fileID: 0}
     - target: {fileID: 4525449429480767757, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4525449429480767757, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c627a862cd4cd1646ad70b9e0c2a6c54, type: 2}
+    - target: {fileID: 4525449429480767757, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -574,5 +588,10 @@ PrefabInstance:
 --- !u!4 &7680925299507634649 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
+  m_PrefabInstance: {fileID: 7859513212889974322}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &9219349790954316432 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7862391691550088030, guid: efe8f67bc82d2234b93ccf1bde954ae1, type: 3}
   m_PrefabInstance: {fileID: 7859513212889974322}
   m_PrefabAsset: {fileID: 0}
