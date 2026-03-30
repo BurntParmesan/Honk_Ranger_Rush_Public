@@ -22,6 +22,9 @@ using UnityEngine.UIElements;
 //
 //Ver. 0.04 15/02/2026: Filipe Botelho
 //+added logic to handle other UI elemesnt with an Inventory
+//
+//Ver. 0.05 30/03/2026: Patrick McLaren
+//+added logic to handle dropping items when dragged out of inventory
 
 public class DragAndDropInventoryManipulator : PointerManipulator
 {

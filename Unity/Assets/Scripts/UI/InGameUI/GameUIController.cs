@@ -199,6 +199,9 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 1.1.11: 24/03/2026: Felix Turgeon
 // + Task list hud rounding
+
+// Ver 1.1.12: 30/03/2026: Patrick McLaren
+// + Added support for dropping weapons when dragging items out of inventory
 public class GameUIController : MonoBehaviour
 {
 
