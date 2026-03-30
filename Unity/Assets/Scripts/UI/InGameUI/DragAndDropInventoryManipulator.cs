@@ -118,7 +118,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             List<VisualElement> activeSlots = controller.ActiveContainer.Q("InventoryGrid").Children().ToList();
             List<VisualElement> activeOverlappingSlots = activeSlots.FindAll(x => OverlapsTarget(x));
             VisualElement closestActiveOverlappingSlot = FindClosestSlot(activeOverlappingSlots);
-            
+
             if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)
             {
                 controller.SwapItemSlots(ParentInventorySlot, closestOverlappingSlot, isParentAbilitySlot);
@@ -146,6 +146,10 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 else if (overlappingActiveItemSlot != null && overlappingActiveItemSlot != ParentInventorySlot)
                 {
                     controller.EquipDraggedItem(ParentInventorySlot, overlappingActiveItemSlot, isParentAbilitySlot);
+                }
+                else if (overlappingAbilitySlot == null || overlappingActiveItemSlot == null)
+                {
+                    controller.TossSelectedItem();
                 }
                 else
                 {

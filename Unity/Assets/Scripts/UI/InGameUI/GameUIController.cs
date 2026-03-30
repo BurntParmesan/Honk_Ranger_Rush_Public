@@ -1,5 +1,6 @@
  using InstanceTools;
 using ItemsGeneric;
+using NUnit.Framework;
 using StatList;
 using System;
 using System.Collections.Generic;
@@ -1361,7 +1362,7 @@ public class GameUIController : MonoBehaviour
     }
 
     //removes item from inventory
-    void TossSelectedItem()
+    public void TossSelectedItem()
     {
         if (SelectedItem != null)
         {
@@ -1518,6 +1519,10 @@ public class GameUIController : MonoBehaviour
                     EquipItemToSlot(A, B, FromAbilitySlot);
                 }
 
+            }
+            else
+            {
+                Debug.LogError("Could not find target slot.");
             }
         }
         catch (Exception ex)
