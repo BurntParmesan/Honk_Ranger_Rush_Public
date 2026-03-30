@@ -18,6 +18,9 @@ using Unity.Properties;
 // Ver. 0.1.3: 03/30/2026: Samuel Hogan
 // + Added safety checks.
 // + Now considers the size of the enemy.
+//
+// Ver. 0.1.4: 03/30/2026: Samuel Hogan
+// - Removed error for when enemyManger enemy count is 0 which was incorrectly saying "EnemyManager not found".
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]
@@ -47,7 +50,7 @@ public partial class FindNearestEnemyAction : Action
         {
             if (enemyManager.Enemies.Count == 0)
             {
-                Debug.LogError("EnemyManager not found");
+                //Debug.LogError("EnemyManager not found");
                 return Status.Failure;
             }
             else
