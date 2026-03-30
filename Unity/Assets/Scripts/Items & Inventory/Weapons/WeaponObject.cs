@@ -63,6 +63,14 @@ public class WeaponObject : ItemObject
     public override void Update()
     {
         base.Update();
+        if(honkEntity.weaponHolder.honkObject.GetComponentInChildren<Offhand>() != null)
+        {
+            if (GetComponentInChildren<OffhandConnector>() != null)
+            {
+                transform.RotateAround()
+
+            }
+        }
     }
 
     public void DebugAttackHitbox(Vector3 halfExtents, Vector3 position, Quaternion rotation)

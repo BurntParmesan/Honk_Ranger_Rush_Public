@@ -399,9 +399,10 @@ public class WeaponInstance : ItemInstance
 
             case EWeaponState.Charging:
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, myDefinition.attackChargeTime);
+
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, myDefinition.attackChargeTime);
 
-                //if(weaponHolder.honkObject.GetCurrentAnimation(UPPER_BODY_LAYER).)
+
                 break;
             case EWeaponState.Attacking:
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future

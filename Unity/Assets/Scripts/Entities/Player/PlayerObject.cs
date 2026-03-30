@@ -479,6 +479,7 @@ public class PlayerObject : HonkObject
     public Shield shield;
     public WeaponDefinition startingWeapon;
     [HideInInspector] public Hand playerHand;
+    [HideInInspector] public Offhand playerOffhand;
     [HideInInspector] public ItemObject heldItem;
 
     //Visual Effects Player Interaction
@@ -560,6 +561,7 @@ public class PlayerObject : HonkObject
         CapsuleCollider = GetComponent<CapsuleCollider>();
         myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerHand = gameObject.GetComponentInChildren<Hand>();
+        playerOffhand = gameObject.GetComponentInChildren<Offhand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
         playerAudioSource = GetComponent<AudioSource>();
         honkEntity.hitEffect = GetComponent<VisualEffect>();
@@ -570,19 +572,21 @@ public class PlayerObject : HonkObject
         PlayerInteractionTrigger.myPlayer = this;
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
+       
 
         if (honkEntity.playerClass == null)
             honkEntity.playerClass = new PlayerClass(this);
+
 
         honkEntity.playerClass.Init(this);
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand, true);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand, true);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, true, playerOffhand);
         }
 
         PlayerObject.playerObjectInstance = this;
@@ -1204,7 +1208,7 @@ public class PlayerObject : HonkObject
             slotA.StoreItem(slotB.StoredItem());
             slotB.StoreItem(temp);
 
-            slotA.EquipItem(playerHand);
+            slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (slotA.isOccupied() && !slotB.isOccupied())
         {
@@ -1219,7 +1223,7 @@ public class PlayerObject : HonkObject
 
             slotA.StoreItem(slotB.StoredItem());
             slotB.RemoveItem();
-            slotA.EquipItem(playerHand);
+            slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (!slotA.isOccupied() && !slotB.isOccupied())
         {

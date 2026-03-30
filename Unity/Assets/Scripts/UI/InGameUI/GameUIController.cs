@@ -1341,9 +1341,9 @@ public class GameUIController : MonoBehaviour
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
         {
-            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand, false, GameManager.Instance.PlayerInstance.honkObject.playerOffhand);
             if (GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem() != null)
-                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand, false, GameManager.Instance.PlayerInstance.honkObject.playerOffhand);
 
             ReinitializeWeaponSlots();
         }
