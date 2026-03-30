@@ -1348,7 +1348,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8076485663142491917}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1590,6 +1590,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3984572339517602400, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: -3623560701845787971, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -1642,6 +1646,18 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5062925925959880379, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+      propertyPath: m_RayTracingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5062925925959880379, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5062925925959880379, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: cebf1f68bbff55d4f8500341fe9560aa, type: 2}
     - target: {fileID: 5866666021909216657, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
       propertyPath: m_Enabled
       value: 0

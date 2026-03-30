@@ -37,6 +37,11 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.1.0: 03/18/2026: Filipe Botelho
 // + fix to destroy player on end level
 
+// Ver 0.1.1: 03/29/2026: Filipe Botelho
+// + final boss logic
+
+// Ver 0.1.2: 03/30/2026: Felix Turgeon
+// + Fixed bug where tutorial counted towards level progress
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -64,7 +69,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             GameManager.Instance.ResetPlayerInstance();
             TutorialManager.Instance.RemoveUI();
         }
-        else
+        else if(GameManager.Instance.currentBiome != EBiome.StJohn)
         {
             ScorekeeperManager.AddToScoreHandler("levelsBeat", 1);
 
@@ -79,6 +84,13 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
                 GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
             }
         }
+        else
+        {
+            //used for final boss
+            OverworldMapManager.Instance.ShowMap();
+            GameManager.Instance.PlayerInstance.shouldRespawn = true;
+        }
+
         this.gameObject.SetActive(false);
     }
 
