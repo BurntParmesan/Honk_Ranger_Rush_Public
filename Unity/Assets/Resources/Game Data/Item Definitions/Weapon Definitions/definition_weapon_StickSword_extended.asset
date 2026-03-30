@@ -40,10 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
-    powerful, but fast and has a wide range.
-  isStackable: 0
   AnimatorOverride: {fileID: 0}
+  itemDescription: Just a stick.
+  isStackable: 0
   weaponType: 2
   weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
@@ -75,7 +74,7 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  isArmed: 1
+  isArmed: 0
   chargePowerScalar: 1.75
   chargeCutoff: 0.3
   maxChargeTime: 2
