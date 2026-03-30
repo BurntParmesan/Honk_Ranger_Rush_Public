@@ -147,8 +147,11 @@ using NUnit.Framework;
 // Ver. 0.1.4: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
 //
-// Ver. 0.1.2: 21/03/2026: Felix Turgeon
+// Ver. 0.1.5: 21/03/2026: Felix Turgeon
 // + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
+//
+// Ver. 0.1.6: 29/03/2026: Thomas Rozon
+// + Added   firingAngleOffest to OnFireProjectile
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -612,15 +615,15 @@ public class WeaponInstance : ItemInstance
         return weaponState;
     }
 
-    public void DontUseThis()
+    public void DontUseThis(float firingAngleOffset = 0)
     {
-        OnFireProjectile();
+        OnFireProjectile(firingAngleOffset);
     }
     
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
      * -Get the position of the weapon holder           */
-    void OnFireProjectile()
+    void OnFireProjectile(float firingAngleOffset = 0)
     {
         if (myDefinition.OverrideWeaponBehavior())
         {
@@ -636,7 +639,19 @@ public class WeaponInstance : ItemInstance
 
             Vector3 projectileDirection = honkObject.transform.forward;
 
-            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+            float x = 0.0f;
+            float z = 0.0f;
+
+            if (firingAngleOffset != 0.0f)
+            {
+                x = Mathf.Sin(firingAngleOffset);
+                z = Mathf.Cos(firingAngleOffset);
+            }
+
+            Vector3 velocity = projectileDirection + new Vector3(x, myDefinition.projectileFiringAngle, z);
+            velocity.Normalize();
+
+            firedProjectile.Init(this, velocity * myDefinition.projectileSpeed);
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);

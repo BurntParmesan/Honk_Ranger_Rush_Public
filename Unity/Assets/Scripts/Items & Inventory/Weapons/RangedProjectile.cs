@@ -43,6 +43,9 @@ using Unity.VisualScripting;
 //
 // Ver. 0.08: 19/02/2026: Thomas Rozon
 // + Added null check for originWeapon.honkObject checking destroy condition
+//
+// Ver. 0.09: 29/03/2026: Thomas Rozon
+// + Projectile looks in the direciton they are moving
 
 public class RangedProjectile : MonoBehaviour
 {
@@ -71,6 +74,8 @@ public class RangedProjectile : MonoBehaviour
 
         myVelocity = velocity;
         previousPosition = transform.position;
+
+        transform.LookAt(transform.position + velocity);
 
         Destroy(this.gameObject, projectileLifespan);
     }
