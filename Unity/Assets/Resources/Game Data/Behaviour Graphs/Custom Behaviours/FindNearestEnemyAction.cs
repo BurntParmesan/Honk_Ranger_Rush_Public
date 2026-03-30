@@ -11,6 +11,9 @@ using Unity.Properties;
 // 
 // Ver. 0.02: 25/11/2025: Samuel Hogan
 // - removed enemies GameObject List, now using EnemyManager
+//
+// Ver. 0.1.2: 03/30/2026: Samuel Hogan
+// + Now does not take into consideration enemies that are defeated (<= 0 health).
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]
@@ -55,6 +58,22 @@ public partial class FindNearestEnemyAction : Action
                 {
                     continue;
                 }
+                EnemyObject enemy = enemyManager.Enemies[i].GetComponent<EnemyObject>();
+                if (enemy == null)
+                {
+                    continue;
+                }
+                //if (enemyManager.Enemies[i].GetComponent<RabbitGroup>())
+                //{
+                //    Debug.LogError("THIS IS A RABBIT GROUP, DO NOT ATTACK IT");
+                //    continue;
+                //}
+
+                if (enemy.honkEntity.GetHealth() <= 0)
+                {
+                    continue;
+                }
+
                 float distanceSqr = (selfPosition - enemyManager.Enemies[i].transform.position).sqrMagnitude;
                 if (distanceSqr < shortestDistance)
                 {

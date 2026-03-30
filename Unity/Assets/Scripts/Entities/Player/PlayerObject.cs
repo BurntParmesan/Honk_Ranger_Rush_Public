@@ -374,7 +374,8 @@
 //
 // Ver. 0.1.54: 30/03/2026: Samuel Hogan
 // + Updated such that the player will face the mouse when it moves, but prioritized the movement input, unless they are attacking or shielding.
-//
+// + Added check for if the player is attacking from auto attack to use that direction instead of the mouse position
+// + Added autoAimIsOn public bool to prevent self from rotating to mouse position when auto aim is on
 
 using EditorStyles;
 #if UNITY_EDITOR
@@ -411,6 +412,8 @@ public class PlayerObject : HonkObject
     public bool HoldingFire { get { return holdingFire; } }
     public float holdFireTime;
     public float heldFireTime;
+
+    public bool autoAimIsOn = false;
 
     //Enum to store current input method
     public enum ControllerType
@@ -826,7 +829,7 @@ public class PlayerObject : HonkObject
         SetCameraFollowPlayer();
     }
 
-    public void OnSlotA(InputAction.CallbackContext context)
+    public void OnSlotA(InputAction.CallbackContext context, bool isAutoAttack = false, Vector3? directionToFace = null)
     {
         //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
         if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
@@ -888,9 +891,16 @@ public class PlayerObject : HonkObject
                 string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
                 if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
                 
-                InstantRotateToFacePosition(GetMousePointPosition());
+                if(isAutoAttack == false && autoAimIsOn == false)
+                {
+                    InstantRotateToFacePosition(GetMousePointPosition());
+                }
+                else if(autoAimIsOn && autoAimIsOn)
+                {
+                    InstantRotateToFacePosition(directionToFace.Value);
+                }
 
-                (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
+                    (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                 //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
                 staminaRegenTimer = TimeToRegenStamina;
 
