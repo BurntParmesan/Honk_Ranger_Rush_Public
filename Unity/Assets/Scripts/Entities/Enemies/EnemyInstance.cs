@@ -131,6 +131,8 @@ public class EnemyInstance : HonkInstance
                 hitEffect.SendEvent("OnPlay");
             }
         }
+
+        honkObject.TriggerRedOutline();
     }
 
     public override void Die()

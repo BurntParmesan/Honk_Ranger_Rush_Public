@@ -2038,6 +2038,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 7422090058998436680, guid: 81227d02c0ba0254280686a913c1cf20, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.004
+  meshObject: {fileID: 8895536415735278100}
 --- !u!114 &1923032788357749532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2604,6 +2606,7 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 46034e772c543e44da83e0a97f1336cf, type: 2}
+  - {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
