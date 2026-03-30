@@ -151,7 +151,11 @@ using NUnit.Framework;
 // + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
 //
 // Ver. 0.1.6: 29/03/2026: Thomas Rozon
-// + Added   firingAngleOffest to OnFireProjectile
+// + Added firingAngleOffest to OnFireProjectile
+//
+// Ver. 0.1.7: 30/03/2026: Thomas Rozon
+// + Fixed how the firingAngleOffset works
+// + Added a call to the animator in DontUseThis
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -618,6 +622,9 @@ public class WeaponInstance : ItemInstance
     public void DontUseThis(float firingAngleOffset = 0)
     {
         OnFireProjectile(firingAngleOffset);
+
+        weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
+        weaponHolder.honkObject.Play(EAnimation.Attacking, UPPER_BODY_LAYER, true, true, 0.2f, 1, 1);        
     }
     
     /* Instantiates a projectile
@@ -638,18 +645,8 @@ public class WeaponInstance : ItemInstance
             ).GetComponent<RangedProjectile>();
 
             Vector3 projectileDirection = honkObject.transform.forward;
-
-            float x = 0.0f;
-            float z = 0.0f;
-
-            if (firingAngleOffset != 0.0f)
-            {
-                x = Mathf.Sin(firingAngleOffset);
-                z = Mathf.Cos(firingAngleOffset);
-            }
-
-            Vector3 velocity = projectileDirection + new Vector3(x, myDefinition.projectileFiringAngle, z);
-            velocity.Normalize();
+            float angle = Mathf.Atan2(projectileDirection.x, projectileDirection.z) + firingAngleOffset * Mathf.Deg2Rad;
+            Vector3 velocity = new Vector3(Mathf.Sin(angle), myDefinition.projectileFiringAngle, Mathf.Cos(angle));
 
             firedProjectile.Init(this, velocity * myDefinition.projectileSpeed);
 
