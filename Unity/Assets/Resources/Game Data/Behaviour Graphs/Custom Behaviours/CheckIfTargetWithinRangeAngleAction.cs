@@ -7,7 +7,9 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will set TargetIsInRange to true if the player is both within attacking range and AutoAttackNoAimThresholdDEG degrees in either direction of the player's direction
 // 
-
+// Ver 0.1.2: 03/30/2026: Samuel Hogan
+// - removed enemy hitbox size consideration, this is now done in the FindNearestEnemyAction node.
+//
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfTargetWithinRangeAngle", story: "Checks if [Target] is within attacking range of [Self] , sets [TargetIsInRange] appropriately.", category: "Action", id: "8b7269128f1abb300c1ed03def75151b")]
@@ -28,8 +30,13 @@ public partial class CheckIfTargetWithinRangeAngleAction : Action
             &&  DistanceToTargetSquared     != null
             &&  WeaponRangeSquared          != null)
         {
+            //BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
+            //if (targetBox == null)
+            //{
+            //    return Status.Failure;
+            //}
             TargetIsInRange.Value = false;
-            if (DistanceToTargetSquared.Value <= WeaponRangeSquared.Value)
+            if (DistanceToTargetSquared.Value <= WeaponRangeSquared.Value /*+ ((targetBox.size.x / 2) * targetBox.size.z / 2)*/)
             {
                 Vector2 posOffPlayer = Target.Value.transform.position - Self.Value.transform.position;
                 float angleOffPlayer = Mathf.Atan2(posOffPlayer.y, posOffPlayer.x);

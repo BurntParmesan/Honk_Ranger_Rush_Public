@@ -895,7 +895,7 @@ public class PlayerObject : HonkObject
                 {
                     InstantRotateToFacePosition(GetMousePointPosition());
                 }
-                else if(autoAimIsOn && autoAimIsOn)
+                else if(isAutoAttack && autoAimIsOn)
                 {
                     InstantRotateToFacePosition(directionToFace.Value);
                 }
