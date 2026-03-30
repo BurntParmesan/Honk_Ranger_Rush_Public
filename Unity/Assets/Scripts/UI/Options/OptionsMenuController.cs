@@ -55,6 +55,9 @@ using static HonkSettings.RuntimeGameSettings;
 // Ver 0.14: 16/02/2026: Felix Turgeon
 // + split difficulty settings into subcategories
 // + merged audio and video sections into one
+
+// Ver 0.15: 30/03/2026: Patrick McLaren
+// + Added labels to the sliders
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
