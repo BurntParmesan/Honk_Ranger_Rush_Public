@@ -19,7 +19,14 @@ public class TutorialManager : MonoBehaviour
         Consumable,
         Inventory,
         Recycling,
+        TrashCompactor,
         Done,
+    }
+
+    public struct TutorialItemSpawner
+    {
+        public ItemSpawner itemSpawner;
+        public bool activeOnStart;
     }
 
     [System.Serializable]
@@ -33,6 +40,8 @@ public class TutorialManager : MonoBehaviour
     [Header("Tutorials"), Tooltip("Set tutorial scriptable objects")]
     [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
     public TutorialUI tutorialUI;
+
+    public List<TutorialItemSpawner> itemSpawners;
 
     private void Awake()
     {

@@ -237,12 +237,13 @@ public class EnemyManager : MonoBehaviour
             enemies.Add(tempGO);
 
             //Buff the shield tutorial bear so player doesnt kill it
-            if (enemyInfo.enemyDefinition == enemyData.enemiesToSpawn[0].definition)
+            if (enemyInfo.enemyDefinition.name.Contains("bear"))
             {
                 StatBuffs bearBuff = new StatBuffs();
                 bearBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
                 bearBuff.buffList.Add(EStats.HealthMax, 100000);
-                bearBuff.buffList.Add(EStats.Health, 100000);
+                bearBuff.buffList.Add(EStats.Health, 1000000);
+                bearBuff.buffList.Add(EStats.Defence, 1000000);
                 tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
             }
         }
