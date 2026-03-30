@@ -371,6 +371,9 @@
 // Ver 0.1.53: 23/03/2026: Felix Turgeon
 // + Uncommented call to drain stamina on weapon use. (Why was it commented out in the first place?)
 // + Added call to show inventory full message when trying to pick up an item with a full inventory
+//
+// Ver 0.1.54: 30/03/2026: Michael Vogl
+// + Added audio calls for player-object interactions
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -1051,12 +1054,14 @@ public class PlayerObject : HonkObject
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndShield();
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ShieldStart));
             return;
         }
 
         if (context.performed)
         {
             honkEntity.playerClass.UseShield();
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ShieldEnd));
         }
 
         //Skip camera animation
@@ -1078,6 +1083,7 @@ public class PlayerObject : HonkObject
                 }
                 slotA.RemoveItem(true);
                 playerUI?.BuildAbilitySlots();
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Throw));
             }
             Debug.Log("Throw Item");
         }
@@ -1229,6 +1235,7 @@ public class PlayerObject : HonkObject
         }
 
         playerUI.BuildAbilitySlots();
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.SwapItem));
     }
     public void OnAim(InputAction.CallbackContext context)
     {
@@ -1507,18 +1514,21 @@ public class PlayerObject : HonkObject
                         honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                     {
                         honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
                     {
                         playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveItemObject.honkEntity.itemRarity);
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
 
                     if (playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect)
@@ -1543,11 +1553,13 @@ public class PlayerObject : HonkObject
                     }
                 }
                 GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, honkEntity, honkEntity);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
             }
             else
             {
                 Debug.LogWarning("Player's inventory is full!");
                 GameManager.Instance.UI?.ShowInventoryFullMessage();
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIDecline));
             }
         }
         RefreshItemInteraction(true);
@@ -1627,6 +1639,7 @@ public class PlayerObject : HonkObject
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
                 ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ConsumeHealth));
             }
             else
             {
@@ -1647,6 +1660,7 @@ public class PlayerObject : HonkObject
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
                 ScorekeeperManager.Instance.AddToScoreHandler("consumablesUsed", 1);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ConsumeStamina));
             }
             else
             {

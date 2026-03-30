@@ -1126,6 +1126,10 @@ namespace AudioEnums
         Rabbit,
         Porcupine,
         Goose,
+        Walrus,
+        Moose,
+        Raccoon,
+        Weapon,
         UI,
         Music
     }
@@ -1141,11 +1145,16 @@ namespace AudioEnums
         Shield,
         Dash,
         Stealth,
+        Throw,
+        Miss,
+        Idle,
 
         StepGrass,
         StepLeaves,
         StepSnow,
         StepConcrete,
+
+        Splash,
 
         EquipItem,
         MoveItem,
@@ -1160,6 +1169,17 @@ namespace AudioEnums
         UIOpen,
         UIClose,
         UISelect,
+        UIDecline,
+
+        WeaponSlingshotPull,
+        WeaponSlingshotFire,
+        WeaponGunFire,
+
+        ConsumeHealth,
+        ConsumeStamina,
+
+        ShieldStart,
+        ShieldEnd,
 
         MUS_Test
     }
