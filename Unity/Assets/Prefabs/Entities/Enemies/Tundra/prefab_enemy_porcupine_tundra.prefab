@@ -1040,7 +1040,7 @@ GameObject:
   m_Component:
   - component: {fileID: -4962698979356765379}
   - component: {fileID: 2533849358633849362}
-  m_Layer: 0
+  m_Layer: 16
   m_Name: Pocupine_Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1088,6 +1088,7 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 08c18f73ee8891e41a813a6d4421d45c, type: 2}
   - {fileID: 2100000, guid: 092832c35d5cfcc459e8b7730f93ab63, type: 2}
   - {fileID: 2100000, guid: aac77fbe886133f499eea17c79174f6d, type: 2}
+  - {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1452,6 +1453,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 7289211313763541452, guid: e0247cfbd0c6581498a73b3c9cef1c0a, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.005
+  meshObject: {fileID: 2055326971919774011}
 --- !u!114 &6765100341801054999
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -88,6 +88,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 0}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.01
+  meshObject: {fileID: 7161704446824941111}
 --- !u!114 &5860830374297806247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -233,6 +235,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2496505311626807923}
     m_Modifications:
+    - target: {fileID: 2722725400569597959, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2722725400569597959, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     - target: {fileID: 4950435246974154566, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
       propertyPath: m_Name
       value: prefab_enemy_goose_base
@@ -298,6 +308,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
+--- !u!1 &7161704446824941111 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5784915580172226754, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
+  m_PrefabInstance: {fileID: 3687140028177176309}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8994797169208212233 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5762542693645807100, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}

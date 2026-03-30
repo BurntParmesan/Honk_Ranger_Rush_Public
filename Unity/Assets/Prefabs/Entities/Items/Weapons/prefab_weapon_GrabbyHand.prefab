@@ -29,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1685859835018547881}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.36598083, z: -0, w: 0.9306224}
+  m_LocalRotation: {x: -0, y: -0.5319432, z: -0, w: 0.84678006}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -222,9 +222,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: b1dc340227f390348a8c4398566eada4, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: b1dc340227f390348a8c4398566eada4, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: bd687dc249eafca468d7b60941129dca, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b1dc340227f390348a8c4398566eada4, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 876718a2e22f43f4986c82d750f0da16, type: 2}
     - target: {fileID: 919132149155446097, guid: b1dc340227f390348a8c4398566eada4, type: 3}
       propertyPath: m_Name
       value: Grabby Hand
