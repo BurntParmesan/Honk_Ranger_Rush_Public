@@ -10,6 +10,9 @@ using Unity.Properties;
 // Ver 0.1.2: 03/30/2026: Samuel Hogan
 // - removed enemy hitbox size consideration, this is now done in the FindNearestEnemyAction node.
 //
+// Ver. 0.1.3: 30/03/2026: Samuel Hogan
+// + Subract 2PI from the difference if it is greater than 2PI
+// + tried to fix it, was unsuccesful
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfTargetWithinRangeAngle", story: "Checks if [Target] is within attacking range of [Self] , sets [TargetIsInRange] appropriately.", category: "Action", id: "8b7269128f1abb300c1ed03def75151b")]
@@ -42,6 +45,11 @@ public partial class CheckIfTargetWithinRangeAngleAction : Action
                 float angleOffPlayer = Mathf.Atan2(posOffPlayer.y, posOffPlayer.x);
 
                 float angleDifference = angleOffPlayer - (Self.Value.transform.rotation.eulerAngles.y * Mathf.Deg2Rad);
+
+                if (angleDifference >= Mathf.PI * 2)
+                {
+                    angleDifference -= Mathf.PI * 2;
+                }
 
                 if (Mathf.Abs(angleDifference) <= AutoAttackNoAimThresholdDEG.Value * Mathf.Deg2Rad)
                 {
