@@ -62,7 +62,6 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
             }
             if (PlayerObject.playerObjectInstance.HoldingFire)
             {
-                Debug.Log("wait... we're charging this thing nasty style");
             }
             else
             {
@@ -98,7 +97,6 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
 
     private void ChargeAttack()
     {
-        Debug.Log("woag im charged and attacking");
         ChargeDirection = myInstance.weaponHolder.honkObject.transform.forward;
         ChargeDuration = MaxChargeDuration * Mathf.Clamp(PlayerObject.playerObjectInstance.heldFireTime, 0.0f, 1.0f);
         if (myInstance.weaponHolder.honkObject is PlayerObject pO)
@@ -130,7 +128,7 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
                 {
                     ChargeAoeCooldownDuration = MaxChargeAoeCooldownDuration;
                     Vector3 attackPoint;
-                    if (!myInstance.myHand)
+                    if (!myInstance.myHand || IgnoreHandPosition)
                     {
                         attackPoint = myInstance.weaponHolder.honkObject.transform.position +
                             (myInstance.weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
@@ -169,71 +167,6 @@ public class WeaponSnowshovelDefinition : WeaponDefinition
 
     private void PrimaryAttack()
     {
-        //just stolen from the base on direct attack 
-
-        Debug.Log("im attacking");
-
-        Collider[] hitObject = null;
-
-        Vector3 attackPoint;
-
-        //Calculate the origin of the attack hitbox
-        if (!myInstance.myHand)
-        {
-            attackPoint = myInstance.honkObject.transform.position +
-                (myInstance.weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        }
-
-        else
-        {
-            attackPoint = myInstance.myHand.transform.position +
-                (myInstance.myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        }
-
-        //Check for the attack
-        hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, myInstance.weaponHolder.honkObject.transform.rotation);
-
-        //Draw debug if needed
-        if ((myInstance.DamageData.attackOrigin.honkObject as WeaponObject).gizmosEnabled)
-        {
-            //DrawAttackDebug(attackPoint, myDefinition.weaponRange, hitObject);
-            (myInstance.DamageData.attackOrigin.honkObject as WeaponObject).DebugAttackHitbox(myDefinition.weaponRange, attackPoint, myInstance.weaponHolder.honkObject.transform.rotation);
-        }
-
-        HitboxEffectController hitboxEffect = myInstance.weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
-
-        if (hitboxEffect != null)
-        {
-            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
-        }
-
-        if (hitObject == null)
-            return;
-
-        //Returns all colliders in range, we filter for hit entities and send damage data
-        foreach (Collider hit in hitObject)
-        {
-            if (hit.gameObject == myInstance.weaponHolder.honkObject.gameObject)
-                continue;
-
-            //preventing enemies from damaging each other
-            if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && myInstance.weaponHolder.honkObject is EnemyObject)
-            {
-                continue;
-            }
-            else
-            {
-                if (myInstance.DamageData.attackOrigin.weaponHolder == null) { Debug.LogError("null"); }
-
-                if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
-                {
-                    honkObject.honkEntity.ReceiveAttack(myInstance.DamageData);
-                }
-                else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
-                {
-                    damageObject.ReceiveAttack(myInstance.DamageData);
-                }
-            }
-        }
+        myInstance.OnDirectAttack(true);
     }
 }
