@@ -69,8 +69,7 @@ public class AnimatorManager : MonoBehaviour
 
         if (layerLockTimerList[layer] <= 0)
         {
-            layerLocked[layer] = false;
-            
+            layerLocked[layer] = false;  
         }
         else
         {
