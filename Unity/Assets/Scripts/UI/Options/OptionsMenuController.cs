@@ -63,6 +63,13 @@ public class OptionsMenuController : MonoBehaviour
     private RuntimeGameSettings mySettings;
     private bool IsDifficultyDirty;
     private DifficultyDefinitionScriptableObject newDifficulty;
+
+    private Label cameraSensitivityLabel;
+    private Label brightnessLabel;
+    private Label masterVolumeLabel;
+    private Label gameplayVolumeLabel;
+    private Label musicVolumeLabel;
+    private Label sfxVolumeLabel;
     private void OnEnable()
     {
         if (TryGetComponent<UIDocument>(out OptionsUI))
@@ -114,32 +121,46 @@ public class OptionsMenuController : MonoBehaviour
             ((Button)container.Q("SaveButton")).clicked += delegate { CloseMenu(true); };
             container.dataSource = mySettings;
 
+            // Set slider text to their appropriate settings
+            cameraSensitivityLabel = OptionsUI.rootVisualElement.Q("CameraSensitivitySliderAmount") as Label;
+            masterVolumeLabel = OptionsUI.rootVisualElement.Q("MasterVolumeSliderLabel") as Label;
+            gameplayVolumeLabel = OptionsUI.rootVisualElement.Q("GameplayVolumeSliderLabel") as Label;
+            musicVolumeLabel = OptionsUI.rootVisualElement.Q("MusicVolumeSliderLabel") as Label;
+            sfxVolumeLabel = OptionsUI.rootVisualElement.Q("SFXVolumeSliderLabel") as Label;
+            brightnessLabel = OptionsUI.rootVisualElement.Q("BrightnessSliderLabel") as Label;
+
             //I can't get the databinding to work with the sliders, so I'm manually binding them - FT
             ((Slider)container.Q("MasterVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeMaster = evt.newValue;
+                masterVolumeLabel.text = (evt.newValue * 100).ToString("F0");
             });
 
             ((Slider)container.Q("MusicVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeMusic = evt.newValue;
+                musicVolumeLabel.text = (evt.newValue * 100).ToString("F0");
             });
 
             ((Slider)container.Q("SFXVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeSFX = evt.newValue;
+                sfxVolumeLabel.text = (evt.newValue * 100).ToString("F0");
             });
             ((Slider)container.Q("GameplayVolumeSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.VolumeGameplay = evt.newValue;
+                gameplayVolumeLabel.text = (evt.newValue * 100).ToString("F0");
             });
             ((Slider)container.Q("CameraSensitivitySlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.CameraSensitivity = evt.newValue;
+                cameraSensitivityLabel.text = (evt.newValue*100).ToString("F0");
             });
             ((Slider)container.Q("BrightnessSlider")).RegisterCallback<ChangeEvent<float>>((evt) =>
             {
                 mySettings.Brightness = evt.newValue;
+                brightnessLabel.text = ((evt.newValue+1)*100).ToString("F0");
             });
             DropdownField ResSelector = ((DropdownField)container.Q("WindowResolutionSelector"));
             foreach (Vector2 res in HonkSettings.ScreenResolutions.SupportedResolutions)
