@@ -86,24 +86,6 @@ MonoBehaviour:
     minScale: 1
     maxScale: 1
     spawnProbabilityWeight: 10
-  - objectPrefab: {fileID: 3884285114978852593, guid: 4d719ee11b6880648803b74823e75b1a, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 1
-    minScale: 1
-    maxScale: 1
-    spawnProbabilityWeight: 30
-  - objectPrefab: {fileID: 1639413703883331807, guid: f47dc079dc991644c95e2d4b01ce1c4f, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 1
-    minScale: 1
-    maxScale: 1
-    spawnProbabilityWeight: 30
-  - objectPrefab: {fileID: 6136587447485426443, guid: ecfe93c91611a96408dbeaeca901b893, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 1
-    minScale: 0.5
-    maxScale: 0.5
-    spawnProbabilityWeight: 5
   decorativePropsData:
   - propPrefab: {fileID: 2856591031999974297, guid: 4be7a01a374090e4a85f5c07b4349905, type: 3}
     distanceCheck: 1
@@ -222,6 +204,6 @@ MonoBehaviour:
     randomRotation: 1
     minSpawnNumber: 0
     maxSpawnNumber: 1
-    minScale: 1
-    maxScale: 1
+    minScale: 0.5
+    maxScale: 0.5
     spawnProbabilityWeight: 20
