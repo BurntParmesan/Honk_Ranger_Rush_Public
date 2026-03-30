@@ -196,8 +196,6 @@ public class EnemyObject : HonkObject
         //Currently not being used: the bears flash nicely because their model is so big
         //because the others are so small they cant show the red flash enough, more testing needed
         //(also there are 2 outlines because the porcupine cant have an outline regardless)
-        if (meshObject.layer != LayerMask.NameToLayer("Outline"))
-            meshObject.layer = LayerMask.NameToLayer("Outline");
 
         if (outlineMaterial == null || desiredColour == Color.black)
             return;
@@ -225,6 +223,10 @@ public class EnemyObject : HonkObject
     }
     public override void Update()
     {
+        //The mesh needs to be outlined
+        if (meshObject.layer != LayerMask.NameToLayer("Outline"))
+            meshObject.layer = LayerMask.NameToLayer("Outline");
+
         base.Update();
         CheckMovementAnimations(UPPER_BODY_LAYER);
         //CheckForFlash();
