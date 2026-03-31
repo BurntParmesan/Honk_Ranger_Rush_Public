@@ -646,6 +646,7 @@ public class PlayerObject : HonkObject
         {
             playerVelocity = Vector3.zero;
             playerRigidbody.linearVelocity = playerVelocity;
+            //INSERT AUDIO MOVEMENT SOUND PLAY SOUND EFFECT PLAY MOVE MOVEMENT SOUND HERE (seo'd)
         }
     }
 
@@ -690,7 +691,7 @@ public class PlayerObject : HonkObject
         base.LateUpdate();
         holdFireReleased = false;
     }
-    
+
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////

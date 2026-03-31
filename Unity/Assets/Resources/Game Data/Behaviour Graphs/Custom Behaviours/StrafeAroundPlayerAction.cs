@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.GraphicsBuffer;
 using Action = Unity.Behavior.Action;
+using AudioEnums;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "StrafeAroundPlayer", story: "Strafes around the [player] between [MinDistance] and [MaxDistance] away", category: "Action", id: "0e160a9194f281f1509fe58e4646e045")]
@@ -26,7 +27,7 @@ public partial class StrafeAroundPlayerAction : Action
     [SerializeReference] public BlackboardVariable<float> MaxStepAngle;
     [SerializeReference] public BlackboardVariable<float> MaxDuration;
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
-
+    [SerializeReference] public BlackboardVariable<EAudioEntity> audioEntity;
 
     Collider agentCollider;
     float timer;
@@ -100,6 +101,14 @@ public partial class StrafeAroundPlayerAction : Action
             NavAgent.Value.speed = 0.0f;
             return Status.Success;
         }
+
+        //Audio
+        if (audioEntity != null)
+        {
+            AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+            AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.7f);
+        }
+
         return Status.Running;
     }
 

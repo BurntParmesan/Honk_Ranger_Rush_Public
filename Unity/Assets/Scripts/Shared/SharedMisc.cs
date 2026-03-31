@@ -1181,6 +1181,9 @@ namespace AudioEnums
         ShieldStart,
         ShieldEnd,
 
+        Taunt,
+        Kamikaze,
+
         MUS_Test
     }
 }

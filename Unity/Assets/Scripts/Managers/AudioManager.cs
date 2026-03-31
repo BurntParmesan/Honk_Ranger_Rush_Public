@@ -124,7 +124,7 @@ public class AudioManager : MonoBehaviour
                 willFade = false;
             }
 
-            audioSource.pitch = Random.Range(0.95f,1.05f);;
+            audioSource.pitch = Random.Range(0.80f,1.20f);;
             audioSource.PlayOneShot(soundToPlay);
         }
 

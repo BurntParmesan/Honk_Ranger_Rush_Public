@@ -22,6 +22,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using AudioEnums;
 
 [CreateAssetMenu(fileName = "Enemy Definition", menuName = "Game Data/Entity Definitions/Enemy")]
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
@@ -31,4 +32,5 @@ public class EnemyDefinition : HonkDefinition
     public EnemyDropTable dropTable;
     //For tutorial
     public Transform StaticSpawnLocation;
+    public EAudioEntity myAudioEntity;
 }

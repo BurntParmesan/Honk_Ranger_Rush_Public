@@ -168,6 +168,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d6e01d2a53fd4aaba4e46f8fc9e22b1, type: 2}
   - {fileID: 11400000, guid: 180e3c09726bc43d2934548971f4b806, type: 2}
   - {fileID: 11400000, guid: cb5951593ab9a4796b947f400cc35512, type: 2}
+  - {fileID: 11400000, guid: 28a9b9974f2f0427fbe4af73cc063fb3, type: 2}
   musicList:
   - {fileID: 11400000, guid: 2e1c2d14b7f8ffe40b2e2136d4418117, type: 2}
   uiList:
@@ -184,14 +185,20 @@ MonoBehaviour:
   sfxMixer:
     audioSource: {fileID: -8352406931412781328}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
   musicMixer:
     audioSource: {fileID: 8863070228656966771}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
   uiMixer:
     audioSource: {fileID: 2168835760247668220}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
 --- !u!82 &-8352406931412781328
 AudioSource:
