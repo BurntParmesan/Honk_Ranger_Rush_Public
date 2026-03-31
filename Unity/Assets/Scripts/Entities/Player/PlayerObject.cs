@@ -504,6 +504,7 @@ public class PlayerObject : HonkObject
 
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
+    private AudioLookupData stepSound;
 
     ///                 Variables - Animation           ///
     // Ver 0.1.28
@@ -594,6 +595,8 @@ public class PlayerObject : HonkObject
         UpdateGroundInfo();
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
 
+        //Get step sound per biome
+        stepSound = AudioManager.AudioInstance.GetStepSoundPerBiome(EAudioEntity.Player);
     }
 
     ///////////////////////////////////////////////////////
@@ -617,7 +620,6 @@ public class PlayerObject : HonkObject
         }
 
         UpdatePlayerPosVFX();
-
 
         //Regen / Cooldowns
 
@@ -688,6 +690,7 @@ public class PlayerObject : HonkObject
         base.LateUpdate();
         holdFireReleased = false;
     }
+    
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -806,6 +809,8 @@ public class PlayerObject : HonkObject
             // face the direction they are moving
             UpdateFacing(false, movementInput);
         }
+
+        AudioManager.AudioInstance.PlaySoundEffectRecursive(stepSound, 0.9f, false);
 
         //Skip camera animation
         SetCameraFollowPlayer();

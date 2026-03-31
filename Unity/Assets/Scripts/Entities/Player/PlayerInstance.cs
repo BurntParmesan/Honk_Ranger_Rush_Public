@@ -123,6 +123,7 @@ using System;
 using SavingInterfaces;
 using System.Resources;
 using StatList;
+using AudioEnums;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -197,6 +198,8 @@ public class PlayerInstance : HonkInstance, ISavable
 
         if (honkObject)
         {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Death));
+            
             //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
@@ -220,6 +223,7 @@ public class PlayerInstance : HonkInstance, ISavable
         else
             Debug.Log("Player hit Effect was null");
 
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Damage));
     }
     private void ApplyDifficultyModifiers()
     {

@@ -94,6 +94,7 @@ public class WeaponObject : ItemObject
     }
     IEnumerator AoeAttack(Vector3 position)
     {
+        bool hasHit = false;
         var myDefinition = honkEntity.Definition as WeaponDefinition;
         float duration = myDefinition.AOEDuration;
         float radius = myDefinition.AOERadius;
@@ -122,6 +123,7 @@ public class WeaponObject : ItemObject
                     {
                         Debug.Log("HIT THIS:" + honkObject.honkEntity);
                         honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        hasHit = true;
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
                             yield break;
@@ -132,6 +134,7 @@ public class WeaponObject : ItemObject
                         Debug.Log("HIT THIS:" + damageObject);
 
                         damageObject.ReceiveAttack(honkEntity.DamageData);
+                        hasHit = true;
                     }
                 }
                

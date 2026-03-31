@@ -41,10 +41,15 @@ using UnityEngine;
 // + Made three AudioSource components required under RequireComponent
 // + Added inspector headers
 
-
 // Ver 0.1.1: 03/27/2026: Michael Vogl
 // + Audio lookup now takes from the correct list
 // + Audio lookup picks a random sound effect if the lambda returns multiple
+
+// Ver 0.1.3: 03/31/2026: Michael Vogl
+// + Added PlaySoundRecursive function and PlaySoundEffectRecursive functions
+// + Rewrote LookupAudio function to properly look through the sounds
+// + PlaySound now modulates the pitch randomly
+// + Wrote GetStepSoundPerBiome function
 
 [RequireComponent(typeof(AudioSource), typeof(AudioSource), typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
@@ -81,6 +86,8 @@ public class AudioManager : MonoBehaviour
 
         [HideInInspector] public EAudioCategory audioCategory { get; set; }
         [HideInInspector] public float volumeCurrent;
+        [HideInInspector] public float lastPlayTime = -999f;
+        [HideInInspector] public AudioClip lastClipPlayed = null;
         
         public float volumeMax;
 
@@ -101,6 +108,7 @@ public class AudioManager : MonoBehaviour
         /* Function to play the sound
          * -If we're fading the sound in, we've got to set the state to EPlayState.FadeIn so that the volume goes up smoothly
          * -Otherwise, set the volume to max and go straight to the playings state
+         * -Modulates pitch for a little pizazz and hoo-ah
          * *Does not fade by default                                                                                        */
         public void PlaySound(AudioClip soundToPlay, bool fadeIn = false)
         {
@@ -116,7 +124,25 @@ public class AudioManager : MonoBehaviour
                 willFade = false;
             }
 
+            audioSource.pitch = Random.Range(0.95f,1.05f);;
             audioSource.PlayOneShot(soundToPlay);
+        }
+
+        /* Plays a sound repeatedly at a controlled interval without overlapping every frame.
+        * Returns true if the sound was actually played. */
+        public bool PlaySoundRecursive(AudioClip soundToPlay, float repeatInterval, bool fadeIn = false)
+        {
+            if (soundToPlay == null)
+                return false;
+
+            if (Time.time < lastPlayTime + repeatInterval)
+                return false;
+
+            lastPlayTime = Time.time;
+            lastClipPlayed = soundToPlay;
+
+            PlaySound(soundToPlay, fadeIn);
+            return true;
         }
 
         /* Function to stop the sound
@@ -236,6 +262,35 @@ public class AudioManager : MonoBehaviour
         audioSource.PlaySound(audio.audioClip, fadeIn);
     }
 
+    public bool PlaySoundEffectRecursive(AudioLookupData audioLookupData, float repeatInterval, bool fadeIn = false)
+    {
+        HonkSound audio;
+        switch (audioLookupData.audioCategory)
+        {
+            case EAudioCategory.SFX:
+                audio = LookupAudio(audioLookupData, sfxList);
+                break;
+            case EAudioCategory.UI:
+                audio = LookupAudio(audioLookupData, uiList);
+                break;
+            case EAudioCategory.Music:
+                audio = LookupAudio(audioLookupData, musicList);
+                break;
+            default:
+                Debug.LogWarning("Y'all are impossible.\nNo audio category");
+                return false;
+        }
+
+        if (!audio)
+        {
+            Debug.LogError("Audio Manager Error: Audio Clip not found for " + audioLookupData.ToString());
+            return false;
+        }
+
+        HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
+        return audioSource.PlaySoundRecursive(audio.audioClip, repeatInterval, fadeIn);
+    }
+
     /* Function to stop a sound from plyaing */
     public void StopSoundEffect(EAudioCategory audioCategory, bool fadeOut = false)
     {
@@ -272,28 +327,31 @@ public class AudioManager : MonoBehaviour
 
     private HonkSound? LookupAudio(AudioLookupData audioLookupData, List<HonkSound> sounds)
     {
-        HonkSound sound = null;
+        var matchingSounds = sounds.Where(x =>
+        x.audioTagCategory == audioLookupData.audioCategory &&
+        x.audioTagEntity == audioLookupData.audioEntity &&
+        x.audioTagAction == audioLookupData.audioAction);
 
-        var categorySoundList = sounds.Where(x => x.audioTagCategory == audioLookupData.audioCategory);
-        if (!categorySoundList.Any())
+        if (!matchingSounds.Any())
             return null;
 
-        var entitySoundList = sounds.Where(x => x.audioTagEntity == audioLookupData.audioEntity);
-        if (!entitySoundList.Any())
-            return null;
+        int index = Random.Range(0, matchingSounds.Count());
+        return matchingSounds.ElementAt(index);
+    }
 
-        var actionSoundList = sounds.Where(x => x.audioTagAction == audioLookupData.audioAction);
-        if (!actionSoundList.Any())
-            return null;
-
-        int index = Random.Range(0, actionSoundList.Count());
-
-        //Should pick a random sound effect from the list of enumerables
-        sound = actionSoundList.ElementAt(index);
-        
-        //Picks the first sound effect from the list of enumerables
-        //sound = actionSoundList.First();
-
-        return sound;
+    //Returns the AudioLookupData to get the step sound of a corresponding entity per biome
+    public AudioLookupData GetStepSoundPerBiome(EAudioEntity entity)
+    {
+        switch (GameManager.Instance.currentBiome)
+        {
+            case EBiome.Tundra:
+                return new AudioLookupData(entity, EAudioAction.StepSnow);
+            case EBiome.StJohn:
+                return new AudioLookupData(entity, EAudioAction.StepConcrete);
+            case EBiome.Forest:
+            case EBiome.MAX:
+            default:
+                return new AudioLookupData(entity, EAudioAction.StepGrass);
+        }
     }
 }

@@ -516,9 +516,10 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    void OnDirectAttack()
+    void OnDirectAttack(bool defaultSound = true)
     {
         Collider[] hitObject = null;
+        bool hasHit = false;
 
         Vector3 attackPoint;
 
@@ -579,7 +580,19 @@ public class WeaponInstance : ItemInstance
                 {
                     damageObject.ReceiveAttack(DamageData);
                 }
+
+                if (defaultSound)
+                {
+                    AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+                }
+
+                hasHit = true;
             }
+        }
+
+        if (!hasHit && defaultSound)
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Miss));
         }
     }
 
