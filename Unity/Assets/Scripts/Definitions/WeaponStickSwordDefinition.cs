@@ -83,7 +83,6 @@ public class WeaponStickSwordDefinition : WeaponDefinition
         myDefinition = inMyDefinition;
         myInstance = inMyWeaponInstance;
         isArmed = true;
-
         baseDamageData = myInstance.DamageData;
     }
     

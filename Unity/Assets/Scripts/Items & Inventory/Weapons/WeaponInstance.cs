@@ -312,7 +312,19 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
+
+                if (usesWeaponDefinitionOverrides)
+                {
+                    if (PlayerObject.playerObjectInstance.HoldingFire)
+                    {
+                        //?
+                    }
+                    else if (PlayerObject.playerObjectInstance.HoldFireReleased)
+                    {
+                        SetState(EWeaponState.Attacking);
+                    }
+                }
+                else if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
