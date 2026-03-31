@@ -27,6 +27,7 @@
 using Newtonsoft.Json;
 using StatList;
 using UnityEngine;
+using UnityEngine.VFX;
 [CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class HonkDefinition : IdentifiableScriptableObject
@@ -36,5 +37,6 @@ public class HonkDefinition : IdentifiableScriptableObject
     public GameObject? prefab;
     public EntityStats defaultStats;
     public AnimatorOverrideController AnimatorOverride;         // Animation
+    public GameObject hitEffectPrefab;
 
 }

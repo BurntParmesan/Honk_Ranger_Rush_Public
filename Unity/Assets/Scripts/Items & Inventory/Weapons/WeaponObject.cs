@@ -15,11 +15,14 @@
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 
+using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class WeaponObject : ItemObject
 {
@@ -35,6 +38,10 @@ public class WeaponObject : ItemObject
 
     Vector3 debugPOS;
     float debugRadius = 0.0f;
+
+    [Header("Weapon Effect Configuration")]
+    public GameObject SwingEffect;
+    public GameObject JabEffect;
 
     //Override base class stuff
     public new WeaponInstance honkEntity
@@ -145,6 +152,49 @@ public class WeaponObject : ItemObject
         }
 
         yield return null;
+    }
+
+    public void PlayWeaponEffect(EWeaponType AttackType, float EffectDuration)
+    {
+        switch (AttackType)
+        {
+            case EWeaponType.Swing:
+                SwingEffect.GetComponent<VisualEffect>().enabled = true;
+                break;
+            case EWeaponType.Jab:
+                JabEffect.GetComponent<VisualEffect>().enabled = true;
+
+                break;
+            default:
+                break;
+        }
+        StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.5f)));
+
+    }
+
+    IEnumerator UpdateWeaponEffect(EWeaponType AttackType, float effectDuration)
+    {
+       while((effectDuration -= Time.deltaTime) > 0.0f)
+        {
+            yield return null;
+        }
+        StopWeaponEffect(AttackType);
+    }
+
+    public void StopWeaponEffect(EWeaponType AttackType)
+    {
+        switch (AttackType)
+        {
+            case EWeaponType.Swing:
+                SwingEffect.GetComponent<VisualEffect>().enabled = false;
+                break;
+            case EWeaponType.Jab:
+                JabEffect.GetComponent<VisualEffect>().enabled = false;
+                break;
+
+            default:
+                break;
+        }
     }
 }
 

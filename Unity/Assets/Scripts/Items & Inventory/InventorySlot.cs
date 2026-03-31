@@ -241,6 +241,7 @@ public class InventorySlot
                     return;
 
                 theObject.honkEntity.weaponHolder = myHand.honkEntity;
+                theObject.honkEntity.myHand = myHand;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)
                 {

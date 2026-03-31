@@ -47,11 +47,13 @@ public class HonkInstance : HonkEntity
         base.entityStats = myDefinition.defaultStats;
         base.entityStats.Owner = this;
         base.entityStats.activeAttacks = new List<DamageData>();
+        hitEffectPrefab = myDefinition.hitEffectPrefab;
     }
 
     // Inventory
     public Inventory inventory;
     public VisualEffect hitEffect { get; set; }
+    public GameObject hitEffectPrefab { get; set; }
     public virtual void InitInventory() { }
 
     // Buffs
