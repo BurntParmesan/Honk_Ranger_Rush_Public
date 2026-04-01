@@ -40,6 +40,8 @@ public class TutorialManager : MonoBehaviour
 
     public List<ItemSpawner> itemSpawners;
 
+    public RabbitGroup rabbitGroup;
+
     private void Awake()
     {
         tutorials = new Dictionary<ETutorialType, TutorialScriptableObject>();

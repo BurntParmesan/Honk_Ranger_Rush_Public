@@ -246,6 +246,11 @@ public class EnemyManager : MonoBehaviour
                 bearBuff.buffList.Add(EStats.Defence, 1000000);
                 tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
             }
+            else if (enemyInfo.enemyDefinition.name.Contains("rabbit"))
+            {
+                TutorialManager.Instance.rabbitGroup.AddEnemyToList(tempGO);
+            }
+
         }
     }
 
