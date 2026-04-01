@@ -252,6 +252,11 @@ public class EnemyManager : MonoBehaviour
                 if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
                 {
                     // add it to the appropriate rabbit group
+                    StatBuffs bunnyBuff = new StatBuffs();
+                    bunnyBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                    bunnyBuff.buffList.Add(EStats.HealthMax, 100000);
+                    bunnyBuff.buffList.Add(EStats.Health, 1000000);
+                    tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bunnyBuff);
                     newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
                 }
             }

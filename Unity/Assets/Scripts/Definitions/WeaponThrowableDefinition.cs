@@ -69,9 +69,6 @@ public class WeaponThrowableDefinition : WeaponDefinition
                     }
                 }
             }
-            else
-            {
-            }
 
             isArmed = false;
             weaponChargeAmount = 0;
