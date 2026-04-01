@@ -313,7 +313,20 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
+
+                if (usesWeaponDefinitionOverrides)
+                {
+                    if (PlayerObject.playerObjectInstance.HoldingFire)
+                    {
+                        ///
+                    }
+                    else if (PlayerObject.playerObjectInstance.HoldFireReleased)
+                    {
+                        SetState(EWeaponState.Attacking);
+                        break;
+                    }
+                }
+                else if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -399,8 +412,9 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, myDefinition.attackChargeTime);
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, myDefinition.attackChargeTime);
+                
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 10.0f);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
 
                 //if(weaponHolder.honkObject.GetCurrentAnimation(UPPER_BODY_LAYER).)
                 break;

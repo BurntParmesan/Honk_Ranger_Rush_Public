@@ -46,6 +46,7 @@ public class WeaponMalletDefinition : WeaponDefinition
         {
             if (PlayerObject.playerObjectInstance.HoldingFire)
             {
+
             }
             else
             {
@@ -64,6 +65,13 @@ public class WeaponMalletDefinition : WeaponDefinition
 
             }
         }
+        else
+        {
+            if (PlayerObject.playerObjectInstance.heldFireTime > 0.3f)
+            {
+                PlayerObject.playerObjectInstance.OverrideAnimatorController(ChargeAttackOverride);
+            }
+        }
     }
 
     //What we're doing instead of the default firing behaviour
@@ -78,7 +86,8 @@ public class WeaponMalletDefinition : WeaponDefinition
     private void ChargeAttack()
     {
         //do aoe here
-        PlayerObject.playerObjectInstance.OverrideAnimatorController(ChargeAttackOverride);
+        //myInstance.OnDirectAttack(true);
+
         myInstance.weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 0, true, true, 0.2f, 1, 1);
         myInstance.weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), EWeaponState.Attacking)), 1, true, true, 0.2f, 1, 1);
         myInstance.honkObject.transform.SetLocalPositionAndRotation(
@@ -89,7 +98,6 @@ public class WeaponMalletDefinition : WeaponDefinition
 
         myInstance.honkObject.StartCoroutine(EndOfChargeAttackCleanup());
 
-        myInstance.OnDirectAttack(true);
         //add a short delay here so it can do the animation,
         //aoe execution here
         Vector3 attackPoint;
