@@ -42,7 +42,7 @@ public class WeaponObject : ItemObject
     [Header("Weapon Effect Configuration")]
     public GameObject SwingEffect;
     public GameObject JabEffect;
-
+    Coroutine WeaponEffectCoroutine;
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
@@ -168,7 +168,11 @@ public class WeaponObject : ItemObject
             default:
                 break;
         }
-        StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.5f)));
+        if (WeaponEffectCoroutine != null)
+        {
+            StopCoroutine(WeaponEffectCoroutine);
+        }
+        WeaponEffectCoroutine = StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.75f)));
 
     }
 
