@@ -1558,8 +1558,19 @@ public class PlayerObject : HonkObject
                 if (GameManager.Instance.inTutorial)
                 {
                     //switch
+                    int i = 0;
+                    string name = playerInteractionTrigger.ActiveItemObject.honkEntity.Definition.entityName.ToLower();
+                    
+                    if (name.Contains("rock"))
+                        i = 3;
+                    if (name.Contains("lacrosse"))
+                        i = 0;
+                    if (name.Contains("hand"))
+                        i = 2;
+                    if (name.Contains("hockey"))
+                        i = 1;
 
-                    //TutorialManager.Instance.itemSpawners[0].DelayedSpawnTrigger(0.5f, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition, 1, TutorialManager.Instance.itemSpawners[0].transform.position);
+                    TutorialManager.Instance.itemSpawners[i].DelayedSpawnTrigger(0.5f, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition, 1, TutorialManager.Instance.itemSpawners[i].transform.position);
                 }
             }
             else

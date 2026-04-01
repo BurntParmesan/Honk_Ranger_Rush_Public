@@ -31,6 +31,17 @@ public class TutorialTrigger : MonoBehaviour
                     nextTut.IsActive = false;
                     nextTut.TimesRepeated = 0;
                     tutorialManager.tutorials.Add(nextTut.tutorialType, nextTut);
+
+                    //Shouldve come up with a more elogant solution but this is an edge case and code lock is upon us :)
+                    if (nextTut.NextTutorial != null)
+                    {
+                        TutorialScriptableObject nextTut2 = nextTut.NextTutorial;
+                        nextTut2.TutorialCompleted = false;
+                        nextTut2.IsActive = false;
+                        nextTut2.TimesRepeated = 0;
+                        tutorialManager.tutorials.Add(nextTut2.tutorialType, nextTut2);
+                    }
+
                 }
 
                 //If there is a skill gate add it to the tutorial SO when it gets sent

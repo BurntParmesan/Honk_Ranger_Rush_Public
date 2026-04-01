@@ -15,18 +15,13 @@ public class TutorialManager : MonoBehaviour
         CameraZoom,
         Dash,
         Attack,
+        RangedAttack,
         Shield,
         Consumable,
         Inventory,
         Recycling,
         TrashCompactor,
         Done,
-    }
-
-    public struct TutorialItemSpawner
-    {
-        public ItemSpawner itemSpawner;
-        public bool activeOnStart;
     }
 
     [System.Serializable]
@@ -41,7 +36,9 @@ public class TutorialManager : MonoBehaviour
     [NonSerialized] public Dictionary<ETutorialType, TutorialScriptableObject> tutorials;
     public TutorialUI tutorialUI;
 
-    public List<TutorialItemSpawner> itemSpawners;
+    public GameObject RockSpawner;
+
+    public List<ItemSpawner> itemSpawners;
 
     private void Awake()
     {
@@ -69,6 +66,11 @@ public class TutorialManager : MonoBehaviour
         TutorialScriptableObject currentTutorial = tutorials[type];
         currentTutorial.IsActive = true;
         tutorialUI.SetActiveTutorial(currentTutorial);
+
+        if (currentTutorial.tutorialType == ETutorialType.RangedAttack)
+        {
+            RockSpawner.SetActive(true);
+        }
     }
 
     public void CompleteTutorial(ETutorialType type)

@@ -3505,7 +3505,7 @@ PrefabInstance:
     - target: {fileID: 471935673120451684, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: 'items.Array.data[0]'
       value: 
-      objectReference: {fileID: 11400000, guid: e16b3c7a8127ac64e927ab8b23c362d5, type: 2}
+      objectReference: {fileID: 11400000, guid: 1164128fd95da4abe8e1f3c14b5fb92f, type: 2}
     - target: {fileID: 471935673120451684, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: spawnOnStart.ItemRarity
       value: 111
@@ -3513,10 +3513,10 @@ PrefabInstance:
     - target: {fileID: 471935673120451684, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: spawnOnStart.itemDefinition
       value: 
-      objectReference: {fileID: 11400000, guid: e1e99391cb6826a40b977558fc2d86c3, type: 2}
+      objectReference: {fileID: 11400000, guid: 1164128fd95da4abe8e1f3c14b5fb92f, type: 2}
     - target: {fileID: 3695716586914565617, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.54
+      value: 3.56
       objectReference: {fileID: 0}
     - target: {fileID: 3695716586914565617, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3524,7 +3524,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3695716586914565617, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 51
+      value: 55.29
       objectReference: {fileID: 0}
     - target: {fileID: 3695716586914565617, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3556,7 +3556,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5242173986158873791, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
       propertyPath: m_Name
-      value: ItemSpawner - Rock
+      value: ItemSpawner - Ronq
+      objectReference: {fileID: 0}
+    - target: {fileID: 5242173986158873791, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3568,7 +3572,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 471935673120451684, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
   m_PrefabInstance: {fileID: 884070789}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1992019115}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90f2a21e75a305449a04fae0b5a1aa7b, type: 3}
@@ -4055,6 +4059,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832016359}
     m_Modifications:
+    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9a64f373a6b34e1499eb5c0bfd8487ed, type: 2}
     - target: {fileID: -8679921383154817045, guid: 1478d5247044c65408436ab840af6d6e, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.01
@@ -4127,10 +4135,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: ParallaxSkybox
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 8a98a0c8a5f331846a0b9a942b22cf2c, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 9a64f373a6b34e1499eb5c0bfd8487ed, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8076,6 +8080,11 @@ Transform:
   - {fileID: 1325050265}
   m_Father: {fileID: 1445787046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1992019115 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5242173986158873791, guid: b7b85c44af3f9d745b298d7badad7ec0, type: 3}
+  m_PrefabInstance: {fileID: 884070789}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2040336037
 GameObject:
   m_ObjectHideFlags: 0
@@ -8964,6 +8973,10 @@ PrefabInstance:
       propertyPath: tutorialUI
       value: 
       objectReference: {fileID: 1358920311}
+    - target: {fileID: 7767754321052372949, guid: f683f24c283977347a8b39217593754b, type: 3}
+      propertyPath: RockSpawner
+      value: 
+      objectReference: {fileID: 1992019115}
     - target: {fileID: 7767754321052372949, guid: f683f24c283977347a8b39217593754b, type: 3}
       propertyPath: itemSpawners.Array.size
       value: 4
