@@ -21,6 +21,9 @@ using Unity.Properties;
 //
 // Ver. 0.1.4: 03/30/2026: Samuel Hogan
 // - Removed error for when enemyManger enemy count is 0 which was incorrectly saying "EnemyManager not found".
+//
+// 01/04/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]
@@ -86,7 +89,7 @@ public partial class FindNearestEnemyAction : Action
                     {
                         continue;
                     }
-                    float distanceSqr = (selfPosition - enemyManager.Enemies[i].transform.position).sqrMagnitude - ((targetBox.size.x / 2) * targetBox.size.z / 2);
+                    float distanceSqr = (selfPosition - enemyManager.Enemies[i].transform.position).sqrMagnitude - ((targetBox.size.z / 2) * targetBox.size.z / 2);
                 if (distanceSqr < shortestDistance)
                     {
                         shortestDistance = distanceSqr;

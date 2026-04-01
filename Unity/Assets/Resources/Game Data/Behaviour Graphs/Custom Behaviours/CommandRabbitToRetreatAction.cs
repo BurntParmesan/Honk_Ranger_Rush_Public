@@ -10,6 +10,9 @@ using Action = Unity.Behavior.Action;
 //
 // Ver. 0.1.1: 25/03/2026: Samuel Hogan
 // + Switched from ERabbitAttackState enum to EEnemyAggressionState enum
+//
+// 01/04/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToRetreat", story: "Command rabbit at index [ActiveRabbitIndex] in [rabbitGroup] to retreat from [Target] .", category: "Action/Combat", id: "bb813199bd865befda7729d52b01c9f3")]
@@ -21,15 +24,17 @@ public partial class CommandRabbitToRetreatAction : Action
     [SerializeReference] public BlackboardVariable<int> InitialRabbitCount;
     [SerializeReference] public BlackboardVariable<int> TotalRabbitCount;
     [SerializeReference] public BlackboardVariable<List<GameObject>> Rabbits;
+    [SerializeReference] public BlackboardVariable<bool> AwaitingReport;
     protected override Status OnStart()
     {
 
-        if (ActiveRabbitIndex != null
-        &&  rabbitGroup != null
-        &&  RabbitsActive != null
-        &&  InitialRabbitCount != null
-        &&  TotalRabbitCount != null
-        &&  Rabbits != null)
+        if (ActiveRabbitIndex   != null
+        &&  rabbitGroup         != null
+        &&  RabbitsActive       != null
+        &&  InitialRabbitCount  != null
+        &&  TotalRabbitCount    != null
+        &&  Rabbits             != null
+        &&  AwaitingReport      != null)
         {
             int reps = 0;
 
@@ -54,6 +59,7 @@ public partial class CommandRabbitToRetreatAction : Action
             if (agent)
             {
                 agent.BlackboardReference.SetVariableValue("AggroState", EEnemyAggressionState.Waiting);
+                AwaitingReport.Value = false;
                 return Status.Success;
             }
 

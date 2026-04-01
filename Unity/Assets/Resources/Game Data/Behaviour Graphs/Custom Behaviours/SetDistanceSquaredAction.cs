@@ -1,8 +1,9 @@
 using System;
 using Unity.Behavior;
-using UnityEngine;
-using Action = Unity.Behavior.Action;
 using Unity.Properties;
+using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
+using Action = Unity.Behavior.Action;
 
 // File created: 23/11/2025
 // Author: Samuel Hogan
@@ -10,6 +11,9 @@ using Unity.Properties;
 // 
 // Ver. 0.1.2: 30/03/2026: Samuel Hogan
 // + Added safety checks.
+//
+// 01/04/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetDistanceSquared", story: "Sets [Self] [DistanceToTargetSquared] to be the distance from self to [Target] squared.", category: "Action", id: "0823ee48c53d96cdccdb97076ab24e0b")]
@@ -27,7 +31,12 @@ public partial class SetDistanceSquaredAction : Action
             &&  Self.Value              != null
             &&  Target.Value            != null)
         {
-            float distSquared = (Self.Value.transform.position - Target.Value.transform.position).sqrMagnitude;
+            BoxCollider targetBox = Target.Value.GetComponent<BoxCollider>();
+            if (targetBox == null)
+            {
+                return Status.Failure;
+            }
+            float distSquared = (Self.Value.transform.position - Target.Value.transform.position).sqrMagnitude - ((targetBox.size.z / 2) * targetBox.size.z / 2);
             DistanceToTargetSquared.Value = distSquared;
             return Status.Success;
         }

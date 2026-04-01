@@ -8,6 +8,9 @@ using Unity.Properties;
 // Author: Samuel Hogan
 // This script will set Self to aim at Target
 // 
+//
+// 01/04/2026
+// HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "AimAt", story: "[Self] will aim at [Target]", category: "Action", id: "db38b3440379eee9d85f97a2e3fb98eb")]
@@ -23,7 +26,7 @@ public partial class AimAtAction : Action
 
     protected override Status OnUpdate()
     {
-        Self.Value.GetComponent<PlayerObject>().InstantRotateToFacePosition(Target.Value.transform.position);
+        Self.Value.GetComponent<PlayerObject>().InstantRotateToFacePosition(Target.Value.transform.position - Self.Value.transform.position);
 
         return Status.Success;
     }
