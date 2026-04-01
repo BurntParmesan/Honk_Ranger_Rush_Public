@@ -48,7 +48,12 @@ public class TutorialTrigger : MonoBehaviour
                 if (SkillGate != null)
                 {
                     if (tutorialObject.NextTutorial != null)
-                        tutorialObject.NextTutorial.skillGate = SkillGate;
+                    {
+                        if (tutorialObject.NextTutorial.NextTutorial != null)
+                            tutorialObject.NextTutorial.NextTutorial.skillGate = SkillGate;
+                        else
+                            tutorialObject.NextTutorial.skillGate = SkillGate;
+                    }
                     else
                         tutorialObject.skillGate = SkillGate;
                 }
