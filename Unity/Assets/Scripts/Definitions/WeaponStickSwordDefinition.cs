@@ -42,6 +42,7 @@ public class WeaponStickSwordDefinition : WeaponDefinition
      */
     public override void OverrideInit(HonkObject honkObject)
     {
+
     }
 
     /* Update the positions of the slingshot lines

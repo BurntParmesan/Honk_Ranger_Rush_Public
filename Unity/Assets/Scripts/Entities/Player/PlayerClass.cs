@@ -152,6 +152,14 @@ public class PlayerClass
 
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+        if ((player.playerInventory.slotA.StoredItem() as WeaponInstance).UsesWeaponDefinitionOverrides)
+        {
+            (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition.Fire(
+                null,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance)
+                );
+        }
     }
 
     public void Init(PlayerObject playerObj)
