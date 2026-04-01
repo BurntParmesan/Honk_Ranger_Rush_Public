@@ -583,7 +583,7 @@ public class WeaponInstance : ItemInstance
 
                 if (defaultSound)
                 {
-                    AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+                    AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
                 }
 
                 hasHit = true;
@@ -629,7 +629,7 @@ public class WeaponInstance : ItemInstance
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
         }
     }
 

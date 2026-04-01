@@ -4,6 +4,7 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using UnityEngine.AI;
+using AudioEnums;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "Flee", story: "Flees from [player]", category: "Action/Navigation", id: "48e18bbb3b9c7ae65768d0ee65539d84")]
@@ -12,6 +13,7 @@ public partial class FleeAction : Action
     [SerializeReference] public BlackboardVariable<GameObject> Player;
     [SerializeReference] public BlackboardVariable<GameObject> Self;
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
+    [SerializeReference] public BlackboardVariable<EAudioEntity> audioEntity;
 
     Vector3 destination;
     protected override Status OnStart()
@@ -44,8 +46,14 @@ public partial class FleeAction : Action
             destination += navNormal;
             destination = Self.Value.transform.position + destination * 2;
 
-
             NavAgent.Value.SetDestination(destination);
+
+            //Audio
+            if (audioEntity != null)
+            {
+                AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+                AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.3f);
+            }
         }
     }
 }

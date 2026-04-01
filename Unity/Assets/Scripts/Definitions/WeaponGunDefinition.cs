@@ -77,6 +77,8 @@ public class WeaponGunDefinition : WeaponDefinition
                 //PlayerObject.playerObjectInstance.StartCoroutine(WeaponCooldown(myDefinition.attackChargeTime));
             }
 
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Weapon, EAudioAction.WeaponGunFire));
+
             yield return new WaitForSeconds(myDefinition.attackIntervalTime);
         }
 

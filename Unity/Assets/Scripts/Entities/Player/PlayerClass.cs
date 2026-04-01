@@ -254,6 +254,8 @@ public class PlayerClass
                     {
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
+
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
                     }
                     //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                     if (damageToRemove.Count > 0)

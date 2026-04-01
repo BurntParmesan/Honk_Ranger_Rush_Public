@@ -15,6 +15,7 @@
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 
+using AudioEnums;
 using PrimordialInterfaces;
 using System.Collections;
 using Unity.VisualScripting;
@@ -123,6 +124,7 @@ public class WeaponObject : ItemObject
                     {
                         Debug.Log("HIT THIS:" + honkObject.honkEntity);
                         honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
                         hasHit = true;
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
