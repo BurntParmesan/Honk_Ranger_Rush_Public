@@ -419,6 +419,8 @@ MonoBehaviour:
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 0}
   DEBUG_GoosecaliburDef: {fileID: 11400000, guid: fb9d199c0d8c86c49af69154b9ab6453, type: 2}
+  holdingFire: 0
+  holdFireReleased: 0
   holdFireTime: 0
   heldFireTime: 0
   CapsuleCollider: {fileID: 0}
@@ -443,6 +445,7 @@ MonoBehaviour:
   tutorialUI: {fileID: 0}
   myCameraController: {fileID: 0}
   playerAudioSource: {fileID: 0}
+  IgnoreMovement: 0
 --- !u!33 &2589923761912292400
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -1256,10 +1259,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8984840521414380420}
     m_Modifications:
-    - target: {fileID: 5866666021909216657, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: -8711450621319025459, guid: 8e745575890fba2458687c43aad482fc, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -1445,6 +1444,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8161988220025063866, guid: 8e745575890fba2458687c43aad482fc, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
