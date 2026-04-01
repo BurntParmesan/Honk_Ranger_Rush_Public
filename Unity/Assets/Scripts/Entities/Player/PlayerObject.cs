@@ -371,6 +371,11 @@
 // Ver 0.1.53: 23/03/2026: Felix Turgeon
 // + Uncommented call to drain stamina on weapon use. (Why was it commented out in the first place?)
 // + Added call to show inventory full message when trying to pick up an item with a full inventory
+//
+// Ver. 0.1.54: 30/03/2026: Samuel Hogan
+// + Updated such that the player will face the mouse when it moves, but prioritized the movement input, unless they are attacking or shielding.
+//
+
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -636,6 +641,11 @@ public class PlayerObject : HonkObject
                 UpdateFacing(false, movementInput);
             }
         }
+        else if (honkEntity.playerClass.ShieldActive)
+        {
+            UpdateFacing(true);
+        }
+
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
         RotateRigidbody();
         if (playerRigidbody.linearVelocity.magnitude < 0.1f)
@@ -799,10 +809,19 @@ public class PlayerObject : HonkObject
         moveVector = new Vector3(MovementInput.x, 0, MovementInput.y);
 
         // if player is not in an attack or dashing
-        if (attackSpeedTimer <= 0 && !DashActive)
+        if (attackSpeedTimer <= 0 && !DashActive /*&& honkEntity.playerClass.ShieldActive == false*/)
         {
-            // face the direction they are moving
-            UpdateFacing(false, movementInput);
+            // if shielding
+            if (honkEntity.playerClass.ShieldActive)
+            {
+                // face the mouse
+                UpdateFacing(true);
+            }
+            else
+            {
+                // face the direction they are moving
+                UpdateFacing(false, movementInput);
+            }
         }
 
         //Skip camera animation
@@ -1047,9 +1066,15 @@ public class PlayerObject : HonkObject
 
     public void OnShield(InputAction.CallbackContext context)
     {
+
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndShield();
+        if(context.canceled)
+        {
+                bool TEMP = honkEntity.playerClass.ShieldActive;
+            UpdateFacing(false, MovementInput);
+        }
             return;
         }
 
@@ -1260,7 +1285,7 @@ public class PlayerObject : HonkObject
         //{
         //    allowPointFacing = true;
         //}
-        if (pointPosition && movementInput.sqrMagnitude == 0)
+        if (pointPosition && (movementInput.sqrMagnitude == 0 || honkEntity.playerClass.ShieldActive))
         {
             dirToFace = GetMousePointPosition();
         }
@@ -1797,7 +1822,16 @@ public class PlayerObject : HonkObject
         }
         else
         {
-            Play(EAnimation.Idle1, layer);
+            int rand = UnityEngine.Random.Range(0, 300);
+            if (rand == 5)
+            {
+                Play(EAnimation.Idle2, layer, false, false, 0.4f);
+
+            }
+            else if (myAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime > 0.9f)
+            {
+                Play(EAnimation.Idle1, layer, false, false, 0.5f);
+            }
         }
     }
     void DefaultAnimation(int layer)
