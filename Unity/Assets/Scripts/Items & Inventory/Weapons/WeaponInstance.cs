@@ -535,20 +535,21 @@ public class WeaponInstance : ItemInstance
 
         Collider[] hitObject = null;
 
-        Vector3 attackPoint;
+        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
+                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
 
         //Calculate the origin of the attack hitbox
-        if (!myHand)
-        {
-            attackPoint = weaponHolder.honkObject.transform.position +
-                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        }
+        //if (!myHand)
+        //{
+        //    attackPoint = weaponHolder.honkObject.transform.position +
+        //        (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        //}
 
-        else
-        {
-            attackPoint = myHand.transform.position +
-                (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        }
+        //else
+        //{
+        //    attackPoint = myHand.transform.position +
+        //        (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        //}
 
         //Check for the attack
         hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);

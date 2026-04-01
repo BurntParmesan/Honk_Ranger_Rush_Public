@@ -25,7 +25,7 @@ public class HitboxEffectController : MonoBehaviour
     {
         if (groundEffect == null) return;
         float duration = parameters.attackDuration;
-        if (duration <= 0.0f) duration = .5f;
+        if (duration <= 0.0f) duration = .75f;
 
         groundEffect.SetVector3("EffectScale",parameters.weaponRange);
         groundEffect.SetFloat("Duration", duration);

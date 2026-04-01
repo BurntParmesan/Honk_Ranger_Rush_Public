@@ -159,11 +159,20 @@ public class WeaponObject : ItemObject
         switch (AttackType)
         {
             case EWeaponType.Swing:
-                SwingEffect.GetComponent<VisualEffect>().enabled = true;
+                if (SwingEffect)
+                {
+
+
+                    SwingEffect.GetComponent<VisualEffect>().enabled = true;
+                }
                 break;
             case EWeaponType.Jab:
-                JabEffect.GetComponent<VisualEffect>().enabled = true;
+                if (JabEffect)
+                {
 
+
+                    JabEffect.GetComponent<VisualEffect>().enabled = true;
+                }
                 break;
             default:
                 break;
@@ -190,10 +199,18 @@ public class WeaponObject : ItemObject
         switch (AttackType)
         {
             case EWeaponType.Swing:
-                SwingEffect.GetComponent<VisualEffect>().enabled = false;
+                if (SwingEffect)
+                {
+
+
+                    SwingEffect.GetComponent<VisualEffect>().enabled = false;
+                }
                 break;
             case EWeaponType.Jab:
-                JabEffect.GetComponent<VisualEffect>().enabled = false;
+                if (JabEffect)
+                {
+                    JabEffect.GetComponent<VisualEffect>().enabled = false;
+                }
                 break;
 
             default:
