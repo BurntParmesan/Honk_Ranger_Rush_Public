@@ -174,6 +174,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 3051130462632360838, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.004
+  meshObject: {fileID: 3679247356642221332}
 --- !u!114 &5029848495110363214
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -558,19 +560,36 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 184252638849335108, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
       propertyPath: m_Name
       value: model_enemy_rabbit_tundra
       objectReference: {fileID: 0}
     - target: {fileID: 5090616880863682654, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5090616880863682654, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: d203ad9b3a2d04d40984e4c9a3a8f018, type: 2}
+    - target: {fileID: 5090616880863682654, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
+--- !u!1 &3679247356642221332 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 184252638849335108, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
+  m_PrefabInstance: {fileID: 3567369008040550992}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3894327572070385083 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 779039844ed43a047af78e8e0169c7f7, type: 3}
