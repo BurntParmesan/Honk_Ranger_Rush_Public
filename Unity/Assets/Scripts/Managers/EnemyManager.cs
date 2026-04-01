@@ -248,9 +248,13 @@ public class EnemyManager : MonoBehaviour
             }
             else if (enemyInfo.enemyDefinition.name.Contains("rabbit"))
             {
-                TutorialManager.Instance.rabbitGroup.AddEnemyToList(tempGO);
+                GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, enemyInfo.enemyLocation.transform.position, Quaternion.identity, transform);
+                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
+                {
+                    // add it to the appropriate rabbit group
+                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                }
             }
-
         }
     }
 
