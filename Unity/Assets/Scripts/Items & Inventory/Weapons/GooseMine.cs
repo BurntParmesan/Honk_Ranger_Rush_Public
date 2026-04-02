@@ -31,7 +31,7 @@ public class GooseMine : MonoBehaviour
         }
 
         meshRenderer = GetComponent<MeshRenderer>();
-        meshRenderer.material = mats[0];
+        meshRenderer.materials[1] = mats[0];
 
         GetComponent<WeaponObject>().honkEntity.weaponHolder = holder;
     }
@@ -47,7 +47,7 @@ public class GooseMine : MonoBehaviour
             {
                 if (hitCollider.CompareTag("Player"))
                 {
-                    meshRenderer.material = mats[2];
+                    meshRenderer.materials[1] = mats[2];
                     isPrimed = false;
                     StartCoroutine(Explode(1.0f));
                     break;
@@ -56,7 +56,7 @@ public class GooseMine : MonoBehaviour
 
             if (timer > duration)
             {
-                meshRenderer.material = mats[2];
+                meshRenderer.materials[1] = mats[2];
                 isPrimed = false;
                 StartCoroutine(Explode(1.0f));
             }
@@ -65,7 +65,7 @@ public class GooseMine : MonoBehaviour
         else if ( timer > 1.0f && timer < 1.5f)
         {
             isPrimed = true;
-            meshRenderer.material = mats[1];
+            meshRenderer.materials[1] = mats[1];
         }
 
 

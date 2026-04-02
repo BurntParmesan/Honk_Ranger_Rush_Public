@@ -40,13 +40,13 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 22100000, guid: df0bfbc3e8844564abb6f14a74d71500, type: 2}
+  AnimatorOverride: {fileID: 22100000, guid: 647896346ff5f414a9379f0f6814f36e, type: 2}
   itemDescription: Slap
   isStackable: 1
   weaponType: 2
   weaponRange: {x: 2, y: 2, z: 2}
   weaponEquipTime: 1
-  weaponCooldownTime: 0
+  weaponCooldownTime: 1
   weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
@@ -74,3 +74,4 @@ MonoBehaviour:
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0
+  IgnoreHandPosition: 0
