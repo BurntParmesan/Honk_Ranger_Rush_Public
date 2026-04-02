@@ -150,6 +150,9 @@ using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 //
 // Ver. 0.1.2: 21/03/2026: Felix Turgeon
 // + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
+//
+// Ver. 0.1.3: 02/04/2026: Filipe Botelho
+// + added a check for enemyobject in charging to ignore holdfire, used for raccoon gun
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -314,7 +317,7 @@ public class WeaponInstance : ItemInstance
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
 
-                if (usesWeaponDefinitionOverrides)
+                if (usesWeaponDefinitionOverrides && !weaponHolder.honkObject.TryGetComponent<EnemyObject>(out EnemyObject enemyObject))
                 {
                     if (PlayerObject.playerObjectInstance.HoldingFire)
                     {
