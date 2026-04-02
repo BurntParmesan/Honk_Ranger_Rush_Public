@@ -128,11 +128,13 @@ public partial class ChargeAttackAction : Action
         }
 
         //Audio
-        if (audioEntity != null)
-        {
-            AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
-            AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.3f);
-        }
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.3f);
+        //}
+
+        AudioManager.AudioInstance.PlayEntityFootstep(Self, audioEntity, 0.3f);
         return Status.Running;
     }
 

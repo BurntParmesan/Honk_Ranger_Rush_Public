@@ -59,11 +59,12 @@ public partial class ChaseTargetAction : Action
         NavAgent.Value.destination = Target.Value.transform.position;
 
         //Audio
-        if (audioEntity != null)
-        {
-            AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
-            AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.4f);
-        }
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.4f);
+        //}
+        AudioManager.AudioInstance.PlayEntityFootstep(Agent, audioEntity, 0.4f);
 
         return Status.Success;
     }

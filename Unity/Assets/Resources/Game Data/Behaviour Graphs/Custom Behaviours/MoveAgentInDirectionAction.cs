@@ -35,11 +35,12 @@ public partial class MoveAgentInDirectionAction : Action
             rigidbody.MovePosition(rigidbody.position + movementAmount);
 
         //Audio
-        if (audioEntity != null)
-        {
-            AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
-            AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.5f);
-        }
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.5f);
+        //}
+        AudioManager.AudioInstance.PlayEntityFootstep(Agent, audioEntity, 0.3f);
 
         if (time <= 0f)
         {

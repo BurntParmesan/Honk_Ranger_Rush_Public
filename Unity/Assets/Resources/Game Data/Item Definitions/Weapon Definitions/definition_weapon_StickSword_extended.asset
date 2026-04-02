@@ -48,7 +48,7 @@ MonoBehaviour:
   weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
-  weaponChargeAmount: 5.0947227
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 90, y: 0, z: -20}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
@@ -75,6 +75,9 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 1
+  IgnoreHandPosition: 0
   isArmed: 1
   chargePowerScalar: 1.75
   chargeCutoff: 0.3

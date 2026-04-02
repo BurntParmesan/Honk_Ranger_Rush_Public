@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using AudioEnums;
+using Unity.Behavior;
 using UnityEngine;
 
 // File Created: November 4th, 2025
@@ -353,5 +354,48 @@ public class AudioManager : MonoBehaviour
             default:
                 return new AudioLookupData(entity, EAudioAction.StepGrass);
         }
+    }
+
+    //Plays the entity sound
+    public void PlayEntitySound(BlackboardVariable<GameObject> Agent, EAudioEntity audioEntity, EAudioAction action)
+    {
+        EAudioEntity myAudioEntity = EAudioEntity.None;
+        if (audioEntity == EAudioEntity.None)
+        {
+            myAudioEntity = Agent.Value.GetComponent<EnemyObject>().honkEntity.myDefinition.myAudioEntity;
+            if (myAudioEntity != EAudioEntity.None)
+            {
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myAudioEntity, action));
+            }
+        }
+        else
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(audioEntity, action));
+        }
+        
+        return;
+    }
+
+    public void PlayEntityFootstep(BlackboardVariable<GameObject> Agent, EAudioEntity audioEntity, float interval)
+    {
+        EAudioEntity myAudioEntity = EAudioEntity.None;
+        if (audioEntity == EAudioEntity.None)
+        {
+            myAudioEntity = Agent.Value.GetComponent<EnemyObject>().honkEntity.myDefinition.myAudioEntity;
+            if (myAudioEntity != EAudioEntity.None)
+            {
+                AudioManager.AudioInstance.PlaySoundEffectRecursive(AudioManager.AudioInstance.GetStepSoundPerBiome(myAudioEntity), interval);
+            }
+            else
+            {
+                Debug.LogError("myAudioEntity and audioEntity was null");
+            }
+        }
+        else
+        {
+            AudioManager.AudioInstance.PlaySoundEffectRecursive(AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity), interval);
+        }
+        
+        return;
     }
 }

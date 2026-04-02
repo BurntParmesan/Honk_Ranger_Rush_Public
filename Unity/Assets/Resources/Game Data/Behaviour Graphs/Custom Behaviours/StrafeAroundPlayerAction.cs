@@ -103,11 +103,12 @@ public partial class StrafeAroundPlayerAction : Action
         }
 
         //Audio
-        if (audioEntity != null)
-        {
-            AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
-            AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.7f);
-        }
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.7f);
+        //}
+        AudioManager.AudioInstance.PlayEntityFootstep(Agent, audioEntity, 0.7f);
 
         return Status.Running;
     }
