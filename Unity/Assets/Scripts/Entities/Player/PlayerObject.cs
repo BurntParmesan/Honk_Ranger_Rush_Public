@@ -851,12 +851,6 @@ public class PlayerObject : HonkObject
             //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
             if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
                 return;
-                // check if weapon is ready to be used
-                EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
-                string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
-                if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
-
-                InstantRotateToFacePosition(GetMousePointPosition());
 
             //prevent attack if staggered
             if (IsStaggered) return;
@@ -871,6 +865,7 @@ public class PlayerObject : HonkObject
             {
                 StopDash();
             }
+
             //Prevent the player from attacking while the inventory is open
             if (playerUI?.IsInventoryOpen == true) return;
 
@@ -910,7 +905,6 @@ public class PlayerObject : HonkObject
                     EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
                     string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
                     if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
-
                     InstantRotateToFacePosition(GetMousePointPosition());
 
                     (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
