@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b475b8230c8b4a8180187e0c3ffdbee, type: 3}
+  m_Name: definition_weapon_Mallet_extended
+  m_EditorClassIdentifier: 
+  ID: 830fb2f8c4844494989d09c190f097ba
+  entityName: hehe mallet
+  icon: {fileID: 21300000, guid: 3aa83632073a796429457934b2079f19, type: 3}
+  prefab: {fileID: 3948374677379589990, guid: c1bd5b6c4ebfa3a46befb01b0d046aa2, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
+  itemDescription: FIll in later
+  isStackable: 0
+  weaponType: 2
+  weaponRange: {x: 2, y: 2, z: 2}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponChargeAmount: 0
+  weaponEquippedPosition: {x: 0, y: -0.05, z: -0.05}
+  weaponEquippedRotation: {x: 0, y: 0, z: -45}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
+  attackDuration: 0
+  attackKnockback: 15
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  AOETriggerInterval: 0.75
+  AOEDuration: 1.5
+  AOERadius: 1
+  SizeChangePerSecond: 2
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
+  attackStagger: 2
+  attackStaggerDuration: 0.25
+  canBeParried: 0
+  canBeBlocked: 0
+  interuptsAnimations: 0
+  IgnoreHandPosition: 1
+  BonusChargedKnockback: 5
+  BonusChargedStagger: 5
+  BonusChargedDamage: 5
+  ChargeAttackOverride: {fileID: 22100000, guid: b8c8eafc83e15554c934fdbafa699011, type: 2}
+  ChargedweaponEquippedPosition: {x: 0, y: -0.05, z: -0.05}
+  ChargedweaponEquippedRotation: {x: 0, y: -90, z: -90}
+  ChargedweaponEquippedScale: {x: 1, y: 1, z: 1}
