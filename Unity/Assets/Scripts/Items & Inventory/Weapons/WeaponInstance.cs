@@ -409,7 +409,7 @@ public class WeaponInstance : ItemInstance
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
 
                 (honkObject as WeaponObject).PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
-
+                myHand?.PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
 
@@ -535,21 +535,25 @@ public class WeaponInstance : ItemInstance
 
         Collider[] hitObject = null;
 
-        Vector3 attackPoint = weaponHolder.honkObject.transform.position +
-                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+
+
+        Vector3 attackPoint;
 
         //Calculate the origin of the attack hitbox
-        //if (!myHand)
-        //{
-        //    attackPoint = weaponHolder.honkObject.transform.position +
-        //        (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        //}
+        if (!myHand)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position +
+                (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
 
-        //else
-        //{
-        //    attackPoint = myHand.transform.position +
-        //        (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
-        //}
+        else
+        {
+            attackPoint = myHand.transform.position +
+                (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
+        }
+
+        attackPoint.y = weaponHolder.honkObject.transform.position.y;
+
 
         //Check for the attack
         hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
