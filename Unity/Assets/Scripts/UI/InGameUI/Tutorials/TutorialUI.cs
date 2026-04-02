@@ -191,7 +191,7 @@ public class TutorialUI : MonoBehaviour
             var bindingStr = InteractAction.GetBindingDisplayString(bindingIndex, out deviceLayout, out controlPath);
             if (controlPath != null)
             {
-                string text = $"<sprite name=\"{controlPath}\" tint=1>";
+                string text = $"<size=120%><sprite name=\"{controlPath}\" tint=1><size=100%>";
                 return text;
             }
         }
