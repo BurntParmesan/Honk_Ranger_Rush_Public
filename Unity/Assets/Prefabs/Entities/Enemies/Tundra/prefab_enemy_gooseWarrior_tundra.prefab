@@ -109,6 +109,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 7827947401373605810, guid: 1e19f5ce486adee49ab544cb3a9b21a4, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
+  outlineWidth: 0.004
+  meshObject: {fileID: 8182944845453720652}
 --- !u!114 &4520522870439514119
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -549,6 +551,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: model_prop_Goose_Parka
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: be9522f59a6197b458ce40737909eb1c, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -626,6 +632,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 90b69a1dd55a57a42a2ffdf6ea30fefe, type: 3}
       propertyPath: m_Name
       value: model_prop_Goose_WinterHat
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 90b69a1dd55a57a42a2ffdf6ea30fefe, type: 3}
+      propertyPath: m_Layer
+      value: 16
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -752,10 +762,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7477605531764172075, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: -1316455019119584752, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: -1316455019119584752, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: d8e01f2a1cfa08248b5725a6da704be6, type: 2}
+    - target: {fileID: -1316455019119584752, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     - target: {fileID: 919132149155446097, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
       propertyPath: m_Name
       value: model_enemy_goose_base
@@ -784,5 +806,10 @@ Transform:
 --- !u!4 &7944108834408087922 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+  m_PrefabInstance: {fileID: 7617167622359131801}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8182944845453720652 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7477605531764172075, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
   m_PrefabInstance: {fileID: 7617167622359131801}
   m_PrefabAsset: {fileID: 0}
