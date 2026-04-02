@@ -10,6 +10,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class GooseMine : MonoBehaviour
@@ -21,6 +22,7 @@ public class GooseMine : MonoBehaviour
     bool isPrimed = false;
     MeshRenderer meshRenderer;
     public EnemyInstance holder;
+    List<Material> currentMats;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -31,6 +33,7 @@ public class GooseMine : MonoBehaviour
         }
 
         meshRenderer = GetComponent<MeshRenderer>();
+        currentMats = meshRenderer.materials.ToList();
         meshRenderer.materials[1] = mats[0];
 
         GetComponent<WeaponObject>().honkEntity.weaponHolder = holder;
@@ -47,7 +50,9 @@ public class GooseMine : MonoBehaviour
             {
                 if (hitCollider.CompareTag("Player"))
                 {
-                    meshRenderer.materials[1] = mats[2];
+                    currentMats[1] = mats[2];                    
+                    meshRenderer.SetMaterials(currentMats);
+
                     isPrimed = false;
                     StartCoroutine(Explode(1.0f));
                     break;
@@ -56,7 +61,8 @@ public class GooseMine : MonoBehaviour
 
             if (timer > duration)
             {
-                meshRenderer.materials[1] = mats[2];
+                currentMats[1] = mats[2];
+                meshRenderer.SetMaterials(currentMats);
                 isPrimed = false;
                 StartCoroutine(Explode(1.0f));
             }
@@ -65,7 +71,8 @@ public class GooseMine : MonoBehaviour
         else if ( timer > 1.0f && timer < 1.5f)
         {
             isPrimed = true;
-            meshRenderer.materials[1] = mats[1];
+            currentMats[1] = mats[1];
+            meshRenderer.SetMaterials(currentMats);
         }
 
 
