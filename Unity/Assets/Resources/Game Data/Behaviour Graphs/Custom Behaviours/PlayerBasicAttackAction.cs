@@ -15,6 +15,8 @@ using Action = Unity.Behavior.Action;
 // Ver. 0.1.2: 30/03/2026: Samuel Hogan
 // + Added safety checks
 // + Gets player to face the position of the target when using attack.
+//
+// 02/04/2026 HOGANADDAHEADERCOMMENT
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "PlayerBasicAttack", story: "[Self] will use their primary weapon.", category: "Action", id: "7c4ea9cbff27dba13dcf1b721d623716")]
@@ -28,7 +30,14 @@ public partial class PlayerBasicAttackAction : Action
         if(     Self    != null
             &&  Target  != null)
         {
-            Self.Value.GetComponent<PlayerObject>().OnSlotA(new InputAction.CallbackContext(), true, Target.Value.transform.position - Self.Value.transform.position);
+            if(Target.Value == null)
+            {
+                Self.Value.GetComponent<PlayerObject>().OnSlotA(new InputAction.CallbackContext(), true);
+            }
+            else
+            {
+                Self.Value.GetComponent<PlayerObject>().OnSlotA(new InputAction.CallbackContext(), true, Target.Value.transform.position - Self.Value.transform.position);
+            }
             return Status.Success;
         }
         return Status.Failure;
