@@ -438,6 +438,7 @@ MonoBehaviour:
   shield: {fileID: 2563819634967197805}
   startingWeapon: {fileID: 11400000, guid: e7009ac4d40cf4342b710ff63a0cd5dd, type: 2}
   playerHand: {fileID: 0}
+  playerOffhand: {fileID: 0}
   heldItem: {fileID: 0}
   playerUI: {fileID: 0}
   InteractionUI: {fileID: 0}
@@ -1303,13 +1304,67 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3046312832614763149, guid: 3d9925cf171edc441b7bc853a118c539, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6034297643423309635}
+    - targetCorrespondingSourceObject: {fileID: 3046312832614763149, guid: 3d9925cf171edc441b7bc853a118c539, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 94853334160423725}
   m_SourcePrefab: {fileID: 100100000, guid: 3d9925cf171edc441b7bc853a118c539, type: 3}
 --- !u!4 &1470375157404801325 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 243074614135820852, guid: 3d9925cf171edc441b7bc853a118c539, type: 3}
   m_PrefabInstance: {fileID: 1673159247683586841}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4431238675570917780 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3046312832614763149, guid: 3d9925cf171edc441b7bc853a118c539, type: 3}
+  m_PrefabInstance: {fileID: 1673159247683586841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!54 &6034297643423309635
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4431238675570917780}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!138 &94853334160423725
+FixedJoint:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4431238675570917780}
+  serializedVersion: 1
+  m_ConnectedBody: {fileID: 0}
+  m_ConnectedArticulationBody: {fileID: 0}
+  m_BreakForce: Infinity
+  m_BreakTorque: Infinity
+  m_EnableCollision: 0
+  m_EnablePreprocessing: 1
+  m_MassScale: 1
+  m_ConnectedMassScale: 1
 --- !u!1001 &2787557858541956260
 PrefabInstance:
   m_ObjectHideFlags: 0

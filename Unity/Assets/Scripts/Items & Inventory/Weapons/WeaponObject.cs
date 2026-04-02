@@ -63,12 +63,21 @@ public class WeaponObject : ItemObject
     public override void Update()
     {
         base.Update();
-        if(honkEntity.weaponHolder.honkObject.GetComponentInChildren<Offhand>() != null)
-        {
-            if (GetComponentInChildren<OffhandConnector>() != null)
-            {
-                transform.RotateAround()
 
+        OffhandConnector connector = GetComponentInChildren<OffhandConnector>();
+        if (connector != null)
+        {
+            FixedJoint myJoint = connector.GetComponent<FixedJoint>();
+            Rigidbody handJoint = myJoint.connectedBody;
+            Rigidbody myBody = connector.GetComponent<Rigidbody>();
+            connector.OnOffhandConnectorUpdate();
+            //handJoint.ClosestPointOnBounds()
+            if (GameManager.Instance != null && GameManager.Instance.GetPlayer != null)
+            {
+                Transform currentTransform = transform;
+                currentTransform.LookAt(GameManager.Instance.GetPlayer.playerOffhand.transform, transform.forward);
+                transform.SetLocalPositionAndRotation(transform.position, currentTransform.rotation);
+                rot = currentTransform.rotation;
             }
         }
     }

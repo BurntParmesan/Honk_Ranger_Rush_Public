@@ -236,11 +236,11 @@ public class InventorySlot
             {
                 OffhandConnector connector = equippedItem.GetComponentInChildren<OffhandConnector>();
                 connector.transform.SetParent(myOffhand.transform, false);
-
+                myOffhand.OnObjectConnect(equippedItem, false);
             }
 
 
-            Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            //Component.Destroy(equippedItem.GetComponent<Rigidbody>());
             
             if (itemInstance.itemType == EItemType.Weapon)
             {
