@@ -22,6 +22,9 @@ using UnityEngine.UIElements;
 //
 //Ver. 0.04 15/02/2026: Filipe Botelho
 //+added logic to handle other UI elemesnt with an Inventory
+//
+//Ver. 0.05 30/03/2026: Patrick McLaren
+//+added logic to handle dropping items when dragged out of inventory
 
 public class DragAndDropInventoryManipulator : PointerManipulator
 {
@@ -118,7 +121,7 @@ public class DragAndDropInventoryManipulator : PointerManipulator
             List<VisualElement> activeSlots = controller.ActiveContainer.Q("InventoryGrid").Children().ToList();
             List<VisualElement> activeOverlappingSlots = activeSlots.FindAll(x => OverlapsTarget(x));
             VisualElement closestActiveOverlappingSlot = FindClosestSlot(activeOverlappingSlots);
-            
+
             if (closestOverlappingSlot != null && closestOverlappingSlot != ParentInventorySlot)
             {
                 controller.SwapItemSlots(ParentInventorySlot, closestOverlappingSlot, isParentAbilitySlot);
@@ -146,6 +149,10 @@ public class DragAndDropInventoryManipulator : PointerManipulator
                 else if (overlappingActiveItemSlot != null && overlappingActiveItemSlot != ParentInventorySlot)
                 {
                     controller.EquipDraggedItem(ParentInventorySlot, overlappingActiveItemSlot, isParentAbilitySlot);
+                }
+                else if (overlappingAbilitySlot == null || overlappingActiveItemSlot == null)
+                {
+                    controller.TossSelectedItem();
                 }
                 else
                 {

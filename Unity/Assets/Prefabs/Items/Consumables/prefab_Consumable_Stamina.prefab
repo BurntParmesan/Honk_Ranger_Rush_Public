@@ -65,6 +65,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 1fd04ba6f495a594ca88667ee1f70750, type: 2}
+  - {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -136,6 +137,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isDropped: 0
+  forcedAura: 0
+  forcedAuraColor: {r: 0, g: 0, b: 0, a: 0}
+  forceNoMovement: 0
+  auraScale: 0.1
 --- !u!2083052967 &313179494317167936
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -230,7 +235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: c7957115c7bd42c4cb92dbb5b21abbbd, type: 2}
-  myAnimator: {fileID: 0}
+  StunEffectPrefab: {fileID: 0}
 --- !u!65 &1347005221423395426
 BoxCollider:
   m_ObjectHideFlags: 0

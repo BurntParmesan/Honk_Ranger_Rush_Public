@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 6293550987835899260}
   - component: {fileID: 1600435836872680420}
   - component: {fileID: 6206173945959256707}
+  - component: {fileID: 1957051616791335607}
+  - component: {fileID: 5808608689477097243}
   m_Layer: 0
   m_Name: TempAttack
   m_TagString: Untagged
@@ -49,6 +51,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isDropped: 0
+  forcedAura: 0
+  forcedAuraColor: {r: 0, g: 0, b: 0, a: 0}
+  forceNoMovement: 0
+  auraScale: 0.1
 --- !u!2083052967 &6293550987835899260
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -143,6 +149,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 901b9ba22982e914d8038cfce9d2bd70, type: 2}
+  StunEffectPrefab: {fileID: 0}
+--- !u!33 &1957051616791335607
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761899038188965253}
+  m_Mesh: {fileID: 7648665362807402327, guid: 59b192ec371cbd742b324c94013adc71, type: 3}
+--- !u!23 &5808608689477097243
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761899038188965253}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -876546973899608171, guid: f7b68994004b33f4aa72545db4420a54, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7167569548623863736
 GameObject:
   m_ObjectHideFlags: 0
@@ -209,7 +269,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 117b3a1573905e54bb6628f04d081a42, type: 2}
+  - {fileID: 2100000, guid: 7fc06a96bbc130642ac20e68411892ce, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -244,6 +304,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 11400000, guid: 901b9ba22982e914d8038cfce9d2bd70, type: 2}
+  StunEffectPrefab: {fileID: 0}
 --- !u!65 &7010709468688279294
 BoxCollider:
   m_ObjectHideFlags: 0

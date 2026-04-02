@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Tundra_TileEnviroment
   m_EditorClassIdentifier: 
   enviromentData:
-  - enviromentPrefab: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
+  - enviromentPrefab: {fileID: 6810484130759382710, guid: 4b1781776f890e740bc3f62c63cb4b5b, type: 3}
     minSpawnNumber: 1
-    maxSpawnNumber: 6
+    maxSpawnNumber: 3
     minScale: 1
-    maxScale: 2
+    maxScale: 1.5
   - enviromentPrefab: {fileID: 1857044393221175400, guid: c028d3ef648412e4881aafdf9d099a6c, type: 3}
     minSpawnNumber: 1
     maxSpawnNumber: 2
@@ -86,12 +86,6 @@ MonoBehaviour:
     minScale: 1
     maxScale: 1
     spawnProbabilityWeight: 10
-  - objectPrefab: {fileID: 6136587447485426443, guid: ecfe93c91611a96408dbeaeca901b893, type: 3}
-    minSpawnNumber: 1
-    maxSpawnNumber: 1
-    minScale: 0.5
-    maxScale: 0.5
-    spawnProbabilityWeight: 5
   decorativePropsData:
   - propPrefab: {fileID: 2856591031999974297, guid: 4be7a01a374090e4a85f5c07b4349905, type: 3}
     distanceCheck: 1
@@ -124,4 +118,92 @@ MonoBehaviour:
     maxSpawnNumber: 5
     minScale: 0.5
     maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 6538981949055077069, guid: 7c19833a85a4d0f4289a3b24eab2d6d1, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 1
+    minScale: 1
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 1709323599166068442, guid: 5f797dfe7e11e2d41ae9246e911e296d, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 3383723106529522305, guid: c97279c9a77f8624ab4281cb3b7611f0, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 6245763516523327060, guid: 24134f0fcd903b14e9d1b0f76476aa62, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 7393819753011667960, guid: 1be9397c21086bc458575e4d47aa46bd, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 5449091543879563835, guid: fe14e0b997ff8dc4cb5d448270a5335c, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 3036868571534502738, guid: 6ca2a966a76fdf94b92a3d5109c38d86, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 1160487856742980333, guid: e40fd4056550cf0418899325d56f0819, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 531718720322806497, guid: 1afbe0bfe00f3a04db897b0b12366fea, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 531718720322806497, guid: 1afbe0bfe00f3a04db897b0b12366fea, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 5
+    minScale: 0.5
+    maxScale: 1.5
+    spawnProbabilityWeight: 20
+  - propPrefab: {fileID: 5189003623897925005, guid: afbb89935e2b7da4d9a30e9d0271cbb5, type: 3}
+    distanceCheck: 1
+    randomRotation: 1
+    minSpawnNumber: 0
+    maxSpawnNumber: 1
+    minScale: 0.5
+    maxScale: 0.5
     spawnProbabilityWeight: 20

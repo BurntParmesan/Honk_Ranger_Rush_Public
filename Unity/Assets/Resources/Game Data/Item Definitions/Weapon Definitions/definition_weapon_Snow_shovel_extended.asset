@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4996c56cee24b06870dad3ac2023c4, type: 3}
+  m_Name: definition_weapon_Snow_shovel_extended
+  m_EditorClassIdentifier: 
+  ID: d766c6f09f4c4e243bb3917f2e0bea38
+  entityName: shovel
+  icon: {fileID: 21300000, guid: 94aa4bdf5ff416b47ad948d668d7b3bf, type: 3}
+  prefab: {fileID: 1371271558357934514, guid: b746d36a853f96c4186bd5462af2bc1a, type: 3}
+  defaultStats:
+    _attackDamage: 0
+    _attackExtraDamage: 0
+    _attackSpeed: 0
+    _attackCriticalHitChance: 0
+    _defence: 0
+    _health: 0
+    _healthMax: 0
+    _healthExtra: 0
+    _healthRegenRate: 0
+    _movementSpeed: 0
+    _stamina: 0
+    _staminaMax: 0
+    _staminaRegenRate: 0
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
+  itemDescription: Nada!
+  isStackable: 0
+  weaponType: 1
+  weaponRange: {x: 2, y: 1, z: 2}
+  weaponEquipTime: 1
+  weaponCooldownTime: 0.5
+  weaponChargeAmount: 0
+  weaponEquippedPosition: {x: 0, y: 0, z: 1}
+  weaponEquippedRotation: {x: -90, y: 0, z: 0}
+  weaponEquippedScale: {x: 1, y: 1, z: 1}
+  attackDamage: 5
+  attackIntervalTime: 0
+  attackDuration: 0
+  attackKnockback: 2
+  attackChargeTime: 0
+  attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  AOETriggerInterval: 0.25
+  AOEDuration: 0.5
+  AOERadius: 2
+  SizeChangePerSecond: 1
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
+  attackStagger: 2
+  attackStaggerDuration: 0.25
+  canBeParried: 0
+  canBeBlocked: 0
+  interuptsAnimations: 0
+  IgnoreHandPosition: 1
+  BonusChargedKnockback: 3
+  BonusChargedStagger: 3
+  BonusChargedDamage: 0
+  MaxChargeDuration: 1
+  MaxChargeAoeCooldownDuration: 0.25
+  ChargeAttackOverride: {fileID: 22100000, guid: 18654257f922644429c3f8c53c8ee965, type: 2}
+  ChardedweaponEquippedPosition: {x: 0.6, y: 0.09, z: -0.1}
+  ChardedweaponEquippedRotation: {x: -55, y: -14, z: 120}
+  ChardedweaponEquippedScale: {x: 1, y: 1, z: 1}

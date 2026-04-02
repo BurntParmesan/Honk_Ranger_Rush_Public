@@ -116,6 +116,10 @@ public class WeaponDefinition : ItemDefinition
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
 
+    [Header("Misc Configuration")]
+    public bool IgnoreHandPosition;
+
+
     //Runtime calculation
     public DamageData damageDataModifiers;
     public DamageData baseDamageData;
