@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enviromentDensity: 24
   enviromentData:
-  - enviromentPrefab: {fileID: 1468992304317148908, guid: 8c2186516cb4d094fab6d0a7c1f23379, type: 3}
+  - enviromentPrefab: {fileID: 6810484130759382710, guid: 4b1781776f890e740bc3f62c63cb4b5b, type: 3}
     probabilityWeight: 50
-    minScale: 2
-    maxScale: 5
+    minScale: 1
+    maxScale: 2
     AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 224734067762095171, guid: 5316990792466614187aebf009aeeec7, type: 3}
     probabilityWeight: 20
@@ -34,6 +34,11 @@ MonoBehaviour:
     minScale: 2
     maxScale: 5
     AvoidBoundaryBushArea: 0
+  - enviromentPrefab: {fileID: 3501072109121649480, guid: 786bb74db5e3ff3489fc860359ea71cc, type: 3}
+    probabilityWeight: 5
+    minScale: 0.5
+    maxScale: 1
+    AvoidBoundaryBushArea: 1
   decorativePropsDensity: 100
   decorativePropsData:
   - propPrefab: {fileID: 780665469457003838, guid: 1d504b912477c8a45bd904c20093cefb, type: 3}
@@ -60,8 +65,18 @@ MonoBehaviour:
     minScale: 1
     maxScale: 2
     spawnProbabilityWeight: 20
-  uniqueAssetProbability: 0
-  uniqueEnviromentData: []
+  uniqueAssetProbability: 5
+  uniqueEnviromentData:
+  - enviromentPrefab: {fileID: 2501532652661232617, guid: e7bf505f498f81c4b903d242e98662e6, type: 3}
+    probabilityWeight: 1
+    minScale: 1
+    maxScale: 1
+    radius: 3.1120846
+  - enviromentPrefab: {fileID: 5189003623897925005, guid: afbb89935e2b7da4d9a30e9d0271cbb5, type: 3}
+    probabilityWeight: 2
+    minScale: 0.5
+    maxScale: 0.5
+    radius: 0.6810661
   boundaryShrubberyData:
   - enviromentPrefab: {fileID: 96976119780513279, guid: bf3d84f0f76a1894fbd095594fbe93db, type: 3}
     probabilityWeight: 80
@@ -75,6 +90,16 @@ MonoBehaviour:
     AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 920060667535673140, guid: ffeb08104f7b80949bcae38fb88190fa, type: 3}
     probabilityWeight: 43
+    minScale: 2
+    maxScale: 3
+    AvoidBoundaryBushArea: 0
+  - enviromentPrefab: {fileID: 160140349379158214, guid: 6d552516768a55b4ba4bd5a9914efc26, type: 3}
+    probabilityWeight: 3
+    minScale: 2
+    maxScale: 3
+    AvoidBoundaryBushArea: 0
+  - enviromentPrefab: {fileID: 7245490760115823180, guid: 16b83c4f182644a4eb9a3fb0a52df760, type: 3}
+    probabilityWeight: 3
     minScale: 2
     maxScale: 3
     AvoidBoundaryBushArea: 0

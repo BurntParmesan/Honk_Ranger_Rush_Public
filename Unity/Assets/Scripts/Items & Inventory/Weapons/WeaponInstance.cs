@@ -1,23 +1,24 @@
 using AudioEnums;
 using ItemsGeneric;
+using Newtonsoft.Json;
+using Newtonsoft.Json;
+using NUnit.Framework;
+using PrimordialInterfaces;
+using PrimordialInterfaces;
 using System;
-using UnityEngine;
-using Newtonsoft.Json;
-using PrimordialInterfaces;
-using Newtonsoft.Json;
-using PrimordialInterfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
-using Unity.Behavior;
 using Unity.AppUI.UI;
+using Unity.Behavior;
 using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
-using NUnit.Framework;
+using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -312,7 +313,20 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
+
+                if (usesWeaponDefinitionOverrides)
+                {
+                    if (PlayerObject.playerObjectInstance.HoldingFire)
+                    {
+                        ///
+                    }
+                    else if (PlayerObject.playerObjectInstance.HoldFireReleased)
+                    {
+                        SetState(EWeaponState.Attacking);
+                        break;
+                    }
+                }
+                else if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -398,8 +412,9 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, myDefinition.attackChargeTime);
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, myDefinition.attackChargeTime);
+                
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 10.0f);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
 
                 //if(weaponHolder.honkObject.GetCurrentAnimation(UPPER_BODY_LAYER).)
                 break;
@@ -531,14 +546,16 @@ public class WeaponInstance : ItemInstance
         Collider[] hitObject = null;
 
         Vector3 attackPoint;
-
         //Calculate the origin of the attack hitbox
-        if (!myHand)
+
+        if (myDefinition.IgnoreHandPosition)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position + weaponHolder.honkObject.transform.forward;
+        } else if (!myHand)
         {
             attackPoint = weaponHolder.honkObject.transform.position +
                 (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
-
         else
         {
             attackPoint = myHand.transform.position +

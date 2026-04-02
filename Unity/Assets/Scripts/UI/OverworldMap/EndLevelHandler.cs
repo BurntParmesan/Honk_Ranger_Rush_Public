@@ -40,6 +40,8 @@ using static PrimordialInterfaces.IInteractable;
 // Ver 0.1.1: 03/29/2026: Filipe Botelho
 // + final boss logic
 
+// Ver 0.1.2: 03/30/2026: Felix Turgeon
+// + Fixed bug where tutorial counted towards level progress
 public class EndLevelHandler : MonoBehaviour, IInteractable
 {
     IInteractable.STitleAndBodyTextForUI titleAndBody = new IInteractable.STitleAndBodyTextForUI();
@@ -56,7 +58,7 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
     {
         Destroy(FindFirstObjectByType<PlayerObject>().gameObject);
         ProgressionManager.Instance.IncrementProgression();
-         ScorekeeperManager.Instance.AddToScoreHandler("levelsBeat", 1);
+
         if (GameManager.Instance.inTutorial)
         {
             GameManager.Instance.inTutorial = false;
@@ -67,15 +69,20 @@ public class EndLevelHandler : MonoBehaviour, IInteractable
             GameManager.Instance.ResetPlayerInstance();
             TutorialManager.Instance.RemoveUI();
         }
-        else if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
-        {
-            OverworldMapManager.Instance.ShowMap();
-            GameManager.Instance.PlayerInstance.shouldRespawn = true;
-        }
         else if(GameManager.Instance.currentBiome != EBiome.StJohn)
         {
-            //load new map when boss is defeated
-            GameManager.Instance.LoadScene(HonkScenes.Game, true,false,false,true);
+            ScorekeeperManager.AddToScoreHandler("levelsBeat", 1);
+
+            if (OverworldMapManager.Instance.currentNodeType != ENodeType.Boss)
+            {
+                OverworldMapManager.Instance.ShowMap();
+                GameManager.Instance.PlayerInstance.shouldRespawn = true;
+            }
+            else
+            {
+                //load new map when boss is defeated
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, false, false, true);
+            }
         }
         else
         {
