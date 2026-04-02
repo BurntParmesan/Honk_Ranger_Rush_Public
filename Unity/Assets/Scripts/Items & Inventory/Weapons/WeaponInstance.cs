@@ -1,23 +1,24 @@
 using AudioEnums;
 using ItemsGeneric;
+using Newtonsoft.Json;
+using Newtonsoft.Json;
+using NUnit.Framework;
+using PrimordialInterfaces;
+using PrimordialInterfaces;
 using System;
-using UnityEngine;
-using Newtonsoft.Json;
-using PrimordialInterfaces;
-using Newtonsoft.Json;
-using PrimordialInterfaces;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
-using Unity.Behavior;
 using Unity.AppUI.UI;
+using Unity.Behavior;
 using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
-using NUnit.Framework;
+using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -144,7 +145,7 @@ using NUnit.Framework;
 // Ver. 0.1.3: 09/03/2026: Samuel Hogan
 // + Changed OnDirectAttack() function's for each loop when checking attack hits to use "continue;" instead of "break;"
 //
-// Ver. 0.1.1: 10/03/2026: Samuel Hogan
+// Ver. 0.1.4: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
 //
 // Ver. 0.1.2: 21/03/2026: Felix Turgeon
@@ -288,6 +289,8 @@ public class WeaponInstance : ItemInstance
             return;
         }
 
+        myDefinition.weaponChargeAmount = Mathf.Clamp(myDefinition.weaponChargeAmount, 0f,100f);
+
         if (usesWeaponDefinitionOverrides)
         {
             myDefinition.OverrideUpdate(honkObject);
@@ -310,7 +313,20 @@ public class WeaponInstance : ItemInstance
 
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
-                if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
+
+                if (usesWeaponDefinitionOverrides)
+                {
+                    if (PlayerObject.playerObjectInstance.HoldingFire)
+                    {
+                        ///
+                    }
+                    else if (PlayerObject.playerObjectInstance.HoldFireReleased)
+                    {
+                        SetState(EWeaponState.Attacking);
+                        break;
+                    }
+                }
+                else if (chargeTimer >= myDefinition.attackChargeTime) // TODO: use instance definition
                     SetState(EWeaponState.Attacking);
 
                 chargeTimer += Time.deltaTime;
@@ -396,9 +412,12 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true);
-                break;
+                
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 10.0f);
+                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
 
+                //if(weaponHolder.honkObject.GetCurrentAnimation(UPPER_BODY_LAYER).)
+                break;
             case EWeaponState.Attacking:
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
@@ -516,20 +535,28 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    void OnDirectAttack(bool defaultSound = true)
+    public bool OnDirectAttack(bool useOverideBypass = false, bool defaultSound = true)
     {
+        if (!useOverideBypass && myDefinition.OverrideWeaponBehavior())
+        {
+            myDefinition.Fire(honkObject, myDefinition, this);
+            return false;
+        }
+
         Collider[] hitObject = null;
         bool hasHit = false;
 
         Vector3 attackPoint;
-
         //Calculate the origin of the attack hitbox
-        if (!myHand)
+
+        if (myDefinition.IgnoreHandPosition)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position + weaponHolder.honkObject.transform.forward;
+        } else if (!myHand)
         {
             attackPoint = weaponHolder.honkObject.transform.position +
                 (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
-
         else
         {
             attackPoint = myHand.transform.position +
@@ -554,12 +581,24 @@ public class WeaponInstance : ItemInstance
         }
 
         if (hitObject == null)
-            return;
+            return false;
+
+        bool didHit = false;
+
+        //Calculate damage
+        DamageData calculatedDamageData = DamageData;
+        if (myDefinition.OverrideWeaponBehavior())
+        {
+            calculatedDamageData += myDefinition.damageDataModifiers;
+        }
 
         //Returns all colliders in range, we filter for hit entities and send damage data
         foreach (Collider hit in hitObject)
         {
             if (hit.gameObject == weaponHolder.honkObject.gameObject)
+                continue;
+
+            if (hit.gameObject.GetComponent<RabbitGroup>() != null)
                 continue;
 
             //preventing enemies from damaging each other
@@ -574,11 +613,13 @@ public class WeaponInstance : ItemInstance
 
                 if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                 {
-                    honkObject.honkEntity.ReceiveAttack(DamageData);
+                    honkObject.honkEntity.ReceiveAttack(calculatedDamageData);
+                    didHit = true;
                 }
                 else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                 {
                     damageObject.ReceiveAttack(DamageData);
+                    didHit = true;
                 }
 
                 if (defaultSound)
@@ -594,6 +635,8 @@ public class WeaponInstance : ItemInstance
         {
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Miss));
         }
+
+        return didHit;
     }
 
     public EWeaponState GetState()

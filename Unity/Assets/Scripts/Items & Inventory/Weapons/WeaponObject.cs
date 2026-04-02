@@ -93,10 +93,12 @@ public class WeaponObject : ItemObject
         debugPOS = position;
         StartCoroutine(AoeAttack(position));
     }
+    
     IEnumerator AoeAttack(Vector3 position)
     {
         bool hasHit = false;
         var myDefinition = honkEntity.Definition as WeaponDefinition;
+        var damageData = honkEntity.DamageData;
         float duration = myDefinition.AOEDuration;
         float radius = myDefinition.AOERadius;
 
@@ -109,21 +111,20 @@ public class WeaponObject : ItemObject
 
                 var hitObject = Physics.OverlapSphere(position, radius);
                 if (hitObject == null) yield break;
-                Debug.Log("get aoe'd. " + duration);
                 foreach (Collider hit in hitObject)
                 {
                     if (hit.gameObject == gameObject)
                         continue;
 
-                    //preventing enemies from damaging each other
+                    //preventing friendly fire
                     if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is EnemyObject) continue;
+                    if (hit.gameObject.GetComponent<HonkObject>() is PlayerObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is PlayerObject) continue;
 
                     if (hit.gameObject.GetComponent<HonkObject>() is WeaponObject) continue;
 
                     if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                     {
-                        Debug.Log("HIT THIS:" + honkObject.honkEntity);
-                        honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        honkObject.honkEntity?.ReceiveAttack(damageData);
                         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
                         hasHit = true;
                         if (myDefinition.DestroyAfterSuccessfulHit)
@@ -133,9 +134,7 @@ public class WeaponObject : ItemObject
                     }
                     else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                     {
-                        Debug.Log("HIT THIS:" + damageObject);
-
-                        damageObject.ReceiveAttack(honkEntity.DamageData);
+                        damageObject.ReceiveAttack(damageData);
                         hasHit = true;
                     }
                 }
@@ -150,7 +149,6 @@ public class WeaponObject : ItemObject
 
         yield return null;
     }
-
 }
 
 #if UNITY_EDITOR

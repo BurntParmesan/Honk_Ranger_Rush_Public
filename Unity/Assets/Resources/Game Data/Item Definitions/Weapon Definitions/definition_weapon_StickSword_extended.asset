@@ -9,13 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5a5df54231234943af4d316024a72a1, type: 3}
-  m_Name: definition_weapon_Icicle
+  m_Script: {fileID: 11500000, guid: 9dd930cbe82614484900ee5e947baf76, type: 3}
+  m_Name: definition_weapon_StickSword_extended
   m_EditorClassIdentifier: 
-  ID: 304f4441f17845949a12fd4e2873ff00
-  entityName: Icicle
-  icon: {fileID: 21300000, guid: dd8e7dce89103af498961a29ee5eedb5, type: 3}
-  prefab: {fileID: 1639413703883331807, guid: f47dc079dc991644c95e2d4b01ce1c4f, type: 3}
+  ID: f51e9423debc64e8d8abcd6dec68b840
+  entityName: Stick Sword
+  icon: {fileID: 21300000, guid: 16818cb82d6158f4d94ede12b64a6acf, type: 3}
+  prefab: {fileID: 4762844545387622941, guid: 5f0d8f8a8a1ccf047ab6d812866ce119, type: 3}
   defaultStats:
     _attackDamage: 0
     _attackExtraDamage: 0
@@ -40,20 +40,22 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 0}
-  itemDescription: Who's ready to be a chilly goose?
+  AnimatorOverride: {fileID: 22100000, guid: d6e605b2a5390294e8ddeae1bf709e13, type: 2}
+  itemDescription: A crude sword fashioned out of good, solid sticks. Not the most
+    powerful, but fast and has a wide range.
   isStackable: 0
-  weaponType: 0
-  weaponRange: {x: 0.25, y: 1, z: 2}
+  weaponType: 2
+  weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
+  weaponChargeAmount: 5.0947227
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 90, y: 0, z: -20}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 5
+  attackDamage: 10
   attackIntervalTime: 0
   attackDuration: 0
-  attackKnockback: 6
+  attackKnockback: 10
   attackChargeTime: 0
   attackStaminaCost: 5
   projectilePrefab: {fileID: 0}
@@ -73,5 +75,7 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  audioEntity: 9
-  audioAction: 1
+  isArmed: 1
+  chargePowerScalar: 1.75
+  chargeCutoff: 0.3
+  maxChargeTime: 2

@@ -1,6 +1,7 @@
 using AudioEnums;
 using InstanceTools;
 using ItemsGeneric;
+using NUnit.Framework;
 using StatList;
 using System;
 using System.Collections.Generic;
@@ -199,6 +200,9 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 1.1.11: 24/03/2026: Felix Turgeon
 // + Task list hud rounding
+
+// Ver 1.1.12: 30/03/2026: Patrick McLaren
+// + Added support for dropping weapons when dragging items out of inventory
 public class GameUIController : MonoBehaviour
 {
 
@@ -1380,7 +1384,7 @@ public class GameUIController : MonoBehaviour
     }
 
     //removes item from inventory
-    void TossSelectedItem()
+    public void TossSelectedItem()
     {
         if (SelectedItem != null)
         {
@@ -1541,6 +1545,10 @@ public class GameUIController : MonoBehaviour
                     EquipItemToSlot(A, B, FromAbilitySlot);
                 }
 
+            }
+            else
+            {
+                Debug.LogError("Could not find target slot.");
             }
         }
         catch (Exception ex)

@@ -40,13 +40,14 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 0}
+  AnimatorOverride: {fileID: 22100000, guid: 87762a46c3284834fa188bca38cd6bbf, type: 2}
   itemDescription: 
   isStackable: 0
   weaponType: 1
   weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 1
-  weaponCooldownTime: 3
+  weaponCooldownTime: 0
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
   weaponEquippedRotation: {x: 0, y: 0, z: 0}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
@@ -73,5 +74,3 @@ MonoBehaviour:
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0
-  audioEntity: 3
-  audioAction: 1
