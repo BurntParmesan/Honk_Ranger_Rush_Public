@@ -107,7 +107,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6921481986560557382}
   - component: {fileID: 7725030297061285288}
-  - component: {fileID: 5009562341531901515}
   - component: {fileID: 3046304014048016161}
   - component: {fileID: 3644151958792567929}
   - component: {fileID: 4372099185760988416}
@@ -116,6 +115,7 @@ GameObject:
   - component: {fileID: 2019555865495765661}
   - component: {fileID: 3695904240437308662}
   - component: {fileID: 4647235891073376391}
+  - component: {fileID: 2076341752724945090}
   m_Layer: 13
   m_Name: prefab_enemy_Rabbit_city
   m_TagString: Enemy
@@ -136,7 +136,7 @@ Transform:
   m_LocalScale: {x: 1.33, y: 1.33, z: 1.33}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 7305944791900124357}
+  - {fileID: 1280751994937681674}
   - {fileID: 2195443624456360188}
   - {fileID: 7995622762396736600}
   - {fileID: 5232986506949733516}
@@ -160,34 +160,8 @@ MonoBehaviour:
   cleansedVariant: {fileID: 3051130462632360838, guid: fedccae13e046954ba02b91fde44e05b, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
---- !u!114 &5009562341531901515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4344464837085411616}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: f3159ab27e03f4d4c8b16fc7843242fb, type: 2}
-  m_BlackboardVariableOverridesList:
-  - rid: 8835070907321680429
-  m_IsInitialised: 0
-  m_IsStarted: 0
-  references:
-    version: 2
-    RefIds:
-    - rid: 8835070907321680429
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 4344464837085411616}
+  outlineWidth: 0.004
+  meshObject: {fileID: 8486879448918446181}
 --- !u!114 &3046304014048016161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,15 +174,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Graph: {fileID: -7084761519422618778, guid: d481d1f6844bd254da8c1c66bf066b3d, type: 2}
+  m_Graph: {fileID: 1251691267628263714, guid: d1caa0edfb7bc55409c538b739e1e353, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 6776337728041124639
-  - rid: 6776337728041124640
+  - rid: 3259600756281704448
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 3259600756281704448
+      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 6466231191218622530
+          m_Value1: 6831919272944818702
+        Name: Hands
+        m_Value:
+        - {fileID: 8781991842485844650}
     - rid: 6776337728041124639
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -217,15 +200,6 @@ MonoBehaviour:
           m_Value1: 0
         Name: Self
         m_Value: {fileID: 4344464837085411616}
-    - rid: 6776337728041124640
-      type: {class: 'BlackboardVariable`1[[System.Collections.Generic.List`1[[UnityEngine.GameObject, UnityEngine.CoreModule]], mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 18358788549881811524
-          m_Value1: 8228519350390061178
-        Name: Hands
-        m_Value:
-        - {fileID: 8781991842485844650}
 --- !u!54 &3644151958792567929
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -342,8 +316,8 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4344464837085411616}
-  m_Enabled: 0
-  m_Avatar: {fileID: 0}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 9e07f80ae55fb1f4b848417bce8d97fc, type: 3}
   m_Controller: {fileID: 9100000, guid: 3cd030bc21f3e0c4394928dc50eef6cc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
@@ -412,6 +386,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effectObject: {fileID: 7451553190732340953}
+--- !u!114 &2076341752724945090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4344464837085411616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9e23463cf46e804caa152266fcf41f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  homeGroup: {fileID: 0}
+  myIndex: 0
 --- !u!1 &8781991842485844650
 GameObject:
   m_ObjectHideFlags: 0
@@ -457,7 +445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attack: {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
---- !u!1001 &7127323994233967406
+--- !u!1001 &1606831078115328225
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -505,23 +493,40 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2050281603375591292, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
       propertyPath: m_Name
       value: model_enemy_rabbit_city
       objectReference: {fileID: 0}
     - target: {fileID: 7566928282359292815, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7566928282359292815, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 980f45ec1029bf84083d023cdc988b97, type: 2}
+    - target: {fileID: 7566928282359292815, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 87211d138b3b28a4b8cade0725cf8309, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
---- !u!4 &7305944791900124357 stripped
+--- !u!4 &1280751994937681674 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
-  m_PrefabInstance: {fileID: 7127323994233967406}
+  m_PrefabInstance: {fileID: 1606831078115328225}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8486879448918446181 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2050281603375591292, guid: 5543cdda24236fe4ba368363c9e9ac83, type: 3}
+  m_PrefabInstance: {fileID: 1606831078115328225}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9002192798205356722
 PrefabInstance:
