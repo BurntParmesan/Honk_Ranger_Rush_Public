@@ -44,6 +44,7 @@ public class HonkObject : AnimatorManager
     [SerializeField] public HonkEntity honkEntityField;
     [SerializeField][HideInInspector] public HonkDefinition? _InitDefinition;
     public GameObject StunEffectPrefab;
+    public GameObject StunEffectPosition;
     public virtual HonkEntity honkEntity
     {
         get => honkEntityField;
@@ -106,10 +107,11 @@ public class HonkObject : AnimatorManager
         IsStaggered = true;
         GameObject effect = null;
         //this transform should be parented to the head bone
-        Transform t = transform.Find("OverheadVFXTransform");
-        if (t != null)
+        if (StunEffectPosition != null)
         {
-            if(GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
+            Transform t = StunEffectPosition.transform;
+
+            if (GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
             {
                 effect.transform.SetParent(t,false);
                 effect.SetActive(true);

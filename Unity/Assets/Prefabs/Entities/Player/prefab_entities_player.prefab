@@ -213,17 +213,17 @@ VisualEffect:
       - m_Value:
           serializedVersion: 2
           key0: {r: 0.735849, g: 0.2829389, b: 0, a: 0}
-          key1: {r: 1, g: 0.29957488, b: 0, a: 0.21568628}
-          key2: {r: 1, g: 1, b: 1, a: 0.21568628}
-          key3: {r: 0, g: 0, b: 0, a: 0}
+          key1: {r: 1, g: 0.19970173, b: 0, a: 0.21568628}
+          key2: {r: 1, g: 0.29957488, b: 0, a: 0.21568628}
+          key3: {r: 1, g: 1, b: 1, a: 0}
           key4: {r: 0, g: 0, b: 0, a: 0}
           key5: {r: 0, g: 0, b: 0, a: 0}
           key6: {r: 0, g: 0, b: 0, a: 0}
           key7: {r: 0, g: 0, b: 0, a: 0}
-          ctime0: 0
-          ctime1: 64507
-          ctime2: 65535
-          ctime3: 0
+          ctime0: 23002
+          ctime1: 32896
+          ctime2: 43305
+          ctime3: 65535
           ctime4: 0
           ctime5: 0
           ctime6: 0
@@ -675,6 +675,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 1327109247860035643, guid: 0ec56aad1de14c944a1efdec5bf637be, type: 3}
+  StunEffectPosition: {fileID: 5397362946141413180}
   DEBUG_GoosecaliburDef: {fileID: 11400000, guid: fb9d199c0d8c86c49af69154b9ab6453, type: 2}
   holdFireTime: 0
   heldFireTime: 0
@@ -1185,6 +1186,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &5397362946141413180
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5285624130438551099}
+  m_Layer: 0
+  m_Name: OverheadVFXTransform
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5285624130438551099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5397362946141413180}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5, y: 0.5, z: 0.5, w: 0.5}
+  m_LocalPosition: {x: -0.277, y: 0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 4166735487585931301}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 90}
 --- !u!1 &5644867167191033803
 GameObject:
   m_ObjectHideFlags: 0
@@ -1750,6 +1782,9 @@ PrefabInstance:
     - {fileID: 5866666021909216657, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -6954592723073549183, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5285624130438551099}
     - targetCorrespondingSourceObject: {fileID: -2610688297798404992, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4070491046178998356}
@@ -1758,6 +1793,11 @@ PrefabInstance:
 --- !u!4 &2388557512656849743 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
+  m_PrefabInstance: {fileID: 2787557858541956260}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4166735487585931301 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6954592723073549183, guid: 85b54d8e9782ba7478ae4e1c14106415, type: 3}
   m_PrefabInstance: {fileID: 2787557858541956260}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &9037490565260318756 stripped

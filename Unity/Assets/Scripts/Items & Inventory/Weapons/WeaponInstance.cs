@@ -565,7 +565,7 @@ public class WeaponInstance : ItemInstance
 
         if(hitboxEffect != null)
         {
-            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
+            hitboxEffect.TriggerEffect(myDefinition.attackDuration, myDefinition.weaponRange, attackPoint);
         }
 
         if (hitObject == null)

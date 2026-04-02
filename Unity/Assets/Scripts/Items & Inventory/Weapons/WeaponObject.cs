@@ -41,12 +41,11 @@ public class WeaponObject : ItemObject
 
     [Header("Weapon Effect Configuration")]
     public GameObject SwingEffect;
-    public GameObject JabEffect;
     Coroutine WeaponEffectCoroutine;
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
-        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true)? (WeaponInstance)base.honkEntity:null;
+        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true) ? (WeaponInstance)base.honkEntity : null;
         set => base.honkEntity = value;
     }
 
@@ -64,7 +63,7 @@ public class WeaponObject : ItemObject
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        
+
     }
 
     public override void Update()
@@ -99,7 +98,7 @@ public class WeaponObject : ItemObject
         debugPOS = position;
         StartCoroutine(AoeAttack(position));
     }
-    
+
     IEnumerator AoeAttack(Vector3 position)
     {
         var myDefinition = honkEntity.Definition as WeaponDefinition;
@@ -113,9 +112,15 @@ public class WeaponObject : ItemObject
             {
                 intervalCountdown = myDefinition.AOETriggerInterval;
 
+                HitboxEffectController hitboxEffect = honkEntity.weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+                if (hitboxEffect != null)
+                {
+                    hitboxEffect.TriggerEffect(myDefinition.attackDuration,new Vector3(radius,radius,radius), position);
+                }
+
                 var hitObject = Physics.OverlapSphere(position, radius);
                 if (hitObject == null) yield break;
-                Debug.Log("get aoe'd. " + duration);
                 foreach (Collider hit in hitObject)
                 {
                     if (hit.gameObject == gameObject)
@@ -128,7 +133,6 @@ public class WeaponObject : ItemObject
 
                     if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                     {
-                        Debug.Log("HIT THIS:" + honkObject.honkEntity);
                         honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
@@ -137,12 +141,9 @@ public class WeaponObject : ItemObject
                     }
                     else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                     {
-                        Debug.Log("HIT THIS:" + damageObject);
-
                         damageObject.ReceiveAttack(honkEntity.DamageData);
                     }
                 }
-               
             }
             intervalCountdown -= Time.deltaTime;
             duration -= Time.deltaTime;
@@ -156,27 +157,11 @@ public class WeaponObject : ItemObject
 
     public void PlayWeaponEffect(EWeaponType AttackType, float EffectDuration)
     {
-        switch (AttackType)
+        if (SwingEffect)
         {
-            case EWeaponType.Swing:
-                if (SwingEffect)
-                {
-
-
-                    SwingEffect.GetComponent<VisualEffect>().enabled = true;
-                }
-                break;
-            case EWeaponType.Jab:
-                if (JabEffect)
-                {
-
-
-                    JabEffect.GetComponent<VisualEffect>().enabled = true;
-                }
-                break;
-            default:
-                break;
+            SwingEffect.GetComponent<VisualEffect>().enabled = true;
         }
+
         if (WeaponEffectCoroutine != null)
         {
             StopCoroutine(WeaponEffectCoroutine);
@@ -187,7 +172,7 @@ public class WeaponObject : ItemObject
 
     IEnumerator UpdateWeaponEffect(EWeaponType AttackType, float effectDuration)
     {
-       while((effectDuration -= Time.deltaTime) > 0.0f)
+        while ((effectDuration -= Time.deltaTime) > 0.0f)
         {
             yield return null;
         }
@@ -196,25 +181,10 @@ public class WeaponObject : ItemObject
 
     public void StopWeaponEffect(EWeaponType AttackType)
     {
-        switch (AttackType)
+
+        if (SwingEffect)
         {
-            case EWeaponType.Swing:
-                if (SwingEffect)
-                {
-
-
-                    SwingEffect.GetComponent<VisualEffect>().enabled = false;
-                }
-                break;
-            case EWeaponType.Jab:
-                if (JabEffect)
-                {
-                    JabEffect.GetComponent<VisualEffect>().enabled = false;
-                }
-                break;
-
-            default:
-                break;
+            SwingEffect.GetComponent<VisualEffect>().enabled = false;
         }
     }
 }

@@ -21,13 +21,12 @@ public class HitboxEffectController : MonoBehaviour
     {
     }
 
-    public void TriggerEffect(WeaponDefinition parameters, Vector3 attackPoint)
+    public void TriggerEffect(float duration, Vector3 range, Vector3 attackPoint)
     {
         if (groundEffect == null) return;
-        float duration = parameters.attackDuration;
-        if (duration <= 0.0f) duration = .75f;
+        if (duration <= 0.0f) duration = .5f;
 
-        groundEffect.SetVector3("EffectScale",parameters.weaponRange);
+        groundEffect.SetVector3("EffectScale",range);
         groundEffect.SetFloat("Duration", duration);
         targetPos = attackPoint;
         targetRot = transform.rotation;

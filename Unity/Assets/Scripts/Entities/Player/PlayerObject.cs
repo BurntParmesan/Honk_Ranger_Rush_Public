@@ -490,6 +490,7 @@ public class PlayerObject : HonkObject
     private const int maxNumVFXConectorsPerLevel = 10;
     VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
     VFXConnector vfxConnector;
+    private Transform VFXTransform;
 
     public float Stamina { get { return honkEntity.entityStats.stamina; } }
 
@@ -595,6 +596,7 @@ public class PlayerObject : HonkObject
         playerUI?.OnPlayerSpawned();
         UpdateGroundInfo();
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
+        VFXTransform = transform.Find("OverheadVFXTransform");
 
     }
 
