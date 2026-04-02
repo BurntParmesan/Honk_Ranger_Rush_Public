@@ -173,6 +173,8 @@ public class CameraController : MonoBehaviour
     public void FixedUpdate()
     {
         Vector3 cameraOffset = new Vector3(0, 0, 0);
+        VisibleTreeUpdate();
+        TransparentTreeUpdate();
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -189,8 +191,6 @@ public class CameraController : MonoBehaviour
 
                 //cameraOffset += new Vector3(0, playerOffset, 0);
 
-                VisibleTreeUpdate();
-                TransparentTreeUpdate();
                 break;
 
             case ECameraControllerMode.FollowTarget:
