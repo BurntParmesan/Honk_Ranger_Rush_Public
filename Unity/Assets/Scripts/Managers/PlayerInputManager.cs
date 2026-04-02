@@ -200,11 +200,23 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
 
     public void OnUseHealthConsumable(InputAction.CallbackContext context)
     {
+        PlayerObject playerObject = GameManager.Instance.GetPlayer;
+
+        if (playerObject == null || !context.performed)
+            return;
+
         if (GameManager.Instance.inTutorial)
         {
             if (TutorialManager.Instance.tutorials[ETutorialType.Consumable].IsActive)
             {
-                TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
+                if (playerObject.honkEntity.playerInventory.slotHealth?.stackSize > 0)
+                {
+                    TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Consumable];
+                    tut.TimesRepeated++;
+
+                    if (tut.TimesRepeated == tut.TimesToRepeat)
+                        TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
+                }
             }
             else if (!TutorialManager.Instance.tutorials[ETutorialType.Consumable].TutorialCompleted)
             {
@@ -212,21 +224,36 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
             }
         }
 
-        PlayerObject playerObject = GameManager.Instance.GetPlayer;
-        if (playerObject != null)
-        {
-            playerObject.OnUseHealthConsumable(context);
-        }
-
+        playerObject.OnUseHealthConsumable(context);
     }
 
     public void OnUseStaminaConsumable(InputAction.CallbackContext context)
     {
         PlayerObject playerObject = GameManager.Instance.GetPlayer;
-        if (playerObject != null)
+
+        if (playerObject == null || !context.performed)
+            return;
+
+        if (GameManager.Instance.inTutorial)
         {
-            playerObject.OnUseStaminaConsumable(context);
+            if (TutorialManager.Instance.tutorials[ETutorialType.Consumable].IsActive)
+            {
+                if (playerObject.honkEntity.playerInventory.slotStamina?.stackSize > 0)
+                {
+                    TutorialScriptableObject tut = TutorialManager.Instance.tutorials[TutorialManager.ETutorialType.Consumable];
+                    tut.TimesRepeated++;
+
+                    if (tut.TimesRepeated == tut.TimesToRepeat)
+                        TutorialManager.Instance.CompleteTutorial(ETutorialType.Consumable);
+                }
+            }
+            else if (!TutorialManager.Instance.tutorials[ETutorialType.Consumable].TutorialCompleted)
+            {
+                return;
+            }
         }
+
+        playerObject.OnUseStaminaConsumable(context);
     }
     public void OnSwapSlot(InputAction.CallbackContext context)
     {
@@ -248,7 +275,7 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        if(Instance != null && Instance != this)
+        if (Instance != null && Instance != this)
         {
             GameObject.Destroy(this);
         }
@@ -297,5 +324,5 @@ public class PlayerInputManager : MonoBehaviour, HONKInputActions.IPlayerControl
     {
     }
 
-  
+
 }
