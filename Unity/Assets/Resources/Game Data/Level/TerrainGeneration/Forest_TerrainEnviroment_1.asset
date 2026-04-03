@@ -18,22 +18,27 @@ MonoBehaviour:
     probabilityWeight: 50
     minScale: 2
     maxScale: 5
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 364535393891489775, guid: 11d909b69b5140f42a710268ca917690, type: 3}
     probabilityWeight: 20
     minScale: 2
     maxScale: 5
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 4915131310154323492, guid: cae92befa95415e4a9c7e2637b07a08c, type: 3}
     probabilityWeight: 15
     minScale: 2
     maxScale: 5
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
     probabilityWeight: 15
     minScale: 2
     maxScale: 5
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 5670098519689542371, guid: bfc44f268cf79334ea3d307e8e68578b, type: 3}
     probabilityWeight: 15
     minScale: 2
     maxScale: 5
+    AvoidBoundaryBushArea: 0
   decorativePropsDensity: 100
   decorativePropsData:
   - propPrefab: {fileID: 1642805707749102829, guid: 18b0e35727f2d8c489681fd3c82bdb96, type: 3}
@@ -107,33 +112,27 @@ MonoBehaviour:
     minScale: 1
     maxScale: 2
     radius: 0.9525746
-  - enviromentPrefab: {fileID: 8802097872570622002, guid: 0c4628210cbc13e4d83ab8ac72dea41e, type: 3}
-    probabilityWeight: 1
-    minScale: 1
-    maxScale: 1
-    radius: 17.317745
-  - enviromentPrefab: {fileID: 5977281827803893321, guid: dc14a42a3be9ee240a6cf7fa189693e0, type: 3}
-    probabilityWeight: 1
-    minScale: 1
-    maxScale: 1
-    radius: 6.198661
   boundaryShrubberyData:
   - enviromentPrefab: {fileID: 96976119780513279, guid: bf3d84f0f76a1894fbd095594fbe93db, type: 3}
     probabilityWeight: 80
     minScale: 2
     maxScale: 3
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 8796592059110694103, guid: c851c872e6fafec44ab7471145582324, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 920060667535673140, guid: ffeb08104f7b80949bcae38fb88190fa, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
+    AvoidBoundaryBushArea: 0
   - enviromentPrefab: {fileID: 8356672690264655690, guid: 858d094b0d9221d42aa4f9d97941fda2, type: 3}
     probabilityWeight: 43
     minScale: 2
     maxScale: 3
+    AvoidBoundaryBushArea: 0
   boundaryBuildingData: []
   hillSlopes:
     serializedVersion: 2
