@@ -30,7 +30,8 @@
 // + Made statBuffs public, with a private set, so the UI can access it
 // Ver 0.1.0: 30/03/2026: Filipe Botelho
 // + added debuffs
-
+// Ver  0.1.1: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using StatList;
 using System.Collections;
 using System.Collections.Generic;
@@ -48,11 +49,13 @@ public class HonkInstance : HonkEntity
         base.entityStats = myDefinition.defaultStats;
         base.entityStats.Owner = this;
         base.entityStats.activeAttacks = new List<DamageData>();
+        hitEffectPrefab = myDefinition.hitEffectPrefab;
     }
 
     // Inventory
     public Inventory inventory;
     public VisualEffect hitEffect { get; set; }
+    public GameObject hitEffectPrefab { get; set; }
     public virtual void InitInventory() { }
 
     // Buffs
