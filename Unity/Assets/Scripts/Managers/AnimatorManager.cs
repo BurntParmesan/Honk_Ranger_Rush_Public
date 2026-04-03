@@ -66,7 +66,8 @@ public class AnimatorManager : MonoBehaviour
     }
     public void Play(EAnimation animation, int layer, bool lockLayer = false, bool bypassLock = false, float crossfade = 0.2f, float speed = 1, float lockDuration = -1)
     {
-        if (Animator == null || (layer + 1) > Animator.layerCount)
+
+        if (Animator == null || (layer+1)>Animator.layerCount)
         {
             return;//TODO error
         }
@@ -78,7 +79,6 @@ public class AnimatorManager : MonoBehaviour
         {
             layerLocked[layer] = true;
         }
-
 
         if (animation == EAnimation.NONE)
         {

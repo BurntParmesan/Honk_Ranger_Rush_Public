@@ -117,7 +117,8 @@
 //
 // Ver 0.1.20: 11/03/2026: Felix Turgeon
 // + minor changes to how task list is initialized
-
+// Ver  0.1.21: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using SavingInterfaces;
 using StatList;
 using System;

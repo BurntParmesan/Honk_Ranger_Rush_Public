@@ -6,7 +6,9 @@ using UnityEngine.VFX;
 // File Created: 10/03/2026
 // Author: Samuel Hogan
 // Controls the activation and parameters of the hitbox visual component when attacking
-
+//
+// Ver  0.0.1: 03/04/2026: Felix Turgeon
+// +Large revamp to work with new ground effect
 public class HitboxEffectController : MonoBehaviour
 {
 

@@ -15,6 +15,8 @@
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 
+// Ver  0.07: 03/04/2026: Felix Turgeon
+// +Added weapon effect support
 using ItemsGeneric;
 using PrimordialInterfaces;
 using System;
@@ -102,6 +104,7 @@ public class WeaponObject : ItemObject
     IEnumerator AoeAttack(Vector3 position)
     {
         var myDefinition = honkEntity.Definition as WeaponDefinition;
+        var damageData = honkEntity.DamageData;
         float duration = myDefinition.AOEDuration;
         float radius = myDefinition.AOERadius;
 
@@ -126,14 +129,15 @@ public class WeaponObject : ItemObject
                     if (hit.gameObject == gameObject)
                         continue;
 
-                    //preventing enemies from damaging each other
+                    //preventing friendly fire
                     if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is EnemyObject) continue;
+                    if (hit.gameObject.GetComponent<HonkObject>() is PlayerObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is PlayerObject) continue;
 
                     if (hit.gameObject.GetComponent<HonkObject>() is WeaponObject) continue;
 
                     if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                     {
-                        honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        honkObject.honkEntity?.ReceiveAttack(damageData);
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
                             yield break;
@@ -141,7 +145,7 @@ public class WeaponObject : ItemObject
                     }
                     else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                     {
-                        damageObject.ReceiveAttack(honkEntity.DamageData);
+                        damageObject.ReceiveAttack(damageData);
                     }
                 }
             }

@@ -43,6 +43,11 @@ public class RecyclingBin : MonoBehaviour, IInteractable
         gameUIController.RecyclingBinContainer.Q<Button>("CompactBnt").RegisterCallback<ClickEvent>(evt => RecyleItem());
         gameUIController.RecyclingBinContainer.Q("CloseBtn").RegisterCallback<ClickEvent>(env => CloseUI());
         XPlabel = gameUIController.RecyclingBinContainer.Q<Label>("XPAmountText");
+
+        if (GameManager.Instance.inTutorial)
+        {
+            TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Recycling);
+        }
     }
     public void SetTitleAndBodyText(STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
     {

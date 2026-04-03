@@ -53,6 +53,9 @@
 //
 // Ver 1.0.5: 23/03/2026: Felix Turgeon
 // - Moved death event to custom behavior graph action
+
+// Ver  1.0.6: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;

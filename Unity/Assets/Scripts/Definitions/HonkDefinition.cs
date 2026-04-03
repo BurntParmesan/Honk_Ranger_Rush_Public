@@ -23,6 +23,9 @@
 // Ver  0.0.6: 22/01/2026: Felix Turgeon
 // +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
 // +Made class inherit from IdentifiableScriptableObject so that all definitions have an ID
+
+// Ver  0.0.7: 03/04/2026: Felix Turgeon
+// +Added hit effect prefab
 #nullable enable
 using Newtonsoft.Json;
 using StatList;

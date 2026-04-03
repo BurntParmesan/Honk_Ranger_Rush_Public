@@ -46,7 +46,7 @@ MonoBehaviour:
     powerful, but fast and has a wide range.
   isStackable: 0
   weaponType: 2
-  weaponRange: {x: 1, y: 1, z: 2}
+  weaponRange: {x: 1, y: 1, z: 1}
   weaponEquipTime: 1
   weaponCooldownTime: 0.5
   weaponChargeAmount: 0
@@ -76,7 +76,8 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  isArmed: 0
+  IgnoreHandPosition: 0
+  isArmed: 1
   chargePowerScalar: 1.75
   chargeCutoff: 0.3
   maxChargeTime: 2

@@ -12,8 +12,9 @@
 // +Added 
 
 using AudioEnums;
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
+using static TutorialManager;
 
 [CreateAssetMenu(fileName = "WeaponThrowableDefinition", menuName = "Game Data/Item Definitions/WeaponThrowable")]
 public class WeaponThrowableDefinition : WeaponDefinition
@@ -59,9 +60,14 @@ public class WeaponThrowableDefinition : WeaponDefinition
             {
                 weaponChargeAmount = (PlayerObject.playerObjectInstance.heldFireTime / maxChargeTime);
                 ChargeAttack(honkObject, myDefinition, myInstance);
-            }
-            else
-            {
+
+                if (GameManager.Instance.inTutorial)
+                {
+                    if (TutorialManager.Instance.tutorials[ETutorialType.RangedAttack].IsActive)
+                    {
+                        TutorialManager.Instance.CompleteTutorial(ETutorialType.RangedAttack);
+                    }
+                }
             }
 
             isArmed = false;

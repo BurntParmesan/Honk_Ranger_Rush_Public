@@ -46,6 +46,8 @@ using UnityEngine.VFX;
 // Ver. 0.08: 19/02/2026: Thomas Rozon
 // + Added null check for originWeapon.honkObject checking destroy condition
 
+// Ver  0.0.7: 03/04/2026: Felix Turgeon
+// +Added hit effect
 public class RangedProjectile : MonoBehaviour
 {
     //                  Projectile Configuration                //

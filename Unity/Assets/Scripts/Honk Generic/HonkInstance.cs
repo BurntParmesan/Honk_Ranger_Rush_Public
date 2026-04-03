@@ -28,13 +28,15 @@
 // + Added stat buff implementation (the add and remove function can be moved to sharedMisc, the jira task just said to put them here)
 // Ver 0.0.9: 04/12/2025: Felix Turgeon
 // + Made statBuffs public, with a private set, so the UI can access it
-
+// Ver 0.1.0: 30/03/2026: Filipe Botelho
+// + added debuffs
+// Ver  0.1.1: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using StatList;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
-using static UnityEngine.UI.GridLayoutGroup;
 
 public class HonkInstance : HonkEntity
 {
@@ -58,7 +60,7 @@ public class HonkInstance : HonkEntity
 
     // Buffs
     public List<StatBuffs> statBuffs { get; private set; } = new List<StatBuffs>();
-
+    public Dictionary<string,StatBuffs> statDebuffs { get; private set; } = new Dictionary<string, StatBuffs>();
     public virtual void AddBuff(StatBuffs buffs)
     {
         //Add to list of stat buffs
@@ -111,6 +113,17 @@ public class HonkInstance : HonkEntity
             }
         }
 
+    }
+    //used to add debuffs to the player, debuffID is used to not give the same debuff
+    public virtual void AddDebuff(string debuffID,StatBuffs buffs, float duration)
+    {
+        if (statDebuffs.ContainsKey(debuffID))
+        {
+            return;
+        }
+        statDebuffs.Add(debuffID, buffs);
+        AddBuff(buffs);
+        GameManager.Instance.StartCoroutine(DebuffDuration(debuffID, buffs, duration));
     }
     public virtual void RemoveBuff(StatBuffs buffs)
     {
@@ -166,6 +179,10 @@ public class HonkInstance : HonkEntity
         }
         statBuffs.Remove(buffs);
     }
-
-
+    private IEnumerator DebuffDuration(string debuffID, StatBuffs buff,float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        RemoveBuff(buff);
+        statDebuffs.Remove(debuffID);
+    }
 }

@@ -28,7 +28,8 @@
 
 // Ver 0.0.8 01/27/2026: Filipe Botelho
 // +switched from MonoBehaviour to AnimatorManager
-
+// Ver  0.0.9: 03/04/2026: Felix Turgeon
+// +Added stun effect position as variable instead of searching for transform every time
 #nullable enable
 using InstanceTools;
 using System;

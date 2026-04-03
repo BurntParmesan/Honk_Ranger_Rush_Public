@@ -59,7 +59,7 @@ public class WeaponCompactor : MonoBehaviour, IInteractable
 
         if (GameManager.Instance.inTutorial)
         {
-            TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.Recycling);
+            TutorialManager.Instance.CompleteTutorial(TutorialManager.ETutorialType.TrashCompactor);
         }
     }
     public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = new STitleAndBodyTextForUI())
