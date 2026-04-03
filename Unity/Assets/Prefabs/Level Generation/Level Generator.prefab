@@ -103,16 +103,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa99a370ddbefcb4b9df9102b77c7cc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DEBUG_LOAD_TEST_LEVEL: 0
-  TestStraightTile: {fileID: 6497801484112784606, guid: 0f1f2ed76e17c0f498e7946af0b7307d, type: 3}
-  TestCornerTile: {fileID: 7264823213604620115, guid: 53fdc9077c1482d409edb5b17a6152e0, type: 3}
-  TestTJunctionTile: {fileID: 654011613718907151, guid: fef9c752eebf599438289f5b172dc276, type: 3}
-  TestCrossTile: {fileID: 276868825442679444, guid: d28e3bcada3e05a4498c95264e2e1324, type: 3}
-  TestDeadEndTile: {fileID: 527815386466472354, guid: 148872bf9599e3b47b4be4853f817d23, type: 3}
-  TestEntranceTile: {fileID: 6327965108428241773, guid: fcc1e580f7dcc0943bb49518ae9df716, type: 3}
-  TestExitTile: {fileID: 886663370187643757, guid: dff50e360e414c04e87d42999c46d505, type: 3}
   RoomTilePrefab: {fileID: 3262132304608807526, guid: 3f29cd0f473c7ba41a9ec7449112d8fe, type: 3}
-  LevelExitPrefab: {fileID: 4732008816669739048, guid: 2587675fba711f848857803d19750f2a, type: 3}
+  ExitLevelBillboardList:
+  - biome: 0
+    ExitLevelBillboard: {fileID: 4732008816669739048, guid: 2587675fba711f848857803d19750f2a, type: 3}
+  - biome: 1
+    ExitLevelBillboard: {fileID: 1039658840704768094, guid: dfc470f38a9ff8e468f98c12fa41808d, type: 3}
+  - biome: 2
+    ExitLevelBillboard: {fileID: 5142776130271165234, guid: 15b0ceba629776248ac226d8aa0d4e8d, type: 3}
 --- !u!65 &-1405700790149371172
 BoxCollider:
   m_ObjectHideFlags: 0
