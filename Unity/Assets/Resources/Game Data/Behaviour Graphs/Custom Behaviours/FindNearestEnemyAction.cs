@@ -22,8 +22,8 @@ using Unity.Properties;
 // Ver. 0.1.4: 03/30/2026: Samuel Hogan
 // - Removed error for when enemyManger enemy count is 0 which was incorrectly saying "EnemyManager not found".
 //
-// 01/04/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.5: 01/04/2026: Samuel Hogan
+// + Now uses enemy length (z value) to determin their squared length
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "FindNearestEnemy", story: "Finds the position of the nearest enemy.", category: "Action", id: "baf7aafeaf8e73df28bdb7e4dc4473ed")]

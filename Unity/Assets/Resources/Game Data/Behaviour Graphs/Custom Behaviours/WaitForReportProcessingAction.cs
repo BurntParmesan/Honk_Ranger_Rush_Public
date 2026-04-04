@@ -4,8 +4,9 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-//
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// File Created: 02/04/2026
+// Author: Samuel Hogan
+// Checks if there are any reports waiting to be processed.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "WaitForReportProcessing", story: "Stops if there are any [Reports] .", category: "Action", id: "499092d27b41f7ea9a07e33aa3fdbe2b")]

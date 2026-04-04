@@ -12,8 +12,8 @@ using Action = Unity.Behavior.Action;
 // Ver. 0.1.2: 30/03/2026: Samuel Hogan
 // + Added safety checks.
 //
-// 01/04/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.3: 01/04/2026: Samuel Hogan
+// + Now takes into account the size of the enmemy
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetDistanceSquared", story: "Sets [Self] [DistanceToTargetSquared] to be the distance from self to [Target] squared.", category: "Action", id: "0823ee48c53d96cdccdb97076ab24e0b")]

@@ -14,7 +14,8 @@ using Unity.Properties;
 // + Subract 2PI from the difference if it is greater than 2PI
 // + tried to fix it, was unsuccesful
 //
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// Ver. 0.1.4: 02/04/2026 Samuel Hogan
+// + Readjusts if difference is greater than 180 degrees or less that -180 degrees.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfTargetWithinRangeAngle", story: "Checks if [Target] is within attacking range of [Self] , sets [TargetIsInRange] appropriately.", category: "Action", id: "8b7269128f1abb300c1ed03def75151b")]

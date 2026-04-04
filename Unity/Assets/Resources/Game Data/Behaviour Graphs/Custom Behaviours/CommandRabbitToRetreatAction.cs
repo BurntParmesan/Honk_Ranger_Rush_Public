@@ -11,8 +11,8 @@ using Action = Unity.Behavior.Action;
 // Ver. 0.1.1: 25/03/2026: Samuel Hogan
 // + Switched from ERabbitAttackState enum to EEnemyAggressionState enum
 //
-// 01/04/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 01/04/2026: Samuel Hogan
+// + Sets AwaitingReport to false if a rabbit is commanded to retreat.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CommandRabbitToRetreat", story: "Command rabbit at index [ActiveRabbitIndex] in [rabbitGroup] to retreat from [Target] .", category: "Action/Combat", id: "bb813199bd865befda7729d52b01c9f3")]

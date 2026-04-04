@@ -4,8 +4,9 @@ using Unity.Properties;
 using UnityEngine;
 using UnityEngine.XR;
 using Action = Unity.Behavior.Action;
-//
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// File Created: 02/04/2026
+// Author: Samuel Hogan
+// This script simulates an attack and will continue if an enemy would be hit by the currently held weapon.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckSimulatedAttack", story: "Simulates an attack and continues if the attack would hit an enemy.", category: "Action/Conditional", id: "6f7141b601687ee440e6a331e4ec018f")]

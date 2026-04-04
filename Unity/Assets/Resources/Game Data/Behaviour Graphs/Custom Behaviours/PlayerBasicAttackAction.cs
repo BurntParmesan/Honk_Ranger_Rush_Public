@@ -16,7 +16,8 @@ using Action = Unity.Behavior.Action;
 // + Added safety checks
 // + Gets player to face the position of the target when using attack.
 //
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// Ver. 0.1.3: 02/04/2026: Samuel Hogan
+// + Attacks correctly if there is no target in case auto aim is off and auto attack is on
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "PlayerBasicAttack", story: "[Self] will use their primary weapon.", category: "Action", id: "7c4ea9cbff27dba13dcf1b721d623716")]

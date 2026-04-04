@@ -3,8 +3,9 @@ using Unity.Behavior;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
-//
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// File Created: 02/04/2026
+// Author: Samuel Hogan
+// This script will set Hand and WeaponDefinition on the behaviour graph.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "SetHandAndWeaponDefinition", story: "Sets [Hand] and [WeaponDefinition] .", category: "Action", id: "dd297d6adc2a46e13f970e6a8d57f6de")]

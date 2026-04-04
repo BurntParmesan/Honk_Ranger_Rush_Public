@@ -4,8 +4,9 @@ using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
-//
-// 02/04/2026 HOGANADDAHEADERCOMMENT
+// File Created: 02/04/2026
+// Author: Samuel Hogan
+// Edge case catcher: if no rabbits are attacking and a report is being awaited, will set awaiting report to false so a rabbit can be ordered to attack.
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "CheckIfRabbitAttacking", story: "Sets [AwaitingReport] based on if the one remaining rabbit is attacking.", category: "Action/Combat", id: "c344e6daa6e754bfe89f45faa6aa044c")]
