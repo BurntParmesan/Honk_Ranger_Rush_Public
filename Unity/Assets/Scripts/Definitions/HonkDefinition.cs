@@ -23,10 +23,14 @@
 // Ver  0.0.6: 22/01/2026: Felix Turgeon
 // +replaced JSON converter attribute with IdentifiableScriptableObjectJsonConverter
 // +Made class inherit from IdentifiableScriptableObject so that all definitions have an ID
+
+// Ver  0.0.7: 03/04/2026: Felix Turgeon
+// +Added hit effect prefab
 #nullable enable
 using Newtonsoft.Json;
 using StatList;
 using UnityEngine;
+using UnityEngine.VFX;
 [CreateAssetMenu(fileName = "Honk Definition", menuName = "Game Data/Entity Definitions/Generic")]
 [JsonConverter(typeof(IdentifiableScriptableObjectJsonConverter))]
 public class HonkDefinition : IdentifiableScriptableObject
@@ -36,5 +40,6 @@ public class HonkDefinition : IdentifiableScriptableObject
     public GameObject? prefab;
     public EntityStats defaultStats;
     public AnimatorOverrideController AnimatorOverride;         // Animation
+    public GameObject hitEffectPrefab;
 
 }
