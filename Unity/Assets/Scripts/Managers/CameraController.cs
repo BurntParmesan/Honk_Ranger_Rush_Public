@@ -48,6 +48,9 @@ using UnityEngine.SceneManagement;
 //
 // Ver 0.1.2: 06/02/2026: Felix Turgeon
 // + Updated check for tracking player
+//
+// Ver 0.1.3: 04/04/2026: Thomas Rozon
+// + Added checks for the dithering shader with Dan
 
 public class CameraController : MonoBehaviour
 {
@@ -440,6 +443,9 @@ public class CameraController : MonoBehaviour
             //Get the leaves and the trees
             foreach (Material material in mat)
             {
+                if (material.shader.name != "Shader Graphs/DitheredShader")
+                    continue;
+
                 Color colour = material.GetColor("_Base_Colour");
                 //Color temp = material.color;
                 float a = Mathf.Lerp(colour.a, 0.1f, 0.1f);
@@ -471,7 +477,10 @@ public class CameraController : MonoBehaviour
 
             foreach (Material material in mat)
             {
-                Color colour = material.GetColor("_Base_Colour");
+                if (material.shader.name != "Shader Graphs/DitheredShader")
+                    continue;
+
+                    Color colour = material.GetColor("_Base_Colour");
                 //Color temp = material.color;
                 float a = Mathf.Lerp(colour.a, 1.0f, 0.1f);
 

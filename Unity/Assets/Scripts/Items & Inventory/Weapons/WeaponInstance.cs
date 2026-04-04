@@ -134,13 +134,20 @@ using UnityEngine;
 // Ver. 0.1.4: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
 //
-// Ver. 0.1.2: 21/03/2026: Felix Turgeon
+// Ver. 0.1.5: 21/03/2026: Felix Turgeon
 // + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
 //
-// Ver. 0.1.3: 02/04/2026: Filipe Botelho
+// Ver. 0.1.6: 29/03/2026: Thomas Rozon
+// + Added firingAngleOffest to OnFireProjectile
+//
+// Ver. 0.1.7: 30/03/2026: Thomas Rozon
+// + Fixed how the firingAngleOffset works
+// + Added a call to the animator in DontUseThis
+//
+// Ver. 0.1.8: 02/04/2026: Filipe Botelho
 // + added a check for enemyobject in charging to ignore holdfire, used for raccoon gun
 //
-// Ver. 0.1.4: 03/04/2026: Felix Turgeon
+// Ver. 0.1.9: 03/04/2026: Felix Turgeon
 // + Added swing effects to weapons
 
 //An enum to track the state of the weapon
@@ -634,15 +641,18 @@ public class WeaponInstance : ItemInstance
         return weaponState;
     }
 
-    public void DontUseThis()
+    public void DontUseThis(float firingAngleOffset = 0)
     {
-        OnFireProjectile();
+        OnFireProjectile(firingAngleOffset);
+
+        weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
+        weaponHolder.honkObject.Play(EAnimation.Attacking, UPPER_BODY_LAYER, true, true, 0.2f, 1, 1);        
     }
     
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
      * -Get the position of the weapon holder           */
-    void OnFireProjectile()
+    void OnFireProjectile(float firingAngleOffset = 0)
     {
         if (myDefinition.OverrideWeaponBehavior())
         {
@@ -657,8 +667,10 @@ public class WeaponInstance : ItemInstance
             ).GetComponent<RangedProjectile>();
 
             Vector3 projectileDirection = honkObject.transform.forward;
+            float angle = Mathf.Atan2(projectileDirection.x, projectileDirection.z) + firingAngleOffset * Mathf.Deg2Rad;
+            Vector3 velocity = new Vector3(Mathf.Sin(angle), myDefinition.projectileFiringAngle, Mathf.Cos(angle));
 
-            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+            firedProjectile.Init(this, velocity * myDefinition.projectileSpeed);
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
