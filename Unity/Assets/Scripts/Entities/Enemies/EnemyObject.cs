@@ -82,6 +82,7 @@ public class EnemyObject : HonkObject
     public GameObject damageNumber;
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
     Animator myAnimator;
     private Transform VFXTransform;
     HonkEventManager honkEventManager;
@@ -229,6 +230,8 @@ public class EnemyObject : HonkObject
 
         base.Update();
         CheckMovementAnimations(UPPER_BODY_LAYER);
+        if(honkEntity.myDefinition.entityName== "Raccoon")//TODO not the best way to do this check but it works for now
+            CheckMovementAnimations(LOWER_BODY_LAYER);
         //CheckForFlash();
     }
     public override void LateUpdate()

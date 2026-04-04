@@ -30,7 +30,7 @@ public class EliteCombatTrigger : MonoBehaviour
         parent = newParent;
         Trigger.transform.position = pos;
         Trigger.transform.position += new Vector3(0, size.y/2, 0);
-        Trigger.size = new Vector3(size.x, size.y, 1);
+        Trigger.size = new Vector3(size.x, size.y, 2);
         Trigger.isTrigger = true;
         this.isExit = isExit;
 

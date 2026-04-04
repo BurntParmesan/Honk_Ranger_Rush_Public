@@ -1,23 +1,10 @@
 using AudioEnums;
 using ItemsGeneric;
-using System;
-using UnityEngine;
 using Newtonsoft.Json;
-using PrimordialInterfaces;
-using Newtonsoft.Json;
-using PrimordialInterfaces;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using Unity.Behavior;
-using Unity.AppUI.UI;
-using Unity.VisualScripting;
-using UnityEngine;
-using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.Rendering;
-using UnityEngine.UIElements;
 using NUnit.Framework;
+using PrimordialInterfaces;
+using System;
+using UnityEngine;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -147,8 +134,21 @@ using NUnit.Framework;
 // Ver. 0.1.4: 10/03/2026: Samuel Hogan
 // + Added call to display visual effect of hitbox in OnDirectAttack()
 //
-// Ver. 0.1.2: 21/03/2026: Felix Turgeon
+// Ver. 0.1.5: 21/03/2026: Felix Turgeon
 // + Added some checks to skip cooldown phases if cooldown is set to zero as a temp workaround for enemy related bugs
+//
+// Ver. 0.1.6: 29/03/2026: Thomas Rozon
+// + Added firingAngleOffest to OnFireProjectile
+//
+// Ver. 0.1.7: 30/03/2026: Thomas Rozon
+// + Fixed how the firingAngleOffset works
+// + Added a call to the animator in DontUseThis
+//
+// Ver. 0.1.8: 02/04/2026: Filipe Botelho
+// + added a check for enemyobject in charging to ignore holdfire, used for raccoon gun
+//
+// Ver. 0.1.9: 03/04/2026: Felix Turgeon
+// + Added swing effects to weapons
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -313,7 +313,7 @@ public class WeaponInstance : ItemInstance
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
 
-                if (usesWeaponDefinitionOverrides)
+                if (usesWeaponDefinitionOverrides && !weaponHolder.honkObject.TryGetComponent<EnemyObject>(out EnemyObject enemyObject))
                 {
                     if (PlayerObject.playerObjectInstance.HoldingFire)
                     {
@@ -408,6 +408,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Resting:
+                //(honkObject as WeaponObject).StopWeaponEffect(myDefinition.weaponType);
                 break;
 
             case EWeaponState.Charging:
@@ -420,6 +421,9 @@ public class WeaponInstance : ItemInstance
             case EWeaponState.Attacking:
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
+
+                (honkObject as WeaponObject).PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
+                myHand?.PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
 
@@ -441,6 +445,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Cooling:
+
                 break;
         }
 
@@ -544,20 +549,28 @@ public class WeaponInstance : ItemInstance
 
         Collider[] hitObject = null;
 
-        Vector3 attackPoint;
 
+
+        Vector3 attackPoint;
         //Calculate the origin of the attack hitbox
-        if (!myHand)
+
+        if (myDefinition.IgnoreHandPosition)
+        {
+            attackPoint = weaponHolder.honkObject.transform.position + weaponHolder.honkObject.transform.forward;
+        }
+        else if (!myHand)
         {
             attackPoint = weaponHolder.honkObject.transform.position +
                 (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
-
         else
         {
             attackPoint = myHand.transform.position +
                 (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
+
+        attackPoint.y = weaponHolder.honkObject.transform.position.y;
+
 
         //Check for the attack
         hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
@@ -573,7 +586,7 @@ public class WeaponInstance : ItemInstance
 
         if(hitboxEffect != null)
         {
-            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
+            hitboxEffect.TriggerEffect(myDefinition.attackDuration, myDefinition.weaponRange, attackPoint);
         }
 
         if (hitObject == null)
@@ -628,15 +641,18 @@ public class WeaponInstance : ItemInstance
         return weaponState;
     }
 
-    public void DontUseThis()
+    public void DontUseThis(float firingAngleOffset = 0)
     {
-        OnFireProjectile();
+        OnFireProjectile(firingAngleOffset);
+
+        weaponHolder.honkObject.OverrideAnimatorController(myDefinition.AnimatorOverride);
+        weaponHolder.honkObject.Play(EAnimation.Attacking, UPPER_BODY_LAYER, true, true, 0.2f, 1, 1);        
     }
     
     /* Instantiates a projectile
      * -Get the forward vector of the weapon holder
      * -Get the position of the weapon holder           */
-    void OnFireProjectile()
+    void OnFireProjectile(float firingAngleOffset = 0)
     {
         if (myDefinition.OverrideWeaponBehavior())
         {
@@ -651,8 +667,10 @@ public class WeaponInstance : ItemInstance
             ).GetComponent<RangedProjectile>();
 
             Vector3 projectileDirection = honkObject.transform.forward;
+            float angle = Mathf.Atan2(projectileDirection.x, projectileDirection.z) + firingAngleOffset * Mathf.Deg2Rad;
+            Vector3 velocity = new Vector3(Mathf.Sin(angle), myDefinition.projectileFiringAngle, Mathf.Cos(angle));
 
-            firedProjectile.Init(this, (projectileDirection + new Vector3(0, myDefinition.projectileFiringAngle, 0)) * myDefinition.projectileSpeed);
+            firedProjectile.Init(this, velocity * myDefinition.projectileSpeed);
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
