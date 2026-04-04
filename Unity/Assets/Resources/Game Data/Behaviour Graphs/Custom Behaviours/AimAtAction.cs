@@ -9,8 +9,8 @@ using Unity.Properties;
 // This script will set Self to aim at Target
 // 
 //
-// 01/04/2026
-// HOGANADDAHEADERCOMMENT
+// Ver. 0.1.2: 01/04/2026: Samuel Hogan
+// Correctly aims at the direction of the target relative to self instead of the position of the target
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "AimAt", story: "[Self] will aim at [Target]", category: "Action", id: "db38b3440379eee9d85f97a2e3fb98eb")]

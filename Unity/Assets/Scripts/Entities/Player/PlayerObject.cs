@@ -852,10 +852,8 @@ public class PlayerObject : HonkObject
         }
 
 
-        if (context.performed)
+        if (context.performed ||isAutoAttack)
         {
-
-
             //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
             if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
                 return;
@@ -913,7 +911,15 @@ public class PlayerObject : HonkObject
                     EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
                     string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
                     if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
-                    InstantRotateToFacePosition(GetMousePointPosition());
+
+                    if (isAutoAttack == false && autoAimIsOn == false)
+                    {
+                        InstantRotateToFacePosition(GetMousePointPosition());
+                    }
+                    else if (isAutoAttack && autoAimIsOn)
+                    {
+                        InstantRotateToFacePosition(directionToFace.Value);
+                    }
 
                     (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                     //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
