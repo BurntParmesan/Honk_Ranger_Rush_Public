@@ -48,6 +48,9 @@ using UnityEngine.SceneManagement;
 //
 // Ver 0.1.2: 06/02/2026: Felix Turgeon
 // + Updated check for tracking player
+//
+// Ver 0.1.3: 04/04/2026: Thomas Rozon
+// + Added checks for the dithering shader with Dan
 
 public class CameraController : MonoBehaviour
 {
