@@ -379,6 +379,7 @@ GameObject:
   - component: {fileID: 8051133014528157594}
   - component: {fileID: 5841488335244933465}
   - component: {fileID: 2399646936850268031}
+  - component: {fileID: 4788369441843731334}
   m_Layer: 12
   m_Name: prefab_entities_player
   m_TagString: Player
@@ -426,6 +427,7 @@ MonoBehaviour:
   holdFireReleased: 0
   holdFireTime: 0
   heldFireTime: 0
+  autoAimIsOn: 0
   CapsuleCollider: {fileID: 0}
   movementVariables:
     GroundMoveAccel: 10
@@ -788,6 +790,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   groundEffect: {fileID: 6289129859262499024}
+--- !u!114 &4788369441843731334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5210014877443932760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Graph: {fileID: 5976185795082004273, guid: db23d0753132acf48bf7a8b4825e1143, type: 2}
+  m_BlackboardVariableOverridesList:
+  - rid: 3592348176417554622
+  - rid: 3017375574213787974
+  m_IsInitialised: 0
+  m_IsStarted: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3017375574213787974
+      type: {class: 'BlackboardVariable`1[[Hand, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 11057271248360101371
+          m_Value1: 9260150908685728403
+        Name: hand
+        m_Value: {fileID: 7814206827586562822}
+    - rid: 3592348176417554622
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 5210014877443932760}
 --- !u!1 &5379033364819610184
 GameObject:
   m_ObjectHideFlags: 0

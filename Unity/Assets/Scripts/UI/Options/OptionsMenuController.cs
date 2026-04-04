@@ -58,6 +58,9 @@ using static HonkSettings.RuntimeGameSettings;
 
 // Ver 0.15: 30/03/2026: Patrick McLaren
 // + Added labels to the sliders
+//
+// Ver. 0.1.2: 30/03/2026: Samuel Hogan
+// + Changed AutoAim to be set to the value of itself instead of AutoAttack (this was a holdover from before).
 public class OptionsMenuController : MonoBehaviour
 {
     private UIDocument OptionsUI;
@@ -211,7 +214,7 @@ public class OptionsMenuController : MonoBehaviour
                 mySettings.AutoAttack = evt.newValue;
             });
 
-            var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAttackToggle") as Toggle;
+            var AutoAimToggle = container.Q("AccessibilitySettingsList").Q("AutoAimToggle") as Toggle;
             AutoAimToggle.RegisterCallback<ChangeEvent<bool>>((evt) =>
             {
                 mySettings.AutoAim = evt.newValue;
