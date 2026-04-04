@@ -15,12 +15,17 @@
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 
+// Ver  0.07: 03/04/2026: Felix Turgeon
+// +Added weapon effect support
 using AudioEnums;
+using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class WeaponObject : ItemObject
 {
@@ -37,10 +42,13 @@ public class WeaponObject : ItemObject
     Vector3 debugPOS;
     float debugRadius = 0.0f;
 
+    [Header("Weapon Effect Configuration")]
+    public GameObject SwingEffect;
+    Coroutine WeaponEffectCoroutine;
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
-        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true)? (WeaponInstance)base.honkEntity:null;
+        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true) ? (WeaponInstance)base.honkEntity : null;
         set => base.honkEntity = value;
     }
 
@@ -58,7 +66,7 @@ public class WeaponObject : ItemObject
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        
+
     }
 
     public override void Update()
@@ -93,7 +101,7 @@ public class WeaponObject : ItemObject
         debugPOS = position;
         StartCoroutine(AoeAttack(position));
     }
-    
+
     IEnumerator AoeAttack(Vector3 position)
     {
         bool hasHit = false;
@@ -108,6 +116,13 @@ public class WeaponObject : ItemObject
             if (intervalCountdown <= 0.0f)
             {
                 intervalCountdown = myDefinition.AOETriggerInterval;
+
+                HitboxEffectController hitboxEffect = honkEntity.weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+                if (hitboxEffect != null)
+                {
+                    hitboxEffect.TriggerEffect(myDefinition.attackDuration,new Vector3(radius,radius,radius), position);
+                }
 
                 var hitObject = Physics.OverlapSphere(position, radius);
                 if (hitObject == null) yield break;
@@ -138,7 +153,6 @@ public class WeaponObject : ItemObject
                         hasHit = true;
                     }
                 }
-               
             }
             intervalCountdown -= Time.deltaTime;
             duration -= Time.deltaTime;
@@ -148,6 +162,39 @@ public class WeaponObject : ItemObject
         }
 
         yield return null;
+    }
+
+    public void PlayWeaponEffect(EWeaponType AttackType, float EffectDuration)
+    {
+        if (SwingEffect)
+        {
+            SwingEffect.GetComponent<VisualEffect>().enabled = true;
+        }
+
+        if (WeaponEffectCoroutine != null)
+        {
+            StopCoroutine(WeaponEffectCoroutine);
+        }
+        WeaponEffectCoroutine = StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.75f)));
+
+    }
+
+    IEnumerator UpdateWeaponEffect(EWeaponType AttackType, float effectDuration)
+    {
+        while ((effectDuration -= Time.deltaTime) > 0.0f)
+        {
+            yield return null;
+        }
+        StopWeaponEffect(AttackType);
+    }
+
+    public void StopWeaponEffect(EWeaponType AttackType)
+    {
+
+        if (SwingEffect)
+        {
+            SwingEffect.GetComponent<VisualEffect>().enabled = false;
+        }
     }
 }
 

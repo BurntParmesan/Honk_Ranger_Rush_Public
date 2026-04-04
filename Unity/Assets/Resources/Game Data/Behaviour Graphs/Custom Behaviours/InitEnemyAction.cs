@@ -64,7 +64,7 @@ public partial class InitEnemyAction : Action
                     EnemyObj.Value.honkEntity.inventory.Contents[j].StoreItem(SharedTools.CreateWeaponInstance(hand.attack));
                     EnemyObj.Value.honkEntity.inventory.Contents[j].EquipItem(hand, true);
                     (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).myHand = hand;
-                    (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).DamageData.attackOrigin = (EnemyObj.Value.honkEntity.inventory.Contents[0].StoredItem() as WeaponInstance);
+                    (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance).DamageData.attackOrigin = (EnemyObj.Value.honkEntity.inventory.Contents[j].StoredItem() as WeaponInstance);
                 }
             }
         }

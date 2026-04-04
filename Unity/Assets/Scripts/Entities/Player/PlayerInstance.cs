@@ -117,12 +117,15 @@
 //
 // Ver 0.1.20: 11/03/2026: Felix Turgeon
 // + minor changes to how task list is initialized
-
-using UnityEngine;
-using System;
+// Ver  0.1.21: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using SavingInterfaces;
-using System.Resources;
 using StatList;
+using System;
+using System.Resources;
+using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
+using static UnityEngine.UI.GridLayoutGroup;
 using AudioEnums;
 
 [System.Serializable]
@@ -215,14 +218,17 @@ public class PlayerInstance : HonkInstance, ISavable
     {
         base.ReceiveAttack(newAttack);
 
-        if (hitEffect != null && GetHealth() > 0)
+        if (hitEffectPrefab != null && GetHealth() > 0)
         {
             if (!playerClass.ShieldActive)
-                hitEffect.SendEvent("OnPlay");
-        }
-        else
-            Debug.Log("Player hit Effect was null");
+            {
+                Collider c = honkObject.gameObject.GetComponent<Collider>();
+                Vector3 attackOriginPos = newAttack.attackOrigin.myHand.gameObject.transform.position;
+                Vector3 EffectPos = c.ClosestPoint(attackOriginPos);
+                GameObject.Instantiate(hitEffectPrefab, EffectPos, Quaternion.identity);
+            }
 
+        }
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Damage));
     }
     private void ApplyDifficultyModifiers()

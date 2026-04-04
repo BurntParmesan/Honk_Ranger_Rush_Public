@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   prefab: {fileID: 6633838469018486151, guid: 45f92ccaf71f5a14198ce42797705b7b, type: 3}
   defaultStats:
-    _attackDamage: 100
+    _attackDamage: 400
     _attackExtraDamage: 0
     _attackSpeed: 100
     _attackCriticalHitChance: 30
@@ -41,6 +41,7 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   AnimatorOverride: {fileID: 22100000, guid: 0a263687f67fdaf47b163f216a091190, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 2ded01b71c3e66c47abfe5272129f93b, type: 3}
   attacks:
   - {fileID: 11400000, guid: e165f731040b6004bbc2f322cdec4db5, type: 2}
   - {fileID: 11400000, guid: 7a9a4683b1a0e41408e25985ac0aa3f6, type: 2}
