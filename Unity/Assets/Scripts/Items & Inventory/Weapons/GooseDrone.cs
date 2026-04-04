@@ -20,7 +20,6 @@ using UnityEngine;
 
 public class GooseDrone : MonoBehaviour
 {
-    DamageData damage;
     InventorySlot inventorySlot;
     [SerializeField]
     GameObject hand;
@@ -39,13 +38,11 @@ public class GooseDrone : MonoBehaviour
         Hand wHand = hand.GetComponent<Hand>();
         WeaponDefinition wDef = wHand.attack;
         WeaponInstance wInstance = SharedTools.CreateWeaponInstance(wDef);
+        wInstance.RegenerateDamageData();
         inventorySlot.StoreItem(wInstance);
         inventorySlot.EquipItem(hand.GetComponent<Hand>());
         (inventorySlot.StoredItem() as WeaponInstance).myHand = hand.GetComponent<Hand>();
         (inventorySlot.StoredItem() as WeaponInstance).DamageData.attackOrigin = (inventorySlot.StoredItem() as WeaponInstance);
-
-        damage = (inventorySlot.StoredItem() as WeaponInstance).DamageData;
-
         startingPosition = transform.position;
     }
 
@@ -97,9 +94,9 @@ public class GooseDrone : MonoBehaviour
         {
             if (hitEntity as PlayerObject || other.collider.CompareTag("Player"))
             {
-                hitEntity.honkEntity.ReceiveAttack(damage);
+                hitEntity.honkEntity.ReceiveAttack((inventorySlot.StoredItem() as WeaponInstance).DamageData);
                 GetComponentInChildren<SkinnedMeshRenderer>().enabled = false;
-                StartCoroutine(ToDie(0.1f));
+                StartCoroutine(ToDie(1.0f));
             }
         }
     }

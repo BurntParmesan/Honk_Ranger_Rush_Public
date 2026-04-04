@@ -5,11 +5,16 @@
 // Ver 0.01: 18/03/2026: Thomas Rozon
 // + Creation of script
 //
-// Ver 0.01: 19/03/2026: Thomas Rozon
+// Ver 0.02: 19/03/2026: Thomas Rozon
 // + Initialized weapon and created logic for explosion
+//
+// Ver 0.03: 03/04/2026: Thomas Rozon
+// + Added hand logic and fixed weapon holder stuff
 
+using InstanceTools;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class GooseMine : MonoBehaviour
@@ -17,10 +22,13 @@ public class GooseMine : MonoBehaviour
     [SerializeField] List<Material> mats;
     [SerializeField] float duration;
     [SerializeField] float blastRadius;
+    [SerializeField] Hand hand;
+    InventorySlot inventorySlot;
     float timer = 0.0f;
     bool isPrimed = false;
     MeshRenderer meshRenderer;
-    public EnemyInstance holder;
+    public EnemyObject holder;
+    List<Material> currentMats;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -31,9 +39,16 @@ public class GooseMine : MonoBehaviour
         }
 
         meshRenderer = GetComponent<MeshRenderer>();
-        meshRenderer.material = mats[0];
+        currentMats = meshRenderer.materials.ToList();
+        meshRenderer.materials[1] = mats[0];
 
-        GetComponent<WeaponObject>().honkEntity.weaponHolder = holder;
+        WeaponObject wo = GetComponent<WeaponObject>();
+        
+        wo.honkEntity.weaponHolder = holder.honkEntity;        
+        wo.honkEntity.RegenerateDamageData();
+
+        hand.honkEntity = holder.honkEntity;
+        wo.honkEntity.myHand = hand;
     }
 
     // Update is called once per frame
@@ -47,7 +62,9 @@ public class GooseMine : MonoBehaviour
             {
                 if (hitCollider.CompareTag("Player"))
                 {
-                    meshRenderer.material = mats[2];
+                    currentMats[1] = mats[2];                    
+                    meshRenderer.SetMaterials(currentMats);
+
                     isPrimed = false;
                     StartCoroutine(Explode(1.0f));
                     break;
@@ -56,7 +73,8 @@ public class GooseMine : MonoBehaviour
 
             if (timer > duration)
             {
-                meshRenderer.material = mats[2];
+                currentMats[1] = mats[2];
+                meshRenderer.SetMaterials(currentMats);
                 isPrimed = false;
                 StartCoroutine(Explode(1.0f));
             }
@@ -65,7 +83,8 @@ public class GooseMine : MonoBehaviour
         else if ( timer > 1.0f && timer < 1.5f)
         {
             isPrimed = true;
-            meshRenderer.material = mats[1];
+            currentMats[1] = mats[1];
+            meshRenderer.SetMaterials(currentMats);
         }
 
 

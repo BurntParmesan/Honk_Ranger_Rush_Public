@@ -1,52 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &554711027577923758
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2687221724006540651}
-  - component: {fileID: 8983036797012319924}
-  m_Layer: 0
-  m_Name: hand
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2687221724006540651
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 554711027577923758}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.000000021855694, y: 0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.277, y: 0.372, z: 0.0869}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2238389221587854407}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8983036797012319924
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 554711027577923758}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  attack: {fileID: 11400000, guid: 3ca8fa9c40f80d14d8e258c6f9f5efb9, type: 2}
-  SwingEffect: {fileID: 0}
-  InitialHandOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &781697321461782501
 GameObject:
   m_ObjectHideFlags: 0
@@ -187,7 +140,6 @@ Transform:
   - {fileID: 8348693411637314868}
   - {fileID: 731171265840284179}
   - {fileID: 4430206899252346517}
-  - {fileID: 2687221724006540651}
   - {fileID: 6899066202912285686}
   - {fileID: 6994800307973061456}
   m_Father: {fileID: 0}
@@ -277,7 +229,7 @@ MonoBehaviour:
           m_Value1: 8228519350390061178
         Name: Hands
         m_Value:
-        - {fileID: 554711027577923758}
+        - {fileID: 8170527098840033207}
 --- !u!54 &4474145634264963578
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -394,8 +346,8 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7578647362812866403}
-  m_Enabled: 0
-  m_Avatar: {fileID: 0}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
   m_Controller: {fileID: 9100000, guid: 3cd030bc21f3e0c4394928dc50eef6cc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
@@ -486,7 +438,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7499a95052798254ea6569257880f855, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  groundEffect: {fileID: 8091721104636975328}
+  groundEffect: {fileID: 3507850636538531184, guid: 5c97021b103c4c147b661271da49db74, type: 3}
+--- !u!1 &8170527098840033207
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1737602376917738776}
+  - component: {fileID: 4060021389331968722}
+  m_Layer: 13
+  m_Name: hand
+  m_TagString: Enemy
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1737602376917738776
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170527098840033207}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.43320835, y: 0.4721438, z: -0.6832961, w: 0.35002473}
+  m_LocalPosition: {x: -0.08, y: -0.25, z: 0.12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3098669392273980277}
+  m_LocalEulerAnglesHint: {x: 108.469, y: 124.366, z: 12.63}
+--- !u!114 &4060021389331968722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170527098840033207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: 3ca8fa9c40f80d14d8e258c6f9f5efb9, type: 2}
+  SwingEffect: {fileID: 0}
+  InitialHandOffset: {x: 0, y: 0, z: 0}
 --- !u!1001 &166909439808057310
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -758,11 +757,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5c97021b103c4c147b661271da49db74, type: 3}
---- !u!2083052967 &8091721104636975328 stripped
-VisualEffect:
-  m_CorrespondingSourceObject: {fileID: 3507850636538531184, guid: 5c97021b103c4c147b661271da49db74, type: 3}
-  m_PrefabInstance: {fileID: 4676410868545279376}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8348693411637314868 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3691111679722229924, guid: 5c97021b103c4c147b661271da49db74, type: 3}
@@ -1190,6 +1184,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5656113875531405654, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 421722345742682165}
+    - targetCorrespondingSourceObject: {fileID: 5591381431091079118, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 1737602376917738776}
     - targetCorrespondingSourceObject: {fileID: -63251740050769461, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3869343742002171672}
@@ -1203,6 +1200,11 @@ Transform:
 --- !u!4 &2947237854483219949 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5656113875531405654, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
+  m_PrefabInstance: {fileID: 7392725500197313723}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3098669392273980277 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5591381431091079118, guid: 7c53ce0dec2b9364ca3df853f4948c5a, type: 3}
   m_PrefabInstance: {fileID: 7392725500197313723}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &6994800307973061456 stripped
