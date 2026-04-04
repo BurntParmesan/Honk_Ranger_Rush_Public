@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: material_prop_NewTreeRed
-  m_Shader: {fileID: -6465566751694194690, guid: fa4259374524e6c499d09e05c649971d, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: e5a137ed451b9774cbd63b766648143d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -89,6 +89,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Metallic_Texture:
+        m_Texture: {fileID: 2800000, guid: e3ea037c4071f0143890fa7807a4dd5b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Mettalic_Texture:
         m_Texture: {fileID: 2800000, guid: adfb017cf917f3442963faa5e13fb6a7, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -114,6 +118,18 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Texture2DAsset_3e13f222dd1c468594267d46d283f8e5_Out_0_Texture2D:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Texture2DAsset_e7466951acca438bbab708a67b1cd8ab_Out_0_Texture2D:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Texture2DAsset_e7a4e058e6bc46e7a2c19b5eef035abe_Out_0_Texture2D:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -162,8 +178,8 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _Wave_Length: 2
-    - _Wave_Speed_Max: 0.5
+    - _Wave_Length: 1
+    - _Wave_Speed_Max: 1
     - _Wave_Steepness_Max: 0.03
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
