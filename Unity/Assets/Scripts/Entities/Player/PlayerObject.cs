@@ -835,8 +835,6 @@ public class PlayerObject : HonkObject
             }
         }
 
-        AudioManager.AudioInstance.PlaySoundEffectRecursive(stepSound, 0.9f, false);
-
         //Skip camera animation
         SetCameraFollowPlayer();
     }
@@ -1493,6 +1491,7 @@ public class PlayerObject : HonkObject
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
         float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
+        AudioManager.AudioInstance.PlaySoundEffectRecursive(stepSound, 1.0f / (playerMoveSpeed), false);
         playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
     }
 
