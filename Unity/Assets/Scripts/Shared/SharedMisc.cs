@@ -1137,7 +1137,8 @@ namespace AudioEnums
         Raccoon,
         Weapon,
         UI,
-        Music
+        Music,
+        Disabled
     }
 
     public enum EAudioAction

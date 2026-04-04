@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AudioEnums;
@@ -125,7 +126,7 @@ public class AudioManager : MonoBehaviour
                 willFade = false;
             }
 
-            audioSource.pitch = Random.Range(0.80f,1.20f);;
+            audioSource.pitch = UnityEngine.Random.Range(0.80f,1.20f);;
             audioSource.PlayOneShot(soundToPlay);
         }
 
@@ -234,6 +235,9 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySoundEffect(AudioLookupData audioLookupData, bool fadeIn = false)
     {
+        if (audioLookupData.audioEntity == EAudioEntity.Disabled)
+            return;
+
         HonkSound audio;
         switch (audioLookupData.audioCategory)
         {
@@ -258,6 +262,9 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
+        if (!audio.isEnabled)
+            return;
+
         HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
 
         audioSource.PlaySound(audio.audioClip, fadeIn);
@@ -265,6 +272,9 @@ public class AudioManager : MonoBehaviour
 
     public bool PlaySoundEffectRecursive(AudioLookupData audioLookupData, float repeatInterval, bool fadeIn = false)
     {
+        if (audioLookupData.audioEntity == EAudioEntity.Disabled)
+            return false;
+
         HonkSound audio;
         switch (audioLookupData.audioCategory)
         {
@@ -287,6 +297,9 @@ public class AudioManager : MonoBehaviour
             Debug.LogError("Audio Manager Error: Audio Clip not found for " + audioLookupData.ToString());
             return false;
         }
+
+        if (!audio.isEnabled)
+            return false;
 
         HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
         return audioSource.PlaySoundRecursive(audio.audioClip, repeatInterval, fadeIn);
@@ -336,7 +349,7 @@ public class AudioManager : MonoBehaviour
         if (!matchingSounds.Any())
             return null;
 
-        int index = Random.Range(0, matchingSounds.Count());
+        int index = UnityEngine.Random.Range(0, matchingSounds.Count());
         return matchingSounds.ElementAt(index);
     }
 
@@ -363,7 +376,7 @@ public class AudioManager : MonoBehaviour
         if (audioEntity == EAudioEntity.None)
         {
             myAudioEntity = Agent.Value.GetComponent<EnemyObject>().honkEntity.myDefinition.myAudioEntity;
-            if (myAudioEntity != EAudioEntity.None)
+            if (myAudioEntity != EAudioEntity.None && myAudioEntity != EAudioEntity.Disabled)
             {
                 AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myAudioEntity, action));
             }
@@ -381,8 +394,16 @@ public class AudioManager : MonoBehaviour
         EAudioEntity myAudioEntity = EAudioEntity.None;
         if (audioEntity == EAudioEntity.None)
         {
-            myAudioEntity = Agent.Value.GetComponent<EnemyObject>().honkEntity.myDefinition.myAudioEntity;
-            if (myAudioEntity != EAudioEntity.None)
+            try
+            {
+                myAudioEntity = Agent.Value.GetComponent<EnemyObject>().honkEntity.myDefinition.myAudioEntity;    
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(e + " | No go audio for " + Agent.Value.name);
+            }
+            
+            if (myAudioEntity != EAudioEntity.None && myAudioEntity != EAudioEntity.Disabled)
             {
                 AudioManager.AudioInstance.PlaySoundEffectRecursive(AudioManager.AudioInstance.GetStepSoundPerBiome(myAudioEntity), interval);
             }
