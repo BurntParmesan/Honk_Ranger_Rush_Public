@@ -1,24 +1,10 @@
 using AudioEnums;
 using ItemsGeneric;
 using Newtonsoft.Json;
-using Newtonsoft.Json;
 using NUnit.Framework;
 using PrimordialInterfaces;
-using PrimordialInterfaces;
 using System;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using Unity.AppUI.UI;
-using Unity.Behavior;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine;
-using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.Rendering;
-using UnityEngine.UIElements;
-using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -157,6 +143,12 @@ using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 // Ver. 0.1.7: 30/03/2026: Thomas Rozon
 // + Fixed how the firingAngleOffset works
 // + Added a call to the animator in DontUseThis
+//
+// Ver. 0.1.8: 02/04/2026: Filipe Botelho
+// + added a check for enemyobject in charging to ignore holdfire, used for raccoon gun
+//
+// Ver. 0.1.9: 03/04/2026: Felix Turgeon
+// + Added swing effects to weapons
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -321,7 +313,7 @@ public class WeaponInstance : ItemInstance
             //Charging State - The Weapon is preparing to attack
             case EWeaponState.Charging:
 
-                if (usesWeaponDefinitionOverrides)
+                if (usesWeaponDefinitionOverrides && !weaponHolder.honkObject.TryGetComponent<EnemyObject>(out EnemyObject enemyObject))
                 {
                     if (PlayerObject.playerObjectInstance.HoldingFire)
                     {
@@ -416,6 +408,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Resting:
+                //(honkObject as WeaponObject).StopWeaponEffect(myDefinition.weaponType);
                 break;
 
             case EWeaponState.Charging:
@@ -428,6 +421,9 @@ public class WeaponInstance : ItemInstance
             case EWeaponState.Attacking:
                 weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
+
+                (honkObject as WeaponObject).PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
+                myHand?.PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
                 switch (myDefinition.weaponType) // TODO: use instance definition
                 {
 
@@ -449,6 +445,7 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Cooling:
+
                 break;
         }
 
@@ -552,13 +549,16 @@ public class WeaponInstance : ItemInstance
 
         Collider[] hitObject = null;
 
+
+
         Vector3 attackPoint;
         //Calculate the origin of the attack hitbox
 
         if (myDefinition.IgnoreHandPosition)
         {
             attackPoint = weaponHolder.honkObject.transform.position + weaponHolder.honkObject.transform.forward;
-        } else if (!myHand)
+        }
+        else if (!myHand)
         {
             attackPoint = weaponHolder.honkObject.transform.position +
                 (weaponHolder.honkObject.transform.forward * myDefinition.weaponRange.z * 0.5f);
@@ -568,6 +568,9 @@ public class WeaponInstance : ItemInstance
             attackPoint = myHand.transform.position +
                 (myHand.transform.forward * myDefinition.weaponRange.z * 0.5f);
         }
+
+        attackPoint.y = weaponHolder.honkObject.transform.position.y;
+
 
         //Check for the attack
         hitObject = Physics.OverlapBox(attackPoint, myDefinition.weaponRange / 2, weaponHolder.honkObject.transform.rotation);
@@ -583,7 +586,7 @@ public class WeaponInstance : ItemInstance
 
         if(hitboxEffect != null)
         {
-            hitboxEffect.TriggerEffect(myDefinition, attackPoint);
+            hitboxEffect.TriggerEffect(myDefinition.attackDuration, myDefinition.weaponRange, attackPoint);
         }
 
         if (hitObject == null)

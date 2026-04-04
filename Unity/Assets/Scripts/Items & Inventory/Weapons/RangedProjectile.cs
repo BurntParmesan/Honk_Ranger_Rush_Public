@@ -1,7 +1,9 @@
-using UnityEngine;
-using UnityEngine.Rendering;
+using ItemsGeneric;
 using System.Collections;
 using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.VFX;
 
 // File Created: 06/10/2025
 // Author: Aimee Shields
@@ -47,6 +49,8 @@ using Unity.VisualScripting;
 // Ver. 0.09: 29/03/2026: Thomas Rozon
 // + Projectile looks in the direciton they are moving
 
+// Ver  0.0.7: 03/04/2026: Felix Turgeon
+// +Added hit effect
 public class RangedProjectile : MonoBehaviour
 {
     //                  Projectile Configuration                //
@@ -64,6 +68,10 @@ public class RangedProjectile : MonoBehaviour
 
     Vector3 previousPosition;
 
+    [Header("Weapon Effect Configuration")]
+    public GameObject SwingEffect;
+    Coroutine WeaponEffectCoroutine;
+
     /* Initialize the projectile using the data from the weapon which fired it
     * -Move the projectile each frame, locked to deltaTime
     * -Destroy the projectile if it exceeds its range                               */
@@ -78,6 +86,7 @@ public class RangedProjectile : MonoBehaviour
         transform.LookAt(transform.position + velocity);
 
         Destroy(this.gameObject, projectileLifespan);
+        PlayWeaponEffect(EWeaponType.Swing, 100.0f);
     }
 
     public void Update()
@@ -165,4 +174,38 @@ public class RangedProjectile : MonoBehaviour
 
         DestroyProjectile();
     }
+
+    public void PlayWeaponEffect(EWeaponType AttackType, float EffectDuration)
+    {
+            if (SwingEffect)
+            {
+                SwingEffect.GetComponent<VisualEffect>().enabled = true;
+            }
+
+            if (WeaponEffectCoroutine != null)
+            {
+                StopCoroutine(WeaponEffectCoroutine);
+            }
+            WeaponEffectCoroutine = StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.75f)));
+        
+    }
+
+    IEnumerator UpdateWeaponEffect(EWeaponType AttackType, float effectDuration)
+    {
+        while ((effectDuration -= Time.deltaTime) > 0.0f)
+        {
+            yield return null;
+        }
+        StopWeaponEffect(AttackType);
+    }
+
+    public void StopWeaponEffect(EWeaponType AttackType)
+    {
+
+        if (SwingEffect)
+        {
+            SwingEffect.GetComponent<VisualEffect>().enabled = false;
+        }
+    }
+
 }

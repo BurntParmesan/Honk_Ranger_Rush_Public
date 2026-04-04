@@ -375,7 +375,8 @@
 // Ver. 0.1.54: 30/03/2026: Samuel Hogan
 // + Updated such that the player will face the mouse when it moves, but prioritized the movement input, unless they are attacking or shielding.
 //
-
+// Ver  0.1.55: 03/04/2026: Felix Turgeon
+// +Added stun effect over player head
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -491,6 +492,7 @@ public class PlayerObject : HonkObject
     private const int maxNumVFXConectorsPerLevel = 10;
     VFXConnector[] vfxConnectors = new VFXConnector[maxNumVFXConectorsPerLevel];
     VFXConnector vfxConnector;
+    private Transform VFXTransform;
 
     public float Stamina { get { return honkEntity.entityStats.stamina; } }
 
@@ -597,6 +599,7 @@ public class PlayerObject : HonkObject
         playerUI?.OnPlayerSpawned();
         UpdateGroundInfo();
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
+        VFXTransform = transform.Find("OverheadVFXTransform");
 
     }
 

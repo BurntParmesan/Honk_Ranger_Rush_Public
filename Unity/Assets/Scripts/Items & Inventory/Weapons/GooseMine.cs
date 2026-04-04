@@ -5,9 +5,13 @@
 // Ver 0.01: 18/03/2026: Thomas Rozon
 // + Creation of script
 //
-// Ver 0.01: 19/03/2026: Thomas Rozon
+// Ver 0.02: 19/03/2026: Thomas Rozon
 // + Initialized weapon and created logic for explosion
+//
+// Ver 0.03: 03/04/2026: Thomas Rozon
+// + Added hand logic and fixed weapon holder stuff
 
+using InstanceTools;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,10 +22,12 @@ public class GooseMine : MonoBehaviour
     [SerializeField] List<Material> mats;
     [SerializeField] float duration;
     [SerializeField] float blastRadius;
+    [SerializeField] Hand hand;
+    InventorySlot inventorySlot;
     float timer = 0.0f;
     bool isPrimed = false;
     MeshRenderer meshRenderer;
-    public EnemyInstance holder;
+    public EnemyObject holder;
     List<Material> currentMats;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -36,7 +42,13 @@ public class GooseMine : MonoBehaviour
         currentMats = meshRenderer.materials.ToList();
         meshRenderer.materials[1] = mats[0];
 
-        GetComponent<WeaponObject>().honkEntity.weaponHolder = holder;
+        WeaponObject wo = GetComponent<WeaponObject>();
+        
+        wo.honkEntity.weaponHolder = holder.honkEntity;        
+        wo.honkEntity.RegenerateDamageData();
+
+        hand.honkEntity = holder.honkEntity;
+        wo.honkEntity.myHand = hand;
     }
 
     // Update is called once per frame

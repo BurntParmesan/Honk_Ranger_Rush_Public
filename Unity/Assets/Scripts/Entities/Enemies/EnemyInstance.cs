@@ -53,6 +53,9 @@
 //
 // Ver 1.0.5: 23/03/2026: Felix Turgeon
 // - Moved death event to custom behavior graph action
+
+// Ver  1.0.6: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -116,22 +119,29 @@ public class EnemyInstance : HonkInstance
         }
         damage *= newAttack.attackDamage;
         honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
-        if (hitEffect != null)
+        //if (hitEffect != null)
+        //{
+
+        //    if (myDefinition.entityName.Contains("Bear"))
+        //    {
+        //        //The bear particle effect needs to be scaled a bit higher
+        //        hitEffect.SetFloat("BearScale", 0.4f);
+        //        hitEffect.SetFloat("BearHeight", 1.0f);
+        //    }
+
+        //    if (GetHealth() > 0)
+        //    {
+        //        hitEffect.SendEvent("OnPlay");
+        //    }
+        //}
+        if (hitEffectPrefab != null)
         {
+                Collider c = honkObject.gameObject.GetComponent<Collider>();
+                Vector3 attackOriginPos = newAttack.attackOrigin.myHand.gameObject.transform.position;
+                Vector3 EffectPos = c.ClosestPoint(attackOriginPos);
+                GameObject.Instantiate(hitEffectPrefab, EffectPos, Quaternion.identity);
 
-            if (myDefinition.entityName.Contains("Bear"))
-            {
-                //The bear particle effect needs to be scaled a bit higher
-                hitEffect.SetFloat("BearScale", 0.4f);
-                hitEffect.SetFloat("BearHeight", 1.0f);
-            }
-
-            if (GetHealth() > 0)
-            {
-                hitEffect.SendEvent("OnPlay");
-            }
         }
-
         honkObject.TriggerRedOutline();
     }
 
