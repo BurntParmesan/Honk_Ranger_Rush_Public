@@ -41,6 +41,7 @@ MonoBehaviour:
     _experiencePointsMax: 0
     lastHitWasCrit: 0
   AnimatorOverride: {fileID: 22100000, guid: d4609f0073316764796941bb34746db3, type: 2}
+  hitEffectPrefab: {fileID: 0}
   itemDescription: 
   isStackable: 0
   weaponType: 3
@@ -74,4 +75,6 @@ MonoBehaviour:
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 31
   IgnoreHandPosition: 0

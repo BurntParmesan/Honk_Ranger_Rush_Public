@@ -5,6 +5,7 @@ using Unity.Properties;
 using UnityEngine;
 using UnityEngine.AI;
 using Action = Unity.Behavior.Action;
+using AudioEnums;
 
 // File created: 17/09/2025:
 // Author: Thomas Rozon
@@ -33,6 +34,7 @@ public partial class FaceTargetAction : Action
     [SerializeReference] public BlackboardVariable<bool> faceTarget;
     [SerializeReference] public BlackboardVariable<float> RotationSpeed;
     [SerializeReference] public BlackboardVariable<float> Duration;
+    [SerializeReference] public BlackboardVariable<EAudioEntity> audioEntity;
     Vector3 targetPos;
     Vector3 originPos;
     float time = 0.0f;
@@ -104,6 +106,9 @@ public partial class FaceTargetAction : Action
         }
 
         time = 0.0f;
+
+        //Audio
+        AudioManager.AudioInstance.PlayEntitySound(Agent, audioEntity, EAudioAction.Taunt);
 
         return Status.Success;
     }

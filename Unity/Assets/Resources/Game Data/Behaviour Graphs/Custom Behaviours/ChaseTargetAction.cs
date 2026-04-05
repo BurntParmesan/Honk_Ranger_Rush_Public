@@ -6,6 +6,7 @@ using Unity.Properties;
 using UnityEngine.Experimental.AI;
 using UnityEngine.AI;
 using Unity.AI.Navigation;
+using AudioEnums;
 
 // File created: 25/09/2025:
 // Author: Thomas Rozon
@@ -38,6 +39,7 @@ public partial class ChaseTargetAction : Action
     [SerializeReference] public BlackboardVariable<NavMeshAgent> NavAgent;
     [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<float> speed;
+    [SerializeReference] public BlackboardVariable<EAudioEntity> audioEntity;
 
 
     protected override Status OnStart()
@@ -55,6 +57,14 @@ public partial class ChaseTargetAction : Action
         }
 
         NavAgent.Value.destination = Target.Value.transform.position;
+
+        //Audio
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.4f);
+        //}
+        AudioManager.AudioInstance.PlayEntityFootstep(Agent, audioEntity, 0.4f);
 
         return Status.Success;
     }
