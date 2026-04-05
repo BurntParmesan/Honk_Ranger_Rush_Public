@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 140
+    _healthMax: 140
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -40,8 +40,8 @@ MonoBehaviour:
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
-  hitEffectPrefab: {fileID: 4985722636274222296, guid: 231fed41beeca254dbd690bd00bbf249, type: 3}
   AnimatorOverride: {fileID: 22100000, guid: 39d420b020349ed42a25907665fbfdf6, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 231fed41beeca254dbd690bd00bbf249, type: 3}
   attacks:
   - {fileID: 11400000, guid: 3ca8fa9c40f80d14d8e258c6f9f5efb9, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
