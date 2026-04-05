@@ -77,6 +77,9 @@
 //
 // Ver. 0.1.3: 29/03/2026: Samuel Hogan
 // + Changed RabbitGroup spawn location from level tile position to room position when generating elite nodes.
+//
+// Ver. 0.1.4: 04/04/2026: Thomas Rozon
+// + Added numEnemyTypes int
 
 
 using StatList;
@@ -120,8 +123,10 @@ public class EnemyManager : MonoBehaviour
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
+    public int numEnemyTypes = 0;
+
     EnemyData enemyData;
-    
+
     [SerializeField]
     List<EnemySpawningTemplates> templates;
 
@@ -265,6 +270,8 @@ public class EnemyManager : MonoBehaviour
 
     private void SpawnNormalLevel()
     {
+        numEnemyTypes = enemyData.enemiesToSpawn.Count();
+
         enemyData.CurrentDanger = 0;
         level = GameObject.FindFirstObjectByType<Level>();
         List<int> currentPopulation = new List<int>();

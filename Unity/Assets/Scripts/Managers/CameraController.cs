@@ -48,6 +48,9 @@ using UnityEngine.SceneManagement;
 //
 // Ver 0.1.2: 06/02/2026: Felix Turgeon
 // + Updated check for tracking player
+//
+// Ver 0.1.3: 04/04/2026: Thomas Rozon
+// + Added checks for the dithering shader with Dan
 
 public class CameraController : MonoBehaviour
 {
@@ -173,6 +176,8 @@ public class CameraController : MonoBehaviour
     public void FixedUpdate()
     {
         Vector3 cameraOffset = new Vector3(0, 0, 0);
+        VisibleTreeUpdate();
+        TransparentTreeUpdate();
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -189,8 +194,7 @@ public class CameraController : MonoBehaviour
 
                 //cameraOffset += new Vector3(0, playerOffset, 0);
 
-                VisibleTreeUpdate();
-                TransparentTreeUpdate();
+
                 break;
 
             case ECameraControllerMode.FollowTarget:
