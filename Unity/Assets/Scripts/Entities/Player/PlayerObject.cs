@@ -372,8 +372,14 @@
 // + Uncommented call to drain stamina on weapon use. (Why was it commented out in the first place?)
 // + Added call to show inventory full message when trying to pick up an item with a full inventory
 //
-// Ver. 0.1.54: 30/03/2026: Samuel Hogan
+// Ver 0.1.54: 30/03/2026: Michael Vogl
+// + Added audio calls for player-object interactions
+//
+// Ver. 0.1.55: 30/03/2026: Samuel Hogan
 // + Updated such that the player will face the mouse when it moves, but prioritized the movement input, unless they are attacking or shielding.
+// + Added check for if the player is attacking from auto attack to use that direction instead of the mouse position
+// + Added autoAimIsOn public bool to prevent self from rotating to mouse position when auto aim is on
+
 //
 // Ver  0.1.55: 03/04/2026: Felix Turgeon
 // +Added stun effect over player head
@@ -413,6 +419,8 @@ public class PlayerObject : HonkObject
     public bool HoldingFire { get { return holdingFire; } }
     public float holdFireTime;
     public float heldFireTime;
+
+    public bool autoAimIsOn = false;
 
     //Enum to store current input method
     public enum ControllerType
@@ -510,6 +518,7 @@ public class PlayerObject : HonkObject
 
     ///                 Variables - Audio               ///
     [HideInInspector] public AudioSource playerAudioSource;
+    private AudioLookupData stepSound;
 
     ///                 Variables - Animation           ///
     // Ver 0.1.28
@@ -605,6 +614,8 @@ public class PlayerObject : HonkObject
         transform.position = new Vector3(transform.position.x, targetPlayerY, transform.position.z);
         VFXTransform = transform.Find("OverheadVFXTransform");
 
+        //Get step sound per biome
+        stepSound = AudioManager.AudioInstance.GetStepSoundPerBiome(EAudioEntity.Player);
     }
 
     ///////////////////////////////////////////////////////
@@ -630,7 +641,6 @@ public class PlayerObject : HonkObject
         }
 
         UpdatePlayerPosVFX();
-
 
         //Regen / Cooldowns
 
@@ -662,6 +672,7 @@ public class PlayerObject : HonkObject
         {
             playerVelocity = Vector3.zero;
             playerRigidbody.linearVelocity = playerVelocity;
+            //INSERT AUDIO MOVEMENT SOUND PLAY SOUND EFFECT PLAY MOVE MOVEMENT SOUND HERE (seo'd)
         }
     }
 
@@ -706,6 +717,7 @@ public class PlayerObject : HonkObject
         base.LateUpdate();
         holdFireReleased = false;
     }
+
     //////////////////////////////////////////////////////////
     ///                       Movement                     ///
     //////////////////////////////////////////////////////////
@@ -838,7 +850,7 @@ public class PlayerObject : HonkObject
         SetCameraFollowPlayer();
     }
 
-    public void OnSlotA(InputAction.CallbackContext context)
+    public void OnSlotA(InputAction.CallbackContext context, bool isAutoAttack = false, Vector3? directionToFace = null)
     {
         if (context.phase == InputActionPhase.Started)
         {
@@ -853,10 +865,8 @@ public class PlayerObject : HonkObject
         }
 
 
-        if (context.performed)
+        if (context.performed ||isAutoAttack)
         {
-
-
             //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
             if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
                 return;
@@ -914,7 +924,15 @@ public class PlayerObject : HonkObject
                     EWeaponState state = (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState();
                     string weaponName = honkEntity.playerInventory.slotA.StoredItem().honkObject.name;
                     if ((honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).WeaponState() != EWeaponState.Resting) return;
-                    InstantRotateToFacePosition(GetMousePointPosition());
+
+                    if (isAutoAttack == false && autoAimIsOn == false)
+                    {
+                        InstantRotateToFacePosition(GetMousePointPosition());
+                    }
+                    else if (isAutoAttack && autoAimIsOn)
+                    {
+                        InstantRotateToFacePosition(directionToFace.Value);
+                    }
 
                     (honkEntity.playerInventory.slotA.StoredItem() as WeaponInstance).Use();
                     //Stamina Handler - reset regen timer to max so stamina won't regen after using an attack
@@ -1095,17 +1113,19 @@ public class PlayerObject : HonkObject
         if (playerUI?.IsInventoryOpen == true || !context.ReadValueAsButton() || IsStaggered)
         {
             honkEntity.playerClass.EndShield();
-        if(context.canceled)
-        {
-                bool TEMP = honkEntity.playerClass.ShieldActive;
-            UpdateFacing(false, MovementInput);
-        }
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ShieldStart));
+            if(context.canceled)
+            {
+                    bool TEMP = honkEntity.playerClass.ShieldActive;
+                UpdateFacing(false, MovementInput);
+            }
             return;
         }
 
         if (context.performed)
         {
             honkEntity.playerClass.UseShield();
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ShieldEnd));
         }
 
         //Skip camera animation
@@ -1127,6 +1147,7 @@ public class PlayerObject : HonkObject
                 }
                 slotA.RemoveItem(true);
                 playerUI?.BuildAbilitySlots();
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Throw));
             }
             Debug.Log("Throw Item");
         }
@@ -1278,6 +1299,7 @@ public class PlayerObject : HonkObject
         }
 
         playerUI.BuildAbilitySlots();
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.SwapItem));
     }
     public void OnAim(InputAction.CallbackContext context)
     {
@@ -1486,6 +1508,7 @@ public class PlayerObject : HonkObject
     {
         Vector3 velocityDiff = playerVelocity - playerRigidbody.linearVelocity;
         float playerMoveSpeed = (float)movementSpeed * ((float)honkEntity.entityStats.movementSpeed / (float)honkEntity.entityStats.ScalarDivider);
+        AudioManager.AudioInstance.PlaySoundEffectRecursive(stepSound, 1.0f / (playerMoveSpeed), false);
         playerRigidbody.AddForce(velocityDiff * playerMoveSpeed, ForceMode.VelocityChange);
     }
 
@@ -1566,18 +1589,21 @@ public class PlayerObject : HonkObject
                         honkEntity.playerInventory.slotHealth.StoreItem(new ConsumableInstance(conDef));
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.Stamina)
                     {
                         honkEntity.playerInventory.slotStamina.StoreItem(new ConsumableInstance(conDef));
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
                     else if (conDef.consumableType == ConsumableInstance.E_ConsumableType.GooseScroll)
                     {
                         playerUI.ShowRewardScreen(conDef.SetupLootReward(), playerInteractionTrigger.ActiveItemObject.honkEntity.itemRarity);
                         Destroy(PlayerInteractionTrigger.ActiveItemObject.gameObject);
                         playerInteractionTrigger.ActiveItemObject.gameObject.SetActive(false);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                     }
 
                     if (playerInteractionTrigger.ActiveItemObject.honkEntity.groundEffect)
@@ -1605,6 +1631,7 @@ public class PlayerObject : HonkObject
                     }
                 }
                 GameManager.Instance.HonkEventManager.playerPickedUpItemEvent.Invoke(HonkEventType.GameEvent, honkEntity.Definition.name, honkEntity, honkEntity);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.PickupItem));
                 if (GameManager.Instance.inTutorial)
                 {
                     //switch
@@ -1627,6 +1654,7 @@ public class PlayerObject : HonkObject
             {
                 Debug.LogWarning("Player's inventory is full!");
                 GameManager.Instance.UI?.ShowInventoryFullMessage();
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIDecline));
             }
         }
         RefreshItemInteraction(true);
@@ -1706,6 +1734,7 @@ public class PlayerObject : HonkObject
                 item.Use(item.Owner);
                 honkEntity.playerInventory.slotHealth?.RemoveItem(false);
                 ScorekeeperManager.AddToScoreHandler("consumablesUsed", 1);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ConsumeHealth));
             }
             else
             {
@@ -1726,6 +1755,7 @@ public class PlayerObject : HonkObject
                 con.Use(con.Owner);
                 honkEntity.playerInventory.slotStamina?.RemoveItem(false);
                 ScorekeeperManager.AddToScoreHandler("consumablesUsed", 1);
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ConsumeStamina));
             }
             else
             {

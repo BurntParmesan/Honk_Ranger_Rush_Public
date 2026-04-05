@@ -44,6 +44,9 @@ public partial class DashAwayAction : Action
         destination = Self.Value.transform.position + direction;
         destination.y = Self.Value.transform.position.y;
 
+        //Audio
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioEnums.AudioLookupData(AudioEnums.EAudioEntity.Player, AudioEnums.EAudioAction.Dash));
+
         Self.Value.GetComponent<Rigidbody>().AddExplosionForce(50000.0f, destination, 3.0f);
 
         return Status.Success;

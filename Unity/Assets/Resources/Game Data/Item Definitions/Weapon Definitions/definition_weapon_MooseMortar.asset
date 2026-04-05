@@ -36,7 +36,11 @@ MonoBehaviour:
     _staggerResistanceMax: 0
     _staggerImmunityTimeMax: 0
     _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
   itemDescription: Run for cover!
   isStackable: 0
   weaponType: 0
@@ -52,10 +56,22 @@ MonoBehaviour:
   attackKnockback: 1
   attackChargeTime: 0
   attackStaminaCost: 5
+  projectilePrefab: {fileID: 0}
+  projectileFireParticle: {fileID: 0}
+  projectileSpeed: 1
+  projectileFiringAngle: 0
+  projectileFiringRange: 0
+  AOETriggerInterval: 0
+  AOEDuration: 0
+  AOERadius: 1
+  SizeChangePerSecond: 0
+  DestroyAfterSuccessfulHit: 0
+  AOEPresentationData: {fileID: 0}
+  AOEPresentationPrefab: {fileID: 0}
   attackStagger: 0
   attackStaggerDuration: 0
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
-  projectilePrefab: {fileID: 0}
-  projectileSpeed: 1
+  audioEntity: 9
+  audioAction: 31

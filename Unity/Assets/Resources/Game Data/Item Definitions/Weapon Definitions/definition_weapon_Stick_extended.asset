@@ -40,10 +40,10 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
   itemDescription: "Just a stick. He never wanted to fight\u2014he's not a fighter,
     but a lover. But when you love something, it means you have to fight for it."
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
   weaponType: 2
   weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
@@ -75,4 +75,8 @@ MonoBehaviour:
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 1
+  IgnoreHandPosition: 0
+  isArmed: 0
   maxUses: 3

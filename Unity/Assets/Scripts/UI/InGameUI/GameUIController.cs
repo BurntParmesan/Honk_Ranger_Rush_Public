@@ -1,4 +1,5 @@
- using InstanceTools;
+using AudioEnums;
+using InstanceTools;
 using ItemsGeneric;
 using NUnit.Framework;
 using StatList;
@@ -508,7 +509,7 @@ public class GameUIController : MonoBehaviour
                     HideTasksPage();
                 }
             }
-
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
             CheckIfShouldBePaused();
         }
     }
@@ -535,6 +536,7 @@ public class GameUIController : MonoBehaviour
                 HideTasksPage();
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -564,6 +566,7 @@ public class GameUIController : MonoBehaviour
 
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -598,6 +601,7 @@ public class GameUIController : MonoBehaviour
                 }
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -635,6 +639,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
     void OnTaskTwoClicked()
@@ -650,6 +655,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
     void OnTaskThreeClicked()
@@ -665,6 +671,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
 
@@ -1109,6 +1116,8 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         ActivePage = SideMenuPages.Inventory;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HideInventoryPage()
     {
@@ -1141,6 +1150,8 @@ public class GameUIController : MonoBehaviour
 
         ActivePage = SideMenuPages.Status;
         BuildBuffsList();
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HideStatusPage()
     {
@@ -1171,6 +1182,8 @@ public class GameUIController : MonoBehaviour
             PausePageRight.Q("OptionsButton").Focus();
         }).ExecuteLater((delayTime) + 1);
         ActivePage = SideMenuPages.Pause;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HidePausePage()
     {
@@ -1198,6 +1211,8 @@ public class GameUIController : MonoBehaviour
         }).ExecuteLater(delayTime / 2);
 
         ActivePage = SideMenuPages.Tasks;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
 
     public void HideTasksPage()
@@ -1275,6 +1290,8 @@ public class GameUIController : MonoBehaviour
             TossItemButton.style.display = DisplayStyle.Flex;
             ItemDescriptionContainer.style.display = DisplayStyle.Flex;
             IsSelectedItemFromEquipmentSlot = FromEquipmentSlot;
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UISelect));
         }
         else
         {
@@ -1362,6 +1379,8 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         SetSelectedItem(destinationSlot, FromAbilitySlot);
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIEquip));
     }
 
     //removes item from inventory
@@ -1377,6 +1396,8 @@ public class GameUIController : MonoBehaviour
             ClearSelectedItem();
             BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
             BuildAbilitySlots();
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
     }
 
@@ -1473,6 +1494,8 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
         ReinitializeWeaponSlots();
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.SwapItem));
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1545,6 +1568,7 @@ public class GameUIController : MonoBehaviour
             if ((ItemSlot_1?.dataSource as InventorySlot).isOccupied())
                 ItemSlot_1.style.backgroundColor = ItemSlotDefaultColor;
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
         else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
@@ -1557,10 +1581,10 @@ public class GameUIController : MonoBehaviour
                 xpLabel.RemoveFromClassList("XPAnim_" + i);
             }
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-
     }
 
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller

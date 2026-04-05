@@ -158,6 +158,30 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ebb7c93081b0fa4b9fa042e3ee00536, type: 2}
   - {fileID: 11400000, guid: 49b025d073dfa0a49aba844927b880f2, type: 2}
   - {fileID: 11400000, guid: c2de539bf84659349a83fc178e8567d6, type: 2}
+  - {fileID: 11400000, guid: d0a2793b78da84373be062c897020afc, type: 2}
+  - {fileID: 11400000, guid: 7c1ebcf8f1dea466d8b65f1a05984bac, type: 2}
+  - {fileID: 11400000, guid: 5c2a8e915a1ad4e42acd9cc8e3f9749f, type: 2}
+  - {fileID: 11400000, guid: 1315e81d870224edf94f55b0cacf4829, type: 2}
+  - {fileID: 11400000, guid: e412a22300f4c441597e90974971afe8, type: 2}
+  - {fileID: 11400000, guid: fc02c0cb8699748bab36633ca8cbfd46, type: 2}
+  - {fileID: 11400000, guid: c43da3669d36f40f694f41f660ab1675, type: 2}
+  - {fileID: 11400000, guid: 3d6e01d2a53fd4aaba4e46f8fc9e22b1, type: 2}
+  - {fileID: 11400000, guid: 180e3c09726bc43d2934548971f4b806, type: 2}
+  - {fileID: 11400000, guid: cb5951593ab9a4796b947f400cc35512, type: 2}
+  - {fileID: 11400000, guid: 28a9b9974f2f0427fbe4af73cc063fb3, type: 2}
+  - {fileID: 11400000, guid: 73c33dc0e183c5144a551487658ddf53, type: 2}
+  - {fileID: 11400000, guid: 3224727f16e4548c0aed84b0d2c6f015, type: 2}
+  - {fileID: 11400000, guid: 56b3a873484b243c398bd99133aeb156, type: 2}
+  - {fileID: 11400000, guid: 5e205c1078b004af193ada3646c0cdc6, type: 2}
+  - {fileID: 11400000, guid: 37d0926725db8472087973ed43d73037, type: 2}
+  - {fileID: 11400000, guid: 8a9f89e2db2324a478dc12ad829cdff0, type: 2}
+  - {fileID: 11400000, guid: bd328235b7f3f4d5bacacb436e0b8754, type: 2}
+  - {fileID: 11400000, guid: 6a085a012709447bc81ceae243383308, type: 2}
+  - {fileID: 11400000, guid: 241a28eaa57c54e20be8d964ec2c890b, type: 2}
+  - {fileID: 11400000, guid: 4f7b4c6f9106849eba484d841e08d989, type: 2}
+  - {fileID: 11400000, guid: 7d9d9d89c59a6453cb636ea880ae05f8, type: 2}
+  - {fileID: 11400000, guid: 1c4c6a5a0cb6640ea80c94916c5c9267, type: 2}
+  - {fileID: 11400000, guid: a5ab252f4f2434fc58e5cac4a0f41f36, type: 2}
   musicList:
   - {fileID: 11400000, guid: 2e1c2d14b7f8ffe40b2e2136d4418117, type: 2}
   uiList:
@@ -165,18 +189,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1523f61d387b9744d84a714d6a05015d, type: 2}
   - {fileID: 11400000, guid: 2059d53b8b7d7ad42a997f5d3e0f2494, type: 2}
   - {fileID: 11400000, guid: 10f5cbf7398a23c44bc7c125a8a7427f, type: 2}
-  volumeMaster: 0
+  - {fileID: 11400000, guid: b320593ba5c074c74af9e51288d28833, type: 2}
+  - {fileID: 11400000, guid: 651f23d6cfeb5488496bfa1330346c80, type: 2}
+  - {fileID: 11400000, guid: 2d374c65fd21c4a35be169cbab755285, type: 2}
+  - {fileID: 11400000, guid: 0de39fe837846440d8ca5b74f59bb119, type: 2}
+  - {fileID: 11400000, guid: 5026fefe1393f4cc4bf9e9f9b87f4b72, type: 2}
+  volumeMaster: 100
   sfxMixer:
     audioSource: {fileID: -8352406931412781328}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
   musicMixer:
     audioSource: {fileID: 8863070228656966771}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
   uiMixer:
     audioSource: {fileID: 2168835760247668220}
     volumeCurrent: 0
+    lastPlayTime: 0
+    lastClipPlayed: {fileID: 0}
     volumeMax: 0
 --- !u!82 &-8352406931412781328
 AudioSource:

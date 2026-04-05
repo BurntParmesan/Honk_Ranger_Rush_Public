@@ -427,6 +427,7 @@ MonoBehaviour:
   holdFireReleased: 0
   holdFireTime: 0
   heldFireTime: 0
+  autoAimIsOn: 0
   CapsuleCollider: {fileID: 0}
   movementVariables:
     GroundMoveAccel: 10
@@ -805,11 +806,20 @@ MonoBehaviour:
   m_Graph: {fileID: 5976185795082004273, guid: db23d0753132acf48bf7a8b4825e1143, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 3592348176417554622
+  - rid: 3017375574213787974
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 3017375574213787974
+      type: {class: 'BlackboardVariable`1[[Hand, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 11057271248360101371
+          m_Value1: 9260150908685728403
+        Name: hand
+        m_Value: {fileID: 7814206827586562822}
     - rid: 3592348176417554622
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:

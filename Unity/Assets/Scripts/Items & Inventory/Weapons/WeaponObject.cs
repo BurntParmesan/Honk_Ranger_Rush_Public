@@ -17,6 +17,7 @@
 
 // Ver  0.07: 03/04/2026: Felix Turgeon
 // +Added weapon effect support
+using AudioEnums;
 using ItemsGeneric;
 using PrimordialInterfaces;
 using System;
@@ -102,6 +103,15 @@ public class WeaponObject : ItemObject
         transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
     }
 
+    public void RotateForwards(Transform forward)
+    {
+        Transform currentTransform = transform;
+        currentTransform.SetLocalPositionAndRotation(currentTransform.localPosition, Quaternion.Euler(Vector3.zero));
+        currentTransform.LookAt(forward.position + forward.forward * 10, forward.up);
+        currentTransform.Rotate(new Vector3(-90, 0, 0));
+        transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
+    }
+
     public void ResetRotation()
     {
         Vector3 resetPos = honkEntity.myDefinition.weaponEquippedPosition;
@@ -139,6 +149,7 @@ public class WeaponObject : ItemObject
 
     IEnumerator AoeAttack(Vector3 position)
     {
+        bool hasHit = false;
         var myDefinition = honkEntity.Definition as WeaponDefinition;
         var damageData = honkEntity.DamageData;
         float duration = myDefinition.AOEDuration;
@@ -174,6 +185,8 @@ public class WeaponObject : ItemObject
                     if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                     {
                         honkObject.honkEntity?.ReceiveAttack(damageData);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
+                        hasHit = true;
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
                             yield break;
@@ -182,6 +195,7 @@ public class WeaponObject : ItemObject
                     else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                     {
                         damageObject.ReceiveAttack(damageData);
+                        hasHit = true;
                     }
                 }
             }
