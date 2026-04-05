@@ -69,11 +69,8 @@ public class AnimatorManager : MonoBehaviour
 
         if (Animator == null || (layer+1)>Animator.layerCount)
         {
-            //Debug.Log("LAYER DOES NOT EXIST");
             return;//TODO error
         }
-
-
         if (layerLockTimerList[layer] <= 0)
         {
             layerLocked[layer] = false;  
@@ -82,6 +79,7 @@ public class AnimatorManager : MonoBehaviour
         {
             layerLocked[layer] = true;
         }
+
         if (animation == EAnimation.NONE)
         {
             DefaultAnimation(layer);

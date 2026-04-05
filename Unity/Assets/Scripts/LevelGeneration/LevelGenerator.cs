@@ -229,6 +229,9 @@ using static UnityEngine.Rendering.DebugUI.Table;
 //
 // Ver 0.1.5: 25/03/2026: Filipe Botelho
 // + fix for generating the correct biome entrance tile for rest, boss and elite levels
+//
+// Ver 0.1.6: 02/04/2026: Filipe Botelho
+// + fix rotation of exit billboard in restrooms
 
 public struct SBranch
 {
@@ -1436,7 +1439,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
-            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(-90, Vector3.up));
         }
         return 0;
     }

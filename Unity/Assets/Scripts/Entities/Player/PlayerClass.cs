@@ -152,6 +152,14 @@ public class PlayerClass
 
         if (!player.playerInventory.slotA.isOccupied())
             player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+        if ((player.playerInventory.slotA.StoredItem() as WeaponInstance).UsesWeaponDefinitionOverrides)
+        {
+            (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition.Fire(
+                null,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance)
+                );
+        }
     }
 
     public void Init(PlayerObject playerObj)
@@ -357,6 +365,9 @@ public class PlayerClass
     public void EndShield()
     {
         shieldActive = false;
+        //shield.transform.SetParent(playerObject.transform, false);
+        //Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
+        //shield.transform.SetPositionAndRotation(shieldPos, shield.transform)
         shield.Disable();
     }
 
@@ -365,9 +376,13 @@ public class PlayerClass
         if (playerObject == null)
             playerObject = player;
 
+
+        //shield.gameObject.transform.SetParent(player.playerOffhand.transform, false);
+
         if (playerObject != null && shield == null)
         {
             shield = player.shield;
+            
             Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
 
             if (shield != null)

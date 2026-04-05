@@ -232,12 +232,12 @@ public class InventorySlot
             
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
-            if (equippedItem.GetComponentInChildren<OffhandConnector>() != null)
-            {
-                OffhandConnector connector = equippedItem.GetComponentInChildren<OffhandConnector>();
-                connector.transform.SetParent(myOffhand.transform, false);
-                myOffhand.OnObjectConnect(equippedItem, false);
-            }
+            //if (equippedItem.GetComponentInChildren<OffhandConnector>() != null)
+            //{
+            //    OffhandConnector connector = equippedItem.GetComponentInChildren<OffhandConnector>();
+            //    connector.transform.SetParent(myOffhand.transform, false);
+            //    myOffhand.OnObjectConnect(equippedItem, false);
+            //}
 
 
             //Component.Destroy(equippedItem.GetComponent<Rigidbody>());
@@ -250,6 +250,7 @@ public class InventorySlot
                     return;
 
                 theObject.honkEntity.weaponHolder = myHand.honkEntity;
+                theObject.honkEntity.myHand = myHand;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)
                 {

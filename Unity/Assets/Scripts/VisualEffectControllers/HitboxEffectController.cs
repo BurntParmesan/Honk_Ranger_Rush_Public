@@ -1,90 +1,56 @@
+using System.Collections;
 using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.VFX;
 // File Created: 10/03/2026
 // Author: Samuel Hogan
 // Controls the activation and parameters of the hitbox visual component when attacking
-
+//
+// Ver  0.0.1: 03/04/2026: Felix Turgeon
+// +Large revamp to work with new ground effect
 public class HitboxEffectController : MonoBehaviour
 {
 
-    [SerializeField] private GameObject effectObject;
+    [SerializeField] private VisualEffect groundEffect;
 
-    float timeAlive = 0.0f;
-    float lifeTime = 0.0f;
-    //public float EffectLength = 1.0f;
-    bool active = false;
+    Vector3 targetPos;
+    Quaternion targetRot;
 
-    //GameObject parent;
-
-    Vector3 heldPosition;
-    Quaternion heldRotation;
-
+    Coroutine effectCoroutine;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        //parent = GetComponentInParent<HonkObject>().gameObject;
-
-        Deactivate();
-
-        //if(parent != null )
-        //{
-        //    Debug.LogError("Parent does not contain a Honk Object");
-        //}
-
     }
 
-    public void TriggerEffect(WeaponDefinition parameters, Vector3 attackPoint)
+    public void TriggerEffect(float duration, Vector3 range, Vector3 attackPoint)
     {
-        lifeTime = parameters.attackDuration;
+        if (groundEffect == null) return;
+        if (duration <= 0.0f) duration = .5f;
 
-        Activate();
+        groundEffect.SetVector3("EffectScale",range);
+        groundEffect.SetFloat("Duration", duration);
+        targetPos = attackPoint;
+        targetRot = transform.rotation;
 
-        effectObject.transform.localScale = parameters.weaponRange;
-
-        heldPosition = attackPoint;
-        heldRotation = transform.rotation;
-
-    }
-    // Update is called once per frame
-    void Update()
-    {
-        if (active)
+        if (effectCoroutine != null)
         {
-
-            timeAlive += Time.deltaTime;
-
-            if(timeAlive > lifeTime)
-            {
-                Deactivate();
-            }
-            else
-            {
-                effectObject.transform.position = heldPosition;
-                effectObject.transform.rotation = heldRotation;
-            }
+            StopCoroutine(effectCoroutine);
         }
+        effectCoroutine = StartCoroutine(EffectCoroutine(duration));
     }
-    void Activate()
+    IEnumerator EffectCoroutine(float duration)
     {
-        active = true;
-
-        effectObject.SetActive(true);
-
-        timeAlive = 0.0f;
-
-        if (lifeTime == 0.0f)
+        groundEffect.enabled = true;
+        groundEffect.Play();
+        while((duration - Time.deltaTime) > 0.0f)
         {
-            lifeTime = 0.5f;
+            groundEffect.gameObject.transform.position = targetPos;
+            groundEffect.gameObject.transform.rotation = targetRot;
+            yield return null;
         }
-
-    }
-
-    void Deactivate()
-    {
-        active = false;
-        effectObject.SetActive(false);
-
+        groundEffect.enabled = false;
+        
     }
 
 }

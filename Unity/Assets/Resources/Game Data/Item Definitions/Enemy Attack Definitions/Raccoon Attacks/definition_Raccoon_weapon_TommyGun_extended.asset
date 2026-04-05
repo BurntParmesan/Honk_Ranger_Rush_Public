@@ -48,6 +48,7 @@ MonoBehaviour:
   weaponRange: {x: 20, y: 20, z: 20}
   weaponEquipTime: 1
   weaponCooldownTime: 0.2
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: -0.009, z: -0.022}
   weaponEquippedRotation: {x: 345.63864, y: 25.743456, z: 11.950291}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
@@ -74,6 +75,7 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
+  IgnoreHandPosition: 0
   shotsPerAttack: 5
   holdToFire: 0
   weaponSprayPercentage: 0.025

@@ -60,6 +60,15 @@ public class ItemSpawner : MonoBehaviour
     [SerializeField] SItemSpawnerData spawnOnStart = new SItemSpawnerData();
     [SerializeField][HideInInspector] private List<ItemDefinition> items = new List<ItemDefinition>();
 
+    struct ItemToSpawnData
+    {
+        public ItemDefinition itemDefinition;
+        public int quantity;
+        public Vector3 itemPosition;
+    }
+
+    private ItemToSpawnData spawnData = new ItemToSpawnData();
+
     //////////////////////////////////////////////////////////
     ///                 Item Spawning Interfaces           ///
     //////////////////////////////////////////////////////////
@@ -93,6 +102,23 @@ public class ItemSpawner : MonoBehaviour
             itemObjectList.Add(SpawnItem(item, itemPosition, itemRotation, isDroped, forcedRarity));
         return itemObjectList; 
     }
+
+    public void DelayedSpawnTrigger(float delay, ItemDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), bool isDroped = true, EItemRarity forcedRarity = EItemRarity.None)
+    {
+        spawnData.itemDefinition = item;
+        spawnData.quantity = quantity;
+        spawnData.itemPosition = itemPosition;
+
+        Invoke("DelayedSpawn", delay);
+    }
+
+    public void DelayedSpawn()
+    {
+        Spawn(spawnData.itemDefinition, spawnData.quantity, spawnData.itemPosition);
+    }
+
+
+
     public List<WeaponObject> Spawn(WeaponDefinition item, int quantity = 1, Vector3 itemPosition = default(Vector3), Quaternion itemRotation = default(Quaternion), bool isDroped = true, EItemRarity forcedRarity = EItemRarity.None)
     {
         List<WeaponObject> weaponObjectList = new List<WeaponObject>();
