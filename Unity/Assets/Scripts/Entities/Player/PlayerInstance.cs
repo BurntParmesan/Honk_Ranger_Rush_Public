@@ -126,6 +126,7 @@ using System.Resources;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 using static UnityEngine.UI.GridLayoutGroup;
+using AudioEnums;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -200,6 +201,8 @@ public class PlayerInstance : HonkInstance, ISavable
 
         if (honkObject)
         {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Death));
+            
             //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
@@ -226,6 +229,7 @@ public class PlayerInstance : HonkInstance, ISavable
             }
 
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Damage));
     }
     private void ApplyDifficultyModifiers()
     {

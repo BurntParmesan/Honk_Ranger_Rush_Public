@@ -539,7 +539,7 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    public bool OnDirectAttack(bool useOverideBypass = false)
+    public bool OnDirectAttack(bool useOverideBypass = false, bool defaultSound = true)
     {
         if (!useOverideBypass && myDefinition.OverrideWeaponBehavior())
         {
@@ -548,6 +548,7 @@ public class WeaponInstance : ItemInstance
         }
 
         Collider[] hitObject = null;
+        bool hasHit = false;
 
 
 
@@ -627,10 +628,22 @@ public class WeaponInstance : ItemInstance
                 }
                 else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                 {
-                    damageObject.ReceiveAttack(calculatedDamageData);
+                    damageObject.ReceiveAttack(DamageData);
                     didHit = true;
                 }
+
+                if (defaultSound)
+                {
+                    AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
+                }
+
+                hasHit = true;
             }
+        }
+
+        if (!hasHit && defaultSound)
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Miss));
         }
 
         return didHit;
@@ -674,7 +687,7 @@ public class WeaponInstance : ItemInstance
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
         }
     }
 

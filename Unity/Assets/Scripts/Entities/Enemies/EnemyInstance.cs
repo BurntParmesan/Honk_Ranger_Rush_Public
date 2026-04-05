@@ -64,6 +64,7 @@ using UnityEngine.Events;
 using UnityEditor;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.Behavior;
+using AudioEnums;
 
 public class EnemyInstance : HonkInstance
 {
@@ -111,6 +112,14 @@ public class EnemyInstance : HonkInstance
         }
 
         base.ReceiveAttack(newAttack);
+
+        //Audio Call
+        if (myDefinition.myAudioEntity != EAudioEntity.None)
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.myAudioEntity, EAudioAction.Damage));
+        }
+
+
         // spawn in the damage numbers
         float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
         if (honkObject.honkEntity.entityStats.lastHitWasCrit)
@@ -150,6 +159,10 @@ public class EnemyInstance : HonkInstance
         base.Die();
         if (honkObject)
         {
+            if (myDefinition.myAudioEntity != EAudioEntity.None)
+            {
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.myAudioEntity, EAudioAction.Death));
+            }
             GameObject.Destroy(honkObject.gameObject);
         }
     }
