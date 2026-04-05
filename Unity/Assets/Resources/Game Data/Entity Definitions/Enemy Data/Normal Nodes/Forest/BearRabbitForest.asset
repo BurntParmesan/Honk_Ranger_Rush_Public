@@ -10,28 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01430f3a6bc44614480eb506133fd99e, type: 3}
-  m_Name: BaseCityNode
+  m_Name: BearRabbitForest
   m_EditorClassIdentifier: 
   hasElite: 0
   hasBoss: 0
-  enemyMinCoveragePercentage: 80
-  enemyMaxCoveragePercentage: 90
+  enemyMinCoveragePercentage: 70
+  enemyMaxCoveragePercentage: 80
   enemiesToSpawn:
-  - definition: {fileID: 11400000, guid: 13cb02e7de597194fa0cb1da81d80be3, type: 2}
+  - definition: {fileID: 11400000, guid: a8c8906f692437645a4e00de3f234a21, type: 2}
     maxPopulation: 1
     probability: 30
     dangerValue: 3
     spawnPOS: {x: 0, y: 0, z: 0}
     spawnROT: 0
-  - definition: {fileID: 11400000, guid: e1b3e5df77aed984c9145d65c162d9c7, type: 2}
-    maxPopulation: 2
-    probability: 50
+    level: 0
+  - definition: {fileID: 11400000, guid: 5f9296773797b5141bca057653680692, type: 2}
+    maxPopulation: 4
+    probability: 70
     dangerValue: 2
     spawnPOS: {x: 0, y: 0, z: 0}
     spawnROT: 0
-  - definition: {fileID: 11400000, guid: 4603ddf7599aa304399c153290226729, type: 2}
-    maxPopulation: 3
-    probability: 70
-    dangerValue: 1
-    spawnPOS: {x: 0, y: 0, z: 0}
-    spawnROT: 0
+    level: 0
