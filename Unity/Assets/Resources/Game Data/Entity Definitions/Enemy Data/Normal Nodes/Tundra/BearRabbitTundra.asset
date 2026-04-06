@@ -10,22 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01430f3a6bc44614480eb506133fd99e, type: 3}
-  m_Name: BaseTundraNode
+  m_Name: BearRabbitTundra
   m_EditorClassIdentifier: 
   hasElite: 0
   hasBoss: 0
-  enemyMinCoveragePercentage: 80
-  enemyMaxCoveragePercentage: 90
+  enemyMinCoveragePercentage: 75
+  enemyMaxCoveragePercentage: 85
   enemiesToSpawn:
   - definition: {fileID: 11400000, guid: 83bd86331634ce4459c8a68bb6ce0de0, type: 2}
     maxPopulation: 1
     probability: 30
     dangerValue: 3
-  - definition: {fileID: 11400000, guid: 6a4860a6dbde6a3419b657b9f07eeb11, type: 2}
-    maxPopulation: 2
-    probability: 50
-    dangerValue: 2
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0
   - definition: {fileID: 11400000, guid: d407928aaa63c334a9ec899f30eaf727, type: 2}
-    maxPopulation: 3
+    maxPopulation: 4
     probability: 70
-    dangerValue: 1
+    dangerValue: 2
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0
