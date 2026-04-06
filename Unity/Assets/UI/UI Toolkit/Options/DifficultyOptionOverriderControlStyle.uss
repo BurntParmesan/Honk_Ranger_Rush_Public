@@ -43,7 +43,7 @@
     -unity-slice-top: 27;
     -unity-slice-right: 27;
     -unity-slice-bottom: 27;
-    -unity-font-definition: url("project://database/Assets/Scenes/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
     -unity-font-style: bold;
     font-size: 40px;
     width: 172px;
@@ -73,7 +73,7 @@ Button.SelectedDifficulty:focus {
     -unity-slice-top: 27;
     -unity-slice-right: 27;
     -unity-slice-bottom: 27;
-    -unity-font-definition: url("project://database/Assets/Scenes/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
     -unity-font-style: bold;
     font-size: 40px;
     background-color: rgba(36, 36, 115, 0.5);
@@ -91,11 +91,17 @@ Button.SelectedDifficulty:focus {
 
 #OptionDescription {
     -unity-font-style: normal;
-    -unity-font-definition: url("project://database/Assets/Scenes/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Twosette.otf?fileID=12800000&guid=85d7a6be667ab1844959429e260fd0d8&type=3#Twosette");
     font-size: 35px;
     align-self: flex-start;
     white-space: normal;
     width: 40%;
     height: 100%;
     -unity-text-generator: advanced;
+}
+
+.ControlEntry {
+}
+
+.ControlValue {
 }

@@ -14,6 +14,9 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 0.1: 11/03/2026: Felix Turgeon
 // + Added support for victory screen
+//
+// Ver 0.1: 05/04/2026: Felix Turgeon
+// + fixed saving bug. is anyone even gonna read this? like it's the last day of the project? why bother writing these anymore?
 public class ResultScreenUIController : MonoBehaviour
 {
     private UIDocument ResultScreenUI;
@@ -147,8 +150,8 @@ public class ResultScreenUIController : MonoBehaviour
     }
     void ReturnToMainMenu()
     {
-            ScorekeeperManager.Instance.OnAfterDeath();
-        GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: true);
+        ScorekeeperManager.Instance.OnAfterDeath();
+        GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: false);
     }
 
     void StartNewRun()
