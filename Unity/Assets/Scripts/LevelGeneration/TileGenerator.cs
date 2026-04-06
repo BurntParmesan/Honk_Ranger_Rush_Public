@@ -219,8 +219,9 @@ public class TileGenerator : MonoBehaviour
     List<SDecorativeProps> decorativePropsList = new List<SDecorativeProps>();
     ETileBoundaryCardinal tileOpening = ETileBoundaryCardinal.MAX;
     Terrain currentTerrain;
+    bool avoidWater;
     //init for tiles, for tileInitializationData look at CreateSingleTileBoundary in LevelTile for an exaple how to setup
-    public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, Terrain terrain, bool forceObjectToSpawn = false, GameObject forceObject = null, STileGeneratorOptions generatorOptions = new STileGeneratorOptions())
+    public void Init(EBiome biome, Vector3 startingPOS, List<List<STileBoundaryData>> tileInitializationData, Terrain terrain, bool forceObjectToSpawn = false, GameObject forceObject = null, STileGeneratorOptions generatorOptions = new STileGeneratorOptions(), bool avoidWater =true)
     {
         TileScriptableObject data = SelectTileScriptableObject(biome);
         if (data == null)
@@ -228,7 +229,7 @@ public class TileGenerator : MonoBehaviour
             Debug.Log("TileGenerator did not find TileScriptableObject");
             return;
         }
-        
+        this.avoidWater = avoidWater;
         enviromentDataList = (generatorOptions.SpawnEnviromentAssets)? data.enviromentData : new List<SEnviromentData>();
         boundaryDataList = (generatorOptions.SpawnBoundary) ? data.boundaryData: new List<SBoundaryData>();
         uniqueEnviromentDataList = (generatorOptions.SpawnUniqueEnviromentAssets) ? data.uniqueObjectData : new List<SUniqueObjectData>();
@@ -1816,7 +1817,7 @@ public class TileGenerator : MonoBehaviour
             } while (!positionIsValid && attempts < maxAttempts);
             positionIsValid = true;
             //avoid water
-            if (worldPos.y <= -.4f)//TODO hardcoded for now
+            if (worldPos.y <= -.4f && avoidWater)//TODO hardcoded for now
             {
                 positionIsValid = false;
             }

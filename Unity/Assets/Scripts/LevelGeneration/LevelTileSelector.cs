@@ -101,7 +101,7 @@ public class LevelTileSelector : MonoBehaviour
 
         return levelTile;
     }
-    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, STileGeneratorOptions generatorOptions = new STileGeneratorOptions())
+    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, STileGeneratorOptions generatorOptions = new STileGeneratorOptions(),bool avoidWater =true)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         List<LevelTile> returnTileList = new List<LevelTile>(); 
@@ -181,7 +181,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true,null,generatorOptions);//true will make it not spawn any unique objects on the map
+            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true,null,generatorOptions, avoidWater);//true will make it not spawn any unique objects on the map
         }
 
         return returnTileList;
@@ -220,7 +220,7 @@ public class LevelTileSelector : MonoBehaviour
         Destroy(tempGO);
         return size;
     }
-    public void CallTileGenerator(GameObject tile)
+    public void CallTileGenerator(GameObject tile,bool avoidWater=true)
     {
         bool forceObjectToSpawn = false;
         GameObject objectToSpawn = null;
@@ -287,7 +287,7 @@ public class LevelTileSelector : MonoBehaviour
                 List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
 
                 roomTilesDataList[0].Add(lt.CreateTileBoundary(tile));
-                rtg.Init(lt.biome, tile.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn);
+                rtg.Init(lt.biome, tile.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn,default, avoidWater);
             }
         } 
     }
