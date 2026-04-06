@@ -119,6 +119,8 @@
 // + minor changes to how task list is initialized
 // Ver  0.1.21: 03/04/2026: Felix Turgeon
 // +Added hit effect support
+// Ver  0.1.22: 05/04/2026: Felix Turgeon
+// +Fixed bug with loading save data
 using SavingInterfaces;
 using StatList;
 using System;
@@ -267,6 +269,18 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
         {
+            l_playerInventory.slotA.owner = this;
+            if(l_playerInventory.slotA.StoredItem() is WeaponInstance aW)
+            {
+                aW.weaponHolder = this;
+            }
+            l_playerInventory.slotB.owner = this;
+            if (l_playerInventory.slotB.StoredItem() is WeaponInstance bW)
+            {
+                bW.weaponHolder = this;
+            }
+            l_playerInventory.slotHealth.owner = this;
+            l_playerInventory.slotStamina.owner = this;
             playerInventory = l_playerInventory;
         }
         else
@@ -276,6 +290,14 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out Inventory l_inventory))
         {
+            foreach(var item in l_inventory.Contents)
+            {
+                item.owner = this;
+                if(item.StoredItem() is WeaponInstance wI)
+                {
+                    wI.weaponHolder = this;
+                }
+            }
             inventory = l_inventory;
         }
         else

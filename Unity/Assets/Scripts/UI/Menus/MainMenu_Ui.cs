@@ -60,6 +60,9 @@ using System.Linq;
 
 // 13/02/2026: Felix Turgeon
 // +fixed bug where player could press start button multiple times
+
+// 05/04/2026: Felix Turgeon
+// +added tutorial message, and auto enabled tutorial if player has never played before
 public class MainMenu_Ui : MonoBehaviour
 {
     //Main Documents
@@ -82,7 +85,7 @@ public class MainMenu_Ui : MonoBehaviour
 
     //Toggle
     private Toggle tutorialToggle;
-
+    private bool hideTutorialPopup;
     //Lists and Dictionaries
     private List<VisualElement> visualElements = new List<VisualElement>();
     private Dictionary<VisualElement, string> initialState = new Dictionary<VisualElement, string>();
@@ -111,7 +114,7 @@ public class MainMenu_Ui : MonoBehaviour
         {
             continueButton.SetEnabled(true);
         }
-
+        hideTutorialPopup = SaveManager.Instance.TryLoadData<ScoreData>("", "ScoreData", out ScoreData temp);
         playButton = mainMenuDoc.rootVisualElement.Q("Play__button") as Button;
         playButton.RegisterCallback<ClickEvent>(OpenClassSelector);
 
@@ -197,25 +200,33 @@ public class MainMenu_Ui : MonoBehaviour
             ShowCredits();
         }
 
-        var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectRadioButtonGroup").Q("HorizContainer");
+        var difficultyGroup = mainMenuDoc.rootVisualElement.Q("DifficultySelectContainer");
         difficultyGroup.Clear();
 
-        foreach (var d in GameManager.Instance.Difficulties)
+        foreach (DifficultyDefinitionScriptableObject d in GameManager.Instance.Difficulties)
         {
-            RadioButton b = new();
+            Button b = new Button();
             b.text = d.DifficultyName;
+            b.clicked += delegate { GameManager.Instance.DifficultyManager.SelectDifficulty(d); difficultyGroup.Children().ToList().ForEach(x => x.RemoveFromClassList("SelectedDifficulty")); b.AddToClassList("SelectedDifficulty");};
+
             if (d == GameManager.Instance.DifficultyManager.BaseDifficultyDefinition)
             {
-                b.value = true;
+                b.AddToClassList("SelectedDifficulty");
             }
-            b.RegisterCallback<ChangeEvent<bool>>((evt) =>
-            {
-                if (evt.newValue)
-                {
-                    GameManager.Instance.DifficultyManager.SelectDifficulty(d);
-                }
-            });
             difficultyGroup.Add(b);
+        }
+
+        if (hideTutorialPopup)
+        {
+            mainMenuDoc.rootVisualElement.Q("FirstTimeTutorialMessage").style.visibility = Visibility.Hidden;
+            tutorialToggle.value = false;
+
+        }
+        else
+        {
+            mainMenuDoc.rootVisualElement.Q("FirstTimeTutorialMessage").style.visibility = Visibility.Visible;
+            tutorialToggle.value = true;
+
         }
 
         ToggleOnScreenAnimation();

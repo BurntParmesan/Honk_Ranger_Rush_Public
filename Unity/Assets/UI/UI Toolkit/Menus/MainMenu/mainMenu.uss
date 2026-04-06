@@ -162,3 +162,38 @@
     transition-timing-function: ease;
     transition-duration: 2s;
 }
+
+#DifficultySelectContainer {
+    flex-direction: row;
+    align-self: center;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+#DifficultySelectContainer Button {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    width: 150px;
+    height: 75px;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&guid=d5e9eb2aafdeb74478f4f49999cb91d7&type=3#Goosette-Regular");
+    -unity-font-style: bold;
+    font-size: 39px;
+    -unity-text-align: middle-center;
+}
+
+#DifficultySelectContainer Button.SelectedDifficulty {
+    background-color: rgb(255, 255, 255);
+    height: 90px;
+    width: 175px;
+}
