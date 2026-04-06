@@ -17,6 +17,10 @@ using NUnit.Framework;
 
 // Ver 0.0.2 18/03/2026: Daniel Azevedo
 // + Updated fracturing to no longer be triggered by collision it just happens
+
+// Ver 0.0.3 04/04/2026: Thomas Rozon
+// + Goose prefabs are no longer being modified, only the spawned goose
+
 public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
@@ -123,11 +127,12 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
                 if (GameManager.Instance.currentBiome == gooseData.biome)
                 {
                     GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
-                    gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
-                    gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
-                    gooseToSpawn.GetComponent<BoxCollider>().enabled = false;
                     EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
-                    geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
+                    GameObject goose = EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity);
+                    goose.GetComponent<NavMeshAgent>().enabled = false;
+                    goose.GetComponent<BehaviorGraphAgent>().enabled = false;
+                    goose.GetComponent<BoxCollider>().enabled = false;
+                    geeseList.Add(goose);
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
                     splineAnimate.Container = geeseSpawnSpline[i];
                     ACTIVATION_DELAY = splineAnimate.Duration;

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01430f3a6bc44614480eb506133fd99e, type: 3}
+  m_Name: BearPorcCity
+  m_EditorClassIdentifier: 
+  hasElite: 0
+  hasBoss: 0
+  enemyMinCoveragePercentage: 80
+  enemyMaxCoveragePercentage: 90
+  enemiesToSpawn:
+  - definition: {fileID: 11400000, guid: 13cb02e7de597194fa0cb1da81d80be3, type: 2}
+    maxPopulation: 2
+    probability: 50
+    dangerValue: 3
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0
+  - definition: {fileID: 11400000, guid: e1b3e5df77aed984c9145d65c162d9c7, type: 2}
+    maxPopulation: 1
+    probability: 50
+    dangerValue: 2
+    spawnPOS: {x: 0, y: 0, z: 0}
+    spawnROT: 0
+    level: 0

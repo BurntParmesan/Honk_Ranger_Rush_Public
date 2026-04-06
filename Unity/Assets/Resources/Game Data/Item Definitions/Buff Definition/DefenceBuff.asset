@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8773f1fea778395409f376698194a354, type: 3}
   m_Name: DefenceBuff
   m_EditorClassIdentifier: 
+  ID: 073d33ac1836f704bb67a3e053c4daad
   entityName: Defence Buff
   icon: {fileID: 0}
   prefab: {fileID: 4761899038188965253, guid: e67e5c485e6a9054b8ea468a95f43087, type: 3}
@@ -29,7 +30,18 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: 073d33ac1836f704bb67a3e053c4daad
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
   itemDescription: A buff that increases the player's defence
   isStackable: 0
   buffInitalizations:

@@ -444,7 +444,7 @@ public class CameraController : MonoBehaviour
             //Get the leaves and the trees
             foreach (Material material in mat)
             {
-                if (material.shader.name != "Shader Graphs/DitheredShader")
+                if (material.shader.name != "Shader Graphs/DitheredShader" && material.shader.name != "Shader Graphs/Moving Canopy")
                     continue;
 
                 Color colour = material.GetColor("_Base_Colour");
@@ -478,7 +478,7 @@ public class CameraController : MonoBehaviour
 
             foreach (Material material in mat)
             {
-                if (material.shader.name != "Shader Graphs/DitheredShader")
+                if (material.shader.name != "Shader Graphs/DitheredShader" && material.shader.name != "Shader Graphs/Moving Canopy")
                     continue;
 
                     Color colour = material.GetColor("_Base_Colour");

@@ -32,6 +32,11 @@ using UnityEngine;
 //
 // Ver 0.07: 23/03/2026: Felix Turgeon
 // + Calls to update HUD on task updates
+//
+// Ver 0.08: 04/04/2026: Thomas Rozon
+// + Kill quota tasks now have a minimum of 1
+// + Now generates tasks based on how many enemy types are in a normal combat node
+
 public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
@@ -106,11 +111,30 @@ public class TaskList : MonoBehaviour
         // can be adjusted later to make easier or harder tasks
         taskOne.AssignDifficulty(TaskDifficulty.Easy);
         taskTwo.AssignDifficulty(TaskDifficulty.Medium);
-        taskThree.AssignDifficulty(TaskDifficulty.Hard);
-
+        taskThree.AssignDifficulty(TaskDifficulty.Hard);        
+        
         GenerateTask(taskOne);
-        GenerateTask(taskTwo);
-        GenerateTask(taskThree);
+
+        if (EnemyManager.Instance.numEnemyTypes > 1 || OverworldMapManager.Instance.currentNodeType != ENodeType.NormalCombat)
+        {
+            GenerateTask(taskTwo);
+        }
+
+        else
+        {
+            GenerateBlankTask(taskTwo);
+        }
+
+        if (EnemyManager.Instance.numEnemyTypes > 2 || OverworldMapManager.Instance.currentNodeType != ENodeType.NormalCombat)
+        {
+            GenerateTask(taskThree);
+        }
+
+        else
+        {
+            GenerateBlankTask(taskThree);
+        }
+
         taskOne.TaskNum = 1;
         taskTwo.TaskNum = 2;
         taskThree.TaskNum = 3;
@@ -236,6 +260,9 @@ public class TaskList : MonoBehaviour
                 targetQuota = numAvailableTargets / 4;
             }
         }
+
+        if (targetQuota == 0)
+            targetQuota++;
 
         task.AssignQuota(targetQuota);
         task.SetTitle();

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
+using static UnityEngine.Rendering.DebugUI;
 
 // File Created: 11/10/2025
 // Author: Daniel Azevedo
@@ -13,6 +14,10 @@ using UnityEngine.Rendering;
 //Ver. 0.0.2: 14/10/2025: Daniel Azevedo
 // + Added test implementations to have the shield show up in front of the player
 // + Added a test animation to demonstrate how the shield will move 
+
+//Ver. 0.0.3: 05/04/2026: Aimee Shields
+// + Shield now follows transform of offhand when equipped and sticks to back when not
+
 
 public class Shield : MonoBehaviour
 {
@@ -49,10 +54,25 @@ public class Shield : MonoBehaviour
             {
                 staminaTimer = staminaMaxTime;
                 DrainStaminaWhileHeld();
+                transform.SetPositionAndRotation(player.playerOffhand.transform.position, player.transform.rotation);
             }
         }
 
-        transform.localRotation = Quaternion.Euler(new Vector3(0, 0, 0));
+        if (player.GetCurrentAnimation(0) == EAnimation.ShieldEquip ||
+            player.GetCurrentAnimation(0) == EAnimation.ShieldImpact ||
+            player.GetCurrentAnimation(0) == EAnimation.ShieldUnEquip) 
+        {
+            
+            Vector3 offset = player.transform.forward * 0.1f;
+            Vector3 shieldOrientation = player.transform.rotation.eulerAngles;
+            shieldOrientation += new Vector3(0, 180, 0);
+            transform.SetPositionAndRotation(player.playerOffhand.transform.position + offset, Quaternion.Euler(shieldOrientation) );
+        }
+        else
+        {
+            transform.SetPositionAndRotation(player.transform.position + new Vector3(0, 0.6f, 0), player.transform.rotation);
+        }
+
     }
 
     public void Enable()
@@ -63,6 +83,7 @@ public class Shield : MonoBehaviour
                 animator.SetBool("equipped", true);
             player.SlowPlayer(0.3f);
             holdingShield = true;
+            
             staminaTimer = staminaMaxTime;
         }
     }
