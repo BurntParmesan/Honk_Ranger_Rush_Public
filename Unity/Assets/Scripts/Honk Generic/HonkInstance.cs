@@ -28,39 +28,42 @@
 // + Added stat buff implementation (the add and remove function can be moved to sharedMisc, the jira task just said to put them here)
 // Ver 0.0.9: 04/12/2025: Felix Turgeon
 // + Made statBuffs public, with a private set, so the UI can access it
-
+// Ver 0.1.0: 30/03/2026: Filipe Botelho
+// + added debuffs
+// Ver  0.1.1: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using StatList;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
-using static UnityEngine.UI.GridLayoutGroup;
 
 public class HonkInstance : HonkEntity
 {
     // HonkObject might be null if this Instance does not inhabit a physical shell (an Object). 
-    public HonkObject? honkObject                       { get; set; } = null;
-    public HonkInstance(HonkDefinition newDefinition)   
-    { 
+    public HonkObject? honkObject { get; set; } = null;
+    public HonkInstance(HonkDefinition newDefinition)
+    {
         //creating new instance of definition, to avoid modifying the actual scriptableObject asset -FT
-        base.myDefinition =HonkDefinition.Instantiate(newDefinition);
+        base.myDefinition = HonkDefinition.Instantiate(newDefinition);
         base.entityStats = myDefinition.defaultStats;
         base.entityStats.Owner = this;
         base.entityStats.activeAttacks = new List<DamageData>();
+        hitEffectPrefab = myDefinition.hitEffectPrefab;
     }
 
     // Inventory
     public Inventory inventory;
     public VisualEffect hitEffect { get; set; }
+    public GameObject hitEffectPrefab { get; set; }
     public virtual void InitInventory() { }
 
     // Buffs
     public List<StatBuffs> statBuffs { get; private set; } = new List<StatBuffs>();
-
+    public Dictionary<string, StatBuffs> statDebuffs { get; private set; } = new Dictionary<string, StatBuffs>();
     public virtual void AddBuff(StatBuffs buffs)
     {
-        //Add to list of stat buffs
-        statBuffs.Add(buffs);
+        bool saveBuff = true;
 
         //Add stat buff
         foreach (var buff in buffs.buffList)
@@ -95,7 +98,19 @@ public class HonkInstance : HonkEntity
                     entityStats.healthRegenRate += buff.Value;
                     break;
                 case EStats.MovementSpeed:
-                    entityStats.movementSpeed += buff.Value;
+                    //Capping movement speed
+                    if (entityStats.movementSpeed < 120)
+                        entityStats.movementSpeed += buff.Value;
+                    else
+                    {
+                        saveBuff = false;
+                        //If speed is too fast, dont 
+                        StatBuffs stamina = new StatBuffs();
+                        stamina.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                        stamina.buffList.Add(StatList.EStats.Stamina, buff.Value);
+                        AddBuff(stamina);
+                        Debug.Log("move speed" + entityStats.movementSpeed);
+                    }
                     break;
                 case EStats.Stamina:
                     entityStats.stamina += buff.Value;
@@ -107,8 +122,23 @@ public class HonkInstance : HonkEntity
                     entityStats.staminaRegenRate += buff.Value;
                     break;
             }
+
+            //Add to list of stat buffs
+            if (saveBuff)
+                statBuffs.Add(buffs);
         }
 
+    }
+    //used to add debuffs to the player, debuffID is used to not give the same debuff
+    public virtual void AddDebuff(string debuffID, StatBuffs buffs, float duration)
+    {
+        if (statDebuffs.ContainsKey(debuffID))
+        {
+            return;
+        }
+        statDebuffs.Add(debuffID, buffs);
+        AddBuff(buffs);
+        GameManager.Instance.StartCoroutine(DebuffDuration(debuffID, buffs, duration));
     }
     public virtual void RemoveBuff(StatBuffs buffs)
     {
@@ -164,6 +194,10 @@ public class HonkInstance : HonkEntity
         }
         statBuffs.Remove(buffs);
     }
-
-
+    private IEnumerator DebuffDuration(string debuffID, StatBuffs buff, float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        RemoveBuff(buff);
+        statDebuffs.Remove(debuffID);
+    }
 }

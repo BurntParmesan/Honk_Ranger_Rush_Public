@@ -26,7 +26,7 @@
                             </ui:Label>
                             <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
                                 <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
-                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=21300000&amp;guid=56a2a55057d0e224aab835c3bf45f00d&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
                                         <Bindings>
                                             <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
                                         </Bindings>
@@ -37,7 +37,7 @@
                                         </Bindings>
                                     </ui:Label>
                                 </ui:VisualElement>
-                                <ui:VisualElement name="WeaponStatContainer" style="flex-grow: 1; flex-direction: row; justify-content: space-between; top: auto;">
+                                <ui:VisualElement name="WeaponStatContainer" data-source-type="DamageData, Assembly-CSharp" style="flex-grow: 1; flex-direction: row; justify-content: space-between; top: auto;">
                                     <ui:VisualElement name="Definitions" style="flex-grow: 1; padding-left: 10px; padding-right: 3px;">
                                         <ui:Label text="Damage" name="DamageDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
                                         <ui:Label text="Knockback" name="KnockbackDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
@@ -47,17 +47,17 @@
                                     <ui:VisualElement name="Values" style="flex-grow: 1;">
                                         <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
-                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="DamageData, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
                                         <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
-                                                <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                                <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="DamageData, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
                                         <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
-                                                <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                                <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="DamageData, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
                                         <ui:Label text="99" name="Cooldown" data-source-type="WeaponDefinition, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
@@ -105,7 +105,7 @@
                             </ui:Label>
                             <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
                                 <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
-                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=21300000&amp;guid=56a2a55057d0e224aab835c3bf45f00d&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
                                         <Bindings>
                                             <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
                                         </Bindings>
@@ -124,17 +124,17 @@
                                         <ui:Label text="Cooldown" name="CooldownDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
                                     </ui:VisualElement>
                                     <ui:VisualElement name="Values" style="flex-grow: 1;">
-                                        <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Damage" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
-                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
+                                                <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="DamageData, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
-                                        <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Knockback" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
                                                 <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
-                                        <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Stagger" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
                                                 <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
                                             </Bindings>
@@ -184,7 +184,7 @@
                             </ui:Label>
                             <ui:VisualElement name="WeaponDetailsContaner" style="flex-direction: row;">
                                 <ui:VisualElement name="WeaponIconContainer" style="flex-grow: 1;">
-                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=2800000&amp;guid=80d2d40140338cf4cb2765216d0378d3&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
+                                    <ui:VisualElement name="WeaponIcon" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Textures/UI/ItemSprites_TODO/Weapons/sprite_core_StickSword.png?fileID=21300000&amp;guid=56a2a55057d0e224aab835c3bf45f00d&amp;type=3#sprite_core_StickSword&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0; width: 100px; height: 100px; align-items: flex-start; background-color: rgba(0, 0, 0, 0.26); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;">
                                         <Bindings>
                                             <ui:DataBinding property="style.backgroundImage" data-source-path="myDefinition.icon" binding-mode="ToTarget" />
                                         </Bindings>
@@ -203,17 +203,17 @@
                                         <ui:Label text="Cooldown" name="CooldownDef" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: bold;" />
                                     </ui:VisualElement>
                                     <ui:VisualElement name="Values" style="flex-grow: 1;">
-                                        <ui:Label text="99" name="Damage" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Damage" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
                                                 <ui:DataBinding property="text" data-source-path="attackDamage" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
-                                        <ui:Label text="99" name="Knockback" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Knockback" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
                                                 <ui:DataBinding property="text" data-source-path="attackKnockback" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
                                             </Bindings>
                                         </ui:Label>
-                                        <ui:Label text="99" name="Stagger" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
+                                        <ui:Label text="99" name="Stagger" data-source-type="DamageData, Assembly-CSharp" style="white-space: normal; -unity-font-definition: url(&quot;project://database/Assets/UI/Fonts/Goosette-Regular.otf?fileID=12800000&amp;guid=d5e9eb2aafdeb74478f4f49999cb91d7&amp;type=3#Goosette-Regular&quot;); font-size: 24px; -unity-font-style: normal;">
                                             <Bindings>
                                                 <ui:DataBinding property="text" data-source-path="attackStagger" binding-mode="ToTarget" data-source-type="WeaponDefinition, Assembly-CSharp" />
                                             </Bindings>

@@ -17,4 +17,5 @@ public class HonkSound : ScriptableObject
     public EAudioCategory audioTagCategory;
     public EAudioEntity audioTagEntity;
     public float defaultVolume = 1.0f;
+    public bool isEnabled = true;
 }

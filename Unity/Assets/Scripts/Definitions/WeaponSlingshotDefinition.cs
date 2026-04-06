@@ -25,6 +25,7 @@ using AudioEnums;
 using UnityEngine;
 using System.Collections;
 using Unity.VisualScripting;
+using AudioEnums;
 
 [CreateAssetMenu(fileName = "WeaponSlingshotDefinition", menuName = "Game Data/Item Definitions/WeaponSlingshot")]
 public class WeaponSlingshotDefinition : WeaponDefinition
@@ -137,6 +138,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         myDefinition = inMyDefinition;
         myInstance = inMyWeaponInstance;
         isArmed = true;
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Weapon, EAudioAction.WeaponSlingshotPull));
     }
 
     private void FireSlingshot(HonkObject honkObject, WeaponDefinition myDefinition, WeaponInstance myWeaponInstance)
@@ -158,5 +160,7 @@ public class WeaponSlingshotDefinition : WeaponDefinition
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
 
         slingshotCurrentPullPercent = 0;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Weapon, EAudioAction.WeaponSlingshotFire));
     }
 }

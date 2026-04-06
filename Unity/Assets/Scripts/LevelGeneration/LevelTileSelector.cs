@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 // File created: 12/09/2025
@@ -68,69 +69,27 @@ using UnityEngine;
 // Ver. 0.17: 16/11/2025: Filipe Botelho
 // + put TileGenerator into it's own function
 //
+// Ver. 0.18: 30/03/2026: Filipe Botelho
+// + added logic for exit level billboards for diffrent biomes
+// - removed the testtiles
+//
 public class LevelTileSelector : MonoBehaviour
 {
-    [SerializeField] bool DEBUG_LOAD_TEST_LEVEL = false;
-    public GameObject TestStraightTile;
-    public GameObject TestCornerTile;
-    public GameObject TestTJunctionTile;
-    public GameObject TestCrossTile;
-    public GameObject TestDeadEndTile;
-    public GameObject TestEntranceTile;
-    public GameObject TestExitTile;
-    public GameObject RoomTilePrefab;
-    public GameObject LevelExitPrefab;
-
+    [System.Serializable]
+    struct SExitLevelBillboard
+    {
+        [SerializeField] public EBiome biome;
+        [SerializeField] public GameObject ExitLevelBillboard;
+    }
+    [SerializeField] GameObject RoomTilePrefab;
+    [SerializeField] List<SExitLevelBillboard> ExitLevelBillboardList = new List<SExitLevelBillboard>();
     Level level;
     public void SetLevel (Level level) {  this.level = level; }
     public Level GetLevel () { return level; }
     public GameObject ChooseLevelTilePrefab(LevelTile tile) // current chooses the only level Tile available at the moment, in future will choose algorythmically
     {
         GameObject levelTilePrefab = null;
-        switch (tile.GetTileType())
-        {
-            case ETileType.Straight:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestStraightTile;
-                    break;
-                }
-            case ETileType.Corner:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCornerTile;
-                    break;
-                }
-            case ETileType.TJunction:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestTJunctionTile;
-                    break;
-                }
-            case ETileType.Cross:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestCrossTile;
-                    break;
-                }
-            case ETileType.DeadEnd:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestDeadEndTile;
-                    break;
-                }
-            case ETileType.Entrance:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestEntranceTile;
-                    break;
-                }
-            case ETileType.Exit:
-                {
-                    levelTilePrefab = (!DEBUG_LOAD_TEST_LEVEL) ? RoomTilePrefab : TestExitTile;
-                    break;
-                }
-            case ETileType.Room:
-                {
-                    levelTilePrefab = RoomTilePrefab;
-                    break;
-                }
-        }
-
+        levelTilePrefab = RoomTilePrefab;
         GameObject levelTile = Instantiate(levelTilePrefab, level.transform);
 
         LevelTile LT = levelTile.GetComponent<LevelTile>();
@@ -140,12 +99,9 @@ public class LevelTileSelector : MonoBehaviour
             LT.SetTile(tile);
         }
 
-        if (DEBUG_LOAD_TEST_LEVEL)
-            levelTile.transform.Rotate(new Vector3(0, 1, 0), tile.GetOrientation() * 90);
-
         return levelTile;
     }
-    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, STileGeneratorOptions generatorOptions = new STileGeneratorOptions())
+    public List<LevelTile> CreateRoom(EBiome biome, Vector2 roomDimensions,Vector3 startingPOS, Dictionary<Vector2, List<ETileBoundaryCardinal>> openingsList, Vector3 tileScale, STileGeneratorOptions generatorOptions = new STileGeneratorOptions(),bool avoidWater =true)
     {
         List<List<STileBoundaryData>> roomTilesDataList;
         List<LevelTile> returnTileList = new List<LevelTile>(); 
@@ -225,7 +181,7 @@ public class LevelTileSelector : MonoBehaviour
         TileGenerator rtg;
         if (levelTile.TryGetComponent<TileGenerator>(out rtg))
         {
-            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true,null,generatorOptions);//true will make it not spawn any unique objects on the map
+            rtg.Init(biome, startingPOS, roomTilesDataList, level.terrain, true,null,generatorOptions, avoidWater);//true will make it not spawn any unique objects on the map
         }
 
         return returnTileList;
@@ -264,7 +220,7 @@ public class LevelTileSelector : MonoBehaviour
         Destroy(tempGO);
         return size;
     }
-    public void CallTileGenerator(GameObject tile)
+    public void CallTileGenerator(GameObject tile,bool avoidWater=true)
     {
         bool forceObjectToSpawn = false;
         GameObject objectToSpawn = null;
@@ -306,7 +262,18 @@ public class LevelTileSelector : MonoBehaviour
                 case ETileType.Exit:
                     {
                         forceObjectToSpawn = true;
-                        objectToSpawn = LevelExitPrefab;
+                        foreach (var board in ExitLevelBillboardList)
+                        {
+                            if (board.biome == GameManager.Instance.currentBiome)
+                            {
+                                objectToSpawn = board.ExitLevelBillboard; 
+                                break;
+                            }
+                        }
+                        if (objectToSpawn == null)
+                        {
+                            objectToSpawn = ExitLevelBillboardList[0].ExitLevelBillboard;
+                        }
                         break;
                     }
                 case ETileType.Room:
@@ -320,7 +287,7 @@ public class LevelTileSelector : MonoBehaviour
                 List<List<STileBoundaryData>> roomTilesDataList = new List<List<STileBoundaryData>> { new() };
 
                 roomTilesDataList[0].Add(lt.CreateTileBoundary(tile));
-                rtg.Init(lt.biome, tile.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn);
+                rtg.Init(lt.biome, tile.transform.position, roomTilesDataList, level.terrain, forceObjectToSpawn, objectToSpawn,default, avoidWater);
             }
         } 
     }

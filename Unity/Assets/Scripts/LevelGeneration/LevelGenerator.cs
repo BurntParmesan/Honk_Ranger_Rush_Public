@@ -229,6 +229,9 @@ using static UnityEngine.Rendering.DebugUI.Table;
 //
 // Ver 0.1.5: 25/03/2026: Filipe Botelho
 // + fix for generating the correct biome entrance tile for rest, boss and elite levels
+//
+// Ver 0.1.6: 02/04/2026: Filipe Botelho
+// + fix rotation of exit billboard in restrooms
 
 public struct SBranch
 {
@@ -1436,7 +1439,7 @@ public class LevelGenerator : MonoBehaviour
 
             //healing room exit
             Vector3 pos = new Vector3(healingRoomTileList[3].transform.position.x, 0, healingRoomTileList[3].transform.position.z);
-            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(90, Vector3.up));
+            GameObject healingExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(-90, Vector3.up));
         }
         return 0;
     }
@@ -1459,7 +1462,7 @@ public class LevelGenerator : MonoBehaviour
         level.InitializeLevel(1);
         TileSelector.SetLevel(level);
             m_terrainGenerator.yTerrainPOS = -1.2f;
-        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType);
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType,null,default,false);
         //base room sizes
         Vector2 entranceRoomDimensions = new Vector2(1, 1);
         Vector2 pathDimensions = new Vector2(1, 1);
@@ -1472,7 +1475,7 @@ public class LevelGenerator : MonoBehaviour
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        TileSelector.CallTileGenerator(entranceTile.gameObject,false);
         level.Tiles.Add(entranceTile);
 
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
@@ -1490,7 +1493,7 @@ public class LevelGenerator : MonoBehaviour
         for (int i  = 0; i< roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
-            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale,default,false);
             //need to make the room now
             connectPoint.x = path[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = path[0].transform.position.z + tileSize.z;
@@ -1506,7 +1509,7 @@ public class LevelGenerator : MonoBehaviour
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(exitPos, roomSize.y -1), ETileBoundaryCardinal.North);
             connectPoint.x -= tileSize.x * entrancePos;
-            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale,default, false);
             //int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y-1;
             int index = (int)roomSize.y-1 * (int)roomSize.y + exitPos;
             connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
@@ -1535,7 +1538,7 @@ public class LevelGenerator : MonoBehaviour
         }
 
         //add end room here
-        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale, default, false);
         //need to make the room now
         connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
         connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
@@ -1543,9 +1546,9 @@ public class LevelGenerator : MonoBehaviour
 
         Dictionary<Vector2, List<ETileBoundaryCardinal>> exitRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
         TileSelector.UpdateOpeningList(ref exitRoomBoundaries, new Vector2(0, 0), ETileBoundaryCardinal.South);
-        var exitRoom = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), exitRoomBoundaries, m_tileScale);
+        var exitRoom = TileSelector.CreateRoom(currentBiome, entranceRoomDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), exitRoomBoundaries, m_tileScale, default, false);
         level.Tiles.AddRange(exitRoom);
-
+        level.terrain = m_terrainGenerator.Init(currentBiome, currentLevelType,level);
         Vector3 pos = new Vector3(exitRoom[0].transform.position.x, exitRoom[0].transform.position.y + m_terrainGenerator.yTerrainPOS, exitRoom[0].transform.position.z);
         GameObject levelExit = Instantiate(restRoomPrefabsToUse.ExitLevelPrefab, pos, Quaternion.AngleAxis(0, Vector3.up));
 
@@ -1590,7 +1593,7 @@ public class LevelGenerator : MonoBehaviour
         entranceTile.biome = currentBiome;
         entranceTile.SetTileType(ETileType.Entrance);
         entranceTile.TileScale = m_tileScale;
-        TileSelector.CallTileGenerator(entranceTile.gameObject);
+        TileSelector.CallTileGenerator(entranceTile.gameObject, false);
         level.Tiles.Add(entranceTile);
 
         Vector3 tileSize = CalculatePrefabSize(entranceTile.gameObject);
@@ -1608,7 +1611,7 @@ public class LevelGenerator : MonoBehaviour
         for (int i = 0; i < roomsToMake; i++)
         {
             //making the small path that connects the previous room to this one
-            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+            var path = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale, default, false);
             //need to make the room now
             connectPoint.x = path[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = path[0].transform.position.z + tileSize.z;
@@ -1624,7 +1627,7 @@ public class LevelGenerator : MonoBehaviour
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(exitPos, roomSize.y - 1), ETileBoundaryCardinal.North);
             connectPoint.x -= tileSize.x * entrancePos;
-            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale, default, false);
             //int index = (exitPos * (int)roomSize.x-1) + (int)roomSize.y-1;
             int index = (int)roomSize.y - 1 * (int)roomSize.y + exitPos;
             connectPoint.x = room[index].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
@@ -1652,7 +1655,7 @@ public class LevelGenerator : MonoBehaviour
         }
 
         //add end room here
-        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale);
+        var lastPath = TileSelector.CreateRoom(currentBiome, pathDimensions, new Vector3(connectPoint.x, 0, connectPoint.y), pathBoundaries, m_tileScale, default, false);
         connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
         connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
         level.Tiles.AddRange(lastPath);
@@ -1664,7 +1667,7 @@ public class LevelGenerator : MonoBehaviour
             Dictionary<Vector2, List<ETileBoundaryCardinal>> combatRoomBoundaries = new Dictionary<Vector2, List<ETileBoundaryCardinal>>();
             TileSelector.UpdateOpeningList(ref combatRoomBoundaries, new Vector2(entrancePos, 0), ETileBoundaryCardinal.South);
             connectPoint.x -= tileSize.x * entrancePos;
-            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale);
+            var room = TileSelector.CreateRoom(currentBiome, roomSize, new Vector3(connectPoint.x, 0, connectPoint.y), combatRoomBoundaries, m_tileScale, default, false);
             connectPoint.x = lastPath[0].transform.position.x - (tileSize.x * (int)(pathDimensions.x / 2));
             connectPoint.y = lastPath[0].transform.position.z + tileSize.z;
             roomControllerObject.transform.position = room[0].transform.position;

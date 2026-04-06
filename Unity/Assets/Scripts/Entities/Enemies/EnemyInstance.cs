@@ -53,6 +53,9 @@
 //
 // Ver 1.0.5: 23/03/2026: Felix Turgeon
 // - Moved death event to custom behavior graph action
+
+// Ver  1.0.6: 03/04/2026: Felix Turgeon
+// +Added hit effect support
 using System.Collections;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -61,6 +64,7 @@ using UnityEngine.Events;
 using UnityEditor;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.Behavior;
+using AudioEnums;
 
 public class EnemyInstance : HonkInstance
 {
@@ -108,6 +112,14 @@ public class EnemyInstance : HonkInstance
         }
 
         base.ReceiveAttack(newAttack);
+
+        //Audio Call
+        if (myDefinition.myAudioEntity != EAudioEntity.None)
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.myAudioEntity, EAudioAction.Damage));
+        }
+
+
         // spawn in the damage numbers
         float damage = (float)newAttack.attackOrigin.weaponHolder.entityStats.attackDamage / (float)honkObject.honkEntity.entityStats.defence;
         if (honkObject.honkEntity.entityStats.lastHitWasCrit)
@@ -116,21 +128,30 @@ public class EnemyInstance : HonkInstance
         }
         damage *= newAttack.attackDamage;
         honkObject.SpawnDamageNumbers((int)damage, honkObject.honkEntity.entityStats.lastHitWasCrit);
-        if (hitEffect != null)
+        //if (hitEffect != null)
+        //{
+
+        //    if (myDefinition.entityName.Contains("Bear"))
+        //    {
+        //        //The bear particle effect needs to be scaled a bit higher
+        //        hitEffect.SetFloat("BearScale", 0.4f);
+        //        hitEffect.SetFloat("BearHeight", 1.0f);
+        //    }
+
+        //    if (GetHealth() > 0)
+        //    {
+        //        hitEffect.SendEvent("OnPlay");
+        //    }
+        //}
+        if (hitEffectPrefab != null)
         {
+                Collider c = honkObject.gameObject.GetComponent<Collider>();
+                Vector3 attackOriginPos = newAttack.attackOrigin.myHand.gameObject.transform.position;
+                Vector3 EffectPos = c.ClosestPoint(attackOriginPos);
+                GameObject.Instantiate(hitEffectPrefab, EffectPos, Quaternion.identity);
 
-            if (myDefinition.entityName.Contains("Bear"))
-            {
-                //The bear particle effect needs to be scaled a bit higher
-                hitEffect.SetFloat("BearScale", 0.4f);
-                hitEffect.SetFloat("BearHeight", 1.0f);
-            }
-
-            if (GetHealth() > 0)
-            {
-                hitEffect.SendEvent("OnPlay");
-            }
         }
+        honkObject.TriggerRedOutline();
     }
 
     public override void Die()
@@ -138,6 +159,10 @@ public class EnemyInstance : HonkInstance
         base.Die();
         if (honkObject)
         {
+            if (myDefinition.myAudioEntity != EAudioEntity.None)
+            {
+                AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.myAudioEntity, EAudioAction.Death));
+            }
             GameObject.Destroy(honkObject.gameObject);
         }
     }

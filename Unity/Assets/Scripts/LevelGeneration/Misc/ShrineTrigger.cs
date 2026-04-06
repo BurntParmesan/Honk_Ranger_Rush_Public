@@ -17,6 +17,10 @@ using NUnit.Framework;
 
 // Ver 0.0.2 18/03/2026: Daniel Azevedo
 // + Updated fracturing to no longer be triggered by collision it just happens
+
+// Ver 0.0.3 04/04/2026: Thomas Rozon
+// + Goose prefabs are no longer being modified, only the spawned goose
+
 public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
 {
     //used to spawn the geese matching the current biome
@@ -34,6 +38,8 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     [SerializeField] List<SplineContainer> geeseSpawnSpline;
     [SerializeField] ItemDefinition RewardScroll;
 
+    public GameObject meshObject;
+
     IInteractable.STitleAndBodyTextForUI tileBodyText = new IInteractable.STitleAndBodyTextForUI(); //used for tool tip UI
 
     const int NUMB_OF_HITS_TO_BREAK = 3;
@@ -45,6 +51,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     List<GameObject> geeseList = new List<GameObject>();
     float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
+    bool shrineActive = false;
     bool rewardDroped = false;
     void Start()
     {
@@ -58,8 +65,23 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     void Update()
     {
         //ounce all geese is gone, spawn reward infront of player
-        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
+        if (!rewardDroped && shrineActive)
         {
+            if (geeseList.Count == 0)
+                return;
+
+            foreach (GameObject goose in geeseList)
+            {
+                if (goose == null) continue;
+
+                EnemyObject goo = goose.GetComponent<EnemyObject>();
+
+                if (goo != null)
+                {
+                    if (goo.honkEntity.GetHealth() > 0)
+                        return;
+                }
+            }
             rewardDroped = true;
             GameManager.Instance.GetPlayer.playerUI.ShowAblilityRewardScreen();
 
@@ -79,6 +101,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             {
                 DestroyShrine(newAttack);
                 fracture.CauseFracture();
+                DisableOutline();
             }
 
             GameObject[] fragments = GameObject.FindGameObjectsWithTag("Fracture");
@@ -120,11 +143,12 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
                 if (GameManager.Instance.currentBiome == gooseData.biome)
                 {
                     GameObject gooseToSpawn = (spawnWarriorGoose) ? gooseData.gooseWarriorPrefab : gooseData.gooseRangerPrefab;
-                    gooseToSpawn.GetComponent<NavMeshAgent>().enabled = false;
-                    gooseToSpawn.GetComponent<BehaviorGraphAgent>().enabled = false;
-                    gooseToSpawn.GetComponent<BoxCollider>().enabled = false;
                     EnemyDefinition enemyDefinition = (spawnWarriorGoose) ? gooseData.gooseWarriorDefinition : gooseData.gooseRangerDefinition;
-                    geeseList.Add(EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity));
+                    GameObject goose = EnemyManager.Instance.SpawnEnemy(gooseToSpawn, enemyDefinition, new Vector3(0, 50, 0), Quaternion.identity);
+                    goose.GetComponent<NavMeshAgent>().enabled = false;
+                    goose.GetComponent<BehaviorGraphAgent>().enabled = false;
+                    goose.GetComponent<BoxCollider>().enabled = false;
+                    geeseList.Add(goose);
                     splineAnimate = geeseList[^1].GetComponent<SplineAnimate>();
                     splineAnimate.Container = geeseSpawnSpline[i];
                     ACTIVATION_DELAY = splineAnimate.Duration;
@@ -133,7 +157,13 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             }
             spawnWarriorGoose = !spawnWarriorGoose;
         }
+        shrineActive = true;
         StartCoroutine(EnableAfterAnim());
+    }
+
+    private void DisableOutline()
+    {
+        meshObject.gameObject.SetActive(false);
     }
     private IEnumerator Shake()
     {

@@ -1,3 +1,4 @@
+using AudioEnums;
 using ItemsGeneric;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -115,6 +116,13 @@ public class WeaponDefinition : ItemDefinition
     public bool canBeParried;                                   //Can this attack be parried?
     public bool canBeBlocked;                                   //Can this attack be blocked?
     public bool interuptsAnimations;                            //Does this attack interrupt animations?
+
+    [Header("Weapon Sound Configuration")]
+    public EAudioEntity audioEntity = EAudioEntity.Weapon;
+    public EAudioAction audioAction = EAudioAction.None;    
+    
+    [Header("Misc Configuration")]
+    public bool IgnoreHandPosition;
 
     //Runtime calculation
     public DamageData damageDataModifiers;

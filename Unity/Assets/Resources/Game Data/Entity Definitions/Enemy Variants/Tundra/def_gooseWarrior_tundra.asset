@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: def_gooseWarrior_tundra
   m_EditorClassIdentifier: 
   ID: 9d0941bc3174eed4995f297e98760162
-  entityName: Tundra Bear
+  entityName: Goose Warrior
   icon: {fileID: 0}
-  prefab: {fileID: 4106345039425304698, guid: ea57833d926e9c642944d58dac789c82, type: 3}
+  prefab: {fileID: 1148945835979796309, guid: 77b4efd8e10e1304a8d2acbbcff82543, type: 3}
   defaultStats:
     _attackDamage: 100
     _attackExtraDamage: 0
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 100
-    _healthMax: 100
+    _health: 120
+    _healthMax: 120
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -40,7 +40,10 @@ MonoBehaviour:
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: 39d420b020349ed42a25907665fbfdf6, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 231fed41beeca254dbd690bd00bbf249, type: 3}
   attacks:
-  - {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
+  - {fileID: 11400000, guid: cece2550cd5f60f4890cc981b9a22209, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
   StaticSpawnLocation: {fileID: 0}
+  myAudioEntity: 5

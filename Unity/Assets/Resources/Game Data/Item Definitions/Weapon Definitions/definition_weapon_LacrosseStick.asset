@@ -40,18 +40,19 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 22100000, guid: 3c2bbf805222d7346b1d57f401a73b66, type: 2}
+  AnimatorOverride: {fileID: 22100000, guid: c8af776459c993c4590f0a0f15af2b80, type: 2}
   itemDescription: A lacrosse stick that I used back in high school. It has not been
     touched in a loooong time.
   isStackable: 0
   weaponType: 1
-  weaponRange: {x: 2, y: 1, z: 2}
+  weaponRange: {x: 2, y: 1, z: 1}
   weaponEquipTime: 1
-  weaponCooldownTime: 0.5
+  weaponCooldownTime: 0.3
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 20, y: 0, z: 0}
   weaponEquippedScale: {x: 0.5, y: 0.5, z: 0.5}
-  attackDamage: 13
+  attackDamage: 15
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 5
@@ -74,3 +75,5 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 8

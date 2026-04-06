@@ -149,6 +149,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "PointAim",
+                    "type": "Value",
+                    "id": "4a071794-fe4a-49bb-afd3-4cec209c7f8b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
                 }
             ],
             "bindings": [
@@ -600,6 +609,39 @@
                     "processors": "",
                     "groups": ";KeyBoardMouse",
                     "action": "DEBUG_EDITOR_SpawnGoosecalibur",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "891c6c08-a147-4985-92bc-97b4bfda5039",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PointAim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cc01966b-26c0-4647-ae8d-f5ec9fcaf44e",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PointAim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ede7e875-2476-4689-8570-c0620c45bc8b",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";KeyBoardMouse",
+                    "action": "PointAim",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

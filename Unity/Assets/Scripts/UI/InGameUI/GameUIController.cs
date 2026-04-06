@@ -1,5 +1,7 @@
- using InstanceTools;
+using AudioEnums;
+using InstanceTools;
 using ItemsGeneric;
+using NUnit.Framework;
 using StatList;
 using System;
 using System.Collections.Generic;
@@ -198,6 +200,12 @@ using Button = UnityEngine.UIElements.Button;
 //
 // Ver 1.1.11: 24/03/2026: Felix Turgeon
 // + Task list hud rounding
+
+// Ver 1.1.12: 30/03/2026: Patrick McLaren
+// + Added support for dropping weapons when dragging items out of inventory
+//
+// Ver 1.1.13: 06/04/2026: Thomas Rozon
+// + Felix did some wizadry to get the task UI to work again
 public class GameUIController : MonoBehaviour
 {
 
@@ -264,6 +272,7 @@ public class GameUIController : MonoBehaviour
         public VisualElement itemDetailContainer;
         public ItemDefinition itemDefinition;
         public EItemRarity itemRarity;
+        public DamageData itemDamageData;
     }
     VisualElement RewardMenu;
     VisualElement AbilityRewardMenu;
@@ -504,7 +513,7 @@ public class GameUIController : MonoBehaviour
                     HideTasksPage();
                 }
             }
-
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
             CheckIfShouldBePaused();
         }
     }
@@ -531,6 +540,7 @@ public class GameUIController : MonoBehaviour
                 HideTasksPage();
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -560,6 +570,7 @@ public class GameUIController : MonoBehaviour
 
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -594,6 +605,7 @@ public class GameUIController : MonoBehaviour
                 }
             }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
         CheckIfShouldBePaused();
     }
 
@@ -631,6 +643,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
     void OnTaskTwoClicked()
@@ -646,6 +659,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
     void OnTaskThreeClicked()
@@ -661,6 +675,7 @@ public class GameUIController : MonoBehaviour
         {
             //do other thing
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIClick));
     }
 
 
@@ -1105,6 +1120,8 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         ActivePage = SideMenuPages.Inventory;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HideInventoryPage()
     {
@@ -1137,6 +1154,8 @@ public class GameUIController : MonoBehaviour
 
         ActivePage = SideMenuPages.Status;
         BuildBuffsList();
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HideStatusPage()
     {
@@ -1167,6 +1186,8 @@ public class GameUIController : MonoBehaviour
             PausePageRight.Q("OptionsButton").Focus();
         }).ExecuteLater((delayTime) + 1);
         ActivePage = SideMenuPages.Pause;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
     public void HidePausePage()
     {
@@ -1194,6 +1215,8 @@ public class GameUIController : MonoBehaviour
         }).ExecuteLater(delayTime / 2);
 
         ActivePage = SideMenuPages.Tasks;
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIPageflip));
     }
 
     public void HideTasksPage()
@@ -1271,6 +1294,8 @@ public class GameUIController : MonoBehaviour
             TossItemButton.style.display = DisplayStyle.Flex;
             ItemDescriptionContainer.style.display = DisplayStyle.Flex;
             IsSelectedItemFromEquipmentSlot = FromEquipmentSlot;
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UISelect));
         }
         else
         {
@@ -1341,9 +1366,9 @@ public class GameUIController : MonoBehaviour
         originSlot.RemoveItem();
         if (destinationSlot != ItemSlot_0?.dataSource && destinationSlot != ItemSlot_1?.dataSource)//Ver.  1.1.5
         {
-            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+            destinationSlot.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand, false, GameManager.Instance.PlayerInstance.honkObject.playerOffhand);
             if (GameManager.Instance.PlayerInstance.playerInventory.slotA.StoredItem() != null)
-                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand);
+                GameManager.Instance.PlayerInstance.playerInventory.slotA.EquipItem(GameManager.Instance.PlayerInstance.honkObject.playerHand, false, GameManager.Instance.PlayerInstance.honkObject.playerOffhand);
 
             ReinitializeWeaponSlots();
         }
@@ -1358,10 +1383,12 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
         BuildAbilitySlots();
         SetSelectedItem(destinationSlot, FromAbilitySlot);
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.UIEquip));
     }
 
     //removes item from inventory
-    void TossSelectedItem()
+    public void TossSelectedItem()
     {
         if (SelectedItem != null)
         {
@@ -1373,6 +1400,8 @@ public class GameUIController : MonoBehaviour
             ClearSelectedItem();
             BuildInventoryGrid(GameUI.rootVisualElement.Q("LeftSide"));
             BuildAbilitySlots();
+
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
     }
 
@@ -1469,6 +1498,8 @@ public class GameUIController : MonoBehaviour
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
         ReinitializeWeaponSlots();
+
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.SwapItem));
     }
 
     //handles dragging an item onto Slot A or Slot B
@@ -1519,6 +1550,10 @@ public class GameUIController : MonoBehaviour
                 }
 
             }
+            else
+            {
+                Debug.LogError("Could not find target slot.");
+            }
         }
         catch (Exception ex)
         {
@@ -1537,6 +1572,7 @@ public class GameUIController : MonoBehaviour
             if ((ItemSlot_1?.dataSource as InventorySlot).isOccupied())
                 ItemSlot_1.style.backgroundColor = ItemSlotDefaultColor;
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource, (InventorySlot)ItemSlot_1.dataSource);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
         else if (RecyclingBinContainer.ClassListContains("Active"))//Ver.  1.1.5
         {
@@ -1549,10 +1585,10 @@ public class GameUIController : MonoBehaviour
                 xpLabel.RemoveFromClassList("XPAnim_" + i);
             }
             BuildWeaponCompactorSlots(visualElement, (InventorySlot)ItemSlot_0.dataSource);
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.UI, EAudioAction.EquipItem));
         }
         BuildInventoryGrid(visualElement);
         BuildAbilitySlots();
-
     }
 
     //handles slot A being pressed while the inventory is opened,allowing the player to select the equipment slot while using a controller
@@ -1737,13 +1773,29 @@ public class GameUIController : MonoBehaviour
             }
             VisualElement rewardContainer = RewardMenu.Q("BodyContainer_" + i);
             rewardContainer.SetEnabled(true);
+            DamageData? dd = null;
             rewardContainer.dataSource = itemsToDisplay[i];
+            if (itemsToDisplay[i] is WeaponDefinition wD)
+            {
+                WeaponInstance wI = new WeaponInstance(wD);
+                dd = new DamageData(wI);
+                dd = WeaponInstance.StaticAdjustParametersByRarity(forcedRarity, dd.Value);
+                rewardContainer.dataSource = dd;
+            }
             rewardContainer.Q<VisualElement>("WeaponIcon").style.backgroundImage = itemsToDisplay[i].icon.texture;
             rewardContainer.Q<Label>("Rarity").text = forcedRarity.ToString();
+            rewardContainer.Q<Label>("Cooldown").dataSource = itemsToDisplay[i];
+            rewardContainer.Q<Label>("ItemDesc").dataSource = itemsToDisplay[i];
+            rewardContainer.Q<Label>("Type").dataSource = itemsToDisplay[i];
+            rewardContainer.Q<Label>("TitleText").dataSource = itemsToDisplay[i];
             SItemRarityDefinition itemRarityDefinition = new SItemRarityDefinition();
             itemRarityDefinition.itemDetailContainer = rewardContainer;
             itemRarityDefinition.itemDefinition = itemsToDisplay[i];
             itemRarityDefinition.itemRarity = forcedRarity;
+            if(dd != null)
+            {
+                itemRarityDefinition.itemDamageData = dd.Value;
+            }
             RewardButtonList.Add(itemRarityDefinition);
             rewardContainer.RegisterCallback<ClickEvent, SItemRarityDefinition>(GiveChoosenReward, itemRarityDefinition);
         }
@@ -1773,6 +1825,7 @@ public class GameUIController : MonoBehaviour
             case ItemsGeneric.EItemType.Weapon:
                 WeaponInstance weaponIns = SharedTools.CreateWeaponInstance((WeaponDefinition)itemRarityDefinition.itemDefinition);
                 weaponIns.itemRarity = itemRarityDefinition.itemRarity;
+                weaponIns.DamageData = itemRarityDefinition.itemDamageData;
                 if (!GameManager.Instance.PlayerInstance.inventory.Add(weaponIns))
                 {
                     //Spawn item on ground if inventory is full
@@ -1792,6 +1845,7 @@ public class GameUIController : MonoBehaviour
                 break;
         }
         HideRewardScreen();
+        RegenHudTaskList();
     }
 
     public void ShowItemAddedMessage(ItemDefinition def)
@@ -1890,7 +1944,7 @@ public class GameUIController : MonoBehaviour
             HudTaskListElement.parent.style.display = DisplayStyle.Flex;
 
         }
-        if (GameManager.Instance.PlayerInstance.taskList.TaskOne != null && GameManager.Instance.PlayerInstance.taskList.TaskOne.Type != TaskType.Unknown)
+        if (GameManager.Instance.PlayerInstance.taskList.TaskOne != null && GameManager.Instance.PlayerInstance.taskList.TaskOne.Type != TaskType.Unknown && !GameManager.Instance.PlayerInstance.taskList.TaskOne.RewardCollected)
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
@@ -1900,11 +1954,11 @@ public class GameUIController : MonoBehaviour
 
             if (GameManager.Instance.PlayerInstance.taskList.TaskOne.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskOne.taskHasReward)
             {
-                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+                taskEntry.Q("RewardText").style.visibility = Visibility.Visible;
             }
             HudTaskListElement.Add(taskEntry);
         }
-        if (GameManager.Instance.PlayerInstance.taskList.TaskTwo != null && GameManager.Instance.PlayerInstance.taskList.TaskTwo.Type != TaskType.Unknown)
+        if (GameManager.Instance.PlayerInstance.taskList.TaskTwo != null && GameManager.Instance.PlayerInstance.taskList.TaskTwo.Type != TaskType.Unknown && !GameManager.Instance.PlayerInstance.taskList.TaskTwo.RewardCollected)
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
@@ -1914,11 +1968,11 @@ public class GameUIController : MonoBehaviour
 
             if (GameManager.Instance.PlayerInstance.taskList.TaskTwo.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskTwo.taskHasReward)
             {
-                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+                taskEntry.Q("RewardText").style.visibility = Visibility.Visible;
             }
             HudTaskListElement.Add(taskEntry);
         }
-        if (GameManager.Instance.PlayerInstance.taskList.TaskThree != null && GameManager.Instance.PlayerInstance.taskList.TaskThree.Type != TaskType.Unknown)
+        if (GameManager.Instance.PlayerInstance.taskList.TaskThree != null && GameManager.Instance.PlayerInstance.taskList.TaskThree.Type != TaskType.Unknown && !GameManager.Instance.PlayerInstance.taskList.TaskThree.RewardCollected)
         {
             VisualElement taskEntry = HudTaskUIDocument.Instantiate();
 
@@ -1927,7 +1981,7 @@ public class GameUIController : MonoBehaviour
             (taskEntry.Q("ObjectiveText") as Label).text = GameManager.Instance.PlayerInstance.taskList.TaskThree.taskText;
             if (GameManager.Instance.PlayerInstance.taskList.TaskThree.TaskComplete && GameManager.Instance.PlayerInstance.taskList.TaskThree.taskHasReward)
             {
-                taskEntry.Q("RewardText").style.display = DisplayStyle.Flex;
+                taskEntry.Q("RewardText").style.visibility = Visibility.Visible;
             }
             HudTaskListElement.Add(taskEntry);
         }

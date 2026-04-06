@@ -117,12 +117,23 @@
 //
 // Ver 0.1.20: 11/03/2026: Felix Turgeon
 // + minor changes to how task list is initialized
+// Ver  0.1.21: 03/04/2026: Felix Turgeon
+// +Added hit effect support
+//
+// Ver 0.1.21: 05/04/2026: Aimee Shields
+// + Animations for when player is struck now play properly
+// + ^^ shield impacts play properly also 
 
-using UnityEngine;
-using System;
+// Ver  0.1.22: 05/04/2026: Felix Turgeon
+// +Fixed bug with loading save data
 using SavingInterfaces;
-using System.Resources;
 using StatList;
+using System;
+using System.Resources;
+using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
+using static UnityEngine.UI.GridLayoutGroup;
+using AudioEnums;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -197,6 +208,8 @@ public class PlayerInstance : HonkInstance, ISavable
 
         if (honkObject)
         {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Death));
+            
             //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
@@ -212,14 +225,24 @@ public class PlayerInstance : HonkInstance, ISavable
     {
         base.ReceiveAttack(newAttack);
 
-        if (hitEffect != null && GetHealth() > 0)
+        if (hitEffectPrefab != null && GetHealth() > 0)
         {
             if (!playerClass.ShieldActive)
-                hitEffect.SendEvent("OnPlay");
+            {
+                Collider c = honkObject.gameObject.GetComponent<Collider>();
+                Vector3 attackOriginPos = newAttack.attackOrigin.myHand.gameObject.transform.position;
+                Vector3 EffectPos = c.ClosestPoint(attackOriginPos);
+                GameObject.Instantiate(hitEffectPrefab, EffectPos, Quaternion.identity);
+                honkObject.Play(EAnimation.Death, 0, true, false, 0.2f, 1, 1.0f);
+                honkObject.Play(EAnimation.Death, 1, true, false, 0.2f, 1, 1.0f);
+            }
+            else
+            {
+                honkObject.Play(EAnimation.ShieldImpact, 0, true, true, 0.2f, 1.0f, 1.0f);
+                honkObject.Play(EAnimation.ShieldImpact, 1, true, true, 0.2f, 1.0f, 1.0f);
+            }
         }
-        else
-            Debug.Log("Player hit Effect was null");
-
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Damage));
     }
     private void ApplyDifficultyModifiers()
     {
@@ -257,6 +280,18 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "PlayerInventory", out PlayerInventory l_playerInventory))
         {
+            l_playerInventory.slotA.owner = this;
+            if(l_playerInventory.slotA.StoredItem() is WeaponInstance aW)
+            {
+                aW.weaponHolder = this;
+            }
+            l_playerInventory.slotB.owner = this;
+            if (l_playerInventory.slotB.StoredItem() is WeaponInstance bW)
+            {
+                bW.weaponHolder = this;
+            }
+            l_playerInventory.slotHealth.owner = this;
+            l_playerInventory.slotStamina.owner = this;
             playerInventory = l_playerInventory;
         }
         else
@@ -266,6 +301,14 @@ public class PlayerInstance : HonkInstance, ISavable
         }
         if (SaveManager.Instance.TryLoadData("SaveData.PlayerInstance", "Inventory", out Inventory l_inventory))
         {
+            foreach(var item in l_inventory.Contents)
+            {
+                item.owner = this;
+                if(item.StoredItem() is WeaponInstance wI)
+                {
+                    wI.weaponHolder = this;
+                }
+            }
             inventory = l_inventory;
         }
         else

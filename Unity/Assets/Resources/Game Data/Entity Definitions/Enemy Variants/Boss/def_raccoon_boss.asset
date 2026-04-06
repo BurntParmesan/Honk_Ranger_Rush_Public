@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: def_raccoon_boss
   m_EditorClassIdentifier: 
   ID: 4d6c3bd28f525644db64555e5f2f34d4
-  entityName: Walrus
+  entityName: Raccoon
   icon: {fileID: 0}
   prefab: {fileID: 4305302348909901035, guid: 2be8d792ffafae946bbd6a6901480a39, type: 3}
   defaultStats:
@@ -41,6 +41,7 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   AnimatorOverride: {fileID: 22100000, guid: acdbf02c09806364680b1db482d6b7bb, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 231fed41beeca254dbd690bd00bbf249, type: 3}
   attacks:
   - {fileID: 11400000, guid: d7fd7b2876aaf2143b0274fc46344d33, type: 2}
   - {fileID: 11400000, guid: e67ec362cb7010b439ef4641306db2f4, type: 2}
@@ -48,3 +49,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: db902eb9d1b73b94ab2f3603aa738615, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
   StaticSpawnLocation: {fileID: 0}
+  myAudioEntity: 8

@@ -67,6 +67,10 @@
 // Ver 1.02: 12/02/2026: Patrick McLaren
 // + Damage numbers are no longer automatically parented to the VFXTransform
 
+// Ver 1.03: 27/03/2026: Daniel Azevedo
+// + Added colour outline
+// - Removed colour outline flash (see note in CheckForFlash() function)
+
 using InstanceTools;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -78,10 +82,18 @@ public class EnemyObject : HonkObject
     public GameObject damageNumber;
     NavMeshAgent navAgent;
     const int UPPER_BODY_LAYER = 0;
+    const int LOWER_BODY_LAYER = 1;
     Animator myAnimator;
     private Transform VFXTransform;
     HonkEventManager honkEventManager;
     [SerializeField] VisualEffect hitEffectVE;
+    public float outlineWidth;
+    public GameObject meshObject;
+
+    private bool playHitEffect = false;
+    private bool outlineRed = false;
+    private Color desiredColour = Color.black;
+    private Material outlineMaterial = null;
     ///                 Base Class Overrides            ///
     //Automatically cast honkEntity as an EnemyInstance
     public new EnemyInstance honkEntity
@@ -97,18 +109,18 @@ public class EnemyObject : HonkObject
         honkEntity.inventory.Init(this.honkEntity);
         honkEntity.honkObject = this;
         honkEntity.HomeLocation = transform.position;
-        if (hitEffectVE!=null)
+        if (hitEffectVE != null)
         {
             if (hitEffectVE.name == "VFX_HitEffects")
             {
                 honkEntity.hitEffect = hitEffectVE;
             }
-        
+
         }
         if (cleansedVariant)
         {
             cleansedVariant = GameObject.Instantiate(cleansedVariant, transform);
-            foreach(var skin in cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
+            foreach (var skin in cleansedVariant.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 skin.enabled = false;
             }
@@ -123,12 +135,43 @@ public class EnemyObject : HonkObject
 
         VFXTransform = transform.Find("OverheadVFXTransform");
         OverrideAnimatorController(honkEntity.myDefinition.AnimatorOverride);
+        try
+        {
+            Material[] mat = null;
+
+            if (meshObject.TryGetComponent<MeshRenderer>(out MeshRenderer mesh))
+            {
+                mat = mesh.materials;
+            }
+            else
+            {
+                SkinnedMeshRenderer meshRenderer = meshObject.GetComponent<SkinnedMeshRenderer>();
+                mat = meshRenderer.materials;
+            }
+            //Change to outline layer
+            meshObject.layer = LayerMask.NameToLayer("Outline");
+
+            //In the case where an object has multipl materials look for outline
+            foreach (Material material in mat)
+            {
+                if (material.shader.name == "Shader Graphs/OutLineCel")
+                {
+                    outlineMaterial = material;
+                    break;
+                }
+            }
+            outlineMaterial.SetFloat("_Outline_Thickness", outlineWidth);
+        }
+        catch
+        {
+            Debug.LogError("Error with " + this.name + "'s outline");
+        }
     }
 
     public void SpawnDamageNumbers(int damage, bool isCrit = false, float yValue = 1.0f)
     {
         Debug.Log("Enemy hit for: " + damage);
-        
+
         GameObject damageNumberPrefab = GameObject.Instantiate(damageNumber, VFXTransform.transform.position, Quaternion.identity);
         Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), yValue, Random.Range(-0.3f, 0.3f));
         damageNumberPrefab.transform.position += offset;
@@ -149,6 +192,27 @@ public class EnemyObject : HonkObject
         }
     }
 
+    public void CheckForFlash()
+    {
+        //Currently not being used: the bears flash nicely because their model is so big
+        //because the others are so small they cant show the red flash enough, more testing needed
+        //(also there are 2 outlines because the porcupine cant have an outline regardless)
+
+        if (outlineMaterial == null || desiredColour == Color.black)
+            return;
+
+        Color colour = outlineMaterial.GetColor("_Outline_Colour");
+        colour = Color.Lerp(colour, desiredColour, 0.9f);
+        outlineMaterial.SetColor("_Outline_Colour", desiredColour);
+
+        desiredColour = Color.Lerp(desiredColour, Color.black, 0.05f);
+    }
+
+    public void TriggerRedOutline()
+    {
+        desiredColour = new Color(0.8207f, 0.4897027f, 0.4897027f);
+    }
+
     //When you set the enemies current weapon out of a list of weapons, call [theweapon].equipitem(mouth);
 
     ///                 Unity Functions                 ///
@@ -160,8 +224,15 @@ public class EnemyObject : HonkObject
     }
     public override void Update()
     {
+        //The mesh needs to be outlined
+        if (meshObject.layer != LayerMask.NameToLayer("Outline"))
+            meshObject.layer = LayerMask.NameToLayer("Outline");
+
         base.Update();
         CheckMovementAnimations(UPPER_BODY_LAYER);
+        if(honkEntity.myDefinition.entityName== "Raccoon")//TODO not the best way to do this check but it works for now
+            CheckMovementAnimations(LOWER_BODY_LAYER);
+        //CheckForFlash();
     }
     public override void LateUpdate()
     {
@@ -175,14 +246,14 @@ public class EnemyObject : HonkObject
     //TODO this needs testing with real animations
     void CheckMovementAnimations(int layer)
     {
-        if (navAgent == null || myAnimator == null) 
+        if (navAgent == null || myAnimator == null)
         {
             return;
         }
-            
+
         Vector3 moveVec = navAgent.velocity;
         //TODO may switch from 0 to Mathf.Epsilon
-        if (moveVec.z > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude>0)//w
+        if (moveVec.z > 0 && GetComponent<Rigidbody>().linearVelocity.magnitude > 0)//w
         {
             Play(EAnimation.MoveForward, layer);
         }

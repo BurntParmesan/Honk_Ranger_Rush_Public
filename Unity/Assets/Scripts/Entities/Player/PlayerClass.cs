@@ -75,6 +75,12 @@
 //Referenced videos/files
 //https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
+// Ver. 0.0.19: 04/05/2025: Aimee Shields
+// + Added animation calls on equip and dequip shield
+//
+// Ver. 0.0.20: 06/04/2026: Samuel Hogan
+// + Starting weapon now calls RegenerateDamageData()
+
 using AudioEnums;
 using System.Collections;
 using System.Collections.Generic;
@@ -151,7 +157,20 @@ public class PlayerClass
         playerObj.classScript.Init();
 
         if (!player.playerInventory.slotA.isOccupied())
-            player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+        {
+            WeaponInstance startWeapon = new WeaponInstance(playerObject.startingWeapon);
+            startWeapon.itemRarity = ItemsGeneric.EItemRarity.Common;
+            startWeapon.RegenerateDamageData();
+            player.playerInventory.slotA.StoreItem(startWeapon);
+        }
+        if ((player.playerInventory.slotA.StoredItem() as WeaponInstance).UsesWeaponDefinitionOverrides)
+        {
+            (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition.Fire(
+                null,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition,
+                (player.playerInventory.slotA.StoredItem() as WeaponInstance)
+                );
+        }
     }
 
     public void Init(PlayerObject playerObj)
@@ -254,6 +273,8 @@ public class PlayerClass
                     {
                         TriggerParryAttack(attack);
                         damageToRemove.Add(attack);
+
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Parry));
                     }
                     //reworked how attacks are removed from the list, as they werent being removed beforehand -FT
                     if (damageToRemove.Count > 0)
@@ -286,6 +307,11 @@ public class PlayerClass
     {
         if (shieldActive && playerObject != null)
         {
+            if (playerObject.GetCurrentAnimation(0) != EAnimation.ShieldEquip || playerObject.GetCurrentAnimation(0) != EAnimation.ShieldImpact)
+            {
+                playerObject.Play(EAnimation.ShieldEquip, 0, true, false, 0.2f, 5.0f, 9000.0f);
+            }
+
             List<DamageData> damageToRemove = new List<DamageData>();
             if (player.entityStats.activeAttacks != null)
             {
@@ -353,10 +379,12 @@ public class PlayerClass
         shieldActive = true;
         shield.Enable();
         AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Shield));
+        playerObject.Play(EAnimation.ShieldEquip, 0, true, true, 0.2f, 1.0f, 100.0f);
     }
     public void EndShield()
     {
         shieldActive = false;
+        playerObject.Play(EAnimation.ShieldUnEquip, 0, true, true, 10.0f);
         shield.Disable();
     }
 
@@ -368,8 +396,6 @@ public class PlayerClass
         if (playerObject != null && shield == null)
         {
             shield = player.shield;
-            Vector3 shieldPos = playerObject.transform.position + shieldBackOffset;
-
             if (shield != null)
             {
                 shield.Init(playerObject);

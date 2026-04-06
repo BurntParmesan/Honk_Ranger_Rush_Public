@@ -15,11 +15,17 @@
 // Ver. 0.06: 09/03/2026: Felix Turgeon
 // + expanded support for aoe attacks
 
+// Ver  0.07: 03/04/2026: Felix Turgeon
+// +Added weapon effect support
+using AudioEnums;
+using ItemsGeneric;
 using PrimordialInterfaces;
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class WeaponObject : ItemObject
 {
@@ -36,10 +42,13 @@ public class WeaponObject : ItemObject
     Vector3 debugPOS;
     float debugRadius = 0.0f;
 
+    [Header("Weapon Effect Configuration")]
+    public GameObject SwingEffect;
+    Coroutine WeaponEffectCoroutine;
     //Override base class stuff
     public new WeaponInstance honkEntity
     {
-        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true)? (WeaponInstance)base.honkEntity:null;
+        get => base.honkEntity.IsConvertibleTo<WeaponInstance>(true) ? (WeaponInstance)base.honkEntity : null;
         set => base.honkEntity = value;
     }
 
@@ -57,12 +66,57 @@ public class WeaponObject : ItemObject
     //When this object is placed instead of spawned, it'll look for an WeaponInstance attached to the same object
     public override void Start()
     {
-        
+
     }
 
     public override void Update()
     {
         base.Update();
+
+        OffhandConnector connector = GetComponentInChildren<OffhandConnector>();
+        //if (connector != null)
+        //{
+        //    FixedJoint myJoint = connector.GetComponent<FixedJoint>();
+        //    Rigidbody handJoint = myJoint.connectedBody;
+        //    Rigidbody myBody = connector.GetComponent<Rigidbody>();
+        //    connector.OnOffhandConnectorUpdate();
+        //    //handJoint.ClosestPointOnBounds()
+        //    if (GameManager.Instance != null && GameManager.Instance.GetPlayer != null)
+        //    {
+        //        Transform currentTransform = transform;
+        //        currentTransform.LookAt(GameManager.Instance.GetPlayer.playerOffhand.transform, transform.forward);
+        //        transform.SetLocalPositionAndRotation(transform.position, currentTransform.rotation);
+        //        rot = currentTransform.rotation;
+        //    }
+        //}
+
+        
+    }
+
+    public void RotateTowardsOffhand(Transform offhandPos)
+    {
+        Transform currentTransform = transform;
+        currentTransform.SetLocalPositionAndRotation(currentTransform.localPosition, Quaternion.Euler(Vector3.zero));
+        currentTransform.LookAt(offhandPos, currentTransform.forward);
+        currentTransform.Rotate(new Vector3(90, 0, 0));
+        
+        transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
+    }
+
+    public void RotateForwards(Transform forward)
+    {
+        Transform currentTransform = transform;
+        currentTransform.SetLocalPositionAndRotation(currentTransform.localPosition, Quaternion.Euler(Vector3.zero));
+        currentTransform.LookAt(forward.position + forward.forward * 10, forward.up);
+        currentTransform.Rotate(new Vector3(-90, 0, 0));
+        transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
+    }
+
+    public void ResetRotation()
+    {
+        Vector3 resetPos = honkEntity.myDefinition.weaponEquippedPosition;
+        Vector3 resetRotation = honkEntity.myDefinition.weaponEquippedRotation;
+        transform.SetLocalPositionAndRotation(resetPos, Quaternion.Euler(resetRotation));
     }
 
     public void DebugAttackHitbox(Vector3 halfExtents, Vector3 position, Quaternion rotation)
@@ -92,10 +146,12 @@ public class WeaponObject : ItemObject
         debugPOS = position;
         StartCoroutine(AoeAttack(position));
     }
-    
+
     IEnumerator AoeAttack(Vector3 position)
     {
+        bool hasHit = false;
         var myDefinition = honkEntity.Definition as WeaponDefinition;
+        var damageData = honkEntity.DamageData;
         float duration = myDefinition.AOEDuration;
         float radius = myDefinition.AOERadius;
 
@@ -106,23 +162,31 @@ public class WeaponObject : ItemObject
             {
                 intervalCountdown = myDefinition.AOETriggerInterval;
 
+                HitboxEffectController hitboxEffect = honkEntity.weaponHolder.honkObject.gameObject.GetComponent<HitboxEffectController>();
+
+                if (hitboxEffect != null)
+                {
+                    hitboxEffect.TriggerEffect(myDefinition.attackDuration,new Vector3(radius,radius,radius), position);
+                }
+
                 var hitObject = Physics.OverlapSphere(position, radius);
                 if (hitObject == null) yield break;
-                Debug.Log("get aoe'd. " + duration);
                 foreach (Collider hit in hitObject)
                 {
                     if (hit.gameObject == gameObject)
                         continue;
 
-                    //preventing enemies from damaging each other
+                    //preventing friendly fire
                     if (hit.gameObject.GetComponent<HonkObject>() is EnemyObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is EnemyObject) continue;
+                    if (hit.gameObject.GetComponent<HonkObject>() is PlayerObject && honkEntity.weaponHolder.honkObject.GetComponent<HonkObject>() is PlayerObject) continue;
 
                     if (hit.gameObject.GetComponent<HonkObject>() is WeaponObject) continue;
 
                     if (hit.gameObject.TryGetComponent<HonkObject>(out HonkObject honkObject))
                     {
-                        Debug.Log("HIT THIS:" + honkObject.honkEntity);
-                        honkObject.honkEntity.ReceiveAttack(honkEntity.DamageData);
+                        honkObject.honkEntity?.ReceiveAttack(damageData);
+                        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
+                        hasHit = true;
                         if (myDefinition.DestroyAfterSuccessfulHit)
                         {
                             yield break;
@@ -130,12 +194,10 @@ public class WeaponObject : ItemObject
                     }
                     else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                     {
-                        Debug.Log("HIT THIS:" + damageObject);
-
-                        damageObject.ReceiveAttack(honkEntity.DamageData);
+                        damageObject.ReceiveAttack(damageData);
+                        hasHit = true;
                     }
                 }
-               
             }
             intervalCountdown -= Time.deltaTime;
             duration -= Time.deltaTime;
@@ -145,6 +207,39 @@ public class WeaponObject : ItemObject
         }
 
         yield return null;
+    }
+
+    public void PlayWeaponEffect(EWeaponType AttackType, float EffectDuration)
+    {
+        if (SwingEffect)
+        {
+            SwingEffect.GetComponent<VisualEffect>().enabled = true;
+        }
+
+        if (WeaponEffectCoroutine != null)
+        {
+            StopCoroutine(WeaponEffectCoroutine);
+        }
+        WeaponEffectCoroutine = StartCoroutine(UpdateWeaponEffect(AttackType, (EffectDuration > 0.0f ? EffectDuration : 0.75f)));
+
+    }
+
+    IEnumerator UpdateWeaponEffect(EWeaponType AttackType, float effectDuration)
+    {
+        while ((effectDuration -= Time.deltaTime) > 0.0f)
+        {
+            yield return null;
+        }
+        StopWeaponEffect(AttackType);
+    }
+
+    public void StopWeaponEffect(EWeaponType AttackType)
+    {
+
+        if (SwingEffect)
+        {
+            SwingEffect.GetComponent<VisualEffect>().enabled = false;
+        }
     }
 }
 

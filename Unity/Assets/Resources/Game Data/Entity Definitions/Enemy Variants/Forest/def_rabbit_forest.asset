@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: def_rabbit_forest
   m_EditorClassIdentifier: 
   ID: db58bc7b896b00f4b85f25236f0459ea
-  entityName: Rabbit
+  entityName: Forest Rabbit
   icon: {fileID: 0}
   prefab: {fileID: 3185211943330000812, guid: d2671b9f3f46ee24fafbd9b2b8e3be4e, type: 3}
   defaultStats:
@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 30
-    _healthMax: 30
+    _health: 20
+    _healthMax: 20
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -31,15 +31,19 @@ MonoBehaviour:
     _staminaMax: 100
     _staminaRegenRate: 100
     _knockbackResistance: 30
-    _startingStaggerResistance: 15
-    _staggerResistance: 15
-    _staggerResistanceMax: 15
+    _startingStaggerResistance: 10
+    _staggerResistance: 10
+    _staggerResistanceMax: 10
     _staggerImmunityTimeMax: 0
     _canStagger: 1
     _level: 0
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: cfb7c17973a457443ab542794173b86e, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 2ded01b71c3e66c47abfe5272129f93b, type: 3}
   attacks:
   - {fileID: 11400000, guid: 64480cdbf7aa302429a84486052fd67f, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
+  StaticSpawnLocation: {fileID: 0}
+  myAudioEntity: 3

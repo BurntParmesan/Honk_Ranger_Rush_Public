@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 350
-    _healthMax: 350
+    _health: 500
+    _healthMax: 500
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -41,6 +41,7 @@ MonoBehaviour:
     _experiencePointsMax: 100
     lastHitWasCrit: 0
   AnimatorOverride: {fileID: 22100000, guid: 744ec891e7cca2d42b5b6c4b9b84c9ee, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 2ded01b71c3e66c47abfe5272129f93b, type: 3}
   attacks:
   - {fileID: 11400000, guid: 235befb2d90a0b24f918046d9e6766e2, type: 2}
   - {fileID: 11400000, guid: 9fc69f526ff597a4ca59877dad2dee6d, type: 2}
@@ -48,3 +49,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5a878d9d522b82542b653fe1958bf24b, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
   StaticSpawnLocation: {fileID: 0}
+  myAudioEntity: 6

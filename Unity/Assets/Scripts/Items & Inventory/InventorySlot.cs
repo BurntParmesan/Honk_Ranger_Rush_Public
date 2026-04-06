@@ -92,7 +92,8 @@
 //
 // Ver. 1.1.6: 22/03/2026: Samuel Hogan
 // + Re-fixed a bug where weapons would have RegenerateDamageData() called every time they were equipped, resetting their damage parameters, removing the effect of rarity.
-
+// Ver. 1.1.7: 5/4/2026: Felix Turegeon
+// +Re-added blank constructor for save system to use, fixed bug with saving
 
 //A class which contains a single inventory item
 using InstanceTools;
@@ -136,6 +137,15 @@ public class InventorySlot
         maxStack = maxstack;
         if (maxStack > 1) { isStackable = true; }
         else { isStackable = false; }
+        itemInstance = null;
+        itemInstances = new List<ItemInstance?>();
+    }
+
+    [JsonConstructor]
+    private InventorySlot()
+    {
+        maxStack = 1;
+        isStackable = false;
         itemInstance = null;
         itemInstances = new List<ItemInstance?>();
     }
@@ -213,7 +223,7 @@ public class InventorySlot
         }
     }
 
-    public void EquipItem(Hand myHand, bool isStartItem = false)
+    public void EquipItem(Hand myHand, bool isStartItem = false, Offhand myOffhand = null)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
@@ -229,9 +239,18 @@ public class InventorySlot
              (itemInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
              Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
             );
+            
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
-            Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            //if (equippedItem.GetComponentInChildren<OffhandConnector>() != null)
+            //{
+            //    OffhandConnector connector = equippedItem.GetComponentInChildren<OffhandConnector>();
+            //    connector.transform.SetParent(myOffhand.transform, false);
+            //    myOffhand.OnObjectConnect(equippedItem, false);
+            //}
+
+
+            //Component.Destroy(equippedItem.GetComponent<Rigidbody>());
             
             if (itemInstance.itemType == EItemType.Weapon)
             {
@@ -241,6 +260,7 @@ public class InventorySlot
                     return;
 
                 theObject.honkEntity.weaponHolder = myHand.honkEntity;
+                theObject.honkEntity.myHand = myHand;
 
                 if ((itemInstance as WeaponInstance).weaponHolder == null)
                 {
@@ -250,7 +270,10 @@ public class InventorySlot
                 
                 if(isStartItem)
                 {
-                    theObject.honkEntity.RegenerateDamageData();
+                    if (!GameManager.Instance.shouldLoadSavedData)
+                    {
+                        theObject.honkEntity.RegenerateDamageData();
+                    }
                     //equippedWeapon.RegenerateDamageData();
                 }
             }

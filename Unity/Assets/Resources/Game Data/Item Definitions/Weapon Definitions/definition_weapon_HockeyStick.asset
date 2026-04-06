@@ -40,18 +40,19 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
-  AnimatorOverride: {fileID: 22100000, guid: 3c2bbf805222d7346b1d57f401a73b66, type: 2}
+  AnimatorOverride: {fileID: 22100000, guid: 69e1cbe175699424bb8843f51d7686f1, type: 2}
   itemDescription: A hockey stick from the ranger cabin. I've used this to swat away
     rabbid raccoons before.
   isStackable: 0
   weaponType: 1
   weaponRange: {x: 1, y: 1, z: 4}
   weaponEquipTime: 1
-  weaponCooldownTime: 1
+  weaponCooldownTime: 0.75
+  weaponChargeAmount: 0
   weaponEquippedPosition: {x: 0, y: 0, z: 0}
-  weaponEquippedRotation: {x: 0, y: 0, z: 0}
+  weaponEquippedRotation: {x: 90, y: 0, z: -20}
   weaponEquippedScale: {x: 1, y: 1, z: 1}
-  attackDamage: 20
+  attackDamage: 25
   attackIntervalTime: 0
   attackDuration: 0
   attackKnockback: 25
@@ -74,3 +75,5 @@ MonoBehaviour:
   canBeParried: 0
   canBeBlocked: 0
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 1

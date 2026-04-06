@@ -2017,13 +2017,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7397463739266172035}
     m_Modifications:
-    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
       propertyPath: m_Name
       value: Prefab_NewTreeRed
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 7908344813428612373, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
       propertyPath: m_LocalScale.x
@@ -2077,7 +2081,12 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 3867159606339109604, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -2279,10 +2288,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7397463739266172035}
     m_Modifications:
-    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 459360902761686131, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -2339,7 +2344,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: Prefab_NewTreeYellow
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 942425373023436489, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 942425373023436489, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
+    - target: {fileID: 6205372351798641371, guid: 8788b92f685413141ad3cb7b2e02ab64, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 8483540428336812396, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

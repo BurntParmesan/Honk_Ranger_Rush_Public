@@ -28,7 +28,8 @@
 
 // Ver 0.0.8 01/27/2026: Filipe Botelho
 // +switched from MonoBehaviour to AnimatorManager
-
+// Ver  0.0.9: 03/04/2026: Felix Turgeon
+// +Added stun effect position as variable instead of searching for transform every time
 #nullable enable
 using InstanceTools;
 using System;
@@ -44,6 +45,7 @@ public class HonkObject : AnimatorManager
     [SerializeField] public HonkEntity honkEntityField;
     [SerializeField][HideInInspector] public HonkDefinition? _InitDefinition;
     public GameObject StunEffectPrefab;
+    public GameObject StunEffectPosition;
     public virtual HonkEntity honkEntity
     {
         get => honkEntityField;
@@ -106,10 +108,11 @@ public class HonkObject : AnimatorManager
         IsStaggered = true;
         GameObject effect = null;
         //this transform should be parented to the head bone
-        Transform t = transform.Find("OverheadVFXTransform");
-        if (t != null)
+        if (StunEffectPosition != null)
         {
-            if(GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
+            Transform t = StunEffectPosition.transform;
+
+            if (GameResourceManager.Instance.TryGetObjectFromPool(StunEffectPrefab, out effect))
             {
                 effect.transform.SetParent(t,false);
                 effect.SetActive(true);

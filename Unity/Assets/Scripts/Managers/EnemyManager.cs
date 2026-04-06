@@ -74,6 +74,12 @@
 //
 // Ver. 0.1.2: 13/03/2026: Samuel Hogan
 // + Added parameters to RabbitGroup instantiation so that they are positioned in the centre of the tile.
+//
+// Ver. 0.1.3: 29/03/2026: Samuel Hogan
+// + Changed RabbitGroup spawn location from level tile position to room position when generating elite nodes.
+//
+// Ver. 0.1.4: 04/04/2026: Thomas Rozon
+// + Added numEnemyTypes int
 
 
 using StatList;
@@ -117,8 +123,10 @@ public class EnemyManager : MonoBehaviour
     private List<GameObject> enemies = new List<GameObject>();
     public List<GameObject> Enemies { get { return enemies; } }
 
+    public int numEnemyTypes = 0;
+
     EnemyData enemyData;
-    
+
     [SerializeField]
     List<EnemySpawningTemplates> templates;
 
@@ -234,19 +242,36 @@ public class EnemyManager : MonoBehaviour
             enemies.Add(tempGO);
 
             //Buff the shield tutorial bear so player doesnt kill it
-            if (enemyInfo.enemyDefinition == enemyData.enemiesToSpawn[0].definition)
+            if (enemyInfo.enemyDefinition.name.Contains("bear"))
             {
                 StatBuffs bearBuff = new StatBuffs();
                 bearBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
                 bearBuff.buffList.Add(EStats.HealthMax, 100000);
-                bearBuff.buffList.Add(EStats.Health, 100000);
+                bearBuff.buffList.Add(EStats.Health, 1000000);
+                bearBuff.buffList.Add(EStats.Defence, 1000000);
                 tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bearBuff);
+            }
+            else if (enemyInfo.enemyDefinition.name.Contains("rabbit"))
+            {
+                GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, enemyInfo.enemyLocation.transform.position, Quaternion.identity, transform);
+                if (tempGO.GetComponent<EnemyObject>().cleansedVariant.GetComponent<GroupBehaviour>() != null) // checks if the enemy is a rabbit
+                {
+                    // add it to the appropriate rabbit group
+                    StatBuffs bunnyBuff = new StatBuffs();
+                    bunnyBuff.buffList = new System.Collections.Generic.Dictionary<StatList.EStats, int>();
+                    bunnyBuff.buffList.Add(EStats.HealthMax, 100000);
+                    bunnyBuff.buffList.Add(EStats.Health, 1000000);
+                    tempGO.GetComponent<EnemyObject>().honkEntity.AddBuff(bunnyBuff);
+                    newRabbitGroup.GetComponent<RabbitGroup>().AddEnemyToList(tempGO);
+                }
             }
         }
     }
 
     private void SpawnNormalLevel()
     {
+        numEnemyTypes = enemyData.enemiesToSpawn.Count();
+
         enemyData.CurrentDanger = 0;
         level = GameObject.FindFirstObjectByType<Level>();
         List<int> currentPopulation = new List<int>();
@@ -379,7 +404,7 @@ public class EnemyManager : MonoBehaviour
             {
                 if (roomToSpawnIn[i].GetTileType() != ETileType.Entrance && roomToSpawnIn[i].GetTileType() != ETileType.Exit)
                 {
-                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, level.Tiles[i].transform.position, Quaternion.identity, transform);
+                    GameObject newRabbitGroup = Instantiate(rabbitGroupPrefab, roomToSpawnIn[i].transform.position, Quaternion.identity, transform);
 
                     for (int j = 0; j < enemyData.enemiesToSpawn.Count(); j++)
                     {

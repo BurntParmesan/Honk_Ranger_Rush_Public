@@ -22,8 +22,8 @@ MonoBehaviour:
     _attackSpeed: 100
     _attackCriticalHitChance: 30
     _defence: 100
-    _health: 50
-    _healthMax: 50
+    _health: 100
+    _healthMax: 100
     _healthExtra: 0
     _healthRegenRate: 100
     _movementSpeed: 100
@@ -31,15 +31,17 @@ MonoBehaviour:
     _staminaMax: 100
     _staminaRegenRate: 100
     _knockbackResistance: 50
-    _startingStaggerResistance: 30
-    _staggerResistance: 30
-    _staggerResistanceMax: 30
+    _startingStaggerResistance: 25
+    _staggerResistance: 25
+    _staggerResistanceMax: 25
     _staggerImmunityTimeMax: 0
     _canStagger: 1
     _level: 0
     _experiencePoints: 5
     _experiencePointsMax: 100
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 22100000, guid: 75a77fba8934118418c9b65bd93be20a, type: 2}
+  hitEffectPrefab: {fileID: 4985722636274222296, guid: 2ded01b71c3e66c47abfe5272129f93b, type: 3}
   attacks:
   - {fileID: 11400000, guid: 3dfb2c185e204a646aa7c985dfda9bca, type: 2}
   dropTable: {fileID: 11400000, guid: 2a07cec4ff4668d4f936f04daf4f5a53, type: 2}
