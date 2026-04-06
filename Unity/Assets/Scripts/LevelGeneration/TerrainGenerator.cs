@@ -279,7 +279,7 @@ public class TerrainGenerator : MonoBehaviour
         }
         return null;
     }
-    public Terrain CreateInitalTerrain()
+    public Terrain CreateInitalTerrain(bool skipHeightmap = false)
     {
 
         hillMultiplier = initialTerrainData.terrainScriptableObject.hillMultiplier;
@@ -357,7 +357,8 @@ public class TerrainGenerator : MonoBehaviour
             case ENodeType.EliteCombat:
             case ENodeType.FinalBoss:
                 LoadTerrain();
-                LoadTerrainTextures();
+                ProceduralLevelTerrainGenerator(true);
+                //LoadTerrainTextures();
                 GenerateSkybox();
                 break;
             case ENodeType.Closed:
@@ -370,7 +371,7 @@ public class TerrainGenerator : MonoBehaviour
                 break;
         }
     }
-    void ProceduralLevelTerrainGenerator() // TEMP NOTE: this function is where things are slowing down most
+    void ProceduralLevelTerrainGenerator(bool skipHeightmap=false) // TEMP NOTE: this function is where things are slowing down most
     {
         SProceduralData proceduralData = new SProceduralData();
         TerrainData terrainData = currentTerrain.terrainData;
@@ -478,21 +479,24 @@ public class TerrainGenerator : MonoBehaviour
                 proceduralData.avoidAreaList.Add(tile.transform.position);
                 CalculateForbiddenZone(tile);
             }
-
-        //Create terrain hills and bumpmap before textures and assets
-        for (int y = 0; y < mapResolution; y++) // TEMP NOTE: here is a bit slow
+        if (skipHeightmap == false)
         {
-            for (int x = 0; x < mapResolution; x++)
+            //Create terrain hills and bumpmap before textures and assets
+            for (int y = 0; y < mapResolution; y++) // TEMP NOTE: here is a bit slow
             {
+                for (int x = 0; x < mapResolution; x++)
+                {
 
-                proceduralData.x = x;
-                proceduralData.y = y;
-                //if(!initialTerrainLoaded)
-                //    heightMap[y, x] = yTerrainPOS;
-                CreateHillsAndBumpMap(ref heightMap, proceduralData, false);
+                    proceduralData.x = x;
+                    proceduralData.y = y;
+                    //if(!initialTerrainLoaded)
+                    //    heightMap[y, x] = yTerrainPOS;
+                    CreateHillsAndBumpMap(ref heightMap, proceduralData, false);
+                }
             }
+            terrainData.SetHeights(0, 0, heightMap);
         }
-        terrainData.SetHeights(0, 0, heightMap);
+        
 
         //load textures and assets
         float[,,] splatmapData = new float[terrainData.alphamapWidth, terrainData.alphamapHeight, terrainLayerList.Count];

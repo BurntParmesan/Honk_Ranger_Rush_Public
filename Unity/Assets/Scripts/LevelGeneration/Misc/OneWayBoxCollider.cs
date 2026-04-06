@@ -53,6 +53,10 @@ public class OneWayBoxCollider : MonoBehaviour
     }
     public void TryIgnoreCollision(Collider other)
     {
+        if (canPassThrew == false || other.gameObject.tag != "Player")
+        {
+            return;
+        }
         if (Physics.ComputePenetration(
             collisionCheckTrigger, collisionCheckTrigger.bounds.center, transform.rotation,
             other, other.bounds.center, other.transform.rotation,
