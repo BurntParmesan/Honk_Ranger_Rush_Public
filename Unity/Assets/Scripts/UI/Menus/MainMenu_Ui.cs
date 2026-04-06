@@ -288,7 +288,10 @@ public class MainMenu_Ui : MonoBehaviour
                 SaveManager.Instance?.ResetSaveFile();
             }
 
-
+            if (loadSavedData)
+            {
+                GameManager.Instance.LoadScene(HonkScenes.Game, true, loadSavedData);
+            }else
             if (tutorialToggle.value)
             {
                 GameManager.Instance.LoadScene(HonkScenes.Tutorial);
