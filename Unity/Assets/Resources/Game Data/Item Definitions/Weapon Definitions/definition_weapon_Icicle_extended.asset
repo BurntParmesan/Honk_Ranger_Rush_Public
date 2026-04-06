@@ -40,9 +40,9 @@ MonoBehaviour:
     _experiencePoints: 0
     _experiencePointsMax: 0
     lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
   itemDescription: Who's ready to be a chilly goose?
   isStackable: 0
-  AnimatorOverride: {fileID: 0}
   weaponType: 2
   weaponRange: {x: 0.1, y: 1, z: 1.5}
   weaponEquipTime: 1
@@ -74,5 +74,8 @@ MonoBehaviour:
   canBeParried: 1
   canBeBlocked: 1
   interuptsAnimations: 0
+  audioEntity: 9
+  audioAction: 1
+  IgnoreHandPosition: 0
   isArmed: 0
   maxUses: 3

@@ -119,6 +119,11 @@
 // + minor changes to how task list is initialized
 // Ver  0.1.21: 03/04/2026: Felix Turgeon
 // +Added hit effect support
+//
+// Ver 0.1.21: 05/04/2026: Aimee Shields
+// + Animations for when player is struck now play properly
+// + ^^ shield impacts play properly also 
+
 using SavingInterfaces;
 using StatList;
 using System;
@@ -126,6 +131,7 @@ using System.Resources;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 using static UnityEngine.UI.GridLayoutGroup;
+using AudioEnums;
 
 [System.Serializable]
 public class PlayerInstance : HonkInstance, ISavable
@@ -200,6 +206,8 @@ public class PlayerInstance : HonkInstance, ISavable
 
         if (honkObject)
         {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Death));
+            
             //Camera.main.GetComponent<CameraController>().SetCameraMode(CameraController.ECameraControllerMode.None);
             GameObject.Destroy(honkObject.gameObject);
             var ResultScreen = GameObject.FindFirstObjectByType<ResultScreenUIController>();
@@ -223,9 +231,16 @@ public class PlayerInstance : HonkInstance, ISavable
                 Vector3 attackOriginPos = newAttack.attackOrigin.myHand.gameObject.transform.position;
                 Vector3 EffectPos = c.ClosestPoint(attackOriginPos);
                 GameObject.Instantiate(hitEffectPrefab, EffectPos, Quaternion.identity);
+                honkObject.Play(EAnimation.Death, 0, true, false, 0.2f, 1, 1.0f);
+                honkObject.Play(EAnimation.Death, 1, true, false, 0.2f, 1, 1.0f);
             }
-
+            else
+            {
+                honkObject.Play(EAnimation.ShieldImpact, 0, true, true, 0.2f, 1.0f, 1.0f);
+                honkObject.Play(EAnimation.ShieldImpact, 1, true, true, 0.2f, 1.0f, 1.0f);
+            }
         }
+        AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Damage));
     }
     private void ApplyDifficultyModifiers()
     {

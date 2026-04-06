@@ -213,7 +213,7 @@ public class InventorySlot
         }
     }
 
-    public void EquipItem(Hand myHand, bool isStartItem = false)
+    public void EquipItem(Hand myHand, bool isStartItem = false, Offhand myOffhand = null)
     {
         //Cannot equip consumables
         if (maxStack > 1 || itemInstance.itemType == EItemType.Consumable)
@@ -229,9 +229,18 @@ public class InventorySlot
              (itemInstance.myDefinition as WeaponDefinition).weaponEquippedPosition,
              Quaternion.Euler((itemInstance.myDefinition as WeaponDefinition).weaponEquippedRotation)
             );
+            
             equippedItem.transform.localScale = (itemInstance.myDefinition as WeaponDefinition).weaponEquippedScale;
 
-            Component.Destroy(equippedItem.GetComponent<Rigidbody>());
+            //if (equippedItem.GetComponentInChildren<OffhandConnector>() != null)
+            //{
+            //    OffhandConnector connector = equippedItem.GetComponentInChildren<OffhandConnector>();
+            //    connector.transform.SetParent(myOffhand.transform, false);
+            //    myOffhand.OnObjectConnect(equippedItem, false);
+            //}
+
+
+            //Component.Destroy(equippedItem.GetComponent<Rigidbody>());
             
             if (itemInstance.itemType == EItemType.Weapon)
             {

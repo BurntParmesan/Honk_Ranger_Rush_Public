@@ -4,7 +4,9 @@ using Newtonsoft.Json;
 using NUnit.Framework;
 using PrimordialInterfaces;
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 
 // File Created: 22/09/2025
 // Author: Aimee Shields
@@ -295,6 +297,47 @@ public class WeaponInstance : ItemInstance
             myDefinition.OverrideUpdate(honkObject);
         }
 
+        if(honkObject != null)
+        {
+            if (weaponHolder.honkObject.GetCurrentAnimation(0) == EAnimation.Attacking)
+            {
+                if (myDefinition.entityName == "Hockey Stick" || myDefinition.entityName == "Lacrosse Stick")
+                {
+
+                    (honkObject as WeaponObject).RotateTowardsOffhand(GameManager.Instance.GetPlayer.playerOffhand.transform);
+
+                }
+                else if (myDefinition.entityName == "Grabby Hand")
+                {
+                    (honkObject as WeaponObject).RotateForwards(GameManager.Instance.GetPlayer.transform);
+                }
+            }
+            else
+            {
+                if (myDefinition.entityName == "Hockey Stick" 
+                    || myDefinition.entityName == "Lacrosse Stick"
+                    || myDefinition.entityName == "Grabby Hand")
+                {
+                    (honkObject as WeaponObject).ResetRotation();   
+                }
+            }
+
+            /// zero-charge or attack time fix
+            
+            if (weaponHolder.honkObject.TryGetComponent<Animator>(out Animator myAnimator) && 
+                weaponHolder.honkObject.GetCurrentAnimation(0) == EAnimation.Charging &&
+                !usesWeaponDefinitionOverrides)
+            {
+                if (myAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 0.9f)
+                {
+                    weaponHolder.honkObject.Play(EAnimation.Attacking, UPPER_BODY_LAYER, true, true, 0.0f, 1, 0.5f);
+                    weaponHolder.honkObject.Play(EAnimation.Attacking, LOWER_BODY_LAYER, true, true, 0.0f, 1, 0.5f);
+                }
+            }
+        }
+
+
+
         switch (weaponState)
         {
             //Switching State - The weapon is being equipped/unequipped
@@ -333,8 +376,13 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Attacking:
-                if (attackTimer >= DamageData.attackDuration)
+                if (weaponHolder.honkObject.GetCurrentAnimation(0) != EAnimation.Attacking)
                 {
+                    
+                }
+                if (attackTimer >= DamageData.attackDuration)
+                {   
+
                     if (myDefinition.weaponCooldownTime <= 0.0f)
                     {
                         SetState(EWeaponState.Resting);
@@ -351,6 +399,7 @@ public class WeaponInstance : ItemInstance
                 if (cooldownTimer >= myDefinition.weaponCooldownTime) // TODO: use instance definition
                     SetState(EWeaponState.Resting);
 
+            
                 cooldownTimer += Time.deltaTime;
                 break;
 
@@ -412,14 +461,28 @@ public class WeaponInstance : ItemInstance
                 break;
 
             case EWeaponState.Charging:
-                
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 10.0f);
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
+                if (usesWeaponDefinitionOverrides)
+                {
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 10.0f);
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
+                }
+                else
+                {
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true, 0.0f, 1, 0.5f);
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER, true, false, 0.0f, 1, 0.5f);
+                }
 
-                //if(weaponHolder.honkObject.GetCurrentAnimation(UPPER_BODY_LAYER).)
+
                 break;
             case EWeaponState.Attacking:
-                weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
+                if (usesWeaponDefinitionOverrides)
+                {
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, true,0.2f,1,1);//TODO this is hadcoded to lock for 1 sec, find better way in the future
+                }
+                else
+                {
+                    weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), UPPER_BODY_LAYER, true, false,0.2f,1,2);//TODO this is hadcoded to lock for 1 sec, find better way in the future
+                }
                 //weaponHolder.honkObject.Play((EAnimation)Enum.Parse(typeof(EAnimation), Enum.GetName(typeof(EWeaponState), newState)), LOWER_BODY_LAYER);
 
                 (honkObject as WeaponObject).PlayWeaponEffect(myDefinition.weaponType, myDefinition.attackDuration);
@@ -539,7 +602,7 @@ public class WeaponInstance : ItemInstance
      *     -AIMEE: We could sort the list of hitObjects by X position relative to the player (left to right),
      *             then go through them in that order with a delay if we want to stagger attacks according to 
      *             animated weapon position.                                                                        */
-    public bool OnDirectAttack(bool useOverideBypass = false)
+    public bool OnDirectAttack(bool useOverideBypass = false, bool defaultSound = true)
     {
         if (!useOverideBypass && myDefinition.OverrideWeaponBehavior())
         {
@@ -548,6 +611,7 @@ public class WeaponInstance : ItemInstance
         }
 
         Collider[] hitObject = null;
+        bool hasHit = false;
 
 
 
@@ -627,10 +691,22 @@ public class WeaponInstance : ItemInstance
                 }
                 else if (hit.gameObject.TryGetComponent<IHealth>(out IHealth damageObject))
                 {
-                    damageObject.ReceiveAttack(calculatedDamageData);
+                    damageObject.ReceiveAttack(DamageData);
                     didHit = true;
                 }
+
+                if (defaultSound)
+                {
+                    AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
+                }
+
+                hasHit = true;
             }
+        }
+
+        if (!hasHit && defaultSound)
+        {
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Miss));
         }
 
         return didHit;
@@ -674,7 +750,7 @@ public class WeaponInstance : ItemInstance
 
             if (myDefinition.projectileFireParticle)
                 GameObject.Instantiate(myDefinition.projectileFireParticle, (honkObject as WeaponObject).firePosition.position, (honkObject as WeaponObject).firePosition.rotation);
-            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.Attack));
+            AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(myDefinition.audioEntity, myDefinition.audioAction));
         }
     }
 

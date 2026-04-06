@@ -29,6 +29,7 @@ using UnityEngine.AI;
 using static UnityEngine.GraphicsBuffer;
 using static UnityEngine.UI.Image;
 using Action = Unity.Behavior.Action;
+using AudioEnums;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "ChargeAttack", story: "[Self] charges at [Player]", category: "Action/Combat", id: "3ecd761e8045c08b043c8742b29496b8")]
@@ -42,6 +43,7 @@ public partial class ChargeAttackAction : Action
     [SerializeReference] public BlackboardVariable<float> MaxChargeDistance;
     [SerializeReference] public BlackboardVariable<float> MaxDuration;
     [SerializeReference] public BlackboardVariable<float> StoppingDist;
+    [SerializeReference] public BlackboardVariable<EAudioEntity> audioEntity;
 
     float timer;
     float maxDistance;
@@ -124,6 +126,15 @@ public partial class ChargeAttackAction : Action
 
             }
         }
+
+        //Audio
+        //if (audioEntity != null)
+        //{
+        //    AudioLookupData audioData = AudioManager.AudioInstance.GetStepSoundPerBiome(audioEntity);
+        //    AudioManager.AudioInstance.PlaySoundEffectRecursive(audioData, 0.3f);
+        //}
+
+        AudioManager.AudioInstance.PlayEntityFootstep(Self, audioEntity, 0.3f);
         return Status.Running;
     }
 
