@@ -383,6 +383,11 @@
 //
 // Ver  0.1.55: 03/04/2026: Felix Turgeon
 // +Added stun effect over player head
+//
+// Ver. 0.1.56: 06/04/2026: Samuel Hogan
+// + Weapons are no longer being equipped as start items
+//
+
 using EditorStyles;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -600,11 +605,11 @@ public class PlayerObject : HonkObject
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand, true, playerOffhand);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, false, playerOffhand);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand, true, playerOffhand);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, false, playerOffhand);
         }
 
         PlayerObject.playerObjectInstance = this;
@@ -1276,7 +1281,7 @@ public class PlayerObject : HonkObject
             slotA.StoreItem(slotB.StoredItem());
             slotB.StoreItem(temp);
 
-            slotA.EquipItem(playerHand, true, playerOffhand);
+            slotA.EquipItem(playerHand, false, playerOffhand);
         }
         else if (slotA.isOccupied() && !slotB.isOccupied())
         {
@@ -1291,7 +1296,7 @@ public class PlayerObject : HonkObject
 
             slotA.StoreItem(slotB.StoredItem());
             slotB.RemoveItem();
-            slotA.EquipItem(playerHand, true, playerOffhand);
+            slotA.EquipItem(playerHand, false, playerOffhand);
         }
         else if (!slotA.isOccupied() && !slotB.isOccupied())
         {

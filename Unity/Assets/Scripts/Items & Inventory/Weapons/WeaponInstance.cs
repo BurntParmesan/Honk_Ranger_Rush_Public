@@ -151,6 +151,9 @@ using UnityEngine.InputSystem.LowLevel;
 //
 // Ver. 0.1.9: 03/04/2026: Felix Turgeon
 // + Added swing effects to weapons
+//
+// Ver. 0.1.10: 06/04/2026: Samuel Hogan
+// + RegenerateDamageData function now calls AdjustParametersByRarity
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -246,6 +249,9 @@ public class WeaponInstance : ItemInstance
     public void RegenerateDamageData()
     {
         DamageData = new DamageData(this);
+
+        // adjust the weapon's stats based on rarity
+        AdjustParametersByRarity();
     }
 
     /* Initialize the weapon using the provided definition
