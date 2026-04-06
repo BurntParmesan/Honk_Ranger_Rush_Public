@@ -26,7 +26,8 @@ public enum TaskType
 {
     Unknown,
     KillQuota,      // eg. 'Cleanse 5 Rabbits', ect.
-    TimeTrial       // eg. 'Beat Level in XYZ seconds'
+    TimeTrial,       // eg. 'Beat Level in XYZ seconds'
+    Blank
 }
 
 public enum TaskDifficulty
@@ -97,10 +98,10 @@ public class TaskItem {
         goalTracker = 0;
         goalQuota = 0;
         taskTimer = 0.0f;
-        taskObjectiveTarget = "TARGET_UNSET";
+        taskObjectiveTarget = "";
         taskType = TaskType.Unknown;
         taskDifficulty = TaskDifficulty.Unknown;
-        taskTitle = "TITLE_UNSET";
+        taskTitle = "";
         isComplete = false;
         isLocked = false;
         taskProgressString = ((int)goalTracker).ToString() + "/" + goalQuota.ToString();

@@ -155,25 +155,28 @@ public class TaskList : MonoBehaviour
             }
             else
             {
-                task.AssignType(TaskType.TimeTrial);
-                GenerateTimeTrialTask(task);
+                //task.AssignType(TaskType.TimeTrial);
+                //GenerateTimeTrialTask(task);
+                GenerateBlankTask(task);
             }
         }
         else if (nodeType == ENodeType.NormalCombat)
         {
             //int taskTypeNum = Random.Range(0, 4);
-            int taskTypeNum = 1;
+            task.AssignType(TaskType.KillQuota);
+            GenerateKillQuotaTask(task);
+            //int taskTypeNum = 1;
 
-            if (taskTypeNum % 2 == 0)
-            {
-                task.AssignType(TaskType.TimeTrial);
-                GenerateTimeTrialTask(task);
-            }
-            else
-            {
-                task.AssignType(TaskType.KillQuota);
-                GenerateKillQuotaTask(task);
-            }
+            //if (taskTypeNum % 2 == 0)
+            //{
+            //    task.AssignType(TaskType.TimeTrial);
+            //    GenerateTimeTrialTask(task);
+            //}
+            //else
+            //{
+            //    task.AssignType(TaskType.KillQuota);
+            //    GenerateKillQuotaTask(task);
+            //}
         }
         else if (nodeType == ENodeType.Rest)
         {
@@ -304,10 +307,10 @@ public class TaskList : MonoBehaviour
         int targetQuota = enemiesToKill.Count;
 
         task.AssignQuota(targetQuota);
-        task.SetTitle();
         task.taskText = "Cleanse all enemies!";
         task.SetProgressString();
         task.taskHasReward = false;
+        task.SetTitle();
         GameManager.Instance.UI.RegenHudTaskList();
     }
 
