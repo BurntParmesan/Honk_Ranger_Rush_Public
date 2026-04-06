@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8773f1fea778395409f376698194a354, type: 3}
   m_Name: AttackBuff
   m_EditorClassIdentifier: 
+  ID: f9c48650f22d844468ecf9469312da06
   entityName: Attack Buff
   icon: {fileID: 0}
   prefab: {fileID: 4761899038188965253, guid: f775bb9051b1ff04e82160f13c549756, type: 3}
@@ -29,7 +30,18 @@ MonoBehaviour:
     _stamina: 0
     _staminaMax: 0
     _staminaRegenRate: 0
-  ID: f9c48650f22d844468ecf9469312da06
+    _knockbackResistance: 0
+    _startingStaggerResistance: 0
+    _staggerResistance: 0
+    _staggerResistanceMax: 0
+    _staggerImmunityTimeMax: 0
+    _canStagger: 0
+    _level: 0
+    _experiencePoints: 0
+    _experiencePointsMax: 0
+    lastHitWasCrit: 0
+  AnimatorOverride: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
   itemDescription: A buff that increases the player's attack and attack speed stats
   isStackable: 0
   buffInitalizations:
