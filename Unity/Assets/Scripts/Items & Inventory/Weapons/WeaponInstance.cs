@@ -865,6 +865,51 @@ public class WeaponInstance : ItemInstance
         return;
     }
 
+    public static DamageData StaticAdjustParametersByRarity(EItemRarity rarity, DamageData dd)
+    {
+        float modifier = 1.0f;
+
+        switch (rarity)
+        {
+            case EItemRarity.None:
+            case EItemRarity.Common:
+                {
+                    break;
+                }
+            case EItemRarity.Uncommon:
+                {
+                    modifier = 1.2f;
+                    break;
+                }
+            case EItemRarity.Rare:
+                {
+                    modifier = 1.5f;
+                    break;
+                }
+            case EItemRarity.Epic:
+                {
+                    modifier = 2.0f;
+                    break;
+                }
+            case EItemRarity.Legendary:
+                {
+                    modifier = 3.0f;
+                    break;
+                }
+        }
+
+        dd.attackDamage = (int)(dd.attackDamage * modifier);
+        dd.attackKnockback = (int)(dd.attackKnockback * modifier);
+        dd.attackStagger = (int)(dd.attackStagger * modifier);
+
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return dd;
+    }
+
+
     public void RandomizeStats(float variancePercent)
     {
 
