@@ -43,7 +43,6 @@ Transform:
   - {fileID: 7130592802507417712}
   - {fileID: 5479500326506141281}
   - {fileID: 8811768681611074523}
-  - {fileID: 3594927176197327022}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5648885787593173195
@@ -61,7 +60,7 @@ MonoBehaviour:
   _InitDefinition: {fileID: 0}
   StunEffectPrefab: {fileID: 1327109247860035643, guid: 0ec56aad1de14c944a1efdec5bf637be, type: 3}
   StunEffectPosition: {fileID: 0}
-  cleansedVariant: {fileID: 4950435246974154566, guid: 564910f6d833cf24c99c345fdb550e83, type: 3}
+  cleansedVariant: {fileID: 1167795370120896356, guid: c56310716adf3a848930b4e998c8b385, type: 3}
   damageNumber: {fileID: 5013778399979822854, guid: 0d7278b6a932d624d81db46e34978099, type: 3}
   hitEffectVE: {fileID: 1861541648124209651, guid: 7104498c065f6af4c835deef9eb0a54f, type: 3}
   outlineWidth: 0.004
@@ -142,6 +141,7 @@ MonoBehaviour:
         Name: Hands
         m_Value:
         - {fileID: 5648316358476282803}
+        - {fileID: 5981469222579533232}
     - rid: 6238279849324839322
       type: {class: 'BlackboardVariable`1[[System.Int32, mscorlib]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -149,7 +149,7 @@ MonoBehaviour:
           m_Value0: 3692706114708894152
           m_Value1: 6356348898628843151
         Name: NumTransitions
-        m_Value: 2
+        m_Value: 3
 --- !u!54 &1355025883089219834
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -271,7 +271,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 3cd030bc21f3e0c4394928dc50eef6cc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -427,13 +427,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5648316358476282803}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.000000015893253, y: -0.00000004371139, z: -0.00000004371139, w: 1}
-  m_LocalPosition: {x: -0, y: 1.471, z: 0.859}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
+  m_LocalPosition: {x: -0.181, y: 0.121, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3002428230498520392}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Father: {fileID: 1900806848761378384}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
 --- !u!114 &745310031209570652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -446,7 +446,56 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attack: {fileID: 11400000, guid: 64a3c61b5ea89484b8995ef2008b9266, type: 2}
+  attack: {fileID: 11400000, guid: bfbc10ddf14aa874a892d06369ac2448, type: 2}
+  SwingEffect: {fileID: 0}
+  InitialHandOffset: {x: 0, y: 0, z: 0}
+--- !u!1 &5981469222579533232
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5992151105829824445}
+  - component: {fileID: 1703786969576837897}
+  m_Layer: 0
+  m_Name: wing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5992151105829824445
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5981469222579533232}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2947288107767179349}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1703786969576837897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5981469222579533232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d477eed5bba9a44bba13c011fbe5dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: d9e5add025cc39d4b81c1a1eab46b65b, type: 2}
+  SwingEffect: {fileID: 0}
+  InitialHandOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &6318173994612170809
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,12 +694,31 @@ PrefabInstance:
       propertyPath: m_Name
       value: model_enemy_Goose_Boss
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 5866666021909216657, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+    - target: {fileID: 5866666021909216657, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 3cd030bc21f3e0c4394928dc50eef6cc, type: 2}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5591381431091079118, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5992151105829824445}
+    - targetCorrespondingSourceObject: {fileID: -63251740050769461, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3594927176197327022}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+--- !u!4 &1900806848761378384 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -63251740050769461, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+  m_PrefabInstance: {fileID: 7313367656169738139}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2947288107767179349 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5591381431091079118, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
+  m_PrefabInstance: {fileID: 7313367656169738139}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7130592802507417712 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5f5e98ae2b5d3bd4d97a17b120a39f0d, type: 3}
