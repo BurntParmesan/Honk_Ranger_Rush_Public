@@ -51,6 +51,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     List<GameObject> geeseList = new List<GameObject>();
     float ACTIVATION_DELAY = 1f;
     int currentHitCount = 0;
+    bool shrineActive = false;
     bool rewardDroped = false;
     void Start()
     {
@@ -64,8 +65,23 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
     void Update()
     {
         //ounce all geese is gone, spawn reward infront of player
-        if (geeseList.Count > 0 && geeseList.All(goose => goose == null) && !rewardDroped)
+        if (!rewardDroped && shrineActive)
         {
+            if (geeseList.Count == 0)
+                return;
+
+            foreach (GameObject goose in geeseList)
+            {
+                if (goose == null) continue;
+
+                EnemyObject goo = goose.GetComponent<EnemyObject>();
+
+                if (goo != null)
+                {
+                    if (goo.honkEntity.GetHealth() > 0)
+                        return;
+                }
+            }
             rewardDroped = true;
             GameManager.Instance.GetPlayer.playerUI.ShowAblilityRewardScreen();
 
@@ -141,6 +157,7 @@ public class ShrineTrigger : MonoBehaviour, IHealth, IInteractable
             }
             spawnWarriorGoose = !spawnWarriorGoose;
         }
+        shrineActive = true;
         StartCoroutine(EnableAfterAnim());
     }
 

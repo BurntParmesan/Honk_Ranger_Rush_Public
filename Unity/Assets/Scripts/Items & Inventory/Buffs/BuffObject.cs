@@ -10,6 +10,7 @@
 // + Moved FixedUpdate into GroundItem script
 
 using InstanceTools;
+using PrimordialInterfaces;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -39,20 +40,31 @@ public class BuffObject : ItemObject
         base.Update();
     }
 
+    //public void SetTitleAndBodyText(IInteractable.STitleAndBodyTextForUI titleAndBody = default)
+    //{
+    //    this.honkEntity.buffDefinition.entityName = (titleAndBody.title == default || titleAndBody.title == null) ? "Buff!" : titleAndBody.title;
+    //    this.honkEntity.buffDefinition.itemDescription = (titleAndBody.body == default || titleAndBody.body == null) ? "Buff!" : titleAndBody.body;
+    //}
 
+    //public IInteractable.STitleAndBodyTextForUI GetTitleAndBodyText()
+    //{
+    //    return this.titleAndBody;
+    //}
 
-    private void OnTriggerEnter(Collider overlaper)
-    {
-        if (overlaper.tag == "Player")
-        {
-            PlayerInstance player = GameManager.Instance.PlayerInstance;
-            if (player != null)
-            {
-                honkEntity.OnBuffPickUp(player);
-                Destroy(this.transform.parent.gameObject);
-            }
-        }
-    }    
+    //public void Interact(GameObject interactor = null)
+    //{
+    //    PlayerInstance player = GameManager.Instance.PlayerInstance;
+    //    if (player != null)
+    //    {
+    //        honkEntity.OnBuffPickUp(player);
+    //        Destroy(this.transform.parent.gameObject);
+    //    }
+    //}
+
+    //public bool DisplayInteractBind()
+    //{
+    //    return this.titleAndBody;
+    //}
 }
 
 #if UNITY_EDITOR

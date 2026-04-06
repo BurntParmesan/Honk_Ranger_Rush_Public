@@ -2022,6 +2022,10 @@ PrefabInstance:
       value: Prefab_NewTreeRed
       objectReference: {fileID: 0}
     - target: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389216328001210287, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
       propertyPath: m_TagString
       value: Untagged
       objectReference: {fileID: 0}
@@ -2081,7 +2085,8 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3867159606339109604, guid: b7bfab13590e5354b84982ab7943d87a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -2340,6 +2345,10 @@ PrefabInstance:
       value: Prefab_NewTreeYellow
       objectReference: {fileID: 0}
     - target: {fileID: 942425373023436489, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 942425373023436489, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
       propertyPath: m_TagString
       value: Untagged
       objectReference: {fileID: 0}
@@ -2347,7 +2356,8 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8483540428336812396, guid: 07e3dcb708f33c14c922cb4bae2e3bd0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

@@ -77,14 +77,15 @@
 
 // Ver. 0.0.19: 04/05/2025: Aimee Shields
 // + Added animation calls on equip and dequip shield
-
+//
+// Ver. 0.0.20: 06/04/2026: Samuel Hogan
+// + Starting weapon now calls RegenerateDamageData()
 
 using AudioEnums;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static TutorialManager;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class PlayerClass
 {
@@ -156,7 +157,12 @@ public class PlayerClass
         playerObj.classScript.Init();
 
         if (!player.playerInventory.slotA.isOccupied())
-            player.playerInventory.slotA.StoreItem(new WeaponInstance(playerObject.startingWeapon));
+        {
+            WeaponInstance startWeapon = new WeaponInstance(playerObject.startingWeapon);
+            startWeapon.itemRarity = ItemsGeneric.EItemRarity.Common;
+            startWeapon.RegenerateDamageData();
+            player.playerInventory.slotA.StoreItem(startWeapon);
+        }
         if ((player.playerInventory.slotA.StoredItem() as WeaponInstance).UsesWeaponDefinitionOverrides)
         {
             (player.playerInventory.slotA.StoredItem() as WeaponInstance).myWeaponDefinition.Fire(

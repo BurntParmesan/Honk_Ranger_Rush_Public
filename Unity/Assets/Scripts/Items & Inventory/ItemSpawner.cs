@@ -38,6 +38,8 @@
 // Ver. 0.1.1: 27/02/2026: Samuel Hogan
 // + Spawned weapons will adjust their damage, knockback, stagger, and cooldown based on rarity before they are spawned
 //
+// Ver. 0.1.2: 06/04/2026: Samuel Hogan
+// - Removed call to adjust parameters by wqeapon rarity when spawning a weapon, it is now done in RegenerateDamageData()
 #nullable enable
 using EditorStyles;
 using System.Collections.Generic;
@@ -182,7 +184,6 @@ public class ItemSpawner : MonoBehaviour
     private WeaponObject SpawnWeapon(WeaponDefinition item, Vector3 itemPosition, Quaternion itemRotation, bool isDroped = true, EItemRarity forcedRarity = EItemRarity.None)
     {
         WeaponInstance newItemInstance = SharedTools.CreateWeaponInstance(item);
-        newItemInstance.RegenerateDamageData();
 
         //If the item position is using the default argument, set it to the spawner's transform 
         if (itemPosition == default(Vector3))
@@ -195,8 +196,7 @@ public class ItemSpawner : MonoBehaviour
         spawnedItem.Init(newItemInstance);
         spawnedItem.honkEntity.itemRarity = (forcedRarity == EItemRarity.None) ? ProgressionManager.Instance.RequestItemRarity() : forcedRarity;
 
-        // adjust the weapon's stats based on rarity
-        newItemInstance.AdjustParametersByRarity();
+        newItemInstance.RegenerateDamageData();
 
         if (isDroped && spawnedItem.TryGetComponent<GroundItem>(out GroundItem groundItem))
         {
