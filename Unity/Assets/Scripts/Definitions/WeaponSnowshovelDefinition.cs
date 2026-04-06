@@ -13,7 +13,6 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
 using static PlayerObject;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 [CreateAssetMenu(fileName = "WeaponSnowshovelDefinition", menuName = "Game Data/Item Definitions/WeaponSnowshovel")]
 public class WeaponSnowshovelDefinition : WeaponDefinition
