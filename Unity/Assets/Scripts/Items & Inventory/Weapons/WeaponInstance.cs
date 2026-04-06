@@ -151,6 +151,9 @@ using UnityEngine.InputSystem.LowLevel;
 //
 // Ver. 0.1.9: 03/04/2026: Felix Turgeon
 // + Added swing effects to weapons
+//
+// Ver. 0.1.10: 06/04/2026: Samuel Hogan
+// + RegenerateDamageData function now calls AdjustParametersByRarity
 
 //An enum to track the state of the weapon
 public enum EWeaponState
@@ -246,6 +249,9 @@ public class WeaponInstance : ItemInstance
     public void RegenerateDamageData()
     {
         DamageData = new DamageData(this);
+
+        // adjust the weapon's stats based on rarity
+        AdjustParametersByRarity();
     }
 
     /* Initialize the weapon using the provided definition
@@ -858,6 +864,51 @@ public class WeaponInstance : ItemInstance
 
         return;
     }
+
+    public static DamageData StaticAdjustParametersByRarity(EItemRarity rarity, DamageData dd)
+    {
+        float modifier = 1.0f;
+
+        switch (rarity)
+        {
+            case EItemRarity.None:
+            case EItemRarity.Common:
+                {
+                    break;
+                }
+            case EItemRarity.Uncommon:
+                {
+                    modifier = 1.2f;
+                    break;
+                }
+            case EItemRarity.Rare:
+                {
+                    modifier = 1.5f;
+                    break;
+                }
+            case EItemRarity.Epic:
+                {
+                    modifier = 2.0f;
+                    break;
+                }
+            case EItemRarity.Legendary:
+                {
+                    modifier = 3.0f;
+                    break;
+                }
+        }
+
+        dd.attackDamage = (int)(dd.attackDamage * modifier);
+        dd.attackKnockback = (int)(dd.attackKnockback * modifier);
+        dd.attackStagger = (int)(dd.attackStagger * modifier);
+
+        //myWeaponConfiguration.weaponCooldownTime = myDefinition.weaponCooldownTime * (1.0f / (modifier * modifier * modifier * modifier * 10));
+        //int rounded = (int)(myWeaponConfiguration.weaponCooldownTime * 100);
+        //myDefinition.weaponCooldownTime = rounded;
+
+        return dd;
+    }
+
 
     public void RandomizeStats(float variancePercent)
     {
