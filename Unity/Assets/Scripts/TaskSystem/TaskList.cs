@@ -163,6 +163,7 @@ public class TaskList : MonoBehaviour
         else if (nodeType == ENodeType.NormalCombat)
         {
             //int taskTypeNum = Random.Range(0, 4);
+            task.AssignType(TaskType.KillQuota);
             GenerateKillQuotaTask(task);
             //int taskTypeNum = 1;
 
