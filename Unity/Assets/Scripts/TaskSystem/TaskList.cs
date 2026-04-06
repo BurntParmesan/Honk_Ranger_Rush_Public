@@ -32,6 +32,11 @@ using UnityEngine;
 //
 // Ver 0.07: 23/03/2026: Felix Turgeon
 // + Calls to update HUD on task updates
+//
+// Ver 0.08: 04/04/2026: Thomas Rozon
+// + Kill quota tasks now have a minimum of 1
+// + Now generates tasks based on how many enemy types are in a normal combat node
+
 public class TaskList : MonoBehaviour 
 {
     // Contained Tasks
@@ -106,11 +111,30 @@ public class TaskList : MonoBehaviour
         // can be adjusted later to make easier or harder tasks
         taskOne.AssignDifficulty(TaskDifficulty.Easy);
         taskTwo.AssignDifficulty(TaskDifficulty.Medium);
-        taskThree.AssignDifficulty(TaskDifficulty.Hard);
-
+        taskThree.AssignDifficulty(TaskDifficulty.Hard);        
+        
         GenerateTask(taskOne);
-        GenerateTask(taskTwo);
-        GenerateTask(taskThree);
+
+        if (EnemyManager.Instance.numEnemyTypes > 1 || OverworldMapManager.Instance.currentNodeType != ENodeType.NormalCombat)
+        {
+            GenerateTask(taskTwo);
+        }
+
+        else
+        {
+            GenerateBlankTask(taskTwo);
+        }
+
+        if (EnemyManager.Instance.numEnemyTypes > 2 || OverworldMapManager.Instance.currentNodeType != ENodeType.NormalCombat)
+        {
+            GenerateTask(taskThree);
+        }
+
+        else
+        {
+            GenerateBlankTask(taskThree);
+        }
+
         taskOne.TaskNum = 1;
         taskTwo.TaskNum = 2;
         taskThree.TaskNum = 3;
@@ -131,25 +155,28 @@ public class TaskList : MonoBehaviour
             }
             else
             {
-                task.AssignType(TaskType.TimeTrial);
-                GenerateTimeTrialTask(task);
+                //task.AssignType(TaskType.TimeTrial);
+                //GenerateTimeTrialTask(task);
+                GenerateBlankTask(task);
             }
         }
         else if (nodeType == ENodeType.NormalCombat)
         {
             //int taskTypeNum = Random.Range(0, 4);
-            int taskTypeNum = 1;
+            task.AssignType(TaskType.KillQuota);
+            GenerateKillQuotaTask(task);
+            //int taskTypeNum = 1;
 
-            if (taskTypeNum % 2 == 0)
-            {
-                task.AssignType(TaskType.TimeTrial);
-                GenerateTimeTrialTask(task);
-            }
-            else
-            {
-                task.AssignType(TaskType.KillQuota);
-                GenerateKillQuotaTask(task);
-            }
+            //if (taskTypeNum % 2 == 0)
+            //{
+            //    task.AssignType(TaskType.TimeTrial);
+            //    GenerateTimeTrialTask(task);
+            //}
+            //else
+            //{
+            //    task.AssignType(TaskType.KillQuota);
+            //    GenerateKillQuotaTask(task);
+            //}
         }
         else if (nodeType == ENodeType.Rest)
         {
@@ -237,6 +264,9 @@ public class TaskList : MonoBehaviour
             }
         }
 
+        if (targetQuota == 0)
+            targetQuota++;
+
         task.AssignQuota(targetQuota);
         task.SetTitle();
         task.SetProgressString();
@@ -277,10 +307,10 @@ public class TaskList : MonoBehaviour
         int targetQuota = enemiesToKill.Count;
 
         task.AssignQuota(targetQuota);
-        task.SetTitle();
         task.taskText = "Cleanse all enemies!";
         task.SetProgressString();
         task.taskHasReward = false;
+        task.SetTitle();
         GameManager.Instance.UI.RegenHudTaskList();
     }
 

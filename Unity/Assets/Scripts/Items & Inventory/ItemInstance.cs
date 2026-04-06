@@ -59,7 +59,8 @@
 
 // Ver. 0.0.16: 09/02/2026: Felix Turegeon
 // -Removed custom getter and setter for item rarity
-
+// Ver. 0.0.17: 05/04/2026: Felix Turegeon
+// -Updated serialization and deserialization of weapons
 #nullable enable
 using ItemsGeneric;
 using Newtonsoft.Json;
@@ -91,7 +92,7 @@ public class ItemInstance : HonkCore
 
     [JsonIgnore] public int itemId;
     [JsonIgnore] public bool isDropped;
-    [JsonIgnore] public EItemRarity itemRarity;
+    public EItemRarity itemRarity;
     virtual public void Use(GameObject? target = null) 
     { 
         Debug.Log("Use Abstract");
@@ -157,37 +158,74 @@ public class ItemInstanceJsonConverter : JsonConverter
 
     public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     {
-        if (reader.Value == null)
+        var storedVal = reader.Value;
         {
-            return null;
-        }
-        else
-        {
-            string value = reader.Value as string;
-            GameResourceManager.Instance.TryGetDefinitionByID(value, out ItemDefinition id);
+            WeaponInstanceStorageClass? wisc = null;
+            try
+            {
+                wisc = serializer.Deserialize<WeaponInstanceStorageClass>(reader);
+            }
+            catch (Exception e) { }
+            if (wisc != null)
+            {
+                GameResourceManager.Instance.TryGetDefinitionByID(wisc.weapDef, out ItemDefinition id);
 
-            if (id is WeaponDefinition)
-            {
-                return new WeaponInstance(id as WeaponDefinition);
-            }
-            else if (id is ConsumableDefinition)
-            {
-                return new ConsumableInstance(id as ConsumableDefinition);
-            }
-            else if (id is ItemDefinition)
-            {
-                return new ItemInstance(id);
+                var inst =  new WeaponInstance(id as WeaponDefinition);
+                inst.DamageData = wisc.damageData;
+                return inst;
             }
             else
             {
-                throw new JsonSerializationException("Object is not of type ItemInstance");
+                if(storedVal == null) { return null; }
+                string value = storedVal as string;
+                GameResourceManager.Instance.TryGetDefinitionByID(value, out ItemDefinition id);
+
+                if (id is WeaponDefinition)
+                {
+                    return new WeaponInstance(id as WeaponDefinition);
+                }
+                else if (id is ConsumableDefinition)
+                {
+                    return new ConsumableInstance(id as ConsumableDefinition);
+                }
+                else if (id is ItemDefinition)
+                {
+                    return new ItemInstance(id);
+                }
+                else
+                {
+                    throw new JsonSerializationException("Object is not of type ItemInstance");
+                }
             }
         }
     }
 
     public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
     {
-        var item = (ItemInstance)value;
-        writer.WriteValue(item.Definition.ID);
+        if(value is WeaponInstance wI)
+        {
+            var storage = new WeaponInstanceStorageClass(wI.Definition.ID, wI.DamageData);
+             serializer.Serialize(writer, storage);
+            //writer.WriteValue();
+        }
+        else
+        {
+            var item = (ItemInstance)value;
+            writer.WriteValue(item.Definition.ID);
+        }
+
+
     }
+}
+[JsonObject]
+class WeaponInstanceStorageClass
+{
+    public WeaponInstanceStorageClass(string def,DamageData dd )
+    {
+        weapDef = def;
+        damageData = dd;
+    }
+    [JsonProperty]public string weapDef;
+    [JsonProperty] public DamageData damageData;
+
 }

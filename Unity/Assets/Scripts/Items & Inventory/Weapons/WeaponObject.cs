@@ -72,6 +72,51 @@ public class WeaponObject : ItemObject
     public override void Update()
     {
         base.Update();
+
+        OffhandConnector connector = GetComponentInChildren<OffhandConnector>();
+        //if (connector != null)
+        //{
+        //    FixedJoint myJoint = connector.GetComponent<FixedJoint>();
+        //    Rigidbody handJoint = myJoint.connectedBody;
+        //    Rigidbody myBody = connector.GetComponent<Rigidbody>();
+        //    connector.OnOffhandConnectorUpdate();
+        //    //handJoint.ClosestPointOnBounds()
+        //    if (GameManager.Instance != null && GameManager.Instance.GetPlayer != null)
+        //    {
+        //        Transform currentTransform = transform;
+        //        currentTransform.LookAt(GameManager.Instance.GetPlayer.playerOffhand.transform, transform.forward);
+        //        transform.SetLocalPositionAndRotation(transform.position, currentTransform.rotation);
+        //        rot = currentTransform.rotation;
+        //    }
+        //}
+
+        
+    }
+
+    public void RotateTowardsOffhand(Transform offhandPos)
+    {
+        Transform currentTransform = transform;
+        currentTransform.SetLocalPositionAndRotation(currentTransform.localPosition, Quaternion.Euler(Vector3.zero));
+        currentTransform.LookAt(offhandPos, currentTransform.forward);
+        currentTransform.Rotate(new Vector3(90, 0, 0));
+        
+        transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
+    }
+
+    public void RotateForwards(Transform forward)
+    {
+        Transform currentTransform = transform;
+        currentTransform.SetLocalPositionAndRotation(currentTransform.localPosition, Quaternion.Euler(Vector3.zero));
+        currentTransform.LookAt(forward.position + forward.forward * 10, forward.up);
+        currentTransform.Rotate(new Vector3(-90, 0, 0));
+        transform.SetLocalPositionAndRotation(transform.localPosition, currentTransform.localRotation);
+    }
+
+    public void ResetRotation()
+    {
+        Vector3 resetPos = honkEntity.myDefinition.weaponEquippedPosition;
+        Vector3 resetRotation = honkEntity.myDefinition.weaponEquippedRotation;
+        transform.SetLocalPositionAndRotation(resetPos, Quaternion.Euler(resetRotation));
     }
 
     public void DebugAttackHitbox(Vector3 halfExtents, Vector3 position, Quaternion rotation)

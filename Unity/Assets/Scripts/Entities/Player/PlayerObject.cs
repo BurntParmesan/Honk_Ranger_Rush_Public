@@ -494,6 +494,7 @@ public class PlayerObject : HonkObject
     public Shield shield;
     public WeaponDefinition startingWeapon;
     [HideInInspector] public Hand playerHand;
+    [HideInInspector] public Offhand playerOffhand;
     [HideInInspector] public ItemObject heldItem;
 
     //Visual Effects Player Interaction
@@ -578,6 +579,7 @@ public class PlayerObject : HonkObject
         CapsuleCollider = GetComponent<CapsuleCollider>();
         myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerHand = gameObject.GetComponentInChildren<Hand>();
+        playerOffhand = gameObject.GetComponentInChildren<Offhand>();
         playerInteractionTrigger = gameObject.GetComponentInChildren<PlayerInteractionTrigger>();
         playerAudioSource = GetComponent<AudioSource>();
         honkEntity.hitEffect = GetComponent<VisualEffect>();
@@ -589,18 +591,20 @@ public class PlayerObject : HonkObject
         controllerAim = Vector3.zero;
         playerHand.honkEntity = this.honkEntity;
 
+
         if (honkEntity.playerClass == null)
             honkEntity.playerClass = new PlayerClass(this);
+
 
         honkEntity.playerClass.Init(this);
         //equip weapons if stored
         if (honkEntity.playerInventory.slotA.isOccupied())
         {
-            honkEntity.playerInventory.slotA.EquipItem(playerHand, true);
+            honkEntity.playerInventory.slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (honkEntity.playerInventory.slotB.isOccupied())
         {
-            honkEntity.playerInventory.slotB.EquipItem(playerHand, true);
+            honkEntity.playerInventory.slotB.EquipItem(playerHand, true, playerOffhand);
         }
 
         PlayerObject.playerObjectInstance = this;
@@ -626,6 +630,8 @@ public class PlayerObject : HonkObject
         CheckLowerBodyAnimation();
         if (honkEntity.playerInventory.slotA.isOccupied()) honkEntity.playerInventory.slotA.StoredItem().UpdateItem();
         if (honkEntity.playerInventory.slotB.isOccupied()) honkEntity.playerInventory.slotB.StoredItem().UpdateItem();
+
+
 
         CallHoldableButtonActions();
 
@@ -859,7 +865,7 @@ public class PlayerObject : HonkObject
         }
 
 
-        if (context.performed ||isAutoAttack)
+        if (context.performed || isAutoAttack)
         {
             //If button isn't currently being clicked but function got called (prevents 1 extra frame where this is called) unsure if necessary
             if (honkEntity.entityStats.stamina <= 10 || attackSpeedTimer > 0.0f) //Replace 10 with weapon stamina
@@ -963,7 +969,7 @@ public class PlayerObject : HonkObject
             || !context.ReadValueAsButton()
             || IsStaggered                  // ensure player can't use ability while staggered
             || attackSpeedTimer > 0         // ensure player isn't attacking while using ability
-            || IgnoreMovement)        
+            || IgnoreMovement)
         {
             //honkEntity.playerClass.EndDash();
             StopDash();
@@ -1108,9 +1114,9 @@ public class PlayerObject : HonkObject
         {
             honkEntity.playerClass.EndShield();
             AudioManager.AudioInstance.PlaySoundEffect(new AudioLookupData(EAudioEntity.Player, EAudioAction.ShieldStart));
-            if(context.canceled)
+            if (context.canceled)
             {
-                    bool TEMP = honkEntity.playerClass.ShieldActive;
+                bool TEMP = honkEntity.playerClass.ShieldActive;
                 UpdateFacing(false, MovementInput);
             }
             return;
@@ -1270,7 +1276,7 @@ public class PlayerObject : HonkObject
             slotA.StoreItem(slotB.StoredItem());
             slotB.StoreItem(temp);
 
-            slotA.EquipItem(playerHand);
+            slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (slotA.isOccupied() && !slotB.isOccupied())
         {
@@ -1285,7 +1291,7 @@ public class PlayerObject : HonkObject
 
             slotA.StoreItem(slotB.StoredItem());
             slotB.RemoveItem();
-            slotA.EquipItem(playerHand);
+            slotA.EquipItem(playerHand, true, playerOffhand);
         }
         else if (!slotA.isOccupied() && !slotB.isOccupied())
         {
@@ -1573,8 +1579,16 @@ public class PlayerObject : HonkObject
         //Add the item. If it returns true, it was a success. Otherwise, there was no space
         else if (playerInteractionTrigger.ItemPresent())
         {
-
-            if (playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition is ConsumableDefinition conDef)
+            if (playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition is BuffDefinition bufDef)
+            {
+                BuffObject buff = playerInteractionTrigger.ActiveItemObject as BuffObject;
+                if (buff != null)
+                {
+                    buff.honkEntity.OnBuffPickUp(this.honkEntity);
+                    Destroy(buff.transform.parent.gameObject);
+                }
+            }    
+            else if (playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition is ConsumableDefinition conDef)
             {
                 if (conDef != null)
                 {
@@ -1631,7 +1645,7 @@ public class PlayerObject : HonkObject
                     //switch
                     int i = 0;
                     string name = playerInteractionTrigger.ActiveItemObject.honkEntity.Definition.entityName.ToLower();
-                    
+
                     if (name.Contains("rock"))
                         i = 3;
                     if (name.Contains("lacrosse"))
@@ -1669,11 +1683,7 @@ public class PlayerObject : HonkObject
         }
         else if (playerInteractionTrigger.ItemPresent())
         {
-            if (playerInteractionTrigger.ActiveItemObject is BuffObject)
-                return;
-
             InteractionUI.SetTarget(PlayerInteractionTrigger.ActiveItemObject.gameObject, true, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.entityName, playerInteractionTrigger.ActiveItemObject.honkEntity.myDefinition.itemDescription);
-
         }
         else if (playerInteractionTrigger.InteractablePresent())
         {
