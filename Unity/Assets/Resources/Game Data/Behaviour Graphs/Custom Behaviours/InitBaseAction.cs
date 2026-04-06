@@ -30,7 +30,11 @@ public partial class InitBaseAction : Action
     {
         EnemyObj.Value = Self.Value.GetComponent<EnemyObject>();
         NavAgent.Value = Self.Value.GetComponent<NavMeshAgent>();
-        HomeLocation.Value = EnemyObj.Value.honkEntity.HomeLocation;
+        if(EnemyObj.Value.honkEntity.HomeLocation != null)
+        {
+            HomeLocation.Value = EnemyObj.Value.honkEntity.HomeLocation;
+
+        }
         return Status.Success;
     }
 }
