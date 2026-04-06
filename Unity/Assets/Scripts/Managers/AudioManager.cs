@@ -112,7 +112,7 @@ public class AudioManager : MonoBehaviour
          * -Otherwise, set the volume to max and go straight to the playings state
          * -Modulates pitch for a little pizazz and hoo-ah
          * *Does not fade by default                                                                                        */
-        public void PlaySound(AudioClip soundToPlay, bool fadeIn = false)
+        public void PlaySound(AudioClip soundToPlay, bool fadeIn = false, float volume = 1.0f)
         {
             if (fadeIn)
             {
@@ -127,12 +127,12 @@ public class AudioManager : MonoBehaviour
             }
 
             audioSource.pitch = UnityEngine.Random.Range(0.80f,1.20f);;
-            audioSource.PlayOneShot(soundToPlay);
+            audioSource.PlayOneShot(soundToPlay, volume);
         }
 
         /* Plays a sound repeatedly at a controlled interval without overlapping every frame.
         * Returns true if the sound was actually played. */
-        public bool PlaySoundRecursive(AudioClip soundToPlay, float repeatInterval, bool fadeIn = false)
+        public bool PlaySoundRecursive(AudioClip soundToPlay, float repeatInterval, float volume = 1.0f, bool fadeIn = false)
         {
             if (soundToPlay == null)
                 return false;
@@ -143,7 +143,7 @@ public class AudioManager : MonoBehaviour
             lastPlayTime = Time.time;
             lastClipPlayed = soundToPlay;
 
-            PlaySound(soundToPlay, fadeIn);
+            PlaySound(soundToPlay, fadeIn, volume);
             return true;
         }
 
@@ -267,7 +267,7 @@ public class AudioManager : MonoBehaviour
 
         HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
 
-        audioSource.PlaySound(audio.audioClip, fadeIn);
+        audioSource.PlaySound(audio.audioClip, fadeIn, audio.defaultVolume);
     }
 
     public bool PlaySoundEffectRecursive(AudioLookupData audioLookupData, float repeatInterval, bool fadeIn = false)
@@ -302,7 +302,7 @@ public class AudioManager : MonoBehaviour
             return false;
 
         HonkAudioMixer audioSource = GetAudioSource(audioLookupData);
-        return audioSource.PlaySoundRecursive(audio.audioClip, repeatInterval, fadeIn);
+        return audioSource.PlaySoundRecursive(audio.audioClip, repeatInterval, audio.defaultVolume, fadeIn);
     }
 
     /* Function to stop a sound from plyaing */
