@@ -25,6 +25,7 @@ public class ResultScreenUIController : MonoBehaviour
     VisualElement InteractionKeybind;
     InputAction InteractAction;
     InputAction AttackAction;
+    bool hasButtonBeenPressed = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -150,27 +151,40 @@ public class ResultScreenUIController : MonoBehaviour
     }
     void ReturnToMainMenu()
     {
-        ScorekeeperManager.Instance.OnAfterDeath();
-        GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: false);
+        if (!hasButtonBeenPressed)
+        {
+            ScorekeeperManager.Instance.OnAfterDeath();
+            GameManager.Instance.LoadScene(HonkSceneTools.HonkScenes.Menu, false, SaveBeforeLoad: false);
+            hasButtonBeenPressed = true;
+        }
     }
 
     void StartNewRun()
     {
-        ScorekeeperManager.Instance.OnAfterDeath();
-        //im doing some workarounds here sorry
-        GameManager.Instance.SetGameState(EGameState.MainMenu);
-        GameManager.Instance.LoadScene(HonkScenes.Game, true, false);
+        if (!hasButtonBeenPressed)
+        {
+            ScorekeeperManager.Instance.OnAfterDeath();
+            //im doing some workarounds here sorry
+            GameManager.Instance.SetGameState(EGameState.MainMenu);
+            GameManager.Instance.LoadScene(HonkScenes.Game, true, false);
+        hasButtonBeenPressed = true;
+        }
 
     }
     void ShowEndComic()
     {
-        ScorekeeperManager.Instance.OnAfterDeath();
-        ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").AddToClassList("ComicContainerActive");
-        ResultScreenUI.rootVisualElement.Q<VisualElement>("ComicContinueButton").AddToClassList("ComicContinueButtonVisible");
-        InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
-        AttackAction = PlayerInputManager.Instance.PlayerInputComponent.actions["SlotA"];
-        SetKeybind();
-        comicInProgress = true;
+        if (!hasButtonBeenPressed)
+        {
+            ScorekeeperManager.Instance.OnAfterDeath();
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("VictoryComicPanelContainer").AddToClassList("ComicContainerActive");
+            ResultScreenUI.rootVisualElement.Q<VisualElement>("ComicContinueButton").AddToClassList("ComicContinueButtonVisible");
+            InteractAction = PlayerInputManager.Instance.PlayerInputComponent.actions["Interact"];
+            AttackAction = PlayerInputManager.Instance.PlayerInputComponent.actions["SlotA"];
+            SetKeybind();
+            comicInProgress = true;
+
+            hasButtonBeenPressed = true;
+        }
     }
     //stolen from https://stackoverflow.com/questions/51242089/c-sharp-dynamic-string-interpolation
     public string StringFormat(string input, object parameters)
