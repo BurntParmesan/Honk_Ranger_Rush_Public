@@ -427,6 +427,8 @@ public class PlayerObject : HonkObject
 
     public bool autoAimIsOn = false;
 
+    private bool DebugCameraMovement = false;
+
     //Enum to store current input method
     public enum ControllerType
     {
@@ -679,6 +681,10 @@ public class PlayerObject : HonkObject
             playerRigidbody.linearVelocity = playerVelocity;
             //INSERT AUDIO MOVEMENT SOUND PLAY SOUND EFFECT PLAY MOVE MOVEMENT SOUND HERE (seo'd)
         }
+
+
+
+
     }
 
     // FixedUpdate is used to avoid speed being tied to framerate
@@ -1229,6 +1235,11 @@ public class PlayerObject : HonkObject
                 Debug.Log("Camera was null, not anymore");
                 myCameraController = GameObject.FindFirstObjectByType<CameraController>();
             }
+            else if (DebugCameraMovement)
+            {
+                myCameraController.RotateAxisY(context.ReadValue<Vector2>().x);
+                myCameraController.RotateAxisX(context.ReadValue<Vector2>().y);
+            }
             else //if (myCameraController != null)
             {
                 if (PlayerInputManager.Instance.controllerType == ControllerType.Controller)
@@ -1328,6 +1339,15 @@ public class PlayerObject : HonkObject
 
         honkEntity.playerClass.dashTimerCooldown = 0;
 #endif
+
+        if (!context.ReadValueAsButton()) 
+            return;
+
+        if (context.performed)
+        {
+            DebugCameraMovement = !DebugCameraMovement;
+            myCameraController.DebugCamera = DebugCameraMovement;
+        }
     }
 
 

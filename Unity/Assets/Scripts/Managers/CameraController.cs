@@ -62,6 +62,7 @@ public class CameraController : MonoBehaviour
         FollowCatmullRomPath,
         OverworldMap,
         DebugFocusObject,
+        DebugMove,
         None,
     }
 
@@ -128,6 +129,7 @@ public class CameraController : MonoBehaviour
     public float TrigAngleValue { get { return trigAngleValue; } }
     private float trigAngleValue = 0;
 
+    public bool DebugCamera = false;
     public void Awake()
     {
         targetRotation = transform.eulerAngles;
@@ -178,6 +180,10 @@ public class CameraController : MonoBehaviour
         Vector3 cameraOffset = new Vector3(0, 0, 0);
         VisibleTreeUpdate();
         TransparentTreeUpdate();
+
+        if (DebugCamera)
+            SetCameraMode(ECameraControllerMode.DebugMove);
+
         switch (cameraMode)
         {
             case ECameraControllerMode.FollowPlayer:
@@ -205,6 +211,9 @@ public class CameraController : MonoBehaviour
                 break;
             case ECameraControllerMode.DebugFocusObject:
                 break;
+            case ECameraControllerMode.DebugMove:
+                SetTarget(null);
+                break;
 
             case ECameraControllerMode.None:
                 SetTarget(null);
@@ -223,8 +232,10 @@ public class CameraController : MonoBehaviour
 
     public void RotateAxisY(float axisIncrement = 0)
     {
-        if (cameraMode != ECameraControllerMode.FollowPlayer || (targetRotation.y == CameraRig.rotation.eulerAngles.y && axisIncrement == 0))
-            return;
+
+        if (cameraMode != ECameraControllerMode.DebugMove)
+            if (cameraMode != ECameraControllerMode.FollowPlayer || (targetRotation.y == CameraRig.rotation.eulerAngles.y && axisIncrement == 0))
+                return;
 
         targetRotation.y += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity) * Time.deltaTime;
         targetRotation.y = Mathf.Repeat(targetRotation.y, 360f);
@@ -235,6 +246,22 @@ public class CameraController : MonoBehaviour
 
 
     }
+
+    public void RotateAxisX(float axisIncrement = 0)
+    {
+        if (cameraMode != ECameraControllerMode.DebugMove)
+            if (cameraMode != ECameraControllerMode.FollowPlayer || (targetRotation.x == CameraRig.rotation.eulerAngles.x && axisIncrement == 0))
+                return;
+
+        targetRotation.x += axisIncrement * (rotationSpeed * GameManager.Instance.gameSettings.CameraSensitivity) * Time.deltaTime;
+        targetRotation.x = Mathf.Repeat(targetRotation.x, 360f);
+
+        Quaternion desiredRotation = Quaternion.Euler(targetRotation);
+
+        CameraRig.rotation = Quaternion.Slerp(CameraRig.rotation, desiredRotation, Time.deltaTime * rotationDamping);
+    }
+
+    //public void 
 
     public void RotateCameraX()
     {
@@ -371,6 +398,9 @@ public class CameraController : MonoBehaviour
 
                 myCamera.transform.position = transform.TransformPoint(followPath.Points[0]);
                 break;
+            case ECameraControllerMode.DebugMove:
+
+                break;
         }
 
         cameraMode = newMode;
@@ -481,7 +511,7 @@ public class CameraController : MonoBehaviour
                 if (material.shader.name != "Shader Graphs/DitheredShader" && material.shader.name != "Shader Graphs/Moving Canopy")
                     continue;
 
-                    Color colour = material.GetColor("_Base_Colour");
+                Color colour = material.GetColor("_Base_Colour");
                 //Color temp = material.color;
                 float a = Mathf.Lerp(colour.a, 1.0f, 0.1f);
 
