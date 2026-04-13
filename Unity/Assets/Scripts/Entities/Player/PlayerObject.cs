@@ -694,6 +694,9 @@ public class PlayerObject : HonkObject
         //    myCameraController = GameObject.FindFirstObjectByType<CameraController>();
         playerVelocity = playerRigidbody.linearVelocity;
 
+        //if (DebugCameraMovement)
+            
+
         UpdateGroundInfo();
 
         // Check Ground Info
